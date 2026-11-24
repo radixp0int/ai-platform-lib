@@ -31,6 +31,7 @@ export const MESSAGE_FEATURE_FIELDS = {
   sources: ['sources', 'highlights'],
   followups: ['followups'],
   trace: ['trace'],
+  surfaces: ['surfaces'],
 } as const satisfies MessageFieldMap
 
 /**

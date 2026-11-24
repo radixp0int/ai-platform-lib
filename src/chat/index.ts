@@ -3,6 +3,7 @@
 // imported from there rather than re-exported here.
 
 // Engine and the streaming contract
+export * from './engine/a2ui'
 export * from './engine/chatEngine'
 export * from './engine/wsProtocol'
 export * from './engine/wsResponder'
@@ -21,6 +22,7 @@ export * from './engine/highlights'
 export * from './engine/types'
 
 // Components — one folder per component
+export * from './components/a2ui-surface'
 export * from './components/asked-over'
 export * from './components/assistant-avatar'
 export * from './components/chat-menu'

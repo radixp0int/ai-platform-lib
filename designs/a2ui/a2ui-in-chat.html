@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A2UI in Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+/* A review board, same conventions as assistant-greeting/: board chrome follows the
+   viewer's theme, product frames show the product's light theme. */
+:root {
+  --ground: #eef2f6;
+  --panel: #ffffff;
+  --ink: #12202e;
+  --muted: #586774;
+  --line: #d5dde5;
+  --accent: #004c97;
+  --accent-soft: #d4e2f1;
+  --warm: #c24e00;
+  --warm-soft: #fff5e8;
+  --new: #1b7a44;
+  --new-soft: #eaf6ef;
+  --code-bg: #f4f7fa;
+  --font-ui: 'Nunito Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --p-bg: #f7f9fb;
+  --p-card: #ffffff;
+  --p-ink: #12202e;
+  --p-sub: #3d5266;
+  --p-quiet: #586774;
+  --p-hint: #8b99a7;
+  --p-line: #d5dde5;
+  --p-rule: #dde3ea;
+  --p-brand: #004c97;
+  --p-brand-soft: #d4e2f1;
+  --p-tint: #eef3f8;
+  --p-bubble: #004c97;
+  --p-on-bubble: #ffffff;
+  --p-pos: #1b7a44;
+  --p-ok-bg: #eaf6ef;
+  --p-ok-line: #a9d8bb;
+  --p-warn-bg: #fff5e8;
+  --p-warn-line: #f2c48d;
+  --p-warn-ink: #8a4600;
+  --p-shadow: rgba(10, 36, 64, 0.25);
+
+  --av-brand: #004c97; --av-warm: #ef6a00; --av-ink: #ffffff;
+  --av-marble: #f3f6f9; --av-shade: #c5d1dd; --av-deep: #12202e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0b1520; --panel: #12202e; --ink: #e7eef5; --muted: #93a3b3; --line: #253748;
+    --accent: #8db8e8; --accent-soft: #1b3550; --warm: #f2a464; --warm-soft: #2e2116;
+    --new: #7fd3a1; --new-soft: #14301f; --code-bg: #0f1c28; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0b1520; --panel: #12202e; --ink: #e7eef5; --muted: #93a3b3; --line: #253748;
+  --accent: #8db8e8; --accent-soft: #1b3550; --warm: #f2a464; --warm-soft: #2e2116;
+  --new: #7fd3a1; --new-soft: #14301f; --code-bg: #0f1c28; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-ui);
+  padding-block: 48px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 64px; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+
+/* Board header */
+.top { display: flex; flex-direction: column; gap: 18px; }
+.eyebrow { font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { margin: 0; font-size: clamp(28px, 4vw, 38px); line-height: 1.1; font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
+.lede { margin: 0; max-width: 70ch; color: var(--muted); font-size: 16px; }
+.top-row { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+.jump { font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.jump:hover { text-decoration: underline; }
+.theme { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* Sections */
+section { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 24px; }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px 40px; align-items: end; }
+.sec-head h2 { margin: 4px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.sec-head p { margin: 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) { .sec-head { grid-template-columns: minmax(0, 1fr); } }
+
+/* ───────── 1. The live turn ───────── */
+.live { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (max-width: 900px) { .live { grid-template-columns: minmax(0, 1fr); } }
+
+.frame {
+  position: relative; display: flex; flex-direction: column; min-height: 720px; overflow: hidden;
+  background: var(--p-bg); color: var(--p-ink); font-family: var(--font-ui);
+  border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  color-scheme: light;
+}
+.frame-bar { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--p-rule); background: var(--p-card); font-size: 13px; font-weight: 700; color: var(--p-sub); }
+.frame-bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--p-pos); }
+.frame-bar .grow { flex: 1; }
+.frame-bar .tag { font: 500 10.5px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--p-quiet); border: 1px solid var(--p-line); border-radius: 4px; padding: 3px 6px; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 24px clamp(16px, 5%, 40px) 28px; display: flex; flex-direction: column; gap: 22px; }
+
+.you { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.bubble { max-width: 82%; background: var(--p-bubble); color: var(--p-on-bubble); border-radius: 10px 10px 3px 10px; padding: 10px 16px; font-size: 15px; line-height: 1.55; box-shadow: 0 6px 16px -10px var(--p-shadow); }
+.receipt { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--p-line); background: var(--p-card); color: var(--p-sub); border-radius: 999px; padding: 5px 12px 5px 8px; font-size: 13px; font-weight: 700; }
+.receipt .ic { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--p-brand-soft); color: var(--p-brand); }
+.receipt-note { font: 500 10.5px/1.3 var(--font-mono); color: var(--p-hint); }
+
+.ans { display: flex; gap: 12px; align-items: flex-start; }
+.ans .avslot { flex-shrink: 0; width: 32px; height: 32px; display: inline-flex; }
+.ans .avslot .fallback { width: 32px; height: 32px; border-radius: 50%; background: var(--p-brand); }
+.ans-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 3px; }
+.ans-text { margin: 0; font-size: 15px; line-height: 1.65; color: var(--p-ink); }
+.chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--p-line); border-radius: 7px; padding: 4px 10px; font-size: 13px; font-weight: 600; color: var(--p-sub); }
+.chip .mono { font-size: 12.5px; }
+.chip svg { color: var(--p-brand); }
+
+/* The surface slot: where <A2uiSurface> mounts inside ChatMessage */
+.slot { position: relative; }
+.slot.outlined::before {
+  content: 'A2uiSurface · ' attr(data-surface); position: absolute; top: -9px; right: 10px; z-index: 2;
+  font: 500 10px/1 var(--font-mono); letter-spacing: .04em; color: var(--new); background: var(--p-bg); padding: 2px 6px; border: 1px dashed var(--new); border-radius: 4px;
+}
+.slot.outlined { outline: 1.5px dashed var(--new); outline-offset: 6px; border-radius: 12px; }
+.skel { border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-card); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.skel i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--p-tint), #e3eaf1, var(--p-tint)); background-size: 200% 100%; animation: sh 1.4s linear infinite; }
+.skel i:nth-child(1) { width: 40%; height: 16px; } .skel i:nth-child(2) { width: 90%; } .skel i:nth-child(3) { width: 70%; }
+@keyframes sh { to { background-position: -200% 0; } }
+.skel-note { font: 500 10.5px/1.3 var(--font-mono); color: var(--p-hint); }
+
+/* Catalog renderings — styled after the library primitives they map to */
+.a-card { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; padding: 18px 18px 16px; box-shadow: 0 8px 24px -18px var(--p-shadow); }
+.a-col { display: flex; flex-direction: column; gap: 14px; }
+.a-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.a-row.end { justify-content: flex-end; }
+.a-row.between { justify-content: space-between; }
+.a-h { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.005em; }
+.a-body { margin: 0; font-size: 14px; color: var(--p-sub); line-height: 1.55; }
+.a-cap { margin: 0; font-size: 12.5px; color: var(--p-quiet); }
+.a-div { border: 0; border-top: 1px solid var(--p-rule); margin: 2px 0; }
+.a-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; border: 1px solid var(--p-warn-line); background: var(--p-warn-bg); color: var(--p-warn-ink); }
+.a-pill.ok { border-color: var(--p-ok-line); background: var(--p-ok-bg); color: var(--p-pos); }
+.a-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 0; font-size: 14px; }
+.a-dl dt { color: var(--p-quiet); }
+.a-dl dd { margin: 0; font-weight: 700; color: var(--p-ink); overflow-wrap: anywhere; }
+.a-field { display: flex; flex-direction: column; gap: 6px; }
+.a-label { font-size: 13px; font-weight: 700; color: var(--p-sub); }
+.a-input { width: 100%; border: 1px solid var(--p-line); border-radius: 7px; background: var(--p-card); padding: 9px 12px; font-size: 14px; line-height: 1.4; resize: vertical; }
+.a-input:focus { outline: 2px solid var(--p-brand); outline-offset: 0; border-color: transparent; }
+.a-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.a-choice { position: relative; display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--p-line); border-radius: 10px; padding: 11px 12px; background: var(--p-card); cursor: pointer; }
+.a-choice:has(input:checked) { border-color: var(--p-brand); background: var(--p-tint); box-shadow: inset 0 0 0 1px var(--p-brand); }
+.a-choice input { margin: 3px 0 0; accent-color: var(--p-brand); }
+.a-choice b { display: block; font-size: 14px; }
+.a-choice span { display: block; font-size: 12.5px; color: var(--p-quiet); }
+.a-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--p-sub); cursor: pointer; }
+.a-check input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--p-brand); }
+.a-btn { border: 1px solid var(--p-line); background: var(--p-card); color: var(--p-ink); border-radius: 7px; padding: 8px 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.a-btn:hover { background: var(--p-tint); }
+.a-btn .a-body { color: inherit; font-size: inherit; }
+.a-btn.primary { background: var(--p-brand); border-color: var(--p-brand); color: #fff; }
+.a-btn.primary:hover { background: #003c78; }
+.a-notice { display: flex; gap: 10px; border: 1px solid var(--p-ok-line); background: var(--p-ok-bg); border-radius: 10px; padding: 12px 14px; }
+.a-notice svg { color: var(--p-pos); flex-shrink: 0; margin-top: 2px; }
+.a-notice b { display: block; font-size: 14px; }
+.a-notice p { margin: 2px 0 0; font-size: 13.5px; color: var(--p-sub); }
+.locked .a-choice, .locked .a-check, .locked .a-input, .locked .a-btn { opacity: .55; pointer-events: none; }
+.locked-tag { display: inline-flex; align-items: center; gap: 6px; font: 500 10.5px/1 var(--font-mono); color: var(--p-quiet); }
+.flash { animation: flash 1s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 3px rgba(27,122,68,.35); } to { box-shadow: 0 0 0 0 rgba(27,122,68,0); } }
+
+/* The stream log beside the frame */
+.log { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden; min-height: 720px; }
+.log-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.log-head .ttl { font-weight: 800; font-size: 14px; flex: 1; min-width: 120px; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.btn:disabled { opacity: .45; cursor: default; }
+.log-list { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: 760px; }
+.log-item { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--panel); opacity: .42; transition: opacity .2s, border-color .2s; }
+.log-item.done { opacity: 1; }
+.log-item.now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.log-item.out { background: var(--warm-soft); }
+.log-meta { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.dir { font: 500 10.5px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+.out .dir { background: transparent; border: 1px solid var(--warm); color: var(--warm); }
+.log-key { font: 700 12.5px/1.3 var(--font-mono); }
+.log-why { font-size: 12.5px; color: var(--muted); margin: 5px 0 0; }
+.log-why code { color: var(--ink); }
+details.json { margin-top: 6px; }
+details.json summary { cursor: pointer; font: 500 11px/1.4 var(--font-mono); color: var(--muted); }
+details.json pre { margin: 6px 0 0; padding: 8px 10px; background: var(--code-bg); border-radius: 6px; overflow-x: auto; font: 11px/1.5 var(--font-mono); color: var(--ink); white-space: pre; }
+.log-foot { border-top: 1px solid var(--line); padding: 10px 14px; font-size: 12.5px; color: var(--muted); }
+
+/* ───────── 2. Architecture diagram ───────── */
+.dia { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 18px; overflow-x: auto; }
+.dia svg { display: block; width: 100%; min-width: 880px; height: auto; }
+.dia .lane { font: 500 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
+.dia .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.dia .box.chg { stroke: var(--accent); stroke-width: 1.6; fill: var(--panel); }
+.dia .box.new { stroke: var(--new); stroke-width: 1.6; stroke-dasharray: 5 4; fill: var(--new-soft); }
+.dia .box.ext { fill: var(--ground); }
+.dia .box.back { stroke: var(--warm); stroke-width: 1.4; fill: var(--warm-soft); }
+.dia .t { font: 700 13.5px var(--font-ui); fill: var(--ink); }
+.dia .tm { font: 500 12px var(--font-mono); fill: var(--ink); }
+.dia .d { font: 400 12px var(--font-ui); fill: var(--muted); }
+.dia .tag { font: 500 9.5px var(--font-mono); letter-spacing: .06em; }
+.dia .tag.chg { fill: var(--accent); } .dia .tag.new { fill: var(--new); } .dia .tag.ext { fill: var(--muted); }
+.dia .ar { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+.dia .ar.back { stroke: var(--warm); stroke-dasharray: 6 4; }
+.dia .ah { fill: var(--ink); } .dia .ah.back { fill: var(--warm); }
+.dia .lbl { font: 500 11px var(--font-mono); fill: var(--muted); }
+.dia .lbl.back { fill: var(--warm); }
+.dia .prim { fill: var(--ground); stroke: var(--line); }
+.dia .pt { font: 500 11.5px var(--font-mono); fill: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 22px; height: 14px; border-radius: 4px; border: 1.5px solid var(--line); background: var(--panel); }
+.sw.chg { border-color: var(--accent); } .sw.new { border: 1.5px dashed var(--new); background: var(--new-soft); }
+.sw.ext { background: var(--ground); } .sw.back { border-color: var(--warm); background: var(--warm-soft); }
+
+/* ───────── 3. Catalog table ───────── */
+.tbl-wrap { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--ground); }
+tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--font-mono); font-size: 13px; font-weight: 500; white-space: nowrap; }
+td .f { display: block; font: 12px var(--font-mono); color: var(--muted); }
+.fit { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.fit.ready { background: var(--new-soft); color: var(--new); }
+.fit.adapt { background: var(--accent-soft); color: var(--accent); }
+.fit.gap { background: var(--warm-soft); color: var(--warm); }
+.fit.ours { background: var(--ground); color: var(--ink); border: 1px solid var(--line); }
+tr.group td { background: var(--ground); font-weight: 800; font-size: 13px; }
+
+/* ───────── 5. Versions ───────── */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1.1fr) 40px minmax(0, 1fr); align-items: stretch; }
+.pair .arrow { display: grid; place-items: center; color: var(--muted); font-size: 20px; }
+.pair .card .k.ext { color: var(--muted); }
+.pair .card.ours { border-color: var(--new); border-style: dashed; background: var(--new-soft); }
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } .pair .arrow { transform: rotate(90deg); height: 32px; } }
+.tl { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); display: grid; gap: 12px; }
+.tl li { position: relative; padding-left: 18px; font-size: 14px; color: var(--muted); }
+.tl li::before { content: ''; position: absolute; left: -9px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--line); }
+.tl li.brk::before { border-color: var(--warm); background: var(--warm-soft); }
+.tl li.pkg::before { border-color: var(--accent); background: var(--accent-soft); }
+.tl .when { font: 500 12px/1.4 var(--font-mono); color: var(--ink); margin-right: 8px; }
+.tl b { color: var(--ink); }
+.tl .gapnote { display: block; margin-top: 6px; border: 1px solid var(--warm); background: var(--warm-soft); color: var(--ink); border-radius: 8px; padding: 8px 10px; }
+
+/* ───────── 4. Decisions ───────── */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.card h3 { margin: 0; font-size: 15.5px; font-weight: 800; }
+.card p { margin: 0; font-size: 14px; color: var(--muted); }
+.card p b { color: var(--ink); }
+.card .k { font: 500 10.5px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 12px 14px; font-size: 14px; color: var(--muted); }
+ol.steps li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+ol.steps b { color: var(--ink); display: block; }
+.qs { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+.qs b { color: var(--ink); }
+.src { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+.src a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">Review board · A2UI v1.0 · Chat</p>
+  <h1>Agent-drawn UI inside a chat turn</h1>
+  <p class="lede">A2UI lets an agent send a form, a confirmation or a summary card as JSON, and the chat draws it with our own components. Nothing the agent sends is code: it can only place components we put in our catalog. This board plays one turn end to end, shows which parts of <code>src/chat</code> change, and maps the A2UI catalog onto the library.</p>
+  <div class="top-row">
+    <a class="jump" href="#turn">1 · The turn, live</a>
+    <a class="jump" href="#arch">2 · Where it plugs in</a>
+    <a class="jump" href="#catalog">3 · Catalog mapping</a>
+    <a class="jump" href="#decide">4 · Decisions and build order</a>
+    <a class="jump" href="#versions">5 · When the spec moves</a>
+    <button class="theme" id="theme" type="button">Toggle theme</button>
+  </div>
+</header>
+
+<!-- ───────── 1 ───────── -->
+<section id="turn">
+  <div class="sec-head">
+    <div><p class="eyebrow">1 · The turn, live</p><h2>A dispute form, streamed into an answer</h2></div>
+    <p>Play the stream, or step through it. Each A2UI message on the right lands in the chat on the left, styled as our <code>Card</code>, <code>ChoiceCard</code>, <code>TextInput</code> and <code>Button</code>. Fill the form and press <b>Submit dispute</b>: the press goes back to the agent as an <code>action</code>, and the agent answers by redrawing the same surface.</p>
+  </div>
+  <div class="live">
+    <div class="frame" aria-label="Chat preview">
+      <div class="frame-bar"><span class="dot"></span><span class="grow">Card services assistant</span><span class="tag">ChatMessage</span></div>
+      <div class="scroll" id="scroll">
+        <div class="you"><div class="bubble">Delta charged me twice for the same flight on Mar 12. Can you get one of them refunded?</div></div>
+        <div class="ans" id="ans1">
+          <span class="avslot" id="av1"></span>
+          <div class="ans-body">
+            <span class="chip" id="tool1" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="mono">lookup_transactions</span></span>
+            <p class="ans-text" id="text1" hidden>I found two charges from Delta Air Lines for $482.30 on Mar 12, three minutes apart. Check the details below and tell me how you want the refund.</p>
+            <div class="slot" id="slot1" data-surface="dispute_1"></div>
+          </div>
+        </div>
+        <div class="you" id="you2" hidden>
+          <span class="receipt"><span class="ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span id="receiptText">Submitted · Dispute a charge</span></span>
+          <span class="receipt-note">action receipt · not a typed message</span>
+        </div>
+        <div class="ans" id="ans2" hidden>
+          <span class="avslot" id="av2"></span>
+          <div class="ans-body"><p class="ans-text" id="text2"></p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="log">
+      <div class="log-head">
+        <span class="ttl">Wire · A2UI messages</span>
+        <button class="btn primary" id="play" type="button">Play</button>
+        <button class="btn" id="step" type="button">Step</button>
+        <button class="btn" id="reset" type="button">Reset</button>
+        <label class="btn" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="outline" checked> Outline</label>
+      </div>
+      <ol class="log-list" id="log"></ol>
+      <div class="log-foot">In: agent → chat, carried on our socket as a <code>ui</code> event holding a list of A2UI messages (the same list an A2A <code>DataPart</code> carries). Out: chat → agent.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 2 ───────── -->
+<section id="arch">
+  <div class="sec-head">
+    <div><p class="eyebrow">2 · Where it plugs in</p><h2>One new event, one store, one renderer</h2></div>
+    <p>A2UI rides the same stream as tokens and tool calls. The responder turns it into a <code>surface</code> ChatEvent, <code>useChat</code> keeps surfaces in a store beside the messages, and <code>ChatMessage</code> draws them through a catalog that points at primitives we already have. Primitives do not change.</p>
+  </div>
+  <div class="dia">
+    <svg viewBox="0 0 1080 600" role="img" aria-labelledby="dia-t dia-d">
+      <title id="dia-t">A2UI in the chat library: data flow</title>
+      <desc id="dia-d">Agent to wsProtocol to wsResponder to useChat, then to a new surface store, ChatMessage, a new A2uiSurface renderer and a new catalog that maps to existing primitives. The way back: a button press becomes an action sent over the socket to the agent.</desc>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 10 5 0 10z"/></marker>
+        <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah back" d="M0 0 10 5 0 10z"/></marker>
+      </defs>
+
+      <text class="lane" x="20" y="34">1 · Stream in</text>
+      <!-- Row 1 -->
+      <rect class="box ext" x="20" y="48" width="220" height="96" rx="10"/>
+      <text class="tag ext" x="228" y="66" text-anchor="end">EXTERNAL</text>
+      <text class="t" x="36" y="74">Agent</text>
+      <text class="d" x="36" y="96">ADK, A2A or our own server.</text>
+      <text class="d" x="36" y="114">Writes A2UI v1.0 messages</text>
+      <text class="d" x="36" y="132">against our catalog.</text>
+
+      <rect class="box chg" x="290" y="48" width="220" height="96" rx="10"/>
+      <text class="tag chg" x="498" y="66" text-anchor="end">CHANGED</text>
+      <text class="tm" x="306" y="74">wsProtocol.ts</text>
+      <text class="d" x="306" y="96">New event: ui { messages[] }.</text>
+      <text class="d" x="306" y="114">Request gains renderer</text>
+      <text class="d" x="306" y="132">capabilities and action.</text>
+
+      <rect class="box chg" x="560" y="48" width="220" height="96" rx="10"/>
+      <text class="tag chg" x="768" y="66" text-anchor="end">CHANGED</text>
+      <text class="tm" x="576" y="74">wsResponder.ts</text>
+      <text class="d" x="576" y="96">translate(): ui becomes</text>
+      <text class="d" x="576" y="114">ChatEvent 'surface'. Nothing</text>
+      <text class="d" x="576" y="132">else in the switch moves.</text>
+
+      <rect class="box chg" x="830" y="48" width="230" height="96" rx="10"/>
+      <text class="tag chg" x="1048" y="66" text-anchor="end">CHANGED</text>
+      <text class="tm" x="846" y="74">useChat.ts</text>
+      <text class="d" x="846" y="96">case 'surface': apply to the</text>
+      <text class="d" x="846" y="114">store, add the surfaceId to</text>
+      <text class="d" x="846" y="132">message.surfaces.</text>
+
+      <path class="ar" d="M240 96H286" marker-end="url(#ah)"/>
+      <path class="ar" d="M510 96H556" marker-end="url(#ah)"/>
+      <path class="ar" d="M780 96H826" marker-end="url(#ah)"/>
+      <text class="lbl" x="263" y="88" text-anchor="middle">JSONL</text>
+
+      <text class="lane" x="20" y="194">2 · Draw</text>
+      <!-- Row 2, right to left -->
+      <rect class="box new" x="830" y="208" width="230" height="110" rx="10"/>
+      <text class="tag new" x="1048" y="226" text-anchor="end">NEW</text>
+      <text class="tm" x="846" y="234">engine/surfaces.ts</text>
+      <text class="d" x="846" y="256">Components and data model per</text>
+      <text class="d" x="846" y="274">surfaceId. Wraps the message</text>
+      <text class="d" x="846" y="292">processor in @a2ui/web_core.</text>
+      <text class="d" x="846" y="310">Buffers until "root" arrives.</text>
+
+      <rect class="box chg" x="560" y="208" width="220" height="110" rx="10"/>
+      <text class="tag chg" x="768" y="226" text-anchor="end">CHANGED</text>
+      <text class="tm" x="576" y="234">ChatMessage</text>
+      <text class="d" x="576" y="256">Draws message.surfaces after</text>
+      <text class="d" x="576" y="274">Markdown, before SourceStrip</text>
+      <text class="d" x="576" y="292">and FollowupChips. Gated by</text>
+      <text class="d" x="576" y="310">featureGate 'surfaces'.</text>
+
+      <rect class="box new" x="290" y="208" width="220" height="110" rx="10"/>
+      <text class="tag new" x="498" y="226" text-anchor="end">NEW</text>
+      <text class="tm" x="306" y="234">A2uiSurface</text>
+      <text class="d" x="306" y="256">Walks root to children by id,</text>
+      <text class="d" x="306" y="274">resolves @path bindings, writes</text>
+      <text class="d" x="306" y="292">inputs back to the model. Shows</text>
+      <text class="d" x="306" y="310">Skeleton until root exists.</text>
+
+      <rect class="box new" x="20" y="208" width="220" height="110" rx="10"/>
+      <text class="tag new" x="228" y="226" text-anchor="end">NEW</text>
+      <text class="tm" x="36" y="234">chat/catalog/</text>
+      <text class="d" x="36" y="256">Component name to primitive.</text>
+      <text class="d" x="36" y="274">Basic catalog plus ours</text>
+      <text class="d" x="36" y="292">(DescriptionList, Notice,</text>
+      <text class="d" x="36" y="310">DataTable, StatTile).</text>
+
+      <path class="ar" d="M945 144V204" marker-end="url(#ah)"/>
+      <path class="ar" d="M830 263H784" marker-end="url(#ah)"/>
+      <path class="ar" d="M560 263H514" marker-end="url(#ah)"/>
+      <path class="ar" d="M290 263H244" marker-end="url(#ah)"/>
+      <text class="lbl" x="952" y="180">ChatEvent 'surface'</text>
+      <text class="lbl" x="807" y="255" text-anchor="middle">ids</text>
+
+      <text class="lane" x="146" y="360">3 · Library parts, unchanged</text>
+      <path class="ar" d="M130 318V378" marker-end="url(#ah)"/>
+      <g id="prims"></g>
+
+      <text class="lane" x="20" y="468">4 · The way back</text>
+      <rect class="box back" x="20" y="482" width="220" height="86" rx="10"/>
+      <text class="t" x="36" y="508">Button press</text>
+      <text class="d" x="36" y="530">A2uiSurface resolves the</text>
+      <text class="d" x="36" y="548">action's context from the model.</text>
+
+      <rect class="box back" x="290" y="482" width="220" height="86" rx="10"/>
+      <text class="tm" x="306" y="508">useChat.sendAction()</text>
+      <text class="d" x="306" y="530">Locks the surface, adds a</text>
+      <text class="d" x="306" y="548">receipt, starts a turn.</text>
+
+      <rect class="box back" x="560" y="482" width="220" height="86" rx="10"/>
+      <text class="tm" x="576" y="508">socket.send()</text>
+      <text class="d" x="576" y="530">{ type: 'action', action,</text>
+      <text class="d" x="576" y="548">capabilities }</text>
+
+      <rect class="box back" x="830" y="482" width="230" height="86" rx="10"/>
+      <text class="t" x="846" y="508">Agent</text>
+      <text class="d" x="846" y="530">Replies as a normal turn: text,</text>
+      <text class="d" x="846" y="548">updates to the same surface.</text>
+
+      <path class="ar back" d="M240 525H286" marker-end="url(#ahb)"/>
+      <path class="ar back" d="M510 525H556" marker-end="url(#ahb)"/>
+      <path class="ar back" d="M780 525H826" marker-end="url(#ahb)"/>
+      <text class="lbl back" x="20" y="590">Every request also carries a2uiRendererCapabilities: the catalog ids this chat can draw. No capabilities, no A2UI: the agent answers in text.</text>
+    </svg>
+  </div>
+  <div class="legend">
+    <span><i class="sw ext"></i>Outside the library</span>
+    <span><i class="sw chg"></i>Existing file, changed</span>
+    <span><i class="sw new"></i>New</span>
+    <span><i class="sw back"></i>User action back to the agent</span>
+  </div>
+</section>
+
+<!-- ───────── 3 ───────── -->
+<section id="catalog">
+  <div class="sec-head">
+    <div><p class="eyebrow">3 · Catalog mapping</p><h2>A2UI basic catalog onto our primitives</h2></div>
+    <p>We claim the v1.0 basic catalog only if we draw all of it, so Video and AudioPlayer need thin native wrappers. Our own catalog extends it with the pieces chat answers already lean on. Component props are simplified on this board; check them against the catalog JSON before building.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>A2UI component</th><th>Draws with</th><th>Fit</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="4">Basic catalog · https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json</td></tr>
+        <tr><td class="n">Text</td><td>Markdown<span class="f">chat/components/markdown</span></td><td><span class="fit adapt">Adapt</span></td><td>Heading and caption variants map to type styles. Goes through the existing DOMPurify path; no raw HTML.</td></tr>
+        <tr><td class="n">Row · Column</td><td>Flex layout<span class="f">chat/catalog/layout.tsx</span></td><td><span class="fit ready">Ready</span></td><td>Gap and alignment from tokens. Wraps on phone widths per the responsive review.</td></tr>
+        <tr><td class="n">Card</td><td>Card<span class="f">primitives/card</span></td><td><span class="fit ready">Ready</span></td><td>Single <code>child</code>.</td></tr>
+        <tr><td class="n">List</td><td>RecordList<span class="f">components/record-list</span></td><td><span class="fit adapt">Adapt</span></td><td>Template children (<code>path</code> + <code>componentId</code>) render one row per item.</td></tr>
+        <tr><td class="n">Tabs</td><td>Tabs<span class="f">primitives/tabs</span></td><td><span class="fit ready">Ready</span></td><td></td></tr>
+        <tr><td class="n">Divider</td><td>Rule<span class="f">—</span></td><td><span class="fit ready">Ready</span></td><td></td></tr>
+        <tr><td class="n">Modal</td><td>Modal<span class="f">primitives/modal</span></td><td><span class="fit ready">Ready</span></td><td>In the widget, a SlideOver may fit better than a centred modal.</td></tr>
+        <tr><td class="n">Button</td><td>Button<span class="f">primitives/button</span></td><td><span class="fit ready">Ready</span></td><td><code>action.event</code> goes back to the agent; <code>action.functionCall</code> runs locally (openUrl needs a user gesture).</td></tr>
+        <tr><td class="n">TextField</td><td>TextInput · Textarea<span class="f">primitives/text-input, textarea</span></td><td><span class="fit ready">Ready</span></td><td>Validation functions (required, regex, email) show through Field's error slot.</td></tr>
+        <tr><td class="n">CheckBox</td><td>Checkbox<span class="f">primitives/checkbox</span></td><td><span class="fit ready">Ready</span></td><td></td></tr>
+        <tr><td class="n">ChoicePicker</td><td>ChoiceCard · RadioGroup · Select<span class="f">primitives/choice-card, radio-group, select</span></td><td><span class="fit ready">Ready</span></td><td>Pick by option count: cards up to 3, radios up to 6, Select above that.</td></tr>
+        <tr><td class="n">DateTimeInput</td><td>DateField · DatePicker<span class="f">primitives/date-field, date-picker</span></td><td><span class="fit adapt">Adapt</span></td><td>Time-only and date-time need a time part we don't have yet.</td></tr>
+        <tr><td class="n">Slider</td><td>Slider<span class="f">primitives/slider</span></td><td><span class="fit ready">Ready</span></td><td></td></tr>
+        <tr><td class="n">Image · Icon</td><td>img · icons<span class="f">primitives/icons</span></td><td><span class="fit adapt">Adapt</span></td><td>Icon names map to our icon set; unknown names fall back to none, not an error.</td></tr>
+        <tr><td class="n">Video · AudioPlayer</td><td>Native elements<span class="f">—</span></td><td><span class="fit gap">Gap</span></td><td>Small to build. Needed to claim the basic catalog id.</td></tr>
+        <tr class="group"><td colspan="4">Our catalog · extends basic (the id is ours to pick, e.g. …/catalogs/chat/v1)</td></tr>
+        <tr><td class="n">DescriptionList</td><td>DescriptionList<span class="f">primitives/description-list</span></td><td><span class="fit ours">Ours</span></td><td>Label and value pairs: the transaction summary on this board.</td></tr>
+        <tr><td class="n">Notice</td><td>Notice · Alert<span class="f">primitives/notice, alert</span></td><td><span class="fit ours">Ours</span></td><td>Confirmations and warnings, in our tones.</td></tr>
+        <tr><td class="n">Pill · StatusDot</td><td>Pill<span class="f">primitives/pill, status-dot</span></td><td><span class="fit ours">Ours</span></td><td>Status on a record.</td></tr>
+        <tr><td class="n">StatTile</td><td>StatTile<span class="f">primitives/stat-tile</span></td><td><span class="fit ours">Ours</span></td><td>KPI answers.</td></tr>
+        <tr><td class="n">DataTable</td><td>DataTable<span class="f">components/data-table</span></td><td><span class="fit ours">Ours</span></td><td>Rows bound to a model path; sorting stays local.</td></tr>
+        <tr><td class="n">Stepper</td><td>Stepper<span class="f">primitives/stepper</span></td><td><span class="fit ours">Ours</span></td><td>Multi-step forms the agent drives.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ───────── 4 ───────── -->
+<section id="decide">
+  <div class="sec-head">
+    <div><p class="eyebrow">4 · Decisions and build order</p><h2>What we'd decide before building</h2></div>
+    <p>Recommendations, each with its reason. Several follow rules the chat already keeps, like the asked-over strip storing a snapshot rather than a live view.</p>
+  </div>
+  <div class="grid">
+    <div class="card"><span class="k">Renderer</span><h3>Use @a2ui/web_core, draw with our own React catalog</h3><p>The core package handles message processing, bindings and the basic functions, which is where protocol bugs live. <b>Drawing stays ours</b>, so surfaces look like the rest of the chat. Check in a spike whether <code>@a2ui/react</code> lets us swap its components; if so, use it instead of writing the walker.</p></div>
+    <div class="card"><span class="k">State</span><h3>Surfaces live in a store, not in Message</h3><p>A later turn can update a surface drawn three turns ago, and an input writes to the model on every keystroke. Keeping that in a store keyed by <code>surfaceId</code> means typing never re-renders the transcript. <b>Message gets only <code>surfaces?: string[]</code></b>, in the order they were created.</p></div>
+    <div class="card"><span class="k">History</span><h3>Store a snapshot when the turn ends</h3><p>Reopened chats draw each surface from its saved components and data model, read-only. Like <code>AskedOverScope</code>: <b>a snapshot, never a view</b>. The agent is not asked to redraw history.</p></div>
+    <div class="card"><span class="k">Actions</span><h3>A press is a turn, shown as a receipt</h3><p>The action starts a turn like a sent message, so it gets streaming, stop and the trace for free. The user side shows a small receipt (the action's <code>userMessage</code>, or the button label), not a bubble pretending they typed it.</p></div>
+    <div class="card"><span class="k">Locking</span><h3>Lock a surface once its action is sent</h3><p>Stops double submits. It unlocks only when the agent updates that surface. Surfaces in older turns stay live until the agent deletes them, unless we decide they should freeze (see questions).</p></div>
+    <div class="card"><span class="k">Trace and errors</span><h3>Surfaces show up in TurnTrace</h3><p>A <code>ui</code> step ("Drew dispute_1") sits on the timeline. A message that fails validation becomes a recoverable <code>TurnFault</code> with source <code>a2ui</code>, and an A2UI <code>error</code> goes back to the agent so it can fix and resend.</p></div>
+    <div class="card"><span class="k">Gate</span><h3>One feature id: surfaces</h3><p>Add <code>surfaces: ['surfaces']</code> to <code>MESSAGE_FEATURE_FIELDS</code>. Off, the field is stripped before render, and the request leaves out renderer capabilities, so the agent answers in text.</p></div>
+    <div class="card"><span class="k">Widget</span><h3>Same catalog, compact density</h3><p>Catalog components read <code>useUiSize()</code> like ChatMessage does. Wide components (DataTable, Modal) open in the reference panel's space in the widget rather than squeezing into the column.</p></div>
+  </div>
+
+  <h3 style="margin:18px 0 0;font-size:17px">Build order</h3>
+  <ol class="steps">
+    <li><span><b>Spike, behind the gate</b>@a2ui/web_core plus Text, Column, Row, Card and Button, drawn in ChatMessage from a canned turn in <code>chatEngine.ts</code>. Decides the renderer question.</span></li>
+    <li><span><b>Wire it</b>The <code>ui</code> event in <code>wsProtocol.ts</code> and the mock server, <code>translate()</code> in <code>wsResponder.ts</code>, capabilities on the request.</span></li>
+    <li><span><b>The rest of the basic catalog</b>Inputs with two-way binding, validation, ChoicePicker rules, Tabs, Modal, List templates, then Video and AudioPlayer.</span></li>
+    <li><span><b>Actions</b><code>sendAction()</code>, receipts, locking, the outgoing <code>action</code> message.</span></li>
+    <li><span><b>Our catalog</b>DescriptionList, Notice, Pill, StatTile, DataTable, Stepper, with stories for each as a surface.</span></li>
+    <li><span><b>History and trace</b>Snapshots on turn end, read-only replay, <code>ui</code> trace steps and validation faults.</span></li>
+  </ol>
+
+  <h3 style="margin:18px 0 0;font-size:17px">Open questions</h3>
+  <ul class="qs">
+    <li><b>Do older surfaces freeze?</b> Live surfaces three turns up can be confusing; freezing them means the agent can't update them.</li>
+    <li><b>Transport.</b> Stay on our socket with a <code>ui</code> event, or move to A2A (DataPart with <code>application/a2ui+json</code>) or AG-UI. The message list is the same either way, so this can wait.</li>
+    <li><b>Which agents may draw?</b> Per persona or per tenant, set through the capabilities we send.</li>
+    <li><b>Does sendDataModel stay off?</b> Off by default sends data only with an action, which keeps half-typed input on the client.</li>
+  </ul>
+
+  <p class="src">Spec read: A2UI v1.0 (marked current on Nov 6, 2026, announced Nov 11; the spec page still says "last updated Jun 8, 2026" although the spec has kept changing since), its A2A extension and the v0.8 → v1.0 evolution guide, at <a href="https://a2ui.org">a2ui.org</a> and <a href="https://github.com/a2ui-project/a2ui">github.com/a2ui-project/a2ui</a>. Message and field names on this board follow v1.0 (<code>createSurface</code>, <code>updateComponents</code>, <code>updateDataModel</code>, <code>deleteSurface</code>, <code>action</code>, <code>@path</code>). v0.8 used <code>surfaceUpdate</code>, <code>dataModelUpdate</code>, <code>beginRendering</code> and <code>userAction</code>. Per-component props were not checked against the catalog JSON.</p>
+</section>
+
+<!-- ───────── 5 ───────── -->
+<section id="versions">
+  <div class="sec-head">
+    <div><p class="eyebrow">5 · When the spec moves</p><h2>The agent and the chat have to move together</h2></div>
+    <p>The chat never imports the backend's package, but both sides follow the same spec and catalog, and each side's SDK decides which version of the spec it writes or reads. The spec says "1.0" in every message, yet it has had breaking changes since 1.0 shipped, and it has no rule for a version mismatch. So a backend upgrade can break the chat without either codebase changing a line of the other's.</p>
+  </div>
+
+  <div class="pair">
+    <div class="card"><span class="k ext">Backend · not ours to pin</span><h3>Agent SDK</h3><p>a2ui-agent-sdk (Python), @a2ui/agent, a2ui_agent (Dart). <b>Decides the shape of every message</b> the agent sends.</p></div>
+    <div class="arrow" aria-hidden="true">⇄</div>
+    <div class="card"><span class="k">The contract</span><h3>Spec version + catalog ids</h3><p><code>"version": "1.0"</code> on each message, <code>catalogId</code> on each surface, <code>a2uiRendererCapabilities</code> on each request. <b>"1.0" alone doesn't say which 1.0</b>; the catalog id is the one name we fully control.</p></div>
+    <div class="arrow" aria-hidden="true">⇄</div>
+    <div class="card ours"><span class="k">Ours · one folder</span><h3>Renderer package + adapter</h3><p>@a2ui/web_core, pinned exactly, imported only by <code>engine/surfaces.ts</code>. <b>Everything else uses our own types</b>, so a spec change lands in one place.</p></div>
+  </div>
+
+  <h3 style="margin:10px 0 0;font-size:17px">November 2026, as an example</h3>
+  <ol class="tl">
+    <li class="brk"><span class="when">Oct 29</span><b>Breaking:</b> the message <code>version</code> value becomes bare <code>"1.0"</code>.</li>
+    <li class="pkg"><span class="when">Nov 2</span>@a2ui/web_core and @a2ui/react 0.15.0 published.</li>
+    <li class="brk"><span class="when">Nov 3</span><b>Breaking:</b> <code>TextField</code> in the v1 basic catalog requires <code>value</code>.</li>
+    <li><span class="when">Nov 6</span>v1.0 marked as the current version.</li>
+    <li class="brk"><span class="when">Nov 11</span>A2UI 1.0 announced. <b>Breaking:</b> component keys renamed to <code>@catalogId</code>, <code>@metadata</code>, <code>@accessibility</code>, <code>@checks</code> across the spec and SDKs.</li>
+    <li class="brk"><span class="when">Nov 17</span>Python a2ui-agent-sdk 0.12.0 starts sending the <code>@</code> keys; a2ui-core 0.7.0 tightens validation and rejects the old bare keys.</li>
+    <li class="pkg"><span class="when">Nov 23</span>@a2ui/web_core and @a2ui/react 0.16.0, then 0.16.1 the same day.
+      <span class="gapnote">For six days, a backend on the newest Python SDK sent keys that the newest published web renderer predates. Not tested here whether 0.15 ignores or rejects them; either way, the two sides were out of step and nothing in the protocol would have said so.</span></li>
+  </ol>
+
+  <h3 style="margin:18px 0 0;font-size:17px">How we'd keep the pair in step</h3>
+  <div class="grid">
+    <div class="card"><span class="k">Pin</span><h3>Exact versions, upgraded as a pair</h3><p>Pin @a2ui/web_core exactly (no <code>^</code>: it is 0.x, so minor versions break). Keep a short table in the repo: <b>which agent SDK versions each renderer version is tested with</b>. A backend upgrade is a change to that table, reviewed by both teams.</p></div>
+    <div class="card"><span class="k">Contract tests</span><h3>Fixtures written by the backend's SDK</h3><p>The backend checks in JSONL turns produced by the SDK version it runs. Our vitest suite plays them through <code>surfaces.ts</code> and the catalog. <b>A mismatch fails CI on whichever side upgraded</b>, before it reaches a user.</p></div>
+    <div class="card"><span class="k">Adapter</span><h3>One place that reads the wire</h3><p><code>surfaces.ts</code> is the only importer of @a2ui/web_core and turns its state into our own <code>Surface</code> type. While both forms are around, it can accept old and new key names (as the Python decompilers do), so <b>the backend can upgrade first without breaking us</b>.</p></div>
+    <div class="card"><span class="k">Our catalog id</span><h3>Version our catalog ourselves</h3><p><code>…/catalogs/chat/v1</code> is ours. Changing a prop means <code>v2</code>, and we advertise both until the backend moves. <b>Capabilities then say exactly what the chat can draw</b>; the backend SDK reads them with <code>read_renderer_capabilities()</code>.</p></div>
+    <div class="card"><span class="k">Fail visibly</span><h3>A mismatch is a fault, not a blank</h3><p>A message that fails validation becomes a recoverable <code>TurnFault</code> (source <code>a2ui</code>) and an A2UI <code>error</code> goes back, so the agent can resend or answer in text. <b>The turn still reads, and the trace says why the form is missing.</b></p></div>
+    <div class="card"><span class="k">History</span><h3>Snapshots in our shape, not A2UI's</h3><p>Saved surfaces are stored as our own <code>Surface</code> type with the spec version they came from. <b>A spec change never breaks old chats</b>: they replay from our shape, not through a renderer that no longer reads the old keys.</p></div>
+  </div>
+</section>
+
+</div>
+
+<script src="../assistant-greeting/avatars.js"></script>
+<script>
+(function () {
+  // ── Board theme toggle ──
+  var root = document.documentElement;
+  document.getElementById('theme').addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+  });
+
+  // ── Primitives row in the diagram ──
+  var prims = ['Card', 'Button', 'ChoiceCard', 'TextInput', 'Checkbox', 'Tabs', 'Modal', 'DescriptionList', 'Notice', 'DataTable'];
+  var g = document.getElementById('prims'), x = 20, NS = 'http://www.w3.org/2000/svg';
+  prims.forEach(function (p) {
+    var w = Math.max(70, p.length * 7.4 + 22);
+    var r = document.createElementNS(NS, 'rect');
+    r.setAttribute('class', 'prim'); r.setAttribute('x', x); r.setAttribute('y', 382); r.setAttribute('width', w); r.setAttribute('height', 34); r.setAttribute('rx', 7);
+    var t = document.createElementNS(NS, 'text');
+    t.setAttribute('class', 'pt'); t.setAttribute('x', x + w / 2); t.setAttribute('y', 403); t.setAttribute('text-anchor', 'middle'); t.textContent = p;
+    g.appendChild(r); g.appendChild(t); x += w + 8;
+  });
+
+  // ── Avatars (shared with the greeting board) ──
+  function avatar(id) {
+    var el = document.getElementById(id);
+    el.innerHTML = window.Avatars ? Avatars.svg('bust', { size: 32, state: 'idle' }) : '<span class="fallback"></span>';
+  }
+  avatar('av1'); avatar('av2');
+
+  // ── A tiny A2UI v1.0 renderer: surfaces, components by id, @path bindings ──
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function getPath(obj, p) {
+    if (!p || p === '/') return obj;
+    return p.split('/').slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj);
+  }
+  function setPath(obj, p, v) {
+    if (!p || p === '/') return v;
+    var ks = p.split('/').slice(1), o = obj;
+    for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; }
+    if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
+    return obj;
+  }
+
+  var surfaces = {};
+  function S(id) { return surfaces[id]; }
+  function val(s, v) { return v && typeof v === 'object' && v['@path'] ? getPath(s.model, v['@path']) : v; }
+  function txt(s, v) { var r = val(s, v); return r === undefined ? '<span style="color:var(--p-hint)">…</span>' : esc(r); }
+
+  var ICON_OK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+
+  // The catalog: A2UI component name → our primitive's markup.
+  var CATALOG = {
+    Column: function (s, c) { return '<div class="a-col">' + kids(s, c.children) + '</div>'; },
+    Row: function (s, c) { return '<div class="a-row ' + (c.justify || '') + '">' + kids(s, c.children) + '</div>'; },
+    Card: function (s, c) { return '<div class="a-card">' + draw(s, c.child) + '</div>'; },
+    Text: function (s, c) {
+      var tag = c.variant === 'h3' ? 'h3' : 'p', cls = c.variant === 'h3' ? 'a-h' : c.variant === 'caption' ? 'a-cap' : 'a-body';
+      return '<' + tag + ' class="' + cls + '">' + txt(s, c.text) + '</' + tag + '>';
+    },
+    Divider: function () { return '<hr class="a-div">'; },
+    Button: function (s, c) {
+      return '<button type="button" class="a-btn ' + (c.variant === 'primary' ? 'primary' : '') + '" data-cid="' + c.id + '">' + draw(s, c.child) + '</button>';
+    },
+    TextField: function (s, c) {
+      var v = val(s, c.value) || '', multi = c.variant === 'longText';
+      var input = multi
+        ? '<textarea class="a-input" rows="2" data-bind="' + c.value['@path'] + '" placeholder="' + esc(c.placeholder || '') + '">' + esc(v) + '</textarea>'
+        : '<input class="a-input" data-bind="' + c.value['@path'] + '" value="' + esc(v) + '">';
+      return '<label class="a-field"><span class="a-label">' + txt(s, c.label) + '</span>' + input + '</label>';
+    },
+    CheckBox: function (s, c) {
+      return '<label class="a-check"><input type="checkbox" data-bind="' + c.value['@path'] + '"' + (val(s, c.value) ? ' checked' : '') + '><span>' + txt(s, c.label) + '</span></label>';
+    },
+    ChoicePicker: function (s, c) {
+      var cur = val(s, c.value), name = s.id + '-' + c.id;
+      return '<div class="a-field"><span class="a-label">' + txt(s, c.label) + '</span><div class="a-choices" role="radiogroup">' +
+        c.options.map(function (o) {
+          return '<label class="a-choice"><input type="radio" name="' + name + '" value="' + esc(o.value) + '" data-bind="' + c.value['@path'] + '"' + (cur === o.value ? ' checked' : '') + '><span><b>' + esc(o.label) + '</b><span>' + esc(o.hint || '') + '</span></span></label>';
+        }).join('') + '</div></div>';
+    },
+    // Our catalog
+    DescriptionList: function (s, c) {
+      return '<dl class="a-dl">' + c.items.map(function (it) { return '<dt>' + esc(it.label) + '</dt><dd>' + txt(s, it.value) + '</dd>'; }).join('') + '</dl>';
+    },
+    Pill: function (s, c) { return '<span class="a-pill ' + (c.tone === 'success' ? 'ok' : '') + '">' + txt(s, c.text) + '</span>'; },
+    Notice: function (s, c) { return '<div class="a-notice">' + ICON_OK + '<div><b>' + txt(s, c.title) + '</b><p>' + txt(s, c.body) + '</p></div></div>'; }
+  };
+  function kids(s, ids) { return (ids || []).map(function (id) { return draw(s, id); }).join(''); }
+  function draw(s, id) {
+    var c = s.components[id];
+    if (!c) return '';
+    var f = CATALOG[c.component];
+    return f ? f(s, c) : '';
+  }
+
+  function paint(id) {
+    var s = S(id), slot = document.getElementById('slot1');
+    if (!s) { slot.innerHTML = ''; return; }
+    if (!s.components.root) {
+      slot.innerHTML = '<div class="skel"><i></i><i></i><i></i><span class="skel-note">createSurface received · waiting for "root"</span></div>';
+      return;
+    }
+    slot.innerHTML = '<div class="' + (s.locked ? 'locked' : '') + '">' + draw(s, 'root') + '</div>';
+    if (s.locked) slot.firstChild.insertAdjacentHTML('beforeend', '<p class="locked-tag" style="margin:8px 2px 0">Locked · action sent, waiting for the agent</p>');
+    bindInputs(s, slot);
+  }
+
+  function bindInputs(s, slot) {
+    slot.querySelectorAll('[data-bind]').forEach(function (el) {
+      var p = el.getAttribute('data-bind');
+      var write = function () {
+        var v = el.type === 'checkbox' ? el.checked : el.value;
+        if (el.type === 'radio' && !el.checked) return;
+        setPath(s.model, p, v);
+      };
+      el.addEventListener('input', write); el.addEventListener('change', write);
+    });
+    slot.querySelectorAll('[data-cid]').forEach(function (b) {
+      b.addEventListener('click', function () { press(s, s.components[b.getAttribute('data-cid')]); });
+    });
+  }
+
+  // Apply one server → client message, the way engine/surfaces.ts would.
+  function apply(m) {
+    if (m.createSurface) { var c = m.createSurface; surfaces[c.surfaceId] = { id: c.surfaceId, components: {}, model: c.dataModel || {}, locked: false }; return c.surfaceId; }
+    if (m.updateComponents) { var u = m.updateComponents, s = S(u.surfaceId); u.components.forEach(function (x) { s.components[x.id] = x; }); s.locked = false; return u.surfaceId; }
+    if (m.updateDataModel) { var d = m.updateDataModel, s2 = S(d.surfaceId); s2.model = setPath(s2.model, d.path || '/', JSON.parse(JSON.stringify(d.value))); return d.surfaceId; }
+    if (m.deleteSurface) { delete surfaces[m.deleteSurface.surfaceId]; return m.deleteSurface.surfaceId; }
+  }
+
+  // ── The scripted stream ──
+  var CAT = 'https://example.com/catalogs/chat/v1';
+  function env(o) { var r = { version: '1.0' }; for (var k in o) r[k] = o[k]; return r; }
+
+  var STREAM = [
+    { kind: 'chat', key: 'tool · lookup_transactions', why: 'An ordinary tool event: the existing <code>ToolCallChip</code>.', run: function () { show('tool1'); } },
+    { kind: 'chat', key: 'token × 31 · summary', why: 'Answer text streams into <code>Markdown</code> as today.', run: function () { show('text1'); } },
+    { kind: 'in', why: 'Opens the surface. The store creates it; <code>useChat</code> adds <code>dispute_1</code> to <code>message.surfaces</code>. Nothing to draw until <code>root</code> arrives, so <code>A2uiSurface</code> shows a Skeleton.',
+      msg: env({ createSurface: { surfaceId: 'dispute_1', catalogId: CAT } }) },
+    { kind: 'in', why: 'The layout, as a flat list. Children point at ids, so order does not matter. Values bound to <code>/txn</code> are still empty.',
+      msg: env({ updateComponents: { surfaceId: 'dispute_1', components: [
+        { id: 'root', component: 'Card', child: 'body' },
+        { id: 'body', component: 'Column', children: ['head', 'txn', 'div', 'method', 'reason', 'confirm', 'actions'] },
+        { id: 'head', component: 'Row', justify: 'between', children: ['title', 'status'] },
+        { id: 'title', component: 'Text', variant: 'h3', text: 'Dispute a charge' },
+        { id: 'status', component: 'Pill', text: { '@path': '/txn/status' } },
+        { id: 'txn', component: 'DescriptionList', items: [
+          { label: 'Merchant', value: { '@path': '/txn/merchant' } },
+          { label: 'Amount', value: { '@path': '/txn/amount' } },
+          { label: 'Posted', value: { '@path': '/txn/posted' } },
+          { label: 'Card', value: { '@path': '/txn/card' } } ] },
+        { id: 'div', component: 'Divider' }
+      ] } }) },
+    { kind: 'in', why: 'Fills the bound values. Only the data changes; the store re-renders the parts that read <code>/txn</code>.',
+      msg: env({ updateDataModel: { surfaceId: 'dispute_1', path: '/txn', value: { merchant: 'Delta Air Lines', amount: '$482.30', posted: 'Mar 12, 9:41 and 9:44', card: 'Visa ending 6411', status: 'Duplicate' } } }) },
+    { kind: 'in', why: 'The form. Inputs bind two ways: typing writes to the local model and sends nothing until a button is pressed.',
+      msg: env({ updateComponents: { surfaceId: 'dispute_1', components: [
+        { id: 'method', component: 'ChoicePicker', variant: 'mutuallyExclusive', label: 'Refund to', value: { '@path': '/form/method' }, options: [
+          { label: 'Original card', value: 'card', hint: '3–5 business days' },
+          { label: 'Statement credit', value: 'credit', hint: 'Next statement' } ] },
+        { id: 'reason', component: 'TextField', variant: 'longText', label: 'Anything to add?', placeholder: 'Optional', value: { '@path': '/form/note' } },
+        { id: 'confirm', component: 'CheckBox', label: 'I have the boarding pass for only one of these flights', value: { '@path': '/form/confirm' } },
+        { id: 'actions', component: 'Row', justify: 'end', children: ['later', 'submit'] },
+        { id: 'later', component: 'Button', child: 'later_t', action: { event: { name: 'dismiss' } } },
+        { id: 'later_t', component: 'Text', text: 'Not now' },
+        { id: 'submit', component: 'Button', variant: 'primary', child: 'submit_t', action: { event: { name: 'submit_dispute', userMessage: 'Submitted · Dispute a charge', context: { method: { '@path': '/form/method' }, note: { '@path': '/form/note' }, confirm: { '@path': '/form/confirm' } } } } },
+        { id: 'submit_t', component: 'Text', text: 'Submit dispute' }
+      ] } }) },
+    { kind: 'in', why: 'Default form values. The turn ends here; the surface stays live, waiting for the reader.',
+      msg: env({ updateDataModel: { surfaceId: 'dispute_1', path: '/form', value: { method: 'card', note: '', confirm: true } } }), stop: true }
+  ];
+  var REPLY = [
+    { kind: 'in', why: 'The agent redraws the same surface: <code>body</code> gets new children. A new turn, but the surface belongs to the earlier message.',
+      msg: env({ updateComponents: { surfaceId: 'dispute_1', components: [
+        { id: 'body', component: 'Column', children: ['head', 'done', 'txn'] },
+        { id: 'status', component: 'Pill', tone: 'success', text: { '@path': '/txn/status' } },
+        { id: 'done', component: 'Notice', title: { '@path': '/case/title' }, body: { '@path': '/case/body' } }
+      ] } }) }
+  ];
+  // The rest of the reply depends on what was pressed, so press() builds it.
+
+  var steps = [], pos = 0, timer = null;
+  var log = document.getElementById('log');
+
+  function item(st, i) {
+    var li = document.createElement('li');
+    li.className = 'log-item' + (st.kind === 'out' ? ' out' : '');
+    var key = st.key || (st.msg ? Object.keys(st.msg).filter(function (k) { return k !== 'version'; })[0] : '');
+    var dir = st.kind === 'out' ? 'out' : st.kind === 'in' ? 'in' : 'stream';
+    li.innerHTML = '<div class="log-meta"><span class="dir">' + dir + '</span><span class="log-key">' + esc(key) + '</span></div>' +
+      '<p class="log-why">' + st.why + '</p>' +
+      (st.msg ? '<details class="json"><summary>JSON</summary><pre>' + esc(JSON.stringify(st.msg, null, 2)) + '</pre></details>' : '');
+    log.appendChild(li);
+    st.el = li;
+  }
+  function show(id) { document.getElementById(id).hidden = false; }
+  function scrollChat() { var sc = document.getElementById('scroll'); sc.scrollTop = sc.scrollHeight; }
+
+  function runStep() {
+    if (pos >= steps.length) return false;
+    var st = steps[pos];
+    steps.forEach(function (x) { x.el.classList.remove('now'); });
+    st.el.classList.add('done', 'now');
+    // Scroll the log only, never the page.
+    var lt = st.el.offsetTop - log.offsetTop;
+    if (lt < log.scrollTop || lt + st.el.offsetHeight > log.scrollTop + log.clientHeight) log.scrollTop = lt - 8;
+    if (st.msg) { var id = apply(st.msg); paint(id); var sl = document.getElementById('slot1'); sl.classList.remove('flash'); void sl.offsetWidth; sl.classList.add('flash'); }
+    if (st.run) st.run();
+    pos++;
+    scrollChat();
+    syncButtons();
+    return !st.stop;
+  }
+  function syncButtons() {
+    var atEnd = pos >= steps.length;
+    document.getElementById('step').disabled = atEnd;
+    document.getElementById('play').disabled = atEnd;
+    document.getElementById('play').textContent = timer ? 'Playing…' : 'Play';
+  }
+  function play() {
+    if (timer) return;
+    var tick = function () {
+      var more = runStep();
+      if (more && pos < steps.length) timer = setTimeout(tick, 900); else { timer = null; syncButtons(); }
+    };
+    timer = setTimeout(tick, 50); syncButtons();
+  }
+
+  // The way back: a button press resolves its context and becomes an action.
+  function press(s, c) {
+    if (s.locked || !c.action || !c.action.event) return;
+    var ev = c.action.event, ctx = {};
+    for (var k in (ev.context || {})) ctx[k] = val(s, ev.context[k]);
+    var out = env({ action: { name: ev.name, surfaceId: s.id, sourceComponentId: c.id, timestamp: new Date().toISOString(), context: ctx } });
+    if (ev.userMessage) out.action.userMessage = ev.userMessage;
+    s.locked = true;
+    var receipt = ev.userMessage || (ev.name === 'dismiss' ? 'Dismissed · Dispute a charge' : ev.name);
+    document.getElementById('receiptText').textContent = receipt;
+
+    var outStep = { kind: 'out', why: 'The press, sent back by <code>useChat.sendAction()</code>. Context is resolved from the model at press time. The surface locks and the user side shows a receipt.', msg: out,
+      run: function () { show('you2'); } };
+    var dismissed = ev.name === 'dismiss';
+    var reply = dismissed ? [
+      { kind: 'in', why: 'The agent closes the surface. The store drops it and the message keeps its snapshot for history.', msg: env({ deleteSurface: { surfaceId: 'dispute_1' } }) },
+      { kind: 'chat', key: 'token × 9 · summary', why: 'The reply’s text.', run: function () { document.getElementById('text2').textContent = 'No problem. Ask me again whenever you want to file it.'; show('ans2'); } }
+    ] : [
+      REPLY[0],
+      { kind: 'in', why: 'New values for the redraw: the case number and the updated status.',
+        msg: env({ updateDataModel: { surfaceId: 'dispute_1', path: '/case', value: {
+          title: 'Dispute D-4821 filed', body: ctx.method === 'credit' ? 'A $482.30 credit will appear on your next statement.' : '$482.30 goes back to Visa ending 6411 in 3–5 business days.' } } }) },
+      { kind: 'in', why: 'A single value can change on its own.', msg: env({ updateDataModel: { surfaceId: 'dispute_1', path: '/txn/status', value: 'Disputed' } }) },
+      { kind: 'chat', key: 'token × 18 · summary', why: 'The reply’s text, in the new turn.', run: function () { document.getElementById('text2').textContent = 'Done. I filed the dispute for the second charge and kept the first one, since that’s the flight you took.'; show('ans2'); } }
+    ];
+    [outStep].concat(reply).forEach(function (st) { steps.push(st); item(st); });
+    runStep(); paint(s.id);
+    setTimeout(play, 600);
+  }
+
+  function reset() {
+    clearTimeout(timer); timer = null;
+    surfaces = {}; pos = 0; log.innerHTML = '';
+    steps = STREAM.map(function (x) { var c = {}; for (var k in x) if (k !== 'el') c[k] = x[k]; return c; });
+    steps.forEach(item);
+    ['tool1', 'text1', 'you2', 'ans2'].forEach(function (id) { document.getElementById(id).hidden = true; });
+    document.getElementById('text2').textContent = '';
+    paint('dispute_1');
+    syncButtons();
+  }
+
+  document.getElementById('play').addEventListener('click', play);
+  document.getElementById('step').addEventListener('click', function () { clearTimeout(timer); timer = null; runStep(); });
+  document.getElementById('reset').addEventListener('click', reset);
+  var outline = document.getElementById('outline');
+  function syncOutline() { document.getElementById('slot1').classList.toggle('outlined', outline.checked); }
+  outline.addEventListener('change', syncOutline);
+  syncOutline();
+  reset();
+})();
+</script>
+</body>
+</html>

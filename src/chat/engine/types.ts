@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { A2uiAction } from './a2ui/types'
 
 /** One tool call made by the assistant while producing a response. */
 export type ToolCall = {
@@ -128,6 +129,9 @@ export type Highlight = {
 export type QueuedMessage = {
   id: number
   text: string
+  /** Set when the turn is a press on an agent-drawn surface rather than typed
+   *  text. `text` is then the label the transcript shows for it. */
+  action?: A2uiAction
 }
 
 /** Where a queued message should end up: one step, the front, or an exact
@@ -194,6 +198,16 @@ export type Message = {
   askedOver?: AskedOverScope
   /** What the turn did and how long it took. Assistant messages only. */
   trace?: TurnTrace
+  /**
+   * Agent-drawn surfaces (A2UI) this answer created, in order. Ids only: the
+   * surfaces themselves live in `useChat`'s store, because a later turn can
+   * update them and an input writes to them on every keystroke. Assistant
+   * messages only.
+   */
+  surfaces?: string[]
+  /** Set on a user message that is a press on a surface, not typed text.
+   *  Drawn as a small receipt, not a bubble the reader never wrote. */
+  action?: A2uiAction
   /**
    * Set only when the turn produced no answer. A recoverable fault is not an
    * error the reader has to act on — it lands on `trace` as a 'fault' step

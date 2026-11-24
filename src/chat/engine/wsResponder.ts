@@ -1,13 +1,15 @@
 // A Responder backed by the mock WebSocket server in ../chat-ws-server.
 //
-// Each send() opens a fresh socket, sends {type:'chat', prompt}, and yields
+// Each send() opens a fresh socket, sends {type:'chat', prompt} (or
+// {type:'action', action} for a press on a surface), and yields
 // ChatEvents translated from the wire protocol until the stream finishes.
 // Aborting (or the consumer breaking out of the loop) closes the socket,
 // which the server treats as a cancel. Failures never throw — they surface
 // as {type:'error'} events so the UI renders them in the conversation.
 
 import type { ChatEvent, Responder } from './chatEngine'
-import type { WSEvent } from './wsProtocol'
+import type { A2uiServerMessage } from './a2ui/types'
+import type { WSClientMessage, WSEvent } from './wsProtocol'
 
 /** Wire event → UI event. Returns the translated events (possibly none). */
 function translate(event: WSEvent): ChatEvent[] {
@@ -41,6 +43,8 @@ function translate(event: WSEvent): ChatEvent[] {
       const { name, toolCallId, status, input, output, error } = event
       return [{ type: 'tool', toolCall: { name, toolCallId, status, input, output, error } }]
     }
+    case 'ui':
+      return [{ type: 'surface', messages: event.messages as A2uiServerMessage[] }]
     case 'error': {
       // Everything but the envelope and `recoverable` is the fault itself, so
       // `code`/`source`/`count`/`detail` all survive to the UI.
@@ -70,8 +74,11 @@ export function createWsResponder(
   url: string,
   connect: (url: string) => ChatSocket = (to) => new WebSocket(to),
 ): Responder {
-  return async function* respond(prompt, signal) {
+  return async function* respond(prompt, signal, context) {
     const socket = connect(url)
+    const request: WSClientMessage = context?.action
+      ? { type: 'action', action: context.action, capabilities: context.capabilities }
+      : { type: 'chat', prompt, capabilities: context?.capabilities }
 
     // Push queue bridging socket callbacks to the pull-based generator.
     const queue: ChatEvent[] = []
@@ -113,7 +120,7 @@ export function createWsResponder(
     }
     // Server closing without a terminal event still ends the stream cleanly.
     socket.onclose = finish
-    socket.onopen = () => socket.send(JSON.stringify({ type: 'chat', prompt }))
+    socket.onopen = () => socket.send(JSON.stringify(request))
 
     const onAbort = () => finish()
     signal.addEventListener('abort', onAbort, { once: true })

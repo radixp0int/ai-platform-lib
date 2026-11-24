@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Responder } from './chatEngine'
+import { SurfaceStore } from './a2ui/processor'
+import { A2UI_VERSION, type A2uiAction, type A2uiRendererCapabilities } from './a2ui/types'
 import type {
   AskedOverScope,
   ChainControls,
@@ -157,9 +159,18 @@ export type UseChatOptions = {
    * Omit it and nothing is recorded, which is every host without filters.
    */
   captureScope?: () => AskedOverScope | undefined
+  /**
+   * Agent-drawn surfaces (A2UI). The catalogs listed are sent with every turn
+   * as renderer capabilities; omit this and none are sent, so the agent
+   * answers in text only.
+   */
+  surfaces?: { catalogIds: string[] }
 }
 
-export function useChat(responder: Responder, { captureScope }: UseChatOptions = {}) {
+export function useChat(
+  responder: Responder,
+  { captureScope, surfaces: surfaceOptions }: UseChatOptions = {},
+) {
   const [messages, setMessages] = useState<Message[]>([])
   const [busy, setBusy] = useState(false)
   const [queue, setQueue] = useState<QueuedMessage[]>([])
@@ -176,6 +187,17 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
   // not invalidate runTurn and, with it, the whole pump.
   const captureRef = useRef(captureScope)
   captureRef.current = captureScope
+  // One store per conversation. Outside React state so typing into a surface
+  // re-renders that surface, not the transcript.
+  const [store] = useState(() => new SurfaceStore())
+  const catalogKey = surfaceOptions?.catalogIds.join('\n')
+  const capabilities = useMemo<A2uiRendererCapabilities | undefined>(
+    () =>
+      catalogKey === undefined
+        ? undefined
+        : { [A2UI_VERSION]: { supportedCatalogIds: catalogKey ? catalogKey.split('\n') : [] } },
+    [catalogKey],
+  )
   // A chain the reader is building (queue held until they run it) or running
   // (progress counted against `total`). Mirrored in a ref for the same reason
   // as the queue: callbacks below read it without re-binding every render.
@@ -199,7 +221,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
 
   /** Run one full turn: dispatch the queued user bubble, stream the reply. */
   const runTurn = useCallback(
-    async (text: string, userId: number) => {
+    async (text: string, userId: number, action?: A2uiAction) => {
       const controller = new AbortController()
       abortRef.current = controller
       const { signal } = controller
@@ -211,7 +233,13 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
       // there is nothing queued in `messages` to re-order or push around.
       setMessages((ms) => [
         ...ms,
-        { id: userId, role: 'user', content: text, askedOver: captureRef.current?.() },
+        {
+          id: userId,
+          role: 'user',
+          content: text,
+          // A press is answered over the surface it came from, not a scope.
+          ...(action ? { action } : { askedOver: captureRef.current?.() }),
+        },
         {
           id: assistantId,
           role: 'assistant',
@@ -224,7 +252,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
 
       const thinkingStart = startedAt
       try {
-        for await (const event of responder(text, signal)) {
+        for await (const event of responder(text, signal, { action, capabilities })) {
           if (signal.aborted) break
           const now = Date.now()
           switch (event.type) {
@@ -303,6 +331,33 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
             case 'followups':
               patch(assistantId, () => ({ followups: event.items }))
               break
+            case 'surface': {
+              // Created surfaces belong to this answer; updates may reach a
+              // surface drawn turns ago, which is why it keeps only ids.
+              const { created, errors } = store.apply(event.messages)
+              patch(assistantId, (m) => {
+                let t = m.trace
+                // A message the chat can't draw is a hiccup, not a failed turn:
+                // the text still reads, and the trace says why a form is missing.
+                for (const e of errors)
+                  if (t)
+                    t = addFault(
+                      t,
+                      {
+                        message: e.message,
+                        code: e.code,
+                        source: 'a2ui',
+                        detail: e.surfaceId ? { surfaceId: e.surfaceId } : undefined,
+                      },
+                      now,
+                    )
+                return {
+                  ...(created.length ? { surfaces: [...(m.surfaces ?? []), ...created] } : {}),
+                  ...(t ? { trace: t } : {}),
+                }
+              })
+              break
+            }
             case 'error':
               // A recoverable error is a fact about the stream, not a problem
               // the reader has to act on: the answer is still coming. It lands
@@ -354,7 +409,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
         if (abortRef.current === controller) abortRef.current = null
       }
     },
-    [responder, patch],
+    [responder, patch, store, capabilities],
   )
 
   /** Single consumer: drains the queue in FIFO order until empty or held. */
@@ -366,7 +421,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
       while (queueRef.current.length > 0 && !heldRef.current) {
         const [next, ...rest] = queueRef.current
         writeQueue(rest)
-        await runTurn(next.text, next.id)
+        await runTurn(next.text, next.id, next.action)
       }
     } finally {
       busyRef.current = false
@@ -506,10 +561,24 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
       setHeld(false)
       // Re-asking is not an interrupt: it takes its turn at the back, and shows
       // in the dock while it waits like anything else queued.
-      writeQueue([...queueRef.current, { id: user.id, text: user.content }])
+      writeQueue([...queueRef.current, { id: user.id, text: user.content, action: user.action }])
       void pump()
     },
     [messages, pump, writeQueue],
+  )
+
+  /**
+   * A press on an agent-drawn surface. Locks the surface so it can't be sent
+   * twice, then queues a turn like any sent message — so it streams, stops
+   * and traces the same way. `label` is what the transcript shows for it.
+   */
+  const sendAction = useCallback(
+    (action: A2uiAction, label: string) => {
+      store.lock(action.surfaceId)
+      writeQueue([...queueRef.current, { id: nextId++, text: label, action }])
+      void pump()
+    },
+    [pump, store, writeQueue],
   )
 
   /** Rewrite a queued message. Empty text removes it — clearing the box and
@@ -578,8 +647,9 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     abortRef.current?.abort()
     abortRef.current = null
     setMessages([])
+    store.clear()
     setBusy(false)
-  }, [setChain, writeQueue])
+  }, [setChain, store, writeQueue])
 
   // A running chain is finished once nothing is left to run.
   useEffect(() => {
@@ -624,5 +694,9 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     removeQueued,
     clearQueue,
     reset,
+    /** Agent-drawn surfaces in this conversation. Pass to `SurfacesProvider`. */
+    surfaces: store,
+    /** Send a press on a surface. Pass to `SurfacesProvider`. */
+    sendAction,
   }
 }

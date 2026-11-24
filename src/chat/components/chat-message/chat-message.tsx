@@ -1,11 +1,18 @@
 import { useState } from 'react'
 import { useCite } from '../../engine/citations'
-import { BulbIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from '../../../primitives/icons'
+import {
+  BulbIcon,
+  CheckIcon,
+  RefreshIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+} from '../../../primitives/icons'
 import { IconButton } from '../../../primitives/icon-button'
 import { CopyButton } from '../../../primitives/copy-button'
 import { InlineTip } from '../../../primitives/inline-tip'
 import { useDismissableTip } from '../../../hooks/useDismissableTip'
 import { useUiSize } from '../../../lib/uiSize'
+import { A2uiSurface } from '../a2ui-surface'
 import { AskedOverStrip } from '../asked-over'
 import { AssistantAvatar } from '../assistant-avatar'
 import { MessageActions } from '../message-actions'
@@ -42,6 +49,25 @@ export function ChatMessage({
 
   // A user message is only ever in the transcript because its turn has
   // started — anything still waiting lives in the queue dock, not here.
+  // A press on an agent-drawn surface: a receipt, not a bubble — the reader
+  // never typed these words.
+  if (message.role === 'user' && message.action) {
+    return (
+      <div className="flex justify-end animate-fade-up">
+        <span
+          className={`inline-flex items-center gap-2 rounded-full border border-line bg-panel-solid font-semibold text-ink-soft ${
+            compact ? 'py-1 pr-2.5 pl-1.5 text-xs' : 'py-1.5 pr-3 pl-2 text-[13px]'
+          }`}
+        >
+          <span className="grid size-[18px] place-items-center rounded-full bg-accent/12 text-accent">
+            <CheckIcon width={11} height={11} aria-hidden />
+          </span>
+          {message.content}
+        </span>
+      </div>
+    )
+  }
+
   if (message.role === 'user') {
     const askedOver = message.askedOver
     return (
@@ -135,6 +161,16 @@ export function ChatMessage({
               // text at source-document offsets.
               highlights={message.highlights}
             />
+          </div>
+        )}
+
+        {/* Agent-drawn UI follows the text that introduces it, and comes
+            before sources and follow-ups, which belong to the whole answer. */}
+        {message.surfaces && message.surfaces.length > 0 && (
+          <div className="mt-3 flex max-w-[68ch] flex-col gap-3">
+            {message.surfaces.map((id) => (
+              <A2uiSurface key={id} surfaceId={id} />
+            ))}
           </div>
         )}
 

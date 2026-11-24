@@ -8,6 +8,7 @@
 // Shared domain shapes live in ../types; this module owns the streaming
 // contract (events, responder) that consumes them.
 import type { Highlight, Source, ToolCall, TurnFault } from './types'
+import type { A2uiAction, A2uiRendererCapabilities, A2uiServerMessage } from './a2ui/types'
 
 // Deltas carry their own whitespace — consumers concatenate them verbatim.
 // The optional fullText on thinking-done/done lets a server replace the
@@ -29,8 +30,22 @@ export type ChatEvent =
   | { type: 'sources'; sources: Source[]; highlights?: Highlight[] }
   | { type: 'followups'; items: string[] }
   | { type: 'error'; fault: TurnFault; recoverable: boolean }
+  // A2UI messages for agent-drawn surfaces, applied in order.
+  | { type: 'surface'; messages: A2uiServerMessage[] }
 
-export type Responder = (prompt: string, signal: AbortSignal) => AsyncGenerator<ChatEvent>
+/** What a turn carries beyond its text. */
+export type TurnContext = {
+  /** The turn is a press on a surface: send this instead of a prompt. */
+  action?: A2uiAction
+  /** What this chat can draw. Absent means text only. */
+  capabilities?: A2uiRendererCapabilities
+}
+
+export type Responder = (
+  prompt: string,
+  signal: AbortSignal,
+  context?: TurnContext,
+) => AsyncGenerator<ChatEvent>
 
 export type CannedTurn = {
   thinking: string
@@ -54,6 +69,11 @@ export type CannedTurn = {
   /** When set, a prompt matching this pattern plays this turn instead of the
    *  next one in the cycle — handy for demo turns you want on demand. */
   match?: RegExp
+  /** A2UI messages played after the answer text: an agent-drawn surface. */
+  surfaces?: A2uiServerMessage[]
+  /** Plays this turn when a surface action with this name is pressed. Turns
+   *  with it never play for typed prompts. */
+  onAction?: string
 }
 
 // Pacing for the simulated stream, in milliseconds. Tune the whole feel here.
@@ -91,9 +111,16 @@ const wordsWithSpace = (text: string) => text.split(/(?<=\s)/)
  */
 export function createCannedResponder(turns: CannedTurn[]): Responder {
   let index = 0
-  const cycle = turns.filter((t) => !t.match)
-  return async function* respond(prompt, signal) {
-    const turn = turns.find((t) => t.match?.test(prompt)) ?? cycle[index++ % cycle.length]
+  const cycle = turns.filter((t) => !t.match && !t.onAction)
+  return async function* respond(prompt, signal, context) {
+    const action = context?.action
+    const turn = action
+      ? turns.find((t) => t.onAction === action.name)
+      : (turns.find((t) => t.match?.test(prompt)) ?? cycle[index++ % cycle.length])
+    // An action nothing answers ends quietly; the surface stays locked.
+    if (!turn) return
+    // Surfaces only for a host that said it can draw them.
+    const surfaces = context?.capabilities ? turn.surfaces : undefined
 
     await sleep(PACING.beforeFirstToken, signal)
     for (const word of wordsWithSpace(turn.thinking)) {
@@ -125,6 +152,11 @@ export function createCannedResponder(turns: CannedTurn[]): Responder {
       }
       yield { type: 'content', delta: word }
       await sleep(PACING.perContentWord, signal)
+    }
+    // Like a real agent, the surface follows the text that introduces it.
+    if (surfaces?.length) {
+      await sleep(PACING.thinkingToContent, signal)
+      yield { type: 'surface', messages: surfaces }
     }
     yield { type: 'done', model: turn.model, tokens: turn.tokens, errors: turn.errors }
 

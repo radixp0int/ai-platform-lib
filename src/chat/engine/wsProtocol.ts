@@ -15,7 +15,7 @@
  */
 
 /** The string tags that tell the events apart. */
-export type WSEventType = 'token' | 'thinking' | 'thought' | 'summary' | 'tool' | 'error'
+export type WSEventType = 'token' | 'thinking' | 'thought' | 'summary' | 'tool' | 'error' | 'ui'
 
 /** Fields that every event carries. */
 export interface WSEventBase {
@@ -153,6 +153,17 @@ export interface ErrorEvent extends WSEventBase, WSTurnError {
   type: 'error'
 }
 
+/**
+ * Agent-drawn UI: A2UI v1.0 messages, applied in order. The same list an A2A
+ * `DataPart` with `application/a2ui+json` carries, so moving to A2A later
+ * changes the envelope, not the contents. Typed loosely here on purpose — the
+ * client's a2ui/ folder is what validates them.
+ */
+export interface UiEvent extends WSEventBase {
+  type: 'ui'
+  messages: Array<{ version: string } & Record<string, unknown>>
+}
+
 /** Any event that can come across the socket. */
 export type WSEvent =
   | TokenEvent
@@ -161,6 +172,27 @@ export type WSEvent =
   | SummaryEvent
   | ToolEvent
   | ErrorEvent
+  | UiEvent
+
+/**
+ * What the client sends to start a turn: typed text, or a press on a surface.
+ * `capabilities` (A2UI `a2uiRendererCapabilities`) says which catalogs this
+ * chat can draw; without it the agent answers in text only.
+ */
+export type WSClientMessage =
+  | { type: 'chat'; prompt: string; capabilities?: Record<string, unknown> }
+  | {
+      type: 'action'
+      action: {
+        name: string
+        surfaceId: string
+        sourceComponentId: string
+        timestamp: string
+        context: Record<string, unknown>
+        userMessage?: string
+      }
+      capabilities?: Record<string, unknown>
+    }
 
 /** Maps each type tag to its event shape. Useful for a typed on(type, handler) API. */
 export interface WSEventMap {
@@ -170,6 +202,7 @@ export interface WSEventMap {
   summary: SummaryEvent
   tool: ToolEvent
   error: ErrorEvent
+  ui: UiEvent
 }
 
 /**
