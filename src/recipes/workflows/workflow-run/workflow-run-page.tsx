@@ -89,7 +89,10 @@ const dueLine = (step: TraceStep) =>
     : undefined
 
 const waitingStep = (trace: RunTrace) => trace.steps.find((s) => s.status === 'waiting')
-const failedSteps = (trace: RunTrace) => trace.steps.filter((s) => s.status === 'failed')
+/** A declined approval lands on `failed` too, but it is an answer: nothing to retry. */
+const isDeclined = (step: TraceStep) => step.kind === 'human' && step.status === 'failed'
+const failedSteps = (trace: RunTrace) =>
+  trace.steps.filter((s) => s.status === 'failed' && !isDeclined(s))
 
 function openingView(trace: RunTrace): RunView {
   if (trace.state === 'running' && failedSteps(trace).length === 0) return 'canvas'
@@ -112,7 +115,8 @@ function runStatus(run: RunRecord): {
   if (trace.state === 'failed')
     return { label: `Failed at ${failedSteps(trace)[0]?.title ?? 'a step'}`, tone: 'failed' }
   if (trace.state === 'running') return { label: 'Running', tone: 'running' }
-  return { label: run.outcome ?? 'Done', tone: 'done' }
+  const outcome = run.outcome ?? (trace.steps.some(isDeclined) ? 'Declined' : 'Done')
+  return { label: outcome, tone: 'done' }
 }
 
 const PILL = {
@@ -257,36 +261,39 @@ export function WorkflowRunPage({
       ...t,
       state: decision === 'approved' ? 'running' : decision === 'declined' ? 'done' : 'running',
       steps: t.steps.map((s) =>
-        s.id === waiting.id
-          ? {
-              ...s,
-              status:
-                decision === 'approved'
-                  ? 'approved'
-                  : decision === 'changes'
-                    ? 'changes'
-                    : 'failed',
-              summary:
-                decision === 'approved'
-                  ? 'Approved by you'
-                  : decision === 'changes'
-                    ? 'Sent back for changes'
-                    : 'Declined',
-              history: [
-                ...(s.history ?? []),
-                {
-                  at: 'Now',
-                  text: note
-                    ? `${decision === 'approved' ? 'Approved' : decision === 'changes' ? 'Sent back' : 'Declined'}: “${note}”`
-                    : decision === 'approved'
-                      ? 'Approved'
-                      : decision === 'changes'
-                        ? 'Sent back'
-                        : 'Declined',
-                },
-              ],
-            }
-          : s,
+        // A decline stops the run: what was still to come never runs.
+        decision === 'declined' && s.status === 'queued'
+          ? { ...s, status: 'skipped', summary: 'Not run' }
+          : s.id === waiting.id
+            ? {
+                ...s,
+                status:
+                  decision === 'approved'
+                    ? 'approved'
+                    : decision === 'changes'
+                      ? 'changes'
+                      : 'failed',
+                summary:
+                  decision === 'approved'
+                    ? 'Approved by you'
+                    : decision === 'changes'
+                      ? 'Sent back for changes'
+                      : 'Declined',
+                history: [
+                  ...(s.history ?? []),
+                  {
+                    at: 'Now',
+                    text: note
+                      ? `${decision === 'approved' ? 'Approved' : decision === 'changes' ? 'Sent back' : 'Declined'}: “${note}”`
+                      : decision === 'approved'
+                        ? 'Approved'
+                        : decision === 'changes'
+                          ? 'Sent back'
+                          : 'Declined',
+                  },
+                ],
+              }
+            : s,
       ),
     }))
     say(
@@ -327,7 +334,7 @@ export function WorkflowRunPage({
         </Alert>
       )
     }
-    if (step.status === 'failed') {
+    if (step.status === 'failed' && !isDeclined(step)) {
       return (
         <Alert variant="bar" tone="error" title={`${step.title} failed`}>
           <span className="block">{step.failure}</span>
@@ -375,7 +382,15 @@ export function WorkflowRunPage({
       stageName={selectedStage?.name ?? ''}
       runId={trace.id}
       defaultTab={selected.status === 'failed' ? 'trace' : ('summary' as TraceInspectorTab)}
-      statusLabel={selected.status === 'waiting' ? waitingLabel(selected) : undefined}
+      statusLabel={
+        selected.status === 'waiting'
+          ? waitingLabel(selected)
+          : isDeclined(selected)
+            ? 'Declined'
+            : selected.status === 'changes'
+              ? 'Sent back'
+              : undefined
+      }
       context={`${selectedStage?.name} · step ${stepsInStage.indexOf(selected) + 1} of ${stepsInStage.length}`}
       actions={stepBar(selected)}
       className="border-0 bg-transparent shadow-none"

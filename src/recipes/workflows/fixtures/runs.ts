@@ -548,6 +548,8 @@ function runFromRow(row: WorkflowRow, runId: string): RunRecord {
         ? row.steps.map((s) => {
             const person = s.state === 'needs' || s.state === 'waiting'
             const mine = s.state === 'needs'
+            // "Due today 5:00 PM · 6h left" is when it is due, then how long that leaves.
+            const [due, timeLeft] = row.bar.body.replace(/^Due /, '').split(' · ')
             return step({
               id: s.id,
               stageId: stage.id,
@@ -562,7 +564,8 @@ function runFromRow(row: WorkflowRow, runId: string): RunRecord {
               startedAt: s.state === 'queued' || s.state === 'skipped' ? undefined : i * 60,
               duration: s.took ? Number.parseFloat(s.took) : person ? 600 : undefined,
               assignee: person ? (mine ? 'You' : row.waitingOn?.full) : undefined,
-              due: person ? row.bar.body.replace(/^Due /, '') : undefined,
+              due: person ? due.charAt(0).toUpperCase() + due.slice(1) : undefined,
+              timeLeft: person ? timeLeft : undefined,
               failure: s.state === 'failed' ? row.bar.body : undefined,
               history: person ? [{ at: row.updated, text: 'Waiting on approval' }] : undefined,
             })

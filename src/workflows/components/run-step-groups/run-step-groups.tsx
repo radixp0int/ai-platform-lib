@@ -10,12 +10,13 @@ import type { RunStepGroupsProps, StepFilter } from './types'
 // long), and the stage the run is on stays open. Filters and a search narrow it
 // to what matters: what needs you, what failed.
 
-const FILTERS: { id: StepFilter; label: string; test: (status: StepStatus) => boolean }[] = [
+const FILTERS: { id: StepFilter; label: string; test: (step: TraceStep) => boolean }[] = [
   { id: 'all', label: 'All', test: () => true },
-  { id: 'needs', label: 'Needs you', test: (s) => s === 'waiting' },
-  { id: 'failed', label: 'Failed', test: (s) => s === 'failed' },
-  { id: 'done', label: 'Done', test: (s) => s === 'done' || s === 'approved' },
-  { id: 'queued', label: 'Queued', test: (s) => s === 'queued' },
+  { id: 'needs', label: 'Needs you', test: (s) => s.status === 'waiting' },
+  // A declined approval lands on `failed` too, but it is an answer, not a failure.
+  { id: 'failed', label: 'Failed', test: (s) => s.status === 'failed' && s.kind !== 'human' },
+  { id: 'done', label: 'Done', test: (s) => s.status === 'done' || s.status === 'approved' },
+  { id: 'queued', label: 'Queued', test: (s) => s.status === 'queued' },
 ]
 
 const MARK: Partial<Record<StepStatus, string>> = {
@@ -70,7 +71,7 @@ export function RunStepGroups({
   }
   const test = FILTERS.find((f) => f.id === filter)!.test
   const shows = (step: TraceStep) =>
-    test(step.status) && (!needle || step.title.toLowerCase().includes(needle))
+    test(step) && (!needle || step.title.toLowerCase().includes(needle))
   const narrowed = filter !== 'all' || Boolean(needle)
 
   const stageOfSelected = trace.steps.find((step) => step.id === selectedId)?.stageId
@@ -101,7 +102,7 @@ export function RunStepGroups({
         </label>
         <div role="group" aria-label="Show" className="flex flex-wrap gap-1">
           {FILTERS.map((f) => {
-            const count = trace.steps.filter((step) => f.test(step.status)).length
+            const count = trace.steps.filter(f.test).length
             const on = filter === f.id
             return (
               <button

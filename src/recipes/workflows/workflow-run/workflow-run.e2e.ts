@@ -101,6 +101,21 @@ test.describe('Recipes/Workflow run, Details', () => {
     await expect(page.getByText('Approved: “Check clause 4”')).toBeVisible()
   })
 
+  test('Decline stops the run: nothing to retry, and what was queued is not run', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('default'))
+    await page.getByRole('button', { name: 'Decline' }).click()
+    await expect(toast(page)).toHaveText('Declined. The run stops here')
+    await expect(panel(page, 'Approve review memo').getByText('Declined').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Retry step' })).toHaveCount(0)
+    await expect(steps(page).getByRole('button', { name: /^Queued 0$/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Run again' })).toBeVisible()
+    // The failed system call is still the one failure.
+    await expect(steps(page).getByRole('button', { name: /^Failed 1$/ })).toBeVisible()
+  })
+
   test('a failed step opens on Trace, with Retry step on top', async ({ story, page }) => {
     await story.open(id('failed-step'))
     const step = panel(page, 'portal.notify')
