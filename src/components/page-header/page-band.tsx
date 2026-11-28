@@ -60,6 +60,7 @@ export function PageBand({
   description,
   breadcrumbs,
   actions,
+  facts,
   details,
   align = 'start',
   footer,
@@ -98,7 +99,12 @@ export function PageBand({
                 : 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5'
             }
           >
-            <div className={`flex min-w-0 flex-col gap-1.5 ${centred ? 'items-center' : ''}`}>
+            {/* With facts the line is long, so the column takes the room and wraps in it. */}
+            <div
+              className={`flex min-w-0 flex-col gap-1.5 ${centred ? 'items-center' : ''} ${
+                facts ? 'max-w-[760px] flex-1 basis-[32rem]' : ''
+              }`}
+            >
               {!centred && trail}
               <h1
                 className={`leading-tight font-light tracking-tight ${centred ? 'text-[34px] text-balance max-md:text-[28px]' : 'text-[28px]'}`}
@@ -132,6 +138,18 @@ export function PageBand({
                     </button>
                   )}
                 </p>
+              )}
+              {facts && facts.length > 0 && (
+                <dl
+                  className={`mt-2.5 flex flex-wrap gap-x-7 gap-y-2 ${centred ? 'justify-center' : ''}`}
+                >
+                  {facts.map((fact) => (
+                    <div key={fact.label} className="flex flex-col gap-0.5">
+                      <dt className="text-[12.5px] text-brand-200">{fact.label}</dt>
+                      <dd className="m-0 text-[13.5px] font-bold text-white">{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}

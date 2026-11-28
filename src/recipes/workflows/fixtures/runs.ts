@@ -4,6 +4,9 @@
 // a `RunTrace`, the record the Details view reads, plus where each step sits on
 // the canvas.
 import type { RunTrace, TraceStep } from '../../../workflows/components/run-trace'
+import type { WorkflowRunRow } from '../../../workflows/components/workflow-spec'
+import { VENDOR_CONTRACT_SPEC } from './vendor-contract-review'
+import { WORKFLOWS, stageIndex, type WorkflowRow } from './workflows'
 
 export type RunRecord = {
   trace: RunTrace
@@ -16,6 +19,8 @@ export type RunRecord = {
   waitingOn?: string
   /** The version the run started on. */
   version: string
+  /** What a finished run came to, when it wasn't simply done: "Declined". */
+  outcome?: string
   /** Each step's place on the canvas: column, then row within it. */
   layout: Record<string, [column: number, row: number]>
 }
@@ -37,7 +42,7 @@ const VENDOR_STAGES = [
   { id: 'gather', name: 'Gather' },
   { id: 'analyze', name: 'Analyze' },
   { id: 'approve', name: 'Approve' },
-  { id: 'decide', name: 'Decide & notify' },
+  { id: 'decide-and-notify', name: 'Decide & notify' },
 ]
 
 const VENDOR_STEPS: TraceStep[] = [
@@ -225,7 +230,7 @@ const VENDOR_STEPS: TraceStep[] = [
   }),
   step({
     id: 'draft-decision-letter',
-    stageId: 'decide',
+    stageId: 'decide-and-notify',
     kind: 'agent',
     title: 'Draft decision letter',
     status: 'queued',
@@ -235,7 +240,7 @@ const VENDOR_STEPS: TraceStep[] = [
   }),
   step({
     id: 'portal-notify',
-    stageId: 'decide',
+    stageId: 'decide-and-notify',
     kind: 'tool',
     title: 'portal.notify',
     mono: true,
@@ -527,8 +532,133 @@ export const SUPPLIER_RUN: RunRecord = {
   },
 }
 
-/** Every run the demo has, by workflow and run number. */
+// ── Every other run the lists link to ────────────────────────────────────────
+//
+// The three runs above are written out in full. The rest are derived from the
+// row that links to them, so no link in the demo opens an empty page.
+
+/** A live run, from its row on the runs list: a step per stage, and the current stage's own. */
+function runFromRow(row: WorkflowRow, runId: string): RunRecord {
+  const finished = !row.runId
+  const at = finished ? row.stages.length : stageIndex(row)
+  const layout: RunRecord['layout'] = {}
+  const steps = row.stages.flatMap((stage, i) => {
+    const own =
+      i === at
+        ? row.steps.map((s) => {
+            const person = s.state === 'needs' || s.state === 'waiting'
+            const mine = s.state === 'needs'
+            return step({
+              id: s.id,
+              stageId: stage.id,
+              kind: person ? 'human' : 'agent',
+              title: s.name,
+              status: person ? 'waiting' : (s.state as TraceStep['status']),
+              summary: person
+                ? `Waiting on ${mine ? 'you' : row.waitingOn?.full}`
+                : s.state === 'failed'
+                  ? row.nowSub
+                  : s.state.charAt(0).toUpperCase() + s.state.slice(1),
+              startedAt: s.state === 'queued' || s.state === 'skipped' ? undefined : i * 60,
+              duration: s.took ? Number.parseFloat(s.took) : person ? 600 : undefined,
+              assignee: person ? (mine ? 'You' : row.waitingOn?.full) : undefined,
+              due: person ? row.bar.body.replace(/^Due /, '') : undefined,
+              failure: s.state === 'failed' ? row.bar.body : undefined,
+              history: person ? [{ at: row.updated, text: 'Waiting on approval' }] : undefined,
+            })
+          })
+        : [
+            step({
+              id: `${stage.id}-stage`,
+              stageId: stage.id,
+              kind: 'agent',
+              title: stage.name,
+              status: i < at ? 'done' : 'queued',
+              summary: i < at ? 'Done' : 'Queued',
+              startedAt: i < at ? i * 60 : undefined,
+              duration: i < at ? 40 : undefined,
+            }),
+          ]
+    own.forEach((s, k) => {
+      layout[s.id] = [i, k]
+    })
+    return own
+  })
+  return {
+    workflowId: row.id,
+    subject: finished ? 'Last run' : row.subject,
+    facts: finished
+      ? `${row.lastRun?.line.replace(/^Run \d+ · /, '')} · ${row.version}`
+      : `Started by ${row.startedBy} · updated ${row.updated} · ${row.version}`,
+    waitingOn: row.waitingOn?.short,
+    version: row.version,
+    layout,
+    trace: {
+      id: runId,
+      workflow: row.name,
+      title: row.subject,
+      state: finished
+        ? 'done'
+        : row.status === 'failed'
+          ? 'failed'
+          : row.status === 'running'
+            ? 'running'
+            : 'waiting',
+      startedBy: row.startedBy,
+      startedLabel: row.updated,
+      elapsed: 0,
+      stages: row.stages.map(({ id, name }) => ({ id, name })),
+      steps,
+    },
+  }
+}
+
+/** A past vendor contract review, from its row on the workflow's Runs tab. */
+function pastVendorRun(row: WorkflowRunRow): RunRecord {
+  const stopped = row.state === 'stopped'
+  const declined = row.result === 'Declined'
+  const after = ['draft-decision-letter', 'portal-notify']
+  return {
+    ...VENDOR_RUN_DONE,
+    subject: row.name,
+    facts: `Started ${row.started} by ${row.startedBy} · took ${row.took} · v12`,
+    outcome: stopped ? row.result : undefined,
+    trace: {
+      ...VENDOR_RUN_DONE.trace,
+      id: row.id,
+      title: row.name,
+      startedBy: row.startedBy,
+      startedLabel: row.started,
+      steps: stopped
+        ? VENDOR_RUN_DONE.trace.steps.map((s) =>
+            s.id === 'approve-review-memo'
+              ? {
+                  ...s,
+                  status: declined ? 'failed' : 'changes',
+                  summary: row.result,
+                  output: row.result,
+                  history: [{ at: row.started, text: row.result }],
+                }
+              : after.includes(s.id)
+                ? { ...s, status: 'skipped', startedAt: undefined, summary: 'Not run' }
+                : s,
+          )
+        : VENDOR_RUN_DONE.trace.steps,
+    },
+  }
+}
+
+/** Every run written out in full, by workflow and run number. */
 export const RUNS: RunRecord[] = [VENDOR_RUN, VENDOR_RUN_DONE, SUPPLIER_RUN]
 
-export const findRun = (workflowId: string, runId: string) =>
-  RUNS.find((run) => run.workflowId === workflowId && run.trace.id === runId)
+export function findRun(workflowId: string, runId: string): RunRecord | undefined {
+  const written = RUNS.find((run) => run.workflowId === workflowId && run.trace.id === runId)
+  if (written) return written
+  if (workflowId === VENDOR_CONTRACT_SPEC.id) {
+    const past = VENDOR_CONTRACT_SPEC.runs.find((row) => row.id === runId)
+    if (past) return pastVendorRun(past)
+  }
+  const row = WORKFLOWS.find((w) => w.id === workflowId)
+  if (!row || (row.runId !== runId && row.lastRun?.id !== runId)) return undefined
+  return runFromRow(row, runId)
+}

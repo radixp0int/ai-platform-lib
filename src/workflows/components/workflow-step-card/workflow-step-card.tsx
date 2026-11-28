@@ -12,9 +12,95 @@ import type { WorkflowStepCardProps } from './types'
 // A definition, not a run: no values, no status. Where an input comes from is
 // the point, since that is what tells you how the steps depend on one another.
 
-export function WorkflowStepCard({ step, titleOf, className = '' }: WorkflowStepCardProps) {
+export function WorkflowStepCard({
+  step,
+  titleOf,
+  layout = 'card',
+  stage,
+  actions,
+  className = '',
+}: WorkflowStepCardProps) {
   const inputs = step.io?.inputs ?? []
   const outputs = step.io?.outputs ?? []
+  const from = (input: (typeof inputs)[number]) =>
+    'run' in input.from
+      ? 'From the run’s inputs'
+      : `From ${titleOf?.(input.from.step) ?? input.from.step}`
+
+  if (layout === 'panel') {
+    return (
+      <section aria-label="Step details" className={`@container min-w-0 ${className}`}>
+        <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 @max-[44rem]:grid-cols-1">
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold tracking-[0.04em] text-ink-soft uppercase">
+                <KindIcon kind={step.kind} size={16} />
+                {STEP_KIND_LABEL[step.kind]}
+              </span>
+              {stage && <span className="text-xs text-ink-soft">{stage}</span>}
+              {step.sometimes && (
+                <span className="text-xs text-ink-soft">· Runs only sometimes</span>
+              )}
+            </div>
+            <h3
+              className={`m-0 text-[19px] leading-snug font-extrabold break-words text-ink-strong ${
+                step.kind === 'tool' ? 'font-mono' : ''
+              }`}
+            >
+              {step.title}
+            </h3>
+            <p className="m-0 text-[13.5px] leading-normal text-ink">{step.does}</p>
+            {step.facts && step.facts.length > 0 && (
+              <DescriptionList
+                rows={step.facts}
+                className="m-0 mt-1 flex flex-col gap-1.5 rounded-surface border border-line bg-panel-solid px-3.5 py-3"
+                rowClassName="flex justify-between gap-3 text-[13px]"
+                termClassName="text-ink-soft"
+                detailClassName="m-0 text-right font-bold text-ink-strong"
+              />
+            )}
+            {actions && <div className="mt-2 flex flex-wrap gap-2">{actions}</div>}
+          </div>
+          <div className="grid min-w-0 grid-cols-2 content-start gap-4.5 @max-[28rem]:grid-cols-1">
+            <div role="group" aria-label="Needs" className="flex min-w-0 flex-col gap-2">
+              <SectionLabel>Needs</SectionLabel>
+              {inputs.map((input) => (
+                <span key={input.name} className="flex min-w-0 flex-col gap-0.5">
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-[12.5px] font-medium break-all text-ink-strong">
+                      {input.name}
+                    </span>
+                    <IoTypePill type={input.type} />
+                  </span>
+                  <span className="text-xs text-ink-soft">{from(input)}</span>
+                </span>
+              ))}
+              {inputs.length === 0 && (
+                <p className="m-0 text-[12.5px] text-ink-soft">Nothing: it starts the run.</p>
+              )}
+            </div>
+            <div role="group" aria-label="Produces" className="flex min-w-0 flex-col gap-2">
+              <SectionLabel>Produces</SectionLabel>
+              {outputs.map((output) => (
+                <span key={output.name} className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-[12.5px] font-medium break-all text-ink-strong">
+                    {output.name}
+                  </span>
+                  <IoTypePill type={output.type} />
+                </span>
+              ))}
+              {outputs.length === 0 && (
+                <p className="m-0 text-[12.5px] text-ink-soft">
+                  Nothing new: it sends what it was given.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <article
       className={`flex min-w-0 flex-col gap-2.5 rounded-surface border bg-panel-solid px-4 py-3.5 ${
@@ -57,11 +143,7 @@ export function WorkflowStepCard({ step, titleOf, className = '' }: WorkflowStep
                   </span>
                   <IoTypePill type={input.type} />
                 </span>
-                <span className="text-xs text-ink-soft">
-                  {'run' in input.from
-                    ? 'From the run’s inputs'
-                    : `From ${titleOf?.(input.from.step) ?? input.from.step}`}
-                </span>
+                <span className="text-xs text-ink-soft">{from(input)}</span>
               </span>
             ))}
           </div>

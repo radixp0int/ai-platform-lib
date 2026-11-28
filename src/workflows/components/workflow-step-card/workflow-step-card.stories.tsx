@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Button } from '../../../primitives/button'
 import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
 import type { WorkflowStepSpec } from '../workflow-spec'
 import { WorkflowStepCard } from './workflow-step-card'
@@ -48,3 +49,23 @@ export const Trigger: Story = { args: { step: step('trigger') } }
 
 /** Without a lookup, an input names the step id it comes from. */
 export const WithoutTitles: Story = { args: { titleOf: undefined } }
+
+/**
+ * `layout="panel"`: the step picked on a diagram. What it does and its facts on
+ * the left with the host's buttons, what it needs and produces beside it.
+ */
+export const Panel: Story = {
+  args: {
+    step: step('approve'),
+    layout: 'panel',
+    stage: 'Approve',
+    actions: <Button variant="secondary">Edit this step</Button>,
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-[56rem] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
+}

@@ -5,9 +5,11 @@ import { useMemo } from 'react'
 import { PlaceholderPage } from '../app-shell/pages/PlaceholderPage'
 import { usePlatform } from '../app-shell/platform-context'
 import { findRun } from './fixtures/runs'
+import { VENDOR_CONTRACT_SPEC } from './fixtures/vendor-contract-review'
 import { WORKFLOWS } from './fixtures/workflows'
 import { linksFor } from './links'
 import { WorkflowsPage } from './runs-list/workflows-page'
+import { WorkflowPage } from './workflow-detail/workflow-page'
 import { WorkflowRunPage, type RunView } from './workflow-run/workflow-run-page'
 
 export type WorkflowsRouteProps = {
@@ -43,6 +45,17 @@ export function WorkflowsRoute({ path }: WorkflowsRouteProps) {
         log={params.get('log') === 'open'}
         links={links}
         onRetry={() => go(`${base}${path}`)}
+      />
+    )
+  }
+  // Only the vendor contract review is written up as a page of its own.
+  if (row?.id === VENDOR_CONTRACT_SPEC.id && !parts[2]) {
+    const tab = params.get('tab')
+    return (
+      <WorkflowPage
+        key={path}
+        tab={tab === 'runs' || tab === 'versions' ? tab : undefined}
+        links={links}
       />
     )
   }

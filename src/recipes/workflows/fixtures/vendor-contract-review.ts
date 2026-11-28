@@ -1,12 +1,12 @@
 // The vendor contract review workflow, as its detail page reads it (board
 // WfDetailB): five stages and twelve steps, who decides, its runs and versions.
-// Step ids match the live run's (./vendor-contract-run.ts), so a step picked on
+// Step ids match the live run's (./runs.ts), so a step picked on
 // the detail page is the same step on the canvas.
 import type { WorkflowSpec, WorkflowStepSpec } from '../../../workflows/components/workflow-spec'
 
 const step = (s: WorkflowStepSpec): WorkflowStepSpec => s
 
-const request = { step: 'trigger', output: 'request' }
+const request = { step: 'request-received', output: 'request' }
 
 export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
   id: 'vendor-contract-review',
@@ -19,8 +19,8 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
   nextVersion: 'v13',
   liveRun: {
     state: 'waiting',
-    title: 'Live run · Harbor Street Supply Co. · $450,000',
-    sub: 'Stage 4 of 5, Approve · waiting on Dana W., due in 3h 40m',
+    title: 'Live run · Harbor Street Supply Co.',
+    sub: 'Stage 4 of 5, Approve · waiting on you, due in 3h 40m',
   },
   stages: [
     {
@@ -31,7 +31,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
       columns: [
         [
           step({
-            id: 'trigger',
+            id: 'request-received',
             kind: 'trigger',
             title: 'Request received',
             does: 'Starts the run when a completed request is posted from the vendor portal.',
@@ -40,7 +40,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
             io: { inputs: [], outputs: [{ name: 'request', type: 'file' }] },
           }),
           step({
-            id: 'intake',
+            id: 'intake-agent',
             kind: 'agent',
             title: 'Intake agent',
             does: 'Classifies the request and pulls out the fields the later steps need.',
@@ -62,7 +62,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
       columns: [
         [
           step({
-            id: 'registry',
+            id: 'vendor-registry-pull',
             kind: 'tool',
             title: 'vendor_registry.pull',
             does: 'Pulls the supplier rating and any flags from the vendor registry.',
@@ -70,13 +70,13 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
             handsOn: 'The supplier rating.',
             io: {
               inputs: [
-                { name: 'vendor', type: 'text', from: { step: 'intake', output: 'fields' } },
+                { name: 'vendor', type: 'text', from: { step: 'intake-agent', output: 'fields' } },
               ],
               outputs: [{ name: 'rating', type: 'number' }],
             },
           }),
           step({
-            id: 'financials',
+            id: 'review-financials',
             kind: 'agent',
             title: 'Review financials',
             does: 'Reads three years of statements and works out the margin cover.',
@@ -88,7 +88,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
             },
           }),
           step({
-            id: 'owners',
+            id: 'owners-verify',
             kind: 'tool',
             title: 'owners.verify',
             does: 'Checks the vendor’s owners against the registry.',
@@ -96,7 +96,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
             handsOn: 'The verified owners.',
             io: {
               inputs: [
-                { name: 'vendor', type: 'text', from: { step: 'intake', output: 'fields' } },
+                { name: 'vendor', type: 'text', from: { step: 'intake-agent', output: 'fields' } },
               ],
               outputs: [{ name: 'owners', type: 'list' }],
             },
@@ -112,7 +112,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
       columns: [
         [
           step({
-            id: 'risk',
+            id: 'risk-scoring',
             kind: 'agent',
             title: 'Risk scoring',
             does: 'Grades the contract from 1 to 10 with the risk model.',
@@ -120,18 +120,22 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
             handsOn: 'A risk grade.',
             io: {
               inputs: [
-                { name: 'rating', type: 'number', from: { step: 'registry', output: 'rating' } },
+                {
+                  name: 'rating',
+                  type: 'number',
+                  from: { step: 'vendor-registry-pull', output: 'rating' },
+                },
                 {
                   name: 'financials',
                   type: 'object',
-                  from: { step: 'financials', output: 'financials' },
+                  from: { step: 'review-financials', output: 'financials' },
                 },
               ],
               outputs: [{ name: 'risk_grade', type: 'number' }],
             },
           }),
           step({
-            id: 'memo',
+            id: 'draft-review-memo',
             kind: 'agent',
             title: 'Draft review memo',
             does: 'Writes the review memo and its recommendation.',
@@ -142,7 +146,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
                 {
                   name: 'risk_grade',
                   type: 'number',
-                  from: { step: 'risk', output: 'risk_grade' },
+                  from: { step: 'risk-scoring', output: 'risk_grade' },
                 },
               ],
               outputs: [{ name: 'review_memo', type: 'file' }],
@@ -159,7 +163,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
       columns: [
         [
           step({
-            id: 'policy',
+            id: 'policy-check',
             kind: 'decision',
             title: 'Policy check',
             does: 'Routes the run by contract size and any policy exceptions.',
@@ -175,12 +179,12 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
                 {
                   name: 'risk_grade',
                   type: 'number',
-                  from: { step: 'risk', output: 'risk_grade' },
+                  from: { step: 'risk-scoring', output: 'risk_grade' },
                 },
                 {
                   name: 'review_memo',
                   type: 'file',
-                  from: { step: 'memo', output: 'review_memo' },
+                  from: { step: 'draft-review-memo', output: 'review_memo' },
                 },
               ],
               outputs: [
@@ -192,7 +196,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
         ],
         [
           step({
-            id: 'approve',
+            id: 'approve-review-memo',
             kind: 'human',
             title: 'Approve review memo',
             does: 'The buyer reviews the memo and any policy exception, then approves, asks for changes or declines.',
@@ -208,17 +212,17 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
                 {
                   name: 'review_memo',
                   type: 'file',
-                  from: { step: 'memo', output: 'review_memo' },
+                  from: { step: 'draft-review-memo', output: 'review_memo' },
                 },
                 {
                   name: 'risk_grade',
                   type: 'number',
-                  from: { step: 'risk', output: 'risk_grade' },
+                  from: { step: 'risk-scoring', output: 'risk_grade' },
                 },
                 {
                   name: 'exceptions',
                   type: 'list',
-                  from: { step: 'policy', output: 'exceptions' },
+                  from: { step: 'policy-check', output: 'exceptions' },
                 },
               ],
               outputs: [
@@ -228,7 +232,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
             },
           }),
           step({
-            id: 'senior',
+            id: 'senior-buyer-review',
             kind: 'human',
             title: 'Senior buyer review',
             sometimes: true,
@@ -244,12 +248,12 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
                 {
                   name: 'review_memo',
                   type: 'file',
-                  from: { step: 'memo', output: 'review_memo' },
+                  from: { step: 'draft-review-memo', output: 'review_memo' },
                 },
                 {
                   name: 'exceptions',
                   type: 'list',
-                  from: { step: 'policy', output: 'exceptions' },
+                  from: { step: 'policy-check', output: 'exceptions' },
                 },
               ],
               outputs: [{ name: 'decision', type: 'choice' }],
@@ -266,7 +270,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
       columns: [
         [
           step({
-            id: 'letter',
+            id: 'draft-decision-letter',
             kind: 'agent',
             title: 'Draft decision letter',
             does: 'Writes the letter that tells the vendor the decision.',
@@ -274,13 +278,17 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
             handsOn: 'The decision letter.',
             io: {
               inputs: [
-                { name: 'decision', type: 'choice', from: { step: 'approve', output: 'decision' } },
+                {
+                  name: 'decision',
+                  type: 'choice',
+                  from: { step: 'approve-review-memo', output: 'decision' },
+                },
               ],
               outputs: [{ name: 'decision_letter', type: 'file' }],
             },
           }),
           step({
-            id: 'notify',
+            id: 'portal-notify',
             kind: 'tool',
             title: 'portal.notify',
             does: 'Posts the decision and the letter back to the vendor portal.',
@@ -291,7 +299,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
                 {
                   name: 'decision_letter',
                   type: 'file',
-                  from: { step: 'letter', output: 'decision_letter' },
+                  from: { step: 'draft-decision-letter', output: 'decision_letter' },
                 },
               ],
               outputs: [],
@@ -381,9 +389,9 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
   runs: [
     {
       id: '4821',
-      name: 'Harbor Street Supply Co. · $450,000',
+      name: 'Harbor Street Supply Co.',
       startedBy: 'You',
-      result: 'Waiting on Dana W.',
+      result: 'Waiting on you',
       state: 'waiting',
       stagesDone: 3,
       progress: 'Stage 4 of 5 · Approve',
@@ -391,7 +399,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
     },
     {
       id: '4819',
-      name: 'Copperleaf Farms · $310,000',
+      name: 'Copperleaf Farms',
       startedBy: 'Marcus Lee',
       result: 'Approved',
       state: 'done',
@@ -402,7 +410,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
     },
     {
       id: '4816',
-      name: 'Northwind Supply · $120,000',
+      name: 'Northwind Supply',
       startedBy: 'Dana Whitfield',
       result: 'Approved with conditions',
       state: 'done',
@@ -413,7 +421,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
     },
     {
       id: '4812',
-      name: 'Kestrel Analytics · $640,000',
+      name: 'Kestrel Analytics',
       startedBy: 'Owen Blake',
       result: 'Approved by a senior buyer',
       state: 'done',
@@ -424,7 +432,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
     },
     {
       id: '4809',
-      name: 'Ridgeline Dental · $220,000',
+      name: 'Ridgeline Dental',
       startedBy: 'Dana Whitfield',
       result: 'Sent back for changes',
       state: 'stopped',
@@ -435,7 +443,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
     },
     {
       id: '4803',
-      name: 'Brightwater Labs · $95,000',
+      name: 'Brightwater Labs',
       startedBy: 'Marcus Lee',
       result: 'Declined',
       state: 'stopped',
@@ -446,7 +454,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
     },
     {
       id: '4799',
-      name: 'Oakmont Freight · $410,000',
+      name: 'Oakmont Freight',
       startedBy: 'Dana Whitfield',
       result: 'Approved',
       state: 'done',
@@ -457,7 +465,7 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
     },
     {
       id: '4794',
-      name: 'Lumen Print Co. · $180,000',
+      name: 'Lumen Print Co.',
       startedBy: 'Owen Blake',
       result: 'Approved',
       state: 'done',
@@ -487,6 +495,15 @@ export const VENDOR_CONTRACT_SPEC: WorkflowSpec = {
 
 /** The live run's progress over the shape: steps it has finished, and the one it waits on. */
 export const VENDOR_CONTRACT_LIVE = {
-  done: ['trigger', 'intake', 'registry', 'financials', 'owners', 'risk', 'memo', 'policy'],
-  current: 'approve',
+  done: [
+    'request-received',
+    'intake-agent',
+    'vendor-registry-pull',
+    'review-financials',
+    'owners-verify',
+    'risk-scoring',
+    'draft-review-memo',
+    'policy-check',
+  ],
+  current: 'approve-review-memo',
 }

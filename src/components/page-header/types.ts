@@ -43,6 +43,11 @@ export type PageBandProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
    * for secondary actions and `inverse-solid` for the one primary action.
    */
   actions?: ReactNode
+  /**
+   * A row of labelled facts under the description: "Owner", "Version". For a
+   * page about one thing, such as a workflow.
+   */
+  facts?: { label: string; value: ReactNode }[]
   /** A "Show details" link at the end of the description, and the strip it opens. */
   details?: PageBandDetails
   /**

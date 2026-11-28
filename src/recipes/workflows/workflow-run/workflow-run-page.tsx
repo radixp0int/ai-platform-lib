@@ -112,7 +112,7 @@ function runStatus(run: RunRecord): {
   if (trace.state === 'failed')
     return { label: `Failed at ${failedSteps(trace)[0]?.title ?? 'a step'}`, tone: 'failed' }
   if (trace.state === 'running') return { label: 'Running', tone: 'running' }
-  return { label: 'Done', tone: 'done' }
+  return { label: run.outcome ?? 'Done', tone: 'done' }
 }
 
 const PILL = {
