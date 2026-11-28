@@ -3,6 +3,50 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-28 — Recipes: Workflows from Finals 2.0
+
+Three new recipes inside the shared app shell. The old Workflows/Recipes stories
+stay until the cleanup PR.
+
+- **Recipes/Workflows** is the shell's `workflows` route: every workflow and its
+  live run. A `PageBand` with Show summary over a `DataGrid`: status pill, a
+  stage bar that turns continuous past twelve stages, what is happening now,
+  Review where a run needs you or failed, Open live run, View workflow and a
+  More actions menu ending in Cancel run…. Rows are edged orange where a person
+  is awaited and red where a step failed. A chevron opens a row into the stage
+  line and step chain around the current step, what the run waits on, the latest
+  events and Open run log / Open run details.
+- **Recipes/Workflow run** (`/workflows/<id>/runs/<run>`) is one page with two
+  views, Canvas and Details. Details groups the steps under their stages beside
+  the selected step, with an approval or failed bar on top. A run that needs you
+  opens on that step; a failed step opens on Trace; a finished run offers Run
+  again. Below 900px the list and the step take turns.
+- **Recipes/Workflow detail** (`/workflows/<id>`): the facts, the live run as a
+  square status strip, Overview (a diagram whose steps open a Needs / Produces
+  panel), Runs, each opening its run page, and Versions.
+- The shell's Workflows panel groups workflows by where their live run stands,
+  and the rail says **Workflows**, not Flows.
+
+Library changes:
+
+- **`RunGlance`**, **`RunStepGroups`** and **`WorkflowDiagram`** (new, in
+  `ai-platform-lib/workflows`): a run at a glance, a run's steps grouped by
+  stage, and a workflow's shape with every step named and pickable.
+- **`RowActions`** (new, `components/row-actions`): a row's text button, icon
+  buttons and More actions menu. Tenants uses it too.
+- **`DataTable`** takes `expandToggle="button"`: a chevron opens the row, the row
+  click does nothing, and an open row with no `rowTone` has no rail.
+- **`PageBand`** takes `facts`, a row of labelled facts under the description.
+- **`StageProgress`** takes `current="failed"`, `failed` (stages with a failed
+  step), `names` and `tone="inverse"`, and draws one continuous bar past twelve
+  stages.
+- **`TraceInspector`** gains a Summary tab (`notes`, `history` on a step), facts
+  by step kind, and `actions`, `statusLabel` and `context`. A `TraceCall` can be
+  `failed`.
+- **`WorkflowStepCard`** takes `layout="panel"` with `stage` and `actions`.
+- **`DecisionForm`** takes `noteRequiredFor`, so Request changes can need a note.
+- **`MENU_STATUS_DOT`** is exported from the side menu.
+
 ## 2026-11-27 — DataTable: row tones
 
 - **`DataTable` and `DataGrid` take `rowTone(row)`.** It returns `'error'`,
