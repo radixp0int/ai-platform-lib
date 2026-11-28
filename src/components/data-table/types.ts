@@ -154,7 +154,8 @@ export type DataTableProps<T> = {
    * What opens a row. `row` (default): a click anywhere on it, or its name
    * button. `button`: a chevron button of its own at the start of the row,
    * named by `labels.expandRow`, and the row itself stays inert. Use `button`
-   * for rows full of links, where a click on the row should open nothing.
+   * for rows full of links, where a click on the row should open nothing. An
+   * open row then draws no brand rail: only `rowTone` colours its edge.
    */
   expandToggle?: 'row' | 'button'
 

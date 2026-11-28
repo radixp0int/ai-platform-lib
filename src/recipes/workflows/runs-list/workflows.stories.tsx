@@ -72,6 +72,24 @@ export const Expanded: Story = {
   },
 }
 
+/**
+ * The row edges: orange down a row that needs you or waits on someone, red down
+ * a failed run, none on a running or idle one. The edge runs on down the opened
+ * area.
+ */
+export const RowEdges: Story = {
+  args: {
+    renderSpace: hosted({
+      defaultExpanded: [
+        'vendor-contract-review',
+        'invoice-processing',
+        'incident-triage',
+        'support-escalation',
+      ],
+    }),
+  },
+}
+
 /** RunsD4: twelve stages and twenty stages, windowed to the current stage. */
 export const LongWorkflows: Story = {
   args: {

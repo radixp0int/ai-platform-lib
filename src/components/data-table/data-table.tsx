@@ -395,10 +395,11 @@ export function DataTableView<T>({
                 const panelId = `${baseId}-panel-${id}`
                 const [first, ...rest] = columns
                 const tone = rowTone?.(row)
-                // The state edge, or for an open row with no tone, the brand rail.
+                // The state edge, or for an open row with no tone, the brand rail. With a
+                // chevron the chevron says the row is open, so the edge is the state's alone.
                 const edge = tone
                   ? ROW_TONE_EDGE[tone]
-                  : isOpen
+                  : isOpen && !chevron
                     ? 'shadow-[inset_3px_0_0_var(--brand-solid)]'
                     : ''
 

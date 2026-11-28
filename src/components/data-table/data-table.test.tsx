@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { DataTable } from './data-table'
 import { ROW_TONE_EDGE, type RowTone } from './row-tone'
@@ -93,6 +93,28 @@ describe('DataTable rowTone', () => {
     expect(row.className).not.toContain('var(--brand-solid)]')
     const panel = screen.getByText('Detail for Failed run').closest('tr')!
     expect(panel.className).toContain(ROW_TONE_EDGE.error)
+  })
+
+  it('with a chevron toggle, only the chevron opens a row and an untoned open row has no rail', () => {
+    const changed: string[][] = []
+    const props: Partial<DataTableProps<Row>> = {
+      expandToggle: 'button',
+      expandedIds: ['c'],
+      onExpandedChange: (ids) => changed.push(ids),
+      renderExpanded: (r) => <p>Detail for {r.name}</p>,
+      rowLabel: (r) => r.name,
+    }
+    table(props)
+    expect(rowOf('Plain run').className).not.toContain('shadow-')
+    const panel = screen.getByText('Detail for Plain run').closest('tr')!
+    expect(panel.className).not.toContain('shadow-')
+
+    fireEvent.click(rowOf('Failed run'))
+    expect(changed).toEqual([])
+    const chevron = screen.getByRole('button', { name: /Failed run/ })
+    expect(chevron).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(chevron)
+    expect(changed).toEqual([['c', 'a']])
   })
 
   it('an open row with no tone keeps the brand rail', () => {

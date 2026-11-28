@@ -21,7 +21,7 @@ import {
   type FilterTerm,
   type FilterTermField,
 } from '../../../components/data-grid'
-import { sortRows, type Column } from '../../../components/data-table'
+import { sortRows, type Column, type RowTone } from '../../../components/data-table'
 import type { FilterField } from '../../../components/filter-panel'
 import { PageBand, type PageBandStat } from '../../../components/page-header'
 import type { Sort } from '../../../components/paging'
@@ -80,6 +80,13 @@ const PILL: Record<WorkflowStatus, PillTone> = {
   failed: 'danger',
   running: 'brand',
   idle: 'neutral',
+}
+
+/** The edge down a row's left side: a run that waits on a person, or one that failed. */
+const ROW_TONE: Partial<Record<WorkflowStatus, RowTone>> = {
+  needs: 'warning',
+  waiting: 'warning',
+  failed: 'error',
 }
 
 /** The current stage's colour: orange when it waits on a person, red when a step failed. */
@@ -585,11 +592,7 @@ export function WorkflowsPage({
           rows={ready ? pageRows : []}
           rowId={(w) => w.id}
           rowLabel={(w) => w.name}
-          // TODO(rowTone): once DataTable's `rowTone` (branch claude/row-status-edge-b95de3)
-          // is on main, pass it so a row that needs a person gets the orange edge
-          // and a failed one the red:
-          //   rowTone={(w) => w.status === 'failed' ? 'error'
-          //     : w.status === 'needs' || w.status === 'waiting' ? 'warning' : undefined}
+          rowTone={(w) => ROW_TONE[w.status]}
           renderExpanded={expandedRow}
           expandToggle="button"
           expandedIds={expanded}

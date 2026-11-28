@@ -191,6 +191,32 @@ export const ExpandableRows: Story = {
 }
 
 /**
+ * `expandToggle="button"`: a chevron opens the row and a click on the row does
+ * nothing, for rows full of links. An open row has no brand rail; only
+ * `rowTone` colours its edge.
+ */
+export const ExpandWithButton: Story = {
+  render: function ExpandButtonStory(args) {
+    const [expanded, setExpanded] = useState<string[]>([TENANTS[0].id])
+    return (
+      <DataTable
+        {...args}
+        expandToggle="button"
+        rowLabel={(t) => t.name}
+        labels={{ expandRow: (name) => `Show more about ${name}` }}
+        expandedIds={expanded}
+        onExpandedChange={setExpanded}
+        renderExpanded={(t) => (
+          <Detail label="Region">
+            <span className="font-bold">{t.region}</span>
+          </Detail>
+        )}
+      />
+    )
+  },
+}
+
+/**
  * `rowActionsVisible="always"`: the actions are on every row, not only on hover.
  * For a list whose action is the point of the row.
  */

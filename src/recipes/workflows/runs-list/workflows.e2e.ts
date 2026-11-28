@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../../../../tests/story'
 
 const id = (name: string) => `recipes-workflows--${name}`
@@ -175,6 +175,47 @@ test.describe('Recipes/Workflows, an opened row', () => {
     ).toBeVisible()
     await expect(page.getByText('Dec 1, 06:00, on its trigger')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Start a run' })).toBeVisible()
+  })
+})
+
+test.describe('Recipes/Workflows, row edges', () => {
+  /** The 3px inset edge, if the row's computed shadow draws one. */
+  const edgeOf = (locator: Locator) =>
+    locator.evaluate((node) => {
+      const shadow = getComputedStyle(node).boxShadow
+      return shadow.includes('3px 0px 0px 0px inset') ? shadow : 'none'
+    })
+
+  test('orange where a person is awaited, red where a step failed, none otherwise', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('row-edges'))
+    for (const [name, tone] of [
+      ['Vendor contract review', 'warning'],
+      ['Support escalation', 'warning'],
+      ['Invoice processing', 'error'],
+    ] as const) {
+      await expect(row(page, name)).toHaveAttribute('data-tone', tone)
+      expect(await edgeOf(row(page, name))).not.toBe('none')
+    }
+    for (const name of ['Incident triage', 'Supplier compliance refresh']) {
+      await expect(row(page, name)).not.toHaveAttribute('data-tone')
+      expect(await edgeOf(row(page, name))).toBe('none')
+    }
+    expect(await edgeOf(row(page, 'Invoice processing'))).not.toBe(
+      await edgeOf(row(page, 'Vendor contract review')),
+    )
+  })
+
+  test('the edge runs down the opened area too', async ({ story, page }) => {
+    await story.open(id('row-edges'))
+    for (const name of ['Vendor contract review', 'Invoice processing']) {
+      const opened = row(page, name).locator('xpath=following-sibling::tr[1]')
+      expect(await edgeOf(opened)).toBe(await edgeOf(row(page, name)))
+    }
+    const running = row(page, 'Incident triage').locator('xpath=following-sibling::tr[1]')
+    expect(await edgeOf(running)).toBe('none')
   })
 })
 
