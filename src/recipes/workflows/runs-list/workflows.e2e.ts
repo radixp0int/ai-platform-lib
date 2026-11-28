@@ -178,6 +178,34 @@ test.describe('Recipes/Workflows, an opened row', () => {
   })
 })
 
+test.describe('Recipes/Workflows, columns', () => {
+  /** The width of a column's header, or 0 when the column is not drawn. */
+  const widthOf = async (page: Page, name: RegExp) => {
+    const header = table(page).getByRole('columnheader', { name })
+    return (await header.count()) ? ((await header.boundingBox())?.width ?? 0) : 0
+  }
+
+  for (const [width, panel, updated, now] of [
+    [1440, 'default', true, true],
+    [1280, 'default', false, true],
+    [1024, 'tablet', false, true],
+    [834, 'portrait', false, false],
+  ] as const) {
+    test(`at ${width} wide every column drawn has room to read`, async ({ story, page }) => {
+      await page.setViewportSize({ width, height: 1000 })
+      await story.open(id(panel))
+      await expect(bodyRows(page).first()).toBeVisible()
+      expect(await widthOf(page, /^Workflow/)).toBeGreaterThanOrEqual(110)
+      expect(await widthOf(page, /^Live run/)).toBeGreaterThanOrEqual(110)
+      expect(await widthOf(page, /^Progress/)).toBeGreaterThanOrEqual(130)
+      if (now) expect(await widthOf(page, /^Now/)).toBeGreaterThanOrEqual(110)
+      else expect(await widthOf(page, /^Now/)).toBe(0)
+      if (updated) expect(await widthOf(page, /^Updated/)).toBeGreaterThanOrEqual(90)
+      else expect(await widthOf(page, /^Updated/)).toBe(0)
+    })
+  }
+})
+
 test.describe('Recipes/Workflows, row edges', () => {
   /** The 3px inset edge, if the row's computed shadow draws one. */
   const edgeOf = (locator: Locator) =>

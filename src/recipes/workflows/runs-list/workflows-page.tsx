@@ -82,6 +82,10 @@ const PILL: Record<WorkflowStatus, PillTone> = {
   idle: 'neutral',
 }
 
+// The columns give way by the room the grid has, not by the window: the side
+// menu takes 260px of it when open. Updated goes first (below 60rem), then Now
+// (below 46rem); Live run and the stage bar always stay. See `columns`.
+
 /** The edge down a row's left side: a run that waits on a person, or one that failed. */
 const ROW_TONE: Partial<Record<WorkflowStatus, RowTone>> = {
   needs: 'warning',
@@ -170,13 +174,14 @@ export function WorkflowsPage({
         id: 'name',
         header: 'Workflow',
         sortKey: 'name',
-        width: '22%',
+        headerClassName: '!px-2.5 w-[17.5%] @max-[46rem]:w-[22%]',
+        cellClassName: '!px-2.5',
         cell: (w) => (
           <span className="flex min-w-0 flex-col">
             <Link
               variant="plain"
               href={links.workflow(w)}
-              className="truncate text-[13.5px] font-bold text-ink-strong hover:underline"
+              className="line-clamp-2 text-[13.5px] leading-snug font-bold text-ink-strong hover:underline"
             >
               {w.name}
             </Link>
@@ -191,7 +196,8 @@ export function WorkflowsPage({
         header: 'Live run',
         sortKey: 'status',
         sortValue: (w) => STATUSES.indexOf(w.status),
-        width: '21%',
+        headerClassName: '!px-2.5 w-[16.5%] @max-[46rem]:w-[20%]',
+        cellClassName: '!px-2.5',
         cell: (w) => (
           <span className="flex min-w-0 flex-col items-start gap-1">
             <Pill size="sm" tone={PILL[w.status]} dot>
@@ -223,7 +229,8 @@ export function WorkflowsPage({
       {
         id: 'progress',
         header: 'Progress',
-        width: '11.5rem',
+        headerClassName: '!px-2.5 w-35',
+        cellClassName: '!px-2.5',
         cell: (w) => (
           <span className="flex min-w-0 flex-col gap-1.5">
             <StageProgress
@@ -232,7 +239,7 @@ export function WorkflowsPage({
               current={CURRENT[w.status]}
               className="w-[120px] max-w-full"
             />
-            <span aria-hidden className="truncate text-xs text-ink-soft">
+            <span aria-hidden className="line-clamp-2 text-xs leading-snug text-ink-soft">
               {stageLine(w)}
             </span>
           </span>
@@ -241,10 +248,13 @@ export function WorkflowsPage({
       {
         id: 'now',
         header: 'Now',
-        hideBelow: 'lg',
+        headerClassName: '!px-2.5 @max-[46rem]:hidden',
+        cellClassName: '!px-2.5 @max-[46rem]:hidden',
         cell: (w) => (
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[13px] font-bold text-ink-strong">{w.now}</span>
+            <span className="line-clamp-2 text-[13px] leading-snug font-bold text-ink-strong">
+              {w.now}
+            </span>
             <span className="truncate text-xs text-ink-soft">{w.nowSub}</span>
           </span>
         ),
@@ -256,8 +266,8 @@ export function WorkflowsPage({
         sortType: 'number',
         // Newest first reads as descending, so the newest has the highest value.
         sortValue: (w) => -w.recency,
-        width: '7.75rem',
-        hideBelow: 'xl',
+        headerClassName: '!px-2.5 w-27 @max-[60rem]:hidden',
+        cellClassName: '!px-2.5 @max-[60rem]:hidden',
         cell: (w) => (
           <span className="text-[12.5px] whitespace-nowrap text-ink-soft">{w.updated}</span>
         ),
@@ -586,6 +596,7 @@ export function WorkflowsPage({
         }
       >
         <DataGrid
+          className="@container"
           searchLabel="Search and filter workflows"
           caption="Workflows"
           columns={columns}
@@ -635,7 +646,7 @@ export function WorkflowsPage({
           // TODO(actions header): give this column its visible "Actions" header
           // once the DataTable opt-in for it is on main.
           rowActionsVisible="always"
-          actionsWidth="12.5rem"
+          actionsWidth="12rem"
           rowActions={(w) => (
             <RowActions
               name={w.name}
