@@ -87,3 +87,9 @@ export const TwentyStages: Story = {
     segments: [...Array(10).fill('done'), 'current', ...Array(9).fill('upcoming')],
   },
 }
+
+/** A later stage has a failed step while the run waits on an earlier one. */
+export const FailedAhead: Story = {
+  ...NamedOnNavy,
+  args: { ...NamedOnNavy.args, failed: [4] },
+}

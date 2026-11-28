@@ -19,6 +19,11 @@ export type StageProgressProps = {
    * like the band over a run; a table cell leaves them out.
    */
   names?: string[]
+  /**
+   * Segments, by index, whose stage has a failed step though the run carried
+   * on. Drawn half in the danger colour.
+   */
+  failed?: number[]
   /** `inverse` is for a bar on the navy band. Defaults to `default`. */
   tone?: 'default' | 'inverse'
   className?: string

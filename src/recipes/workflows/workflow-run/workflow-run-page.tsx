@@ -15,7 +15,13 @@ import { ReactFlowProvider } from '@xyflow/react'
 import { useMemo, useState } from 'react'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { Alert } from '../../../primitives/alert'
-import { Breadcrumbs } from '../../../primitives/breadcrumbs'
+import {
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+  Breadcrumbs,
+} from '../../../primitives/breadcrumbs'
 import { Button, ButtonLink } from '../../../primitives/button'
 import { EmptyState } from '../../../primitives/empty-state'
 import {
@@ -73,6 +79,14 @@ export type WorkflowRunPageProps = {
 
 /** Past this many stages the band's bar drops the names and says where the run is. */
 const NAMED_STAGES = 6
+
+/** "Due today 2:00 PM · 3h 40m left". */
+const dueLine = (step: TraceStep) =>
+  step.due
+    ? [`Due ${step.due.charAt(0).toLowerCase()}${step.due.slice(1)}`, step.timeLeft]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined
 
 const waitingStep = (trace: RunTrace) => trace.steps.find((s) => s.status === 'waiting')
 const failedSteps = (trace: RunTrace) => trace.steps.filter((s) => s.status === 'failed')
@@ -132,11 +146,18 @@ export function WorkflowRunPage({
   const [paused, setPaused] = useState(false)
   const [logOpen, setLogOpen] = useState(initialLog)
   const [preview, setPreview] = useState(false)
-  const [pushed, setPushed] = useState(Boolean(initialStep))
+  // On a narrow screen the list and the step panel take turns. A link that names a
+  // step, or a run that needs someone, opens on the panel.
+  const [pushed, setPushed] = useState(
+    () =>
+      Boolean(initialStep) ||
+      Boolean(waitingStep(given.trace)) ||
+      failedSteps(given.trace).length > 0,
+  )
   const [canceling, setCanceling] = useState(false)
   const [menuAnchor, setMenuAnchor] = useState<HTMLButtonElement | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const narrow = useMediaQuery('(max-width: 1023px)')
+  const narrow = useMediaQuery('(max-width: 900px)')
   const [toast, say] = usePageToast()
 
   const { graph, statuses } = useMemo(() => graphOf(run), [run])
@@ -290,15 +311,16 @@ export function WorkflowRunPage({
             onClick: () => say(`Reminder sent to ${step.assignee}`),
           }}
         >
-          {step.due ? `Due ${step.due.toLowerCase()}` : undefined}
+          {dueLine(step)}
         </Alert>
       ) : (
         <Alert variant="bar" tone="warning" title="Your approval is needed" icon={false}>
-          <span className="mb-2.5 block">Due {step.due?.toLowerCase()}</span>
+          <span className="mb-2.5 block">{dueLine(step)}</span>
           <DecisionForm
             key={step.id}
             id={`decide-${step.id}`}
             decisions={['approved', 'changes', 'declined']}
+            noteRequiredFor={['changes']}
             busy={false}
             onDecide={decide}
           />
@@ -420,14 +442,20 @@ export function WorkflowRunPage({
     <div className="flex h-full min-h-0 flex-col bg-canvas">
       <header className="shrink-0 bg-brand-900 px-7 pt-3 pb-3.5 text-white max-md:px-4 dark:border-b dark:border-line dark:bg-panel-solid">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 max-md:grid-cols-[1fr_auto]">
-          <Breadcrumbs
-            tone="inverse"
-            className="min-w-0 [&>ol]:flex-nowrap"
-            items={[
-              { label: 'Workflows', href: links.list },
-              { label: trace.workflow, href: links.workflow(row) },
-            ]}
-          />
+          {/* Both steps are links: the page you are on is the run, named by the heading. */}
+          <Breadcrumbs tone="inverse" className="min-w-0">
+            <BreadcrumbList className="flex-nowrap">
+              <BreadcrumbItem className="shrink-0">
+                <BreadcrumbLink href={links.list}>Workflows</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href={links.workflow(row)} className="truncate">
+                  {trace.workflow}
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumbs>
           <SegmentedControl
             label="View"
             tone="inverse"
@@ -533,55 +561,69 @@ export function WorkflowRunPage({
           </span>
         </div>
         <p className="mt-1 text-[12.5px] text-brand-100">{run.facts}</p>
-        <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
-          <StageProgress
-            label={stageLine}
-            tone="inverse"
-            names={
-              trace.stages.length <= NAMED_STAGES ? trace.stages.map((s) => s.name) : undefined
-            }
-            segments={stageStatus.map((s) =>
-              s === 'current' ? 'current' : s === 'done' ? 'done' : 'upcoming',
+        {trace.stages.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
+            <StageProgress
+              label={stageLine}
+              tone="inverse"
+              names={
+                trace.stages.length <= NAMED_STAGES ? trace.stages.map((s) => s.name) : undefined
+              }
+              segments={stageStatus.map((s) =>
+                s === 'current' ? 'current' : s === 'done' ? 'done' : 'upcoming',
+              )}
+              failed={trace.stages.flatMap((s, i) =>
+                failed.some((f) => f.stageId === s.id) ? [i] : [],
+              )}
+              current={
+                trace.state === 'waiting'
+                  ? 'waiting'
+                  : trace.state === 'failed'
+                    ? 'failed'
+                    : 'running'
+              }
+              className={
+                trace.stages.length <= NAMED_STAGES
+                  ? 'w-[min(100%,32rem)] max-lg:w-[min(100%,26rem)]'
+                  : 'w-[min(100%,24rem)] self-center'
+              }
+            />
+            {(trace.stages.length > NAMED_STAGES || !current) && (
+              <span className="text-[12.5px] font-bold text-white">{stageLine}</span>
             )}
-            current={
-              trace.state === 'waiting'
-                ? 'waiting'
-                : trace.state === 'failed'
-                  ? 'failed'
-                  : 'running'
-            }
-            className={
-              trace.stages.length <= NAMED_STAGES
-                ? 'w-[min(100%,32rem)]'
-                : 'w-[min(100%,24rem)] self-center'
-            }
-          />
-          {(trace.stages.length > NAMED_STAGES || !current) && (
-            <span className="text-[12.5px] font-bold text-white">{stageLine}</span>
-          )}
-          <span className="flex-1" />
-          {waiting && (
-            <button
-              type="button"
-              onClick={() => show('needs')}
-              className="inline-flex h-6 items-center rounded-full bg-notify/25 px-2.5 text-xs font-extrabold text-[#fdba8c] hover:bg-notify/35"
-            >
-              {waitingLabel(waiting) === 'Needs you' ? '1 needs you' : '1 waiting'}
-            </button>
-          )}
-          {failed.length > 0 && trace.state !== 'failed' && (
-            <button
-              type="button"
-              onClick={() => show('failed')}
-              className="inline-flex h-6 items-center rounded-full bg-danger-solid/25 px-2.5 text-xs font-extrabold text-[#fca5a5] hover:bg-danger-solid/35"
-            >
-              {failed.length} failed step{failed.length === 1 ? '' : 's'}
-            </button>
-          )}
-        </div>
+            <span className="flex-1" />
+            {waiting && (
+              <button
+                type="button"
+                onClick={() => show('needs')}
+                className="inline-flex h-6 items-center rounded-full bg-notify/25 px-2.5 text-xs font-extrabold text-[#fdba8c] hover:bg-notify/35"
+              >
+                {waitingLabel(waiting) === 'Needs you' ? '1 needs you' : '1 waiting'}
+              </button>
+            )}
+            {failed.length > 0 && trace.state !== 'failed' && (
+              <button
+                type="button"
+                onClick={() => show('failed')}
+                className="inline-flex h-6 items-center rounded-full bg-danger-solid/25 px-2.5 text-xs font-extrabold text-[#fca5a5] hover:bg-danger-solid/35"
+              >
+                {failed.length} failed step{failed.length === 1 ? '' : 's'}
+              </button>
+            )}
+          </div>
+        )}
       </header>
 
-      {view === 'canvas' ? (
+      {trace.steps.length === 0 ? (
+        <div className="grid flex-1 place-items-center p-6">
+          <EmptyState className="flex max-w-md flex-col items-center gap-2 rounded-surface border border-dashed border-line px-8 py-10 text-center">
+            <h2 className="text-base font-bold text-ink-strong">No steps yet</h2>
+            <p className="text-[13px] leading-relaxed text-ink-soft">
+              The run’s steps show here as they begin.
+            </p>
+          </EmptyState>
+        </div>
+      ) : view === 'canvas' ? (
         <div className={`relative flex min-h-0 flex-1 flex-col ${EDGE_TOKENS}`}>
           <div className="relative min-h-0 flex-1">
             <ReactFlowProvider>
@@ -649,11 +691,13 @@ export function WorkflowRunPage({
             <div className="flex flex-col gap-2 px-2 py-3">
               <button
                 type="button"
+                aria-label="Back to the steps"
                 onClick={() => setPushed(false)}
                 className="inline-flex items-center gap-1 self-start rounded-control px-2 py-1 text-[13px] font-bold text-brand-fg hover:bg-tint/5"
               >
                 <ChevronLeftIcon width={14} height={14} />
-                {selectedStage?.name}
+                {selectedStage?.name} · {stepsInStage.length} step
+                {stepsInStage.length === 1 ? '' : 's'}
               </button>
               {panel}
             </div>

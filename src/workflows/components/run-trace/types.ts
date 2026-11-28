@@ -68,9 +68,11 @@ export type TraceStep = {
   notes?: { heading: string; body: string }[]
   /** The events on this step: routed, assigned, reminded, retried. */
   history?: { at: string; text: string }[]
-  /** A person step: how long it has waited, and when it is due. */
+  /** A person step: how long it has waited, when it is due, and how long that leaves. */
   waited?: string
   due?: string
+  /** "3h 40m left". */
+  timeLeft?: string
   /** A decision: the route it took. */
   route?: string
   /** A system call: retries used, "2 of 2". */

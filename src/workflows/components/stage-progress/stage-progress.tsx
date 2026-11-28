@@ -37,11 +37,14 @@ export function StageProgress({
   label,
   current = 'running',
   names,
+  failed = [],
   tone = 'default',
   className = '',
 }: StageProgressProps) {
-  const fill = (status: (typeof segments)[number]) =>
-    FILL[tone][status === 'current' ? current : status]
+  const fill = (status: (typeof segments)[number], index: number) =>
+    status !== 'current' && failed.includes(index)
+      ? `${FILL[tone].upcoming} bg-linear-to-r from-transparent from-50% to-danger-solid to-50%`
+      : FILL[tone][status === 'current' ? current : status]
 
   if (names) {
     return (
@@ -52,7 +55,10 @@ export function StageProgress({
       >
         {segments.map((status, index) => (
           <span key={index} className="flex min-w-0 flex-col gap-1.5">
-            <span className={`h-1.5 rounded-[3px] ${fill(status)}`} />
+            <span
+              data-failed={failed.includes(index) || undefined}
+              className={`h-1.5 rounded-[3px] ${fill(status, index)}`}
+            />
             <span
               className={`truncate text-[11.5px] font-bold ${
                 tone === 'inverse'
@@ -103,7 +109,8 @@ export function StageProgress({
         <span
           // Segments have no identity beyond their place in the run.
           key={index}
-          className={`h-full min-w-0 flex-1 rounded-[3px] ${fill(status)}`}
+          data-failed={failed.includes(index) || undefined}
+          className={`h-full min-w-0 flex-1 rounded-[3px] ${fill(status, index)}`}
         />
       ))}
     </span>

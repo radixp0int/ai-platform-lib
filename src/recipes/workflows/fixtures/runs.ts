@@ -194,6 +194,7 @@ const VENDOR_STEPS: TraceStep[] = [
     assignee: 'You',
     waited: '2h 10m',
     due: 'Today 2:00 PM',
+    timeLeft: '3h 40m left',
     notes: [
       {
         heading: 'Agent recommendation',
@@ -465,6 +466,7 @@ function supplierSteps(): TraceStep[] {
             assignee: 'You',
             waited: '21h 5m',
             due: 'Tomorrow 10:00 AM',
+            timeLeft: '21h left',
             notes: [
               {
                 heading: 'Agent recommendation',

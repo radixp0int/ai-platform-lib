@@ -1,7 +1,7 @@
 // A run's record, laid out for the canvas. The Details view reads the run as a
 // `RunTrace`; the canvas wants a `RunGraph` with positions and edges. Both come
 // from one record here, so the two views of a run can't disagree.
-import { feeds, type EdgeSeed, type StatusMap } from '../../../workflows/components'
+import { feeds, never, type EdgeSeed, type StatusMap } from '../../../workflows/components'
 import { summarizeStages, type RunTrace } from '../../../workflows/components/run-trace'
 import { placeRun, type LogEntry, type RunGraph } from '../../../workflows/engine'
 import type { WireStage, WireStep } from '../../../workflows/engine/wireProtocol'
@@ -23,7 +23,7 @@ export function stageStates(trace: RunTrace): WireStage['status'][] {
 }
 
 /** Each column joined to the next, like for like, as the blueprint does. */
-function edgesOf(steps: WireStep[]): EdgeSeed[] {
+function edgesOf(steps: WireStep[], skipped: Set<string>): EdgeSeed[] {
   const columns = new Map<number, WireStep[]>()
   for (const step of steps) columns.set(step.column, [...(columns.get(step.column) ?? []), step])
   const order = [...columns.keys()].sort((a, b) => a - b)
@@ -38,7 +38,9 @@ function edgesOf(steps: WireStep[]): EdgeSeed[] {
           i === j ||
           (i === here.length - 1 && j > i) ||
           (j === next.length - 1 && i > j)
-        return joined ? [{ from: a.id, to: b.id, state: feeds(b.id) }] : []
+        // A branch the run didn't take is drawn as one, from either end of the line.
+        const state = skipped.has(a.id) || skipped.has(b.id) ? never : feeds(b.id)
+        return joined ? [{ from: a.id, to: b.id, state }] : []
       }),
     )
   })
@@ -65,7 +67,7 @@ export function graphOf(run: RunRecord): { graph: RunGraph; statuses: StatusMap 
       title: step.title,
       meta: step.summary,
       mono: step.mono,
-      statusLabel: step.status === 'waiting' ? step.due : undefined,
+      statusLabel: step.status === 'waiting' ? step.timeLeft?.replace(' left', '') : undefined,
       assignee: step.assignee,
       column,
       row,
@@ -83,7 +85,10 @@ export function graphOf(run: RunRecord): { graph: RunGraph; statuses: StatusMap 
     stages: stages.map((s) => ({ id: s.id, name: s.name, sub: s.sub, status: s.status })),
     steps: placed.steps,
     stepById: new Map(placed.steps.map((s) => [s.id, s])),
-    edges: edgesOf(wire),
+    edges: edgesOf(
+      wire,
+      new Set(trace.steps.filter((s) => s.status === 'skipped').map((s) => s.id)),
+    ),
     lanes: placed.lanes,
     laneTop: placed.laneTop,
     laneBottom: placed.laneBottom,

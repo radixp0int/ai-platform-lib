@@ -38,7 +38,7 @@ const STATE_TEXT = {
 
 /** What the right end of a row says: how long it took, or when it is due. */
 function timeOf(step: TraceStep): string {
-  if (step.status === 'waiting') return step.due ?? ''
+  if (step.status === 'waiting') return step.timeLeft ?? step.due ?? ''
   if (step.status === 'queued' || step.status === 'skipped' || step.duration === undefined)
     return '—'
   return formatDuration(step.duration)
@@ -99,7 +99,7 @@ export function RunStepGroups({
             className="w-full min-w-0 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-soft"
           />
         </label>
-        <div role="group" aria-label="Show" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Show" className="flex flex-wrap gap-1">
           {FILTERS.map((f) => {
             const count = trace.steps.filter((step) => f.test(step.status)).length
             const on = filter === f.id
@@ -109,14 +109,13 @@ export function RunStepGroups({
                 type="button"
                 aria-pressed={on}
                 onClick={() => setFilter(f.id)}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-extrabold transition ${
+                className={`inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[11.5px] font-extrabold transition ${
                   on
                     ? 'border-brand-900 bg-brand-900 text-white dark:border-brand-200 dark:bg-brand-200 dark:text-brand-950'
                     : 'border-line bg-panel-solid text-ink hover:bg-tint/5'
                 }`}
               >
-                {f.label}
-                <span className="tabular-nums opacity-70">{count}</span>
+                {f.label} <span className="tabular-nums opacity-70">{count}</span>
               </button>
             )
           })}
@@ -166,7 +165,10 @@ export function RunStepGroups({
                   <span className={`shrink-0 font-bold ${STATE_TEXT[stage.state]}`}>{label}</span>
                   <span aria-hidden className="flex shrink-0 gap-0.5">
                     {stage.marks.map((mark, i) => (
-                      <i key={i} className={`h-1 w-3 rounded-full bg-chip ${MARK[mark] ?? ''}`} />
+                      <i
+                        key={i}
+                        className={`h-1 w-3 rounded-full ${MARK[mark] ?? 'bg-ink-soft/20'}`}
+                      />
                     ))}
                   </span>
                   <span className="ml-auto shrink-0 tabular-nums">

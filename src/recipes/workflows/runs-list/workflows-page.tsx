@@ -192,7 +192,6 @@ export function WorkflowsPage({
         sortKey: 'status',
         sortValue: (w) => STATUSES.indexOf(w.status),
         width: '21%',
-        hideBelow: 'lg',
         cell: (w) => (
           <span className="flex min-w-0 flex-col items-start gap-1">
             <Pill size="sm" tone={PILL[w.status]} dot>
@@ -242,6 +241,7 @@ export function WorkflowsPage({
       {
         id: 'now',
         header: 'Now',
+        hideBelow: 'lg',
         cell: (w) => (
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-[13px] font-bold text-ink-strong">{w.now}</span>
