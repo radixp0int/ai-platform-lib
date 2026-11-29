@@ -43,7 +43,7 @@ import { RunGlance } from '../../../workflows/components/run-glance'
 import { StageProgress } from '../../../workflows/components/stage-progress'
 import type { StageStatus } from '../../../workflows/components/types'
 import { GridCard } from '../../grid-card'
-import { usePageToast } from '../../page-toast'
+import { Toast, useToast } from '../../../primitives/toast'
 import {
   STATUS_LABEL,
   WORKFLOWS,
@@ -163,7 +163,7 @@ export function WorkflowsPage({
   const [summaryOpen, setSummaryOpen] = useState(defaultSummaryOpen)
   const [paused, setPaused] = useState<string[]>([])
   const [canceling, setCanceling] = useState<WorkflowRow | null>(null)
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
 
   const columns = useMemo<Column<WorkflowRow>[]>(
     () => [
@@ -764,7 +764,7 @@ export function WorkflowsPage({
           </>
         }
       />
-      {toast}
+      <Toast>{toast}</Toast>
     </PageBand>
   )
 }

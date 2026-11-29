@@ -38,7 +38,7 @@ import {
 } from '../../../workflows/components/workflow-spec'
 import { WorkflowStepCard } from '../../../workflows/components/workflow-step-card'
 import { WorkflowVersions } from '../../../workflows/components/workflow-versions'
-import { usePageToast } from '../../page-toast'
+import { Toast, useToast } from '../../../primitives/toast'
 import { VENDOR_CONTRACT_LIVE, VENDOR_CONTRACT_SPEC } from '../fixtures/vendor-contract-review'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
@@ -126,7 +126,7 @@ export function WorkflowPage({
   const [picked, setPicked] = useState(initialStep ?? live?.progress.current ?? steps[0]?.step.id)
   const [starting, setStarting] = useState(false)
   const [started, setStarted] = useState(false)
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
 
   if (state === 'loading') {
     return (
@@ -396,7 +396,7 @@ export function WorkflowPage({
           }}
         />
       )}
-      {toast}
+      <Toast>{toast}</Toast>
     </PageBand>
   )
 }

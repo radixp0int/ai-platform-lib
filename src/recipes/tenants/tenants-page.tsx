@@ -29,7 +29,7 @@ import {
 import { Pill } from '../../primitives/pill'
 import { PlatformContext } from '../app-shell/platform-context'
 import { GridCard } from '../grid-card'
-import { usePageToast } from '../page-toast'
+import { Toast, useToast } from '../../primitives/toast'
 import {
   CURRENT_ORG_ID,
   initialsOf,
@@ -179,7 +179,7 @@ export function TenantsPage({
   initialQuery,
 }: TenantsPageProps) {
   const platform = useContext(PlatformContext)
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
   const [orgs] = useState(initial)
   const [currentId, setCurrentId] = useState(CURRENT_ORG_ID)
   const [terms, setTerms] = useState<FilterTerm[]>(
@@ -515,7 +515,7 @@ export function TenantsPage({
           }}
         />
       </GridCard>
-      {toast}
+      <Toast>{toast}</Toast>
     </PageBand>
   )
 }

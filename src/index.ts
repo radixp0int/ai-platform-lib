@@ -52,6 +52,7 @@ export * from './primitives/tabs'
 export * from './primitives/text-input'
 export * from './primitives/textarea'
 export * from './primitives/theme-toggle'
+export * from './primitives/toast'
 export * from './primitives/tooltip'
 
 // Components — primitives assembled around a data contract

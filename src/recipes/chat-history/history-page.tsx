@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { FollowupChips } from '../../chat/components/followup-chips'
 import { Markdown } from '../../chat/components/markdown'
 import { InSideMenu } from '../../components/side-menu'
@@ -32,6 +32,7 @@ import { Skeleton } from '../../primitives/skeleton'
 import { usePlatform } from '../app-shell/platform-context'
 import { ChatPanel } from '../chat/chat-panel'
 import { SectionLabel } from '../../primitives/section-label'
+import { Toast, useToast } from '../../primitives/toast'
 
 /** How the page's list came back. The stories show each one. */
 export type HistoryLoad = 'ready' | 'loading' | 'error' | 'empty'
@@ -105,14 +106,9 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
   const [deleted, setDeleted] = useState<Record<string, boolean>>({})
   const [selectedId, setSelectedId] = useState(CONVERSATIONS[0].id)
   const [paneOpen, setPaneOpen] = useState(false)
-  const [toast, setToast] = useState<{ text: string; undo?: string } | null>(null)
+  const toast = useToast<{ text: string; undo?: string }>(5000)
   const narrow = useMediaQuery('(max-width: 899px)')
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(null), 5000)
-    return () => clearTimeout(timer)
-  }, [toast])
+  const undo = toast.message?.undo
 
   const live = CONVERSATIONS.filter((c) => !deleted[c.id])
   const titleOf = (c: PastConversation) => titles[c.id] ?? c.title
@@ -342,43 +338,38 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                   onTogglePin={() => {
                     const next = !pins[current.id]
                     setPins((all) => ({ ...all, [current.id]: next }))
-                    setToast({ text: next ? 'Pinned to the top' : 'Unpinned' })
+                    toast.show({ text: next ? 'Pinned to the top' : 'Unpinned' })
                   }}
                   onRename={(title) => {
                     setTitles((all) => ({ ...all, [current.id]: title }))
-                    setToast({ text: 'Renamed' })
+                    toast.show({ text: 'Renamed' })
                   }}
                   onDelete={() => {
                     setDeleted((all) => ({ ...all, [current.id]: true }))
                     setPaneOpen(false)
-                    setToast({ text: 'Chat deleted', undo: current.id })
+                    toast.show({ text: 'Chat deleted', undo: current.id })
                   }}
                 />
               )}
             </div>
           )}
 
-          <div
-            role="status"
-            className={`absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3.5 rounded-xl bg-ink-strong py-2.5 pr-3 pl-4 text-[13px] font-bold text-canvas shadow-lg transition ${
-              toast ? 'opacity-100' : 'pointer-events-none invisible opacity-0'
-            }`}
+          <Toast
+            placement="bottom"
+            action={
+              undo
+                ? {
+                    label: 'Undo',
+                    onClick: () => {
+                      setDeleted((all) => ({ ...all, [undo]: false }))
+                      toast.dismiss()
+                    },
+                  }
+                : undefined
+            }
           >
-            <span>{toast?.text}</span>
-            {toast?.undo && (
-              <button
-                type="button"
-                onClick={() => {
-                  const id = toast.undo!
-                  setDeleted((all) => ({ ...all, [id]: false }))
-                  setToast(null)
-                }}
-                className="rounded-md bg-white/15 px-2 py-1 text-[12.5px] font-extrabold dark:bg-black/10"
-              >
-                Undo
-              </button>
-            )}
-          </div>
+            {toast.message?.text}
+          </Toast>
         </div>
       </PageBand>
     </>

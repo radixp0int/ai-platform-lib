@@ -52,7 +52,7 @@ import {
 } from '../../../workflows/components/trace-inspector'
 import { EDGE_TOKENS, WorkflowCanvas } from '../../../workflows/components/workflow-canvas'
 import type { Decision } from '../../../workflows/engine'
-import { usePageToast } from '../../page-toast'
+import { Toast, useToast } from '../../../primitives/toast'
 import { VENDOR_RUN, type RunRecord } from '../fixtures/runs'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
@@ -167,7 +167,7 @@ export function WorkflowRunPage({
   const [menuAnchor, setMenuAnchor] = useState<HTMLButtonElement | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const narrow = useMediaQuery('(max-width: 900px)')
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
 
   const { graph, statuses } = useMemo(() => graphOf(run), [run])
   const logEntries = useMemo(() => logOf(run), [run])
@@ -757,7 +757,7 @@ export function WorkflowRunPage({
           </>
         }
       />
-      {toast}
+      <Toast>{toast}</Toast>
     </div>
   )
 }
