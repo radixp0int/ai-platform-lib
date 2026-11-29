@@ -58,7 +58,7 @@ import {
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
 import { plural } from '../../../lib/plural'
-import { CancelRunDialog } from '../cancel-run-dialog'
+import { CancelRunDialog } from '../../../workflows/components/cancel-run-dialog'
 
 export type WorkflowsPageProps = {
   /** The rows to list. Defaults to the ten authored workflows; `[]` is the empty state. */
