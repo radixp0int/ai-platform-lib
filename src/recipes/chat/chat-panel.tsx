@@ -1,8 +1,7 @@
-import { useState } from 'react'
-import { MenuPanelLabel, MenuPanelRow, MenuPanelSearch } from '../../components/side-menu'
+import { ConversationPanel, type ConversationLink } from '../../chat/components/conversation-panel'
 import { CONVERSATIONS, dayOf, type PastConversation } from '../../fixtures/platform/conversations'
 
-/** The panel's headings, in order. Older chats are on the History page. */
+/** The panel's headings under Pinned, in order. Older chats are on the History page. */
 const GROUPS = [
   { label: 'Today', of: (c: PastConversation) => dayOf(c) === 'Today' },
   { label: 'Yesterday', of: (c: PastConversation) => dayOf(c) === 'Yesterday' },
@@ -20,59 +19,33 @@ export type ChatPanelProps = {
 }
 
 /**
- * The Chat app's panel: find a chat, the History page, then the chats by day
- * with the pinned ones first. Built from the menu's own pieces, and added to
- * the shell's panel by the page with `InSideMenu`.
+ * The sample conversations in a `ConversationPanel`, with the pinned ones
+ * first. The page adds it to the shell's panel with `InSideMenu`.
  */
 export function ChatPanel({ base, currentId, onHistory = false, fresh }: ChatPanelProps) {
-  const [query, setQuery] = useState('')
-  const needle = query.trim().toLowerCase()
-  const matching = CONVERSATIONS.filter((c) => c.title.toLowerCase().includes(needle))
-  const row = (c: PastConversation) => (
-    <MenuPanelRow
-      key={c.id}
-      href={`${base}/chat/c/${c.id}`}
-      name={c.title}
-      sub={c.note ?? c.area}
-      current={c.id === currentId}
-    />
-  )
-
+  const link = (c: PastConversation): ConversationLink => ({
+    id: c.id,
+    title: c.title,
+    sub: c.note ?? c.area,
+    href: `${base}/chat/c/${c.id}`,
+  })
   return (
-    <div className="flex flex-col gap-0.5">
-      <MenuPanelSearch label="Search chats" value={query} onChange={setQuery} />
-      {needle ? (
-        <>
-          <MenuPanelLabel>Chats</MenuPanelLabel>
-          {matching.length > 0 ? (
-            matching.map(row)
-          ) : (
-            <p className="px-2 py-1.5 text-sm text-ink-soft">No chats match.</p>
-          )}
-        </>
-      ) : (
-        <>
-          <div className="pt-2">
-            <MenuPanelRow
-              href={`${base}/chat/history`}
-              name="History"
-              sub={`${CONVERSATIONS.length} conversations`}
-              current={onHistory}
-            />
-          </div>
-          <MenuPanelLabel>Pinned</MenuPanelLabel>
-          {CONVERSATIONS.filter((c) => c.pinned).map(row)}
-          {GROUPS.map((group) => (
-            <section key={group.label} aria-label={group.label} className="flex flex-col gap-0.5">
-              <MenuPanelLabel>{group.label}</MenuPanelLabel>
-              {group.label === 'Today' && fresh && (
-                <MenuPanelRow name={fresh.title} sub={fresh.sub} current />
-              )}
-              {CONVERSATIONS.filter((c) => !c.pinned && group.of(c)).map(row)}
-            </section>
-          ))}
-        </>
-      )}
-    </div>
+    <ConversationPanel
+      sections={[
+        { label: 'Pinned', items: CONVERSATIONS.filter((c) => c.pinned).map(link) },
+        ...GROUPS.map((group) => ({
+          label: group.label,
+          items: CONVERSATIONS.filter((c) => !c.pinned && group.of(c)).map(link),
+        })),
+      ]}
+      searchable={CONVERSATIONS.map(link)}
+      currentId={currentId}
+      history={{
+        href: `${base}/chat/history`,
+        sub: `${CONVERSATIONS.length} conversations`,
+        current: onHistory,
+      }}
+      fresh={fresh && { section: 'Today', ...fresh }}
+    />
   )
 }

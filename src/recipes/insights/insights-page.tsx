@@ -1,13 +1,11 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { PageBand } from '../../components/page-header'
 import { SideDialog } from '../../components/side-dialog'
 import { Button, ButtonLink } from '../../primitives/button'
 import { Card } from '../../primitives/card'
-import { DateRangeField, type DateRange } from '../../primitives/date-field'
 import { IconTile } from '../../primitives/icon-tile'
 import {
   ChevronDownIcon,
-  CircleInfoIcon,
   DownloadIcon,
   InsightsIcon,
   ThumbDownIcon,
@@ -16,11 +14,15 @@ import {
 } from '../../primitives/icons'
 import { Link } from '../../primitives/link'
 import { Pill } from '../../primitives/pill'
-import { Popover } from '../../primitives/popover'
 import { SegmentedControl } from '../../primitives/segmented-control'
 import { StatTile, type StatTileChange } from '../../primitives/stat-tile'
-import { Tooltip } from '../../primitives/tooltip'
-import { BarList, ColumnChart, LineChart, LineKey, type LineSeries } from './charts'
+import { BarList } from '../../components/bar-list'
+import { ColumnChart } from '../../components/column-chart'
+import { LineChart, LineKey, type LineSeries } from '../../components/line-chart'
+import { PageSection } from '../../components/page-section'
+import { RangePicker } from '../../components/range-picker'
+import { InfoLabel } from '../../primitives/info-label'
+import { SplitBar } from '../../primitives/split-bar'
 import {
   COMMENTS,
   ERROR_EXAMPLES,
@@ -43,7 +45,6 @@ const SECTION = {
   errors: 'insights-errors',
 } as const
 
-const column = 'mx-auto w-full max-w-[1180px] px-8 max-md:px-4'
 const grid4 = 'grid grid-cols-4 gap-4 @max-[900px]:grid-cols-2 @max-[420px]:grid-cols-1'
 const grid3 =
   'grid grid-cols-3 items-stretch gap-4 @max-[1100px]:grid-cols-2 @max-[640px]:grid-cols-1'
@@ -70,75 +71,6 @@ function JumpLink({ to, children }: { to: string; children: ReactNode }) {
   )
 }
 
-/** A label with a small "i" that explains the figure on hover or focus. */
-function Explained({ label, info }: { label: string; info: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      {label}
-      <Tooltip content={<span className="block max-w-56 font-semibold">{info}</span>}>
-        <button
-          type="button"
-          aria-label={`About ${label.toLowerCase()}: ${info}`}
-          className="inline-grid size-4 place-items-center rounded-full text-ink-soft hover:text-ink-strong"
-        >
-          <CircleInfoIcon width={14} height={14} />
-        </button>
-      </Tooltip>
-    </span>
-  )
-}
-
-function SectionHead({
-  id,
-  icon,
-  title,
-  description,
-  children,
-}: {
-  id: string
-  icon: ReactNode
-  title: string
-  description: string
-  children?: ReactNode
-}) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5">
-      <div className="flex min-w-0 items-center gap-3">
-        <IconTile tone="soft" size={40} aria-hidden="true">
-          {icon}
-        </IconTile>
-        <div className="flex min-w-0 flex-col">
-          <h2 id={`${id}-title`} className="text-lg font-extrabold tracking-tight text-ink-strong">
-            {title}
-          </h2>
-          <p className="text-[12.5px] text-ink-soft">{description}</p>
-        </div>
-      </div>
-      {children && <div className="flex items-center gap-3.5">{children}</div>}
-    </div>
-  )
-}
-
-function Section({
-  id,
-  banded = false,
-  children,
-}: {
-  id: string
-  banded?: boolean
-  children: ReactNode
-}) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className={`scroll-mt-4 ${banded ? 'border-y border-line bg-tint/3' : ''}`}
-    >
-      <div className={`${column} flex flex-col gap-4 pt-10 pb-11`}>{children}</div>
-    </section>
-  )
-}
-
 function ExportButton({ what }: { what: string }) {
   return (
     <Button variant="secondary" aria-label={`Export ${what}`}>
@@ -148,90 +80,18 @@ function ExportButton({ what }: { what: string }) {
   )
 }
 
-const RANGE_OPTIONS: { value: RangeId; label: string }[] = [
+const RANGE_PRESETS: { value: RangeId; label: string }[] = [
   { value: '14d', label: '14 days' },
   { value: '7d', label: '7 days' },
   { value: 'today', label: 'Today' },
-  { value: 'custom', label: 'Custom range' },
 ]
 
-/** The date range in the band: three presets and a custom range in a popover. */
-function RangePicker({
-  range,
-  customLabel,
-  onChange,
-}: {
-  range: InsightsRange
-  customLabel: string
-  onChange: (range: InsightsRange) => void
-}) {
-  const anchor = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState<DateRange>({
-    from: range.from ?? '2026-11-02',
-    to: range.to ?? '2026-11-15',
-  })
-  const [error, setError] = useState('')
-  const apply = () => {
-    if (!draft.from || !draft.to) return setError('Pick both dates.')
-    const from = dayIndex(draft.from)
-    const to = dayIndex(draft.to)
-    if (from < 0 || to < 0) return setError('Data goes back to Oct 26 and up to today.')
-    if (to - from < 1) return setError('Pick at least two days, the first before the last.')
-    setOpen(false)
-    onChange({ id: 'custom', from: draft.from, to: draft.to })
-  }
-  return (
-    <div ref={anchor}>
-      <SegmentedControl
-        label="Date range"
-        tone="inverse"
-        value={range.id}
-        options={RANGE_OPTIONS.map((o) =>
-          o.value === 'custom' && range.id === 'custom' ? { ...o, label: customLabel } : o,
-        )}
-        onValueChange={(value) => {
-          if (value === 'custom') {
-            setError('')
-            setOpen(true)
-          } else onChange({ id: value as RangeId })
-        }}
-      />
-      <Popover
-        anchor={anchor.current}
-        open={open}
-        onClose={() => setOpen(false)}
-        label="Custom date range"
-        width={340}
-        align="end"
-        className="flex flex-col gap-3 p-4"
-      >
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-sm font-extrabold text-ink-strong">Custom range</span>
-          <span className="text-[11.5px] text-ink-soft">Back to Oct 26</span>
-        </div>
-        <DateRangeField
-          label="Dates"
-          value={draft}
-          min={FIRST_DAY}
-          max={LAST_DAY}
-          error={error || undefined}
-          onChange={(value) => {
-            setDraft(value)
-            setError('')
-          }}
-        />
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={apply}>
-            Apply
-          </Button>
-        </div>
-      </Popover>
-    </div>
-  )
+/** Why a custom range has no figures. */
+function rangeProblem({ from, to }: { from: string; to: string }) {
+  const first = dayIndex(from)
+  const last = dayIndex(to)
+  if (first < 0 || last < 0) return 'Data goes back to Oct 26 and up to today.'
+  if (last - first < 1) return 'Pick at least two days, the first before the last.'
 }
 
 export type InsightsPageProps = {
@@ -277,10 +137,22 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
         actions={
           <>
             <RangePicker
-              range={range}
-              customLabel={w.short}
-              onChange={(next) => {
-                setRange(next)
+              label="Date range"
+              tone="inverse"
+              options={RANGE_PRESETS}
+              value={range.id}
+              range={{ from: range.from ?? '2026-11-02', to: range.to ?? '2026-11-15' }}
+              formatRange={() => w.short}
+              min={FIRST_DAY}
+              max={LAST_DAY}
+              hint="Back to Oct 26"
+              validate={rangeProblem}
+              onValueChange={(id) => {
+                setRange({ id: id as RangeId })
+                setHotType(null)
+              }}
+              onRangeChange={(next) => {
+                setRange({ id: 'custom', ...next })
                 setHotType(null)
               }}
             />
@@ -448,23 +320,26 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
       </PageBand>
 
       {/* ── Evaluation scores ─────────────────────────────────────────── */}
-      <Section id={SECTION.evaluation} banded>
-        <SectionHead
-          id={SECTION.evaluation}
-          icon={<InsightsIcon width={18} height={18} />}
-          title="Evaluation scores"
-          description="How closely answers stick to the sources, scored on a sample by a second model"
-        >
-          <Link href={`${base}/evaluations`} className="text-[13px]">
-            Open Evaluations Manager ›
-          </Link>
-          <ExportButton what="evaluation scores" />
-        </SectionHead>
+      <PageSection
+        id={SECTION.evaluation}
+        banded
+        icon={<InsightsIcon width={18} height={18} />}
+        title="Evaluation scores"
+        description="How closely answers stick to the sources, scored on a sample by a second model"
+        actions={
+          <>
+            <Link href={`${base}/evaluations`} className="text-[13px]">
+              Open Evaluations Manager ›
+            </Link>
+            <ExportButton what="evaluation scores" />
+          </>
+        }
+      >
         <div role="group" aria-label={`Evaluation scores, ${w.short}`} className={grid4}>
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Groundedness"
                 info="Share of the claims in an answer that the retrieved passages back up."
               />
@@ -477,7 +352,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Answer relevance"
                 info="How directly the answer addresses the question, scored by a second model."
               />
@@ -489,7 +364,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Retrieval hit rate"
                 info="How often the passage holding the answer was in the top five results."
               />
@@ -501,7 +376,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Test suites passing"
                 info={`Suites at or above the ${SUITE_TARGET}% pass target in the last run.`}
               />
@@ -602,23 +477,22 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             />
           </Card>
         </div>
-      </Section>
+      </PageSection>
 
       {/* ── User feedback ─────────────────────────────────────────────── */}
-      <Section id={SECTION.feedback}>
-        <SectionHead
-          id={SECTION.feedback}
-          icon={<ThumbUpIcon width={18} height={18} />}
-          title="User feedback"
-          description="Thumbs up and down, the reasons people pick, and what they write"
-        >
-          <ExportButton what="user feedback" />
-        </SectionHead>
+      <PageSection
+        id={SECTION.feedback}
+
+        icon={<ThumbUpIcon width={18} height={18} />}
+        title="User feedback"
+        description="Thumbs up and down, the reasons people pick, and what they write"
+        actions={<ExportButton what="user feedback" />}
+      >
         <div role="group" aria-label={`User feedback, ${w.short}`} className={grid4}>
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Rated helpful"
                 info="Thumbs up as a share of all thumbs up and down."
               />
@@ -631,7 +505,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Answers rated"
                 info="Share of answers that got a thumbs up or down."
               />
@@ -642,14 +516,14 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           />
           <StatTile
             size="large"
-            label={<Explained label="Not helpful" info="Answers that got a thumbs down." />}
+            label={<InfoLabel label="Not helpful" info="Answers that got a thumbs down." />}
             value={fmt(feedback.down)}
             change={feedback.downChange}
           />
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Written comments"
                 info="Ratings that came with a written comment."
               />
@@ -683,7 +557,14 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             title="Ratings"
             description={`${feedback.ratedPct}% of answers rated`}
           >
-            <RatingsBar up={feedback.up} down={feedback.down} unrated={feedback.unrated} />
+            <SplitBar
+              format={fmt}
+              parts={[
+                { label: 'Helpful', value: feedback.up },
+                { label: 'Not helpful', value: feedback.down, tone: 'soft', min: 1.5 },
+                { label: 'Not rated', value: feedback.unrated, tone: 'rest' },
+              ]}
+            />
             <p className="text-[12.5px] text-ink-soft">
               {Math.round((feedback.up / Math.max(1, feedback.up + feedback.down)) * 100)}% of rated
               answers were helpful.
@@ -788,26 +669,29 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             )}
           </Card>
         </div>
-      </Section>
+      </PageSection>
 
       {/* ── Errors in responses ───────────────────────────────────────── */}
-      <Section id={SECTION.errors} banded>
-        <SectionHead
-          id={SECTION.errors}
-          icon={<TriangleAlertIcon width={18} height={18} />}
-          title="Errors in responses"
-          description="Answers that went wrong, caught by checks or reported by people"
-        >
-          <Link href={`${base}/audit`} className="text-[13px]">
-            Review queue ›
-          </Link>
-          <ExportButton what="errors in responses" />
-        </SectionHead>
+      <PageSection
+        id={SECTION.errors}
+        banded
+        icon={<TriangleAlertIcon width={18} height={18} />}
+        title="Errors in responses"
+        description="Answers that went wrong, caught by checks or reported by people"
+        actions={
+          <>
+            <Link href={`${base}/audit`} className="text-[13px]">
+              Review queue ›
+            </Link>
+            <ExportButton what="errors in responses" />
+          </>
+        }
+      >
         <div role="group" aria-label={`Errors in responses, ${w.short}`} className={grid4}>
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Responses with errors"
                 info="Answers a check or a person marked as wrong."
               />
@@ -819,7 +703,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Error rate"
                 info="Responses with errors as a share of all answers."
               />
@@ -831,7 +715,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Most common"
                 info="The error type with the most answers in this range."
               />
@@ -845,7 +729,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <StatTile
             size="large"
             label={
-              <Explained
+              <InfoLabel
                 label="Rising fastest"
                 info="The error type that grew most against the range before."
               />
@@ -973,7 +857,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             />
           </div>
         </div>
-      </Section>
+      </PageSection>
 
       <SideDialog
         open={drawn != null}
@@ -1066,41 +950,6 @@ function ChangeText({ change }: { change: StatTileChange }) {
       )}
       {change.text}
     </span>
-  )
-}
-
-/** Helpful, not helpful and not rated, as one bar: accent, a lighter accent, the line colour. */
-function RatingsBar({ up, down, unrated }: { up: number; down: number; unrated: number }) {
-  const total = Math.max(1, up + down + unrated)
-  const parts = [
-    { label: 'Helpful', value: up, fill: 'bg-accent' },
-    { label: 'Not helpful', value: down, fill: 'bg-accent/45', min: 1.5 },
-    { label: 'Not rated', value: unrated, fill: 'bg-line' },
-  ]
-  return (
-    <>
-      <div
-        role="img"
-        aria-label={parts.map((p) => `${fmt(p.value)} ${p.label.toLowerCase()}`).join(', ')}
-        className="flex h-3.5 gap-[2px] overflow-hidden rounded-[4px]"
-      >
-        {parts.map((p) => (
-          <span
-            key={p.label}
-            className={`block h-full ${p.fill}`}
-            style={{ width: `${Math.max(p.min ?? 0, (p.value / total) * 100)}%` }}
-          />
-        ))}
-      </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-ink">
-        {parts.map((p) => (
-          <li key={p.label} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className={`size-2.5 rounded-[3px] ${p.fill}`} />
-            <b className="font-extrabold text-ink-strong tabular-nums">{fmt(p.value)}</b> {p.label}
-          </li>
-        ))}
-      </ul>
-    </>
   )
 }
 

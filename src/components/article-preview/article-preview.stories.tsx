@@ -10,6 +10,22 @@ import {
 import { articleFromSalesforce } from './salesforce'
 import type { Article } from './types'
 
+/** What an app writes for the story that fetches its article. */
+const SAMPLE_CODE = `import { useEffect, useState } from 'react'
+import { ArticlePreview, type Article } from 'ai-platform-lib'
+
+export default function Example() {
+  const [article, setArticle] = useState<Article>()
+  useEffect(() => {
+    void fetch('/docs/sample.article.json')
+      .then((response) => response.json())
+      .then(setArticle)
+  }, [])
+  // It scrolls itself, so give it a parent with a height.
+  return <div className="flex h-[34rem] flex-col">{article && <ArticlePreview article={article} />}</div>
+}
+`
+
 /** The placeholder in `public/docs/`, beside the sample PDF, Word file and deck. */
 const SAMPLE_FILE = '/docs/sample.article.json'
 
@@ -75,6 +91,7 @@ export const Sanitised: Story = { args: { article: hostileArticle } }
 
 /** `public/docs/sample.article.json`, fetched by the story. Replace the file to preview your own. */
 export const SampleArticleFile: Story = {
+  parameters: { docs: { source: { code: SAMPLE_CODE } } },
   loaders: [
     async () => {
       const response = await fetch(SAMPLE_FILE)

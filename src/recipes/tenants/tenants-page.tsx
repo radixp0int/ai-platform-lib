@@ -28,7 +28,8 @@ import {
 } from '../../primitives/icons'
 import { Pill } from '../../primitives/pill'
 import { PlatformContext } from '../app-shell/platform-context'
-import { GridCard } from '../grid-card'
+import { GridCard } from '../../components/grid-card'
+import { Meter } from '../../primitives/meter'
 import { Toast, useToast } from '../../primitives/toast'
 import {
   CURRENT_ORG_ID,
@@ -67,27 +68,6 @@ const EXPORT_COLUMNS: ExportColumn<Org>[] = [
 ]
 
 const NO_DATES: DateRange = { from: null, to: null }
-function Seats({ org }: { org: Org }) {
-  const share = org.seats ? org.seatsUsed / org.seats : 0
-  return (
-    <span className="flex min-w-0 flex-col gap-1.5 text-[12.5px]">
-      <span className="truncate tabular-nums">
-        {org.seatsUsed.toLocaleString('en-US')} of {org.seats.toLocaleString('en-US')}
-        {share >= NEARLY_FULL && (
-          <span className="font-semibold text-ink-soft"> · nearly full</span>
-        )}
-      </span>
-      {/* The words above say it; the bar is for scanning down the column. */}
-      <span aria-hidden="true" className="block h-1 overflow-hidden rounded-full bg-chip">
-        <span
-          className="block h-full rounded-full bg-brand-solid"
-          style={{ width: `${Math.round(share * 100)}%` }}
-        />
-      </span>
-    </span>
-  )
-}
-
 function columnsFor(currentId: string): Column<Org>[] {
   return [
     {
@@ -144,7 +124,14 @@ function columnsFor(currentId: string): Column<Org>[] {
         </span>
       ),
     },
-    { id: 'seats', header: 'Seats', width: '21%', cell: (o) => <Seats org={o} /> },
+    {
+      id: 'seats',
+      header: 'Seats',
+      width: '21%',
+      cell: (o) => (
+        <Meter value={o.seatsUsed} max={o.seats} warnAt={NEARLY_FULL} note="nearly full" />
+      ),
+    },
     {
       id: 'created',
       header: 'Created',
