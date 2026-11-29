@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { StorybookConfig } from '@storybook/react-vite'
+import remarkGfm from 'remark-gfm'
 
 // Fonts and the colour-scheme meta come from the same snippet an app's
 // index.html gets, so a story renders in the brand face. Its pre-paint script
@@ -22,7 +23,15 @@ const config: StorybookConfig = {
     // page (see components/paging/paging.mdx).
     '../src/**/*.@(mdx|stories.@(ts|tsx))',
   ],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+  addons: [
+    {
+      name: '@storybook/addon-docs',
+      // MDX reads plain Markdown, which has no tables. Without this the
+      // handbook's tables show as lines of `|`.
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
+    '@storybook/addon-a11y',
+  ],
   // Served from the root, so `public/docs/sample.pdf` is `/docs/sample.pdf` —
   // the placeholder documents the preview stories and the canned chat open.
   staticDirs: ['../public'],
