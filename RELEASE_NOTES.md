@@ -3,6 +3,21 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.0.0 — 2026-11-29
+
+The first tagged release (`v1.0.0` on `main`). Everything in the entries below
+is in it.
+
+- **Three entry points,** source-only, with React 19 as a peer dependency:
+  `ai-platform-lib`, `ai-platform-lib/chat` and `ai-platform-lib/workflows`.
+- **Every component module is exported,** including the smaller pieces the
+  recipes are built from, so another repository can take a piece without the
+  screen. README, “The recipes’ pieces”, lists each with what it builds on.
+- **Every component story shows the code that draws it.**
+- **Recipes** are whole screens in Storybook and are not exported.
+- **Toast:** the bottom placement keeps its live region exposed while empty, so
+  a screen reader announces the first message.
+
 ## 2026-11-29 — Components: the recipes’ smaller pieces are exported
 
 What the recipes drew for themselves is now components, each with stories and
