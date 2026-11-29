@@ -42,7 +42,7 @@ import { Toast, useToast } from '../../../primitives/toast'
 import { VENDOR_CONTRACT_LIVE, VENDOR_CONTRACT_SPEC } from '../fixtures/vendor-contract-review'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
-import { LoadFailed } from '../load-failed'
+import { LoadError } from '../../../components/load-error'
 
 export type WorkflowTab = 'overview' | 'runs' | 'versions'
 
@@ -148,14 +148,14 @@ export function WorkflowPage({
   if (state === 'unavailable') {
     return (
       <Frame links={links} name="Workflow unavailable">
-        <LoadFailed
+        <LoadError
           title="This workflow couldn’t be loaded"
           onRetry={onRetry}
-          listHref={links.list}
+          back={{ label: 'Back to Workflows', href: links.list }}
           className={`${card} px-8 py-14`}
         >
           The workflow service didn’t answer. Runs already going carry on.
-        </LoadFailed>
+        </LoadError>
       </Frame>
     )
   }

@@ -11,7 +11,7 @@ import { SegmentedControl } from '../../primitives/segmented-control'
 import { StatTile } from '../../primitives/stat-tile'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../primitives/tabs'
 import { usePlatform } from '../app-shell/platform-context'
-import { LineChart } from '../insights/charts'
+import { LineChart } from '../../components/line-chart'
 import { FIRST_DAY, LAST_DAY, insightsFor } from '../insights/insights-data'
 import {
   AREAS,

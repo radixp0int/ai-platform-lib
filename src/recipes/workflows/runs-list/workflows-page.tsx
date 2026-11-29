@@ -41,7 +41,7 @@ import { Pill, type PillTone } from '../../../primitives/pill'
 import { RunGlance } from '../../../workflows/components/run-glance'
 import { StageProgress } from '../../../workflows/components/stage-progress'
 import type { StageStatus } from '../../../workflows/components/types'
-import { GridCard } from '../../grid-card'
+import { GridCard } from '../../../components/grid-card'
 import { Toast, useToast } from '../../../primitives/toast'
 import {
   STATUS_LABEL,

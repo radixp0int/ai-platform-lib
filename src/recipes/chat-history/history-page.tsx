@@ -3,6 +3,7 @@ import { FollowupChips } from '../../chat/components/followup-chips'
 import { Markdown } from '../../chat/components/markdown'
 import { InSideMenu } from '../../components/side-menu'
 import { PageBand } from '../../components/page-header'
+import { RangePicker } from '../../components/range-picker'
 import {
   CHAT_SUGGESTIONS,
   CONVERSATIONS,
@@ -15,7 +16,6 @@ import {
 } from '../../fixtures/platform/conversations'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Button, ButtonLink } from '../../primitives/button'
-import { DateField, type IsoDate } from '../../primitives/date-field'
 import {
   ArrowRightIcon,
   ChatIcon,
@@ -25,9 +25,7 @@ import {
   TriangleAlertIcon,
 } from '../../primitives/icons'
 import { Pill } from '../../primitives/pill'
-import { Popover } from '../../primitives/popover'
 import { SearchField } from '../../primitives/search-field'
-import { SegmentedControl } from '../../primitives/segmented-control'
 import { Skeleton } from '../../primitives/skeleton'
 import { usePlatform } from '../app-shell/platform-context'
 import { ChatPanel } from '../chat/chat-panel'
@@ -40,6 +38,12 @@ export type HistoryLoad = 'ready' | 'loading' | 'error' | 'empty'
 
 type When = 'any' | 'today' | 'week' | 'custom'
 type Show = 'all' | 'pinned' | ConversationTag
+
+const WHEN = [
+  { value: 'any', label: 'Any time' },
+  { value: 'today', label: 'Today' },
+  { value: 'week', label: 'This week' },
+]
 
 const SHOWS: { id: Show; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -205,13 +209,25 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                   onChange={(event) => setQuery(event.target.value)}
                   containerClassName="min-w-0 flex-[1_1_260px]"
                 />
-                <WhenControl
-                  when={when}
+                <RangePicker
+                  label="When"
+                  fields="pair"
+                  className="[&>button]:px-3"
+                  options={WHEN}
+                  value={when}
                   range={range}
                   min={earliest}
                   max={today}
-                  onWhen={setWhen}
-                  onRange={(next) => {
+                  width={320}
+                  hint={`Back to ${shortDate(earliest)}`}
+                  // A backwards range keeps the picker's own message.
+                  validate={({ from, to }) =>
+                    from <= to && (from < earliest || to > today)
+                      ? `History goes back to ${shortDate(earliest)} and up to today.`
+                      : undefined
+                  }
+                  onValueChange={(value) => setWhen(value as When)}
+                  onRangeChange={(next) => {
                     setRange(next)
                     setWhen('custom')
                   }}
@@ -374,125 +390,6 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
         </div>
       </PageBand>
     </>
-  )
-}
-
-type Range = { from: string; to: string }
-
-/** Any time, Today, This week, or a custom range picked in a popover under the control. */
-function WhenControl({
-  when,
-  range,
-  min,
-  max,
-  onWhen,
-  onRange,
-}: {
-  when: When
-  range: Range
-  min: string
-  max: string
-  onWhen: (when: When) => void
-  onRange: (range: Range) => void
-}) {
-  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
-  const [open, setOpen] = useState(false)
-  const [from, setFrom] = useState<IsoDate>(range.from)
-  const [to, setTo] = useState<IsoDate>(range.to)
-  const [error, setError] = useState('')
-
-  const apply = () => {
-    if (!from || !to) return setError('Pick both dates.')
-    if (from > to) return setError('The first date has to come before the second.')
-    if (from < min || to > max)
-      return setError(`History goes back to ${shortDate(min)} and up to today.`)
-    onRange({ from, to })
-    setOpen(false)
-  }
-
-  return (
-    <div ref={setAnchor}>
-      <SegmentedControl
-        label="When"
-        value={when}
-        className="[&>button]:px-3"
-        options={[
-          { value: 'any', label: 'Any time' },
-          { value: 'today', label: 'Today' },
-          { value: 'week', label: 'This week' },
-          {
-            value: 'custom',
-            label:
-              when === 'custom'
-                ? `${shortDate(range.from)} – ${shortDate(range.to)}`
-                : 'Custom range',
-          },
-        ]}
-        onValueChange={(value) => {
-          if (value === 'custom') {
-            setFrom(range.from)
-            setTo(range.to)
-            setError('')
-            setOpen(true)
-          } else {
-            setOpen(false)
-            onWhen(value as When)
-          }
-        }}
-      />
-      <Popover
-        anchor={anchor}
-        open={open}
-        onClose={() => setOpen(false)}
-        label="Custom date range"
-        width={320}
-        align="end"
-      >
-        <div className="flex flex-col gap-3 p-4">
-          <div className="flex items-baseline justify-between">
-            <b className="text-sm font-extrabold text-ink-strong">Custom range</b>
-            <span className="text-[11.5px] text-ink-soft">Back to {shortDate(min)}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            <DateField
-              label="From"
-              showLabel
-              value={from}
-              min={min}
-              max={max}
-              onChange={(value) => {
-                setFrom(value)
-                setError('')
-              }}
-            />
-            <DateField
-              label="To"
-              showLabel
-              value={to}
-              min={min}
-              max={max}
-              onChange={(value) => {
-                setTo(value)
-                setError('')
-              }}
-            />
-          </div>
-          {error && (
-            <p role="alert" className="text-xs font-bold text-danger-fg">
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button size="sm" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button size="sm" variant="primary" onClick={apply}>
-              Apply
-            </Button>
-          </div>
-        </div>
-      </Popover>
-    </div>
   )
 }
 

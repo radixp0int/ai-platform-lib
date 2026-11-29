@@ -19,7 +19,7 @@ import { IconButton } from '../../primitives/icon-button'
 import { DotsIcon, PencilIcon, PlusIcon, RefreshIcon } from '../../primitives/icons'
 import { Pill, type PillTone } from '../../primitives/pill'
 import { PlatformContext } from '../app-shell/platform-context'
-import { GridCard } from '../grid-card'
+import { GridCard } from '../../components/grid-card'
 import { Toast, useToast } from '../../primitives/toast'
 import {
   ADDED_THIS_WEEK,

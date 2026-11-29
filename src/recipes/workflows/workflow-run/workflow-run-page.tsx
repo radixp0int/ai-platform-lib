@@ -57,7 +57,7 @@ import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
 import { graphOf, logOf, stageStates } from './run-graph'
 import { CancelRunDialog } from '../cancel-run-dialog'
-import { LoadFailed } from '../load-failed'
+import { LoadError } from '../../../components/load-error'
 
 export type RunView = 'canvas' | 'details'
 
@@ -210,14 +210,14 @@ export function WorkflowRunPage({
           </div>
         ) : (
           <div className="grid flex-1 place-items-center p-6">
-            <LoadFailed
+            <LoadError
               title="This run couldn’t be loaded"
               onRetry={onRetry}
-              listHref={links.list}
+              back={{ label: 'Back to Workflows', href: links.list }}
               className="max-w-md rounded-surface border border-line bg-panel-solid px-8 py-10"
             >
               The workflow service didn’t answer. The run itself carries on; try again in a moment.
-            </LoadFailed>
+            </LoadError>
           </div>
         )}
       </div>
