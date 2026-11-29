@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { SYNC_QUESTION } from '../../fixtures/platform/conversations'
 import { AppShell } from '../app-shell/app-shell'
-import { PORTRAIT, RECIPE_VIEWPORTS, TABLET } from './story-viewports'
+import { PORTRAIT, SCREEN_VIEWPORTS, TABLET } from '../story-viewports'
 
 const base = `/t/${DEFAULT_TENANT_ID}`
 
@@ -16,7 +16,7 @@ const base = `/t/${DEFAULT_TENANT_ID}`
 const meta = {
   title: 'Recipes/Chat',
   component: AppShell,
-  parameters: { layout: 'fullscreen', ...RECIPE_VIEWPORTS },
+  parameters: { layout: 'fullscreen', viewport: SCREEN_VIEWPORTS },
   args: { initialPath: `${base}/chat` },
 } satisfies Meta<typeof AppShell>
 export default meta

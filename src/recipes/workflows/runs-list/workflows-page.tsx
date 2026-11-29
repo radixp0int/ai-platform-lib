@@ -37,7 +37,6 @@ import {
   XIcon,
 } from '../../../primitives/icons'
 import { Link } from '../../../primitives/link'
-import { Modal } from '../../../primitives/modal'
 import { Pill, type PillTone } from '../../../primitives/pill'
 import { RunGlance } from '../../../workflows/components/run-glance'
 import { StageProgress } from '../../../workflows/components/stage-progress'
@@ -59,6 +58,7 @@ import {
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
 import { plural } from '../../../lib/plural'
+import { CancelRunDialog } from '../cancel-run-dialog'
 
 export type WorkflowsPageProps = {
   /** The rows to list. Defaults to the ten authored workflows; `[]` is the empty state. */
@@ -740,28 +740,10 @@ export function WorkflowsPage({
         />
       </GridCard>
 
-      <Modal
-        open={canceling !== null}
-        onOpenChange={(open) => !open && setCanceling(null)}
-        title={`Cancel run ${canceling?.runId ?? ''}?`}
-        description="Steps still to come won’t run."
-        size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setCanceling(null)}>
-              Keep it running
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                say(`Run ${canceling?.runId} canceled`)
-                setCanceling(null)
-              }}
-            >
-              Cancel run
-            </Button>
-          </>
-        }
+      <CancelRunDialog
+        runId={canceling?.runId ?? null}
+        onClose={() => setCanceling(null)}
+        onCancel={() => say(`Run ${canceling?.runId} canceled`)}
       />
       <Toast>{toast}</Toast>
     </PageBand>

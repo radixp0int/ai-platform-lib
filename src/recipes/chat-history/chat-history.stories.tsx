@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { AppShell, type SpacePageProps } from '../app-shell/app-shell'
 import { ChatSpace } from '../chat/chat-space'
-import { PORTRAIT, RECIPE_VIEWPORTS, TABLET } from '../chat/story-viewports'
 import type { HistoryLoad } from './history-page'
+import { PORTRAIT, SCREEN_VIEWPORTS, TABLET } from '../story-viewports'
 
 const base = `/t/${DEFAULT_TENANT_ID}`
 
@@ -23,7 +23,7 @@ const loading =
 const meta = {
   title: 'Recipes/Chat history',
   component: AppShell,
-  parameters: { layout: 'fullscreen', ...RECIPE_VIEWPORTS },
+  parameters: { layout: 'fullscreen', viewport: SCREEN_VIEWPORTS },
   args: { initialPath: `${base}/chat/history` },
 } satisfies Meta<typeof AppShell>
 export default meta

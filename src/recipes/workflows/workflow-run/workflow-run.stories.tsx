@@ -1,28 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useMemo } from 'react'
 import { DEFAULT_TENANT_ID } from '../../../fixtures/platform/tenants'
-import { AppShell, type SpacePageProps } from '../../app-shell'
-import { usePlatform } from '../../app-shell/platform-context'
-import { RECIPE_VIEWPORTS } from '../../recipe-viewports'
+import { AppShell } from '../../app-shell'
 import { SUPPLIER_RUN, VENDOR_RUN_DONE } from '../fixtures/runs'
-import { linksFor } from '../links'
-import { WorkflowRunPage, type WorkflowRunPageProps } from './workflow-run-page'
+import { WorkflowRunPage } from './workflow-run-page'
+import { hostedPage } from '../hosted-page'
+import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../../story-viewports'
 
 const base = `/t/${DEFAULT_TENANT_ID}`
 const run = `${base}/workflows/vendor-contract-review/runs/4821`
 
-/** The page inside the shell with props a URL can't give it: another run, a state. */
-function Hosted(props: WorkflowRunPageProps) {
-  const platform = usePlatform()
-  const links = useMemo(() => linksFor(platform.base, platform.go), [platform.base, platform.go])
-  return <WorkflowRunPage links={links} {...props} />
-}
-const hosted =
-  (props: WorkflowRunPageProps) =>
-  ({ space, path }: SpacePageProps) =>
-    space === 'workflows' && path.startsWith('/workflows/vendor-contract-review/runs/') ? (
-      <Hosted {...props} />
-    ) : undefined
+const hosted = hostedPage(WorkflowRunPage, (path) =>
+  path.startsWith('/workflows/vendor-contract-review/runs/'),
+)
 
 // One run's page inside the app shell, on the shell's own
 // `/workflows/<id>/runs/<run>` route: Canvas | Details in a slim navy band.
@@ -32,7 +21,7 @@ const meta = {
   args: { initialPath: run, initialPanelOpen: false },
   parameters: {
     layout: 'fullscreen',
-    viewport: { options: RECIPE_VIEWPORTS },
+    viewport: PAGE_VIEWPORTS,
     docs: {
       description: {
         component:
@@ -51,12 +40,12 @@ export const Dark: Story = { globals: { mode: 'dark' } }
 
 /** RunA3Tablet: 1024 wide, the list beside the panel. */
 export const Tablet: Story = {
-  globals: { viewport: { value: 'tablet1024', isRotated: false } },
+  globals: TABLET,
 }
 
 /** FinalRun2Portrait: 834 wide, dark. The panel is its own screen, with a way back to the list. */
 export const Portrait: Story = {
-  globals: { mode: 'dark', viewport: { value: 'portrait834', isRotated: false } },
+  globals: PORTRAIT,
 }
 
 /** RunA2: the failed step opens on Trace, with Retry step on top. */

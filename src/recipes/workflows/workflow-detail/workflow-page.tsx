@@ -42,6 +42,7 @@ import { Toast, useToast } from '../../../primitives/toast'
 import { VENDOR_CONTRACT_LIVE, VENDOR_CONTRACT_SPEC } from '../fixtures/vendor-contract-review'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
+import { LoadFailed } from '../load-failed'
 
 export type WorkflowTab = 'overview' | 'runs' | 'versions'
 
@@ -147,20 +148,14 @@ export function WorkflowPage({
   if (state === 'unavailable') {
     return (
       <Frame links={links} name="Workflow unavailable">
-        <EmptyState className={`${card} flex flex-col items-center gap-3 px-8 py-14 text-center`}>
-          <h2 className="text-base font-bold text-ink-strong">This workflow couldn’t be loaded</h2>
-          <p className="max-w-md text-[13px] leading-relaxed text-ink-soft">
-            The workflow service didn’t answer. Runs already going carry on.
-          </p>
-          <div className="flex gap-2">
-            <Button variant="primary" size="sm" onClick={onRetry}>
-              Try again
-            </Button>
-            <ButtonLink variant="secondary" size="sm" href={links.list}>
-              Back to Workflows
-            </ButtonLink>
-          </div>
-        </EmptyState>
+        <LoadFailed
+          title="This workflow couldn’t be loaded"
+          onRetry={onRetry}
+          listHref={links.list}
+          className={`${card} px-8 py-14`}
+        >
+          The workflow service didn’t answer. Runs already going carry on.
+        </LoadFailed>
       </Frame>
     )
   }

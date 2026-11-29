@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { userEvent, within } from 'storybook/test'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { AppShell } from '../app-shell/app-shell'
-import { PORTRAIT, RECIPE_VIEWPORTS, TABLET } from '../chat/story-viewports'
+import { PORTRAIT, SCREEN_VIEWPORTS, TABLET } from '../story-viewports'
 
 /** Opens Settings from the rail's Settings item, on Profile and look. */
 async function fromRail({ canvasElement }: { canvasElement: HTMLElement }) {
@@ -27,7 +27,7 @@ async function fromAccountMenu({ canvasElement }: { canvasElement: HTMLElement }
 const meta = {
   title: 'Recipes/Settings',
   component: AppShell,
-  parameters: { layout: 'fullscreen', ...RECIPE_VIEWPORTS },
+  parameters: { layout: 'fullscreen', viewport: SCREEN_VIEWPORTS },
   args: { initialPath: `/t/${DEFAULT_TENANT_ID}/chat` },
   play: fromRail,
 } satisfies Meta<typeof AppShell>

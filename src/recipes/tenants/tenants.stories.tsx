@@ -2,14 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { userEvent, within } from 'storybook/test'
 import { AppShell } from '../app-shell'
 import { TenantsPage } from './tenants-page'
-
-/** The Finals 2.0 tablet widths: a 1024 landscape tablet and the 834 portrait one. */
-const viewports = {
-  options: {
-    tablet1024: { name: 'Tablet 1024', styles: { width: '1024px', height: '768px' } },
-    portrait834: { name: 'Tablet 834', styles: { width: '834px', height: '1112px' } },
-  },
-}
+import { PORTRAIT, SCREEN_VIEWPORTS, TABLET } from '../story-viewports'
 
 // The page as the shell hosts it on `/tenants`, outside any one tenant.
 // `/tenants?details` opens the strip and `/tenants?q=…` starts with a search.
@@ -19,7 +12,7 @@ const meta = {
   args: { initialPath: '/tenants' },
   parameters: {
     layout: 'fullscreen',
-    viewport: viewports,
+    viewport: SCREEN_VIEWPORTS,
     docs: {
       description: {
         component:
@@ -43,13 +36,13 @@ export const DetailsOpen: Story = { args: { initialPath: '/tenants?details' } }
 export const Tablet: Story = {
   // Below 1200px the boards start with the Home panel shut, over the page.
   args: { initialPanelOpen: false },
-  globals: { viewport: { value: 'tablet1024', isRotated: false } },
+  globals: TABLET,
 }
 
 /** 834 wide, dark: Primary contact drops out too. */
 export const Portrait: Story = {
   args: { initialPanelOpen: false },
-  globals: { mode: 'dark', viewport: { value: 'portrait834', isRotated: false } },
+  globals: PORTRAIT,
 }
 
 /** Opens Crestview Builders' More actions: Switch, Copy tenant ID, Manage people, Delete. */
