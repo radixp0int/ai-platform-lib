@@ -216,13 +216,13 @@ export const scope: AskedOverScope = {
   ],
 }
 
-export const question: Message = {
+const question: Message = {
   id: 1,
   role: 'user',
   content: 'Is the priority queue within the response policy right now?',
 }
 
-export const answer: Message = {
+const answer: Message = {
   id: 2,
   role: 'assistant',
   content: answerMarkdown,

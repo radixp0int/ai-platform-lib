@@ -1,5 +1,5 @@
 // Tenants for the DataTable and DataGrid stories.
-export type TenantStatus = 'active' | 'pending' | 'suspended'
+import type { TenantStatus } from './platform/tenants'
 
 export type Tenant = {
   id: string

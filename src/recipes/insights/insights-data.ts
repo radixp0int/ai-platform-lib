@@ -46,7 +46,7 @@ export function dayIndex(iso: string): number {
   const at = DAYS.findIndex((day) => day.iso === iso)
   return at
 }
-export const dayLabel = (iso: string) => DAYS[dayIndex(iso)]?.label ?? iso
+const dayLabel = (iso: string) => DAYS[dayIndex(iso)]?.label ?? iso
 
 /** Spreads a whole number across weights so the parts add back up to it. */
 function spread(total: number, weights: readonly number[]) {
@@ -339,7 +339,7 @@ const LOW_SCORING_SOURCES: [string, number][] = [
 ]
 
 // ── User feedback ───────────────────────────────────────────────────────────
-export const REASONS: [string, number][] = [
+const REASONS: [string, number][] = [
   ['Wrong or out of date', 0.34],
   ['Didn’t answer the question', 0.27],
   ['Missing or wrong source', 0.18],
@@ -423,8 +423,6 @@ export function change(
   if (pct === 0) return { text: 'No change' }
   return { text: `${Math.abs(pct)}%`, direction: pct > 0 ? 'up' : 'down', upIsGood }
 }
-
-export type InsightsWindow = ReturnType<typeof insightsFor>
 
 /** Everything the page draws for one range. */
 export function insightsFor(range: InsightsRange) {

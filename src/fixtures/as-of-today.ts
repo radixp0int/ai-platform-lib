@@ -4,7 +4,7 @@
 // opened, so filters by date always have something to find.
 
 /** The day the Finals 2.0 fixtures were written against. */
-export const FIXTURE_DAY = '2026-11-27'
+const FIXTURE_DAY = '2026-11-27'
 
 const DAY = 864e5
 

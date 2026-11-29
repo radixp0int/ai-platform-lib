@@ -652,7 +652,7 @@ function pastVendorRun(row: WorkflowRunRow): RunRecord {
 }
 
 /** Every run written out in full, by workflow and run number. */
-export const RUNS: RunRecord[] = [VENDOR_RUN, VENDOR_RUN_DONE, SUPPLIER_RUN]
+const RUNS: RunRecord[] = [VENDOR_RUN, VENDOR_RUN_DONE, SUPPLIER_RUN]
 
 export function findRun(workflowId: string, runId: string): RunRecord | undefined {
   const written = RUNS.find((run) => run.workflowId === workflowId && run.trace.id === runId)

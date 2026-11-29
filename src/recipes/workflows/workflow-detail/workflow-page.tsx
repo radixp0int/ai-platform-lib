@@ -46,7 +46,7 @@ import type { RecipeState } from '../types'
 export type WorkflowTab = 'overview' | 'runs' | 'versions'
 
 /** The run the workflow has going: its number, what it is about and what it waits on. */
-export type LiveRunStrip = {
+type LiveRunStrip = {
   runId: string
   subject: string
   /** "Stage 4 of 5, Approve · waiting on you, due in 3h 40m" */

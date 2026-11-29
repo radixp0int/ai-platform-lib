@@ -4,8 +4,8 @@ import type { GlanceStage, GlanceState, GlanceStep } from './types'
 // them all. Plain functions, so the rules can be read and tested on their own.
 
 /** A stage line or step chain past this many entries is windowed. */
-export const STAGE_WINDOW = 6
-export const STEP_WINDOW = 7
+const STAGE_WINDOW = 6
+const STEP_WINDOW = 7
 
 export type Windowed<T> =
   | { kind: 'item'; item: T }

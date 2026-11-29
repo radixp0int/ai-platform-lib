@@ -198,10 +198,3 @@ export function describeSpaces(spaces: SpaceId[]): string {
     .map((space) => SPACE_LABEL[space])
     .join(', ')
 }
-
-export const formatTenantDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })

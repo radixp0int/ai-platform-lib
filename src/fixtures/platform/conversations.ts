@@ -12,9 +12,9 @@
 export type ConversationTag = 'draft' | 'flow' | 'shared' | 'flag'
 
 /** The part of the platform a conversation was about. */
-export type ConversationArea = 'Chat' | 'Ingestion' | 'Workflows' | 'Insights' | 'Audit'
+type ConversationArea = 'Chat' | 'Ingestion' | 'Workflows' | 'Insights' | 'Audit'
 
-export type ConversationTurn = {
+type ConversationTurn = {
   question: string
   /** Markdown. */
   answer: string

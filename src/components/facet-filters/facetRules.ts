@@ -133,7 +133,7 @@ export function singularOf(label: string): string {
   return word.replace(/s$/, '')
 }
 
-export function nullRowValue(group: FacetGroup): string {
+function nullRowValue(group: FacetGroup): string {
   return group.nullValue ?? FACET_NULL_VALUE
 }
 

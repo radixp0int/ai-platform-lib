@@ -10,7 +10,7 @@ import type { ToolStatus, WSHighlight, WSSource, WSTurnError } from '../engine/w
 import { cannedTurns } from './cannedTurns'
 
 /** One step of a scenario, in the order it plays out. */
-export type ScenarioStep =
+type ScenarioStep =
   | { kind: 'thinking'; text: string }
   | {
       kind: 'tool'

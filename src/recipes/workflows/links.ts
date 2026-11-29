@@ -6,7 +6,7 @@
 //   /workflows/<id>/runs/<run>?view=…   a run's page: Canvas or Details
 
 /** Which view of the run page, and what it opens on. */
-export type RunTarget = {
+type RunTarget = {
   view?: 'canvas' | 'details'
   /** A step to select in Details. */
   step?: string
@@ -28,7 +28,7 @@ export type WorkflowLinks = {
   go: (href: string) => void
 }
 
-export function runQuery(target: RunTarget = {}): string {
+function runQuery(target: RunTarget = {}): string {
   const params = new URLSearchParams()
   if (target.view) params.set('view', target.view)
   if (target.step) params.set('step', target.step)

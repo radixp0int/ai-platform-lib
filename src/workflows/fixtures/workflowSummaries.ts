@@ -15,10 +15,10 @@ import type { RecentRun } from '../components/recent-runs'
 import type { StepStatus } from '../components/types'
 
 /** Where a workflow's live run stands. `idle` means it has none. */
-export type WorkflowState = 'waiting' | 'running' | 'idle'
+type WorkflowState = 'waiting' | 'running' | 'idle'
 
 /** A decision someone owes a run. */
-export type WorkflowNeed = { initials: string; title: string; who: string; due: string }
+type WorkflowNeed = { initials: string; title: string; who: string; due: string }
 
 /**
  * One workflow and its live run, as a list endpoint would return it: enough to

@@ -39,7 +39,7 @@ import type { Lane } from './types'
 import type { RunDetail, WireStage, WireStep } from './wireProtocol'
 
 /** Horizontal space between one column's right edge and the next column's left. */
-export const COLUMN_GUTTER = 104
+const COLUMN_GUTTER = 104
 /** The same, where either side is a folded stage. There is less to keep apart. */
 export const FOLD_GUTTER = 56
 /** Vertical distance between two nodes in the same column. */
@@ -50,11 +50,11 @@ export const ROW_AXIS = 200
 /** How far the first and last lanes overhang the run. */
 export const LANE_BLEED = 80
 /** How far short of the next column an interior lane boundary stops. */
-export const LANE_INSET = 50
+const LANE_INSET = 50
 /** Headroom above the highest node — the lane's own title bar sits in it. */
-export const LANE_HEAD = 110
+const LANE_HEAD = 110
 /** Room below the lowest node's top edge, so a node never touches the floor. */
-export const LANE_FOOT = 160
+const LANE_FOOT = 160
 
 export type PlacedRun = {
   /** Every step, placed. In a folded stage they keep a position but are not drawn. */
