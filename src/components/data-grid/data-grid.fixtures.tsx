@@ -6,7 +6,7 @@ import type { Column } from '../data-table'
 import type { ExportColumn } from './export'
 import type { FilterTermField } from './types'
 
-type FieldKey = 'name' | 'contact' | 'email'
+export type FieldKey = 'name' | 'contact' | 'email'
 
 /** `yyyy-mm-dd`, `offset` days from today, so the date quick picks always have something to find. */
 const day = (offset: number) => {

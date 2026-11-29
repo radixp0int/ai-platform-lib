@@ -8,10 +8,13 @@ import { afterEach, vi } from 'vitest'
 // the cleanup is registered by hand.
 afterEach(cleanup)
 
+// A test that asks for the `node` environment has no document to fill in.
+const inBrowser = typeof window !== 'undefined'
+
 // What jsdom leaves out and components reach for. Inert stand-ins: enough for
 // a component to mount, not a simulation. A test that depends on a media query
 // or a resize replaces these with `vi.stubGlobal` for its own case.
-if (!window.matchMedia) {
+if (inBrowser && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,
@@ -35,4 +38,4 @@ class InertObserver {
 }
 globalThis.ResizeObserver ??= InertObserver as unknown as typeof ResizeObserver
 globalThis.IntersectionObserver ??= InertObserver as unknown as typeof IntersectionObserver
-Element.prototype.scrollIntoView ??= () => {}
+if (inBrowser) Element.prototype.scrollIntoView ??= () => {}

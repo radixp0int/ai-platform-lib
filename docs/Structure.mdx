@@ -105,6 +105,28 @@ Conventions the existing stories follow:
 - **Interactions go in `play`.** Card and DatePicker assert behaviour with `play` functions from `storybook/test`; they run every time the story renders.
 - **Relative imports only.** A story that imports the package barrel pulls every module into its chunk; `../button` pulls one.
 
+## Show code
+
+Every component story shows, on its Docs page and in the Code panel, the code an
+app would write to draw it: imports from the package, then everything the story
+leans on, written out. It is built from the story file when Storybook loads it
+(`.storybook/usage-code`), so it cannot drift:
+
+- A name the package exports is imported from `ai-platform-lib`, `/chat` or
+  `/workflows`.
+- A host component or sample data from a stories, `.example.tsx` or fixtures
+  file is written out with its state, so the reader sees how each prop is fed. A
+  long list of plain rows keeps its first three.
+- `{...args}` becomes the props themselves, and `fn()` an empty function. A story
+  whose args are all plain values keeps Storybook's live element, under its
+  import line.
+
+That sets two rules for a story. Library code it needs must be **exported** by an
+entry point; and its name must not be declared twice across the files it draws
+on. A story the generator cannot read (one with `loaders`, say) writes its own
+`parameters.docs.source.code`. `tests/usage-code.test.ts` builds the code for
+every component story and type-checks it against the package.
+
 ## Titles
 
 The `title` is the folder path in words:

@@ -29,8 +29,8 @@ const NO_SORT: Sort[] = []
  * The host half of `LoadMore`: it fetches the first page on mount and the next
  * each time `loadMore` is called, and keeps what the tail needs to know —
  * whether more exists, whether a page is in flight, whether the last one
- * failed. Not part of the package's public surface: the `Over pages` story is
- * the reference host to copy.
+ * failed. The `Over pages` story of **Components / LoadMore** is the
+ * reference host.
  *
  * Three things it is careful about, because a scrolling list gets all three
  * wrong by default:
