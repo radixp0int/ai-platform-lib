@@ -58,6 +58,19 @@ the move to Finals 2.0.
   DataTable folders are listed, and the responsive guidance points at the checks
   this repository has.
 
+## 2026-11-29 — QueuedComposer: the composer and its queue in one piece
+
+- **New component:** `QueuedComposer` (and `QueuedComposerProps`) in
+  `ai-platform-lib/chat`, under **Chat / Components / QueuedComposer**. It is
+  the composer with its send queue above it, for a host that draws its own chat
+  surface.
+- **New hook:** `useFollowedThread` keeps a thread at its bottom edge and
+  brings what the reader sends into view.
+- **New type:** `QueueControls`, the queue, chain and send props.
+  `ConversationProps` is built from it and takes the same props as before.
+- Conversation and the chat widget's panel are built on these. Neither looks
+  or behaves differently.
+
 ## 2026-11-29 — Toast, SectionLabel sizes and less repeated code
 
 - **New primitive:** `Toast` with `useToast` (and `ToastProps`) in
