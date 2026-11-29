@@ -3,6 +3,29 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-29 — Docs: READMEs and handbook brought up to date
+
+No library code changes. The pages below now describe the library as it is after
+the move to Finals 2.0.
+
+- **Handbook tables now draw.** On the MDX pages (Introduction, Structure,
+  Contracts, Configuration, Designs, Brand and Paging model) they showed as
+  lines of `|`. Storybook now reads them, and `tests/handbook.e2e.ts` checks
+  every MDX page.
+- **README:** the ten recipes with their routes and folders, a pointer to these
+  notes, and the `serve-storybook` script.
+- **Docs / Structure, Contracts, Configuration and Brand:** the recipe stories
+  and layout checks; `PageBand`, the side menu's panels, `SettingsDialog` and
+  `Toast`; the DataTable's row settings; the new colour tokens, and amber for
+  the edge of anything waiting on a person.
+- **Docs / Workflows:** the runs list and `RunGlance`, and which behaviour is a
+  host's rather than the run recipe's.
+- **DataTable README:** the Actions header, action visibility, rows that open
+  and row tones.
+- **Designs:** Mercury direction 2.0 is marked superseded, the DataGrid and
+  DataTable folders are listed, and the responsive guidance points at the checks
+  this repository has.
+
 ## 2026-11-29 — Toast, SectionLabel sizes and less repeated code
 
 - **New primitive:** `Toast` with `useToast` (and `ToastProps`) in

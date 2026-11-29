@@ -109,14 +109,14 @@ Conventions the existing stories follow:
 
 The `title` is the folder path in words:
 
-| Folder                             | Title                         |
-| ---------------------------------- | ----------------------------- |
-| `src/primitives/pill`              | `Primitives/Pill`             |
-| `src/components/data-grid`         | `Components/DataGrid`         |
-| `src/components/data-table`        | `Components/DataTable`        |
-| `src/recipes/overview`             | `Recipes/Overview`            |
-| `src/chat/components/composer`     | `Chat/Components/Composer`    |
-| `src/workflows/components/run-log` | `Workflows/Components/RunLog` |
+| Folder                             | Title                          |
+| ---------------------------------- | ------------------------------ |
+| `src/primitives/pill`              | `Primitives/Pill`              |
+| `src/components/data-grid`         | `Components/DataGrid`          |
+| `src/components/data-table`        | `Components/DataTable`         |
+| `src/recipes/overview`             | `Recipes/Overview`             |
+| `src/chat/components/composer`     | `Chat/Components/Composer`     |
+| `src/workflows/components/run-log` | `Workflows/Components/Run log` |
 
 ## Fixtures
 
@@ -204,9 +204,17 @@ test.describe('Switch', () => {
 - **A story that needs time** (a stream, a countdown) is driven with
   `page.clock`, not with a sleep.
 
+A layout fault rarely throws, so `tests/layout.ts` looks for it: `findCutOff`
+reports anything hidden by a container, chopped without an ellipsis or off the
+screen, and `findTruncated` lists text that ends in one. Call them from a
+module's `.e2e.ts` at the widths it supports, as the DataGrid, Ingestion and
+Tenants tests do.
+
 `tests/stories.e2e.ts` covers the library as a whole from Storybook's index:
 every story renders without an error, and every component has at least three
 stories. A new story is covered the moment it is added.
+`tests/handbook.e2e.ts` does the same for the MDX pages: each one opens without
+an error and draws its tables.
 
 ## Checking your work
 
@@ -236,9 +244,13 @@ npm run build-storybook && npm run screenshots && npm run screenshots:compare
 The recipes under `src/recipes` are the platform's screens, each shown inside
 `recipes/app-shell`: Overview, Chat, Chat history, Ingestion, Insights,
 Workflows, Workflow detail, Workflow run, Tenants and Settings. The shell owns
-its path, tenant edits and menu state in memory, and routes a path to the page
-that draws it. Its `renderSpace` slot lets a story put another page in a space's
-place, for a state a URL cannot reach.
+its path and menu state in memory, and routes a path to the page that draws it.
+Its `renderSpace` slot lets a story put another page in a space's place, for a
+state a URL cannot reach.
+
+Every recipe has `Default`, `Dark`, `Tablet` and `Portrait` stories, then one
+for each state of its own. The tablet frames (1024 wide, and 834 wide in dark)
+are shared from `recipes/story-viewports.ts`.
 
 `chat/components/conversation`, `chat-menu`, and `greeting` accept host copy and
 controlled data. Demo responders, facet lookups, personas, and settings state
