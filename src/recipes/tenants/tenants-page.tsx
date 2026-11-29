@@ -3,17 +3,16 @@
 // with its Details strip, Import from CSV and Add a tenant, then the grid.
 //
 // Built from the library's parts: PageBand, DataGrid (filters, chips, export,
-// bulk bar, pagination), Pill, Avatar, IconButton and a Menu in a Popover for
-// each row's More actions. The page holds every piece of state and filters the
+// bulk bar, pagination, and a list of row actions it draws as two buttons and a
+// ⋯ menu), Pill and Avatar. The page holds every piece of state and filters the
 // fixture in memory, as a real page would ask an API.
 import { useContext, useMemo, useState } from 'react'
 import { DataGrid, downloadRows, termMatches, type FilterTerm } from '../../components/data-grid'
 import type { ExportColumn } from '../../components/data-grid'
-import { sortRows, type Column } from '../../components/data-table'
+import { sortRows, type Column, type RowAction } from '../../components/data-table'
 import type { FilterField } from '../../components/filter-panel'
 import { PageBand, type PageBandStat } from '../../components/page-header'
 import type { Sort } from '../../components/paging'
-import { RowActions } from '../../components/row-actions'
 import { daysAgo, daysSince, longDate, todayIso } from '../../fixtures/as-of-today'
 import { Avatar } from '../../primitives/avatar'
 import { Button } from '../../primitives/button'
@@ -44,8 +43,6 @@ import {
 
 /** A tenant this close to its seat count is "nearly full". */
 const NEARLY_FULL = 0.9
-/** How many rows at the foot of a page open their menu upward. */
-const MENU_UP_ROWS = 3
 
 const TERM_FIELDS = [
   { key: 'name', label: 'Tenant', glyph: 'Aa', param: 'name__icontains' },
@@ -340,6 +337,55 @@ export function TenantsPage({
   }
   const addTenant = () => say('Add a tenant would open here')
 
+  // Two buttons, then the ⋯ menu: Switch (not on the tenant you are in), Copy, Manage people, a
+  // rule and Delete (not on the tenant you are in either).
+  const rowActions: RowAction<Org>[] = [
+    {
+      id: 'view',
+      label: 'View details',
+      icon: <EyeIcon width={15} height={15} />,
+      onSelect: (o) => say(`Details for ${o.name} would open here`),
+    },
+    {
+      id: 'edit',
+      label: 'Edit',
+      icon: <PencilIcon width={15} height={15} />,
+      onSelect: (o) => say(`Editing ${o.name} would open here`),
+    },
+    {
+      id: 'switch',
+      label: 'Switch to this tenant',
+      icon: <SwitchIcon width={15} height={15} />,
+      hidden: (o) => o.id === currentId,
+      onSelect: (o) => {
+        setCurrentId(o.id)
+        say(`You are in ${o.name} now`)
+      },
+    },
+    {
+      id: 'copy',
+      label: 'Copy tenant ID',
+      icon: <CopyIcon width={15} height={15} />,
+      onSelect: copyId,
+    },
+    {
+      id: 'people',
+      label: 'Manage people',
+      icon: <UsersIcon width={15} height={15} />,
+      onSelect: (o) => say(`People in ${o.name} would open here`),
+    },
+    {
+      id: 'delete',
+      label: 'Delete tenant…',
+      icon: <TrashIcon width={15} height={15} />,
+      tone: 'danger',
+      separatorBefore: true,
+      disabled: (o) => o.id === currentId,
+      hint: (o) => (o.id === currentId ? 'You are in it' : undefined),
+      onSelect: (o) => say(`Deleting ${o.name} would ask you to confirm`),
+    },
+  ]
+
   return (
     <PageBand
       title="Tenants"
@@ -428,63 +474,9 @@ export function TenantsPage({
             </>
           }
           minWidth="600px"
-          actionsWidth="120px"
           rowActionsVisible="always"
-          rowActions={(o) => {
-            const index = pageRows.indexOf(o)
-            const current = o.id === currentId
-            return (
-              <RowActions
-                name={o.name}
-                buttons={[
-                  {
-                    label: 'View details',
-                    icon: <EyeIcon width={15} height={15} />,
-                    onSelect: () => say(`Details for ${o.name} would open here`),
-                  },
-                  {
-                    label: 'Edit',
-                    ariaLabel: `Edit ${o.name}`,
-                    icon: <PencilIcon width={15} height={15} />,
-                    onSelect: () => say(`Editing ${o.name} would open here`),
-                  },
-                ]}
-                menuUp={index >= pageRows.length - MENU_UP_ROWS}
-                menu={[
-                  ...(current
-                    ? []
-                    : [
-                        {
-                          label: 'Switch to this tenant',
-                          icon: <SwitchIcon width={15} height={15} />,
-                          onSelect: () => {
-                            setCurrentId(o.id)
-                            say(`You are in ${o.name} now`)
-                          },
-                        },
-                      ]),
-                  {
-                    label: 'Copy tenant ID',
-                    icon: <CopyIcon width={15} height={15} />,
-                    onSelect: () => copyId(o),
-                  },
-                  {
-                    label: 'Manage people',
-                    icon: <UsersIcon width={15} height={15} />,
-                    onSelect: () => say(`People in ${o.name} would open here`),
-                  },
-                  'separator',
-                  {
-                    label: 'Delete tenant…',
-                    icon: <TrashIcon width={15} height={15} />,
-                    tone: 'danger',
-                    disabledReason: current ? 'You are in it' : undefined,
-                    onSelect: () => say(`Deleting ${o.name} would ask you to confirm`),
-                  },
-                ]}
-              />
-            )
-          }}
+          actionsHeader="visible"
+          rowActions={rowActions}
           emptyAction={
             <Button
               variant="primary"
