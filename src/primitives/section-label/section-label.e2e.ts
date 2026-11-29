@@ -18,6 +18,14 @@ test.describe('SectionLabel', () => {
     )
   })
 
+  test('each size is its own step down, and can be a heading', async ({ story }) => {
+    const root = await story.open('primitives-sectionlabel--sizes')
+    await expect(root.getByText('Details')).toHaveCSS('font-size', '11px')
+    await expect(root.getByText('Active filters')).toHaveCSS('font-size', '10px')
+    const heading = root.getByRole('heading', { level: 2, name: 'Pick up where you left off' })
+    await expect(heading).toHaveCSS('font-size', '10.5px')
+  })
+
   test('in a panel each label sits above the block it names', async ({ story }) => {
     const root = await story.open('primitives-sectionlabel--in-a-panel')
     const label = (await root.getByText('Details', { exact: true }).boundingBox())!

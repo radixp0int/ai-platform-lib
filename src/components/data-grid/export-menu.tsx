@@ -5,6 +5,7 @@ import { Menu, MenuItem } from '../../primitives/menu'
 import { Popover } from '../../primitives/popover'
 import { RadioGroup, RadioGroupItem } from '../../primitives/radio-group'
 import type { DataGridLabels, ExportFormat, ExportScope } from './types'
+import { SectionLabel } from '../../primitives/section-label'
 
 type Format = { id: string; label: string; hint?: string }
 
@@ -95,12 +96,9 @@ export function ExportMenu({
       >
         {hasSelection && (
           <div className="flex flex-col border-b border-line px-1 pb-2">
-            <span
-              id={`${scopeId}-label`}
-              className="px-2.5 pt-1.5 pb-1 text-[10.5px] font-extrabold tracking-[0.08em] text-ink-soft uppercase"
-            >
+            <SectionLabel id={`${scopeId}-label`} size="sm" className="px-2.5 pt-1.5 pb-1">
               {labels.exportRows}
-            </span>
+            </SectionLabel>
             <RadioGroup
               name={scopeId}
               aria-labelledby={`${scopeId}-label`}

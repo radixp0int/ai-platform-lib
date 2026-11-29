@@ -31,6 +31,7 @@ import { SegmentedControl } from '../../primitives/segmented-control'
 import { Skeleton } from '../../primitives/skeleton'
 import { usePlatform } from '../app-shell/platform-context'
 import { ChatPanel } from '../chat/chat-panel'
+import { SectionLabel } from '../../primitives/section-label'
 
 /** How the page's list came back. The stories show each one. */
 export type HistoryLoad = 'ready' | 'loading' | 'error' | 'empty'
@@ -261,12 +262,16 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                 >
                   {groups.map((group) => (
                     <section key={group.name} aria-label={group.name}>
-                      <h3 className="flex items-center gap-2 px-4 pt-3.5 pb-1.5 text-[10.5px] font-extrabold tracking-[0.08em] text-ink-soft uppercase">
+                      <SectionLabel
+                        as="h3"
+                        size="sm"
+                        className="flex items-center gap-2 px-4 pt-3.5 pb-1.5"
+                      >
                         {group.name}
                         <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-chip px-1.5 tracking-normal text-chip-fg">
                           {group.items.length}
                         </span>
-                      </h3>
+                      </SectionLabel>
                       {group.items.map((c) => {
                         const selected = c.id === current?.id
                         return (
@@ -499,8 +504,6 @@ function WhenControl({
   )
 }
 
-const label = 'text-[10.5px] font-extrabold tracking-[0.08em] text-ink-soft uppercase'
-
 /** The picked chat: what it was about, its last answer, sources, and what to ask next. */
 function Preview({
   base,
@@ -638,11 +641,15 @@ function Preview({
         </div>
       )}
       <div className="flex flex-col gap-2">
-        <p className={label}>Last answer</p>
+        <SectionLabel as="p" size="sm">
+          Last answer
+        </SectionLabel>
         <Markdown text={`> ${c.lastAnswer}`} quoteRail="subtle" quoteFont="italic" />
       </div>
       <div className="flex flex-col gap-2">
-        <p className={label}>Sources</p>
+        <SectionLabel as="p" size="sm">
+          Sources
+        </SectionLabel>
         <ul className="flex flex-wrap gap-1.5">
           {c.sources.map((source) => (
             <li key={source}>
@@ -654,7 +661,9 @@ function Preview({
         </ul>
       </div>
       <div className="flex flex-col gap-2 pl-7">
-        <p className={`${label} -ml-7`}>Pick up with</p>
+        <SectionLabel as="p" size="sm" className="-ml-7">
+          Pick up with
+        </SectionLabel>
         <PickUpWith base={base} items={c.followups} />
       </div>
     </div>

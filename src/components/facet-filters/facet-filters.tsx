@@ -14,6 +14,7 @@ import { FacetGroupSection } from './facet-group'
 import { FACET_DENSITY, FACET_SELECT_ALL_CAP, resolveMode } from './facetRules'
 import { DEFAULT_FACET_LABELS } from './labels'
 import type { FacetFiltersProps, FacetSelection } from './types'
+import { SectionLabel } from '../../primitives/section-label'
 
 /**
  * The Filters section of a side rail: a scope control, a hand-entry row, the
@@ -235,12 +236,9 @@ export function FacetFilters({
               while its neighbours are not. */}
           {scope && (
             <div className="flex items-center gap-2">
-              <label
-                htmlFor={scopeId}
-                className="shrink-0 text-[10px] font-semibold tracking-[0.12em] text-ink-soft uppercase"
-              >
+              <SectionLabel htmlFor={scopeId} as="label" size="xs" className="shrink-0">
                 {scope.label}
-              </label>
+              </SectionLabel>
               <select
                 id={scopeId}
                 value={scope.value}

@@ -25,6 +25,7 @@ import {
   type Kind,
   type Need,
 } from './overview-data'
+import { SectionLabel } from '../../primitives/section-label'
 
 type Tab = 'overview' | AreaId
 
@@ -163,9 +164,9 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
     <div className="@container min-h-full bg-canvas">
       <section className="bg-brand-900 px-6 pt-11 pb-[76px] text-white dark:border-b dark:border-line dark:bg-panel-solid">
         <div className="mx-auto flex max-w-[720px] flex-col items-center gap-[18px] text-center">
-          <span className="text-[10.5px] font-extrabold tracking-[0.08em] text-brand-200 uppercase">
+          <SectionLabel size="sm" tone="inherit" className="text-brand-200">
             Home
-          </span>
+          </SectionLabel>
           <h1 className="text-4xl leading-tight font-light tracking-tight">Where to, {first}?</h1>
           <Omnibox
             tone="inverse"
@@ -440,9 +441,9 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     <div className="flex flex-col px-[18px] pb-3">
                       {GROUPS.filter((g) => g.ids.some(has)).map((g) => (
                         <Fragment key={g.label}>
-                          <span className="pt-2.5 pb-0.5 text-[10.5px] font-extrabold tracking-[0.08em] text-ink-soft uppercase">
+                          <SectionLabel size="sm" className="pt-2.5 pb-0.5">
                             {g.label}
-                          </span>
+                          </SectionLabel>
                           {g.ids.filter(has).map((id) => {
                             const a = AREAS[id]
                             return (

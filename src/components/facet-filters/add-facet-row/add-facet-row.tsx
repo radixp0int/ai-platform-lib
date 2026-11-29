@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { PlusIcon } from '../../../primitives/icons'
 import type { AddFacetRowProps } from './types'
+import { SectionLabel } from '../../../primitives/section-label'
 
 /**
  * The escape hatch: a field the index never offered, entered by hand.
@@ -50,9 +51,9 @@ export function AddFacetRow({
 
   return (
     <div className="rounded-surface border border-line bg-panel p-2.5">
-      <p className="mb-2 text-[10px] font-semibold tracking-[0.12em] text-ink-soft uppercase">
+      <SectionLabel as="p" size="xs" className="mb-2">
         {title}
-      </p>
+      </SectionLabel>
       <div className="flex gap-1.5">
         <label className="sr-only" htmlFor={`${id}-type`}>
           {typeLabel}

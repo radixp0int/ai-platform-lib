@@ -16,6 +16,21 @@ export const Playground: Story = {}
 /** For a block that is a caveat rather than plain information. */
 export const Caution: Story = { args: { tone: 'caution', children: 'Policy exception' } }
 
+/** One for each place it names things: a side panel, a menu group, a filter. */
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-3">
+      <SectionLabel>Details</SectionLabel>
+      <SectionLabel as="h2" size="sm">
+        Pick up where you left off
+      </SectionLabel>
+      <SectionLabel as="p" size="xs">
+        Active filters
+      </SectionLabel>
+    </div>
+  ),
+}
+
 /** Where it is used: naming the blocks stacked in a side panel. */
 export const InAPanel: Story = {
   render: () => (

@@ -6,6 +6,7 @@ import { FACET_CHIP_COLLAPSE_AT, resolveMode } from '../facetRules'
 import { DEFAULT_FACET_LABELS } from '../labels'
 import type { FacetGroup } from '../types'
 import type { ActiveFacetChipsProps } from './types'
+import { SectionLabel } from '../../../primitives/section-label'
 
 /**
  * Everything currently narrowing the answer, in one strip.
@@ -192,9 +193,9 @@ export function ActiveFacetChips({
   return (
     <div style={{ height: regionHeight }} className="flex min-h-0 shrink-0 flex-col">
       <div className="mb-1.5 shrink-0 flex items-baseline gap-2">
-        <p className="flex-1 text-[10px] font-semibold tracking-[0.12em] text-ink-soft uppercase">
+        <SectionLabel as="p" size="xs" className="flex-1">
           {title} · {labels.activeCount(count)}
-        </p>
+        </SectionLabel>
         {showClearAll && (
           <button
             type="button"
