@@ -91,8 +91,8 @@ const preview: Preview = {
     },
     a11y: { test: 'todo' },
     options: {
-      // The sidebar mirrors the folders: brand, then the three generic tiers,
-      // then each product area with its own components and recipes.
+      // The sidebar mirrors the folders: brand, the three generic tiers (the
+      // recipes are every area's screens), then each product area's components.
       storySort: {
         order: [
           'Docs',
@@ -102,10 +102,22 @@ const preview: Preview = {
           'Primitives',
           'Components',
           'Recipes',
+          [
+            'Overview',
+            'Chat',
+            'Chat history',
+            'Ingestion',
+            'Insights',
+            'Workflows',
+            'Workflow detail',
+            'Workflow run',
+            'Tenants',
+            'Settings',
+          ],
           'Chat',
-          ['Components', 'Recipes'],
+          ['Components'],
           'Workflows',
-          ['Components', 'Recipes'],
+          ['Components'],
         ],
       },
     },

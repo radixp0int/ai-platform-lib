@@ -55,7 +55,6 @@ Keep stories beside their component, with `Playground` first for args-driven com
 npm run build-storybook
 npx playwright install chromium
 npm run audit:responsive
-npm run test:tablet-workflow
 ```
 
 The audit discovers registered stories. Non-chat stories run at tablet/desktop widths; `Recipes/Chat/*` also runs at phone widths. The script serves the built Storybook locally and closes its isolated browsers and server when finished.
@@ -69,7 +68,7 @@ Options:
 - `AUDIT_CAPTURE=1`: capture passing cases as well as flagged ones.
 - `AUDIT_FAIL=1`: fail on raw geometry flags or render errors. Triage deliberate scrolling and story-wrapper issues before using this as a release gate.
 
-Generated JSON, HTML galleries and screenshots live under ignored `reports/responsive/`. Keep reviewed evidence in docs rather than committing every run. The regression script specifically tests workflow canvas space, toolbar access, tablet panel actions and focus restoration.
+Generated JSON, HTML galleries and screenshots live under ignored `reports/responsive/`. Keep reviewed evidence in docs rather than committing every run.
 
 The audit uses Chromium, light mode, reduced motion and a 900px viewport height. External assets are blocked, so fonts/images may fall back. It runs existing story play functions but does not systematically explore every interaction; it is not a full accessibility certification.
 
