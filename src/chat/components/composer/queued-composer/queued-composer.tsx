@@ -1,0 +1,84 @@
+import { useRef } from 'react'
+import { QueueDock, QueueDraft, type QueueDockHandle } from '../../queue-dock'
+import { Composer } from '../composer'
+import type { ComposerProps } from '../types'
+import type { QueuedComposerProps } from './types'
+
+/**
+ * The composer with its send queue parked on top, wired to each other: the
+ * draft shows as the dock's ghost row, Up on an empty box reaches into the
+ * queue, and Cmd/Ctrl+Enter sends now.
+ */
+export function QueuedComposer({
+  busy,
+  queue,
+  held,
+  onSubmit,
+  onStop,
+  onSendNow,
+  onSendQueuedNow,
+  onEditQueued,
+  onMoveQueued,
+  onRemoveQueued,
+  onHold,
+  onResume,
+  onClearQueue,
+  chain,
+  features = {},
+  suggestions,
+  typeaheadPool,
+  typeaheadStorageKey,
+  opening,
+}: QueuedComposerProps) {
+  const dockRef = useRef<QueueDockHandle>(null)
+  const queueOn = features.queue !== false
+  const suggestOn = features.suggestions !== false
+
+  /** What the composer is given wherever it stands. */
+  const shared = {
+    streaming: busy,
+    onStop,
+    onSubmit: (text, opts) => {
+      if (opts?.steer) onSendNow(text)
+      else onSubmit(text)
+    },
+    onArrowUp: () => dockRef.current?.focusLast(),
+    typeaheadPool,
+    typeaheadStorageKey,
+    queueing: queueOn,
+  } satisfies Partial<ComposerProps>
+
+  if (opening) return <Composer {...shared} {...opening} docked={false} />
+
+  const dockedChain = queueOn ? chain : undefined
+  return (
+    <QueueDraft>
+      {(draft, onDraftChange) => (
+        <>
+          <QueueDock
+            ref={dockRef}
+            items={queue}
+            held={held}
+            busy={busy}
+            draft={draft}
+            onSendNow={onSendQueuedNow}
+            onEdit={onEditQueued}
+            onMove={onMoveQueued}
+            onRemove={onRemoveQueued}
+            onHold={onHold}
+            onResume={onResume}
+            onClear={onClearQueue}
+            chain={dockedChain}
+          />
+          <Composer
+            {...shared}
+            docked
+            onDraftChange={onDraftChange}
+            suggestions={suggestOn ? suggestions : undefined}
+            chain={dockedChain}
+          />
+        </>
+      )}
+    </QueueDraft>
+  )
+}
