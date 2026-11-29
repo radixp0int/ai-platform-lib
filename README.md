@@ -74,6 +74,39 @@ import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 
 React 19 is a peer dependency.
 
+Every module under `primitives`, `components`, `chat/components` and
+`workflows/components` is exported by one of the three entry points
+(`tests/exports.test.ts` holds that). Each one's Storybook page shows the code
+that draws it.
+
+### The recipes' pieces
+
+Recipes are not exported; the pieces they are built from are. These came out of
+the recipes in v1.0.0. To copy one into another repository, take its folder, the
+folders it builds on and theirs in turn, with `brand/` for the tokens.
+
+| Component                           | Import from                 | Folder under `src/`                      | Builds on                                                            |
+| ----------------------------------- | --------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| `LineChart`, `LineKey`              | `ai-platform-lib`           | `components/line-chart`                  | nothing else                                                         |
+| `BarList`                           | `ai-platform-lib`           | `components/bar-list`                    | nothing else                                                         |
+| `ColumnChart`                       | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                         |
+| `RangePicker`                       | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                       |
+| `GridCard`                          | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                         |
+| `PageSection`                       | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                            |
+| `LoadError`                         | `ai-platform-lib`           | `components/load-error`                  | button, empty-state                                                  |
+| `Meter`                             | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                         |
+| `SplitBar`                          | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                         |
+| `InfoLabel`                         | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                       |
+| `ConversationPanel`                 | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                            |
+| `ConversationPreview`               | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown |
+| `ThreadHeader`                      | `ai-platform-lib/chat`      | `chat/components/thread-header`          | nothing else                                                         |
+| `ResumeList`                        | `ai-platform-lib/chat`      | `chat/components/resume-list`            | link, section-label, chat assistant-avatar                           |
+| `WorkflowsPanel`, `WorkflowsFlyout` | `ai-platform-lib/workflows` | `workflows/components/workflows-panel`   | link, side-menu                                                      |
+| `RunBand`, `RunBandButton`          | `ai-platform-lib/workflows` | `workflows/components/run-band`          | breadcrumbs, segmented-control, workflow stage-progress              |
+| `LiveRunStrip`                      | `ai-platform-lib/workflows` | `workflows/components/live-run-strip`    | alert, button, icons, workflow stage-progress                        |
+| `StepPreview`                       | `ai-platform-lib/workflows` | `workflows/components/step-preview`      | button                                                               |
+| `CancelRunDialog`                   | `ai-platform-lib/workflows` | `workflows/components/cancel-run-dialog` | button, modal                                                        |
+
 ## Scripts
 
 | Command                       | What it does                                                              |
