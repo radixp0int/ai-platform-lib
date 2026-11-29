@@ -22,9 +22,19 @@ const AFFIRMATIVE = ['changes', 'approved'] as const
  * `id` namespaces the textarea's label, because the panel and the expanded view
  * can both be in the document at once.
  */
-export function DecisionForm({ id, decisions, busy, onDecide }: DecisionFormProps) {
+export function DecisionForm({
+  id,
+  decisions,
+  busy,
+  onDecide,
+  noteRequiredFor = [],
+}: DecisionFormProps) {
   const [note, setNote] = useState('')
-  const decide = (decision: Decision) => onDecide(decision, note.trim() || undefined)
+  const [missing, setMissing] = useState(false)
+  const decide = (decision: Decision) => {
+    if (noteRequiredFor.includes(decision) && !note.trim()) return setMissing(true)
+    onDecide(decision, note.trim() || undefined)
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -35,11 +45,29 @@ export function DecisionForm({ id, decisions, busy, onDecide }: DecisionFormProp
         id={id}
         rows={2}
         value={note}
-        onChange={(e) => setNote(e.target.value)}
+        onChange={(e) => {
+          setNote(e.target.value)
+          setMissing(false)
+        }}
         disabled={busy}
-        placeholder="Add a note for the audit trail (optional)"
+        aria-invalid={missing || undefined}
+        aria-describedby={missing ? `${id}-missing` : undefined}
+        placeholder={
+          noteRequiredFor.length
+            ? 'Add a note for the audit trail. Needed if you request changes.'
+            : 'Add a note for the audit trail (optional)'
+        }
         className="w-full resize-none rounded-control border border-line bg-panel-solid px-3 py-2.5 text-[13px] text-ink-strong outline-none placeholder:text-ink-soft focus-visible:border-accent disabled:opacity-60"
       />
+      {missing && (
+        <p
+          id={`${id}-missing`}
+          role="alert"
+          className="m-0 -mt-1.5 text-xs font-bold text-danger-fg"
+        >
+          Add a note so the agent knows what to change.
+        </p>
+      )}
       <div className="flex items-center gap-2.5">
         {/* Decline sits left, the affirmative answers right, with a spacer
             between — so no button has to know which siblings exist. */}

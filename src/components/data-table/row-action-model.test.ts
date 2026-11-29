@@ -56,6 +56,19 @@ describe('splitRowActions', () => {
     expect(ids(locked.menu)).toEqual(['delete'])
   })
 
+  it('keeps menuOnly entries in the menu, in order, however many buttons show', () => {
+    const pinned: RowAction<Row>[] = [
+      action('review', { hidden: (r) => Boolean(r.locked) }),
+      action('view'),
+      action('copy', { menuOnly: true }),
+      action('delete', { menuOnly: true }),
+    ]
+    expect(ids(splitRowActions(pinned, { id: 'a' }, 3).buttons)).toEqual(['review', 'view'])
+    const locked = splitRowActions<Row>(pinned, { id: 'b', locked: true }, 3)
+    expect(ids(locked.buttons)).toEqual(['view'])
+    expect(ids(locked.menu)).toEqual(['copy', 'delete'])
+  })
+
   it('hidden can be a plain boolean', () => {
     expect(
       ids(splitRowActions([action('a'), action('b', { hidden: true })], { id: 'x' }, 5).buttons),
@@ -69,6 +82,11 @@ describe('actionsColumnWidth', () => {
   it('fits showVisible icon buttons and the ⋯ exactly: three slots are 124px', () => {
     expect(actionsColumnWidth(four, 2)).toBe('124px')
     expect(actionsColumnWidth(four, 3)).toBe('158px')
+  })
+
+  it('counts a ⋯ slot for menuOnly entries even when showVisible would fit them', () => {
+    const pinned = [action('a'), action('b'), action('c', { menuOnly: true })]
+    expect(actionsColumnWidth(pinned, 5)).toBe('124px')
   })
 
   it('has no ⋯ slot when everything fits as a button', () => {

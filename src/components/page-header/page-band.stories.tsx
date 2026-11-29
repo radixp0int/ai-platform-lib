@@ -133,3 +133,29 @@ export const WithFooter: Story = {
     ),
   },
 }
+
+/** A page about one thing: a longer line and a row of labelled facts under it. */
+export const WithFacts: Story = {
+  args: {
+    title: 'Vendor contract review',
+    description:
+      'Reads a vendor contract before it is signed: agents check the documents and draft a review memo, and a buyer approves it.',
+    breadcrumbs: [
+      { label: 'Overview', href: '#overview' },
+      { label: 'Workflows', href: '#workflows' },
+      { label: 'Vendor contract review' },
+    ],
+    details: undefined,
+    facts: [
+      { label: 'Owner', value: 'Dana Whitfield' },
+      { label: 'Version', value: 'v12 · Sep 26' },
+      { label: 'Shape', value: '5 stages · 12 steps' },
+    ],
+    actions: (
+      <>
+        <Button variant="inverse">Edit workflow</Button>
+        <Button variant="inverse-solid">Start a run</Button>
+      </>
+    ),
+  },
+}

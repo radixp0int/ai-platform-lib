@@ -8,6 +8,18 @@ const stats = [
   { label: 'Suspended', value: '2', note: 'Nobody can sign in' },
 ]
 
+describe('PageBand facts', () => {
+  it('lists each fact as a term and its value, and draws none when not given', () => {
+    const { rerender, container } = render(
+      <PageBand title="Review" facts={[{ label: 'Owner', value: 'Dana Whitfield' }]} />,
+    )
+    expect(screen.getByRole('term')).toHaveTextContent('Owner')
+    expect(screen.getByRole('definition')).toHaveTextContent('Dana Whitfield')
+    rerender(<PageBand title="Review" />)
+    expect(container.querySelector('dl')).toBeNull()
+  })
+})
+
 describe('PageBand', () => {
   it('draws the title as the level-one heading, with the line under it', () => {
     render(<PageBand title="Tenants" description="Every organisation." />)

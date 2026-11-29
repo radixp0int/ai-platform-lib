@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { DataTable } from './data-table'
@@ -244,6 +244,75 @@ const table = (props: Partial<DataTableProps<Row>> = {}) =>
 /** The `<tr>` a run's name sits in. */
 const rowOf = (name: string) => screen.getByText(name).closest('tr')!
 
+describe('DataTable rowActions that go somewhere', () => {
+  const rows: ActionRow[] = [
+    { id: 'a', name: 'Bayshore Foods' },
+    { id: 'b', name: 'Crestview Builders' },
+  ]
+  const onSelect = vi.fn()
+  const list: RowAction<ActionRow>[] = [
+    {
+      id: 'review',
+      label: 'Review',
+      variant: 'primary',
+      hidden: (r) => r.id === 'b',
+      href: (r) => `#review/${r.id}`,
+      onSelect,
+    },
+    {
+      id: 'open',
+      label: 'Open',
+      icon: <i />,
+      disabled: (r) => r.id === 'b',
+      hint: (r) => (r.id === 'b' ? 'No live run' : undefined),
+      href: (r) => `#open/${r.id}`,
+      onSelect,
+    },
+    { id: 'copy', label: 'Copy ID', menuOnly: true, onSelect },
+  ]
+  const draw = () =>
+    render(
+      <DataTable
+        {...actionProps}
+        rows={rows}
+        rowLabel={(r) => r.name}
+        rowActions={list}
+        showVisible={3}
+      />,
+    )
+
+  it('draws a button with an href as a link, and a primary one filled in', () => {
+    draw()
+    const review = screen.getByRole('link', { name: 'Review for Bayshore Foods' })
+    expect(review).toHaveAttribute('href', '#review/a')
+    expect(review.className).toContain('bg-brand-solid')
+    expect(screen.getByRole('link', { name: 'Open for Bayshore Foods' })).toHaveAttribute(
+      'title',
+      'Open',
+    )
+  })
+
+  it('keeps a menuOnly entry in the menu, even where a hidden button leaves room', () => {
+    draw()
+    expect(screen.queryByRole('button', { name: /^Copy ID/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Review for Crestview Builders' })).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'More actions for Crestview Builders' }),
+    ).toBeVisible()
+  })
+
+  it('says why a button is disabled, keeps it focusable, and does not act', async () => {
+    onSelect.mockClear()
+    draw()
+    const off = screen.getByRole('button', { name: 'Open for Crestview Builders' })
+    expect(off).toHaveAttribute('aria-disabled', 'true')
+    expect(off).toHaveAttribute('title', 'No live run')
+    expect(off).not.toBeDisabled()
+    await userEvent.click(off)
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+})
+
 describe('DataTable rowTone', () => {
   it('marks each toned row with its tone and its edge', () => {
     table({ rowTone: (r) => r.tone })
@@ -295,6 +364,28 @@ describe('DataTable rowTone', () => {
     expect(row.className).not.toContain('var(--brand-solid)]')
     const panel = screen.getByText('Detail for Failed run').closest('tr')!
     expect(panel.className).toContain(ROW_TONE_EDGE.error)
+  })
+
+  it('with a chevron toggle, only the chevron opens a row and an untoned open row has no rail', () => {
+    const changed: string[][] = []
+    const props: Partial<DataTableProps<Row>> = {
+      expandToggle: 'button',
+      expandedIds: ['c'],
+      onExpandedChange: (ids) => changed.push(ids),
+      renderExpanded: (r) => <p>Detail for {r.name}</p>,
+      rowLabel: (r) => r.name,
+    }
+    table(props)
+    expect(rowOf('Plain run').className).not.toContain('shadow-')
+    const panel = screen.getByText('Detail for Plain run').closest('tr')!
+    expect(panel.className).not.toContain('shadow-')
+
+    fireEvent.click(rowOf('Failed run'))
+    expect(changed).toEqual([])
+    const chevron = screen.getByRole('button', { name: /Failed run/ })
+    expect(chevron).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(chevron)
+    expect(changed).toEqual([['c', 'a']])
   })
 
   it('an open row with no tone keeps the brand rail', () => {

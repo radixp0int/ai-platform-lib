@@ -25,7 +25,8 @@ export function splitRowActions<T>(
 ): { buttons: RowAction<T>[]; menu: RowAction<T>[] } {
   const shown = actions.filter((action) => !perRow(action.hidden, row))
   const count = Number.isFinite(showVisible) ? Math.max(0, Math.floor(showVisible)) : 0
-  return { buttons: shown.slice(0, count), menu: shown.slice(count) }
+  const buttons = shown.filter((action) => !action.menuOnly).slice(0, count)
+  return { buttons, menu: shown.filter((action) => !buttons.includes(action)) }
 }
 
 /** An `sm` icon button, and the gap between two of them. */
@@ -47,9 +48,9 @@ export function actionsColumnWidth<T>(
   showVisible: number,
 ): string | undefined {
   const count = Number.isFinite(showVisible) ? Math.max(0, Math.floor(showVisible)) : 0
-  const buttons = actions.slice(0, count)
+  const buttons = actions.filter((action) => !action.menuOnly).slice(0, count)
   if (buttons.some((action) => !action.icon)) return undefined
-  const slots = buttons.length + (actions.length > count ? 1 : 0)
+  const slots = buttons.length + (actions.length > buttons.length ? 1 : 0)
   if (slots === 0) return undefined
   return `${Math.max(LEAST, CELL + slots * (BUTTON + GAP) - GAP)}px`
 }

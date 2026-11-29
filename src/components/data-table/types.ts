@@ -84,10 +84,27 @@ export type RowAction<T> = {
    */
   icon?: ReactNode
   onSelect: (row: T) => void
+  /**
+   * Where the action goes. A button with one is a link, so it can be opened in a
+   * new tab, and it does not call `onSelect`. In the ⋯ menu the item calls
+   * `onSelect` like any other.
+   */
+  href?: PerRow<string | undefined, T>
+  /** Fills a text button in, for a row's one call to action: "Review". */
+  variant?: 'primary'
+  /**
+   * Keeps the action in the ⋯ menu however many buttons show, so a row that
+   * hides a button does not pull a menu entry up into its place.
+   */
+  menuOnly?: boolean
   /** Leaves this action out for the rows it says so for: no "Switch" on the tenant you are in. */
   hidden?: PerRow<boolean, T>
   disabled?: PerRow<boolean, T>
-  /** A quieter line under the label in the menu: why it is disabled, say. */
+  /**
+   * A quieter line under the label in the menu: why it is disabled, say. A
+   * disabled button whose hint is a string says it in its tooltip, and stays
+   * focusable so the reason can be reached.
+   */
   hint?: PerRow<ReactNode, T>
   /** `danger` for an action that removes something. It colours the menu item and a text button. */
   tone?: 'default' | 'danger'
@@ -190,6 +207,14 @@ export type DataTableProps<T> = {
   renderExpanded?: (row: T) => ReactNode
   expandedIds?: string[]
   onExpandedChange?: (ids: string[]) => void
+  /**
+   * What opens a row. `row` (default): a click anywhere on it, or its name
+   * button. `button`: a chevron button of its own at the start of the row,
+   * named by `labels.expandRow`, and the row itself stays inert. Use `button`
+   * for rows full of links, where a click on the row should open nothing. An
+   * open row then draws no brand rail: only `rowTone` colours its edge.
+   */
+  expandToggle?: 'row' | 'button'
 
   /**
    * Trailing per-row controls. Clicks inside never toggle the row.

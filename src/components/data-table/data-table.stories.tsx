@@ -190,6 +190,32 @@ export const ExpandableRows: Story = {
 }
 
 /**
+ * `expandToggle="button"`: a chevron opens the row and a click on the row does
+ * nothing, for rows full of links. An open row has no brand rail; only
+ * `rowTone` colours its edge.
+ */
+export const ExpandWithButton: Story = {
+  render: function ExpandButtonStory(args) {
+    const [expanded, setExpanded] = useState<string[]>([TENANTS[0].id])
+    return (
+      <DataTable
+        {...args}
+        expandToggle="button"
+        rowLabel={(t) => t.name}
+        labels={{ expandRow: (name) => `Show more about ${name}` }}
+        expandedIds={expanded}
+        onExpandedChange={setExpanded}
+        renderExpanded={(t) => (
+          <Detail label="Region">
+            <span className="font-bold">{t.region}</span>
+          </Detail>
+        )}
+      />
+    )
+  },
+}
+
+/**
  * `rowActionsVisible="always"`: the actions are on every row, not only on hover.
  * For a list whose action is the point of the row.
  */
@@ -357,6 +383,57 @@ export const TextButtons: Story = {
         {
           id: 'delete',
           label: 'Delete',
+          tone: 'danger',
+          separatorBefore: true,
+          onSelect: () => {},
+        },
+      ]}
+    />
+  ),
+}
+
+/**
+ * A list whose actions go somewhere: `href` makes a button a link, `variant: 'primary'` fills in
+ * the row's one call to action ("Review", only on pending tenants), and `menuOnly` keeps the rest
+ * in the ⋯ so a row without Review does not pull one of them up. A disabled button with a text
+ * `hint` ("Suspended") says why in its tooltip.
+ */
+export const RowActionLinks: Story = {
+  args: { actionsHeader: 'visible', rowActionsVisible: 'always', actionsWidth: '176px', rowLabel },
+  render: (args) => (
+    <DataTable
+      {...args}
+      showVisible={3}
+      rowActions={[
+        {
+          id: 'review',
+          label: 'Review',
+          variant: 'primary',
+          hidden: (t) => t.status !== 'pending',
+          href: (t) => `#review/${t.id}`,
+          onSelect: () => {},
+        },
+        {
+          id: 'open',
+          label: 'Open',
+          icon: <EyeIcon width={15} height={15} />,
+          disabled: (t) => t.status === 'suspended',
+          hint: (t) => (t.status === 'suspended' ? 'Suspended' : undefined),
+          href: (t) => `#open/${t.id}`,
+          onSelect: () => {},
+        },
+        {
+          id: 'edit',
+          label: 'Edit',
+          icon: <PencilIcon width={15} height={15} />,
+          href: (t) => `#edit/${t.id}`,
+          onSelect: () => {},
+        },
+        { id: 'copy', label: 'Copy tenant ID', menuOnly: true, onSelect: () => {} },
+        {
+          id: 'delete',
+          label: 'Delete tenant…',
+          menuOnly: true,
           tone: 'danger',
           separatorBefore: true,
           onSelect: () => {},

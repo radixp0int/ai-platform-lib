@@ -608,3 +608,34 @@ test.describe('DataTable, row actions as a list', () => {
     expect(danger).not.toBe(plain)
   })
 })
+
+test.describe('DataTable, row actions that go somewhere', () => {
+  test('a primary link only where it applies, and the same two icons on every row', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-datatable--row-action-links')
+    const rows = page.getByRole('table').locator('tbody tr')
+    const pending = rows.filter({ has: page.getByRole('link', { name: /^Review for / }) }).first()
+    await expect(pending.getByRole('link', { name: /^Review for / })).toHaveAttribute(
+      'href',
+      /^#review\//,
+    )
+    const without = rows
+      .filter({ hasNot: page.getByRole('link', { name: /^Review for / }) })
+      .first()
+    for (const row of [pending, without]) {
+      await expect(row.getByRole('link', { name: /^Edit for / })).toBeVisible()
+      await expect(row.getByRole('button', { name: /^Copy tenant ID/ })).toHaveCount(0)
+    }
+  })
+
+  test('a disabled icon says why in its tooltip, and does nothing', async ({ story, page }) => {
+    await story.open('components-datatable--row-action-links')
+    const off = page.locator('[aria-disabled="true"][title="Suspended"]').first()
+    await expect(off).toBeVisible()
+    await expect(off).toHaveAccessibleName(/^Open for /)
+    await off.focus()
+    await expect(off).toBeFocused()
+  })
+})
