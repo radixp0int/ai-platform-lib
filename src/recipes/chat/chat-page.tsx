@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AssistantAvatar } from '../../chat/components/assistant-avatar'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Conversation } from '../../chat/components/conversation'
 import { BrandingProvider } from '../../chat/engine/branding'
 import { createCannedResponder, type Responder } from '../../chat/engine/chatEngine'
@@ -18,12 +17,12 @@ import { DEMO_USER } from '../../fixtures/platform/user'
 import { Alert } from '../../primitives/alert'
 import { Button } from '../../primitives/button'
 import { PlusIcon } from '../../primitives/icons'
-import { Link } from '../../primitives/link'
 import type { MarkdownQuoteStyle } from '../../chat/components/markdown'
 import { useDemoFeatures } from '../settings/settings-state'
+import { ResumeList } from '../../chat/components/resume-list'
+import { ThreadHeader } from '../../chat/components/thread-header'
 import { ChatPanel } from './chat-panel'
 import { CHAT_BRANDING, CHAT_TURNS, transcriptOf } from './chat-turns'
-import { SectionLabel } from '../../primitives/section-label'
 
 const cannedResponder = createCannedResponder(CHAT_TURNS)
 
@@ -113,19 +112,25 @@ export function ChatPage({
       <CitationsProvider value={noop}>
         <div className={`chat-highlight-${demo.highlight} flex h-full min-h-0 flex-col bg-canvas`}>
           {title && (
-            <ThreadBand title={title} meta={meta}>
-              <Button
-                variant="inverse"
-                size="sm"
-                icon={<PlusIcon width={14} height={14} />}
-                onClick={newChat}
-              >
-                New chat
-              </Button>
-              <Button variant="inverse" size="sm">
-                Share
-              </Button>
-            </ThreadBand>
+            <ThreadHeader
+              title={title}
+              meta={meta}
+              actions={
+                <>
+                  <Button
+                    variant="inverse"
+                    size="sm"
+                    icon={<PlusIcon width={14} height={14} />}
+                    onClick={newChat}
+                  >
+                    New chat
+                  </Button>
+                  <Button variant="inverse" size="sm">
+                    Share
+                  </Button>
+                </>
+              }
+            />
           )}
           <Conversation
             messages={shown}
@@ -186,7 +191,15 @@ export function ChatPage({
                       </Button>
                     ))}
                   </div>
-                  <PickUp base={base} />
+                  <ResumeList
+                    items={PICK_UP.map((c) => ({
+                      id: c.id,
+                      title: c.title,
+                      sub: c.note ?? c.area,
+                      href: `${base}/chat/c/${c.id}`,
+                      when: c.daysAgo === 0 ? c.time : 'Yesterday',
+                    }))}
+                  />
                 </div>
               </PageBand>
             )}
@@ -194,57 +207,5 @@ export function ChatPage({
         </div>
       </CitationsProvider>
     </BrandingProvider>
-  )
-}
-
-/** The slim navy band over a thread: its title, a line about it, and its actions. */
-function ThreadBand({
-  title,
-  meta,
-  children,
-}: {
-  title: string
-  meta: string
-  children: ReactNode
-}) {
-  return (
-    <header className="flex shrink-0 items-center justify-between gap-4 bg-brand-900 py-2.5 pr-6 pl-7 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line dark:bg-panel-solid max-md:px-4">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <h2 className="truncate text-lg leading-snug font-semibold">{title}</h2>
-        <span className="truncate text-[12.5px] text-brand-100">{meta}</span>
-      </div>
-      <div className="flex shrink-0 gap-2">{children}</div>
-    </header>
-  )
-}
-
-/** "Pick up where you left off": the latest chats, each a link to open it. */
-function PickUp({ base }: { base: string }) {
-  return (
-    <section aria-labelledby="pick-up-heading">
-      <SectionLabel id="pick-up-heading" as="h2" size="sm" className="mb-1">
-        Pick up where you left off
-      </SectionLabel>
-      <ul>
-        {PICK_UP.map((c) => (
-          <li key={c.id}>
-            <Link
-              variant="plain"
-              href={`${base}/chat/c/${c.id}`}
-              className="flex min-h-14 items-center gap-3.5 border-b border-line px-1 py-2.5 text-ink transition hover:bg-tint/5"
-            >
-              <AssistantAvatar size={28} />
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <b className="truncate text-sm font-bold text-ink-strong">{c.title}</b>
-                <small className="truncate text-xs text-ink-soft">{c.note ?? c.area}</small>
-              </span>
-              <span className="text-xs whitespace-nowrap text-ink-soft">
-                {c.daysAgo === 0 ? c.time : 'Yesterday'}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }

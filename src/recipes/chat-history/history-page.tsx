@@ -1,6 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { FollowupChips } from '../../chat/components/followup-chips'
-import { Markdown } from '../../chat/components/markdown'
+import { ConversationPreview } from '../../chat/components/conversation-preview'
 import { InSideMenu } from '../../components/side-menu'
 import { PageBand } from '../../components/page-header'
 import { RangePicker } from '../../components/range-picker'
@@ -16,14 +15,7 @@ import {
 } from '../../fixtures/platform/conversations'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Button, ButtonLink } from '../../primitives/button'
-import {
-  ArrowRightIcon,
-  ChatIcon,
-  ChevronLeftIcon,
-  PinIcon,
-  PlusIcon,
-  TriangleAlertIcon,
-} from '../../primitives/icons'
+import { ArrowRightIcon, ChatIcon, PlusIcon, TriangleAlertIcon } from '../../primitives/icons'
 import { Pill } from '../../primitives/pill'
 import { SearchField } from '../../primitives/search-field'
 import { Skeleton } from '../../primitives/skeleton'
@@ -113,6 +105,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
   const [paneOpen, setPaneOpen] = useState(false)
   const toast = useToast<{ text: string; undo?: string }>(5000)
   const narrow = useMediaQuery('(max-width: 899px)')
+  const { go } = usePlatform()
   const undo = toast.message?.undo
 
   const live = CONVERSATIONS.filter((c) => !deleted[c.id])
@@ -344,14 +337,25 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                 </div>
               )}
               {showPane && current && (
-                <Preview
+                <ConversationPreview
                   key={current.id}
-                  base={base}
-                  conversation={current}
+                  tag={current.area}
+                  facts={[
+                    `${current.messages} messages`,
+                    plural(current.sources.length, 'source'),
+                    `Updated ${whenLabel(current)}`,
+                  ]}
+                  continueHref={`${base}/chat/c/${current.id}`}
+                  lastAnswer={current.lastAnswer}
+                  sources={current.sources}
+                  followups={current.followups}
+                  // A follow-up starts a new chat with that question.
+                  onFollowup={(question) =>
+                    go(`${base}/chat/new?q=${encodeURIComponent(question)}`)
+                  }
                   title={titleOf(current)}
                   pinned={!!pins[current.id]}
-                  narrow={narrow}
-                  onBack={() => setPaneOpen(false)}
+                  onBack={narrow ? () => setPaneOpen(false) : undefined}
                   onTogglePin={() => {
                     const next = !pins[current.id]
                     setPins((all) => ({ ...all, [current.id]: next }))
@@ -390,181 +394,6 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
         </div>
       </PageBand>
     </>
-  )
-}
-
-/** The picked chat: what it was about, its last answer, sources, and what to ask next. */
-function Preview({
-  base,
-  conversation: c,
-  title,
-  pinned,
-  narrow,
-  onBack,
-  onTogglePin,
-  onRename,
-  onDelete,
-}: {
-  base: string
-  conversation: PastConversation
-  title: string
-  pinned: boolean
-  narrow: boolean
-  onBack: () => void
-  onTogglePin: () => void
-  onRename: (title: string) => void
-  onDelete: () => void
-}) {
-  const [renaming, setRenaming] = useState(false)
-  const [draft, setDraft] = useState(title)
-  const [confirming, setConfirming] = useState(false)
-
-  return (
-    <div
-      role="region"
-      aria-label="Conversation preview"
-      className="flex min-w-0 animate-fade-up flex-col gap-[18px] px-8 pt-[26px] pb-8 max-[1200px]:px-6"
-    >
-      {narrow && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex h-8 items-center gap-1.5 self-start rounded-control pr-2.5 pl-1.5 text-[13px] font-extrabold text-accent-fg hover:bg-chip"
-        >
-          <ChevronLeftIcon width={15} height={15} />
-          All chats
-        </button>
-      )}
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs text-ink-soft">
-        <Pill size="sm" tone="neutral">
-          {c.area}
-        </Pill>
-        <span>{c.messages} messages</span>
-        <span>{plural(c.sources.length, 'source')}</span>
-        <span>Updated {whenLabel(c)}</span>
-      </div>
-      {renaming ? (
-        <form
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault()
-            const next = draft.trim()
-            if (!next) return
-            onRename(next)
-            setRenaming(false)
-          }}
-        >
-          <label className="sr-only" htmlFor="history-rename">
-            Chat title
-          </label>
-          <input
-            id="history-rename"
-            autoFocus
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            className="h-10 flex-[1_1_320px] rounded-control border border-accent bg-panel-solid px-3 text-[17px] font-extrabold text-ink-strong outline-none focus:ring-2 focus:ring-accent/30"
-          />
-          <Button type="submit" size="sm" variant="primary">
-            Save
-          </Button>
-          <Button size="sm" onClick={() => setRenaming(false)}>
-            Cancel
-          </Button>
-        </form>
-      ) : (
-        <h2 className="text-[22px] leading-tight font-extrabold tracking-tight text-ink-strong max-[1000px]:text-[19px]">
-          {title}
-        </h2>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <ButtonLink variant="primary" size="sm" href={`${base}/chat/c/${c.id}`}>
-          Continue the chat
-        </ButtonLink>
-        <Button
-          size="sm"
-          aria-pressed={pinned}
-          icon={<PinIcon width={15} height={15} />}
-          onClick={onTogglePin}
-        >
-          {pinned ? 'Unpin' : 'Pin'}
-        </Button>
-        <Button size="sm">Share</Button>
-        <Button
-          size="sm"
-          onClick={() => {
-            setDraft(title)
-            setConfirming(false)
-            setRenaming(true)
-          }}
-        >
-          Rename
-        </Button>
-        <Button
-          size="sm"
-          variant="danger"
-          onClick={() => {
-            setRenaming(false)
-            setConfirming(true)
-          }}
-        >
-          Delete
-        </Button>
-      </div>
-      {confirming && (
-        <div
-          role="alertdialog"
-          aria-label="Confirm delete"
-          className="flex animate-fade-up flex-wrap items-center gap-2 bg-danger-fg/5 px-3 py-2.5 shadow-[inset_3px_0_0_var(--danger-fg),0_0_0_1px_color-mix(in_srgb,var(--danger-fg)_20%,transparent)]"
-        >
-          <p className="flex-[1_1_240px] text-[13px] text-ink">
-            Delete “{title}”? You can undo for a few seconds.
-          </p>
-          <Button size="sm" variant="destructive" onClick={onDelete}>
-            Delete chat
-          </Button>
-          <Button size="sm" onClick={() => setConfirming(false)}>
-            Keep it
-          </Button>
-        </div>
-      )}
-      <div className="flex flex-col gap-2">
-        <SectionLabel as="p" size="sm">
-          Last answer
-        </SectionLabel>
-        <Markdown text={`> ${c.lastAnswer}`} quoteRail="subtle" quoteFont="italic" />
-      </div>
-      <div className="flex flex-col gap-2">
-        <SectionLabel as="p" size="sm">
-          Sources
-        </SectionLabel>
-        <ul className="flex flex-wrap gap-1.5">
-          {c.sources.map((source) => (
-            <li key={source}>
-              <Pill variant="outline" tone="neutral">
-                {source}
-              </Pill>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="flex flex-col gap-2 pl-7">
-        <SectionLabel as="p" size="sm" className="-ml-7">
-          Pick up with
-        </SectionLabel>
-        <PickUpWith base={base} items={c.followups} />
-      </div>
-    </div>
-  )
-}
-
-/** A follow-up starts a new chat with that question. */
-function PickUpWith({ base, items }: { base: string; items: string[] }) {
-  const { go } = usePlatform()
-  return (
-    <FollowupChips
-      items={items}
-      onPick={(text) => go(`${base}/chat/new?q=${encodeURIComponent(text)}`)}
-    />
   )
 }
 
