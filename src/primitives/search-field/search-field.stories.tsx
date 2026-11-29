@@ -24,11 +24,11 @@ export const Disabled: Story = {
 }
 
 const TENANTS = [
-  'Alderfinch Treasury',
+  'Alderfinch Group',
   'Alderfinch Retail',
-  'Harbor Street Credit Union',
-  'Crestview Bank',
-  'Prosperity Bank',
+  'Harbor Street Supply',
+  'Crestview Builders',
+  'Prosperity Labs',
 ]
 
 /** The field only holds the text. Filtering is the host's, as here. */

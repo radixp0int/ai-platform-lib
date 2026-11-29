@@ -1,7 +1,7 @@
 import type { Decision } from '../../../engine/wireProtocol'
 import type { DecisionButtonProps } from './types'
 /* The three things a gate can be answered with. A gate offers a subset — an
-   incident is yes or no, a credit memo can also be sent back — so each button is
+   incident is yes or no, a review memo can also be sent back — so each button is
    declared once here rather than written out three times at the call site.
    Weight lives per-decision: two Tailwind font utilities on one element resolve
    by stylesheet order, not by the order they appear in the string. */

@@ -34,10 +34,10 @@ export const Chip: Story = {}
 export const InProseWithPreview: Story = {
   render: (args) => (
     <p className="max-w-xl pt-40 text-[14.5px] leading-relaxed text-ink">
-      The policy requires 30 days of cover <CitationChip {...args} n={1} preview={preview} />, and
-      the Q2 report puts available balance at $4.82M{' '}
-      <CitationChip {...args} n={2} preview={preview} /> — above the floor. Large wires need two
-      approvers <CitationChip {...args} n={3} preview={preview} />.
+      The policy asks for a first reply in 4 hours{' '}
+      <CitationChip {...args} n={1} preview={preview} />, and the Q2 report puts the median at 2h
+      48m <CitationChip {...args} n={2} preview={preview} />, inside the target. Large refunds need
+      two approvers <CitationChip {...args} n={3} preview={preview} />.
     </p>
   ),
 }

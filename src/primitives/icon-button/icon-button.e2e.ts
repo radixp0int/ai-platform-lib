@@ -26,9 +26,9 @@ test.describe('IconButton', () => {
   test('row actions each name the row they act on', async ({ story, page }) => {
     await story.open('primitives-iconbutton--row-actions')
     for (const name of [
-      'Edit Crestview Bank',
-      'Delete Crestview Bank',
-      'More actions for Crestview Bank',
+      'Edit Crestview Builders',
+      'Delete Crestview Builders',
+      'More actions for Crestview Builders',
     ]) {
       await expect(page.getByRole('button', { name })).toBeVisible()
     }

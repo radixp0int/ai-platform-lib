@@ -6,7 +6,7 @@ test.describe('StepNode', () => {
     page,
   }) => {
     await story.open('workflows-components-step-node--default')
-    const node = page.getByRole('group').filter({ hasText: 'Approve credit memo' })
+    const node = page.getByRole('group').filter({ hasText: 'Approve review memo' })
     await expect(node).toContainText('Dana Whitfield')
     await expect(node).toContainText('3h 40m')
     await expect(node).toContainText('Needs approval')

@@ -13,6 +13,7 @@ import { XIcon } from '../../../primitives/icons'
 import { ScrollToBottomButton } from '../../../primitives/scroll-to-bottom-button'
 import { SectionLabel } from '../../../primitives/section-label'
 import type { LogEntry } from '../../engine/index'
+import { plural } from '../../../lib/plural'
 
 export const LOG_HEIGHT = 240
 
@@ -56,7 +57,7 @@ export function RunLog({ entries, trimmed, open, stepTitles, onSelectStep, onClo
         <div className="flex h-10 shrink-0 items-center gap-2.5 border-b border-line pr-2.5 pl-5">
           <SectionLabel>Run log</SectionLabel>
           <span className="text-xs text-ink-soft tabular-nums">
-            {entries.length} {entries.length === 1 ? 'line' : 'lines'}
+            {plural(entries.length, 'line')}
           </span>
           <IconButton
             onClick={onClose}

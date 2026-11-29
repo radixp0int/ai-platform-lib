@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
+import { VENDOR_REVIEW_SPEC } from '../../fixtures/vendorReviewSpec'
 import { WorkflowApprovers, WorkflowStats, WorkflowSystems } from './workflow-side-cards'
 
-const spec = COMMERCIAL_LOAN_SPEC
+const spec = VENDOR_REVIEW_SPEC
 
 const meta = {
   title: 'Workflows/Components/Workflow side cards',
@@ -28,7 +28,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A named analyst, and a role that only applies to larger loans. */
+/** A named buyer, and a role that only applies to larger contracts. */
 export const Approvers: Story = {}
 
 /** Nobody is named: every approval is a role. */
@@ -46,11 +46,11 @@ export const ManySystems: Story = {
     <WorkflowSystems
       systems={[
         ...spec.systems,
-        'core.book_loan',
+        'erp.create_vendor',
         'esign.send',
-        'appraisal.order',
+        'visit.schedule',
         'tax.transcript',
-        'sanctions.screen',
+        'registry.lookup',
       ]}
     />
   ),

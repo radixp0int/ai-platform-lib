@@ -2,7 +2,6 @@ import { withDefaults } from '../../lib/withDefaults'
 import { DEFAULT_EDITOR_LABELS } from '../code-editor/labels'
 import type { DiffViewerLabels } from './types'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -16,6 +15,7 @@ import { AdaptiveButton } from '../../primitives/button'
 import { EditorOptionsMenu } from '../code-editor/editor-options'
 import { FindReplaceBar } from '../code-editor/find-replace'
 import { findTextMatches, replaceAllText } from '../code-editor/find-replace/find-replace-model'
+import { useFindReplace } from '../code-editor/find-replace/use-find-replace'
 import { formatCode, lintCode, tokenizeLine } from '../code-editor/languages'
 import type { CodeLanguage } from '../code-editor'
 import { Pill } from '../../primitives/pill'
@@ -190,15 +190,8 @@ export function DiffViewer({
   const [showStatusBar, setShowStatusBar] = useState(
     options?.statusBar !== false && options?.statusBar !== 'off',
   )
-  const findInputRef = useRef<HTMLInputElement>(null)
-  const replacementInputRef = useRef<HTMLInputElement>(null)
-  const findReturnRef = useRef<HTMLElement | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
-  const [findOpen, setFindOpen] = useState(false)
-  const [replaceOpen, setReplaceOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [replacement, setReplacement] = useState('')
-  const [currentMatch, setCurrentMatch] = useState(0)
   useEffect(() => {
     if (options?.wordWrap !== undefined) setWordWrap(options.wordWrap === 'on')
   }, [options?.wordWrap])
@@ -258,14 +251,14 @@ export function DiffViewer({
     ],
     [originalSearchMatches, modifiedSearchMatches],
   )
-  const activeSearch = searchMatches[Math.min(currentMatch, Math.max(0, searchMatches.length - 1))]
-
-  useEffect(() => {
-    setCurrentMatch((current) => Math.min(current, Math.max(0, searchMatches.length - 1)))
-  }, [searchMatches.length])
-  useEffect(() => {
-    if (findOpen) (replaceOpen ? replacementInputRef : findInputRef).current?.focus()
-  }, [findOpen, replaceOpen])
+  const find = useFindReplace({
+    query,
+    setQuery,
+    total: searchMatches.length,
+    canOpen: !disabled && !hideControls,
+    canReplace: editing,
+  })
+  const activeSearch = searchMatches[find.index]
 
   const formatEditable = () => {
     if (canEditOriginal && originalCanFormat) onOriginalChange?.(formattedOriginal)
@@ -365,14 +358,6 @@ export function DiffViewer({
   }, [blocks, a, b, language, view, folding, expanded, context])
   // Clamped, so a shorter diff arriving in new props never points past its end.
   const current = Math.min(currentRaw, Math.max(0, changes - 1))
-  const stepFind = (delta: number) => {
-    if (!searchMatches.length) return
-    setCurrentMatch(
-      (current) =>
-        (Math.min(current, searchMatches.length - 1) + delta + searchMatches.length) %
-        searchMatches.length,
-    )
-  }
   const canReplaceSearch =
     !!activeSearch && (activeSearch.side === 'original' ? canEditOriginal : canEditModified)
   const canReplaceAny =
@@ -381,30 +366,20 @@ export function DiffViewer({
   const replaceCurrent = () => {
     if (!activeSearch || !canReplaceSearch) return
     const source = activeSearch.side === 'original' ? original : modified
-    const next = source.slice(0, activeSearch.start) + replacement + source.slice(activeSearch.end)
+    const next =
+      source.slice(0, activeSearch.start) + find.replacement + source.slice(activeSearch.end)
     if (activeSearch.side === 'original') onOriginalChange?.(next)
     else onModifiedChange?.(next)
-    if (replacement.toLocaleLowerCase() === query.toLocaleLowerCase()) stepFind(1)
+    find.passReplaced()
   }
   const replaceAll = () => {
     if (canEditOriginal && originalSearchMatches.length) {
-      onOriginalChange?.(replaceAllText(original, originalSearchMatches, replacement))
+      onOriginalChange?.(replaceAllText(original, originalSearchMatches, find.replacement))
     }
     if (canEditModified && modifiedSearchMatches.length) {
-      onModifiedChange?.(replaceAllText(modified, modifiedSearchMatches, replacement))
+      onModifiedChange?.(replaceAllText(modified, modifiedSearchMatches, find.replacement))
     }
   }
-  const openFind = (replace = false) => {
-    if (disabled || hideControls) return
-    if (!findOpen) findReturnRef.current = document.activeElement as HTMLElement | null
-    setFindOpen(true)
-    if (replace && editing) setReplaceOpen(true)
-  }
-  const closeFind = () => {
-    setFindOpen(false)
-    requestAnimationFrame(() => findReturnRef.current?.focus())
-  }
-
   // Edit mode draws the same rows as columns, one per pane. No folds reach
   // here — folding is off while editing.
   const panes = useMemo(() => {
@@ -515,24 +490,11 @@ export function DiffViewer({
     activeStart:
       activeSearch?.side === side && activeSearch.line === line ? activeSearch.column : undefined,
   })
-  const onShortcut = (event: KeyboardEvent<HTMLDivElement>) => {
-    const mod = event.metaKey || event.ctrlKey
-    const key = event.key.toLowerCase()
-    if (mod && !event.altKey && (key === 'f' || key === 'h')) {
-      event.preventDefault()
-      openFind(key === 'h')
-    } else if (event.key === 'Escape' && findOpen) {
-      event.preventDefault()
-      event.stopPropagation()
-      closeFind()
-    }
-  }
-
   return (
     <div
       ref={rootRef}
       aria-disabled={disabled || undefined}
-      onKeyDownCapture={onShortcut}
+      onKeyDownCapture={find.onShortcut}
       className={[
         'flex min-h-0 flex-col overflow-hidden rounded-surface border border-line bg-panel-solid transition',
         'has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/20',
@@ -644,7 +606,7 @@ export function DiffViewer({
               aria-label={labels.findInDiff}
               title={labels.find}
               disabled={disabled}
-              onClick={() => openFind()}
+              onClick={() => find.open()}
             >
               <SearchIcon width={15} height={15} />
             </IconButton>
@@ -679,30 +641,15 @@ export function DiffViewer({
         )}
       </div>
 
-      {findOpen && (
+      {find.isOpen && (
         <FindReplaceBar
+          {...find.bar}
           labels={labels}
-          query={query}
-          replacement={replacement}
-          replaceOpen={replaceOpen}
           replaceAvailable={editing}
-          current={Math.min(currentMatch, Math.max(0, searchMatches.length - 1))}
-          total={searchMatches.length}
           canReplaceCurrent={canReplaceSearch}
           canReplaceAll={canReplaceAny}
-          inputRef={findInputRef}
-          replacementInputRef={replacementInputRef}
-          onQueryChange={(next) => {
-            setQuery(next)
-            setCurrentMatch(0)
-          }}
-          onReplacementChange={setReplacement}
-          onToggleReplace={() => setReplaceOpen((open) => !open)}
-          onPrevious={() => stepFind(-1)}
-          onNext={() => stepFind(1)}
           onReplace={replaceCurrent}
           onReplaceAll={replaceAll}
-          onClose={closeFind}
         />
       )}
 

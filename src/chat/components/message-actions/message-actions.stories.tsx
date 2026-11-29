@@ -6,7 +6,7 @@ import { MessageActions } from './message-actions'
 
 const actions = (
   <>
-    <CopyButton text="Your operating accounts are within policy." size="sm" />
+    <CopyButton text="The priority queue is within policy." size="sm" />
     <IconButton size="sm" aria-label="Regenerate" title="Regenerate">
       <RefreshIcon width={14} height={14} />
     </IconButton>
@@ -50,7 +50,7 @@ export const UnderAnAnswer: Story = {
   render: (args) => (
     <div className="max-w-md">
       <p className="text-[14px] leading-relaxed text-ink">
-        Your operating accounts are within policy: 41 days of cover against a 30-day floor.
+        The priority queue is within policy: a 2h 48m first reply against a 4-hour target.
       </p>
       <MessageActions {...args} className="mt-2">
         {actions}
@@ -67,5 +67,5 @@ export const UnderAnAnswer: Story = {
 
 /** One action is still a row, so a later second one does not move it. */
 export const SingleAction: Story = {
-  args: { children: <CopyButton text="Who can approve a wire today?" size="sm" /> },
+  args: { children: <CopyButton text="Who can approve a refund today?" size="sm" /> },
 }

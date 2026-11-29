@@ -13,7 +13,7 @@ test.describe('TurnTrace', () => {
   test('each step is read with when it started and how long it took', async ({ story, page }) => {
     await story.open('chat-components-turntrace--ok')
     await expect(page.getByRole('listitem').nth(1)).toHaveText(
-      /Started at 1\.2s.*ledger\.balances.*took 0\.6s/,
+      /Started at 1\.2s.*tickets\.stats.*took 0\.6s/,
     )
   })
 

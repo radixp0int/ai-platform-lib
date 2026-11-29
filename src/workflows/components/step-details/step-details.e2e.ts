@@ -15,7 +15,7 @@ test.describe('StepDetails', () => {
 
   test('a step with no person shows the facts alone', async ({ story, page }) => {
     const root = await story.open('workflows-components-step-details--facts-only')
-    await expect(page.getByRole('term')).toHaveText(['Business score', 'Derogatories', 'Took'])
+    await expect(page.getByRole('term')).toHaveText(['Supplier rating', 'Flags', 'Took'])
     await expect(root).not.toContainText('Dana Whitfield')
   })
 

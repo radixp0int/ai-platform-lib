@@ -29,7 +29,7 @@ import {
 import { Pill } from '../../primitives/pill'
 import { PlatformContext } from '../app-shell/platform-context'
 import { GridCard } from '../grid-card'
-import { usePageToast } from '../page-toast'
+import { Toast, useToast } from '../../primitives/toast'
 import {
   CURRENT_ORG_ID,
   initialsOf,
@@ -40,6 +40,7 @@ import {
   type Plan,
   type Region,
 } from './tenants.fixtures'
+import { plural } from '../../lib/plural'
 
 /** A tenant this close to its seat count is "nearly full". */
 const NEARLY_FULL = 0.9
@@ -66,8 +67,6 @@ const EXPORT_COLUMNS: ExportColumn<Org>[] = [
 ]
 
 const NO_DATES: DateRange = { from: null, to: null }
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-
 function Seats({ org }: { org: Org }) {
   const share = org.seats ? org.seatsUsed / org.seats : 0
   return (
@@ -179,7 +178,7 @@ export function TenantsPage({
   initialQuery,
 }: TenantsPageProps) {
   const platform = useContext(PlatformContext)
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
   const [orgs] = useState(initial)
   const [currentId, setCurrentId] = useState(CURRENT_ORG_ID)
   const [terms, setTerms] = useState<FilterTerm[]>(
@@ -515,7 +514,7 @@ export function TenantsPage({
           }}
         />
       </GridCard>
-      {toast}
+      <Toast>{toast}</Toast>
     </PageBand>
   )
 }

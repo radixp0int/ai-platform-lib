@@ -4,16 +4,16 @@ test.describe('SourceStrip', () => {
   test('each source is a numbered button', async ({ story, page }) => {
     await story.open('chat-components-sourcestrip--default')
     await expect(
-      page.getByRole('button', { name: '1 Treasury liquidity policy (2026)' }),
+      page.getByRole('button', { name: '1 Support response policy (2026)' }),
     ).toBeVisible()
-    await expect(page.getByRole('button', { name: '3 Wire approval runbook' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '3 Refund approval runbook' })).toBeVisible()
   })
 
   test('a source with a file also links to the original', async ({ story, page }) => {
     await story.open('chat-components-sourcestrip--default')
     await expect(
-      page.getByRole('link', { name: 'Open original document: Treasury liquidity policy (2026)' }),
-    ).toHaveAttribute('href', /liquidity-2026\.pdf$/)
+      page.getByRole('link', { name: 'Open original document: Support response policy (2026)' }),
+    ).toHaveAttribute('href', /support-2026\.pdf$/)
   })
 
   test('past eight it folds the rest behind a count, and shows them on request', async ({
@@ -28,7 +28,7 @@ test.describe('SourceStrip', () => {
 
   test('a long title is cut inside its pill', async ({ story, page }) => {
     await story.open('chat-components-sourcestrip--long-titles')
-    const pill = page.getByRole('button', { name: /^1 Liquidity policy/ })
+    const pill = page.getByRole('button', { name: /^1 Response policy/ })
     expect((await pill.boundingBox())!.height).toBeLessThan(40)
   })
 })

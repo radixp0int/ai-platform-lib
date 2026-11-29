@@ -13,7 +13,7 @@ test.describe('ChatMessage', () => {
   test('the reasoning folds away and comes back', async ({ story, page }) => {
     await story.open('chat-components-chatmessage--answer')
     const thought = page.getByRole('button', { name: 'Thought for 3s' })
-    const text = page.getByText('The policy sets a floor in days of forecast outflows.')
+    const text = page.getByText('The policy sets a first-reply target in hours.')
     const wasOpen = (await thought.getAttribute('aria-expanded')) === 'true'
     await thought.click()
     await expect(thought).toHaveAttribute('aria-expanded', String(!wasOpen))

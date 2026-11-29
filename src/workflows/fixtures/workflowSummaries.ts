@@ -13,7 +13,33 @@
 import type { BlueprintStage } from '../components/flow-blueprint'
 import type { RecentRun } from '../components/recent-runs'
 import type { StepStatus } from '../components/types'
-import type { WorkflowNeed, WorkflowState, WorkflowSummary } from '../recipes/runs-list/types'
+
+/** Where a workflow's live run stands. `idle` means it has none. */
+type WorkflowState = 'waiting' | 'running' | 'idle'
+
+/** A decision someone owes a run. */
+type WorkflowNeed = { initials: string; title: string; who: string; due: string }
+
+/**
+ * One workflow and its live run, as a list endpoint would return it: enough to
+ * draw a table row and the blueprint under it, and nothing a canvas needs.
+ */
+export type WorkflowSummary = {
+  id: string
+  name: string
+  /** The live run's title. Empty when `state` is `idle`. */
+  run: string
+  state: WorkflowState
+  startedBy: string
+  /** The run's shape. One bar per step in the blueprint; one segment per stage. */
+  stages: BlueprintStage[]
+  agents: number
+  tools: number
+  /** What is happening right now, and the detail under it. */
+  now: { title: string; sub: string }
+  /** Open approvals. Empty unless `state` is `waiting`. */
+  needs: WorkflowNeed[]
+}
 
 type Spec = {
   id: string
@@ -30,24 +56,24 @@ type Spec = {
 
 const SPECS: Spec[] = [
   {
-    id: 'loan-review',
-    name: 'Commercial loan review',
-    run: 'Harbor Street Bakery · $450,000',
+    id: 'vendor-review',
+    name: 'Vendor contract review',
+    run: 'Harbor Street Supply Co. · $450,000',
     startedBy: 'Dana Whitfield',
     state: 'waiting',
     at: 3,
     people: [['DW', 'Dana Whitfield', 'in 3h 40m']],
-    flow: 'Intake: r Application received, a Intake agent | Gather: t credit_bureau.pull, a Spread financials, t kyc.verify | Analyze: a Risk scoring, a Draft credit memo | Approve: d Policy check / h Approve credit memo, h- Senior officer review | Decide: a Draft decision letter, t portal.notify',
+    flow: 'Intake: r Request received, a Intake agent | Gather: t vendor_registry.pull, a Review financials, t owners.verify | Analyze: a Risk scoring, a Draft review memo | Approve: d Policy check / h Approve review memo, h- Senior buyer review | Decide: a Draft decision letter, t portal.notify',
   },
   {
-    id: 'loan-origination',
-    name: 'Commercial loan origination',
+    id: 'supplier-onboarding',
+    name: 'Supplier onboarding',
     run: 'Copperleaf Farms · $780,000',
     startedBy: 'Marcus Lee',
     state: 'waiting',
     at: 6,
     people: [['ML', 'Marcus L.', 'tomorrow']],
-    flow: 'Application: r Application received, a Intake agent | Financials: a Spread financials, t tax.transcript | Credit: t credit_bureau.pull, t kyc.verify | Collateral: t appraisal.order, a Review collateral | Covenants: a Propose covenants | Risk: a Risk scoring, a Draft credit memo | Approve: d Loan size / h Credit committee review | Documents: a Draft loan documents / t esign.send | Booking: t core.book_loan | Notify: t portal.notify',
+    flow: 'Application: r Application received, a Intake agent | Documents: a Read documents, t tax.validate | Registry: t vendor_registry.pull, t owners.verify | Site: t visit.schedule, a Review site report | Terms: a Propose terms | Risk: a Risk scoring, a Draft review memo | Approve: d Contract size / h Buying committee review | Agreement: a Draft agreement / t esign.send | Setup: t erp.create_vendor | Notify: t portal.notify',
   },
   {
     id: 'onboarding',
@@ -72,13 +98,13 @@ const SPECS: Spec[] = [
     flow: 'Detect: r Latency SLO burn, t pagerduty.page | Triage: t datadog.query, t loki.search, t deploys.recent | Correlate: a Correlate signals, t synthetic.probe | Diagnose: a Trace analysis, a Blast radius | Decide: d Rollback or fix / h Approve rollback | Mitigate: t deploy.rollback | Verify: t synthetic.verify, a Watch error budget | Communicate: a Draft status update, t statuspage.post | Review: a Draft postmortem',
   },
   {
-    id: 'month-end-close',
-    name: 'Month-end close',
-    run: 'September close',
+    id: 'release-readiness',
+    name: 'Release readiness',
+    run: 'Release 4.12',
     startedBy: 'Lena Fischer',
     state: 'running',
     at: 2,
-    flow: 'Start: r Period end | Bank: t bank.statements, a Reconcile accounts | Subledgers: t subledger.export, a Tie out AR and AP | Intercompany: a Match intercompany | Accruals: a Propose accruals | Variances: a Explain variances | Approve: d Materiality / h Approve journals | Post: t erp.post_journals | Report: a Draft close memo, t bi.refresh | Lock: t erp.lock_period',
+    flow: 'Start: r Code freeze | Build: t ci.build, a Summarise failures | Tests: t tests.run, a Triage flaky tests | Security: a Review findings | Docs: a Draft release notes | Risk: a Explain risks | Approve: d Risk level / h Approve release | Deploy: t deploy.rollout | Report: a Draft status update, t statuspage.post | Close: t release.tag',
   },
   {
     id: 'vendor-risk',
@@ -88,7 +114,7 @@ const SPECS: Spec[] = [
     state: 'waiting',
     at: 6,
     people: [['OB', 'Owen B.', 'in 2 days']],
-    flow: 'Request: r Review requested | Screen: t sanctions.screen, t adverse_media.search | Collect: t docs.collect, a Chase missing docs | Security: a Read security docs, a Map controls | Privacy: a Review data flows | Score: a Score vendor risk, a Draft findings | Sign-off: d Risk tier / h Sign off on vendor | Record: t grc.record | Notify: t slack.notify',
+    flow: 'Request: r Review requested | Screen: t registry.lookup, t news.search | Collect: t docs.collect, a Chase missing docs | Security: a Read security docs, a Map controls | Privacy: a Review data flows | Score: a Score vendor risk, a Draft findings | Sign-off: d Risk tier / h Sign off on vendor | Record: t grc.record | Notify: t slack.notify',
   },
   {
     id: 'invoice-processing',
@@ -97,35 +123,35 @@ const SPECS: Spec[] = [
     startedBy: 'Mei Tanaka',
     state: 'running',
     at: 4,
-    flow: 'Receive: r Invoice received, a Classify document | Extract: a Extract line items | Vendor: t erp.vendor_lookup, t tax.validate | Match: a Three-way match | Exceptions: a Explain variances, t erp.po_history | Approve: d Variance check / h Approve payment | Pay: t erp.post_payment | Remit: t email.remit, t ledger.record',
+    flow: 'Receive: r Invoice received, a Classify document | Extract: a Extract line items | Vendor: t erp.vendor_lookup, t tax.validate | Match: a Three-way match | Exceptions: a Explain variances, t erp.po_history | Approve: d Variance check / h Approve payment | Pay: t erp.post_payment | Close: t email.confirm, t erp.record',
   },
   {
     id: 'support-escalation',
     name: 'Support escalation',
-    run: 'Case 88231 · failed payout',
+    run: 'Case 88231 · failed sync',
     startedBy: 'Tomás Rivera',
     state: 'waiting',
     at: 5,
     people: [['TR', 'Tomás R.', 'in 45m']],
-    flow: 'Intake: r Case escalated, a Summarise case | Customer: t crm.lookup, t payments.lookup | Logs: t logs.search | Diagnose: a Find root cause | Draft: a Draft reply, a Size the refund | Decide: d Refund needed / h Approve refund | Resolve: t payments.refund, t desk.reply | Follow up: a Schedule check-in',
+    flow: 'Intake: r Case escalated, a Summarise case | Customer: t crm.lookup, t orders.lookup | Logs: t logs.search | Diagnose: a Find root cause | Draft: a Draft reply, a Size the refund | Decide: d Refund needed / h Approve refund | Resolve: t orders.refund, t desk.reply | Follow up: a Schedule check-in',
   },
   {
-    id: 'cash-forecast',
-    name: 'Cash forecast',
-    run: 'Daily forecast · 9 Oct',
+    id: 'capacity-plan',
+    name: 'Capacity planning',
+    run: 'Weekly plan · 9 Oct',
     startedBy: 'Schedule',
     state: 'running',
     at: 5,
-    flow: 'Start: r Daily 6:00 AM | Balances: t bank.balances | Receivables: t ar.aging, a Predict collections | Payables: t ap.schedule | Payroll: t payroll.calendar | Model: a Build 13-week forecast | Stress: a Run scenarios | Review: d Variance to plan / h Review forecast | Publish: t bi.publish, t slack.notify',
+    flow: 'Start: r Daily 6:00 AM | Usage: t metrics.query | Demand: t tickets.volume, a Estimate demand | Teams: t roster.read | Calendar: t calendar.read | Model: a Build staffing plan | Stress: a Run scenarios | Review: d Gap to plan / h Review plan | Publish: t wiki.publish, t slack.notify',
   },
   {
-    id: 'kyc-refresh',
-    name: 'KYC refresh',
+    id: 'supplier-refresh',
+    name: 'Supplier compliance refresh',
     run: '',
     startedBy: 'Schedule',
     state: 'idle',
     at: -1,
-    flow: 'Select: r Monthly schedule, a Select due clients | Identity: t kyc.verify | Registry: t registry.lookup | Owners: a Map beneficial owners | Screen: t sanctions.screen, t pep.screen | Compare: a Summarise changes | Review: d Any change / h Review changed files | Update: t core.update | Archive: t docs.archive',
+    flow: 'Select: r Monthly schedule, a Select due suppliers | Identity: t owners.verify | Registry: t registry.lookup | Owners: a Map parent companies | Screen: t certificates.check, t news.search | Compare: a Summarise changes | Review: d Any change / h Review changed files | Update: t erp.update_vendor | Archive: t docs.archive',
   },
 ]
 

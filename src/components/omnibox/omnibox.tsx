@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { SearchIcon, XIcon } from '../../primitives/icons'
 import type { OmniboxProps, OmniboxSuggestion } from './types'
+import { SectionLabel } from '../../primitives/section-label'
 
 const DEFAULT_HINTS = (
   <>
@@ -276,9 +277,9 @@ export function Omnibox({
         >
           {groups.map((g, gi) => (
             <div key={g.id} className="flex flex-col">
-              <span className="px-2.5 pt-2 pb-1.5 text-[10.5px] font-extrabold tracking-[0.08em] text-ink-soft uppercase">
+              <SectionLabel size="sm" className="px-2.5 pt-2 pb-1.5">
                 {g.label}
-              </span>
+              </SectionLabel>
               {g.items.map((item, ii) => {
                 const i = starts[gi] + ii
                 return (

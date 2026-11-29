@@ -22,7 +22,7 @@ import {
   BreadcrumbSeparator,
   Breadcrumbs,
 } from '../../../primitives/breadcrumbs'
-import { Button, ButtonLink } from '../../../primitives/button'
+import { Button } from '../../../primitives/button'
 import { EmptyState } from '../../../primitives/empty-state'
 import {
   ChevronLeftIcon,
@@ -37,7 +37,6 @@ import {
   XIcon,
 } from '../../../primitives/icons'
 import { Menu, MenuItem, MenuSeparator } from '../../../primitives/menu'
-import { Modal } from '../../../primitives/modal'
 import { Popover } from '../../../primitives/popover'
 import { SegmentedControl } from '../../../primitives/segmented-control'
 import { Skeleton } from '../../../primitives/skeleton'
@@ -52,11 +51,13 @@ import {
 } from '../../../workflows/components/trace-inspector'
 import { EDGE_TOKENS, WorkflowCanvas } from '../../../workflows/components/workflow-canvas'
 import type { Decision } from '../../../workflows/engine'
-import { usePageToast } from '../../page-toast'
+import { Toast, useToast } from '../../../primitives/toast'
 import { VENDOR_RUN, type RunRecord } from '../fixtures/runs'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
 import { graphOf, logOf, stageStates } from './run-graph'
+import { CancelRunDialog } from '../cancel-run-dialog'
+import { LoadFailed } from '../load-failed'
 
 export type RunView = 'canvas' | 'details'
 
@@ -167,7 +168,7 @@ export function WorkflowRunPage({
   const [menuAnchor, setMenuAnchor] = useState<HTMLButtonElement | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const narrow = useMediaQuery('(max-width: 900px)')
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
 
   const { graph, statuses } = useMemo(() => graphOf(run), [run])
   const logEntries = useMemo(() => logOf(run), [run])
@@ -209,21 +210,14 @@ export function WorkflowRunPage({
           </div>
         ) : (
           <div className="grid flex-1 place-items-center p-6">
-            <EmptyState className="flex max-w-md flex-col items-center gap-3 rounded-surface border border-line bg-panel-solid px-8 py-10 text-center">
-              <h2 className="text-base font-bold text-ink-strong">This run couldn’t be loaded</h2>
-              <p className="text-[13px] leading-relaxed text-ink-soft">
-                The workflow service didn’t answer. The run itself carries on; try again in a
-                moment.
-              </p>
-              <div className="flex gap-2">
-                <Button variant="primary" size="sm" onClick={onRetry}>
-                  Try again
-                </Button>
-                <ButtonLink variant="secondary" size="sm" href={links.list}>
-                  Back to Workflows
-                </ButtonLink>
-              </div>
-            </EmptyState>
+            <LoadFailed
+              title="This run couldn’t be loaded"
+              onRetry={onRetry}
+              listHref={links.list}
+              className="max-w-md rounded-surface border border-line bg-panel-solid px-8 py-10"
+            >
+              The workflow service didn’t answer. The run itself carries on; try again in a moment.
+            </LoadFailed>
           </div>
         )}
       </div>
@@ -734,30 +728,12 @@ export function WorkflowRunPage({
         </div>
       )}
 
-      <Modal
-        open={canceling}
-        onOpenChange={setCanceling}
-        title={`Cancel run ${trace.id}?`}
-        description="Steps still to come won’t run."
-        size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setCanceling(false)}>
-              Keep it running
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setCanceling(false)
-                say(`Run ${trace.id} canceled`)
-              }}
-            >
-              Cancel run
-            </Button>
-          </>
-        }
+      <CancelRunDialog
+        runId={canceling ? trace.id : null}
+        onClose={() => setCanceling(false)}
+        onCancel={() => say(`Run ${trace.id} canceled`)}
       />
-      {toast}
+      <Toast>{toast}</Toast>
     </div>
   )
 }

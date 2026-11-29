@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { AppShell, type AppShellProps } from '../app-shell'
 import { IngestionPage, type IngestionPageProps } from './ingestion-page'
+import { PORTRAIT, SCREEN_VIEWPORTS, TABLET } from '../story-viewports'
 
 // The page as the shell hosts it on `/t/<tenant>/ingestion`. A story that needs
 // the page in another state hands the shell that page through `renderSpace`.
@@ -11,21 +12,13 @@ const withPage =
   ({ space }) =>
     space === 'ingestion' ? <IngestionPage {...props} /> : undefined
 
-/** The Finals 2.0 tablet widths: a 1024 landscape tablet and the 834 portrait one. */
-const viewports = {
-  options: {
-    tablet1024: { name: 'Tablet 1024', styles: { width: '1024px', height: '768px' } },
-    portrait834: { name: 'Tablet 834', styles: { width: '834px', height: '1112px' } },
-  },
-}
-
 const meta = {
   title: 'Recipes/Ingestion',
   component: AppShell,
   args: { initialPath: path },
   parameters: {
     layout: 'fullscreen',
-    viewport: viewports,
+    viewport: SCREEN_VIEWPORTS,
     docs: {
       description: {
         component:
@@ -51,13 +44,13 @@ export const DetailsOpen: Story = {
 export const Tablet: Story = {
   // Below 1200px the boards start with the Home panel shut, over the page.
   args: { initialPanelOpen: false },
-  globals: { viewport: { value: 'tablet1024', isRotated: false } },
+  globals: TABLET,
 }
 
 /** 834 wide, dark: Type and Owner drop out and the figures sit two by two. */
 export const Portrait: Story = {
   args: { initialPanelOpen: false },
-  globals: { mode: 'dark', viewport: { value: 'portrait834', isRotated: false } },
+  globals: PORTRAIT,
 }
 
 /** A tenant that has connected nothing: the empty state offers Upload documents. */

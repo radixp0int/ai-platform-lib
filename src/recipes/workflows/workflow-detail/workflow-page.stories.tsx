@@ -1,27 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useMemo } from 'react'
 import { DEFAULT_TENANT_ID } from '../../../fixtures/platform/tenants'
-import { AppShell, type SpacePageProps } from '../../app-shell'
-import { usePlatform } from '../../app-shell/platform-context'
-import { RECIPE_VIEWPORTS } from '../../recipe-viewports'
+import { AppShell } from '../../app-shell'
 import { VENDOR_CONTRACT_SPEC } from '../fixtures/vendor-contract-review'
-import { linksFor } from '../links'
-import { WorkflowPage, type WorkflowPageProps } from './workflow-page'
+import { WorkflowPage } from './workflow-page'
+import { hostedPage } from '../hosted-page'
+import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../../story-viewports'
 
 const page = `/t/${DEFAULT_TENANT_ID}/workflows/${VENDOR_CONTRACT_SPEC.id}`
 
-/** The page inside the shell with props a URL can't give it: no runs, a state. */
-function Hosted(props: WorkflowPageProps) {
-  const platform = usePlatform()
-  const links = useMemo(() => linksFor(platform.base, platform.go), [platform.base, platform.go])
-  return <WorkflowPage links={links} {...props} />
-}
-const hosted =
-  (props: WorkflowPageProps) =>
-  ({ space, path }: SpacePageProps) =>
-    space === 'workflows' && path === `/workflows/${VENDOR_CONTRACT_SPEC.id}` ? (
-      <Hosted {...props} />
-    ) : undefined
+const hosted = hostedPage(WorkflowPage, (path) => path === `/workflows/${VENDOR_CONTRACT_SPEC.id}`)
 
 // One workflow's page inside the app shell, on the shell's own
 // `/workflows/<id>` route.
@@ -31,7 +18,7 @@ const meta = {
   args: { initialPath: page },
   parameters: {
     layout: 'fullscreen',
-    viewport: { options: RECIPE_VIEWPORTS },
+    viewport: PAGE_VIEWPORTS,
     docs: {
       description: {
         component:
@@ -51,13 +38,13 @@ export const Dark: Story = { globals: { mode: 'dark' } }
 /** 1024 wide, the Workflows panel shut. */
 export const Tablet: Story = {
   args: { initialPanelOpen: false },
-  globals: { viewport: { value: 'tablet1024', isRotated: false } },
+  globals: TABLET,
 }
 
 /** 834 wide, dark: the diagram scrolls sideways and the step panel stacks. */
 export const Portrait: Story = {
   args: { initialPanelOpen: false },
-  globals: { mode: 'dark', viewport: { value: 'portrait834', isRotated: false } },
+  globals: PORTRAIT,
 }
 
 export const Runs: Story = { args: { initialPath: `${page}?tab=runs` } }

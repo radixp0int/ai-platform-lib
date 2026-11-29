@@ -23,6 +23,7 @@ import type { MarkdownQuoteStyle } from '../../chat/components/markdown'
 import { useDemoFeatures } from '../settings/settings-state'
 import { ChatPanel } from './chat-panel'
 import { CHAT_BRANDING, CHAT_TURNS, transcriptOf } from './chat-turns'
+import { SectionLabel } from '../../primitives/section-label'
 
 const cannedResponder = createCannedResponder(CHAT_TURNS)
 
@@ -221,12 +222,9 @@ function ThreadBand({
 function PickUp({ base }: { base: string }) {
   return (
     <section aria-labelledby="pick-up-heading">
-      <h2
-        id="pick-up-heading"
-        className="mb-1 text-[10.5px] font-extrabold tracking-[0.08em] text-ink-soft uppercase"
-      >
+      <SectionLabel id="pick-up-heading" as="h2" size="sm" className="mb-1">
         Pick up where you left off
-      </h2>
+      </SectionLabel>
       <ul>
         {PICK_UP.map((c) => (
           <li key={c.id}>

@@ -106,12 +106,12 @@ const VENDOR_STEPS: TraceStep[] = [
     summary: '3 years · margin cover 1.38×',
     description: 'Reads three years of statements and works out the margin cover.',
     input: 'request: 3 statements',
-    output: 'margin_cover: 1.38\nrevenue_change: -18%',
+    output: 'margin_cover: 1.38\nsales_change: -18%',
     reasoning:
-      'Revenue fell 18% last year, but margins held. Cover stays above the 1.25× the policy asks for.',
+      'Sales fell 18% last year, but margins held. Cover stays above the 1.25× the policy asks for.',
     calls: [
       { id: 'c1', kind: 'tool', label: 'docs.read(3)', startedAt: 0, duration: 18.2 },
-      { id: 'c2', kind: 'model', label: 'Spread the statements', startedAt: 18.4, duration: 41.3 },
+      { id: 'c2', kind: 'model', label: 'Read the statements', startedAt: 18.4, duration: 41.3 },
       { id: 'c3', kind: 'model', label: 'Work out the cover', startedAt: 60, duration: 11.8 },
     ],
     usage: { model: 'acme-large', inputTokens: 6200, outputTokens: 900 },
@@ -652,7 +652,7 @@ function pastVendorRun(row: WorkflowRunRow): RunRecord {
 }
 
 /** Every run written out in full, by workflow and run number. */
-export const RUNS: RunRecord[] = [VENDOR_RUN, VENDOR_RUN_DONE, SUPPLIER_RUN]
+const RUNS: RunRecord[] = [VENDOR_RUN, VENDOR_RUN_DONE, SUPPLIER_RUN]
 
 export function findRun(workflowId: string, runId: string): RunRecord | undefined {
   const written = RUNS.find((run) => run.workflowId === workflowId && run.trace.id === runId)

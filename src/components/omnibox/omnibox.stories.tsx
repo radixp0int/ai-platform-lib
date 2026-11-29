@@ -138,7 +138,7 @@ const MANY: OmniboxChip[] = [
   { id: '7', prefix: 'region:', label: 'Midwest' },
   { id: '8', prefix: 'created:', label: 'Last 90 days' },
   { id: '9', prefix: 'renewal:', label: 'Next 30 days' },
-  { id: '10', prefix: 'name:', label: 'bank' },
+  { id: '10', prefix: 'name:', label: 'dock' },
   {
     id: 'long',
     prefix: 'search:',

@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useFollowAnchor } from '../../hooks/useFollowAnchor'
 import { useOverlayLayer } from '../../hooks/useOverlayLayer'
 import type { TooltipProps } from './types'
 
@@ -86,28 +87,15 @@ export function Tooltip({
     place.current()
   }, [content, layer, open, placement])
 
-  // Follow scrolling, resizing, layout growth and transformed hosts. A shared
-  // overlay may live outside the scroller, so no single scroll listener can
-  // observe every movement that changes the trigger's viewport rectangle.
-  useEffect(() => {
-    if (!open || !layer) return
-    let frame = 0
-    let last = ''
-    const tick = () => {
+  useFollowAnchor(
+    anchor,
+    open && !!layer,
+    () => place.current(),
+    () => {
       const tooltip = tooltipRef.current
-      if (anchor && tooltip) {
-        const a = anchor.getBoundingClientRect()
-        const key = `${a.top}|${a.left}|${a.width}|${tooltip.offsetWidth}|${tooltip.offsetHeight}|${window.innerWidth}|${window.innerHeight}`
-        if (key !== last) {
-          last = key
-          place.current()
-        }
-      }
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [anchor, open, layer])
+      return tooltip && `${tooltip.offsetWidth}|${tooltip.offsetHeight}`
+    },
+  )
 
   useEffect(() => {
     if (!open) return

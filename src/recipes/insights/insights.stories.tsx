@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AppShell } from '../app-shell'
-import { RECIPE_VIEWPORTS } from '../recipe-viewports'
 import { InsightsPage } from './insights-page'
+import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../story-viewports'
 
-const base = '/t/alderfinch-treasury'
+const base = '/t/alderfinch-group'
 
 const meta = {
   title: 'Recipes/Insights',
   component: AppShell,
-  parameters: { layout: 'fullscreen', viewport: { options: RECIPE_VIEWPORTS } },
+  parameters: { layout: 'fullscreen', viewport: PAGE_VIEWPORTS },
   args: { initialPath: `${base}/insights` },
 } satisfies Meta<typeof AppShell>
 export default meta
@@ -26,12 +26,12 @@ export const Dark: Story = { globals: { mode: 'dark' } }
 /** At 1024 the Home panel slides over the page, closed, and the grids fold. */
 export const Tablet: Story = {
   args: { initialPanelOpen: false },
-  globals: { viewport: { value: 'tablet1024', isRotated: false } },
+  globals: TABLET,
 }
 
 export const Portrait: Story = {
   args: { initialPanelOpen: false },
-  globals: { mode: 'dark', viewport: { value: 'portrait834', isRotated: false } },
+  globals: PORTRAIT,
 }
 
 /** Today by the hour: per-hour charts, and every change line against yesterday by 14:00. */

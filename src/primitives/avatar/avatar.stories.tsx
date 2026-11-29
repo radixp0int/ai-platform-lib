@@ -87,5 +87,5 @@ export const Clickable: Story = {
 }
 
 export const Square: Story = {
-  args: { variant: 'text', text: 'AT', shape: 'square', tone: 'brand' },
+  args: { variant: 'text', text: 'AG', shape: 'square', tone: 'brand' },
 }

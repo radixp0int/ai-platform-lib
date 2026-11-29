@@ -6,13 +6,12 @@ import type { Run, Task } from '../../fixtures/platform/work'
 export type PlatformValue = {
   /** The tenant in the URL — or, on `/tenants`, the one last used. */
   tenant: Tenant
-  /** Every tenant, as edited this session. */
+  /** Every tenant. */
   tenants: Tenant[]
   /** `/t/<tenant>` — prefix for links inside the tenant. */
   base: string
   runs: Run[]
   tasks: Task[]
-  updateTenant: (id: string, patch: Partial<Pick<Tenant, 'name' | 'spaces'>>) => void
   /** Client-side navigation, for buttons that are not anchors. */
   go: (href: string) => void
 }

@@ -18,7 +18,7 @@ test.describe('Suggestions', () => {
     const trigger = page.getByRole('button', { name: /^Suggested questions/ })
     await trigger.click()
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.getByText('What changed in our cash position since Friday?')).toBeVisible()
+    await expect(page.getByText('What changed in the support queue since Friday?')).toBeVisible()
   })
 
   test('Escape closes the menu', async ({ story, page }) => {

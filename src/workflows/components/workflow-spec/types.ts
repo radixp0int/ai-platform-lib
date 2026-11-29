@@ -10,7 +10,7 @@ export type WorkflowStepSpec = {
   id: string
   kind: StepKind
   title: string
-  /** A few words beside the title: "analyst", "$500k+". */
+  /** A few words beside the title: "buyer", "$500k+". */
   note?: string
   /** The step runs only on some runs. Drawn dashed. */
   sometimes?: boolean

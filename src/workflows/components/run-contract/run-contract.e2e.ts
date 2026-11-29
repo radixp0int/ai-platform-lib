@@ -5,9 +5,9 @@ test.describe('RunContract', () => {
     await story.open('workflows-components-run-contract--default')
     const inputs = page.getByRole('list', { name: 'Inputs' }).getByRole('listitem')
     await expect(inputs).toHaveCount(6)
-    await expect(inputs.first()).toContainText('application')
+    await expect(inputs.first()).toContainText('request')
     await expect(inputs.first()).toContainText('Required')
-    await expect(inputs.nth(4)).toContainText('guarantors')
+    await expect(inputs.nth(4)).toContainText('references')
     await expect(inputs.nth(4)).toContainText('Optional')
   })
 
@@ -15,7 +15,7 @@ test.describe('RunContract', () => {
     await story.open('workflows-components-run-contract--default')
     const outputs = page.getByRole('list', { name: 'Outputs' }).getByRole('listitem')
     await expect(outputs).toHaveCount(4)
-    await expect(outputs.last()).toContainText('→ Applicant')
+    await expect(outputs.last()).toContainText('→ Vendor')
   })
 
   test('wide, inputs and outputs sit side by side; narrow, they stack', async ({ story, page }) => {

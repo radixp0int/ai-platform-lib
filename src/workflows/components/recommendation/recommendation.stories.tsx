@@ -23,10 +23,10 @@ export const Decline: Story = {
   args: {
     rec: {
       from: 'Risk scoring agent · 4 sources',
-      verdict: 'Decline: coverage is under 1.0x on stressed cash flow',
+      verdict: 'Decline: coverage is under 1.0x if sales slip',
       figures: [
-        ['DSCR', '0.92x'],
-        ['Leverage', '5.1x'],
+        ['Margin cover', '0.92x'],
+        ['Open disputes', '5'],
         ['Risk grade', '7'],
       ],
     },

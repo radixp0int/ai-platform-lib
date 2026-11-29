@@ -37,16 +37,17 @@ import {
   type WorkflowSpec,
 } from '../../../workflows/components/workflow-spec'
 import { WorkflowStepCard } from '../../../workflows/components/workflow-step-card'
-import { WorkflowVersions } from '../../../workflows/recipes/workflow-versions'
-import { usePageToast } from '../../page-toast'
+import { WorkflowVersions } from '../../../workflows/components/workflow-versions'
+import { Toast, useToast } from '../../../primitives/toast'
 import { VENDOR_CONTRACT_LIVE, VENDOR_CONTRACT_SPEC } from '../fixtures/vendor-contract-review'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
+import { LoadFailed } from '../load-failed'
 
 export type WorkflowTab = 'overview' | 'runs' | 'versions'
 
 /** The run the workflow has going: its number, what it is about and what it waits on. */
-export type LiveRunStrip = {
+type LiveRunStrip = {
   runId: string
   subject: string
   /** "Stage 4 of 5, Approve · waiting on you, due in 3h 40m" */
@@ -126,7 +127,7 @@ export function WorkflowPage({
   const [picked, setPicked] = useState(initialStep ?? live?.progress.current ?? steps[0]?.step.id)
   const [starting, setStarting] = useState(false)
   const [started, setStarted] = useState(false)
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
 
   if (state === 'loading') {
     return (
@@ -147,20 +148,14 @@ export function WorkflowPage({
   if (state === 'unavailable') {
     return (
       <Frame links={links} name="Workflow unavailable">
-        <EmptyState className={`${card} flex flex-col items-center gap-3 px-8 py-14 text-center`}>
-          <h2 className="text-base font-bold text-ink-strong">This workflow couldn’t be loaded</h2>
-          <p className="max-w-md text-[13px] leading-relaxed text-ink-soft">
-            The workflow service didn’t answer. Runs already going carry on.
-          </p>
-          <div className="flex gap-2">
-            <Button variant="primary" size="sm" onClick={onRetry}>
-              Try again
-            </Button>
-            <ButtonLink variant="secondary" size="sm" href={links.list}>
-              Back to Workflows
-            </ButtonLink>
-          </div>
-        </EmptyState>
+        <LoadFailed
+          title="This workflow couldn’t be loaded"
+          onRetry={onRetry}
+          listHref={links.list}
+          className={`${card} px-8 py-14`}
+        >
+          The workflow service didn’t answer. Runs already going carry on.
+        </LoadFailed>
       </Frame>
     )
   }
@@ -396,7 +391,7 @@ export function WorkflowPage({
           }}
         />
       )}
-      {toast}
+      <Toast>{toast}</Toast>
     </PageBand>
   )
 }

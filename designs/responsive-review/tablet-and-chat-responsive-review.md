@@ -50,7 +50,7 @@ Additional matched captures: [820px before](evidence/workflow-before-820.png) / 
 - Approval actions remain visible, and Compact view can be selected.
 - Repository typechecking, targeted lint and Storybook build passed.
 
-[Saved regression measurements](evidence/workflow-checks.json). Reproduce with `npm run build-storybook`, `npm run audit:responsive`, and `npm run test:tablet-workflow`.
+[Saved regression measurements](evidence/workflow-checks.json). They came from `npm run test:tablet-workflow`, which was removed together with the run recipe it measured.
 
 ## Remaining follow-ups
 

@@ -12,7 +12,7 @@ type Story = StoryObj
 export const Default: Story = {
   render: () => (
     <RecordList
-      items={['Commercial loan review']}
+      items={['Vendor contract review']}
       columns={['Run']}
       headerClassName="border-b border-line pb-2 text-xs text-ink-soft"
       getKey={(s) => s}
@@ -24,9 +24,9 @@ export const Default: Story = {
 type Run = { id: string; title: string; step: string; status: 'waiting' | 'running'; by: string }
 const RUNS: Run[] = [
   {
-    id: 'loan',
-    title: 'Commercial loan review',
-    step: 'Approve credit memo',
+    id: 'vendor',
+    title: 'Vendor contract review',
+    step: 'Approve review memo',
     status: 'waiting',
     by: 'Dana Whitfield',
   },
@@ -81,7 +81,7 @@ export const Columns: Story = {
 /** Rows as buttons: the caller supplies the selection, the list only lays it out. */
 export const SelectableRows: Story = {
   render: function SelectableRowsStory() {
-    const [selected, setSelected] = useState<string | null>('loan')
+    const [selected, setSelected] = useState<string | null>('vendor')
     return (
       <RecordList
         items={RUNS}

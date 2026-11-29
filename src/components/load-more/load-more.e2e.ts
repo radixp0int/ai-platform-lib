@@ -96,4 +96,21 @@ test.describe('LoadMore', () => {
     await story.open('components-loadmore--custom-labels')
     await expect(page.getByRole('button', { name: 'Cargar más' })).toBeVisible()
   })
+
+  test('a host over pages appends each one in turn and stops at the last', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-loadmore--over-pages')
+    await page.clock.runFor(600)
+    await expect(rows(page)).toHaveCount(20)
+    for (const count of [40, 60]) {
+      await scrollPanelTo(page, 'end')
+      await expect(panel(page).getByRole('status')).toHaveText('Loading more…')
+      await page.clock.runFor(600)
+      await expect(rows(page)).toHaveCount(count)
+    }
+    await expect(panel(page)).toContainText('You have reached the end.')
+    await expect(page.getByText('60 of 60 rows')).toBeVisible()
+  })
 })

@@ -4,7 +4,7 @@ test.describe('RunSidebar', () => {
   test('it says which run this is', async ({ story, page }) => {
     await story.open('workflows-components-run-sidebar--default')
     const panel = page.getByRole('complementary')
-    await expect(panel).toContainText('Harbor Street Bakery LLC')
+    await expect(panel).toContainText('Harbor Street Supply Co.')
     await expect(panel).toContainText('Run 4821')
   })
 

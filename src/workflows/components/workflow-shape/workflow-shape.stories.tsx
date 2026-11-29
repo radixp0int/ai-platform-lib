@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
+import { VENDOR_REVIEW_SPEC } from '../../fixtures/vendorReviewSpec'
 import { WorkflowShape } from './workflow-shape'
 
 const meta = {
@@ -13,7 +13,7 @@ const meta = {
       </div>
     ),
   ],
-  args: { name: COMMERCIAL_LOAN_SPEC.name, stages: COMMERCIAL_LOAN_SPEC.stages },
+  args: { name: VENDOR_REVIEW_SPEC.name, stages: VENDOR_REVIEW_SPEC.stages },
   parameters: {
     docs: {
       description: {
@@ -26,11 +26,11 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Five stages, with a branch: the second approval runs only on larger loans. */
-export const CommercialLoanReview: Story = {}
+/** Five stages, with a branch: the second approval runs only on larger contracts. */
+export const VendorContractReview: Story = {}
 
 /** Two stages: the lanes widen to fill the card. */
-export const Short: Story = { args: { stages: COMMERCIAL_LOAN_SPEC.stages.slice(0, 2) } }
+export const Short: Story = { args: { stages: VENDOR_REVIEW_SPEC.stages.slice(0, 2) } }
 
 /** Narrow: the card scrolls sideways rather than squeezing the lanes. */
 export const Narrow: Story = {

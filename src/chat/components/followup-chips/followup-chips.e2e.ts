@@ -14,11 +14,11 @@ test.describe('FollowupChips', () => {
 
   test('each chip is reachable with Tab, in order', async ({ story, page }) => {
     await story.open('chat-components-followupchips--default')
-    await page
-      .getByRole('button', { name: 'How many days of cover after the tax payment?' })
-      .focus()
+    await page.getByRole('button', { name: 'How long to a first reply after the release?' }).focus()
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { name: 'Who can approve a wire today?' })).toBeFocused()
+    await expect(
+      page.getByRole('button', { name: 'Who can approve a refund today?' }),
+    ).toBeFocused()
   })
 
   test('one follow-up is still a list', async ({ story, page }) => {

@@ -5,7 +5,7 @@ import { STARTABLE_WORKFLOWS } from '../../fixtures/runContracts'
 import { StartRunDialog } from './start-run-dialog'
 import type { StartRunDialogProps } from './types'
 
-const LOAN = STARTABLE_WORKFLOWS.filter((w) => w.id === 'loan-review')
+const REVIEW = STARTABLE_WORKFLOWS.filter((w) => w.id === 'vendor-review')
 
 /** Starting really starts: the dialog moves on to "Run started" once submitted. */
 function Live(props: StartRunDialogProps) {
@@ -38,7 +38,7 @@ const meta = {
   args: {
     open: true,
     onOpenChange: fn(),
-    workflows: LOAN,
+    workflows: REVIEW,
     onStart: fn(),
     onOpenRun: fn(),
   },
@@ -51,12 +51,12 @@ export const Default: Story = {}
 
 /** From the workflows table: pick which one first. */
 export const PickAWorkflow: Story = {
-  args: { workflows: STARTABLE_WORKFLOWS, workflowId: 'loan-review' },
+  args: { workflows: STARTABLE_WORKFLOWS, workflowId: 'vendor-review' },
 }
 
 /** The source refused the start — a server that found a required input missing. */
 export const Refused: Story = {
-  args: { error: 'The run could not start: “analyst” is required.' },
+  args: { error: 'The run could not start: “reviewer” is required.' },
 }
 
 /** Started: what is left to do is go and watch it. */

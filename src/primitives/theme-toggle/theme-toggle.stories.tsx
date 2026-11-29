@@ -23,7 +23,7 @@ export const Default: Story = {}
 export const InABar: Story = {
   render: () => (
     <div className="flex h-14 w-full max-w-xl items-center gap-3 rounded-surface border border-line bg-panel-solid px-4">
-      <span className="text-[13px] font-bold text-ink-strong">Commercial loan review</span>
+      <span className="text-[13px] font-bold text-ink-strong">Vendor contract review</span>
       <span className="flex-1" />
       <ThemeToggle />
     </div>

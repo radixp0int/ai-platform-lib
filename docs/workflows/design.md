@@ -8,14 +8,14 @@ For _what the demo does_ rather than why, see [Overview](./overview.md).
 
 ## Layout and boundaries
 
-| Folder                                        | What it contains                                                                         |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [components/](../../src/workflows/components) | The canvas kit and host panels: nodes, edges, zoom, run panel, inspector, lanes, and log |
-| [engine/](../../src/workflows/engine)         | Wire types, placement, reducer, and run sources                                          |
-| [fixtures/](../../src/workflows/fixtures)     | The authored loan run and story data                                                     |
-| [recipes/](../../src/workflows/recipes)       | Screen composition                                                                       |
+| Folder                                            | What it contains                                                                         |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [components/](../../src/workflows/components)     | The canvas kit and host panels: nodes, edges, zoom, run panel, inspector, lanes, and log |
+| [engine/](../../src/workflows/engine)             | Wire types, placement, reducer, and run sources                                          |
+| [fixtures/](../../src/workflows/fixtures)         | The authored vendor review run and story data                                            |
+| [recipes/workflows/](../../src/recipes/workflows) | Screen composition                                                                       |
 
-[WorkflowDemoPage.tsx](../../src/workflows/recipes/loan-review-run/loan-review-run.tsx) is composition and selection only;
+[workflow-run-page.tsx](../../src/recipes/workflows/workflow-run/workflow-run-page.tsx) is composition and selection only;
 [WorkflowCanvas.tsx](../../src/workflows/components/workflow-canvas/workflow-canvas.tsx) holds React Flow, because it is the
 one part with a render budget worth keeping in view.
 
@@ -114,10 +114,9 @@ Folding is what makes a long run readable, and it is the performance lever too.
 A ten-stage run is three screens wide at the detail tier; zooming out to fit it
 lands in the glyph tier, where nothing can be read. Folding the stages away from
 where the run has got to keeps the ones that matter at full size, and replaces
-the rest with one node each. A run of more than six stages therefore opens with
-only the current stage and its two neighbours unfolded
-([`defaultFolds`](../../src/workflows/recipes/loan-review-run/loan-review-run.tsx));
-a shorter one opens with nothing folded.
+the rest with one node each. A host with a long run can therefore open it with
+only the current stage and its two neighbours unfolded, and a short one with
+nothing folded.
 
 Three rules that are easy to break:
 
@@ -126,7 +125,7 @@ Three rules that are easy to break:
   [`foldRun`](../../src/workflows/engine/layout.ts) rather than having nodes
   hidden in place. It never moves a node vertically. A run with nothing folded
   skips this and keeps the positions it arrived with — which is what keeps the
-  hand-placed loan run where it was put, until its first fold.
+  hand-placed vendor review where it was put, until its first fold.
 - **A fold is framed like a stage click, not like a new graph.** The node set
   changes, which flips `useNodesInitialized()`, but the whole-run fit is keyed on
   `epoch` and stays put. The canvas frames the stage that was toggled,
@@ -171,8 +170,9 @@ At desktop widths both animate width rather than unmounting, so the canvas reflo
 re-measures as they move. The wrapper carries a negative margin when closed,
 otherwise the flex gap leaves a 16px dent where the panel used to be.
 
-Below 1280px the recipe opens each panel in a modal instead. The canvas keeps
-its width, controls stay in the viewport, and closing restores trigger focus.
+On a narrow screen a host should open each panel in a modal instead, so the
+canvas keeps its width, controls stay in the viewport, and closing restores
+trigger focus.
 
 ## The top bar sheds content in order
 
@@ -185,9 +185,11 @@ someone wants that 400px back.
 
 ## Loading
 
-The [loading recipe](../../src/workflows/recipes/loading-skeleton/loading-skeleton.tsx)
-draws the same three-panel shell so the layout doesn't jump, and uses the library's
-own motion (`animate-orb-drift`, `shimmer-text`, `animate-fade-up`).
+A host's loading state should draw the same shell as the page it resolves into,
+so the layout doesn't jump, and use the library's own motion
+(`animate-orb-drift`, `shimmer-text`, `animate-fade-up`). Keep it outside the
+lazy chunk that holds React Flow: a fallback that has to be fetched before it can
+be shown defeats the point.
 
 ## Steps have inputs and outputs
 
@@ -231,7 +233,7 @@ out of it — the same shape `Responder` gives the chat demo in
 
 | Source                    | Connection                  |
 | ------------------------- | --------------------------- |
-| `createStaticRunSource()` | None; authored loan fixture |
+| `createStaticRunSource()` | None; authored review run   |
 | `createWsRunSource(url)`  | Host-supplied WebSocket URL |
 
 A source pushes `RunEvent`s at a pure reducer ([runReducer.ts](../../src/workflows/engine/runReducer.ts)).
@@ -260,10 +262,10 @@ and [wsRunSource.ts](../../src/workflows/engine/wsRunSource.ts) rehydrates it th
 That layout lives in `engine/`, outside the canvas kit, on purpose: the kit's contract is
 "you provide steps with x/y", and this is the thing that provides them.
 
-**The derived positions are not the authored ones.** Fed the loan run's columns,
+**The derived positions are not the authored ones.** Fed the vendor review's columns,
 `placeRun` reproduces its x exactly — `0/300/600/900/1174/1474`, gate narrowing
 included — but its y centres each column on an axis, where the authored values
-were tuned per node. So the authored loan fixture and the wire-derived layout are not
+were tuned per node. So the authored fixture and the wire-derived layout are not
 pixel-identical, and the static source bypasses `placeRun` altogether to keep the
 hand-placed run exactly as it was.
 

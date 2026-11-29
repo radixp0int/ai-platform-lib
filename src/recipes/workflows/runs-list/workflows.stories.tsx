@@ -1,25 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useMemo } from 'react'
 import { userEvent, within } from 'storybook/test'
 import { DEFAULT_TENANT_ID } from '../../../fixtures/platform/tenants'
-import { AppShell, type SpacePageProps } from '../../app-shell'
-import { usePlatform } from '../../app-shell/platform-context'
-import { RECIPE_VIEWPORTS } from '../../recipe-viewports'
-import { linksFor } from '../links'
-import { WorkflowsPage, type WorkflowsPageProps } from './workflows-page'
+import { AppShell } from '../../app-shell'
+import { WorkflowsPage } from './workflows-page'
+import { hostedPage } from '../hosted-page'
+import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../../story-viewports'
 
 const base = `/t/${DEFAULT_TENANT_ID}`
 
-/** The page inside the shell with props a URL can't give it: rows open, a state. */
-function Hosted(props: WorkflowsPageProps) {
-  const platform = usePlatform()
-  const links = useMemo(() => linksFor(platform.base, platform.go), [platform.base, platform.go])
-  return <WorkflowsPage links={links} {...props} />
-}
-const hosted =
-  (props: WorkflowsPageProps) =>
-  ({ space, path }: SpacePageProps) =>
-    space === 'workflows' && path === '/workflows' ? <Hosted {...props} /> : undefined
+const hosted = hostedPage(WorkflowsPage, (path) => path === '/workflows')
 
 // The Finals 2.0 runs list inside the app shell, on the shell's own
 // `/workflows` route: PageBand with Show summary, then the DataGrid of every
@@ -30,7 +19,7 @@ const meta = {
   args: { initialPath: `${base}/workflows` },
   parameters: {
     layout: 'fullscreen',
-    viewport: { options: RECIPE_VIEWPORTS },
+    viewport: PAGE_VIEWPORTS,
     docs: {
       description: {
         component:
@@ -56,13 +45,13 @@ export const Dark: Story = {
 /** RunsD1Tablet: 1024 wide. The Workflows panel starts shut, and Updated drops out. */
 export const Tablet: Story = {
   args: { initialPanelOpen: false },
-  globals: { viewport: { value: 'tablet1024', isRotated: false } },
+  globals: TABLET,
 }
 
 /** 834 wide, dark: Live run drops out too. */
 export const Portrait: Story = {
   args: { initialPanelOpen: false },
-  globals: { mode: 'dark', viewport: { value: 'portrait834', isRotated: false } },
+  globals: PORTRAIT,
 }
 
 /** RunsD2: a run waiting on you, and one that failed in a long workflow, both open. */

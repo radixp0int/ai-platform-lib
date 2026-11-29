@@ -1,6 +1,7 @@
 import { CalendarIcon } from '../../../primitives/icons'
 import type { QuickPick } from '../filterModel'
 import type { QuickFiltersProps } from './types'
+import { SectionLabel } from '../../../primitives/section-label'
 
 const pick =
   'inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-control border px-2.5 text-[12px] font-bold whitespace-nowrap transition'
@@ -28,9 +29,6 @@ function Pick({ item }: { item: QuickPick }) {
     </button>
   )
 }
-
-const heading =
-  'px-2.5 pt-2 pb-1 text-[10.5px] font-extrabold tracking-[0.08em] text-ink-soft uppercase'
 
 /**
  * What the omnibox offers while it is empty and focused: one row of picks for
@@ -93,13 +91,17 @@ export function QuickFilters({
     <div className="flex flex-col">
       {dates.length > 0 && (
         <>
-          <span className={heading}>{datesLabel}</span>
+          <SectionLabel size="sm" className="px-2.5 pt-2 pb-1">
+            {datesLabel}
+          </SectionLabel>
           {dates.map(render)}
         </>
       )}
       {rest.length > 0 && (
         <>
-          <span className={heading}>{valuesLabel}</span>
+          <SectionLabel size="sm" className="px-2.5 pt-2 pb-1">
+            {valuesLabel}
+          </SectionLabel>
           {rest.map(render)}
         </>
       )}

@@ -12,7 +12,7 @@ test.describe('AskedOverStrip', () => {
     await page.getByRole('button', { name: /^Filters used/ }).click()
     const root = page.locator('#storybook-root')
     await expect(root).toContainText('Searched over 12,408 items')
-    await expect(root).toContainText(/Accounts:\s*Payroll/)
+    await expect(root).toContainText(/Teams:\s*Logistics/)
     await page.getByRole('button', { name: 'Hide the filters used' }).click()
     await expect(page.getByRole('button', { name: /^Filters used/ })).toBeVisible()
   })

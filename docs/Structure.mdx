@@ -11,7 +11,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 | `primitives`        | One control or one visual atom. Props in, events out, no data shape of its own.                                                                        | `hooks`, `lib`, other primitives    |
 | `components`        | Primitives assembled to do one job, with a data contract (rows, groups, tenants). No routing, no fetching, no sample data.                             | `primitives`, other components      |
 | `recipes`           | A screen or flow built from components, with sample data. A story only; recipes may compose other recipes, but package entry points never export them. | anything generic                    |
-| `chat`, `workflows` | The same components / recipes split for what only makes sense in that area, plus `engine/` for logic with no UI.                                       | the generic tiers, never each other |
+| `chat`, `workflows` | Components that only make sense in that area, plus `engine/` for logic with no UI. Their screens are recipes too, under `recipes`.                     | the generic tiers, never each other |
 
 Two rules follow from the table. Generic code never imports from `chat/` or
 `workflows/`. And a component never knows about a router: a link takes `href`
@@ -114,9 +114,8 @@ The `title` is the folder path in words:
 | `src/primitives/pill`              | `Primitives/Pill`             |
 | `src/components/data-grid`         | `Components/DataGrid`         |
 | `src/components/data-table`        | `Components/DataTable`        |
-| `src/recipes/app-shell`            | `Recipes/App shell`           |
+| `src/recipes/overview`             | `Recipes/Overview`            |
 | `src/chat/components/composer`     | `Chat/Components/Composer`    |
-| `src/chat/recipes/conversation`    | `Chat/Recipes/Conversation`   |
 | `src/workflows/components/run-log` | `Workflows/Components/RunLog` |
 
 ## Fixtures
@@ -127,8 +126,8 @@ It is never exported from an entry point.
 | Folder                    | Holds                                                               |
 | ------------------------- | ------------------------------------------------------------------- |
 | `src/fixtures/`           | Tenants, code samples, the facet corpus, the platform's sample work |
-| `src/chat/fixtures/`      | Sources, highlights, traces, messages, canned turns                 |
-| `src/workflows/fixtures/` | The loan review run                                                 |
+| `src/chat/fixtures/`      | Sources, traces, messages, canned turns and the simulated server    |
+| `src/workflows/fixtures/` | The vendor contract review run                                      |
 
 ## Testing
 
@@ -234,25 +233,26 @@ npm run build-storybook && npm run screenshots && npm run screenshots:compare
 
 ## Platform and domain compositions
 
-`Recipes/Top bar`, `Recipes/App shell`, `Recipes/Tenants page`, and
-`Recipes/Chat history page` show the platform.
-The shell owns its path, tenant edits, menu state, and pins in memory. Its
-`renderSpace` slot lets chat and workflow recipes supply a page without the
-generic shell importing either area.
+The recipes under `src/recipes` are the platform's screens, each shown inside
+`recipes/app-shell`: Overview, Chat, Chat history, Ingestion, Insights,
+Workflows, Workflow detail, Workflow run, Tenants and Settings. The shell owns
+its path, tenant edits and menu state in memory, and routes a path to the page
+that draws it. Its `renderSpace` slot lets a story put another page in a space's
+place, for a state a URL cannot reach.
 
 `chat/components/conversation`, `chat-menu`, and `greeting` accept host copy and
 controlled data. Demo responders, facet lookups, personas, and settings state
 live in fixtures or recipes. `workflows/components` accepts a graph and statuses;
 `workflows/engine` owns run sources, layout, wire events, and the reducer.
-The authored loan graph is in `workflows/fixtures`.
+The authored vendor review graph is in `workflows/fixtures`.
 
-### A simulated network for the chat recipes
+### A simulated network for chat stories
 
-The chat recipes have stories that stream over the real WebSocket responder
-with no server behind it. `createWsResponder(url, connect)` takes the function
-that opens its socket; `chat/recipes/shared/simulatedNetwork.ts` supplies one
-that answers from a script in the wire protocol, so everything past the socket
-is the code an app runs. Nothing leaves the page.
+Some chat stories stream over the real WebSocket responder with no server behind
+it. `createWsResponder(url, connect)` takes the function that opens its socket;
+`chat/fixtures/simulatedNetwork.ts` supplies one that answers from a script in
+the wire protocol, so everything past the socket is the code an app runs. Nothing
+leaves the page.
 
 | Story                | What the connection does                                        |
 | -------------------- | --------------------------------------------------------------- |
@@ -262,13 +262,13 @@ is the code an app runs. Nothing leaves the page.
 | `Retry succeeds`     | Every other connection is refused, so the first Retry connects. |
 | `Connection drops`   | Closes partway through the answer, without an error.            |
 
-`Chat/Recipes/Conversation` has all five. The full chat app, the chat page in
-the shell and the widget each have two, and every one of them has a `network`
-control: change it in the Controls panel and the next question meets the new
-connection.
+`Chat/Components/Conversation` has all five, each with a `network` control:
+change it in the Controls panel and the next question meets the new connection.
+`Chat/Components/ChatWidget` has two, **In A Shadow Root** (healthy) and
+**Server Unreachable**.
 
 On a healthy server, a keyword in the prompt chooses what the server does, the
-same way the mock server does: `market` runs tool calls, `quote` has a tool
+same way the mock server does: `support` runs tool calls, `quote` has a tool
 fail and the model work around it, `degraded` reports problems with a good
 answer, `error` has the server give up mid-answer, and `draw` streams diagrams.
 The scripts are in `chat/fixtures/wireScenarios.ts`.

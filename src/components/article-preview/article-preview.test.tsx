@@ -30,7 +30,7 @@ describe('ArticlePreview', () => {
     expect(fact('Last verified')).toHaveTextContent('dateTime:2026-06-18T14:30:00Z')
     expect(within(fact('Policy') as HTMLElement).getByRole('link')).toHaveAttribute(
       'href',
-      'https://library.example.com/policies/wires',
+      'https://library.example.com/policies/orders',
     )
   })
 

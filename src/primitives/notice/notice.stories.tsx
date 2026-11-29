@@ -126,13 +126,13 @@ export const InConversation: Story = {
   render: () => (
     <div className="flex flex-col gap-3 text-[13.5px]">
       <div className="ml-auto max-w-[80%] rounded-surface bg-chip px-3.5 py-2.5 text-ink-strong">
-        What changed in our cash position since Friday?
+        What changed in the support queue since Friday?
       </div>
       <Notice tone="info" label="3 of 5">
-        Reading treasury reports
+        Reading support reports
       </Notice>
       <p className="m-0 leading-relaxed text-ink">
-        Operating cash rose 4.2% to $18.6M, mainly from two early customer payments…
+        Open tickets fell 4.2% to 186, mainly from two fixes that shipped early…
       </p>
       <Notice tone="warning" label="Check" action={{ label: 'Show sources', onClick: fn() }}>
         One source is from last quarter

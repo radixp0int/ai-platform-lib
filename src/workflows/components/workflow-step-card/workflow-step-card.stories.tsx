@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../../../primitives/button'
-import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
+import { VENDOR_REVIEW_SPEC } from '../../fixtures/vendorReviewSpec'
 import type { WorkflowStepSpec } from '../workflow-spec'
 import { WorkflowStepCard } from './workflow-step-card'
 
-const all = COMMERCIAL_LOAN_SPEC.stages.flatMap((stage) => stage.columns.flat())
+const all = VENDOR_REVIEW_SPEC.stages.flatMap((stage) => stage.columns.flat())
 const step = (id: string): WorkflowStepSpec => all.find((s) => s.id === id)!
 const titleOf = (id: string) => all.find((s) => s.id === id)?.title
 
@@ -36,7 +36,7 @@ type Story = StoryObj<typeof meta>
 export const Agent: Story = {}
 
 /** A system call, named in the mono face, with what happens if it fails. */
-export const SystemCall: Story = { args: { step: step('bureau') } }
+export const SystemCall: Story = { args: { step: step('registry') } }
 
 /** An approval: who decides, how long they have, and where a request for changes goes. */
 export const Approval: Story = { args: { step: step('approve') } }

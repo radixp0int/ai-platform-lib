@@ -6,8 +6,8 @@ test.describe('StepDetail', () => {
     page,
   }) => {
     await story.open('workflows-components-step-detail--default')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Approve credit memo')
-    await expect(page.getByRole('button', { name: 'Commercial loan review' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Approve review memo')
+    await expect(page.getByRole('button', { name: 'Vendor contract review' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Close full view' })).toBeVisible()
   })
 

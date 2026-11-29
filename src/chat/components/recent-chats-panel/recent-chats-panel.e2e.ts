@@ -7,13 +7,13 @@ test.describe('RecentChatsPanel', () => {
   }) => {
     await story.open('chat-components-recentchatspanel--default')
     await expect(page.getByRole('button')).toHaveCount(4)
-    await expect(page.locator('[aria-current="true"]')).toContainText('Monthly liquidity position')
+    await expect(page.locator('[aria-current="true"]')).toContainText('Monthly support summary')
   })
 
   test('choosing another moves the mark', async ({ story, page }) => {
     await story.open('chat-components-recentchatspanel--default')
-    await page.getByRole('button', { name: /^Q3 vendor run forecast/ }).click()
-    await expect(page.locator('[aria-current="true"]')).toContainText('Q3 vendor run forecast')
+    await page.getByRole('button', { name: /^Q3 vendor renewals/ }).click()
+    await expect(page.locator('[aria-current="true"]')).toContainText('Q3 vendor renewals')
     await expect(page.locator('[aria-current="true"]')).toHaveCount(1)
   })
 

@@ -14,6 +14,16 @@ import {
 } from './date-text'
 import type { DateFieldProps, DateRange, DateRangeFieldProps } from './types'
 
+const DEFAULT_LABELS = {
+  openCalendar: 'Open calendar',
+  closeCalendar: 'Close calendar',
+  quickPicks: 'Quick picks',
+  pickDate: 'Pick a date',
+  typedDate: 'Mon DD, YYYY',
+  dateRange: 'Start – end date',
+  days: (n: number) => `${n} days`,
+}
+
 /** The shell every date field draws: TextInput's box, plus an open state. */
 function shell(open: boolean, invalid: boolean, disabled: boolean) {
   return [
@@ -59,6 +69,36 @@ function ErrorLine({ id, children }: { id: string; children: ReactNode }) {
   )
 }
 
+/** The button at the end of the box that opens and shuts the calendar. */
+function CalendarButton({
+  open,
+  labels,
+  onClick,
+  ...rest
+}: {
+  open: boolean
+  labels: typeof DEFAULT_LABELS
+  onClick: () => void
+  disabled: boolean
+  tabIndex?: number
+  'aria-haspopup'?: 'dialog'
+  'aria-expanded'?: boolean
+}) {
+  return (
+    <IconButton
+      {...rest}
+      size="sm"
+      shape="rounded"
+      aria-label={open ? labels.closeCalendar : labels.openCalendar}
+      active={open}
+      onClick={onClick}
+      className="size-7!"
+    >
+      <CalendarIcon width={16} height={16} />
+    </IconButton>
+  )
+}
+
 const presetChip =
   'inline-flex h-[22px] shrink-0 items-center rounded-full bg-chip px-2 text-[12px] font-extrabold text-chip-fg'
 
@@ -88,18 +128,7 @@ export function DateField({
   formatValue = formatDisplay,
   parseValue = parseTyped,
 }: DateFieldProps) {
-  const labels = withDefaults(
-    {
-      openCalendar: 'Open calendar',
-      closeCalendar: 'Close calendar',
-      quickPicks: 'Quick picks',
-      pickDate: 'Pick a date',
-      typedDate: 'Mon DD, YYYY',
-      dateRange: 'Start – end date',
-      days: (n: number) => `${n} days`,
-    },
-    overrides,
-  )
+  const labels = withDefaults(DEFAULT_LABELS, overrides)
   const auto = useId()
   const inputId = id ?? auto
   const labelId = `${inputId}-label`
@@ -196,20 +225,15 @@ export function DateField({
             className="min-w-0 grow bg-transparent text-ink outline-none placeholder:text-ink-soft"
           />
         )}
-        <IconButton
-          size="sm"
-          shape="rounded"
-          aria-label={open ? labels.closeCalendar : labels.openCalendar}
+        <CalendarButton
+          open={open}
+          labels={labels}
+          disabled={disabled}
           aria-haspopup="dialog"
           aria-expanded={open}
-          disabled={disabled}
-          active={open}
           tabIndex={list ? -1 : undefined}
           onClick={() => setOpen((o) => !o)}
-          className="size-7!"
-        >
-          <CalendarIcon width={16} height={16} />
-        </IconButton>
+        />
       </div>
       {message && <ErrorLine id={errorId}>{message}</ErrorLine>}
       <DatePopover
@@ -264,18 +288,7 @@ export function DateRangeField({
   formatValue = formatRange,
   showDayCount = true,
 }: DateRangeFieldProps) {
-  const labels = withDefaults(
-    {
-      openCalendar: 'Open calendar',
-      closeCalendar: 'Close calendar',
-      quickPicks: 'Quick picks',
-      pickDate: 'Pick a date',
-      typedDate: 'Mon DD, YYYY',
-      dateRange: 'Start – end date',
-      days: (n: number) => `${n} days`,
-    },
-    overrides,
-  )
+  const labels = withDefaults(DEFAULT_LABELS, overrides)
   const auto = useId()
   const fieldId = id ?? auto
   const labelId = `${fieldId}-label`
@@ -336,18 +349,13 @@ export function DateRangeField({
             )}
           </span>
         </button>
-        <IconButton
-          size="sm"
-          shape="rounded"
-          aria-label={open ? labels.closeCalendar : labels.openCalendar}
+        <CalendarButton
+          open={open}
+          labels={labels}
           disabled={disabled}
-          active={open}
           tabIndex={-1}
           onClick={() => setOpen((o) => !o)}
-          className="size-7!"
-        >
-          <CalendarIcon width={16} height={16} />
-        </IconButton>
+        />
       </div>
       {error && <ErrorLine id={errorId}>{error}</ErrorLine>}
       <DatePopover

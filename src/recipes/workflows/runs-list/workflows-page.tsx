@@ -37,13 +37,12 @@ import {
   XIcon,
 } from '../../../primitives/icons'
 import { Link } from '../../../primitives/link'
-import { Modal } from '../../../primitives/modal'
 import { Pill, type PillTone } from '../../../primitives/pill'
 import { RunGlance } from '../../../workflows/components/run-glance'
 import { StageProgress } from '../../../workflows/components/stage-progress'
 import type { StageStatus } from '../../../workflows/components/types'
 import { GridCard } from '../../grid-card'
-import { usePageToast } from '../../page-toast'
+import { Toast, useToast } from '../../../primitives/toast'
 import {
   STATUS_LABEL,
   WORKFLOWS,
@@ -58,6 +57,8 @@ import {
 } from '../fixtures/workflows'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
+import { plural } from '../../../lib/plural'
+import { CancelRunDialog } from '../cancel-run-dialog'
 
 export type WorkflowsPageProps = {
   /** The rows to list. Defaults to the ten authored workflows; `[]` is the empty state. */
@@ -141,8 +142,6 @@ function segments(row: WorkflowRow): StageStatus[] {
   )
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-
 export function WorkflowsPage({
   workflows = WORKFLOWS,
   state = 'ready',
@@ -163,7 +162,7 @@ export function WorkflowsPage({
   const [summaryOpen, setSummaryOpen] = useState(defaultSummaryOpen)
   const [paused, setPaused] = useState<string[]>([])
   const [canceling, setCanceling] = useState<WorkflowRow | null>(null)
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
 
   const columns = useMemo<Column<WorkflowRow>[]>(
     () => [
@@ -741,30 +740,12 @@ export function WorkflowsPage({
         />
       </GridCard>
 
-      <Modal
-        open={canceling !== null}
-        onOpenChange={(open) => !open && setCanceling(null)}
-        title={`Cancel run ${canceling?.runId ?? ''}?`}
-        description="Steps still to come won’t run."
-        size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setCanceling(null)}>
-              Keep it running
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                say(`Run ${canceling?.runId} canceled`)
-                setCanceling(null)
-              }}
-            >
-              Cancel run
-            </Button>
-          </>
-        }
+      <CancelRunDialog
+        runId={canceling?.runId ?? null}
+        onClose={() => setCanceling(null)}
+        onCancel={() => say(`Run ${canceling?.runId} canceled`)}
       />
-      {toast}
+      <Toast>{toast}</Toast>
     </PageBand>
   )
 }

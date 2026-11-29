@@ -120,7 +120,7 @@ export type DataTableLabels = {
   selected: (n: number) => string
   /** The bulk bar's count when there is a limit: "2 of 3 selected". */
   selectedOf: (n: number, max: number) => string
-  /** The bulk bar when one row may be picked: "Crestview Bank selected". */
+  /** The bulk bar when one row may be picked: "Crestview Builders selected". */
   selectedOne: (row: string) => string
   clearSelection: string
   /** A row action button's accessible name: "Edit for Bayshore Foods". */

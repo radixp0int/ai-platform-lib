@@ -2,6 +2,7 @@ import { SlideOver } from '../../components/slide-over'
 import { NavigateProvider } from '../../primitives/link'
 import { InsightsPage } from '../insights'
 import { OverviewPage } from '../overview'
+import { AccountButton } from './account-button'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { TasksPage } from './pages/TasksPage'
 import { WizardPage } from './pages/WizardPage'
@@ -9,9 +10,9 @@ import { WizardPage } from './pages/WizardPage'
 //
 // It keeps a path in state, builds that tenant's menu, and renders a sample page — or, when the URL names a
 // space the tenant does not have, the page that says so. The atoms it composes
-// (TopBar, PinnedPages, TenantSwitcher, SideMenu) take data and
-// callbacks and know nothing of the router; this file is where routing,
-// the demo's fixtures meet them.
+// (TopBar, TenantSwitcher, SideMenu) take data and callbacks and know
+// nothing of the router; this file is where routing and the demo's
+// fixtures meet them.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SideMenu, SideMenuSlotProvider, matchDestination } from '../../components/side-menu'
 import { TenantSwitcher } from '../../components/tenant-switcher'
@@ -23,10 +24,10 @@ import {
   SPACE_ORDER,
   describeSpaces,
   type SpaceId,
-  type Tenant,
 } from '../../fixtures/platform/tenants'
 import { APP_NAME } from '../../fixtures/platform/user'
 import { runsFor, tasksFor } from '../../fixtures/platform/work'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Breadcrumbs } from '../../primitives/breadcrumbs'
 import {
   BellIcon,
@@ -42,7 +43,6 @@ import { IngestionPage } from '../ingestion'
 import { DemoFeaturesProvider, useDemoFeatureState } from '../settings/settings-state'
 import { DemoSettingsDialog, type DemoSettingsSection } from '../settings/settings-dialog'
 import { TenantsPage } from '../tenants'
-import { AccountButton } from '../top-bar/account-button'
 import { ChatSpace } from '../chat/chat-space'
 import { SpaceUnavailablePage } from './pages/SpaceUnavailablePage'
 import { WORKFLOWS } from '../workflows/fixtures/workflows'
@@ -60,25 +60,10 @@ const RUN_PAGE = /\/workflows\/[^/]+\/runs\//
 /** A wizard: no menu at all, a close button, and the tenant shown as a label. */
 const WIZARD = /^\/ingestion\/new(\/|$)/
 
-function useNarrow(): boolean {
-  const query = '(max-width: 767px)'
-  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const media = window.matchMedia(query)
-    const onChange = () => setNarrow(media.matches)
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [])
-  return narrow
-}
-
 export type SpacePageProps = {
   space: SpaceId
   path: string
-  tenant: Tenant
   base: string
-  onOpenUserSettings: () => void
-  onOpenFeatureToggles: () => void
 }
 export type AppShellProps = {
   initialPath?: string
@@ -92,12 +77,12 @@ export function AppShell({
   renderSpace,
 }: AppShellProps) {
   const [pathname, navigate] = useState(initialPath)
-  const narrow = useNarrow()
+  const narrow = useMediaQuery('(max-width: 767px)')
   // Owned here so the chat page and the Settings dialog share one copy: the
   // dialog is opened from the top bar, the flags are read by the chat.
   const demo = useDemoFeatureState()
   const [settings, setSettings] = useState<DemoSettingsSection | null>(null)
-  const [tenants, setTenants] = useState<Tenant[]>(INITIAL_TENANTS)
+  const tenants = INITIAL_TENANTS
 
   const routeTenantId = /^\/t\/([^/]+)/.exec(pathname)?.[1]
   const [lastTenantId, setLastTenantId] = useState(DEFAULT_TENANT_ID)
@@ -182,8 +167,6 @@ export function AppShell({
     base,
     runs,
     tasks,
-    updateTenant: (id, patch) =>
-      setTenants((all) => all.map((item) => (item.id === id ? { ...item, ...patch } : item))),
     go: navigate,
   }
 
@@ -399,14 +382,7 @@ export function AppShell({
                       ) : wizard ? (
                         <WizardPage />
                       ) : space ? (
-                        (renderSpace?.({
-                          space,
-                          path: rest,
-                          tenant,
-                          base,
-                          onOpenUserSettings: () => setSettings('look'),
-                          onOpenFeatureToggles: () => setSettings('features'),
-                        }) ??
+                        (renderSpace?.({ space, path: rest, base }) ??
                         (space === 'chat' ? (
                           <ChatSpace path={rest} base={base} />
                         ) : space === 'insights' ? (

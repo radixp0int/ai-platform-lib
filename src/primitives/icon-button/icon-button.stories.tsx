@@ -58,16 +58,16 @@ export const Disabled: Story = { args: { disabled: true } }
 export const RowActions: Story = {
   render: () => (
     <div className="flex items-center gap-1">
-      <IconButton size="sm" shape="rounded" aria-label="Edit Crestview Bank" title="Edit">
+      <IconButton size="sm" shape="rounded" aria-label="Edit Crestview Builders" title="Edit">
         <PencilIcon width={14} height={14} />
       </IconButton>
-      <IconButton size="sm" shape="rounded" aria-label="Delete Crestview Bank" title="Delete">
+      <IconButton size="sm" shape="rounded" aria-label="Delete Crestview Builders" title="Delete">
         <TrashIcon width={14} height={14} />
       </IconButton>
       <IconButton
         size="sm"
         shape="rounded"
-        aria-label="More actions for Crestview Bank"
+        aria-label="More actions for Crestview Builders"
         title="More"
       >
         <DotsIcon width={14} height={14} />

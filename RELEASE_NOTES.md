@@ -3,6 +3,74 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-29 — Toast, SectionLabel sizes and less repeated code
+
+- **New primitive:** `Toast` with `useToast` (and `ToastProps`) in
+  `ai-platform-lib`, under **Primitives / Toast**. It is the short line the
+  recipes showed in the corner, and Chat history's bar with an Undo.
+- **SectionLabel** takes a `size` (`md`, `sm`, `xs`) and an `as` element,
+  passes other attributes through, and has an `inherit` tone for dark
+  surfaces. Its defaults are unchanged. Menus, filters and recipes that wrote
+  the same small caps heading by hand now use it.
+- **No public export is removed** and no component's props change otherwise.
+- Behind the same props, one copy now instead of two or three: CodeEditor and
+  DiffViewer's find and replace, Tab and Enter rules and match highlight; the
+  way HoverCard, Tooltip and the date popover follow their anchor; the two
+  date fields' labels and calendar button; the workflow node styles.
+- HoverCard and the date popover now also move when their anchor changes
+  width, as Tooltip did.
+- Recipes only: the app shell no longer keeps editable tenant state or passes
+  settings callbacks to a hosted page, and the recipes share their tablet
+  viewports, the cancel run dialog and the load error.
+
+## 2026-11-29 — Recipes: one area, and the old ones removed
+
+**Recipes** now holds one entry per screen: Overview, Chat, Chat history,
+Ingestion, Insights, Workflows, Workflow detail, Workflow run, Tenants and
+Settings. All 19 older recipe entries are gone.
+
+| Removed                                                             | Where it went                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------ |
+| Chat/Recipes: Chat inside app shell, Conversation, Full chat app    | Recipes/Chat                                     |
+| Chat/Recipes: Settings dialog                                       | Recipes/Settings                                 |
+| Chat/Recipes: Widget on a host page, Widget side panels             | Dropped; the widget is shown by its component    |
+| Workflows/Recipes: Runs list                                        | Recipes/Workflows                                |
+| Workflows/Recipes: Workflow detail                                  | Recipes/Workflow detail                          |
+| Workflows/Recipes: the canvas run, Run detail, Run inside app shell | Recipes/Workflow run                             |
+| Workflows/Recipes: Loading skeleton, Run unavailable                | Each workflow recipe has its own states          |
+| Workflows/Recipes: Workflow versions                                | Workflows/Components/Workflow versions           |
+| Recipes/App shell                                                   | The shell stays; every recipe is shown inside it |
+| Recipes/Chat history page                                           | Recipes/Chat history                             |
+| Recipes/Tenants page                                                | Recipes/Tenants                                  |
+| Recipes/Top bar, Card icon options                                  | The TopBar, TenantSwitcher and Card components   |
+
+- **No public export is removed.** Recipes were never exported, and the three
+  entry points and the stylesheets export everything they did.
+- **New public export:** `WorkflowVersions` (and `WorkflowVersionsProps`) in
+  `ai-platform-lib/workflows`.
+- **`npm run test:tablet-workflow` and `test:static-workflows` are removed.**
+  Both drove the removed run recipe.
+- **Component stories and tests took over what only recipes checked.**
+  Components/Conversation streams over a simulated network (Healthy server, Slow
+  connection, Server unreachable, Retry succeeds, Connection drops);
+  Components/ChatWidget adds Humanized, In a shadow root and Server
+  unreachable; Components/LoadMore adds Over pages, with the infinite paging
+  hook beside it (not exported); the DataGrid, settings dialog and app shell
+  checks moved with them.
+- **The demo tenant is Alderfinch Group** (`alderfinch-group`, initials AG).
+- **Example content is now vendors, suppliers, orders and support.** Fixtures,
+  stories, docs and tests changed together, so story ids and sample ids changed
+  too: the workflow example is the vendor contract review
+  (`vendorRun`, `VENDOR_REVIEW_SPEC`, `VENDOR_REVIEW_TRACE`,
+  `VENDOR_REVIEW_TRACE_REGISTRY_FAILED`; run summaries `vendor-review`,
+  `supplier-onboarding`, `release-readiness`, `capacity-plan` and
+  `supplier-refresh`), and the facet example is teams and order numbers.
+- **The simulated chat server** runs its tool calls on `support` as well as the
+  keywords the mock server uses.
+- **Not changed:** the workflow wire protocol still names its first variant as
+  `workflow-ws-server` does; rename the two together. The saved design canvases
+  in `designs/` keep their wording apart from the tenant's name.
+
 ## 2026-11-28 — Recipes: Workflows from Finals 2.0
 
 Three new recipes inside the shared app shell. The old Workflows/Recipes stories
@@ -434,7 +502,7 @@ The first step of moving every recipe onto the Finals 2.0 designs.
   `title` becomes `panelTitle`), drop `filterStyle`, and move the `DataTable` props
   onto it. `FilterTerm` and `FilterTermField` now come from `components/data-grid`.
 - **One search box, no styles.** Click it while empty for the quick picks. Type
-  for values from the data first ("bay" offers Bayshore Financial in Name), then
+  for values from the data first ("bay" offers Bayshore Foods in Name), then
   the filters and dates that match, then search every field or narrow to one.
   Enter picks the top one and the menu closes; click again for the quick picks.
   A value picked from the data is an exact term (`exact: true`, chip "name is");
@@ -452,8 +520,8 @@ The first step of moving every recipe onto the Finals 2.0 designs.
 - **`DataTable` gains `maxSelections`.** `1` draws radio buttons, and a new pick
   (or a click on the row) replaces the old one. Above 1, a pick past the limit
   drops the oldest. Select-all only shows when the page fits under the limit.
-  `rowLabel` names rows for the checkboxes and the bulk bar ("Crestview Bank
-  selected").
+  `rowLabel` names rows for the checkboxes and the bulk bar ("Crestview
+  Builders selected").
 - **Empty, error and loading keep one height.** The rows area is never shorter
   than `minBodyHeight` (`22rem`, about seven rows; `none` turns it off). The
   empty state has an icon and an `emptyAction`; `error` with `onRetry` draws a
@@ -534,8 +602,8 @@ The first step of moving every recipe onto the Finals 2.0 designs.
   `appearance="definition"`: numbered lanes, one pale fill, dashed for a step
   that only sometimes runs.
 - **New contract: `WorkflowSpec`** (`WorkflowStageSpec`, `WorkflowStepSpec`,
-  `WorkflowRunRow`, …) with `shapeOf` and `shapeLine`. The `COMMERCIAL_LOAN_SPEC`
-  fixture reuses the loan run's own step ids and typed inputs and outputs.
+  `WorkflowRunRow`, …) with `shapeOf` and `shapeLine`. Its sample spec reuses the
+  sample run's own step ids and typed inputs and outputs.
 - **New recipe: Run detail** (Workflows/Recipes/Run detail). One run's trace: a
   row of stage tiles, the steps of the chosen stage, and one step opened up with
   its calls against the clock, the agent's reasoning, its input and output, and
@@ -546,9 +614,8 @@ The first step of moving every recipe onto the Finals 2.0 designs.
   a status shape as well as a colour.
 - **New contract: `RunTrace`** with `summarizeStages`, `currentStageId`,
   `currentStepId`, `formatDuration` and `spanRecord`. Nothing in it is on the run
-  wire protocol yet. `COMMERCIAL_LOAN_TRACE` is the Harbor Street Bakery run
-  waiting on its analyst; `COMMERCIAL_LOAN_TRACE_BUREAU_FAILED` is the same run
-  with a credit pull that timed out and was carried on past.
+  wire protocol yet. Its sample trace is a run waiting on its reviewer, with a
+  second copy in which one lookup timed out and was carried on past.
 - **Shared pieces, not repeats.** New **Breadcrumb trail** and **Section card**
   components (Components/) replace markup the workflow pages each wrote by hand,
   and the pages now use `pageColumn`, `DescriptionList` and the `STEP_KIND_LABEL`
@@ -557,9 +624,9 @@ The first step of moving every recipe onto the Finals 2.0 designs.
   says **Approval** and **System call** like the canvas does, not Person and Tool
   call.
 - **The RFP response example is gone**, from the table's summaries and the stories
-  and tests that used it, in favour of more of the commercial loan review: the
-  table's tenth workflow is now **Commercial loan origination**, a ten-stage run
-  waiting on a credit committee. The wire protocol's `rfp-response` variant id
+  and tests that used it, in favour of more of the one review example: the
+  table's tenth workflow became a second ten-stage run, waiting on a
+  committee. The wire protocol's `rfp-response` variant id
   stays, since a server may still send it.
 - **The Runs list is the workflows table, in one place.** The Workflows table
   and Runs list recipes are merged into **Workflows/Recipes/Runs list**
@@ -572,18 +639,18 @@ The first step of moving every recipe onto the Finals 2.0 designs.
   `renderSpace`; the app shell's **Runs** story is removed. The Workflows
   menu's first view and its pinned label read **All workflows**.
 
-## 2026-10-23 — Workflows: one worked example, the commercial loan review
+## 2026-10-23 — Workflows: one worked example, a review run
 
 - **The incident triage, employee onboarding and RFP response examples are
   gone:** their stories, e2e tests and scripted runs (`incidentTriage`,
   `onboarding`, `rfpResponse` in `fixtures/`), and the fixture-run harness only
-  they used (`FixtureWorkflow`, `createFixtureRunSource`, `RunScript`). The loan
+  they used (`FixtureWorkflow`, `createFixtureRunSource`, `RunScript`). The
   review is the one run the stories, tests and `npm run test:static-workflows`
   walk through; that script now checks its approve, decline and request-changes
   paths.
 - **Kept as data, not examples:** the table's twenty workflow summaries, and the
   wire protocol's variant ids, which a server may still send. `RUN_CONTRACTS`
-  now holds the loan review's contract only. The step-node "With content" story
+  now holds that review's contract only. The step-node "With content" story
   carries a few steps of its own, since the RFP run was where its content came
   from.
 
@@ -662,7 +729,7 @@ The first step of moving every recipe onto the Finals 2.0 designs.
   `VariantInfo.inputs`/`outputs`, `run.start` `inputs`, and the `IoType`,
   `StepInput`, `StepOutput`, `RunInputSpec` and `RunOutputSpec` types. All
   optional on read.
-- **Fixtures.** Every step of the loan, RFP, onboarding and incident runs has
+- **Fixtures.** Every step of the review, RFP, onboarding and incident runs has
   I/O, written one line each way through the new `io()` helper; each run
   declares its start inputs and outputs. The fixture source holds output values
   back until a step finishes.
@@ -1186,7 +1253,7 @@ The first step of moving every recipe onto the Finals 2.0 designs.
   search field, segmented control, description list, stat tile, keyboard hint,
   stepper, page header, record list, side dialog, and slide-over modules.
 - Added three platform recipes, the workflow canvas/panels/run engine and static
-  loan fixture, and controlled conversation/chat-menu/greeting components.
+  review fixture, and controlled conversation/chat-menu/greeting components.
 - Added full chat, embedded chat/workflow, widget, settings, loading, unavailable,
   and runs-list recipes. Stories use static responders without a server.
 - The demo app now consumes this package locally. React runtime and React types
@@ -1365,7 +1432,7 @@ story renders.
   plus a live **Conversation** on `useChat` + a canned responder, the
   **ChatWidget** rendered in-page, the **Widget on a host page** (shadow root),
   and the **Full chat app**.
-- **Recipes / Workflows**: the loan review run on React Flow, its skeleton,
+- **Recipes / Workflows**: the review run on React Flow, its skeleton,
   and the top bar and run log in each phase.
 
 ### Added — fixtures

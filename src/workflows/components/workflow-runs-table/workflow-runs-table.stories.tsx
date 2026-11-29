@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
+import { VENDOR_REVIEW_SPEC } from '../../fixtures/vendorReviewSpec'
 import { WorkflowRunsTable } from './workflow-runs-table'
 
-const spec = COMMERCIAL_LOAN_SPEC
+const spec = VENDOR_REVIEW_SPEC
 
 const meta = {
   title: 'Workflows/Components/Workflow runs table',
@@ -35,7 +35,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** One run waiting on its analyst, two approved and one declined at the approval. */
+/** One run waiting on its buyer, two approved and one declined at the approval. */
 export const Default: Story = {}
 
 /** A run still going with nobody to wait for. */

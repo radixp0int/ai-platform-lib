@@ -29,13 +29,13 @@ takes every `DataTable` prop, plus these.
 
 ## The search box
 
-| You do                    | It shows                                                                                                                         |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Click it while it's empty | Quick picks: a row per date (its short presets) and per filter with six options or fewer.                                        |
-| Type "bay"                | Matches from the data ("Bayshore Financial" in Name), matching filters and dates, then search every field and narrow to a field. |
-| Press Enter               | The top suggestion becomes a chip and the menu closes.                                                                           |
-| Click it again            | The quick picks.                                                                                                                 |
-| Backspace while empty     | Removes the last chip.                                                                                                           |
+| You do                    | It shows                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Click it while it's empty | Quick picks: a row per date (its short presets) and per filter with six options or fewer.                                    |
+| Type "bay"                | Matches from the data ("Bayshore Foods" in Name), matching filters and dates, then search every field and narrow to a field. |
+| Press Enter               | The top suggestion becomes a chip and the menu closes.                                                                       |
+| Click it again            | The quick picks.                                                                                                             |
+| Backspace while empty     | Removes the last chip.                                                                                                       |
 
 A value picked from the data is a term with `exact: true` (its chip says "name
 is"). Filter it as an exact match. Matches come from `rows` by default; pass

@@ -85,7 +85,7 @@ export const Sizes: Story = {
               {size.px}px
             </span>
             <span className={`min-w-0 flex-1 truncate text-ink-strong ${size.className}`}>
-              Commercial loan review
+              Vendor contract review
             </span>
             <span className="w-80 shrink-0 text-[13px] text-ink-soft max-md:hidden">
               {size.use}

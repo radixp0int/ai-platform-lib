@@ -1,7 +1,7 @@
 // Shared fixtures for the chat stories. Plain data in the library's own types,
-// so every story — and the live conversation recipe — reads the same sources,
-// traces and turns. A small, self-contained corpus: the library never imports
-// from an app, so none of it comes from a demo's mocks.
+// so every story reads the same sources, traces and turns. A small,
+// self-contained corpus: the library never imports from an app, so none of it
+// comes from a demo's mocks.
 import type { CannedTurn } from '../engine/chatEngine'
 import { sourceHighlights } from '../engine/highlights'
 import type {
@@ -24,69 +24,69 @@ import type {
 export const sources: Source[] = [
   {
     id: 1,
-    title: 'Treasury liquidity policy (2026)',
+    title: 'Support response policy (2026)',
     fileType: 'PDF',
     pageCount: 14,
     updatedLabel: 'Mar 2026',
-    url: 'https://library.example.com/policies/liquidity-2026.pdf',
-    markdown: `## Liquidity policy
+    url: 'https://library.example.com/policies/support-2026.pdf',
+    markdown: `## Response policy
 
-Operating accounts must hold **at least 30 days** of forecast outflows at all times.
+Priority tickets must get a first reply within **4 hours** at all times.
 
-### Buffers
+### Targets
 
-| Tier | Minimum | Review |
+| Tier | First reply | Review |
 | :--- | ---: | :--- |
-| Operating | 30 days | Weekly |
-| Reserve | 90 days | Monthly |
+| Priority | 4 hours | Daily |
+| Standard | 24 hours | Weekly |
 
-Any shortfall below the operating minimum is escalated to the treasurer within one business day.`,
+Any ticket past its target is escalated to the team lead within one business day.`,
   },
   {
     id: 2,
-    title: 'Q2 cash position report',
+    title: 'Q2 support report',
     fileType: 'XLSX',
     updatedLabel: 'Jul 2026',
-    markdown: `## Cash position — Q2
+    markdown: `## Support report — Q2
 
-Available balance across operating accounts closed the quarter at **$4.82M**, up 6% on Q1.
+The median first reply on priority tickets closed the quarter at **2h 48m**, 6% quicker than Q1.
 
-Payroll and vendor runs account for 71% of forecast outflows. The largest single outflow is the quarterly tax payment on the 15th.`,
+Order and access questions account for 71% of ticket volume. The largest single spike is the monthly release on the 15th.`,
   },
   {
     id: 3,
-    title: 'Wire approval runbook',
+    title: 'Refund approval runbook',
     fileType: 'DOCX',
     pageCount: 6,
     updatedLabel: 'Aug 2026',
-    markdown: `## Wire approvals
+    markdown: `## Refund approvals
 
-Wires over $250,000 need two approvers from different teams. Same-day wires close at 4:00 PM ET.
+Refunds over $2,500 need two approvers from different teams. Same-day refunds close at 4:00 PM ET.
 
-1. Initiator submits in the treasury portal.
-2. First approver checks beneficiary details.
-3. Second approver confirms against the callback log.`,
+1. Initiator submits in the support portal.
+2. First approver checks the order details.
+3. Second approver confirms against the call log.`,
   },
 ]
 
 export const highlights = sourceHighlights(sources, [
-  { referenceNumber: 1, phrase: 'at least 30 days' },
-  { referenceNumber: 1, phrase: 'escalated to the treasurer within one business day' },
-  { referenceNumber: 2, phrase: 'closed the quarter at **$4.82M**' },
-  { referenceNumber: 3, phrase: 'Wires over $250,000 need two approvers from different teams' },
+  { referenceNumber: 1, phrase: 'within **4 hours** at all times' },
+  { referenceNumber: 1, phrase: 'escalated to the team lead within one business day' },
+  { referenceNumber: 2, phrase: 'closed the quarter at **2h 48m**' },
+  { referenceNumber: 3, phrase: 'Refunds over $2,500 need two approvers from different teams' },
 ])
 
-export const answerMarkdown = `Your operating accounts are **within policy**. The liquidity policy requires 30 days of forecast outflows [1], and the Q2 report puts available balance at $4.82M [2] — about 41 days at the current run rate.
+export const answerMarkdown = `Your priority queue is **within policy**. The response policy asks for a first reply within 4 hours [1], and the Q2 report puts the median at 2h 48m [2] — about 70% of the time allowed.
 
 Two things to watch:
 
-- The quarterly tax payment on the 15th is the largest single outflow [2].
-- Any wire above $250,000 to cover it needs two approvers [3].
+- The monthly release on the 15th is the largest single spike [2].
+- Any refund above $2,500 that follows it needs two approvers [3].
 
 | Measure | Now | Policy |
 | :--- | ---: | ---: |
-| Days of cover | 41 | 30 |
-| Reserve days | 96 | 90 |`
+| Priority first reply | 2h 48m | 4h |
+| Standard first reply | 19h | 24h |`
 
 // ---------------------------------------------------------------------------
 // Tools and traces
@@ -95,22 +95,22 @@ Two things to watch:
 export const tools: Record<'running' | 'done' | 'failed', ToolCall> = {
   running: {
     toolCallId: 't-run',
-    name: 'ledger.balances',
+    name: 'tickets.stats',
     status: 'started',
-    input: { accounts: ['operating'], asOf: '2026-09-28' },
+    input: { queues: ['priority'], asOf: '2026-09-28' },
   },
   done: {
     toolCallId: 't-done',
-    name: 'ledger.balances',
+    name: 'tickets.stats',
     status: 'completed',
-    input: { accounts: ['operating'], asOf: '2026-09-28' },
-    output: { available: 4_820_000, currency: 'USD', accounts: 3 },
+    input: { queues: ['priority'], asOf: '2026-09-28' },
+    output: { open: 128, medianReplyMinutes: 168, queues: 1 },
   },
   failed: {
     toolCallId: 't-fail',
-    name: 'market.live_quote',
+    name: 'carrier.live_status',
     status: 'failed',
-    input: { symbol: 'USD/EUR' },
+    input: { order: 'SO-10442' },
     error: 'Upstream timed out after 8s',
   },
 }
@@ -126,7 +126,7 @@ export const traces: Record<'ok' | 'recovered' | 'stopped' | 'failed', TurnTrace
     tokens: 812,
     steps: [
       { id: 'think', label: 'Reasoning', kind: 'thinking', at: 0, ms: 1_140 },
-      { id: 't-done', label: 'ledger.balances', kind: 'tool', at: 1_180, ms: 620 },
+      { id: 't-done', label: 'tickets.stats', kind: 'tool', at: 1_180, ms: 620 },
       { id: 'answer', label: 'Answering', kind: 'content', at: 1_840, ms: 2_370 },
     ],
   },
@@ -138,16 +138,16 @@ export const traces: Record<'ok' | 'recovered' | 'stopped' | 'failed', TurnTrace
     tokens: 764,
     steps: [
       { id: 'think', label: 'Reasoning', kind: 'thinking', at: 0, ms: 980 },
-      { id: 't-fail', label: 'market.live_quote', kind: 'tool', at: 1_000, ms: 8_000 },
+      { id: 't-fail', label: 'carrier.live_status', kind: 'tool', at: 1_000, ms: 8_000 },
       {
         id: 'fault-1',
-        label: 'Quote service timed out',
+        label: 'Status service timed out',
         kind: 'fault',
         at: 2_400,
         fault: {
-          message: 'Quote service timed out; answered from cached rates.',
-          code: 'quote_timeout',
-          source: 'tool:live_quote',
+          message: 'Status service timed out; answered from cached data.',
+          code: 'status_timeout',
+          source: 'tool:live_status',
           detail: { cacheAgeMinutes: 14 },
         },
       },
@@ -195,48 +195,48 @@ export const scope: AskedOverScope = {
     { kind: 'scope', label: 'Last 90 days' },
     {
       kind: 'facet',
-      prefix: 'Accounts',
-      label: 'Operating — Alderfinch',
-      ref: { group: 'accounts', value: 'ops' },
+      prefix: 'Teams',
+      label: 'Support — Alderfinch',
+      ref: { group: 'teams', value: 'sup' },
     },
     {
       kind: 'facet',
-      prefix: 'Accounts',
-      label: 'Payroll',
-      ref: { group: 'accounts', value: 'pay' },
+      prefix: 'Teams',
+      label: 'Logistics',
+      ref: { group: 'teams', value: 'log' },
     },
     {
       kind: 'query',
-      prefix: 'Loan Number contains',
+      prefix: 'Order number contains',
       label: '1772',
       count: 4108,
-      ref: { group: 'loans', value: '1772' },
+      ref: { group: 'orders', value: '1772' },
     },
     { kind: 'custom', prefix: 'Tag', label: 'q3-offsite' },
   ],
 }
 
-export const question: Message = {
+const question: Message = {
   id: 1,
   role: 'user',
-  content: 'Are our operating accounts within the liquidity policy right now?',
+  content: 'Is the priority queue within the response policy right now?',
 }
 
-export const answer: Message = {
+const answer: Message = {
   id: 2,
   role: 'assistant',
   content: answerMarkdown,
   thinking:
-    'The policy sets a floor in days of forecast outflows. I need the current balance and the run rate, then compare. The Q2 report has both; the runbook matters only if a large wire is needed.',
+    'The policy sets a first-reply target in hours. I need the current median and the volume, then compare. The Q2 report has both; the runbook matters only if a large refund is needed.',
   thinkingSec: 3,
   streaming: false,
   tools: [tools.done],
   sources,
   highlights,
   followups: [
-    'How many days of cover after the tax payment?',
-    'Who can approve a wire today?',
-    'Show the reserve tier in detail',
+    'How long to a first reply after the release?',
+    'Who can approve a refund today?',
+    'Show the standard tier in detail',
   ],
   trace: traces.ok,
 }
@@ -248,15 +248,14 @@ export const messages = {
     id: 3,
     role: 'assistant',
     content: '',
-    thinking:
-      'The policy sets a floor in days of forecast outflows. I need the current balance and',
+    thinking: 'The policy sets a first-reply target in hours. I need the current median and',
     thinkingActive: true,
   } satisfies Message,
   streaming: {
     id: 4,
     role: 'assistant',
     content:
-      'Your operating accounts are **within policy**. The liquidity policy requires 30 days of forecast',
+      'Your priority queue is **within policy**. The response policy asks for a first reply within',
     thinking: answer.thinking,
     thinkingSec: 3,
     streaming: true,
@@ -273,7 +272,7 @@ export const messages = {
   stopped: {
     id: 6,
     role: 'assistant',
-    content: 'Your operating accounts are **within policy**. The liquidity policy requires',
+    content: 'Your priority queue is **within policy**. The response policy asks',
     streaming: false,
     stopped: true,
     trace: traces.stopped,
@@ -295,11 +294,11 @@ export const messages = {
   quoted: {
     id: 9,
     role: 'assistant',
-    content: `The runbook sets the rule for large wires word for word:
+    content: `The runbook sets the rule for large refunds word for word:
 
-> Wires over $250,000 need two approvers from different teams [3].
+> Refunds over $2,500 need two approvers from different teams [3].
 
-So a wire to cover the tax payment on the 15th needs a second approver lined up before it goes out.`,
+So a refund raised after the release on the 15th needs a second approver lined up before it goes out.`,
     streaming: false,
     sources,
     highlights,
@@ -319,48 +318,48 @@ export const personas: Persona[] = [
 ]
 
 export const suggestions: Suggestion[] = [
-  { text: 'What changed in our cash position since Friday?', reason: 'Monday check-in' },
+  { text: 'What changed in the support queue since Friday?', reason: 'Monday check-in' },
   { text: 'Which invoices are due this week?', reason: 'Popular in your org' },
   { text: 'Summarize policy updates from the last 7 days', reason: 'New this week' },
-  { text: 'Show accounts with unusual activity today', reason: 'Trending today' },
-  { text: 'Draft a status note for the treasury team', reason: 'Your routine' },
+  { text: 'Show orders with unusual activity today', reason: 'Trending today' },
+  { text: 'Draft a status note for the support team', reason: 'Your routine' },
 ]
 
 export const typeaheadPool: Suggestion[] = [
-  { text: 'Draw the wire transfer approval flow as a diagram', reason: 'New this week' },
+  { text: 'Draw the refund approval flow as a diagram', reason: 'New this week' },
   { text: 'Summarize open approvals waiting on me', reason: 'Asked before' },
-  { text: 'Show wires sent yesterday', reason: 'Popular in your org' },
+  { text: 'Show refunds sent yesterday', reason: 'Popular in your org' },
 ]
 
 export const queue: QueuedMessage[] = [
-  { id: 101, text: 'How many days of cover after the tax payment?' },
-  { id: 102, text: 'Who can approve a wire today?' },
-  { id: 103, text: 'Draft a note to the treasurer summarising both answers' },
+  { id: 101, text: 'How long to a first reply after the release?' },
+  { id: 102, text: 'Who can approve a refund today?' },
+  { id: 103, text: 'Draft a note to the team lead summarising both answers' },
 ]
 
 export const recentChats: RecentChat[] = [
   {
     id: 'current',
-    title: 'Monthly liquidity position',
-    snippet: 'Start with today’s available balance…',
+    title: 'Monthly support summary',
+    snippet: 'Start with today’s open tickets…',
     when: 'Active now',
   },
   {
     id: 'c2',
-    title: 'Positive-pay exception on #4471',
-    snippet: 'The check cleared with a payee mismatch…',
+    title: 'Duplicate invoice on #4471',
+    snippet: 'The invoice matched one purchase order twice…',
     when: 'Yesterday',
   },
   {
     id: 'c3',
-    title: 'Rate lock on the Harbor Street loan',
-    snippet: 'The lock expires on the 14th unless…',
+    title: 'Notice period on the Harbor Street contract',
+    snippet: 'The window closes on the 14th unless…',
     when: '3 days ago',
   },
   {
     id: 'c4',
-    title: 'Q3 vendor run forecast',
-    snippet: 'Vendor outflows are tracking 4% under…',
+    title: 'Q3 vendor renewals',
+    snippet: 'Renewals are tracking 4% under…',
     when: 'Last week',
   },
 ]
@@ -370,28 +369,28 @@ export const promptTemplates: PromptTemplate[] = [
     id: 'session',
     priority: 3,
     label: 'Session context',
-    body: 'The reader is signed in and their accounts are in scope. Cite the account or statement whenever one backs a claim.',
+    body: 'The reader is signed in and their orders are in scope. Cite the order or ticket whenever one backs a claim.',
   },
   {
     id: 'base',
     priority: 1,
     label: 'Base persona',
-    body: 'You are a treasury assistant. Lead with the number that matters and show the arithmetic behind it.',
+    body: 'You are a support assistant. Lead with the number that matters and show the arithmetic behind it.',
   },
   {
     id: 'compliance',
     priority: 2,
     label: 'Compliance',
-    body: 'Never recommend a specific security. Frame every projection as an estimate and name its assumption.',
+    body: 'Never promise a date you cannot source. Frame every projection as an estimate and name its assumption.',
   },
 ]
 
 export const mermaidSource = `flowchart LR
-  A[Initiator submits] --> B{Over $250k?}
+  A[Initiator submits] --> B{Over $2,500?}
   B -- No --> C[One approver]
   B -- Yes --> D[First approver]
   D --> E[Second approver, other team]
-  C --> F[Released]
+  C --> F[Refund sent]
   E --> F`
 
 // ---------------------------------------------------------------------------
@@ -411,21 +410,21 @@ export const cannedTurns: CannedTurn[] = [
   {
     match: /diagram|flow/i,
     thinking: 'A flowchart shows the approval branches more clearly than prose.',
-    content: `Here is the wire approval flow [3]:\n\n\`\`\`mermaid\n${mermaidSource}\n\`\`\`\n\nSame-day wires close at 4:00 PM ET.`,
+    content: `Here is the refund approval flow [3]:\n\n\`\`\`mermaid\n${mermaidSource}\n\`\`\`\n\nSame-day refunds close at 4:00 PM ET.`,
     sources,
     highlights,
     followups: ['What if the second approver is out?'],
   },
   {
     match: /fail|error/i,
-    thinking: 'Pulling the live quote first.',
+    thinking: 'Checking the live delivery status first.',
     content:
-      'The live quote service is not answering, so this uses cached rates from 14 minutes ago: USD/EUR 0.9132.',
+      'The live status service is not answering, so this uses data cached 14 minutes ago: order SO-10442 has left the warehouse.',
     fault: {
       at: 0.4,
-      message: 'Quote service timed out; answered from cached rates.',
-      code: 'quote_timeout',
-      source: 'tool:live_quote',
+      message: 'Status service timed out; answered from cached data.',
+      code: 'status_timeout',
+      source: 'tool:live_status',
     },
   },
 ]

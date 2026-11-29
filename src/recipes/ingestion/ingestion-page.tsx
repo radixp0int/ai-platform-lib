@@ -20,7 +20,7 @@ import { DotsIcon, PencilIcon, PlusIcon, RefreshIcon } from '../../primitives/ic
 import { Pill, type PillTone } from '../../primitives/pill'
 import { PlatformContext } from '../app-shell/platform-context'
 import { GridCard } from '../grid-card'
-import { usePageToast } from '../page-toast'
+import { Toast, useToast } from '../../primitives/toast'
 import {
   ADDED_THIS_WEEK,
   KIND_LABEL,
@@ -32,6 +32,7 @@ import {
   type SourceKind,
   type SourceStatus,
 } from './ingestion.fixtures'
+import { plural } from '../../lib/plural'
 
 const STATUS_TONE: Record<SourceStatus, PillTone> = {
   indexed: 'success',
@@ -129,7 +130,7 @@ export function IngestionPage({
   initialQuery,
 }: IngestionPageProps) {
   const platform = useContext(PlatformContext)
-  const [toast, say] = usePageToast()
+  const { message: toast, show: say } = useToast()
   const [sources, setSources] = useState(initial)
   const [terms, setTerms] = useState<FilterTerm[]>(
     initialQuery ? [{ id: 'search:initial', field: null, value: initialQuery }] : [],
@@ -168,7 +169,7 @@ export function IngestionPage({
     {
       label: 'Documents',
       value: documents.toLocaleString('en-US'),
-      note: `across ${sources.length} ${sources.length === 1 ? 'source' : 'sources'}`,
+      note: `across ${plural(sources.length, 'source')}`,
     },
     {
       label: 'Sources syncing',
@@ -326,9 +327,7 @@ export function IngestionPage({
               <Button
                 variant="inverse"
                 size="sm"
-                onClick={() =>
-                  say(`Paused ${selected.length} ${selected.length === 1 ? 'source' : 'sources'}`)
-                }
+                onClick={() => say(`Paused ${plural(selected.length, 'source')}`)}
               >
                 Pause
               </Button>
@@ -382,9 +381,7 @@ export function IngestionPage({
             const rows =
               scope === 'selected' ? sorted.filter((s) => selected.includes(s.id)) : sorted
             downloadRows('sources', format, rows, EXPORT_COLUMNS)
-            say(
-              `Downloaded sources.${format} · ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`,
-            )
+            say(`Downloaded sources.${format} · ${plural(rows.length, 'row')}`)
           }}
           pagination={{
             page: safePage,
@@ -399,7 +396,7 @@ export function IngestionPage({
           }}
         />
       </GridCard>
-      {toast}
+      <Toast>{toast}</Toast>
     </PageBand>
   )
 }

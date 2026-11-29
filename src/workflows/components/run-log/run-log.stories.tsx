@@ -4,13 +4,13 @@ import type { LogEntry } from '../../engine'
 import { RunLog } from '../run-log'
 
 const LOG: LogEntry[] = [
-  [0, 'info', 'trigger', 'Loan portal', 'Application received · 6 documents'],
-  [4_000, 'info', 'intake', 'Intake agent', 'Classified application, reading documents'],
-  [48_500, 'info', 'bureau', 'credit_bureau.pull', 'Business score 742, no derogatories'],
-  [120_500, 'warn', 'spread', 'Spread financials', 'Revenue down 18% year over year'],
-  [207_500, 'warn', 'policy', 'Policy check', '1 exception: guarantor score 672 under 680'],
-  [212_000, 'error', 'kyc', 'kyc.verify', 'Beneficial owner #3 did not match the registry'],
-  [260_000, 'human', 'approve', 'Dana W.', 'Requested changes: re-run KYC on owner #3'],
+  [0, 'info', 'trigger', 'Vendor portal', 'Request received · 6 documents'],
+  [4_000, 'info', 'intake', 'Intake agent', 'Classified request, reading documents'],
+  [48_500, 'info', 'registry', 'vendor_registry.pull', 'Supplier rating 742, no flags'],
+  [120_500, 'warn', 'financials', 'Review financials', 'Sales down 18% year over year'],
+  [207_500, 'warn', 'policy', 'Policy check', '1 exception: parent company rating 672 under 680'],
+  [212_000, 'error', 'owners', 'owners.verify', 'Owner #3 did not match the registry'],
+  [260_000, 'human', 'approve', 'Dana W.', 'Requested changes: re-run the check on owner #3'],
 ].map(([elapsedMs, level, stepId, source, text], i) => ({
   id: `run-4821-${i}`,
   at: Date.parse('2026-09-28T13:02:00Z') + (elapsedMs as number),
@@ -22,13 +22,13 @@ const LOG: LogEntry[] = [
 }))
 
 const STEP_TITLES = new Map([
-  ['trigger', 'Application received'],
+  ['trigger', 'Request received'],
   ['intake', 'Intake'],
-  ['bureau', 'Credit bureau pull'],
-  ['spread', 'Spread financials'],
+  ['registry', 'Vendor registry pull'],
+  ['financials', 'Review financials'],
   ['policy', 'Policy check'],
-  ['kyc', 'KYC verification'],
-  ['approve', 'Credit approval'],
+  ['owners', 'Owner check'],
+  ['approve', 'Contract approval'],
 ])
 
 const meta = { title: 'Workflows/Components/Run log' } satisfies Meta

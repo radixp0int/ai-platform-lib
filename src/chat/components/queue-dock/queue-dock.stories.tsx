@@ -98,7 +98,7 @@ export const Held: Story = { render: () => <Host held /> }
 export const Single: Story = { render: () => <Host items={initialQueue.slice(0, 1)} /> }
 
 /** A ghost row shows where the draft being typed will land. */
-export const WithDraft: Story = { render: () => <Host draft="Also: what's the reserve buffer?" /> }
+export const WithDraft: Story = { render: () => <Host draft="Also: what's the weekend cover?" /> }
 
 /** Building a chain: the dock shows even empty, and offers Run in place of Pause. */
 export const PlanningChain: Story = {

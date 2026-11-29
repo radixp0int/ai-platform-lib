@@ -66,7 +66,7 @@ export const WithoutFooter: Story = {
     title: 'About this run',
     children: (
       <p className="text-[13px] leading-5 text-ink">
-        Started today by Dana Whitfield. Paused at the credit memo approval.
+        Started today by Dana Whitfield. Paused at the review memo approval.
       </p>
     ),
   },

@@ -526,6 +526,3 @@ export function stageLine(row: WorkflowRow): string {
 /** The step a Review opens on: the one waiting on you, or the one that failed. */
 export const reviewStep = (row: WorkflowRow) =>
   row.steps.find((step) => step.state === 'needs' || step.state === 'failed')
-
-/** The one workflow with a detail page and a run page in this demo. */
-export const DETAILED_WORKFLOW = 'vendor-contract-review'

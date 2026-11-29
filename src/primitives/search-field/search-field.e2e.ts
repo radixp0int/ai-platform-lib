@@ -19,10 +19,7 @@ test.describe('SearchField', () => {
     const root = await story.open('primitives-search-field--filtering-a-list')
     await expect(root.getByRole('listitem')).toHaveCount(5)
     await page.getByRole('textbox', { name: 'Find a tenant' }).fill('alder')
-    await expect(root.getByRole('listitem')).toHaveText([
-      'Alderfinch Treasury',
-      'Alderfinch Retail',
-    ])
+    await expect(root.getByRole('listitem')).toHaveText(['Alderfinch Group', 'Alderfinch Retail'])
     await page.getByRole('textbox', { name: 'Find a tenant' }).fill('zzz')
     await expect(root.getByText('No tenant matches “zzz”.')).toBeVisible()
   })

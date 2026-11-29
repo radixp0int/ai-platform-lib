@@ -19,8 +19,8 @@ src/
   primitives/  one control or one visual atom each
   components/  primitives assembled around a data contract
   recipes/     whole screens on sample data — stories only
-  chat/        components/  recipes/  engine/  fixtures/
-  workflows/   components/  recipes/  engine/  fixtures/
+  chat/        components/  engine/  fixtures/
+  workflows/   components/  engine/  fixtures/
   hooks/  lib/  fixtures/
 ```
 
@@ -52,24 +52,22 @@ React 19 is a peer dependency.
 
 ## Scripts
 
-| Command                         | What it does                                                              |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| `npm run storybook`             | Storybook dev server on port 6006                                         |
-| `npm run build-storybook`       | Static Storybook in `storybook-static/`                                   |
-| `npm run typecheck`             | The library alone, then everything including stories                      |
-| `npm run lint`                  | oxlint                                                                    |
-| `npm test`                      | The unit tests (`src/**/*.test.{ts,tsx}`), with Vitest in jsdom           |
-| `npm run test:watch`            | The unit tests again on every save                                        |
-| `npm run test:e2e`              | Every Playwright test, against the built Storybook                        |
-| `npm run test:e2e:components`   | Only the browser tests beside components (`src/**/*.e2e.ts`)              |
-| `npm run test:e2e:stories`      | Every story renders, and every component has at least three               |
-| `npm run test:e2e:ui`           | Playwright's UI, for watching and debugging a test                        |
-| `npm run format:check`          | Check formatting                                                          |
-| `npm run test:tablet-workflow`  | Check canvas, inspector visibility, and focus at four viewport widths     |
-| `npm run test:static-workflows` | Check incident and onboarding decisions, restart, and retry               |
-| `npm run format`                | oxfmt                                                                     |
-| `npm run screenshots`           | Screenshot every story of the built Storybook into `.screenshots/current` |
-| `npm run screenshots:compare`   | Compare `.screenshots/current` against `.screenshots/baseline`            |
+| Command                       | What it does                                                              |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `npm run storybook`           | Storybook dev server on port 6006                                         |
+| `npm run build-storybook`     | Static Storybook in `storybook-static/`                                   |
+| `npm run typecheck`           | The library alone, then everything including stories                      |
+| `npm run lint`                | oxlint                                                                    |
+| `npm test`                    | The unit tests (`src/**/*.test.{ts,tsx}`), with Vitest in jsdom           |
+| `npm run test:watch`          | The unit tests again on every save                                        |
+| `npm run test:e2e`            | Every Playwright test, against the built Storybook                        |
+| `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)              |
+| `npm run test:e2e:stories`    | Every story renders, and every component has at least three               |
+| `npm run test:e2e:ui`         | Playwright's UI, for watching and debugging a test                        |
+| `npm run format:check`        | Check formatting                                                          |
+| `npm run format`              | oxfmt                                                                     |
+| `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current` |
+| `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`            |
 
 ## Sample documents
 
@@ -86,13 +84,13 @@ Storybook serves the folder from its root, so each has a fixed URL:
 To try a real document, replace a file with one of the same name and reload.
 Nothing else changes: the `Sample…File` stories under **Components /
 DocumentPreview** open these URLs, and so do the references in the canned chat
-(`src/chat/fixtures/cannedTurns.ts`). A new format gets a `sample.<ext>` here
-beside its renderer.
+turns (`src/chat/fixtures/cannedTurns.ts`). A new format gets a `sample.<ext>`
+here beside its renderer.
 
 The last one is not a file format but a knowledge article as data, in the
 `Article` shape **Components / ArticlePreview** (experimental) draws
-(`src/components/article-preview/types.ts`). Its `SampleArticleFile` story and
-the canned chat's knowledge-article reference read it.
+(`src/components/article-preview/types.ts`). Its `SampleArticleFile` story
+reads it.
 
 ## Where it came from
 
@@ -112,10 +110,8 @@ The old library packages and Storybook setup have been removed from that repo.
 Its catalog commands forward here. The local dependency remains the selected
 setup; remote consumption and package publishing are deferred.
 
-Complete platform, workflow, and chat screens live in Storybook. Recipes are
-excluded from the public entry points. The static incident and onboarding recipes
-complete machine work immediately and keep human approvals interactive, without
-a server. Build Storybook before running either workflow test command.
+Complete platform, workflow, and chat screens live in Storybook under
+**Recipes**. Recipes are excluded from the public entry points.
 
 For visual comparisons, capture a baseline from the base revision, then capture
 the candidate with `npm run screenshots` and run `npm run screenshots:compare`.
@@ -123,5 +119,4 @@ Screenshot output is local and ignored by Git. Each story gets isolated browser
 storage; comparisons use the capture manifests.
 
 Card defaults to a muted neutral icon tile. Pass `iconTone="warning"` for a
-caution explained by the card's text. **Recipes / Card icon options** shows the
-selected treatment and the explicit warning tone.
+caution explained by the card's text.

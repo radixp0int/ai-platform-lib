@@ -2,14 +2,14 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import {
-  COMMERCIAL_LOAN_TRACE,
-  COMMERCIAL_LOAN_TRACE_BUREAU_FAILED,
-} from '../../fixtures/commercialLoanTrace'
+  VENDOR_REVIEW_TRACE,
+  VENDOR_REVIEW_TRACE_REGISTRY_FAILED,
+} from '../../fixtures/vendorReviewTrace'
 import { summarizeStages } from '../run-trace'
 import { TraceStageStrip } from './trace-stage-strip'
 import type { TraceStageStripProps } from './types'
 
-const stages = summarizeStages(COMMERCIAL_LOAN_TRACE)
+const stages = summarizeStages(VENDOR_REVIEW_TRACE)
 
 // The page holds the choice; here the story does, so a click moves it.
 function Held(args: TraceStageStripProps) {
@@ -44,12 +44,12 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A run waiting on its analyst: the Approve tile turns orange, and the stage after it is an outline. */
+/** A run waiting on its buyer: the Approve tile turns orange, and the stage after it is an outline. */
 export const WaitingOnAPerson: Story = {}
 
 /** A stage with a failed step shows how many, even though the run went on past it. */
 export const FailedStepInAStage: Story = {
-  args: { stages: summarizeStages(COMMERCIAL_LOAN_TRACE_BUREAU_FAILED), selectedId: 'gather' },
+  args: { stages: summarizeStages(VENDOR_REVIEW_TRACE_REGISTRY_FAILED), selectedId: 'gather' },
 }
 
 /** Three stages: the tiles share the row. */
