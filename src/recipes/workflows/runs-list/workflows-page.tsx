@@ -88,8 +88,8 @@ const PILL: Record<WorkflowStatus, PillTone> = {
 
 /** The edge down a row's left side: a run that waits on a person, or one that failed. */
 const ROW_TONE: Partial<Record<WorkflowStatus, RowTone>> = {
-  needs: 'attention',
-  waiting: 'attention',
+  needs: 'warning',
+  waiting: 'warning',
   failed: 'error',
 }
 

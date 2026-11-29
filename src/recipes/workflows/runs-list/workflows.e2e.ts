@@ -145,7 +145,7 @@ test.describe('Recipes/Workflows, an opened row', () => {
     await expect(page.getByText('Diagnose · 3 steps')).toBeVisible()
   })
 
-  test('waiting on you: stages, steps, the orange bar, latest events and the way in', async ({
+  test('waiting on you: stages, steps, the amber bar, latest events and the way in', async ({
     story,
     page,
   }) => {
@@ -261,7 +261,6 @@ test.describe('Recipes/Workflows, fit', () => {
 })
 
 test.describe('Recipes/Workflows, row edges', () => {
-  const ORANGE = 'rgb(203, 74, 17)'
   /** The 3px inset edge, if the row's computed shadow draws one. */
   const edgeOf = (locator: Locator) =>
     locator.evaluate((node) => {
@@ -269,14 +268,14 @@ test.describe('Recipes/Workflows, row edges', () => {
       return shadow.includes('3px 0px 0px 0px inset') ? shadow : 'none'
     })
 
-  test('orange where a person is awaited, red where a step failed, none otherwise', async ({
+  test('amber where a person is awaited, red where a step failed, none otherwise', async ({
     story,
     page,
   }) => {
     await story.open(id('row-edges'))
     for (const [name, tone] of [
-      ['Vendor contract review', 'attention'],
-      ['Support escalation', 'attention'],
+      ['Vendor contract review', 'warning'],
+      ['Support escalation', 'warning'],
       ['Invoice processing', 'error'],
     ] as const) {
       await expect(row(page, name)).toHaveAttribute('data-tone', tone)
@@ -286,22 +285,9 @@ test.describe('Recipes/Workflows, row edges', () => {
       await expect(row(page, name)).not.toHaveAttribute('data-tone')
       expect(await edgeOf(row(page, name))).toBe('none')
     }
-    // Orange, --notify, for a row that waits on a person: needs you or someone else.
-    for (const name of ['Vendor contract review', 'Support escalation']) {
-      expect(await edgeOf(row(page, name))).toContain(ORANGE)
-    }
-    expect(await edgeOf(row(page, 'Invoice processing'))).not.toContain(ORANGE)
-  })
-
-  test('in dark the waiting edge is the same orange, down the opened area too', async ({
-    story,
-    page,
-  }) => {
-    await story.open(id('row-edges'), { mode: 'dark' })
-    const waiting = row(page, 'Vendor contract review')
-    expect(await edgeOf(waiting)).toContain(ORANGE)
-    expect(await edgeOf(waiting.locator('xpath=following-sibling::tr[1]'))).toContain(ORANGE)
-    expect(await edgeOf(row(page, 'Invoice processing'))).not.toContain(ORANGE)
+    expect(await edgeOf(row(page, 'Invoice processing'))).not.toBe(
+      await edgeOf(row(page, 'Vendor contract review')),
+    )
   })
 
   test('the edge runs down the opened area too', async ({ story, page }) => {

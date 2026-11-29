@@ -129,11 +129,7 @@ test.describe('Recipes/Workflow detail, Runs and Versions', () => {
     await story.open(id('runs'))
     const runs = page.getByRole('region', { name: 'Runs' })
     await expect(runs.getByRole('link')).toHaveCount(8)
-    await expect(runs.getByRole('link').first()).toHaveAttribute('data-tone', 'attention')
-    await expect(runs.getByRole('link').first()).toHaveCSS(
-      'box-shadow',
-      /rgb\(203, 74, 17\) 3px 0px 0px 0px inset/,
-    )
+    await expect(runs.getByRole('link').first()).toHaveAttribute('data-tone', 'warning')
     await runs.getByRole('link', { name: /Brightwater Labs/ }).click()
     await expect(
       page.getByRole('heading', { level: 1, name: 'Run 4803 · Brightwater Labs' }),

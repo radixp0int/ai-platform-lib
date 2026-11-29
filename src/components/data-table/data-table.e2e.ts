@@ -220,25 +220,22 @@ test.describe('DataTable', () => {
     }) => {
       await story.open('components-datatable--row-tones')
       const rows = page.getByRole('table', { name: 'Row tones' }).locator('tbody tr')
-      await expect(rows).toHaveCount(6)
-      for (const tone of ['error', 'attention', 'warning', 'info', 'success']) {
+      await expect(rows).toHaveCount(5)
+      for (const tone of ['error', 'warning', 'info', 'success']) {
         const edge = await page.locator(`tr[data-tone="${tone}"]`).evaluate(edgeOf)
         expect(edge, `${tone} has an edge`).not.toBeNull()
       }
       const plain = rows.filter({ hasText: 'no tone' })
       await expect(plain).not.toHaveAttribute('data-tone')
       expect(await plain.evaluate(edgeOf)).toBeNull()
-      // Attention is the orange --notify, warning the caution amber: five different colours.
-      expect(await page.locator('tr[data-tone="attention"]').evaluate(edgeOf)).toBe(
-        'rgb(203, 74, 17)',
-      )
+      // Warning is the caution amber, error the danger red: four different colours.
       expect(await page.locator('tr[data-tone="warning"]').evaluate(edgeOf)).toBe('rgb(161, 98, 7)')
       const colours = await page
         .locator('tr[data-tone]')
         .evaluateAll((els) =>
           els.map((el) => getComputedStyle(el).boxShadow.match(/^(.*?) 3px 0px/)?.[1]),
         )
-      expect(new Set(colours).size).toBe(5)
+      expect(new Set(colours).size).toBe(4)
     })
 
     test('the edge takes no room: toned and plain cells line up', async ({ story, page }) => {
@@ -270,8 +267,8 @@ test.describe('DataTable', () => {
     test('a selected or hovered row keeps its edge', async ({ story, page }) => {
       await story.open('components-datatable--runs-list')
       const selected = page.locator('tr[data-selected="true"]')
-      await expect(selected).toHaveAttribute('data-tone', 'attention')
-      expect(await selected.evaluate(edgeOf)).toBe('rgb(203, 74, 17)')
+      await expect(selected).toHaveAttribute('data-tone', 'warning')
+      expect(await selected.evaluate(edgeOf)).toBe('rgb(161, 98, 7)')
       const failed = page.locator('tr[data-tone="error"]')
       const before = await failed.evaluate(edgeOf)
       await failed.hover()
@@ -288,24 +285,17 @@ test.describe('DataTable', () => {
     }) => {
       await story.open('components-datatable--runs-list')
       await expect(page.locator('tr[data-tone="error"]')).toHaveCount(1)
-      await expect(page.locator('tr[data-tone="attention"]')).toHaveCount(3)
+      await expect(page.locator('tr[data-tone="warning"]')).toHaveCount(3)
       const table = page.getByRole('table', { name: 'Runs' })
       await expect(table.locator('tbody tr:not([data-tone])')).toHaveCount(3)
     })
 
-    test('in dark, attention stays orange and error takes its dark value', async ({
-      story,
-      page,
-    }) => {
-      await story.open('components-datatable--runs-list')
-      const lightFailed = await page.locator('tr[data-tone="error"]').evaluate(edgeOf)
+    test('in dark, the edges take the dark tone values', async ({ story, page }) => {
       await story.open('components-datatable--runs-list-dark')
-      expect(await page.locator('tr[data-tone="attention"]').first().evaluate(edgeOf)).toBe(
-        'rgb(203, 74, 17)',
-      )
-      const darkFailed = await page.locator('tr[data-tone="error"]').evaluate(edgeOf)
-      expect(darkFailed).not.toBeNull()
-      expect(darkFailed).not.toBe(lightFailed)
+      const warning = await page.locator('tr[data-tone="warning"]').first().evaluate(edgeOf)
+      expect(warning).not.toBeNull()
+      expect(warning).not.toBe('rgb(161, 98, 7)')
+      expect(await page.locator('tr[data-tone="error"]').evaluate(edgeOf)).not.toBeNull()
     })
   })
 })

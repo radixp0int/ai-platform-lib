@@ -249,10 +249,9 @@ export type DataTableProps<T> = {
 
   /**
    * A row's state, drawn as a 3px edge down the row's full height on the left:
-   * `'error'` for a failed step, `'attention'` (orange) for a row that waits on
-   * a person, `'warning'`, `'info'` or `'success'`. All but `attention` are the
-   * tone names `Alert` takes. Return `undefined` for a row with nothing to say,
-   * and it renders as it always has.
+   * `'error'` for a failed step, `'warning'` for a row that needs someone,
+   * `'info'` or `'success'`. The same tone names `Alert` takes. Return
+   * `undefined` for a row with nothing to say, and it renders as it always has.
    *
    * The edge is an inset shadow, so the cells do not move. It sits alongside
    * hover, focus and selection: a selected warning row keeps its edge. An open

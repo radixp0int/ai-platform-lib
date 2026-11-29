@@ -663,7 +663,7 @@ const RUNS: Run[] = [
     startedBy: 'Dana Whitfield',
     result: 'Waiting on you',
     started: 'Today 09:02',
-    tone: 'attention',
+    tone: 'warning',
   },
   {
     id: 'run-copperleaf',
@@ -671,7 +671,7 @@ const RUNS: Run[] = [
     startedBy: 'Marcus Lee',
     result: 'Waiting on Priya S.',
     started: 'Today 08:31',
-    tone: 'attention',
+    tone: 'warning',
   },
   {
     id: 'run-lantern',
@@ -679,7 +679,7 @@ const RUNS: Run[] = [
     startedBy: 'Marcus Lee',
     result: 'Waiting on legal',
     started: 'Yesterday',
-    tone: 'attention',
+    tone: 'warning',
   },
   {
     id: 'run-ridgeline',
@@ -711,17 +711,15 @@ const runTone = (r: Run) => r.tone
 /** Each tone once, and a plain row for comparison. */
 const TONE_RUNS: Run[] = [
   { ...RUNS[0], id: 'tone-error', result: 'error · failed step' },
-  { ...RUNS[1], id: 'tone-attention', result: 'attention · waits on a person' },
-  { ...RUNS[2], id: 'tone-warning', result: 'warning · worth a look', tone: 'warning' },
+  { ...RUNS[1], id: 'tone-warning', result: 'warning · needs someone' },
   { ...RUNS[4], id: 'tone-info', result: 'info', tone: 'info' },
   { ...RUNS[5], id: 'tone-success', result: 'success', tone: 'success' },
   { ...RUNS[6], id: 'tone-none', result: 'no tone · as before' },
 ]
 
 /**
- * `rowTone` gives a row a 3px edge down its full height: `error`, `attention` (a person is
- * awaited, in orange), `warning`, `info` or `success`. All but `attention` are the tone names
- * `Alert` takes. It is an inset shadow, so the cells do not move. No tone, no edge.
+ * `rowTone` gives a row a 3px edge down its full height: `error`, `warning`, `info` or `success`,
+ * the tone names `Alert` takes. It is an inset shadow, so the cells do not move. No tone, no edge.
  */
 export const RowTones: Story = {
   render: () => (

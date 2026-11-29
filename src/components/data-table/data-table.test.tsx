@@ -233,7 +233,7 @@ type Row = { id: string; name: string; tone?: RowTone }
 
 const ROWS: Row[] = [
   { id: 'a', name: 'Failed run', tone: 'error' },
-  { id: 'b', name: 'Waiting run', tone: 'attention' },
+  { id: 'b', name: 'Waiting run', tone: 'warning' },
   { id: 'c', name: 'Plain run' },
 ]
 const COLUMNS: Column<Row>[] = [{ id: 'name', header: 'Run', cell: (r) => r.name }]
@@ -318,9 +318,8 @@ describe('DataTable rowTone', () => {
     table({ rowTone: (r) => r.tone })
     expect(rowOf('Failed run')).toHaveAttribute('data-tone', 'error')
     expect(rowOf('Failed run').className).toContain(ROW_TONE_EDGE.error)
-    expect(rowOf('Waiting run')).toHaveAttribute('data-tone', 'attention')
-    expect(rowOf('Waiting run').className).toContain(ROW_TONE_EDGE.attention)
-    expect(ROW_TONE_EDGE.attention).toContain('var(--notify)')
+    expect(rowOf('Waiting run')).toHaveAttribute('data-tone', 'warning')
+    expect(rowOf('Waiting run').className).toContain(ROW_TONE_EDGE.warning)
   })
 
   it('leaves a row with no tone exactly as a table without rowTone draws it', () => {
@@ -349,8 +348,8 @@ describe('DataTable rowTone', () => {
     const row = rowOf('Waiting run')
     expect(within(row).getByRole('checkbox', { name: /Waiting run/ })).toBeChecked()
     expect(row).toHaveAttribute('data-selected', 'true')
-    expect(row).toHaveAttribute('data-tone', 'attention')
-    expect(row.className).toContain(ROW_TONE_EDGE.attention)
+    expect(row).toHaveAttribute('data-tone', 'warning')
+    expect(row.className).toContain(ROW_TONE_EDGE.warning)
   })
 
   it('an open toned row carries its tone down through the expanded detail', () => {

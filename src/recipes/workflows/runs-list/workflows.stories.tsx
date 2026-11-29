@@ -73,9 +73,9 @@ export const Expanded: Story = {
 }
 
 /**
- * The row edges: orange (`rowTone="attention"`) down a row that needs you or
- * waits on someone, red down a failed run, none on a running or idle one. The
- * edge runs on down the opened area.
+ * The row edges: amber down a row that needs you or waits on someone, red down
+ * a failed run, none on a running or idle one. The edge runs on down the opened
+ * area.
  */
 export const RowEdges: Story = {
   args: {
