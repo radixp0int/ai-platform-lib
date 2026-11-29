@@ -18,7 +18,7 @@ export function Toast({ children, action, placement = 'corner' }: ToastProps) {
     return (
       <div
         role="status"
-        className={`${BOTTOM} ${shown ? 'opacity-100' : 'pointer-events-none invisible opacity-0'}`}
+        className={`${BOTTOM} ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <span>{children}</span>
         {shown && action && (
