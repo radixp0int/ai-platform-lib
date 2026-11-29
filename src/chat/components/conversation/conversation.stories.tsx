@@ -3,18 +3,25 @@ import { useMemo } from 'react'
 import { fn } from 'storybook/test'
 import { CitationsProvider } from '../../engine/citations'
 import type { Message, QueuedMessage } from '../../engine/types'
-import { createCannedResponder } from '../../engine/chatEngine'
+import { createCannedResponder, type Responder } from '../../engine/chatEngine'
 import { useChat } from '../../engine/useChat'
 import { cannedTurns, messages, queue, suggestions, typeaheadPool } from '../../fixtures/chat'
+import {
+  NETWORK,
+  networkArgTypes,
+  useSimulatedResponder,
+  type NetworkCondition,
+} from '../../fixtures/simulatedNetwork'
 import { Alert } from '../../../primitives/alert'
 import { Greeting } from '../greeting'
 import { Conversation } from './conversation'
 import type { ConversationProps } from './types'
-function Example() {
-  const responder = useMemo(() => createCannedResponder(cannedTurns), [])
+/** `useChat` over a responder, wired to every one of the component's callbacks. */
+function Live({ responder, hint }: { responder: Responder; hint?: string }) {
   const chat = useChat(responder)
   return (
     <div className="flex h-[760px] flex-col">
+      {hint && <p className="mx-auto max-w-xl px-5 pt-3 text-center text-[13px]">{hint}</p>}
       <Conversation
         greeting={<Greeting name="Joe" salutation="Good morning" />}
         disclaimer="AI can make mistakes. Verify important details."
@@ -40,6 +47,23 @@ function Example() {
     </div>
   )
 }
+
+/** The conversation over the canned responder: no wire, no socket. */
+function Example() {
+  // A responder must be stable across renders, or useChat rebuilds its stream.
+  const responder = useMemo(() => createCannedResponder(cannedTurns), [])
+  return <Live responder={responder} />
+}
+
+/**
+ * The same conversation over `createWsResponder`, connected to a simulated
+ * server (`../../fixtures/simulatedNetwork.ts`). Nothing leaves the page, and
+ * the client code that runs is the code an app runs against a real server.
+ */
+function OverTheWire({ network }: { network: NetworkCondition }) {
+  return <Live responder={useSimulatedResponder(network)} hint={NETWORK[network].hint} />
+}
+
 const meta = {
   title: 'Chat/Components/Conversation',
   component: Example,
@@ -174,3 +198,37 @@ export const WithNotice: Story = {
     />
   ),
 }
+
+type NetworkStory = StoryObj<Meta<typeof OverTheWire>>
+
+const overTheWire = {
+  render: (args) => <OverTheWire {...args} />,
+  argTypes: networkArgTypes,
+} satisfies NetworkStory
+
+/**
+ * A healthy server, over the wire protocol. The prompt picks what it does:
+ * “market” runs three tool calls, “quote” has one fail and the model work
+ * around it, “degraded” reports problems alongside a good answer, and “error”
+ * has the server give up mid-answer.
+ */
+export const HealthyServer: NetworkStory = { ...overTheWire, args: { network: 'healthy' } }
+
+/**
+ * A slow handshake and a slow stream. The waiting state lasts long enough to
+ * look at, and to queue, steer or stop while it does.
+ */
+export const SlowConnection: NetworkStory = { ...overTheWire, args: { network: 'slow' } }
+
+/** No server at all: the turn fails with the transport's own message, and Retry fails again. */
+export const ServerUnreachable: NetworkStory = { ...overTheWire, args: { network: 'offline' } }
+
+/** The first attempt is refused and the second connects, so Retry is seen to work. */
+export const RetrySucceeds: NetworkStory = { ...overTheWire, args: { network: 'flaky' } }
+
+/**
+ * The server goes away partway through an answer without sending an error.
+ * The client treats a close as the end of the stream, so the cut-off answer
+ * stays on screen as though it were whole.
+ */
+export const ConnectionDrops: NetworkStory = { ...overTheWire, args: { network: 'drops' } }

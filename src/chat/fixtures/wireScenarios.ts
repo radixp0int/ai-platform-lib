@@ -1,6 +1,6 @@
 // What the simulated server says. A scenario is a script in the server's own
 // terms — reasoning, tool calls, an answer, an error — which
-// ../recipes/shared/simulatedNetwork.ts plays as wire events.
+// ./simulatedNetwork.ts plays as wire events.
 //
 // The shapes and the prompt keywords follow the mock WebSocket server
 // (chat-ws-server), so a story behaves the way the demo app does when it is

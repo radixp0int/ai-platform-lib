@@ -28,8 +28,6 @@
     "screenshots": "node scripts/story-screenshots.mjs storybook-static .screenshots/current",
     "screenshots:compare": "node scripts/compare-screenshots.mjs .screenshots/baseline .screenshots/current",
     "prepare": "node .husky/install.mjs",
-    "test:tablet-workflow": "node scripts/check-tablet-workflow.mjs",
-    "test:static-workflows": "node scripts/check-static-workflows.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

@@ -6,7 +6,7 @@ import { WorkflowVersions } from './workflow-versions'
 const spec = COMMERCIAL_LOAN_SPEC
 
 const meta = {
-  title: 'Workflows/Recipes/Workflow versions',
+  title: 'Workflows/Components/Workflow versions',
   component: WorkflowVersions,
   tags: ['autodocs'],
   decorators: [

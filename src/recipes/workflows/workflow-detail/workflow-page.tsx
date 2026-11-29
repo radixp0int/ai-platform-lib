@@ -37,7 +37,7 @@ import {
   type WorkflowSpec,
 } from '../../../workflows/components/workflow-spec'
 import { WorkflowStepCard } from '../../../workflows/components/workflow-step-card'
-import { WorkflowVersions } from '../../../workflows/recipes/workflow-versions'
+import { WorkflowVersions } from '../../../workflows/components/workflow-versions'
 import { usePageToast } from '../../page-toast'
 import { VENDOR_CONTRACT_LIVE, VENDOR_CONTRACT_SPEC } from '../fixtures/vendor-contract-review'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'

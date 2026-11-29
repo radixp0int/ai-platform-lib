@@ -2,7 +2,7 @@ import { expect, test } from '../../../tests/story'
 
 test.describe('App shell — the Finals 2.0 frame', () => {
   test('Home opens with its panel listing every area, Overview marked', async ({ story, page }) => {
-    await story.open('recipes-app-shell--home')
+    await story.open('recipes-overview--default')
     const panel = page.getByRole('complementary', { name: 'Home' })
     await expect(panel).toBeVisible()
     for (const name of ['Use', 'Build', 'Automate', 'Measure', 'Govern']) {
@@ -18,7 +18,7 @@ test.describe('App shell — the Finals 2.0 frame', () => {
     story,
     page,
   }) => {
-    await story.open('recipes-app-shell--home')
+    await story.open('recipes-overview--default')
     const panel = page.getByRole('complementary', { name: 'Home' })
     await panel.getByRole('link', { name: /^Ingestion/ }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Ingestion' })).toBeVisible()
@@ -33,7 +33,7 @@ test.describe('App shell — the Finals 2.0 frame', () => {
   })
 
   test('Chat stays an app of its own, with its own panel', async ({ story, page }) => {
-    await story.open('recipes-app-shell--home')
+    await story.open('recipes-overview--default')
     await page
       .getByRole('complementary', { name: 'Home' })
       .getByRole('link', { name: /^Chat Ask/ })
@@ -43,7 +43,7 @@ test.describe('App shell — the Finals 2.0 frame', () => {
   })
 
   test('Tenants marks Tenant Admin > Tenants in the Home panel', async ({ story, page }) => {
-    await story.open('recipes-app-shell--tenants')
+    await story.open('recipes-tenants--default')
     const panel = page.getByRole('complementary', { name: 'Home' })
     await expect(panel.getByRole('link', { name: /^Tenants/ })).toHaveAttribute(
       'aria-current',
@@ -55,7 +55,7 @@ test.describe('App shell — the Finals 2.0 frame', () => {
     story,
     page,
   }) => {
-    await story.open('recipes-app-shell--home')
+    await story.open('recipes-overview--default')
     const bar = page.getByRole('banner').first()
     const logo = (await bar.getByRole('link', { name: /go to Home/ }).boundingBox())!
     const switcher = (await bar.getByRole('button', { name: /Alderfinch Treasury/ }).boundingBox())!

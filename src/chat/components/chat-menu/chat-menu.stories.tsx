@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { DEMO_USER } from '../../fixtures/config'
+import { DEMO_USER } from '../../../fixtures/platform/user'
 import { recentChats } from '../../fixtures/recentChats'
 import { ChatMenu } from './chat-menu'
 const meta = {

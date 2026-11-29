@@ -10,10 +10,10 @@
 // Deterministic on purpose. No random jitter and no real clock in the events,
 // so a test can drive a story with `page.clock` and get the same run twice.
 import { useEffect, useMemo, useRef } from 'react'
-import type { Responder } from '../../engine/chatEngine'
-import type { WSEvent, WSHighlight, WSSource, WSTurnError } from '../../engine/wsProtocol'
-import { createWsResponder, type ChatSocket } from '../../engine/wsResponder'
-import { createScenarioPicker, type Scenario } from '../../fixtures/wireScenarios'
+import type { Responder } from '../engine/chatEngine'
+import type { WSEvent, WSHighlight, WSSource, WSTurnError } from '../engine/wsProtocol'
+import { createWsResponder, type ChatSocket } from '../engine/wsResponder'
+import { createScenarioPicker, type Scenario } from './wireScenarios'
 
 export type NetworkCondition = 'healthy' | 'slow' | 'offline' | 'drops' | 'flaky'
 

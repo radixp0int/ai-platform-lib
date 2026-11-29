@@ -1,4 +1,13 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from '../../../../tests/story'
+
+async function openAndAsk(page: Page, prompt: string) {
+  await page.getByRole('button', { name: 'Ask Acme' }).click()
+  await page.clock.runFor(1_000)
+  const box = page.getByRole('textbox', { name: 'Message Acme' })
+  await box.fill(prompt)
+  await box.press('Enter')
+}
 
 test.describe('ChatWidget', () => {
   test('the launcher opens the chat panel, a named dialog', async ({ story, page }) => {
@@ -70,5 +79,62 @@ test.describe('ChatWidget', () => {
       await page.keyboard.press('Tab')
       expect(await panel.evaluate((node) => node.contains(document.activeElement))).toBe(false)
     }
+  })
+})
+
+test.describe('ChatWidget, plain or humanized', () => {
+  test('humanized, the launcher and the panel show the marble bust', async ({ story, page }) => {
+    await story.open('chat-components-chatwidget--humanized')
+    const launcher = page.getByRole('button', { name: 'Ask Acme' })
+    await expect(launcher.locator('[data-avatar="marble-bust"]')).toBeVisible()
+    await launcher.click()
+    const panel = page.getByRole('dialog', { name: 'Acme chat' })
+    await expect(panel.locator('[data-avatar="marble-bust"]')).toHaveCount(2)
+  })
+
+  test('otherwise the launcher is the Orb', async ({ story, page }) => {
+    await story.open('chat-components-chatwidget--without-side-panels')
+    const launcher = page.getByRole('button', { name: 'Ask Acme' })
+    await expect(launcher.locator('[data-avatar]')).toHaveCount(0)
+    await launcher.click()
+    await expect(
+      page.getByRole('dialog', { name: 'Acme chat' }).locator('[data-avatar="orb"]'),
+    ).toHaveCount(2)
+  })
+})
+
+test.describe('ChatWidget mounted on a host page', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install()
+  })
+
+  test('it answers over the wire from inside its shadow root', async ({ story, page }) => {
+    await story.open('chat-components-chatwidget--in-a-shadow-root')
+    await openAndAsk(page, 'How is the market doing?')
+    await page.clock.runFor(20_000)
+    await expect(page.getByRole('button', { name: 'get_benchmark_rates' })).toBeVisible()
+    await expect(page.getByText('There is no urgency to rebalance.')).toBeVisible()
+    // The panel is in the shadow root, not in the page's own tree.
+    expect(
+      await page.evaluate(() => {
+        const host = document.querySelector('[data-chat-widget]')
+        return {
+          inShadow: !!host?.shadowRoot?.querySelector('textarea'),
+          inPage: !!document.querySelector('textarea'),
+        }
+      }),
+    ).toEqual({ inShadow: true, inPage: false })
+  })
+
+  test('with no server, the failure stays inside the panel', async ({ story, page }) => {
+    await story.open('chat-components-chatwidget--server-unreachable')
+    await openAndAsk(page, 'hello')
+    await page.clock.runFor(3_000)
+    await expect(page.getByRole('alert')).toContainText(/server not reachable/i)
+    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+    // The host page is untouched.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'A page that embeds the widget',
+    )
   })
 })
