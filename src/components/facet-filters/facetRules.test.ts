@@ -189,7 +189,7 @@ describe('filterRows', () => {
   const rows = toRows(
     group({
       values: [
-        { value: 'acme', label: 'Acme Lending' },
+        { value: 'acme', label: 'Acme Logistics' },
         { value: 'nw', label: 'Northwind' },
         { value: 'contoso', label: 'Contoso' },
       ],
@@ -198,7 +198,7 @@ describe('filterRows', () => {
   )
 
   it('matches the label or the value, ignoring case', () => {
-    expect(filterRows(rows, 'LEND').map((r) => r.value)).toContain('acme')
+    expect(filterRows(rows, 'LOGI').map((r) => r.value)).toContain('acme')
     expect(filterRows(rows, 'nw').map((r) => r.value)).toContain('nw')
   })
 

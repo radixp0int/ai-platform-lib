@@ -26,7 +26,7 @@ export const Tones: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
       <FilterChip tone="value" prefix="Team" label="Logistics" />
-      <FilterChip tone="query" prefix="Loan Number contains" label="1772" count={4108} />
+      <FilterChip tone="query" prefix="Order number contains" label="1772" count={4108} />
       <FilterChip tone="custom" prefix="Tag" label="q3-offsite" />
     </div>
   ),
@@ -41,7 +41,7 @@ export const OnTint: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2 rounded-control bg-chip px-3 py-2">
       <FilterChip tone="value" prefix="Team" label="Logistics" on="tint" onRemove={() => {}} />
-      <FilterChip tone="query" prefix="Loan Number contains" label="1772" count={4108} on="tint" />
+      <FilterChip tone="query" prefix="Order number contains" label="1772" count={4108} on="tint" />
       <FilterChip tone="custom" prefix="Tag" label="q3-offsite" on="tint" />
     </div>
   ),

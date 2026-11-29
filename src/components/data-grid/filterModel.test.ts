@@ -119,12 +119,12 @@ describe('buildChips', () => {
     })
     const terms: FilterTerm[] = [
       { id: '1', field: null, value: 'crest' },
-      { id: '2', field: 'email', value: '@bank' },
+      { id: '2', field: 'email', value: '@bay' },
     ]
     const chips = buildChips({ fields, terms, termFields, onTermsChange: vi.fn(), today })
     expect(chips.map((c) => `${c.prefix} ${c.text}`.trim())).toEqual([
       'search: crest',
-      'email: @bank',
+      'email: @bay',
       'status: Active',
       'status: Pending',
       'region: West',

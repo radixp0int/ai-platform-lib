@@ -17,8 +17,8 @@ describe('toCsv', () => {
   })
 
   it('quotes cells with commas, quotes or line breaks', () => {
-    const csv = toCsv([{ name: 'Liberty, Savings', seats: 1, note: 'say "hi"\nthen go' }], columns)
-    expect(csv.split('\r\n')[1]).toBe('"Liberty, Savings",1,"say ""hi""\nthen go"')
+    const csv = toCsv([{ name: 'Liberty, Print', seats: 1, note: 'say "hi"\nthen go' }], columns)
+    expect(csv.split('\r\n')[1]).toBe('"Liberty, Print",1,"say ""hi""\nthen go"')
   })
 
   it('keeps text that looks like a formula from running, but leaves numbers alone', () => {

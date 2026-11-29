@@ -5,7 +5,7 @@ import { STARTABLE_WORKFLOWS } from '../../fixtures/runContracts'
 import { StartRunDialog } from './start-run-dialog'
 import type { StartRunDialogProps } from './types'
 
-const LOAN = STARTABLE_WORKFLOWS.filter((w) => w.id === 'vendor-review')
+const REVIEW = STARTABLE_WORKFLOWS.filter((w) => w.id === 'vendor-review')
 
 /** Starting really starts: the dialog moves on to "Run started" once submitted. */
 function Live(props: StartRunDialogProps) {
@@ -38,7 +38,7 @@ const meta = {
   args: {
     open: true,
     onOpenChange: fn(),
-    workflows: LOAN,
+    workflows: REVIEW,
     onStart: fn(),
     onOpenRun: fn(),
   },

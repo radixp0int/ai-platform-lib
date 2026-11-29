@@ -9,20 +9,20 @@ entry names the modules it touches so the sidebar entry is easy to find.
 Ingestion, Insights, Workflows, Workflow detail, Workflow run, Tenants and
 Settings. All 19 older recipe entries are gone.
 
-| Removed                                                              | Where it went                                    |
-| -------------------------------------------------------------------- | ------------------------------------------------ |
-| Chat/Recipes: Chat inside app shell, Conversation, Full chat app     | Recipes/Chat                                     |
-| Chat/Recipes: Settings dialog                                        | Recipes/Settings                                 |
-| Chat/Recipes: Widget on a host page, Widget side panels              | Dropped; the widget is shown by its component    |
-| Workflows/Recipes: Runs list                                         | Recipes/Workflows                                |
-| Workflows/Recipes: Workflow detail                                   | Recipes/Workflow detail                          |
-| Workflows/Recipes: Loan review run, Run detail, Run inside app shell | Recipes/Workflow run                             |
-| Workflows/Recipes: Loading skeleton, Run unavailable                 | Each workflow recipe has its own states          |
-| Workflows/Recipes: Workflow versions                                 | Workflows/Components/Workflow versions           |
-| Recipes/App shell                                                    | The shell stays; every recipe is shown inside it |
-| Recipes/Chat history page                                            | Recipes/Chat history                             |
-| Recipes/Tenants page                                                 | Recipes/Tenants                                  |
-| Recipes/Top bar, Card icon options                                   | The TopBar, TenantSwitcher and Card components   |
+| Removed                                                             | Where it went                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------ |
+| Chat/Recipes: Chat inside app shell, Conversation, Full chat app    | Recipes/Chat                                     |
+| Chat/Recipes: Settings dialog                                       | Recipes/Settings                                 |
+| Chat/Recipes: Widget on a host page, Widget side panels             | Dropped; the widget is shown by its component    |
+| Workflows/Recipes: Runs list                                        | Recipes/Workflows                                |
+| Workflows/Recipes: Workflow detail                                  | Recipes/Workflow detail                          |
+| Workflows/Recipes: the canvas run, Run detail, Run inside app shell | Recipes/Workflow run                             |
+| Workflows/Recipes: Loading skeleton, Run unavailable                | Each workflow recipe has its own states          |
+| Workflows/Recipes: Workflow versions                                | Workflows/Components/Workflow versions           |
+| Recipes/App shell                                                   | The shell stays; every recipe is shown inside it |
+| Recipes/Chat history page                                           | Recipes/Chat history                             |
+| Recipes/Tenants page                                                | Recipes/Tenants                                  |
+| Recipes/Top bar, Card icon options                                  | The TopBar, TenantSwitcher and Card components   |
 
 - **No public export is removed.** Recipes were never exported, and the three
   entry points and the stylesheets export everything they did.

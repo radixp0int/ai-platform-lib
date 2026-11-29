@@ -12,7 +12,7 @@ export type FilterChipProps = {
   /**
    * The field the chip constrains, rendered ahead of the label:
    * "Supplier: Northwind Supply". A query prefix is already a phrase
-   * ("Loan Number contains") and takes no colon.
+   * ("Order number contains") and takes no colon.
    */
   prefix?: string
   /** A trailing figure — how many values a query chip matched. */
