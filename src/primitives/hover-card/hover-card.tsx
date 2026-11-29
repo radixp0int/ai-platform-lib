@@ -5,8 +5,9 @@
 // its own portal container adopts — it only has to supply the container
 // (OverlayContainerProvider) and this keeps working.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useFollowAnchor } from '../../hooks/useFollowAnchor'
 import { useOverlayLayer } from '../../hooks/useOverlayLayer'
 import type { HoverCardProps } from './types'
 
@@ -103,30 +104,9 @@ export function HoverCard({
     return () => cancelAnimationFrame(raf)
   }, [open, layer, anchor])
 
-  // The anchor moves for three reasons and only one of them fires an event:
-  // the page or transcript scrolls, the viewport resizes, or a streaming
-  // message above the chip grows a line and pushes it down — which emits
-  // nothing at all. `scroll` also neither bubbles nor crosses shadow
-  // boundaries, so a window-level capture listener cannot see the widget's own
-  // transcript scrolling. A card is only open while a pointer rests on its
-  // anchor, so one measurement per frame is both cheaper and more correct than
-  // the listeners it replaces.
-  useEffect(() => {
-    if (!open || !layer || !anchor) return
-    let raf = 0
-    let last = ''
-    const tick = () => {
-      const r = anchor.getBoundingClientRect()
-      const key = `${r.top}|${r.left}|${window.innerWidth}|${window.innerHeight}`
-      if (key !== last) {
-        last = key
-        place.current()
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [open, layer, anchor])
+  // A card is only open while a pointer rests on its anchor, so a measurement
+  // per frame is cheap.
+  useFollowAnchor(anchor, open && !!layer, () => place.current())
 
   if (!open || !layer) return null
 
