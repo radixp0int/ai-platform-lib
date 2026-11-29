@@ -61,10 +61,18 @@ means no I/O block, and no inputs means a workflow starts without a form.
 **These are wire changes:** `workflow-ws-server/src/types.ts` and
 `chat-workflow-mock-api` need the same types before they send any of it.
 
+## The runs list
+
+**Recipes / Workflows** is every workflow and its live run: a `PageBand` over a
+`DataGrid`. Each row has a status pill, a stage bar (`StageProgress`, one
+continuous bar past twelve stages), what is happening now and its actions. A row
+that waits on a person has an amber edge, and one with a failed step a red edge
+(`rowTone`). Its chevron opens the row into a `RunGlance`: the stage line and
+step chain around the current step, what the run waits on and the latest events.
+
 ## The workflow detail page
 
-The runs list (**Recipes / Workflows**) shows every workflow at a glance;
-**Recipes / Workflow detail** is the page behind one of them.
+**Recipes / Workflow detail** is the page behind one row of that list.
 
 A `PageBand` carries the name, the description, the facts that identify the
 workflow, Edit workflow and Start a run. Under it a status strip links to the
@@ -79,7 +87,8 @@ run in progress. Three tabs follow:
 
 The page takes a `WorkflowSpec` as data (`components/workflow-spec`): stages with
 their steps, typed inputs and outputs, approvers, systems, stats, runs and
-versions. `shapeOf` turns it into the blueprint `WorkflowShape` draws, and
+versions. The recipe draws its stages with `WorkflowDiagram`. For other layouts,
+`shapeOf` turns a spec into the blueprint `WorkflowShape` draws, and
 `WorkflowStageList` lists what each stage does. The library's worked example is
 the vendor contract review, `VENDOR_REVIEW_SPEC`; its step and stage ids and step
 I/O are the scripted run's own.

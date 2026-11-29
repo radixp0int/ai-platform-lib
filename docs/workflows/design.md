@@ -4,7 +4,13 @@ A multi-step agentic run with a human in the loop. The rules below are the ones
 that are easy to break by accident; everything else follows the app's usual
 tokens in [brand/tokens.css](../../brand/tokens.css).
 
-For _what the demo does_ rather than why, see [Overview](./overview.md).
+For _what the components and recipes do_ rather than why, see
+[Overview](./overview.md).
+
+Much of this describes behaviour a **host** composes from the kit: the run
+panel, the details panel, the top bar and a live source. **Recipes / Workflow
+run** uses the canvas and the run log on sample records; the other pieces are
+shown by their component stories.
 
 ## Layout and boundaries
 
@@ -58,7 +64,9 @@ else again: a step routed to a role rather than to someone in particular.
 ## Colour only ever means state
 
 Orange (`--notify`) appears in exactly one situation: **a person is being waited
-on**. Nothing decorative may use it.
+on**. Nothing decorative may use it. Outside the canvas, the edge of a table row
+or status bar for that same wait is the amber `--caution` (`rowTone` and
+`Alert`'s `warning` tone), beside the orange pill or mark.
 
 Use `--on-notify` for text on the notification fill. The current
 [brand tokens](../../brand/brand.css) pair white text with `#cb4a11`, clearing
@@ -129,8 +137,8 @@ Three rules that are easy to break:
 - **A fold is framed like a stage click, not like a new graph.** The node set
   changes, which flips `useNodesInitialized()`, but the whole-run fit is keyed on
   `epoch` and stays put. The canvas frames the stage that was toggled,
-  from a `foldFocus` counter the page bumps only on a deliberate toggle.
-- **The stage a run reaches is never left folded.** The page unfolds it without
+  from a `foldFocus` counter the host bumps only on a deliberate toggle.
+- **The stage a run reaches is never left folded.** The host unfolds it without
   re-framing: a live run would otherwise walk off into a column of bars, and
   nobody asked for the viewport to move.
 
@@ -227,8 +235,9 @@ how a reader finds out what is missing.
 
 ## The source seam
 
-The page holds no run content. It takes a `RunSource` and draws whatever comes
-out of it — the same shape `Responder` gives the chat demo in
+A host of a live run holds no run content. It takes a `RunSource` (with
+`useRun`) and draws whatever comes out of it — the same shape `Responder` gives
+the chat demo in
 [chatEngine.ts](../../src/chat/engine/chatEngine.ts) in `ai-platform-lib/chat`.
 
 | Source                    | Connection                  |
@@ -314,7 +323,7 @@ reader's own choice is the louder of the two, and both can be true at once.
 moves when a step is selected, so the canvas always agrees with the panel — and a
 live run selects steps by itself when it reaches a gate. If framing keyed on that
 id, the viewport would jump while you were reading something else. So framing
-keys on `stageFocusSeq`, a counter the page bumps only on a deliberate stage
+keys on `stageFocusSeq`, a counter the host bumps only on a deliberate stage
 click.
 
 ### Two fits that used to fight
