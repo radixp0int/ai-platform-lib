@@ -233,7 +233,7 @@ type Row = { id: string; name: string; tone?: RowTone }
 
 const ROWS: Row[] = [
   { id: 'a', name: 'Failed run', tone: 'error' },
-  { id: 'b', name: 'Waiting run', tone: 'warning' },
+  { id: 'b', name: 'Waiting run', tone: 'attention' },
   { id: 'c', name: 'Plain run' },
 ]
 const COLUMNS: Column<Row>[] = [{ id: 'name', header: 'Run', cell: (r) => r.name }]
@@ -244,13 +244,83 @@ const table = (props: Partial<DataTableProps<Row>> = {}) =>
 /** The `<tr>` a run's name sits in. */
 const rowOf = (name: string) => screen.getByText(name).closest('tr')!
 
+describe('DataTable rowActions that go somewhere', () => {
+  const rows: ActionRow[] = [
+    { id: 'a', name: 'Bayshore Foods' },
+    { id: 'b', name: 'Crestview Builders' },
+  ]
+  const onSelect = vi.fn()
+  const list: RowAction<ActionRow>[] = [
+    {
+      id: 'review',
+      label: 'Review',
+      variant: 'primary',
+      hidden: (r) => r.id === 'b',
+      href: (r) => `#review/${r.id}`,
+      onSelect,
+    },
+    {
+      id: 'open',
+      label: 'Open',
+      icon: <i />,
+      disabled: (r) => r.id === 'b',
+      hint: (r) => (r.id === 'b' ? 'No live run' : undefined),
+      href: (r) => `#open/${r.id}`,
+      onSelect,
+    },
+    { id: 'copy', label: 'Copy ID', menuOnly: true, onSelect },
+  ]
+  const draw = () =>
+    render(
+      <DataTable
+        {...actionProps}
+        rows={rows}
+        rowLabel={(r) => r.name}
+        rowActions={list}
+        showVisible={3}
+      />,
+    )
+
+  it('draws a button with an href as a link, and a primary one filled in', () => {
+    draw()
+    const review = screen.getByRole('link', { name: 'Review for Bayshore Foods' })
+    expect(review).toHaveAttribute('href', '#review/a')
+    expect(review.className).toContain('bg-brand-solid')
+    expect(screen.getByRole('link', { name: 'Open for Bayshore Foods' })).toHaveAttribute(
+      'title',
+      'Open',
+    )
+  })
+
+  it('keeps a menuOnly entry in the menu, even where a hidden button leaves room', () => {
+    draw()
+    expect(screen.queryByRole('button', { name: /^Copy ID/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Review for Crestview Builders' })).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'More actions for Crestview Builders' }),
+    ).toBeVisible()
+  })
+
+  it('says why a button is disabled, keeps it focusable, and does not act', async () => {
+    onSelect.mockClear()
+    draw()
+    const off = screen.getByRole('button', { name: 'Open for Crestview Builders' })
+    expect(off).toHaveAttribute('aria-disabled', 'true')
+    expect(off).toHaveAttribute('title', 'No live run')
+    expect(off).not.toBeDisabled()
+    await userEvent.click(off)
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+})
+
 describe('DataTable rowTone', () => {
   it('marks each toned row with its tone and its edge', () => {
     table({ rowTone: (r) => r.tone })
     expect(rowOf('Failed run')).toHaveAttribute('data-tone', 'error')
     expect(rowOf('Failed run').className).toContain(ROW_TONE_EDGE.error)
-    expect(rowOf('Waiting run')).toHaveAttribute('data-tone', 'warning')
-    expect(rowOf('Waiting run').className).toContain(ROW_TONE_EDGE.warning)
+    expect(rowOf('Waiting run')).toHaveAttribute('data-tone', 'attention')
+    expect(rowOf('Waiting run').className).toContain(ROW_TONE_EDGE.attention)
+    expect(ROW_TONE_EDGE.attention).toContain('var(--notify)')
   })
 
   it('leaves a row with no tone exactly as a table without rowTone draws it', () => {
@@ -279,8 +349,8 @@ describe('DataTable rowTone', () => {
     const row = rowOf('Waiting run')
     expect(within(row).getByRole('checkbox', { name: /Waiting run/ })).toBeChecked()
     expect(row).toHaveAttribute('data-selected', 'true')
-    expect(row).toHaveAttribute('data-tone', 'warning')
-    expect(row.className).toContain(ROW_TONE_EDGE.warning)
+    expect(row).toHaveAttribute('data-tone', 'attention')
+    expect(row.className).toContain(ROW_TONE_EDGE.attention)
   })
 
   it('an open toned row carries its tone down through the expanded detail', () => {

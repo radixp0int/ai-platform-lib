@@ -7,7 +7,8 @@ const bodyRows = (page: Page) => table(page).locator('tbody > tr')
 const row = (page: Page, name: string) => bodyRows(page).filter({ hasText: name }).first()
 const more = (page: Page, name: string) =>
   page.getByRole('button', { name: `More actions for ${name}` })
-const menu = (page: Page, name: string) => page.getByRole('menu', { name: `Actions for ${name}` })
+const menu = (page: Page, name: string) =>
+  page.getByRole('menu', { name: `More actions for ${name}` })
 const run = '/workflows/vendor-contract-review/runs/4821'
 /** The page's toast: the last live region, after the status bars in opened rows. */
 const toast = (page: Page) => page.getByRole('status').last()
@@ -80,12 +81,32 @@ test.describe('Recipes/Workflows, the rows', () => {
   }) => {
     await story.open(id('default'))
     await expect(page.getByRole('link', { name: /^Review / })).toHaveCount(4)
-    await expect(page.getByRole('link', { name: 'Review Vendor contract review' })).toHaveAttribute(
-      'href',
-      new RegExp(`${run}\\?view=details&step=approve-review-memo$`),
-    )
-    await expect(page.getByRole('link', { name: 'Review Incident triage' })).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'Review Support escalation' })).toHaveCount(0)
+    await expect(
+      page.getByRole('link', { name: 'Review for Vendor contract review' }),
+    ).toHaveAttribute('href', new RegExp(`${run}\\?view=details&step=approve-review-memo$`))
+    await expect(page.getByRole('link', { name: 'Review for Incident triage' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Review for Support escalation' })).toHaveCount(0)
+  })
+
+  test('the Actions column is headed, and Review never costs a row its icons', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('default'))
+    await expect(table(page).getByRole('columnheader', { name: 'Actions' })).toHaveText('Actions')
+    for (const [name, review] of [
+      ['Vendor contract review', 1],
+      ['Incident triage', 0],
+    ] as const) {
+      const cell = row(page, name).locator('td').last()
+      await expect(cell.getByRole('link', { name: /^Review for / })).toHaveCount(review)
+      // Open live run and View workflow, then the ⋯: nothing moves up into the buttons.
+      await expect(
+        cell.getByRole('link', { name: /^(Open live run|View workflow) for / }),
+      ).toHaveCount(2)
+      await expect(cell.getByRole('button')).toHaveCount(1)
+      await expect(cell.getByRole('button', { name: `More actions for ${name}` })).toBeVisible()
+    }
   })
 
   test('Open live run goes to the canvas, and is disabled where there is no live run', async ({
@@ -97,11 +118,13 @@ test.describe('Recipes/Workflows, the rows', () => {
       page.getByRole('link', { name: 'Open live run for Vendor contract review' }),
     ).toHaveAttribute('href', new RegExp(`${run}\\?view=canvas$`))
     const idle = page.getByRole('button', {
-      name: 'Open live run for Supplier compliance refresh (no live run)',
+      name: 'Open live run for Supplier compliance refresh',
     })
     await expect(idle).toHaveAttribute('aria-disabled', 'true')
     await expect(idle).toHaveAttribute('title', 'No live run')
-    await expect(page.getByRole('link', { name: 'View workflow Incident triage' })).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'View workflow for Incident triage' }),
+    ).toBeVisible()
   })
 })
 
@@ -238,6 +261,7 @@ test.describe('Recipes/Workflows, fit', () => {
 })
 
 test.describe('Recipes/Workflows, row edges', () => {
+  const ORANGE = 'rgb(203, 74, 17)'
   /** The 3px inset edge, if the row's computed shadow draws one. */
   const edgeOf = (locator: Locator) =>
     locator.evaluate((node) => {
@@ -251,8 +275,8 @@ test.describe('Recipes/Workflows, row edges', () => {
   }) => {
     await story.open(id('row-edges'))
     for (const [name, tone] of [
-      ['Vendor contract review', 'warning'],
-      ['Support escalation', 'warning'],
+      ['Vendor contract review', 'attention'],
+      ['Support escalation', 'attention'],
       ['Invoice processing', 'error'],
     ] as const) {
       await expect(row(page, name)).toHaveAttribute('data-tone', tone)
@@ -262,9 +286,22 @@ test.describe('Recipes/Workflows, row edges', () => {
       await expect(row(page, name)).not.toHaveAttribute('data-tone')
       expect(await edgeOf(row(page, name))).toBe('none')
     }
-    expect(await edgeOf(row(page, 'Invoice processing'))).not.toBe(
-      await edgeOf(row(page, 'Vendor contract review')),
-    )
+    // Orange, --notify, for a row that waits on a person: needs you or someone else.
+    for (const name of ['Vendor contract review', 'Support escalation']) {
+      expect(await edgeOf(row(page, name))).toContain(ORANGE)
+    }
+    expect(await edgeOf(row(page, 'Invoice processing'))).not.toContain(ORANGE)
+  })
+
+  test('in dark the waiting edge is the same orange, down the opened area too', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('row-edges'), { mode: 'dark' })
+    const waiting = row(page, 'Vendor contract review')
+    expect(await edgeOf(waiting)).toContain(ORANGE)
+    expect(await edgeOf(waiting.locator('xpath=following-sibling::tr[1]'))).toContain(ORANGE)
+    expect(await edgeOf(row(page, 'Invoice processing'))).not.toContain(ORANGE)
   })
 
   test('the edge runs down the opened area too', async ({ story, page }) => {

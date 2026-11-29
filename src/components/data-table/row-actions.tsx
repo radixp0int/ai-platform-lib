@@ -1,7 +1,8 @@
 import { Fragment, useState } from 'react'
-import { Button } from '../../primitives/button'
+import { Button, ButtonLink } from '../../primitives/button'
 import { IconButton } from '../../primitives/icon-button'
 import { DotsIcon } from '../../primitives/icons'
+import { Link } from '../../primitives/link'
 import { Menu, MenuItem, MenuSeparator } from '../../primitives/menu'
 import { Popover } from '../../primitives/popover'
 import { menuHeight, perRow, splitRowActions } from './row-action-model'
@@ -26,36 +27,84 @@ export function RowActions<T>({ actions, row, name, showVisible, labels: t }: Ro
   const { buttons, menu } = splitRowActions(actions, row, showVisible)
   return (
     <>
-      {buttons.map((action) => {
-        const disabled = Boolean(perRow(action.disabled, row))
-        const label = t.rowAction(action.label, name)
-        return action.icon ? (
-          <IconButton
-            key={action.id}
-            size="sm"
-            shape="rounded"
-            aria-label={label}
-            title={action.label}
-            disabled={disabled}
-            onClick={() => action.onSelect(row)}
-          >
-            {action.icon}
-          </IconButton>
-        ) : (
-          <Button
-            key={action.id}
-            size="sm"
-            variant={action.tone === 'danger' ? 'danger' : 'ghost'}
-            aria-label={label}
-            disabled={disabled}
-            onClick={() => action.onSelect(row)}
-          >
-            {action.label}
-          </Button>
-        )
-      })}
+      {buttons.map((action) => (
+        <ActionButton key={action.id} action={action} row={row} name={name} labels={t} />
+      ))}
       {menu.length > 0 && <RowMenu items={menu} row={row} name={name} labels={t} />}
     </>
+  )
+}
+
+/** A link drawn as the small rounded `IconButton` it sits among. */
+const ICON_LINK =
+  'inline-grid size-8 shrink-0 place-items-center rounded-control text-ink-soft transition hover:bg-tint/8 hover:text-ink-strong'
+/** Disabled but still focusable, so the tooltip that says why can be reached. */
+const UNAVAILABLE = 'cursor-default opacity-40'
+
+/** One action drawn as a button, or as a link when it has somewhere to go. */
+function ActionButton<T>({
+  action,
+  row,
+  name,
+  labels: t,
+}: {
+  action: RowAction<T>
+  row: T
+  name: string
+  labels: DataTableLabels
+}) {
+  const disabled = Boolean(perRow(action.disabled, row))
+  const hint = perRow(action.hint, row)
+  const reason = disabled && typeof hint === 'string' ? hint : undefined
+  const href = disabled ? undefined : perRow(action.href, row)
+  const label = t.rowAction(action.label, name)
+  const press = reason ? undefined : () => action.onSelect(row)
+
+  if (action.icon) {
+    return href ? (
+      <Link
+        variant="plain"
+        href={href}
+        aria-label={label}
+        title={action.label}
+        className={ICON_LINK}
+      >
+        {action.icon}
+      </Link>
+    ) : (
+      <IconButton
+        size="sm"
+        shape="rounded"
+        aria-label={label}
+        title={reason ?? action.label}
+        disabled={disabled && !reason}
+        aria-disabled={reason ? true : undefined}
+        className={reason ? `${UNAVAILABLE} hover:!bg-transparent hover:!text-ink-soft` : ''}
+        onClick={press}
+      >
+        {action.icon}
+      </IconButton>
+    )
+  }
+
+  const variant = action.variant ?? (action.tone === 'danger' ? 'danger' : 'ghost')
+  return href ? (
+    <ButtonLink size="sm" variant={variant} href={href} aria-label={label}>
+      {action.label}
+    </ButtonLink>
+  ) : (
+    <Button
+      size="sm"
+      variant={variant}
+      aria-label={label}
+      title={reason}
+      disabled={disabled && !reason}
+      aria-disabled={reason ? true : undefined}
+      className={reason ? UNAVAILABLE : ''}
+      onClick={press}
+    >
+      {action.label}
+    </Button>
   )
 }
 

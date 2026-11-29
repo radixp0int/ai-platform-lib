@@ -34,9 +34,9 @@ test.describe('WorkflowRunsTable', () => {
     const waiting = root.getByRole('link', { name: /Harbor Street Bakery/ })
     const plain = root.getByRole('link', { name: /Ridgeline Dental/ })
     await expect(failed).toHaveAttribute('data-tone', 'error')
-    await expect(waiting).toHaveAttribute('data-tone', 'warning')
+    await expect(waiting).toHaveAttribute('data-tone', 'attention')
     await expect(plain).not.toHaveAttribute('data-tone')
-    expect(await waiting.evaluate(edgeOf)).toBe('rgb(161, 98, 7)')
+    expect(await waiting.evaluate(edgeOf)).toBe('rgb(203, 74, 17)')
     expect(await failed.evaluate(edgeOf)).not.toBeNull()
     expect(await plain.evaluate(edgeOf)).toBeNull()
     // The edge takes no room: the name starts where a plain row's does.

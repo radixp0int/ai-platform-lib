@@ -392,6 +392,57 @@ export const TextButtons: Story = {
   ),
 }
 
+/**
+ * A list whose actions go somewhere: `href` makes a button a link, `variant: 'primary'` fills in
+ * the row's one call to action ("Review", only on pending tenants), and `menuOnly` keeps the rest
+ * in the ⋯ so a row without Review does not pull one of them up. A disabled button with a text
+ * `hint` ("Suspended") says why in its tooltip.
+ */
+export const RowActionLinks: Story = {
+  args: { actionsHeader: 'visible', rowActionsVisible: 'always', actionsWidth: '176px', rowLabel },
+  render: (args) => (
+    <DataTable
+      {...args}
+      showVisible={3}
+      rowActions={[
+        {
+          id: 'review',
+          label: 'Review',
+          variant: 'primary',
+          hidden: (t) => t.status !== 'pending',
+          href: (t) => `#review/${t.id}`,
+          onSelect: () => {},
+        },
+        {
+          id: 'open',
+          label: 'Open',
+          icon: <EyeIcon width={15} height={15} />,
+          disabled: (t) => t.status === 'suspended',
+          hint: (t) => (t.status === 'suspended' ? 'Suspended' : undefined),
+          href: (t) => `#open/${t.id}`,
+          onSelect: () => {},
+        },
+        {
+          id: 'edit',
+          label: 'Edit',
+          icon: <PencilIcon width={15} height={15} />,
+          href: (t) => `#edit/${t.id}`,
+          onSelect: () => {},
+        },
+        { id: 'copy', label: 'Copy tenant ID', menuOnly: true, onSelect: () => {} },
+        {
+          id: 'delete',
+          label: 'Delete tenant…',
+          menuOnly: true,
+          tone: 'danger',
+          separatorBefore: true,
+          onSelect: () => {},
+        },
+      ]}
+    />
+  ),
+}
+
 /** The ⋯ menu, open: Copy, Delete (disabled, with its hint), and a rule between. */
 export const RowActionMenuOpen: Story = { ...RowActionList, play: openFirstMenu }
 
@@ -612,7 +663,7 @@ const RUNS: Run[] = [
     startedBy: 'Dana Whitfield',
     result: 'Waiting on you',
     started: 'Today 09:02',
-    tone: 'warning',
+    tone: 'attention',
   },
   {
     id: 'run-copperleaf',
@@ -620,7 +671,7 @@ const RUNS: Run[] = [
     startedBy: 'Marcus Lee',
     result: 'Waiting on Priya S.',
     started: 'Today 08:31',
-    tone: 'warning',
+    tone: 'attention',
   },
   {
     id: 'run-lantern',
@@ -628,7 +679,7 @@ const RUNS: Run[] = [
     startedBy: 'Marcus Lee',
     result: 'Waiting on legal',
     started: 'Yesterday',
-    tone: 'warning',
+    tone: 'attention',
   },
   {
     id: 'run-ridgeline',
@@ -660,15 +711,17 @@ const runTone = (r: Run) => r.tone
 /** Each tone once, and a plain row for comparison. */
 const TONE_RUNS: Run[] = [
   { ...RUNS[0], id: 'tone-error', result: 'error · failed step' },
-  { ...RUNS[1], id: 'tone-warning', result: 'warning · needs someone' },
+  { ...RUNS[1], id: 'tone-attention', result: 'attention · waits on a person' },
+  { ...RUNS[2], id: 'tone-warning', result: 'warning · worth a look', tone: 'warning' },
   { ...RUNS[4], id: 'tone-info', result: 'info', tone: 'info' },
   { ...RUNS[5], id: 'tone-success', result: 'success', tone: 'success' },
   { ...RUNS[6], id: 'tone-none', result: 'no tone · as before' },
 ]
 
 /**
- * `rowTone` gives a row a 3px edge down its full height: `error`, `warning`, `info` or `success`,
- * the tone names `Alert` takes. It is an inset shadow, so the cells do not move. No tone, no edge.
+ * `rowTone` gives a row a 3px edge down its full height: `error`, `attention` (a person is
+ * awaited, in orange), `warning`, `info` or `success`. All but `attention` are the tone names
+ * `Alert` takes. It is an inset shadow, so the cells do not move. No tone, no edge.
  */
 export const RowTones: Story = {
   render: () => (

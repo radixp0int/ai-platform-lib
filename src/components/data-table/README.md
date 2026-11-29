@@ -81,14 +81,18 @@ you return. Give it a list of `RowAction`s and the table draws the controls itse
 
 That draws View details and Edit as icon buttons and a ⋯ holding Copy tenant ID, a rule and Delete.
 
-| Setting                           | Effect                                                                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `showVisible` (default `2`)       | How many are buttons. Enough to show them all leaves no ⋯; `0` leaves only the ⋯.                                        |
-| `icon`                            | With one, a visible action is an icon button. Without, a small text button. In the menu the glyph is optional.           |
-| `hidden`, `disabled`, `hint`      | A value, or a function of the row. A hidden action is left out before counting, so the next one moves up into its place. |
-| `tone: 'danger'`                  | Colours the menu item, and a text button. An icon button stays neutral.                                                  |
-| `separatorBefore`                 | A rule above the item when it is in the menu. Not drawn above the first one.                                             |
-| `labels.rowAction`, `moreActions` | The buttons' accessible names ("Edit for Bayshore Foods"), and the ⋯'s ("More actions for …").                           |
+| Setting                            | Effect                                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `showVisible` (default `2`)        | How many are buttons. Enough to show them all leaves no ⋯; `0` leaves only the ⋯.                                        |
+| `menuOnly`                         | Keeps an action in the ⋯, so a row that hides a button does not pull a menu entry up into its place.                     |
+| `href`                             | Makes a visible action a link (it does not call `onSelect`). In the menu the item calls `onSelect`.                      |
+| `variant: 'primary'`               | Fills a text button in, for the row's one call to action.                                                                |
+| `icon`                             | With one, a visible action is an icon button. Without, a small text button. In the menu the glyph is optional.           |
+| `hidden`, `disabled`, `hint`       | A value, or a function of the row. A hidden action is left out before counting, so the next one moves up into its place. |
+| a text `hint` on a disabled button | Its tooltip; the button stays focusable.                                                                                 |
+| `tone: 'danger'`                   | Colours the menu item, and a text button. An icon button stays neutral.                                                  |
+| `separatorBefore`                  | A rule above the item when it is in the menu. Not drawn above the first one.                                             |
+| `labels.rowAction`, `moreActions`  | The buttons' accessible names ("Edit for Bayshore Foods"), and the ⋯'s ("More actions for …").                           |
 
 Pass `rowLabel`, or the names use the row id.
 

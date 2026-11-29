@@ -21,11 +21,10 @@ import {
   type FilterTerm,
   type FilterTermField,
 } from '../../../components/data-grid'
-import { sortRows, type Column, type RowTone } from '../../../components/data-table'
+import { sortRows, type Column, type RowAction, type RowTone } from '../../../components/data-table'
 import type { FilterField } from '../../../components/filter-panel'
 import { PageBand, type PageBandStat } from '../../../components/page-header'
 import type { Sort } from '../../../components/paging'
-import { RowActions, type RowMenuEntry } from '../../../components/row-actions'
 import { Alert } from '../../../primitives/alert'
 import { Button, ButtonLink } from '../../../primitives/button'
 import {
@@ -89,8 +88,8 @@ const PILL: Record<WorkflowStatus, PillTone> = {
 
 /** The edge down a row's left side: a run that waits on a person, or one that failed. */
 const ROW_TONE: Partial<Record<WorkflowStatus, RowTone>> = {
-  needs: 'warning',
-  waiting: 'warning',
+  needs: 'attention',
+  waiting: 'attention',
   failed: 'error',
 }
 
@@ -133,9 +132,6 @@ const EXPORT_COLUMNS: ExportColumn<WorkflowRow>[] = [
   { key: 'startedBy', header: 'Started by' },
   { key: 'updated', header: 'Updated' },
 ]
-
-/** The last rows of a page open their menu upward, so it stays on screen. */
-const MENU_UP_ROWS = 2
 
 const caps = 'text-[10.5px] font-extrabold tracking-[0.07em] text-ink-soft uppercase'
 
@@ -376,55 +372,100 @@ export function WorkflowsPage({
 
   const startRun = (w: WorkflowRow) => say(`The start form for ${w.name} would open here`)
 
-  const menuFor = (w: WorkflowRow): RowMenuEntry[] => {
-    const none = w.runId ? undefined : 'No live run'
-    const isPaused = paused.includes(w.id)
-    return [
-      {
-        label: 'Open run details',
-        icon: <WorkflowIcon width={15} height={15} />,
-        disabledReason: none,
-        onSelect: () => links.go(links.run(w, { view: 'details' })),
-      },
-      {
-        label: 'Start a run',
-        icon: <PlayIcon width={15} height={15} />,
-        onSelect: () => startRun(w),
-      },
-      {
-        label: 'Edit workflow',
-        icon: <PencilIcon width={15} height={15} />,
-        onSelect: () => say(`The editor for ${w.name} would open here`),
-      },
-      {
-        label: isPaused ? 'Resume run' : 'Pause run',
-        icon: isPaused ? <PlayIcon width={15} height={15} /> : <PauseIcon width={15} height={15} />,
-        disabledReason: none,
-        onSelect: () => {
-          setPaused((ids) => (isPaused ? ids.filter((id) => id !== w.id) : [...ids, w.id]))
-          say(`Run ${w.runId} ${isPaused ? 'resumed' : 'paused'}`)
-        },
-      },
-      {
-        label: 'Copy run link',
-        icon: <CopyIcon width={15} height={15} />,
-        disabledReason: none,
-        onSelect: () => {
-          const url = new URL(links.run(w), window.location.href).toString()
-          void navigator.clipboard?.writeText(url).catch(() => undefined)
-          say(`Copied the link to run ${w.runId}`)
-        },
-      },
-      'separator',
-      {
-        label: 'Cancel run…',
-        icon: <XIcon width={15} height={15} />,
-        tone: 'danger',
-        disabledReason: none,
-        onSelect: () => setCanceling(w),
-      },
-    ]
+  const reviewHref = (w: WorkflowRow) => links.run(w, { view: 'details', step: reviewStep(w)?.id })
+  const noRun = (w: WorkflowRow) => (w.runId ? undefined : 'No live run')
+  /** A menu entry that acts on the live run: disabled, with the reason, when there is none. */
+  const onRun = { menuOnly: true, disabled: (w: WorkflowRow) => !w.runId, hint: noRun }
+  const setRunPaused = (w: WorkflowRow, next: boolean) => {
+    setPaused((ids) => (next ? [...ids, w.id] : ids.filter((id) => id !== w.id)))
+    say(`Run ${w.runId} ${next ? 'paused' : 'resumed'}`)
   }
+
+  // Review where a run needs someone, then two icons, then the ⋯ menu with the
+  // destructive entry last, after a rule.
+  const rowActions: RowAction<WorkflowRow>[] = [
+    {
+      id: 'review',
+      label: 'Review',
+      variant: 'primary',
+      hidden: (w) => !needsReview(w),
+      href: reviewHref,
+      onSelect: (w) => links.go(reviewHref(w)),
+    },
+    {
+      id: 'live',
+      label: 'Open live run',
+      icon: <PlayIcon width={15} height={15} />,
+      disabled: (w) => !w.runId,
+      hint: noRun,
+      href: (w) => links.run(w, { view: 'canvas' }),
+      onSelect: (w) => links.go(links.run(w, { view: 'canvas' })),
+    },
+    {
+      id: 'workflow',
+      label: 'View workflow',
+      icon: <WorkflowIcon width={15} height={15} />,
+      href: (w) => links.workflow(w),
+      onSelect: (w) => links.go(links.workflow(w)),
+    },
+    {
+      ...onRun,
+      id: 'details',
+      label: 'Open run details',
+      icon: <WorkflowIcon width={15} height={15} />,
+      onSelect: (w) => links.go(links.run(w, { view: 'details' })),
+    },
+    {
+      id: 'start',
+      label: 'Start a run',
+      menuOnly: true,
+      icon: <PlayIcon width={15} height={15} />,
+      onSelect: startRun,
+    },
+    {
+      id: 'edit',
+      label: 'Edit workflow',
+      menuOnly: true,
+      icon: <PencilIcon width={15} height={15} />,
+      onSelect: (w) => say(`The editor for ${w.name} would open here`),
+    },
+    {
+      ...onRun,
+      id: 'pause',
+      label: 'Pause run',
+      icon: <PauseIcon width={15} height={15} />,
+      hidden: (w) => paused.includes(w.id),
+      onSelect: (w) => setRunPaused(w, true),
+    },
+    {
+      ...onRun,
+      id: 'resume',
+      label: 'Resume run',
+      icon: <PlayIcon width={15} height={15} />,
+      hidden: (w) => !paused.includes(w.id),
+      onSelect: (w) => setRunPaused(w, false),
+    },
+    {
+      ...onRun,
+      id: 'copy',
+      label: 'Copy run link',
+      icon: <CopyIcon width={15} height={15} />,
+      onSelect: (w) => {
+        const url = new URL(links.run(w), window.location.href).toString()
+        void navigator.clipboard?.writeText(url).catch(() => undefined)
+        say(`Copied the link to run ${w.runId}`)
+      },
+    },
+    {
+      ...onRun,
+      id: 'cancel',
+      label: 'Cancel run…',
+      icon: <XIcon width={15} height={15} />,
+      tone: 'danger',
+      separatorBefore: true,
+      onSelect: setCanceling,
+    },
+  ]
 
   const statusBar = (w: WorkflowRow) => {
     if (w.status === 'failed') {
@@ -645,44 +686,13 @@ export function WorkflowsPage({
               </Button>
             </>
           }
-          // TODO(actions header): give this column its visible "Actions" header
-          // once the DataTable opt-in for it is on main.
+          rowActions={rowActions}
+          showVisible={3}
           rowActionsVisible="always"
+          actionsHeader="visible"
           actionsWidth="12rem"
           // Narrow enough to fit a portrait tablet without scrolling sideways.
           minWidth="40rem"
-          rowActions={(w) => (
-            <RowActions
-              name={w.name}
-              buttons={[
-                {
-                  label: 'Open live run',
-                  icon: <PlayIcon width={15} height={15} />,
-                  href: w.runId ? links.run(w, { view: 'canvas' }) : undefined,
-                  disabledReason: w.runId ? undefined : 'No live run',
-                },
-                {
-                  label: 'View workflow',
-                  ariaLabel: `View workflow ${w.name}`,
-                  icon: <WorkflowIcon width={15} height={15} />,
-                  href: links.workflow(w),
-                },
-              ]}
-              menu={menuFor(w)}
-              menuUp={pageRows.indexOf(w) >= pageRows.length - MENU_UP_ROWS}
-            >
-              {needsReview(w) && (
-                <ButtonLink
-                  variant="primary"
-                  size="sm"
-                  href={links.run(w, { view: 'details', step: reviewStep(w)?.id })}
-                  aria-label={`Review ${w.name}`}
-                >
-                  Review
-                </ButtonLink>
-              )}
-            </RowActions>
-          )}
           loading={state === 'loading'}
           skeletonRows={size}
           error={state === 'unavailable' || undefined}

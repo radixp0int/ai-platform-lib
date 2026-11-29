@@ -12,8 +12,8 @@ stay until the cleanup PR.
   live run. A `PageBand` with Show summary over a `DataGrid`: status pill, a
   stage bar that turns continuous past twelve stages, what is happening now,
   Review where a run needs you or failed, Open live run, View workflow and a
-  More actions menu ending in Cancel run…. Rows are edged orange where a person
-  is awaited and red where a step failed. A chevron opens a row into the stage
+  More actions menu ending in Cancel run…, under an Actions header. Rows are
+  edged orange where a person is awaited and red where a step failed. A chevron opens a row into the stage
   line and step chain around the current step, what the run waits on, the latest
   events and Open run log / Open run details.
 - **Recipes/Workflow run** (`/workflows/<id>/runs/<run>`) is one page with two
@@ -32,8 +32,13 @@ Library changes:
 - **`RunGlance`**, **`RunStepGroups`** and **`WorkflowDiagram`** (new, in
   `ai-platform-lib/workflows`): a run at a glance, a run's steps grouped by
   stage, and a workflow's shape with every step named and pickable.
-- **`RowActions`** (new, `components/row-actions`): a row's text button, icon
-  buttons and More actions menu. Tenants uses it too.
+- **`RowTone` gains `attention`**, the orange `--notify` edge for a row that
+  waits on a person, the same in light and dark. `warning` stays the caution
+  amber. The Runs list and the workflow's Runs tab use `attention`.
+- **`RowAction` gains `href`, `variant: 'primary'` and `menuOnly`**, and a
+  disabled button with a text `hint` says it in its tooltip and stays
+  focusable. A button with an `href` is a link; a `menuOnly` action never moves
+  up into the buttons. New story: Components/DataTable › Row Action Links.
 - **`DataTable`** takes `expandToggle="button"`: a chevron opens the row, the row
   click does nothing, and an open row with no `rowTone` has no rail.
 - **`PageBand`** takes `facts`, a row of labelled facts under the description.

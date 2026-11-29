@@ -220,22 +220,25 @@ test.describe('DataTable', () => {
     }) => {
       await story.open('components-datatable--row-tones')
       const rows = page.getByRole('table', { name: 'Row tones' }).locator('tbody tr')
-      await expect(rows).toHaveCount(5)
-      for (const tone of ['error', 'warning', 'info', 'success']) {
+      await expect(rows).toHaveCount(6)
+      for (const tone of ['error', 'attention', 'warning', 'info', 'success']) {
         const edge = await page.locator(`tr[data-tone="${tone}"]`).evaluate(edgeOf)
         expect(edge, `${tone} has an edge`).not.toBeNull()
       }
       const plain = rows.filter({ hasText: 'no tone' })
       await expect(plain).not.toHaveAttribute('data-tone')
       expect(await plain.evaluate(edgeOf)).toBeNull()
-      // Warning is the caution amber, error the danger red: four different colours.
+      // Attention is the orange --notify, warning the caution amber: five different colours.
+      expect(await page.locator('tr[data-tone="attention"]').evaluate(edgeOf)).toBe(
+        'rgb(203, 74, 17)',
+      )
       expect(await page.locator('tr[data-tone="warning"]').evaluate(edgeOf)).toBe('rgb(161, 98, 7)')
       const colours = await page
         .locator('tr[data-tone]')
         .evaluateAll((els) =>
           els.map((el) => getComputedStyle(el).boxShadow.match(/^(.*?) 3px 0px/)?.[1]),
         )
-      expect(new Set(colours).size).toBe(4)
+      expect(new Set(colours).size).toBe(5)
     })
 
     test('the edge takes no room: toned and plain cells line up', async ({ story, page }) => {
@@ -267,8 +270,8 @@ test.describe('DataTable', () => {
     test('a selected or hovered row keeps its edge', async ({ story, page }) => {
       await story.open('components-datatable--runs-list')
       const selected = page.locator('tr[data-selected="true"]')
-      await expect(selected).toHaveAttribute('data-tone', 'warning')
-      expect(await selected.evaluate(edgeOf)).toBe('rgb(161, 98, 7)')
+      await expect(selected).toHaveAttribute('data-tone', 'attention')
+      expect(await selected.evaluate(edgeOf)).toBe('rgb(203, 74, 17)')
       const failed = page.locator('tr[data-tone="error"]')
       const before = await failed.evaluate(edgeOf)
       await failed.hover()
@@ -285,17 +288,24 @@ test.describe('DataTable', () => {
     }) => {
       await story.open('components-datatable--runs-list')
       await expect(page.locator('tr[data-tone="error"]')).toHaveCount(1)
-      await expect(page.locator('tr[data-tone="warning"]')).toHaveCount(3)
+      await expect(page.locator('tr[data-tone="attention"]')).toHaveCount(3)
       const table = page.getByRole('table', { name: 'Runs' })
       await expect(table.locator('tbody tr:not([data-tone])')).toHaveCount(3)
     })
 
-    test('in dark, the edges take the dark tone values', async ({ story, page }) => {
+    test('in dark, attention stays orange and error takes its dark value', async ({
+      story,
+      page,
+    }) => {
+      await story.open('components-datatable--runs-list')
+      const lightFailed = await page.locator('tr[data-tone="error"]').evaluate(edgeOf)
       await story.open('components-datatable--runs-list-dark')
-      const warning = await page.locator('tr[data-tone="warning"]').first().evaluate(edgeOf)
-      expect(warning).not.toBeNull()
-      expect(warning).not.toBe('rgb(161, 98, 7)')
-      expect(await page.locator('tr[data-tone="error"]').evaluate(edgeOf)).not.toBeNull()
+      expect(await page.locator('tr[data-tone="attention"]').first().evaluate(edgeOf)).toBe(
+        'rgb(203, 74, 17)',
+      )
+      const darkFailed = await page.locator('tr[data-tone="error"]').evaluate(edgeOf)
+      expect(darkFailed).not.toBeNull()
+      expect(darkFailed).not.toBe(lightFailed)
     })
   })
 })
@@ -606,5 +616,36 @@ test.describe('DataTable, row actions as a list', () => {
       .locator('.font-semibold')
       .evaluate(color)
     expect(danger).not.toBe(plain)
+  })
+})
+
+test.describe('DataTable, row actions that go somewhere', () => {
+  test('a primary link only where it applies, and the same two icons on every row', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-datatable--row-action-links')
+    const rows = page.getByRole('table').locator('tbody tr')
+    const pending = rows.filter({ has: page.getByRole('link', { name: /^Review for / }) }).first()
+    await expect(pending.getByRole('link', { name: /^Review for / })).toHaveAttribute(
+      'href',
+      /^#review\//,
+    )
+    const without = rows
+      .filter({ hasNot: page.getByRole('link', { name: /^Review for / }) })
+      .first()
+    for (const row of [pending, without]) {
+      await expect(row.getByRole('link', { name: /^Edit for / })).toBeVisible()
+      await expect(row.getByRole('button', { name: /^Copy tenant ID/ })).toHaveCount(0)
+    }
+  })
+
+  test('a disabled icon says why in its tooltip, and does nothing', async ({ story, page }) => {
+    await story.open('components-datatable--row-action-links')
+    const off = page.locator('[aria-disabled="true"][title="Suspended"]').first()
+    await expect(off).toBeVisible()
+    await expect(off).toHaveAccessibleName(/^Open for /)
+    await off.focus()
+    await expect(off).toBeFocused()
   })
 })

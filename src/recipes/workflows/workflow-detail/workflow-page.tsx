@@ -348,7 +348,7 @@ export function WorkflowPage({
                   runs={spec.runs}
                   stageCount={spec.stages.length}
                   total={spec.runsTotal}
-                  rowTone={(run) => (run.state === 'waiting' ? 'warning' : undefined)}
+                  rowTone={(run) => (run.state === 'waiting' ? 'attention' : undefined)}
                   hrefFor={(run) => links.run(row, { view: 'details', runId: run.id })}
                   onShowAll={() => say(`All ${spec.runsTotal} runs would open here`)}
                 />

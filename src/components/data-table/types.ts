@@ -84,10 +84,27 @@ export type RowAction<T> = {
    */
   icon?: ReactNode
   onSelect: (row: T) => void
+  /**
+   * Where the action goes. A button with one is a link, so it can be opened in a
+   * new tab, and it does not call `onSelect`. In the ⋯ menu the item calls
+   * `onSelect` like any other.
+   */
+  href?: PerRow<string | undefined, T>
+  /** Fills a text button in, for a row's one call to action: "Review". */
+  variant?: 'primary'
+  /**
+   * Keeps the action in the ⋯ menu however many buttons show, so a row that
+   * hides a button does not pull a menu entry up into its place.
+   */
+  menuOnly?: boolean
   /** Leaves this action out for the rows it says so for: no "Switch" on the tenant you are in. */
   hidden?: PerRow<boolean, T>
   disabled?: PerRow<boolean, T>
-  /** A quieter line under the label in the menu: why it is disabled, say. */
+  /**
+   * A quieter line under the label in the menu: why it is disabled, say. A
+   * disabled button whose hint is a string says it in its tooltip, and stays
+   * focusable so the reason can be reached.
+   */
   hint?: PerRow<ReactNode, T>
   /** `danger` for an action that removes something. It colours the menu item and a text button. */
   tone?: 'default' | 'danger'
@@ -232,9 +249,10 @@ export type DataTableProps<T> = {
 
   /**
    * A row's state, drawn as a 3px edge down the row's full height on the left:
-   * `'error'` for a failed step, `'warning'` for a row that needs someone,
-   * `'info'` or `'success'`. The same tone names `Alert` takes. Return
-   * `undefined` for a row with nothing to say, and it renders as it always has.
+   * `'error'` for a failed step, `'attention'` (orange) for a row that waits on
+   * a person, `'warning'`, `'info'` or `'success'`. All but `attention` are the
+   * tone names `Alert` takes. Return `undefined` for a row with nothing to say,
+   * and it renders as it always has.
    *
    * The edge is an inset shadow, so the cells do not move. It sits alongside
    * hover, focus and selection: a selected warning row keeps its edge. An open
