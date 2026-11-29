@@ -15,13 +15,7 @@ import { ReactFlowProvider } from '@xyflow/react'
 import { useMemo, useState } from 'react'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { Alert } from '../../../primitives/alert'
-import {
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbSeparator,
-  Breadcrumbs,
-} from '../../../primitives/breadcrumbs'
+import { Breadcrumbs } from '../../../primitives/breadcrumbs'
 import { Button } from '../../../primitives/button'
 import { EmptyState } from '../../../primitives/empty-state'
 import {
@@ -38,13 +32,11 @@ import {
 } from '../../../primitives/icons'
 import { Menu, MenuItem, MenuSeparator } from '../../../primitives/menu'
 import { Popover } from '../../../primitives/popover'
-import { SegmentedControl } from '../../../primitives/segmented-control'
 import { Skeleton } from '../../../primitives/skeleton'
 import { DecisionForm } from '../../../workflows/components/decision-form'
 import { RunLog } from '../../../workflows/components/run-log'
 import { RunStepGroups, type StepFilter } from '../../../workflows/components/run-step-groups'
 import type { RunTrace, TraceStep } from '../../../workflows/components/run-trace'
-import { StageProgress } from '../../../workflows/components/stage-progress'
 import {
   TraceInspector,
   type TraceInspectorTab,
@@ -56,8 +48,10 @@ import { VENDOR_RUN, type RunRecord } from '../fixtures/runs'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
 import { graphOf, logOf, stageStates } from './run-graph'
-import { CancelRunDialog } from '../cancel-run-dialog'
-import { LoadFailed } from '../load-failed'
+import { CancelRunDialog } from '../../../workflows/components/cancel-run-dialog'
+import { RunBand, RunBandButton } from '../../../workflows/components/run-band'
+import { StepPreview } from '../../../workflows/components/step-preview'
+import { LoadError } from '../../../components/load-error'
 
 export type RunView = 'canvas' | 'details'
 
@@ -119,21 +113,6 @@ function runStatus(run: RunRecord): {
   const outcome = run.outcome ?? (trace.steps.some(isDeclined) ? 'Declined' : 'Done')
   return { label: outcome, tone: 'done' }
 }
-
-const PILL = {
-  needs: 'bg-notify/25 text-[#fdba8c]',
-  failed: 'bg-danger-solid/25 text-[#fca5a5]',
-  running: 'bg-brand-300/20 text-brand-100',
-  done: 'bg-white/12 text-brand-100',
-}
-
-// The band's buttons. The shared part sets no side padding: two utilities of one
-// kind on one element are settled by stylesheet order, not by which was written
-// last, so each shape adds its own.
-const bandBase =
-  'inline-flex h-8 items-center gap-1.5 rounded-control border border-white/25 bg-white/6 text-[13px] font-extrabold text-white transition hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
-const bandButton = `${bandBase} px-3`
-const bandIconButton = `${bandBase} w-8 shrink-0 justify-center`
 
 export function WorkflowRunPage({
   run: given = VENDOR_RUN,
@@ -210,14 +189,14 @@ export function WorkflowRunPage({
           </div>
         ) : (
           <div className="grid flex-1 place-items-center p-6">
-            <LoadFailed
+            <LoadError
               title="This run couldn’t be loaded"
               onRetry={onRetry}
-              listHref={links.list}
+              back={{ label: 'Back to Workflows', href: links.list }}
               className="max-w-md rounded-surface border border-line bg-panel-solid px-8 py-10"
             >
               The workflow service didn’t answer. The run itself carries on; try again in a moment.
-            </LoadFailed>
+            </LoadError>
           </div>
         )}
       </div>
@@ -415,27 +394,17 @@ export function WorkflowRunPage({
 
   const mainAction =
     trace.state === 'done' ? (
-      <button
-        type="button"
-        className={bandButton}
-        onClick={() => say(`The start form for ${trace.workflow} would open here`)}
-      >
+      <RunBandButton onClick={() => say(`The start form for ${trace.workflow} would open here`)}>
         <PlayIcon width={13} height={13} />
         Run again
-      </button>
+      </RunBandButton>
     ) : trace.state === 'failed' && failed[0] ? (
-      <button
-        type="button"
-        className={bandButton}
-        onClick={() => say(`Retrying ${failed[0].title}`)}
-      >
+      <RunBandButton onClick={() => say(`Retrying ${failed[0].title}`)}>
         <RefreshIcon width={13} height={13} />
         Retry step
-      </button>
+      </RunBandButton>
     ) : (
-      <button
-        type="button"
-        className={bandButton}
+      <RunBandButton
         aria-pressed={paused}
         onClick={() => {
           setPaused(!paused)
@@ -444,7 +413,7 @@ export function WorkflowRunPage({
       >
         {paused ? <PlayIcon width={13} height={13} /> : <PauseIcon width={13} height={13} />}
         {paused ? 'Resume run' : 'Pause run'}
-      </button>
+      </RunBandButton>
     )
 
   const choose = (fn: () => void) => () => {
@@ -454,60 +423,43 @@ export function WorkflowRunPage({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-canvas">
-      <header className="shrink-0 bg-brand-900 px-7 pt-3 pb-3.5 text-white max-md:px-4 dark:border-b dark:border-line dark:bg-panel-solid">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 max-md:grid-cols-[1fr_auto]">
-          {/* Both steps are links: the page you are on is the run, named by the heading. */}
-          <Breadcrumbs tone="inverse" className="min-w-0">
-            <BreadcrumbList className="flex-nowrap">
-              <BreadcrumbItem className="shrink-0">
-                <BreadcrumbLink href={links.list}>Workflows</BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbLink href={links.workflow(row)} className="truncate">
-                  {trace.workflow}
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumbs>
-          <SegmentedControl
-            label="View"
-            tone="inverse"
-            value={view}
-            onValueChange={(next) => setView(next as RunView)}
-            options={[
-              { value: 'canvas', label: 'Canvas' },
-              { value: 'details', label: 'Details' },
-            ]}
-            className="justify-self-center max-md:col-start-2 max-md:row-start-1"
-          />
-          <div className="flex items-center justify-end gap-2 max-md:col-span-2">
+      <RunBand
+        crumbs={[
+          { label: 'Workflows', href: links.list },
+          { label: trace.workflow, href: links.workflow(row) },
+        ]}
+        view={view}
+        views={[
+          { value: 'canvas', label: 'Canvas' },
+          { value: 'details', label: 'Details' },
+        ]}
+        onViewChange={(next) => setView(next as RunView)}
+        actions={
+          <>
             {view === 'canvas' && (
-              <button
-                type="button"
+              <RunBandButton
+                iconOnly
                 aria-label="Run log"
                 title="Run log"
                 aria-pressed={logOpen}
                 aria-controls="wf-run-log"
                 onClick={() => setLogOpen(!logOpen)}
-                className={bandIconButton}
               >
                 <HistoryIcon width={14} height={14} />
-              </button>
+              </RunBandButton>
             )}
             {mainAction}
-            <button
+            <RunBandButton
+              iconOnly
               ref={setMenuAnchor}
-              type="button"
               aria-label="More actions"
               title="More actions"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
-              className={bandIconButton}
             >
               <DotsIcon width={15} height={15} />
-            </button>
+            </RunBandButton>
             <Popover
               anchor={menuAnchor}
               open={menuOpen}
@@ -561,72 +513,54 @@ export function WorkflowRunPage({
                 />
               </Menu>
             </Popover>
-          </div>
-        </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h1 className="m-0 min-w-0 truncate text-[22px] leading-tight font-light tracking-tight max-md:text-lg">
-            Run {trace.id} · {run.subject}
-          </h1>
-          <span
-            className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-extrabold ${PILL[status.tone]}`}
-          >
-            <i aria-hidden className="size-[7px] rounded-full bg-current" />
-            {paused ? 'Paused' : status.label}
-          </span>
-        </div>
-        <p className="mt-1 text-[12.5px] text-brand-100">{run.facts}</p>
-        {trace.stages.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
-            <StageProgress
-              label={stageLine}
-              tone="inverse"
-              names={
-                trace.stages.length <= NAMED_STAGES ? trace.stages.map((s) => s.name) : undefined
+          </>
+        }
+        title={`Run ${trace.id} · ${run.subject}`}
+        status={{ label: paused ? 'Paused' : status.label, tone: status.tone }}
+        facts={run.facts}
+        progress={
+          trace.stages.length > 0
+            ? {
+                label: stageLine,
+                names:
+                  trace.stages.length <= NAMED_STAGES ? trace.stages.map((s) => s.name) : undefined,
+                segments: stageStatus.map((s) =>
+                  s === 'current' ? 'current' : s === 'done' ? 'done' : 'upcoming',
+                ),
+                failed: trace.stages.flatMap((s, i) =>
+                  failed.some((f) => f.stageId === s.id) ? [i] : [],
+                ),
+                current:
+                  trace.state === 'waiting'
+                    ? 'waiting'
+                    : trace.state === 'failed'
+                      ? 'failed'
+                      : 'running',
+                caption: trace.stages.length > NAMED_STAGES || !current ? stageLine : undefined,
               }
-              segments={stageStatus.map((s) =>
-                s === 'current' ? 'current' : s === 'done' ? 'done' : 'upcoming',
-              )}
-              failed={trace.stages.flatMap((s, i) =>
-                failed.some((f) => f.stageId === s.id) ? [i] : [],
-              )}
-              current={
-                trace.state === 'waiting'
-                  ? 'waiting'
-                  : trace.state === 'failed'
-                    ? 'failed'
-                    : 'running'
-              }
-              className={
-                trace.stages.length <= NAMED_STAGES
-                  ? 'w-[min(100%,32rem)] max-lg:w-[min(100%,26rem)]'
-                  : 'w-[min(100%,24rem)] self-center'
-              }
-            />
-            {(trace.stages.length > NAMED_STAGES || !current) && (
-              <span className="text-[12.5px] font-bold text-white">{stageLine}</span>
-            )}
-            <span className="flex-1" />
-            {waiting && (
-              <button
-                type="button"
-                onClick={() => show('needs')}
-                className="inline-flex h-6 items-center rounded-full bg-notify/25 px-2.5 text-xs font-extrabold text-[#fdba8c] hover:bg-notify/35"
-              >
-                {waitingLabel(waiting) === 'Needs you' ? '1 needs you' : '1 waiting'}
-              </button>
-            )}
-            {failed.length > 0 && trace.state !== 'failed' && (
-              <button
-                type="button"
-                onClick={() => show('failed')}
-                className="inline-flex h-6 items-center rounded-full bg-danger-solid/25 px-2.5 text-xs font-extrabold text-[#fca5a5] hover:bg-danger-solid/35"
-              >
-                {failed.length} failed step{failed.length === 1 ? '' : 's'}
-              </button>
-            )}
-          </div>
-        )}
-      </header>
+            : undefined
+        }
+        counters={[
+          ...(waiting
+            ? [
+                {
+                  label: waitingLabel(waiting) === 'Needs you' ? '1 needs you' : '1 waiting',
+                  tone: 'needs' as const,
+                  onClick: () => show('needs'),
+                },
+              ]
+            : []),
+          ...(failed.length > 0 && trace.state !== 'failed'
+            ? [
+                {
+                  label: `${failed.length} failed step${failed.length === 1 ? '' : 's'}`,
+                  tone: 'failed' as const,
+                  onClick: () => show('failed'),
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {trace.steps.length === 0 ? (
         <div className="grid flex-1 place-items-center p-6">
@@ -656,35 +590,18 @@ export function WorkflowRunPage({
               />
             </ReactFlowProvider>
             {preview && selected && (
-              <section
-                aria-label="Step preview"
-                className="absolute right-4 bottom-4 z-10 flex w-[min(22rem,calc(100%-2rem))] flex-col gap-2 rounded-surface border border-line bg-panel-solid p-4 shadow-lg shadow-(color:--shadow-menu)"
-              >
-                <span className="text-[11px] font-extrabold tracking-[0.06em] text-ink-soft uppercase">
-                  {selectedStage?.name}
-                </span>
-                <h2
-                  className={`m-0 text-[15px] font-bold text-ink-strong ${selected.mono ? 'font-mono' : ''}`}
-                >
-                  {selected.title}
-                </h2>
-                <p className="m-0 text-[13px] text-ink">{selected.summary}</p>
-                <div className="flex gap-2 pt-1">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => {
-                      setView('details')
-                      setPushed(true)
-                    }}
-                  >
-                    Open in details
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => setPreview(false)}>
-                    Close
-                  </Button>
-                </div>
-              </section>
+              <StepPreview
+                className="absolute right-4 bottom-4 z-10 w-[min(22rem,calc(100%-2rem))]"
+                stage={selectedStage?.name}
+                title={selected.title}
+                mono={selected.mono}
+                summary={selected.summary}
+                onOpen={() => {
+                  setView('details')
+                  setPushed(true)
+                }}
+                onClose={() => setPreview(false)}
+              />
             )}
           </div>
           <RunLog

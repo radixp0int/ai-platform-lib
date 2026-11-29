@@ -1,0 +1,28 @@
+import type { NavigateHandler } from '../../../primitives/link'
+
+/** Where a workflow's live run stands: it needs you, waits on someone, failed, runs, or none. */
+export type WorkflowPanelStatus = 'needs' | 'waiting' | 'failed' | 'running' | 'idle'
+
+export type WorkflowPanelItem = {
+  id: string
+  name: string
+  status: WorkflowPanelStatus
+  /** What is happening in the live run: "Waiting on you", the step that failed. */
+  now?: string
+}
+
+export type WorkflowsFlyoutProps = {
+  workflows: WorkflowPanelItem[]
+  /** Where a workflow's row goes. */
+  hrefFor: (id: string) => string
+  /** Where "All workflows" goes. */
+  allHref: string
+  onNavigate?: NavigateHandler
+}
+
+export type WorkflowsPanelProps = WorkflowsFlyoutProps & {
+  /** The workflow being viewed, marked in the list. */
+  currentId?: string
+  /** Marks "All workflows": the list itself is the page. */
+  allCurrent?: boolean
+}
