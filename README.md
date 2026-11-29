@@ -82,7 +82,7 @@ React 19 is a peer dependency.
 | `npm run build-storybook`     | Static Storybook in `storybook-static/`                                   |
 | `npm run typecheck`           | The library alone, then everything including stories                      |
 | `npm run lint`                | oxlint                                                                    |
-| `npm test`                    | The unit tests (`src/**/*.test.{ts,tsx}`), with Vitest in jsdom           |
+| `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`        |
 | `npm run test:watch`          | The unit tests again on every save                                        |
 | `npm run test:e2e`            | Every Playwright test, against the built Storybook                        |
 | `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)              |
