@@ -2,6 +2,7 @@ import { tokenClass } from '../../code-editor/languages'
 import { splitSearchParts } from '../../code-editor/find-replace/find-replace-model'
 import { SIGN, tone } from '../tone'
 import type { Side, SideKind } from '../tone'
+import { SearchMark } from '../../code-editor/find-replace/search-mark'
 
 /** One line's syntax colours, with diff and find matches layered independently. */
 export function Tokens({
@@ -27,13 +28,9 @@ export function Tokens({
       </span>
     )
     return matched ? (
-      <mark
-        key={i}
-        data-current-search={current || undefined}
-        className={`rounded-[2px] text-inherit ${current ? 'bg-brand-solid/35 ring-1 ring-brand-fg' : 'bg-caution/35'}`}
-      >
+      <SearchMark key={i} current={current}>
         {contents}
-      </mark>
+      </SearchMark>
     ) : (
       <span key={i}>{contents}</span>
     )
