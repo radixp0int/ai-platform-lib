@@ -126,8 +126,13 @@ const PILL = {
   done: 'bg-white/12 text-brand-100',
 }
 
-const bandButton =
-  'inline-flex h-8 items-center gap-1.5 rounded-control border border-white/25 bg-white/6 px-3 text-[13px] font-extrabold text-white transition hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+// The band's buttons. The shared part sets no side padding: two utilities of one
+// kind on one element are settled by stylesheet order, not by which was written
+// last, so each shape adds its own.
+const bandBase =
+  'inline-flex h-8 items-center gap-1.5 rounded-control border border-white/25 bg-white/6 text-[13px] font-extrabold text-white transition hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+const bandButton = `${bandBase} px-3`
+const bandIconButton = `${bandBase} w-8 shrink-0 justify-center`
 
 export function WorkflowRunPage({
   run: given = VENDOR_RUN,
@@ -181,9 +186,9 @@ export function WorkflowRunPage({
           />
           {state === 'loading' ? (
             <div role="status" aria-label="Loading the run" className="mt-3 flex flex-col gap-2.5">
-              <Skeleton className="h-6 w-80 max-w-full bg-white/15" />
-              <Skeleton className="h-3.5 w-[28rem] max-w-full bg-white/10" />
-              <Skeleton className="h-1.5 w-[30rem] max-w-full bg-white/10" />
+              <Skeleton className="h-6 w-80 max-w-full !bg-white/15" />
+              <Skeleton className="h-3.5 w-[28rem] max-w-full !bg-white/10" />
+              <Skeleton className="h-1.5 w-[30rem] max-w-full !bg-white/10" />
             </div>
           ) : (
             <h1 className="mt-2 text-[22px] font-light">Run unavailable</h1>
@@ -393,7 +398,7 @@ export function WorkflowRunPage({
       }
       context={`${selectedStage?.name} · step ${stepsInStage.indexOf(selected) + 1} of ${stepsInStage.length}`}
       actions={stepBar(selected)}
-      className="border-0 bg-transparent shadow-none"
+      className="!border-0 !bg-transparent !shadow-none"
     />
   ) : (
     <EmptyState className="grid h-full place-items-center p-8 text-center text-[13px] text-ink-soft">
@@ -491,7 +496,7 @@ export function WorkflowRunPage({
                 aria-pressed={logOpen}
                 aria-controls="wf-run-log"
                 onClick={() => setLogOpen(!logOpen)}
-                className={`${bandButton} w-8 justify-center px-0`}
+                className={bandIconButton}
               >
                 <HistoryIcon width={14} height={14} />
               </button>
@@ -505,7 +510,7 @@ export function WorkflowRunPage({
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
-              className={`${bandButton} w-8 justify-center px-0`}
+              className={bandIconButton}
             >
               <DotsIcon width={15} height={15} />
             </button>

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../../../../tests/story'
 
 const id = (name: string) => `recipes-workflow-run--${name}`
@@ -69,6 +69,35 @@ test.describe('Recipes/Workflow run, the band', () => {
     await story.open(id('default'))
     await page.getByRole('button', { name: 'Pause run' }).click()
     await expect(page.getByRole('button', { name: 'Resume run' })).toBeVisible()
+  })
+})
+
+test.describe('Recipes/Workflow run, icons', () => {
+  /** An icon's drawn size, in pixels. */
+  const sizeOf = (button: Locator) =>
+    button.locator('svg').evaluate((svg) => {
+      const box = svg.getBoundingClientRect()
+      return [Math.round(box.width), Math.round(box.height)]
+    })
+
+  for (const width of [1440, 834]) {
+    test(`the band’s icon-only buttons draw their icons full size at ${width}`, async ({
+      story,
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await story.open(id('canvas'))
+      expect(await sizeOf(page.getByRole('button', { name: 'Run log', exact: true }))).toEqual([
+        14, 14,
+      ])
+      expect(await sizeOf(page.getByRole('button', { name: 'More actions' }))).toEqual([15, 15])
+    })
+  }
+
+  test('the search icon over the step list keeps its size', async ({ story, page }) => {
+    await story.open(id('default'))
+    const icon = steps(page).locator('label').filter({ hasText: 'Find a step' })
+    expect(await sizeOf(icon)).toEqual([14, 14])
   })
 })
 

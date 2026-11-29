@@ -158,6 +158,16 @@ export function WorkflowDiagram({
           {placed.map(({ step, column, y }) => {
             const selected = step.id === selectedId
             const current = step.id === progress?.current
+            // One shadow per state: picked keeps the live run's orange halo.
+            const ring = current
+              ? selected
+                ? 'shadow-[0_0_0_2px_var(--brand-fg),0_0_0_5px_color-mix(in_srgb,var(--notify)_25%,transparent)]'
+                : 'shadow-[0_0_0_2px_var(--notify),0_0_0_5px_color-mix(in_srgb,var(--notify)_18%,transparent)]'
+              : selected
+                ? 'shadow-[0_0_0_2px_var(--brand-fg)]'
+                : step.sometimes
+                  ? ''
+                  : 'shadow-[0_0_0_1px_var(--line)]'
             return (
               <button
                 key={step.id}
@@ -170,10 +180,8 @@ export function WorkflowDiagram({
                 className={`absolute flex items-center gap-2 overflow-hidden rounded-[8px] pr-2 text-left transition hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   step.sometimes
                     ? 'border border-dashed border-ink-soft/70 bg-panel-solid/60'
-                    : 'bg-panel-solid shadow-[0_0_0_1px_var(--line)]'
-                } ${current ? 'shadow-[0_0_0_2px_var(--notify)]!' : ''} ${
-                  selected ? 'shadow-[0_0_0_2px_var(--brand-fg)]!' : ''
-                }`}
+                    : 'bg-panel-solid'
+                } ${ring}`}
                 style={{
                   top: y,
                   height: NODE,
@@ -183,8 +191,8 @@ export function WorkflowDiagram({
               >
                 <span aria-hidden className={`w-1 shrink-0 self-stretch ${STRIPE[step.kind]}`} />
                 <span
-                  className={`min-w-0 truncate text-xs font-bold text-ink-strong ${
-                    step.kind === 'tool' ? 'font-mono font-semibold' : ''
+                  className={`min-w-0 truncate text-xs text-ink-strong ${
+                    step.kind === 'tool' ? 'font-mono font-semibold' : 'font-bold'
                   }`}
                 >
                   {step.title}

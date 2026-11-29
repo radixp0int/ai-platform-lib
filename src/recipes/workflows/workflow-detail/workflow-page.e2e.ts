@@ -75,6 +75,20 @@ test.describe('Recipes/Workflow detail, Overview', () => {
     await expect(detail(page).getByRole('group', { name: 'Produces' })).toContainText('decision')
   })
 
+  test('the live run’s step shows both that it is picked and that the run is there', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('default'))
+    const live = shape(page).getByRole('button', { name: /^Approve review memo/ })
+    const ring = () => live.evaluate((node) => getComputedStyle(node).boxShadow)
+    const picked = await ring()
+    await shape(page)
+      .getByRole('button', { name: /^Risk scoring/ })
+      .click()
+    await expect.poll(ring).not.toBe(picked)
+  })
+
   test('picking a step changes the panel, and the ends say there is nothing', async ({
     story,
     page,

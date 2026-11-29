@@ -24,7 +24,7 @@ function ActionButton({ action, name }: { action: RowActionButton; name: string 
         aria-disabled
         aria-label={`${label} (${action.disabledReason.toLowerCase()})`}
         title={action.disabledReason}
-        className="cursor-default opacity-40 hover:bg-transparent"
+        className="cursor-default opacity-40 hover:!bg-transparent"
       >
         {action.icon}
       </IconButton>

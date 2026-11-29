@@ -83,8 +83,9 @@ const PILL: Record<WorkflowStatus, PillTone> = {
 }
 
 // The columns give way by the room the grid has, not by the window: the side
-// menu takes 260px of it when open. Updated goes first (below 60rem), then Now
-// (below 46rem); Live run and the stage bar always stay. See `columns`.
+// menu takes 260px of it when open. Updated goes first (below 61rem), then Now
+// (below 53rem), where the name takes what the others leave and the stage bar
+// narrows. Live run and the stage bar always stay. See `columns`.
 
 /** The edge down a row's left side: a run that waits on a person, or one that failed. */
 const ROW_TONE: Partial<Record<WorkflowStatus, RowTone>> = {
@@ -174,7 +175,7 @@ export function WorkflowsPage({
         id: 'name',
         header: 'Workflow',
         sortKey: 'name',
-        headerClassName: '!px-2.5 w-[17.5%] @max-[46rem]:w-[22%]',
+        headerClassName: '!px-2.5 w-[17.5%] @max-[53rem]:w-auto',
         cellClassName: '!px-2.5',
         cell: (w) => (
           <span className="flex min-w-0 flex-col">
@@ -196,8 +197,9 @@ export function WorkflowsPage({
         header: 'Live run',
         sortKey: 'status',
         sortValue: (w) => STATUSES.indexOf(w.status),
-        headerClassName: '!px-2.5 w-[16.5%] @max-[46rem]:w-[20%]',
-        cellClassName: '!px-2.5',
+        // Wide enough for the longest pill, which names who a run waits on.
+        headerClassName: '!px-1.5 w-40',
+        cellClassName: '!px-1.5',
         cell: (w) => (
           <span className="flex min-w-0 flex-col items-start gap-1">
             <Pill size="sm" tone={PILL[w.status]} dot>
@@ -229,7 +231,7 @@ export function WorkflowsPage({
       {
         id: 'progress',
         header: 'Progress',
-        headerClassName: '!px-2.5 w-35',
+        headerClassName: '!px-2.5 w-35 @max-[53rem]:w-26',
         cellClassName: '!px-2.5',
         cell: (w) => (
           <span className="flex min-w-0 flex-col gap-1.5">
@@ -248,8 +250,8 @@ export function WorkflowsPage({
       {
         id: 'now',
         header: 'Now',
-        headerClassName: '!px-2.5 @max-[46rem]:hidden',
-        cellClassName: '!px-2.5 @max-[46rem]:hidden',
+        headerClassName: '!px-2.5 @max-[53rem]:hidden',
+        cellClassName: '!px-2.5 @max-[53rem]:hidden',
         cell: (w) => (
           <span className="flex min-w-0 flex-col">
             <span className="line-clamp-2 text-[13px] leading-snug font-bold text-ink-strong">
@@ -266,8 +268,8 @@ export function WorkflowsPage({
         sortType: 'number',
         // Newest first reads as descending, so the newest has the highest value.
         sortValue: (w) => -w.recency,
-        headerClassName: '!px-2.5 w-27 @max-[60rem]:hidden',
-        cellClassName: '!px-2.5 @max-[60rem]:hidden',
+        headerClassName: '!px-2.5 w-27 @max-[61rem]:hidden',
+        cellClassName: '!px-2.5 @max-[61rem]:hidden',
         cell: (w) => (
           <span className="text-[12.5px] whitespace-nowrap text-ink-soft">{w.updated}</span>
         ),
@@ -647,6 +649,8 @@ export function WorkflowsPage({
           // once the DataTable opt-in for it is on main.
           rowActionsVisible="always"
           actionsWidth="12rem"
+          // Narrow enough to fit a portrait tablet without scrolling sideways.
+          minWidth="40rem"
           rowActions={(w) => (
             <RowActions
               name={w.name}

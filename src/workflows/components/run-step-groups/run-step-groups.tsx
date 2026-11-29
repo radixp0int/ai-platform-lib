@@ -90,7 +90,7 @@ export function RunStepGroups({
     <div className={`flex min-h-0 min-w-0 flex-col ${className}`}>
       <div className="flex flex-col gap-2.5 border-b border-line px-3.5 pt-3.5 pb-3">
         <label className="flex h-9 items-center gap-2 rounded-control border border-line bg-panel-solid px-2.5 text-ink-soft focus-within:ring-2 focus-within:ring-accent">
-          <SearchIcon width={14} height={14} aria-hidden />
+          <SearchIcon width={14} height={14} aria-hidden className="shrink-0" />
           <span className="sr-only">Find a step</span>
           <input
             type="search"
@@ -207,8 +207,8 @@ export function RunStepGroups({
                           <span className="flex min-w-0 flex-col gap-0.5">
                             <span className="flex min-w-0 items-center gap-2">
                               <b
-                                className={`truncate text-[13px] font-bold text-ink-strong ${
-                                  step.mono ? 'font-mono font-semibold' : ''
+                                className={`truncate text-[13px] text-ink-strong ${
+                                  step.mono ? 'font-mono font-semibold' : 'font-bold'
                                 }`}
                               >
                                 {step.title}

@@ -188,6 +188,7 @@ test.describe('Recipes/Workflows, columns', () => {
   for (const [width, panel, updated, now] of [
     [1440, 'default', true, true],
     [1280, 'default', false, true],
+    [1180, 'tablet', true, true],
     [1024, 'tablet', false, true],
     [834, 'portrait', false, false],
   ] as const) {
@@ -197,13 +198,43 @@ test.describe('Recipes/Workflows, columns', () => {
       await expect(bodyRows(page).first()).toBeVisible()
       expect(await widthOf(page, /^Workflow/)).toBeGreaterThanOrEqual(110)
       expect(await widthOf(page, /^Live run/)).toBeGreaterThanOrEqual(110)
-      expect(await widthOf(page, /^Progress/)).toBeGreaterThanOrEqual(130)
+      // Without the Now column there is less to spare, and the stage bar narrows.
+      expect(await widthOf(page, /^Progress/)).toBeGreaterThanOrEqual(now ? 130 : 100)
       if (now) expect(await widthOf(page, /^Now/)).toBeGreaterThanOrEqual(110)
       else expect(await widthOf(page, /^Now/)).toBe(0)
       if (updated) expect(await widthOf(page, /^Updated/)).toBeGreaterThanOrEqual(90)
       else expect(await widthOf(page, /^Updated/)).toBe(0)
     })
+
+    test(`at ${width} wide every status pill is whole, so who is awaited can be read`, async ({
+      story,
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1000 })
+      await story.open(id(panel))
+      for (const name of ['Waiting on Tomás R.', 'Waiting on Owen B.']) {
+        const cut = await table(page)
+          .getByText(name, { exact: true })
+          .evaluate((node) =>
+            [node, ...node.querySelectorAll('*'), node.parentElement!].some(
+              (el) => el.scrollWidth > el.clientWidth + 1,
+            ),
+          )
+        expect(cut, name).toBe(false)
+      }
+    })
   }
+})
+
+test.describe('Recipes/Workflows, fit', () => {
+  test('on a portrait tablet the table does not scroll sideways', async ({ story, page }) => {
+    await page.setViewportSize({ width: 834, height: 1112 })
+    await story.open(id('portrait'))
+    const over = await table(page).evaluate(
+      (node) => node.parentElement!.scrollWidth - node.parentElement!.clientWidth,
+    )
+    expect(over).toBeLessThanOrEqual(0)
+  })
 })
 
 test.describe('Recipes/Workflows, row edges', () => {
