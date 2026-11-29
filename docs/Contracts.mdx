@@ -136,14 +136,27 @@ keep native browser behavior.
 optional paging/edit callbacks. `PinnedPages` reports a complete next list and
 refuses additions at its maximum. `SideMenu` takes the destinations, the ids that
 get a place in its rail, and a panel for each app that has one; the panel can be
-controlled open or folded, and neither component owns persistence. A page whose
-panel depends on its own state adds to it with `InSideMenu`, inside a
-`SideMenuSlotProvider` (the `AppShell` has one).
+controlled open or folded, and neither component owns persistence. A panel can
+list destinations as data (`sections`), each with an optional description and
+status dot, and below 1200px it slides over the page instead of pushing it. A
+page whose panel depends on its own state adds to it with `InSideMenu`, inside a
+`SideMenuSlotProvider` (the `AppShell` has one); `action` puts the page's own
+button at the end of the panel's heading.
 
-`PageHeader`, `RecordList`, `DescriptionList`, and `StatTile` preserve the
-platform pages' open layout through explicit class props. `SideDialog` uses a
-native modal dialog for focus trapping and Escape. `SlideOver` owns keyboard
-focus inside a contained drawer and returns focus to its trigger.
+`PageBand` is the title band at the top of a page: trail, title, actions, facts,
+a Details strip, and a body that lifts over its lower edge. `PageHeader`,
+`RecordList`, `DescriptionList`, and `StatTile` (without a `size`) keep an open
+layout through explicit class props; a `StatTile` with a `size` is a card.
+`SideDialog` uses a native modal dialog for focus trapping and Escape.
+`SlideOver` owns keyboard focus inside a contained drawer and returns focus to
+its trigger.
+
+## Settings and feedback
+
+`SettingsDialog` takes its sections as data, each with its content and an
+optional reset, and can control the open one. `useThemeMode(options)` keeps the
+light, dark or match-system choice under the `storageKey` the host passes.
+`Toast` draws one short message with an optional action; `useToast` times it.
 
 ## Workflows
 

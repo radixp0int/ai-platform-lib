@@ -1,7 +1,8 @@
 # DataGrid
 
 A table with its search, filters, selection and export, as one component. It
-takes every `DataTable` prop, plus these.
+takes every `DataTable` prop (row actions, row tones, rows that open and the
+rest are in the [DataTable notes](../data-table/README.md)), plus these.
 
 ```tsx
 <DataGrid
