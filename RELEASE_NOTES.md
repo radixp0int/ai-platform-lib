@@ -3,6 +3,25 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-29 — Components: the recipes’ smaller pieces are exported
+
+What the recipes drew for themselves is now components, each with stories and
+browser tests, so an app can take a piece without the screen. The recipes use
+them and look as they did.
+
+- **`ai-platform-lib`:** `LineChart` and `LineKey`, `BarList`, `ColumnChart`,
+  `RangePicker` (the Insights and Chat history date ranges, as one),
+  `GridCard`, `PageSection`, `LoadError`, `Meter`, `SplitBar` and `InfoLabel`.
+- **`ai-platform-lib/chat`:** `ConversationPanel`, `ConversationPreview`,
+  `ThreadHeader` and `ResumeList`.
+- **`ai-platform-lib/workflows`:** `WorkflowsPanel` and `WorkflowsFlyout`,
+  `RunBand` and `RunBandButton`, `LiveRunStrip`, `StepPreview` and
+  `CancelRunDialog`.
+- Data comes in as props: none of them knows the sample tenants, chats or runs.
+- Every module in the four component areas is exported, and
+  `tests/exports.test.ts` fails when one is not. README lists each new piece
+  with its folder and what it builds on.
+
 ## 2026-11-29 — Show code: the whole example
 
 - **Every component story shows the code that draws it**, on its Docs page and

@@ -19,6 +19,11 @@ plus an optional `onNavigate`, so the host decides how navigation happens.
 
 ## One folder per module
 
+Every module in the four component areas is **exported** by an entry point, so
+an app can import any piece without the screen it was drawn for;
+`tests/exports.test.ts` fails when one is not. A sub-component nested inside a
+module is its parent's to publish or keep.
+
 Every component is one folder, and the folder is the unit you copy when a
 component moves somewhere else.
 
