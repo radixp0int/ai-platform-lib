@@ -3,6 +3,26 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-29 — Toast, SectionLabel sizes and less repeated code
+
+- **New primitive:** `Toast` with `useToast` (and `ToastProps`) in
+  `ai-platform-lib`, under **Primitives / Toast**. It is the short line the
+  recipes showed in the corner, and Chat history's bar with an Undo.
+- **SectionLabel** takes a `size` (`md`, `sm`, `xs`) and an `as` element,
+  passes other attributes through, and has an `inherit` tone for dark
+  surfaces. Its defaults are unchanged. Menus, filters and recipes that wrote
+  the same small caps heading by hand now use it.
+- **No public export is removed** and no component's props change otherwise.
+- Behind the same props, one copy now instead of two or three: CodeEditor and
+  DiffViewer's find and replace, Tab and Enter rules and match highlight; the
+  way HoverCard, Tooltip and the date popover follow their anchor; the two
+  date fields' labels and calendar button; the workflow node styles.
+- HoverCard and the date popover now also move when their anchor changes
+  width, as Tooltip did.
+- Recipes only: the app shell no longer keeps editable tenant state or passes
+  settings callbacks to a hosted page, and the recipes share their tablet
+  viewports, the cancel run dialog and the load error.
+
 ## 2026-11-29 — Recipes: one area, and the old ones removed
 
 **Recipes** now holds one entry per screen: Overview, Chat, Chat history,
