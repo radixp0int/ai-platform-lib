@@ -11,14 +11,12 @@
 // The workflow comes in as data, so a real one swaps the fixture for a request.
 import { useState, type ReactNode } from 'react'
 import { PageBand } from '../../../components/page-header'
-import { Alert } from '../../../primitives/alert'
 import { Button, ButtonLink } from '../../../primitives/button'
 import { EmptyState } from '../../../primitives/empty-state'
-import { ArrowRightIcon, PencilIcon, PlayIcon } from '../../../primitives/icons'
+import { PencilIcon, PlayIcon } from '../../../primitives/icons'
 import { Skeleton } from '../../../primitives/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../primitives/tabs'
 import { RunContract } from '../../../workflows/components/run-contract'
-import { StageProgress } from '../../../workflows/components/stage-progress'
 import { StartRunDialog } from '../../../workflows/components/start-run-dialog'
 import type { StageStatus } from '../../../workflows/components/types'
 import {
@@ -38,6 +36,7 @@ import {
 } from '../../../workflows/components/workflow-spec'
 import { WorkflowStepCard } from '../../../workflows/components/workflow-step-card'
 import { WorkflowVersions } from '../../../workflows/components/workflow-versions'
+import { LiveRunStrip } from '../../../workflows/components/live-run-strip'
 import { Toast, useToast } from '../../../primitives/toast'
 import { VENDOR_CONTRACT_LIVE, VENDOR_CONTRACT_SPEC } from '../fixtures/vendor-contract-review'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
@@ -47,7 +46,7 @@ import { LoadError } from '../../../components/load-error'
 export type WorkflowTab = 'overview' | 'runs' | 'versions'
 
 /** The run the workflow has going: its number, what it is about and what it waits on. */
-type LiveRunStrip = {
+type LiveRun = {
   runId: string
   subject: string
   /** "Stage 4 of 5, Approve · waiting on you, due in 3h 40m" */
@@ -60,7 +59,7 @@ type LiveRunStrip = {
   progress: DiagramProgress
 }
 
-const VENDOR_LIVE: LiveRunStrip = {
+const VENDOR_LIVE: LiveRun = {
   runId: '4821',
   subject: 'Harbor Street Supply Co.',
   line: 'Stage 4 of 5, Approve · waiting on you, due in 3h 40m',
@@ -73,7 +72,7 @@ export type WorkflowPageProps = {
   /** The workflow to show. Defaults to the vendor contract review. */
   spec?: WorkflowSpec
   /** Its live run, or `null` for none. */
-  live?: LiveRunStrip | null
+  live?: LiveRun | null
   /** `loading` draws the page's frame; `unavailable` says it couldn't be loaded. */
   state?: RecipeState
   /** The tab to open on. */
@@ -218,42 +217,16 @@ export function WorkflowPage({
     >
       <div className="flex min-w-0 flex-col gap-4">
         {live && (
-          <Alert
-            variant="bar"
-            tone={live.needsYou ? 'warning' : 'info'}
-            icon={false}
-            role="region"
-            aria-label="Live run"
-            title={`Live run · ${live.subject}`}
-          >
-            <span className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-2.5">
-              <span className="flex min-w-[14rem] flex-1 flex-col gap-1.5">
-                <StageProgress
-                  label={`Stage ${live.stagesDone + 1} of ${spec.stages.length}`}
-                  segments={segments}
-                  current={live.needsYou ? 'waiting' : 'running'}
-                  className="w-44"
-                />
-                <span className="text-[12.5px]">{live.line}</span>
-              </span>
-              {live.needsYou && (
-                <ButtonLink
-                  variant="primary"
-                  size="sm"
-                  href={links.run(row, { view: 'details', step: live.progress.current })}
-                >
-                  Review
-                </ButtonLink>
-              )}
-              <ButtonLink variant="secondary" size="sm" href={detailsHref!}>
-                Run details
-              </ButtonLink>
-              <ButtonLink variant="ghost" size="sm" href={links.run(row, { view: 'canvas' })}>
-                Open live run
-                <ArrowRightIcon width={13} height={13} />
-              </ButtonLink>
-            </span>
-          </Alert>
+          <LiveRunStrip
+            subject={live.subject}
+            line={live.line}
+            segments={segments}
+            stageLabel={`Stage ${live.stagesDone + 1} of ${spec.stages.length}`}
+            needsYou={live.needsYou}
+            reviewHref={links.run(row, { view: 'details', step: live.progress.current })}
+            detailsHref={detailsHref!}
+            liveHref={links.run(row, { view: 'canvas' })}
+          />
         )}
 
         <section aria-label="Workflow" className={`${card} min-w-0`}>
