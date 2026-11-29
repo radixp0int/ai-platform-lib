@@ -1,4 +1,5 @@
 import type { GlanceStage, GlanceState, GlanceStep } from './types'
+import { plural } from '../../../lib/plural'
 
 // Which stages and steps the runs list shows when a run is too long to list
 // them all. Plain functions, so the rules can be read and tested on their own.
@@ -63,7 +64,7 @@ export function windowSteps(steps: GlanceStep[]): Windowed<GlanceStep>[] {
 
 /** "Approve · 2 of 3 steps" when one step holds the stage; "Diagnose · 3 steps" while several run. */
 export function chainHeading(stage: GlanceStage | undefined, steps: GlanceStep[]): string {
-  const n = `${steps.length} step${steps.length === 1 ? '' : 's'}`
+  const n = plural(steps.length, 'step')
   const current = steps.flatMap((step, i) => (ACTIVE.includes(step.state) ? [i] : []))
   const lead = stage ? `${stage.name} · ` : ''
   if (current.length === 1 && steps[current[0]].state !== 'running') {

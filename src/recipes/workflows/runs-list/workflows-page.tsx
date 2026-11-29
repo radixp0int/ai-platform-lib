@@ -58,6 +58,7 @@ import {
 } from '../fixtures/workflows'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
+import { plural } from '../../../lib/plural'
 
 export type WorkflowsPageProps = {
   /** The rows to list. Defaults to the ten authored workflows; `[]` is the empty state. */
@@ -140,8 +141,6 @@ function segments(row: WorkflowRow): StageStatus[] {
     stage.state === 'done' ? 'done' : stage.state === 'queued' ? 'upcoming' : 'current',
   )
 }
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export function WorkflowsPage({
   workflows = WORKFLOWS,

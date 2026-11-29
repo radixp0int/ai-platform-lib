@@ -1,6 +1,7 @@
 import { formatDuration, type TraceStageState } from '../run-trace'
 import type { StepStatus } from '../types'
 import type { TraceStageStripProps } from './types'
+import { plural } from '../../../lib/plural'
 // A run's stages as a row of tiles: where each one stands, how many steps are
 // in it, how long it took, and one small bar per step so the shape of the stage
 // reads before any of it is opened. Picking a tile opens that stage's steps.
@@ -28,8 +29,6 @@ const MARK: Record<StepStatus, string> = {
   skipped: 'bg-ink-soft/40',
   queued: 'border border-dashed border-ink-soft/70',
 }
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export function TraceStageStrip({
   stages,

@@ -40,6 +40,7 @@ import {
   type Plan,
   type Region,
 } from './tenants.fixtures'
+import { plural } from '../../lib/plural'
 
 /** A tenant this close to its seat count is "nearly full". */
 const NEARLY_FULL = 0.9
@@ -66,8 +67,6 @@ const EXPORT_COLUMNS: ExportColumn<Org>[] = [
 ]
 
 const NO_DATES: DateRange = { from: null, to: null }
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-
 function Seats({ org }: { org: Org }) {
   const share = org.seats ? org.seatsUsed / org.seats : 0
   return (

@@ -33,6 +33,7 @@ import { usePlatform } from '../app-shell/platform-context'
 import { ChatPanel } from '../chat/chat-panel'
 import { SectionLabel } from '../../primitives/section-label'
 import { Toast, useToast } from '../../primitives/toast'
+import { plural } from '../../lib/plural'
 
 /** How the page's list came back. The stories show each one. */
 export type HistoryLoad = 'ready' | 'loading' | 'error' | 'empty'
@@ -542,9 +543,7 @@ function Preview({
           {c.area}
         </Pill>
         <span>{c.messages} messages</span>
-        <span>
-          {c.sources.length} {c.sources.length === 1 ? 'source' : 'sources'}
-        </span>
+        <span>{plural(c.sources.length, 'source')}</span>
         <span>Updated {whenLabel(c)}</span>
       </div>
       {renaming ? (

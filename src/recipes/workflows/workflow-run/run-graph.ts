@@ -6,6 +6,7 @@ import { summarizeStages, type RunTrace } from '../../../workflows/components/ru
 import { placeRun, type LogEntry, type RunGraph } from '../../../workflows/engine'
 import type { WireStage, WireStep } from '../../../workflows/engine/wireProtocol'
 import type { RunRecord } from '../fixtures/runs'
+import { plural } from '../../../lib/plural'
 
 /** The kit's stage states: done, the one the run is on, and those still to come. */
 export function stageStates(trace: RunTrace): WireStage['status'][] {
@@ -54,7 +55,7 @@ export function graphOf(run: RunRecord): { graph: RunGraph; statuses: StatusMap 
     return {
       id: stage.id,
       name: stage.name,
-      sub: `${count} step${count === 1 ? '' : 's'}`,
+      sub: plural(count, 'step'),
       status: states[i],
     }
   })

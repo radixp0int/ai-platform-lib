@@ -10,6 +10,7 @@ import type { BlueprintStep, FlowBlueprintProps } from './types'
 // and a ten-stage run both fill the row they are given.
 import { StageMarker } from '../stage-marker'
 import type { StepStatus } from '../types'
+import { STEP_BAR } from '../node-style'
 
 const LABEL_H = 30
 const BAR_H = 10
@@ -18,17 +19,6 @@ const PAD_Y = 16
 /** A bar's left edge and width within its column, out of 100. */
 const BAR_X = 22
 const BAR_W = 56
-
-const BAR: Record<StepStatus, string> = {
-  done: 'bg-accent',
-  approved: 'bg-accent',
-  running: 'bg-brand-solid ring-2 ring-accent/30',
-  waiting: 'bg-notify ring-2 ring-notify/25',
-  failed: 'bg-danger-solid',
-  changes: 'bg-ink-soft',
-  queued: 'border border-dashed border-ink-soft/70 bg-panel-solid',
-  skipped: 'border border-dashed border-ink-soft/45 bg-panel-solid',
-}
 
 type Line = 'done' | 'active' | 'pending' | 'skipped'
 
@@ -175,7 +165,7 @@ export function FlowBlueprint({
           className={`absolute rounded-[4px] ${
             definition
               ? BAR_DEFINITION[step.status === 'queued' ? 'queued' : 'done']
-              : BAR[step.status]
+              : STEP_BAR[step.status]
           }`}
           style={{
             top: step.y,

@@ -5,14 +5,13 @@ import { KindIcon } from '../kind-icon'
 import { stepCount, type WorkflowStageSpec } from '../workflow-spec'
 import { WorkflowStepCard } from '../workflow-step-card'
 import type { WorkflowStageListProps } from './types'
+import { plural } from '../../../lib/plural'
 // What each stage does, one row per stage: its number, name and usual time, the
 // steps in it as small chips, and a chevron that opens the stage to say what it is
 // for and show each step as a card.
 //
 // A list of disclosure buttons (`aria-expanded`) rather than an accordion widget,
 // since any number can be open at once and "Expand all" is a normal thing to want.
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 const ROW =
   'grid w-full grid-cols-[2.5rem_minmax(0,9.5rem)_minmax(0,1fr)_4.75rem_1.25rem] items-start gap-x-3.5 border-0 bg-transparent py-3.5 pr-2 pl-1 text-left max-md:grid-cols-[2rem_minmax(0,1fr)_4.25rem_1.25rem] max-md:gap-y-2'
