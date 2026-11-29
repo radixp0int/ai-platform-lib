@@ -145,6 +145,9 @@ export function TenantsGrid({
       searchLabel="Search and filter tenants"
       caption="Tenants"
       columns={COLUMNS}
+      // Sized so every header and date fits beside a docked panel; a narrower
+      // card scrolls sideways rather than clipping them.
+      minWidth="800px"
       rows={pageRows}
       rowId={(t) => t.id}
       rowLabel={(t) => t.name}

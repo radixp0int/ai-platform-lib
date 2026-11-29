@@ -12,7 +12,7 @@ test.describe('TenantSwitcher', () => {
   test('the button says which tenant is current', async ({ story, page }) => {
     await story.open('components-tenant-switcher--two-tenants')
     await expect(
-      page.getByRole('button', { name: 'Switch tenant. Current tenant: Alderfinch Treasury' }),
+      page.getByRole('button', { name: 'Switch tenant. Current tenant: Alderfinch Group' }),
     ).toBeVisible()
   })
 
@@ -61,13 +61,13 @@ test.describe('TenantSwitcher', () => {
     await story.open('components-tenant-switcher--platform-admin')
     const list = await open(page)
     await expect(list.getByRole('button', { name: 'Edit Alderfinch Retail' })).toBeAttached()
-    await expect(list.getByRole('button', { name: 'Edit Alderfinch Treasury' })).toHaveCount(0)
+    await expect(list.getByRole('button', { name: 'Edit Alderfinch Group' })).toHaveCount(0)
     await expect(list.getByText('Current tenant')).toBeAttached()
   })
 
   test('read-only, it is a label and not a control', async ({ story, page }) => {
     const root = await story.open('components-tenant-switcher--read-only')
-    await expect(root).toContainText('Alderfinch Treasury')
+    await expect(root).toContainText('Alderfinch Group')
     await expect(page.getByRole('button')).toHaveCount(0)
   })
 })

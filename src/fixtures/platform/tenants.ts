@@ -36,9 +36,9 @@ const ALL: SpaceId[] = ['chat', 'workflows', 'insights', 'ingestion']
 
 export const INITIAL_TENANTS: Tenant[] = [
   {
-    id: 'alderfinch-treasury',
-    name: 'Alderfinch Treasury',
-    initials: 'AT',
+    id: 'alderfinch-group',
+    name: 'Alderfinch Group',
+    initials: 'AG',
     spaces: ALL,
     status: 'active',
     contact: 'Dana Whitfield',
@@ -190,7 +190,7 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
 ]
 
-export const DEFAULT_TENANT_ID = 'alderfinch-treasury'
+export const DEFAULT_TENANT_ID = 'alderfinch-group'
 
 /** "Chat, Workflows" — the one-line summary under a tenant's name. */
 export function describeSpaces(spaces: SpaceId[]): string {

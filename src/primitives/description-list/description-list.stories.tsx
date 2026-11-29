@@ -25,7 +25,7 @@ export const SplitRows: Story = {
       ['Run', 'Commercial loan review'],
       ['Stage', 'Approve'],
       ['Requested by', 'Dana Whitfield, Credit analyst'],
-      ['Tenant', 'Alderfinch Treasury'],
+      ['Tenant', 'Alderfinch Group'],
     ],
     className: 'flex w-80 flex-col text-sm',
     rowClassName: 'flex justify-between gap-4 py-1.5',

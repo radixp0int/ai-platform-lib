@@ -62,6 +62,7 @@ export const COLUMNS: Column<Tenant>[] = [
     id: 'contact',
     header: 'Primary contact',
     sortKey: 'contact',
+    width: '184px',
     hideBelow: 'lg',
     cell: (t) => <span className="block truncate">{t.contact}</span>,
   },

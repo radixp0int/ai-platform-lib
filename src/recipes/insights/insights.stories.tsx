@@ -3,7 +3,7 @@ import { AppShell } from '../app-shell'
 import { RECIPE_VIEWPORTS } from '../recipe-viewports'
 import { InsightsPage } from './insights-page'
 
-const base = '/t/alderfinch-treasury'
+const base = '/t/alderfinch-group'
 
 const meta = {
   title: 'Recipes/Insights',

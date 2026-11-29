@@ -53,8 +53,8 @@ export const TwoLevels: Story = {
 export const ThreeLevels: Story = {
   args: {
     items: [
-      { label: 'Workflows', href: '/t/alderfinch-treasury/workflows' },
-      { label: 'Commercial loan review', href: '/t/alderfinch-treasury/workflows/loan-review' },
+      { label: 'Workflows', href: '/t/alderfinch-group/workflows' },
+      { label: 'Commercial loan review', href: '/t/alderfinch-group/workflows/loan-review' },
       { label: 'Harbor Street Bakery · $450,000' },
     ],
   },
@@ -133,7 +133,7 @@ export const OnABrandBand: Story = {
 /** A host's router takes the click, so the page does not reload. */
 export const WithARouter: Story = {
   args: {
-    items: [{ label: 'Workflows', href: '/t/alderfinch-treasury/workflows' }, { label: 'Run 41' }],
+    items: [{ label: 'Workflows', href: '/t/alderfinch-group/workflows' }, { label: 'Run 41' }],
   },
   decorators: [
     (Story) => (

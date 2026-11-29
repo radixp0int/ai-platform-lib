@@ -6,7 +6,7 @@ const meta = {
   title: 'Recipes/Overview',
   component: AppShell,
   parameters: { layout: 'fullscreen', viewport: { options: RECIPE_VIEWPORTS } },
-  args: { initialPath: '/t/alderfinch-treasury/home' },
+  args: { initialPath: '/t/alderfinch-group/home' },
 } satisfies Meta<typeof AppShell>
 export default meta
 type Story = StoryObj<typeof meta>

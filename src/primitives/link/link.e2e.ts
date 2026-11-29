@@ -5,7 +5,7 @@ test.describe('Link', () => {
     await story.open('primitives-link--playground')
     await expect(page.getByRole('link', { name: 'Open Tasks' })).toHaveAttribute(
       'href',
-      '/t/alderfinch-treasury/tasks',
+      '/t/alderfinch-group/tasks',
     )
   })
 
@@ -16,7 +16,7 @@ test.describe('Link', () => {
     await story.open('primitives-link--under-a-provider')
     const before = page.url()
     await page.getByRole('link', { name: 'Tasks' }).click()
-    await expect(page.locator('#storybook-root code')).toHaveText('/t/alderfinch-treasury/tasks')
+    await expect(page.locator('#storybook-root code')).toHaveText('/t/alderfinch-group/tasks')
     expect(page.url()).toBe(before)
   })
 
@@ -26,15 +26,13 @@ test.describe('Link', () => {
     await page.getByRole('link', { name: 'Runs' }).click({ modifiers: ['ControlOrMeta'] })
     await (await opened).close()
     // The provider was not asked, so the address on this page did not change.
-    await expect(page.locator('#storybook-root code')).toHaveText('/t/alderfinch-treasury/home')
+    await expect(page.locator('#storybook-root code')).toHaveText('/t/alderfinch-group/home')
   })
 
   test('Enter follows a focused link through the same handler', async ({ story, page }) => {
     await story.open('primitives-link--under-a-provider')
     await page.getByRole('link', { name: 'Runs' }).focus()
     await page.keyboard.press('Enter')
-    await expect(page.locator('#storybook-root code')).toHaveText(
-      '/t/alderfinch-treasury/workflows',
-    )
+    await expect(page.locator('#storybook-root code')).toHaveText('/t/alderfinch-group/workflows')
   })
 })

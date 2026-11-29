@@ -58,7 +58,7 @@ const TASKS: Task[] = [
   { id: 'elevated-access', title: 'Approve elevated access', run: RUNS[1], stage: 'Compliance' },
 ]
 
-const OWNER = 'alderfinch-treasury'
+const OWNER = 'alderfinch-group'
 
 const owns = (tenant: Tenant) => tenant.id === OWNER && tenant.spaces.includes('workflows')
 

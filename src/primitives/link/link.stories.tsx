@@ -9,7 +9,7 @@ const meta = {
   title: 'Primitives/Link',
   component: Link,
   tags: ['autodocs'],
-  args: { href: '/t/alderfinch-treasury/tasks', children: 'Open Tasks' },
+  args: { href: '/t/alderfinch-group/tasks', children: 'Open Tasks' },
   parameters: {
     docs: {
       description: {
@@ -65,7 +65,7 @@ export const PlainRow: Story = {
  */
 export const UnderAProvider: Story = {
   render: function UnderAProviderStory() {
-    const [path, setPath] = useState('/t/alderfinch-treasury/home')
+    const [path, setPath] = useState('/t/alderfinch-group/home')
     return (
       <NavigateProvider
         value={(href, event) => {
@@ -78,9 +78,9 @@ export const UnderAProvider: Story = {
             Current address: <code className="text-ink-strong">{path}</code>
           </span>
           <div className="flex gap-5">
-            <Link href="/t/alderfinch-treasury/home">Home</Link>
-            <Link href="/t/alderfinch-treasury/tasks">Tasks</Link>
-            <Link href="/t/alderfinch-treasury/workflows">Runs</Link>
+            <Link href="/t/alderfinch-group/home">Home</Link>
+            <Link href="/t/alderfinch-group/tasks">Tasks</Link>
+            <Link href="/t/alderfinch-group/workflows">Runs</Link>
           </div>
         </div>
       </NavigateProvider>

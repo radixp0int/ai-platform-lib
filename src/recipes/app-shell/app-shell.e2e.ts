@@ -58,7 +58,7 @@ test.describe('App shell — the Finals 2.0 frame', () => {
     await story.open('recipes-overview--default')
     const bar = page.getByRole('banner').first()
     const logo = (await bar.getByRole('link', { name: /go to Home/ }).boundingBox())!
-    const switcher = (await bar.getByRole('button', { name: /Alderfinch Treasury/ }).boundingBox())!
+    const switcher = (await bar.getByRole('button', { name: /Alderfinch Group/ }).boundingBox())!
     expect(switcher.x).toBeGreaterThan(logo.x + logo.width)
     expect(switcher.x).toBeLessThan(logo.x + logo.width + 60)
     await expect(bar.getByRole('navigation', { name: /pinned/i })).toHaveCount(0)

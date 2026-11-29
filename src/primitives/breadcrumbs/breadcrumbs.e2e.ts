@@ -20,7 +20,7 @@ test.describe('Breadcrumbs', () => {
     await expect(root.getByRole('link')).toHaveCount(2)
     await expect(root.getByRole('link', { name: 'Workflows' })).toHaveAttribute(
       'href',
-      '/t/alderfinch-treasury/workflows',
+      '/t/alderfinch-group/workflows',
     )
     await expect(root.getByText('Harbor Street Bakery · $450,000')).toHaveAttribute(
       'aria-current',

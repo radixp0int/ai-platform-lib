@@ -30,6 +30,6 @@ test.describe('Avatar', () => {
     await story.open('primitives-avatar--playground')
     expect(await radius('CS')).toBeGreaterThanOrEqual(0.5)
     await story.open('primitives-avatar--square')
-    expect(await radius('AT')).toBeLessThan(0.5)
+    expect(await radius('AG')).toBeLessThan(0.5)
   })
 })

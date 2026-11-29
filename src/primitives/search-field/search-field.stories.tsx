@@ -24,7 +24,7 @@ export const Disabled: Story = {
 }
 
 const TENANTS = [
-  'Alderfinch Treasury',
+  'Alderfinch Group',
   'Alderfinch Retail',
   'Harbor Street Credit Union',
   'Crestview Bank',
