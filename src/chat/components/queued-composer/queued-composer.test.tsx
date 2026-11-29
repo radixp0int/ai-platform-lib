@@ -1,14 +1,14 @@
 import { fireEvent, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { queue, suggestions } from '../../../fixtures/chat'
+import { queue, suggestions } from '../../fixtures/chat'
 import { QueuedComposer } from './queued-composer'
 import type { QueuedComposerProps } from './types'
 import { useFollowedThread } from './use-followed-thread'
 
 const scrollToBottom = vi.hoisted(() => vi.fn<() => void>())
 
-vi.mock('../../../../hooks/useStickToBottom', () => ({
+vi.mock('../../../hooks/useStickToBottom', () => ({
   useStickToBottom: () => ({ scrollToBottom }),
 }))
 
@@ -82,9 +82,9 @@ describe('QueuedComposer', () => {
 
 describe('useFollowedThread', () => {
   it.each([
-    ['onSubmit', (followed: QueuedComposerProps) => followed.onSubmit('a')],
-    ['onSendNow', (followed: QueuedComposerProps) => followed.onSendNow('a')],
-    ['chain.run', (followed: QueuedComposerProps) => followed.chain.run()],
+    ['onSubmit', (controls: QueuedComposerProps) => controls.onSubmit('a')],
+    ['onSendNow', (controls: QueuedComposerProps) => controls.onSendNow('a')],
+    ['chain.run', (controls: QueuedComposerProps) => controls.chain.run()],
   ])('%s runs, then brings the question into view', (name, call) => {
     const order: string[] = []
     scrollToBottom.mockImplementation(() => order.push('scroll'))
@@ -94,7 +94,7 @@ describe('useFollowedThread', () => {
       chain: { ...props().chain, run: () => order.push('chain.run') },
     })
     const { result } = renderHook(() => useFollowedThread(given))
-    call(result.current.followed)
+    call(result.current.controls)
     expect(order).toEqual([name, 'scroll'])
   })
 })

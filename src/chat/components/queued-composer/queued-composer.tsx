@@ -1,13 +1,13 @@
 import { useRef } from 'react'
-import { QueueDock, QueueDraft, type QueueDockHandle } from '../../queue-dock'
-import { Composer } from '../composer'
-import type { ComposerProps } from '../types'
+import { Composer, type ComposerProps } from '../composer'
+import { QueueDock, QueueDraft, type QueueDockHandle } from '../queue-dock'
 import type { QueuedComposerProps } from './types'
 
 /**
  * The composer with its send queue parked on top, wired to each other: the
  * draft shows as the dock's ghost row, Up on an empty box reaches into the
- * queue, and Cmd/Ctrl+Enter sends now.
+ * queue, and Cmd/Ctrl+Enter sends now. It draws no element of its own, so the
+ * surface around it sets the width and spacing.
  */
 export function QueuedComposer({
   busy,

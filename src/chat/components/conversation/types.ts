@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { type AskedOverChip, type AskedOverScope, type Message } from '../../engine/types'
-import type { QueueControls } from '../composer/queued-composer'
+import type { QueueControls } from '../queued-composer'
 import type { MarkdownQuoteStyle } from '../markdown'
 
 export type ConversationProps = QueueControls &

@@ -3,7 +3,7 @@ import { ScrollToBottomButton } from '../../../primitives/scroll-to-bottom-butto
 import { AssistantAvatar } from '../assistant-avatar'
 import { ChatMessage } from '../chat-message'
 import { useGhostPrompt } from '../composer'
-import { QueuedComposer, useFollowedThread } from '../composer/queued-composer'
+import { QueuedComposer, useFollowedThread } from '../queued-composer'
 import { SuggestedQuestions } from '../suggestions'
 import type { ConversationProps } from './types'
 
@@ -28,11 +28,10 @@ export function Conversation({
   landing,
   notice,
   quote,
-  ...controls
+  ...given
 }: ConversationProps) {
-  const { containerRef, contentRef, atBottom, scrollToBottom, followed } =
-    useFollowedThread(controls)
-  const { busy, suggestions, onSubmit: submit } = followed
+  const { containerRef, contentRef, atBottom, scrollToBottom, controls } = useFollowedThread(given)
+  const { busy, suggestions, onSubmit: submit } = controls
   const inChat = messages.length > 0
   // Only the newest turn offers follow-ups, so branches don't stack up the thread.
   const lastId = messages[messages.length - 1]?.id
@@ -49,7 +48,7 @@ export function Conversation({
   )
   const ghost = useGhostPrompt({ items: ghostItems, enabled: !inChat && emptyDraft === '' })
 
-  const composerProps = { ...followed, typeaheadStorageKey: 'composer-typeahead:conversation' }
+  const composerProps = { ...controls, typeaheadStorageKey: 'composer-typeahead:conversation' }
   const openingComposer = (
     <QueuedComposer
       {...composerProps}

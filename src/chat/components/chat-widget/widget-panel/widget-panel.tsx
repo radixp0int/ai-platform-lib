@@ -21,11 +21,7 @@ import type {
   Source,
 } from '../../../engine/types'
 import { ChatMessage } from '../../chat-message'
-import {
-  QueuedComposer,
-  useFollowedThread,
-  type QueueControls,
-} from '../../composer/queued-composer'
+import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
 import { ReferencePanel } from '../../reference-panel'
 
 /** Host-provided profile shown in the header and greeting. */
@@ -73,12 +69,11 @@ export function WidgetPanel({
   onToggleExpand,
   onMinimize,
   onClose,
-  ...controls
+  ...given
 }: WidgetPanelProps) {
   const { appName, disclaimer } = useBranding()
-  const { containerRef, contentRef, atBottom, scrollToBottom, followed } =
-    useFollowedThread(controls)
-  const { busy, onSubmit: submit } = followed
+  const { containerRef, contentRef, atBottom, scrollToBottom, controls } = useFollowedThread(given)
+  const { busy, onSubmit: submit } = controls
   const inChat = messages.length > 0
   // Only the newest turn offers follow-ups, so branches don't stack up the thread.
   const lastId = messages[messages.length - 1]?.id
@@ -212,7 +207,7 @@ export function WidgetPanel({
           </div>
 
           <div className="px-3 pb-2">
-            <QueuedComposer {...followed} typeaheadStorageKey="composer-typeahead:widget" />
+            <QueuedComposer {...controls} typeaheadStorageKey="composer-typeahead:widget" />
             <p className="mt-1.5 text-center text-[10px] text-ink-soft/70">{disclaimer}</p>
           </div>
 
