@@ -77,7 +77,7 @@ export function WorkflowCanvas({
   const [animateEdges, setAnimateEdges] = useState(true)
 
   /* Two memos rather than one with a branch. A run with nothing folded is drawn
-     exactly where it was placed — the loan run's positions were tuned by hand —
+     exactly where it was placed — the vendor review's positions were tuned by hand —
      and must not pay for, or be moved by, the re-placement folding needs. */
   const stepGraph = useMemo(
     () => ({

@@ -25,7 +25,7 @@ export type TurnFault = {
   /** Stable machine code, when the responder supplies one. Also the identity
    *  used to dedupe a fault that arrives by both routes. */
   code?: string
-  /** Which part of the turn it came from — 'retrieval', 'tool:live_quote'. */
+  /** Which part of the turn it came from — 'retrieval', 'tool:live_price'. */
   source?: string
   /** Times it occurred, when the responder collapses repeats. */
   count?: number
@@ -247,7 +247,7 @@ export type PromptTemplate = {
 export type AskedOverChip = {
   /** Decides the chip's shape, nothing else. */
   kind: 'scope' | 'facet' | 'query' | 'custom'
-  /** The field, rendered ahead of the label: "Merchant: Delta Air Lines". */
+  /** The field, rendered ahead of the label: "Supplier: Northwind Supply". */
   prefix?: string
   label: string
   /** For a query chip: how many values it matched when this was recorded. */

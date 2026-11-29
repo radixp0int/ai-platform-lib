@@ -8,17 +8,17 @@ import type { StepIO } from './wireProtocol'
 // Three steps in a line: the trigger reads the run's inputs, `score` reads the
 // trigger, and `approve` reads both.
 const IO: Record<string, StepIO> = {
-  trigger: io('applicant:text<run; amount:money<run', 'amount:money=$450,000'),
+  trigger: io('vendor:text<run; amount:money<run', 'amount:money=$450,000'),
   score: io('amount:money<trigger', 'grade:number=4 of 10'),
   approve: io('grade:number<score; amount:money<trigger', 'decision:choice'),
 }
 const TITLES: Record<string, string> = {
-  trigger: 'Application received',
+  trigger: 'Request received',
   score: 'Risk scoring',
-  approve: 'Approve credit memo',
+  approve: 'Approve review memo',
 }
 
-function graph(inputs: Record<string, string> = { applicant: 'Harbor Street Bakery' }): RunGraph {
+function graph(inputs: Record<string, string> = { vendor: 'Harbor Street Supply' }): RunGraph {
   const steps = Object.keys(IO).map((id) => ({ id, title: TITLES[id] }))
   return {
     steps,
@@ -38,7 +38,7 @@ describe('resolveStepIO', () => {
       {
         name: 'amount',
         type: 'money',
-        source: 'Application received',
+        source: 'Request received',
         value: '$450,000',
         ready: true,
       },
@@ -60,7 +60,7 @@ describe('resolveStepIO', () => {
     const { inputs } = at({ trigger: 'done' }, 'trigger')
     expect(inputs[0]).toMatchObject({
       source: RUN_SOURCE,
-      value: 'Harbor Street Bakery',
+      value: 'Harbor Street Supply',
       ready: true,
     })
     // `amount` was optional and left empty.
@@ -115,7 +115,7 @@ describe('validateIO', () => {
     { from: 'score', to: 'approve' },
   ]
   const declared = [
-    { name: 'applicant', type: 'text' as const, required: true, description: '' },
+    { name: 'vendor', type: 'text' as const, required: true, description: '' },
     { name: 'amount', type: 'money' as const, required: false, description: '' },
   ]
 

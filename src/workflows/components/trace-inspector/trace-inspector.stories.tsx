@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import {
-  COMMERCIAL_LOAN_TRACE,
-  COMMERCIAL_LOAN_TRACE_BUREAU_FAILED,
-} from '../../fixtures/commercialLoanTrace'
+  VENDOR_REVIEW_TRACE,
+  VENDOR_REVIEW_TRACE_REGISTRY_FAILED,
+} from '../../fixtures/vendorReviewTrace'
 import { Alert } from '../../../primitives/alert'
 import { DecisionForm } from '../decision-form'
 import { SUPPORT_RUN } from '../run-step-groups/run-step-groups.fixtures'
 import { TraceInspector } from './trace-inspector'
 
-const step = (id: string, trace = COMMERCIAL_LOAN_TRACE) => trace.steps.find((s) => s.id === id)!
+const step = (id: string, trace = VENDOR_REVIEW_TRACE) => trace.steps.find((s) => s.id === id)!
 const stageName = (id: string) =>
-  COMMERCIAL_LOAN_TRACE.stages.find((s) => s.id === step(id).stageId)!.name
+  VENDOR_REVIEW_TRACE.stages.find((s) => s.id === step(id).stageId)!.name
 
 const meta = {
   title: 'Workflows/Components/Trace inspector',
@@ -27,7 +27,7 @@ const meta = {
   args: {
     step: step('memo'),
     stageName: stageName('memo'),
-    runId: COMMERCIAL_LOAN_TRACE.id,
+    runId: VENDOR_REVIEW_TRACE.id,
     onTabChange: fn(),
   },
   parameters: {
@@ -42,23 +42,23 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The credit memo: model calls mixed with two lookups, and the agent's reasoning. */
+/** The review memo: model calls mixed with two lookups, and the agent's reasoning. */
 export const AgentStep: Story = {}
 
 /** A tool that timed out. The notice says the run went on, because that is what a reader came to find out. */
 export const FailedTool: Story = {
   args: {
-    step: step('bureau', COMMERCIAL_LOAN_TRACE_BUREAU_FAILED),
-    stageName: stageName('bureau'),
+    step: step('registry', VENDOR_REVIEW_TRACE_REGISTRY_FAILED),
+    stageName: stageName('registry'),
   },
 }
 
-/** The analyst the run is waiting on: how long so far, and who was asked. */
+/** The buyer the run is waiting on: how long so far, and who was asked. */
 export const WaitingOnAPerson: Story = {
   args: { step: step('approve'), stageName: stageName('approve') },
 }
 
-/** A review this loan is too small to need. */
+/** A review this contract is too small to need. */
 export const Skipped: Story = {
   args: { step: step('senior'), stageName: stageName('senior') },
 }

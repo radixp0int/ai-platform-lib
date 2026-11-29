@@ -11,7 +11,7 @@ function TopBar({ phase, waitingCount = 1 }: { phase: RunPhase; waitingCount?: n
   return (
     <div className="@container rounded-surface border border-line bg-panel-solid">
       <RunTopBar
-        title="Commercial loan review"
+        title="Vendor contract review"
         waitingCount={waitingCount}
         phase={phase}
         onControl={fn()}

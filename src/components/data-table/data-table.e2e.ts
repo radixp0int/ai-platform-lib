@@ -45,7 +45,7 @@ test.describe('DataTable', () => {
 
   test('a row expands to show its detail', async ({ story, page }) => {
     await story.open('components-datatable--expandable-rows')
-    const toggle = page.getByRole('button', { name: 'Prosperity Bank', exact: true })
+    const toggle = page.getByRole('button', { name: 'Prosperity Labs', exact: true })
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -60,11 +60,11 @@ test.describe('DataTable', () => {
     await expect(page.getByRole('table').getByRole('columnheader')).toHaveCount(7)
     const open = page
       .getByRole('row')
-      .filter({ has: page.getByRole('button', { name: 'Crestview Bank', exact: true }) })
+      .filter({ has: page.getByRole('button', { name: 'Crestview Builders', exact: true }) })
     await expect(open).toHaveAttribute('data-open', 'true')
     const closed = page
       .getByRole('row')
-      .filter({ has: page.getByRole('button', { name: 'Prosperity Bank', exact: true }) })
+      .filter({ has: page.getByRole('button', { name: 'Prosperity Labs', exact: true }) })
     await expect(closed).toHaveAttribute('data-open', 'false')
     // The avatar is filled on the open row only.
     const fill = (row: typeof open) =>
@@ -80,13 +80,13 @@ test.describe('DataTable', () => {
     // The fade is on the group the buttons sit in, not on each button.
     const actions = (name: string) =>
       page.getByRole('button', { name: `Edit ${name}` }).locator('xpath=..')
-    await expect(actions('Crestview Bank')).toHaveCSS('opacity', '1') // open
-    await expect(actions('Prosperity Bank')).toHaveCSS('opacity', '0')
-    await page.getByRole('button', { name: 'Prosperity Bank', exact: true }).hover()
-    await expect(actions('Prosperity Bank')).toHaveCSS('opacity', '1')
+    await expect(actions('Crestview Builders')).toHaveCSS('opacity', '1') // open
+    await expect(actions('Prosperity Labs')).toHaveCSS('opacity', '0')
+    await page.getByRole('button', { name: 'Prosperity Labs', exact: true }).hover()
+    await expect(actions('Prosperity Labs')).toHaveCSS('opacity', '1')
     await page.mouse.move(0, 0)
-    await page.getByRole('button', { name: 'Edit Horizon National Bank' }).focus()
-    await expect(actions('Horizon National Bank')).toHaveCSS('opacity', '1')
+    await page.getByRole('button', { name: 'Edit Horizon Logistics' }).focus()
+    await expect(actions('Horizon Logistics')).toHaveCSS('opacity', '1')
   })
 
   test('the sorted column marks its direction in a dark arrow, with a grey one beside it', async ({
@@ -157,8 +157,8 @@ test.describe('DataTable', () => {
       await story.open('components-datatable--sorting')
       await page.getByRole('columnheader', { name: 'Name' }).getByRole('button').click()
       const sorted = await names(page)
-      // "apex Credit Union" starts with a lowercase letter and still comes first.
-      expect(sorted[0]).toBe('apex Credit Union')
+      // "apex Cooperative" starts with a lowercase letter and still comes first.
+      expect(sorted[0]).toBe('apex Cooperative')
       expect(sorted).toEqual(
         [...sorted].sort((a, b) =>
           a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }),

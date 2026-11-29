@@ -13,7 +13,7 @@ import type { FacetDensitySpec } from './facetRules'
 /** One selectable value in a group. */
 export type FacetValue = {
   value: string
-  /** Shown instead of `value`. Identifiers (loan numbers) usually have none. */
+  /** Shown instead of `value`. Identifiers (order numbers) usually have none. */
   label?: string
   /**
    * Items that would remain if this value were added to the current selection.
@@ -77,7 +77,7 @@ export type FacetGroup = {
 export type FacetSelection = Record<string, string[]>
 
 /**
- * A predicate standing in for a selection too large to enumerate — "every loan
+ * A predicate standing in for a selection too large to enumerate — "every order
  * number containing 1772". Survives a shared link and stays correct as new
  * values land, which a frozen list of 4,000 ids does not.
  */

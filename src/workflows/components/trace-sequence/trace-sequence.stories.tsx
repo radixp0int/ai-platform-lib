@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { COMMERCIAL_LOAN_TRACE } from '../../fixtures/commercialLoanTrace'
+import { VENDOR_REVIEW_TRACE } from '../../fixtures/vendorReviewTrace'
 import { TraceSequence } from './trace-sequence'
 
-const step = (id: string) => COMMERCIAL_LOAN_TRACE.steps.find((s) => s.id === id)!
+const step = (id: string) => VENDOR_REVIEW_TRACE.steps.find((s) => s.id === id)!
 
 const meta = {
   title: 'Workflows/Components/Trace sequence',
@@ -28,7 +28,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The credit memo: model calls with two tool lookups between them. */
+/** The review memo: model calls with two tool lookups between them. */
 export const Mixed: Story = {}
 
 /** One long model call and two short ones around it: the bars show where the time went. */
@@ -36,9 +36,9 @@ export const OneCallDominates: Story = {
   args: { calls: step('intake').calls!, duration: step('intake').duration! },
 }
 
-/** Reading the returns, then spreading them: the tool call comes first and sets the pace. */
+/** Reading the statements, then summarising them: the tool call comes first and sets the pace. */
 export const ToolFirst: Story = {
-  args: { calls: step('spread').calls!, duration: step('spread').duration! },
+  args: { calls: step('financials').calls!, duration: step('financials').duration! },
 }
 
 export const SingleCall: Story = {

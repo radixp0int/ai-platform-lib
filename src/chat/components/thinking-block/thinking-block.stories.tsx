@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ThinkingBlock } from './thinking-block'
 
 const TEXT =
-  'The policy sets a floor in days of forecast outflows. I need the current balance and the run rate, then compare. The Q2 report has both; the runbook matters only if a large wire is needed.'
+  'The policy sets a first-reply target in hours. I need the current median and the volume, then compare. The Q2 report has both; the runbook matters only if a large refund is needed.'
 
 const meta = {
   title: 'Chat/Components/ThinkingBlock',

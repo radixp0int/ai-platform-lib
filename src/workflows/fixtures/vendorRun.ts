@@ -1,4 +1,4 @@
-// The run this demo draws: a commercial loan review that stops on a human
+// The run this demo draws: a vendor contract review that stops on a human
 // approval.
 //
 // This is the whole of the example. Everything else in ../components is generic, so
@@ -25,10 +25,10 @@ import { io, PEOPLE } from './io-spec'
  * What this example puts in the detail panel. The canvas only carries it.
  *
  * It is now the shape every run uses, wire included, so it lives with the
- * protocol — this alias is kept because "LoanDetail" is what reads right in a
- * file about a loan.
+ * protocol — this alias is kept because "VendorDetail" is what reads right in a
+ * file about a vendor.
  */
-export type LoanDetail = RunDetail
+export type VendorDetail = RunDetail
 
 export const STAGES: StageSeed[] = [
   { id: 'intake', name: 'Intake', sub: '2 steps · 0:48', status: 'done' },
@@ -50,9 +50,9 @@ export const STAGE_LANES: Record<string, { x: number; w: number }> = {
 export const INITIAL_STATUS: StatusMap = {
   trigger: 'done',
   intake: 'done',
-  bureau: 'done',
-  spread: 'done',
-  kyc: 'done',
+  registry: 'done',
+  financials: 'done',
+  owners: 'done',
   risk: 'done',
   memo: 'done',
   policy: 'done',
@@ -63,29 +63,29 @@ export const INITIAL_STATUS: StatusMap = {
 }
 
 const APPROVAL_TRACE: [string, string, string][] = [
-  ['0:00', 'Application received', ''],
+  ['0:00', 'Request received', ''],
   ['0:04', 'Intake agent', '44s'],
-  ['0:48', 'credit_bureau.pull', '0.8s'],
-  ['0:48', 'Spread financials', '1:12'],
-  ['0:49', 'kyc.verify', '2.1s'],
+  ['0:48', 'vendor_registry.pull', '0.8s'],
+  ['0:48', 'Review financials', '1:12'],
+  ['0:49', 'owners.verify', '2.1s'],
   ['2:00', 'Risk scoring', '38s'],
-  ['2:00', 'Draft credit memo', '1:27'],
+  ['2:00', 'Draft review memo', '1:27'],
   ['3:27', 'Policy check · 1 exception', ''],
 ]
 
-export const STEPS: StepSeed<LoanDetail>[] = [
+export const STEPS: StepSeed<VendorDetail>[] = [
   {
     id: 'trigger',
     kind: 'trigger',
     stageId: 'intake',
-    title: 'Application received',
-    meta: 'Loan portal · 9:02 AM',
+    title: 'Request received',
+    meta: 'Vendor portal · 9:02 AM',
     x: 0,
     y: 64,
     detail: {
-      summary: 'The run starts when the loan portal posts a completed application.',
+      summary: 'The run starts when the vendor portal posts a completed request.',
       rows: [
-        ['Source', 'Loan portal'],
+        ['Source', 'Vendor portal'],
         ['Received', '9:02 AM'],
         ['Documents', '6 files'],
       ],
@@ -100,7 +100,7 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     x: 0,
     y: 200,
     detail: {
-      summary: 'Classifies the application and extracts fields from uploaded documents.',
+      summary: 'Classifies the request and extracts fields from uploaded documents.',
       rows: [
         ['Extracted', '14 fields'],
         ['Documents', '6 of 6 read'],
@@ -109,51 +109,51 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     },
   },
   {
-    id: 'bureau',
+    id: 'registry',
     kind: 'tool',
     stageId: 'gather',
-    title: 'credit_bureau.pull',
+    title: 'vendor_registry.pull',
     mono: true,
-    meta: 'Score 742 · no derogatories',
+    meta: 'Rating 742 · no flags',
     x: 300,
     y: 20,
     detail: {
-      summary: 'Pulls the business credit file.',
+      summary: 'Pulls the supplier rating and any flags from the vendor registry.',
       rows: [
-        ['Business score', '742'],
-        ['Derogatories', 'None'],
+        ['Supplier rating', '742'],
+        ['Flags', 'None'],
         ['Took', '0.8s'],
       ],
     },
   },
   {
-    id: 'spread',
+    id: 'financials',
     kind: 'agent',
     stageId: 'gather',
-    title: 'Spread financials',
-    meta: '3 years · DSCR 1.38×',
+    title: 'Review financials',
+    meta: '3 years · margin cover 1.38×',
     x: 300,
     y: 200,
     detail: {
-      summary: 'Spreads three years of tax returns into the bank’s standard template.',
+      summary: 'Reads three years of statements into the standard review template.',
       rows: [
-        ['DSCR', '1.38×'],
-        ['Revenue, 2025', '−18%'],
+        ['Margin cover', '1.38×'],
+        ['Sales, 2025', '−18%'],
         ['Took', '1:12'],
       ],
     },
   },
   {
-    id: 'kyc',
+    id: 'owners',
     kind: 'tool',
     stageId: 'gather',
-    title: 'kyc.verify',
+    title: 'owners.verify',
     mono: true,
     meta: '2 of 2 owners verified',
     x: 300,
     y: 380,
     detail: {
-      summary: 'Verifies the identity of every listed beneficial owner.',
+      summary: 'Checks every listed owner against the registry.',
       rows: [
         ['Owners', '2 of 2 verified'],
         ['Took', '2.1s'],
@@ -165,14 +165,14 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     kind: 'agent',
     stageId: 'analyze',
     title: 'Risk scoring',
-    meta: 'Grade 4 of 10 · CRM v3.2',
+    meta: 'Grade 4 of 10 · model v3.2',
     x: 600,
     y: 110,
     detail: {
-      summary: 'Scores the borrower against the commercial risk model.',
+      summary: 'Scores the vendor against the risk model.',
       rows: [
         ['Risk grade', '4 of 10'],
-        ['Model', 'CRM v3.2'],
+        ['Model', 'v3.2'],
         ['Took', '38s'],
       ],
     },
@@ -181,12 +181,12 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     id: 'memo',
     kind: 'agent',
     stageId: 'analyze',
-    title: 'Draft credit memo',
+    title: 'Draft review memo',
     meta: 'Approve with conditions',
     x: 600,
     y: 290,
     detail: {
-      summary: 'Writes the credit memo and a recommendation for the analyst.',
+      summary: 'Writes the review memo and a recommendation for the buyer.',
       rows: [
         ['Recommends', 'Approve with conditions'],
         ['Memo', '7 pages'],
@@ -204,11 +204,11 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     y: 200,
     w: GATE_W,
     detail: {
-      summary: 'Routes the run by loan size and policy exceptions.',
+      summary: 'Routes the run by contract size and policy exceptions.',
       rows: [
         ['Exceptions', '1'],
-        ['Routed to', 'Analyst approval'],
-        ['Senior officer', 'Not required under $500,000'],
+        ['Routed to', 'Buyer approval'],
+        ['Senior buyer', 'Not required under $500,000'],
       ],
     },
   },
@@ -217,7 +217,7 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     kind: 'human',
     stageId: 'approve',
     initials: 'DW',
-    title: 'Approve credit memo',
+    title: 'Approve review memo',
     meta: 'Due in 3h 40m',
     // The countdown and the name are this run's, not the canvas's.
     statusLabel: '3h 40m',
@@ -233,17 +233,17 @@ export const STEPS: StepSeed<LoanDetail>[] = [
         ['If approved', 'Draft decision letter'],
       ],
       recommendation: {
-        from: 'Draft credit memo',
+        from: 'Draft review memo',
         verdict: 'Approve with conditions',
         figures: [
-          ['Loan', '$450,000'],
+          ['Contract', '$450,000'],
           ['Risk grade', '4 of 10'],
-          ['DSCR', '1.38×'],
+          ['Margin cover', '1.38×'],
         ],
       },
       exception: {
-        text: 'Guarantor credit score is 672. Policy asks for 680.',
-        mitigant: 'Mitigant in memo: 24 months of cash reserves.',
+        text: 'Parent company rating is 672. Policy asks for 680.',
+        mitigant: 'Mitigant in memo: a 60-day payment window and a quarterly review.',
       },
       trace: APPROVAL_TRACE,
     },
@@ -252,14 +252,14 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     id: 'senior',
     kind: 'human',
     stageId: 'approve',
-    title: 'Senior officer review',
-    meta: 'Only if loan ≥ $500,000',
+    title: 'Senior buyer review',
+    meta: 'Only if contract ≥ $500,000',
     x: 1174,
     y: 380,
     detail: {
-      summary: 'A second approval that only runs on larger loans.',
+      summary: 'A second approval that only runs on larger contracts.',
       rows: [
-        ['Role', 'Senior credit officer'],
+        ['Role', 'Senior buyer'],
         ['Threshold', '$500,000'],
         ['This run', 'Skipped — $450,000'],
       ],
@@ -274,7 +274,7 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     x: 1474,
     y: 200,
     detail: {
-      summary: 'Prepares the approval letter with the analyst’s conditions.',
+      summary: 'Prepares the approval letter with the buyer’s conditions.',
       rows: [
         ['Starts after', 'Your approval'],
         ['Typical time', '~40s'],
@@ -287,12 +287,12 @@ export const STEPS: StepSeed<LoanDetail>[] = [
     stageId: 'decide',
     title: 'portal.notify',
     mono: true,
-    meta: 'Emails the applicant',
+    meta: 'Emails the vendor',
     x: 1474,
     y: 380,
     detail: {
-      summary: 'Sends the decision letter to the applicant through the portal.',
-      rows: [['Sends', 'Decision letter to applicant']],
+      summary: 'Sends the decision letter to the vendor through the portal.',
+      rows: [['Sends', 'Decision letter to vendor']],
     },
   },
 ]
@@ -301,13 +301,13 @@ export const STEP_BY_ID = new Map(STEPS.map((s) => [s.id, s]))
 
 export const EDGE_SEEDS: EdgeSeed[] = [
   { from: 'trigger', to: 'intake', state: feeds('intake') },
-  { from: 'intake', to: 'bureau', state: feeds('bureau') },
-  { from: 'intake', to: 'spread', state: feeds('spread') },
-  { from: 'intake', to: 'kyc', state: feeds('kyc') },
-  { from: 'bureau', to: 'risk', state: feeds('risk') },
-  { from: 'spread', to: 'risk', state: feeds('risk') },
-  { from: 'spread', to: 'memo', state: feeds('memo') },
-  { from: 'kyc', to: 'memo', state: feeds('memo') },
+  { from: 'intake', to: 'registry', state: feeds('registry') },
+  { from: 'intake', to: 'financials', state: feeds('financials') },
+  { from: 'intake', to: 'owners', state: feeds('owners') },
+  { from: 'registry', to: 'risk', state: feeds('risk') },
+  { from: 'financials', to: 'risk', state: feeds('risk') },
+  { from: 'financials', to: 'memo', state: feeds('memo') },
+  { from: 'owners', to: 'memo', state: feeds('memo') },
   { from: 'risk', to: 'policy', state: feeds('policy') },
   { from: 'memo', to: 'policy', state: feeds('policy') },
   { from: 'policy', to: 'approve', state: feeds('approve') },
@@ -320,68 +320,68 @@ export const EDGE_SEEDS: EdgeSeed[] = [
 /** What the run was started with. */
 export const RUN_INPUT_SPECS: RunInputSpec[] = [
   {
-    name: 'application',
+    name: 'request',
     type: 'file',
     required: true,
-    description: 'The completed application and its documents.',
+    description: 'The completed request and its documents.',
   },
-  { name: 'applicant', type: 'text', required: true, description: 'The business applying.' },
-  { name: 'amount', type: 'money', required: true, description: 'How much they are asking for.' },
+  { name: 'vendor', type: 'text', required: true, description: 'The company being reviewed.' },
+  { name: 'amount', type: 'money', required: true, description: 'The contract value.' },
   {
     name: 'term_months',
     type: 'number',
     required: true,
-    description: 'The length of the loan, in months.',
+    description: 'The length of the contract, in months.',
   },
   {
-    name: 'guarantors',
+    name: 'references',
     type: 'list',
     required: false,
-    description: 'Anyone guaranteeing the loan, one per line.',
+    description: 'Anyone vouching for the vendor, one per line.',
   },
   {
-    name: 'analyst',
+    name: 'reviewer',
     type: 'person',
     required: true,
-    description: 'Who approves the credit memo.',
+    description: 'Who approves the review memo.',
     options: PEOPLE,
   },
 ]
 
 export const RUN_OUTPUT_SPECS: RunOutputSpec[] = [
   {
-    name: 'credit_memo',
+    name: 'review_memo',
     type: 'file',
     description: 'The memo and its recommendation.',
-    goesTo: 'Loan file',
+    goesTo: 'Vendor file',
   },
   {
     name: 'risk_grade',
     type: 'number',
     description: 'The grade from the risk model, 1 to 10.',
-    goesTo: 'Loan file',
+    goesTo: 'Vendor file',
   },
   {
     name: 'decision',
     type: 'choice',
     description: 'Approved, sent back or declined.',
-    goesTo: 'Loan portal',
+    goesTo: 'Vendor portal',
   },
   {
     name: 'decision_letter',
     type: 'file',
-    description: 'The letter sent to the applicant.',
-    goesTo: 'Applicant',
+    description: 'The letter sent to the vendor.',
+    goesTo: 'Vendor',
   },
 ]
 
 export const RUN_INPUTS: Record<string, string> = {
-  application: 'Harbor_Street_application.pdf',
-  applicant: 'Harbor Street Bakery LLC',
+  request: 'Harbor_Street_request.pdf',
+  vendor: 'Harbor Street Supply Co.',
   amount: '$450,000',
-  term_months: '84',
-  guarantors: 'Maria Okonjo\nDavid Okonjo',
-  analyst: 'Dana Whitfield',
+  term_months: '36',
+  references: 'Northwind Supply\nOakmont Freight',
+  reviewer: 'Dana Whitfield',
 }
 
 /**
@@ -390,27 +390,27 @@ export const RUN_INPUTS: Record<string, string> = {
  */
 export const STEP_IO: Record<string, StepIO> = {
   trigger: io(
-    'application:file<run; applicant:text<run; amount:money<run',
-    'application:file=6 documents; applicant:text=Harbor Street Bakery LLC; amount:money=$450,000',
+    'request:file<run; vendor:text<run; amount:money<run',
+    'request:file=6 documents; vendor:text=Harbor Street Supply Co.; amount:money=$450,000',
   ),
-  intake: io('application:file<trigger', 'fields:object=14 fields; owners:list=2 owners'),
-  bureau: io('fields:object<intake', 'credit_score:number=742; derogatories:list=None'),
-  spread: io('application:file<trigger', 'spread:object=3 years; dscr:number=1.38×'),
-  kyc: io('owners:list<intake', 'verified:boolean=2 of 2 owners'),
-  risk: io('credit_score:number<bureau; spread:object<spread', 'risk_grade:number=4 of 10'),
+  intake: io('request:file<trigger', 'fields:object=14 fields; owners:list=2 owners'),
+  registry: io('fields:object<intake', 'rating:number=742; flags:list=None'),
+  financials: io('request:file<trigger', 'financials:object=3 years; margin_cover:number=1.38×'),
+  owners: io('owners:list<intake', 'verified:boolean=2 of 2 owners'),
+  risk: io('rating:number<registry; financials:object<financials', 'risk_grade:number=4 of 10'),
   memo: io(
-    'spread:object<spread; dscr:number<spread; verified:boolean<kyc',
-    'credit_memo:file=7 pages; recommendation:choice=Approve with conditions',
+    'financials:object<financials; margin_cover:number<financials; verified:boolean<owners',
+    'review_memo:file=7 pages; recommendation:choice=Approve with conditions',
   ),
   policy: io(
-    'amount:money<trigger; risk_grade:number<risk; credit_memo:file<memo',
-    'route:choice=Analyst approval; exceptions:list=1 exception',
+    'amount:money<trigger; risk_grade:number<risk; review_memo:file<memo',
+    'route:choice=Buyer approval; exceptions:list=1 exception',
   ),
   approve: io(
-    'credit_memo:file<memo; risk_grade:number<risk; exceptions:list<policy',
+    'review_memo:file<memo; risk_grade:number<risk; exceptions:list<policy',
     'decision:choice; conditions:text',
   ),
-  senior: io('credit_memo:file<memo; exceptions:list<policy', 'decision:choice'),
+  senior: io('review_memo:file<memo; exceptions:list<policy', 'decision:choice'),
   letter: io('decision:choice<approve; conditions:text<approve', 'decision_letter:file'),
   notify: io('decision_letter:file<letter', 'delivery_receipt:object'),
 }
@@ -418,10 +418,10 @@ export const STEP_IO: Record<string, StepIO> = {
 /** What the approval produces once it is given. */
 export const APPROVAL_OUTPUTS: StepOutput[] = [
   { name: 'decision', type: 'choice', value: 'Approved' },
-  { name: 'conditions', type: 'text', value: 'Personal guarantee from both owners' },
+  { name: 'conditions', type: 'text', value: 'Quarterly review for the first year' },
 ]
 
-/** What the analyst's decision does to the rest of the run. */
+/** What the buyer's decision does to the rest of the run. */
 export function applyDecision(statuses: StatusMap, decision: 'approved' | 'changes'): StatusMap {
   if (decision === 'changes') {
     return { ...statuses, approve: 'changes', memo: 'running' }

@@ -40,13 +40,13 @@ export const LongTitles: Story = {
     sources: [
       {
         id: 1,
-        title: 'Liquidity policy for operating accounts, revised and approved by the board',
+        title: 'Response policy for priority tickets, revised and approved by the leadership team',
         markdown: '',
         fileType: 'PDF',
       },
       {
         id: 2,
-        title: 'Thirteen-week cash forecast including the quarterly tax payment schedule',
+        title: 'Thirteen-week staffing plan including the monthly release support schedule',
         markdown: '',
         fileType: 'XLSX',
       },

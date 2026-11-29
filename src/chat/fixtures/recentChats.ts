@@ -1,20 +1,14 @@
 /**
- * The demo's conversation history — one list, three surfaces.
+ * The demo's conversation history, as the chat menu and the recent chats panel
+ * list it. One copy, so two surfaces cannot show different sets of topics.
  *
- * The centred page's cards, the sidebar rail and the widget's Recent chats
- * panel all read from here. They used to carry three separate copies, which
- * meant a demo rehearsal could show one set of topics on the landing page and
- * a different set in the rail.
- *
- * The topics deliberately mix retail banking and treasury management: the same
- * assistant serves a branch customer asking about a rate lock and a corporate
- * treasurer chasing a positive-pay exception, and showing both in one history
- * is the fastest way to say so in a demo.
+ * The topics mix supplier and support questions: the same assistant serves
+ * someone checking an order and a team lead chasing an escalation, and showing
+ * both in one history is the quickest way to say so.
  *
  * Newest first. Ages are stored as `daysAgo` rather than as literal dates so
- * the history never goes stale between rehearsal and demo day — a hardcoded
- * "12 July" reads as a dead fixture the moment someone looks at it in
- * September.
+ * the history never goes stale: a hardcoded "12 July" reads as a dead fixture
+ * the moment someone looks at it in September.
  */
 type RecentChatSeed = {
   id: string
@@ -26,52 +20,52 @@ type RecentChatSeed = {
 
 const seeds: RecentChatSeed[] = [
   {
-    id: 'positive-pay',
-    title: 'Positive pay exceptions',
+    id: 'duplicate-invoices',
+    title: 'Duplicate invoice checks',
     snippet:
-      'Three exceptions are waiting on a pay/return decision, and the cutoff for today is 14:00 ET…',
+      'Three invoices are waiting on a pay or hold decision, and the cutoff for today is 14:00 ET…',
     daysAgo: 2,
   },
   {
-    id: 'rate-lock',
-    title: 'Mortgage rate lock timing',
+    id: 'delivery-window',
+    title: 'Delivery window for the Harbor Street order',
     snippet:
-      'A 60-day lock covers a normal closing with room to spare; the float-down is only worth it if…',
+      'A two-day window covers the usual delay with room to spare; express is only worth it if…',
     daysAgo: 3,
   },
   {
-    id: 'lockbox',
-    title: 'Lockbox remittance matching',
+    id: 'delivery-notes',
+    title: 'Matching delivery notes to orders',
     snippet:
-      'Most unmatched items here are short-pays against a single invoice rather than true exceptions…',
+      'Most unmatched items here are short deliveries against a single order rather than true errors…',
     daysAgo: 5,
   },
   {
-    id: 'sweep',
-    title: 'Sweep account thresholds',
+    id: 'reorder',
+    title: 'Stock reorder thresholds',
     snippet:
-      'Raising the target balance would have left $1.2M idle last month, against roughly $3,400 in…',
+      'Raising the reorder point would have held 400 more cartons last month, against roughly two…',
     daysAgo: 8,
   },
   {
-    id: 'overdraft',
-    title: 'Overdraft protection options',
+    id: 'escalation',
+    title: 'Escalation paths for priority tickets',
     snippet:
-      'Linking the savings account covers the gap without a fee; the line of credit only makes sense…',
+      'A named backup covers the gap without a new rota; the duty lead only needs paging if…',
     daysAgo: 13,
   },
   {
-    id: 'wire-cutoffs',
-    title: 'Wire cutoff times by currency',
+    id: 'cutoffs',
+    title: 'Order cutoff times by region',
     snippet:
-      'USD runs to 17:00 ET, but EUR and GBP close earlier because the value date follows the local…',
+      'US orders run to 17:00 ET, but Europe closes earlier because dispatch follows the local…',
     daysAgo: 20,
   },
   {
-    id: 'account-analysis',
-    title: 'Reading the account analysis statement',
+    id: 'service-report',
+    title: 'Reading the monthly service report',
     snippet:
-      'The earnings credit offsets service charges before they are billed, so the net line is what…',
+      'Service credits offset missed targets before they are billed, so the net line is what…',
     daysAgo: 27,
   },
 ]

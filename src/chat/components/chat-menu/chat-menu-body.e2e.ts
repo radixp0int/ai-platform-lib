@@ -14,7 +14,7 @@ test.describe('ChatMenuBody', () => {
   test('Recent opens to the conversations, newest first', async ({ story, page }) => {
     await story.open('chat-components-chat-menu-body--in-the-panel')
     await page.getByRole('button', { name: /^Recent/ }).click()
-    await expect(page.getByRole('button', { name: 'Positive pay exceptions' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Duplicate invoice checks' })).toBeVisible()
   })
 
   test('with no history there is nothing to list', async ({ story, page }) => {

@@ -1,9 +1,9 @@
-// The demo's tenants — one list, read by the switcher, the shell's route guard
-// and the /tenants table, so they cannot disagree about who has what.
+// The demo's tenants — one list, read by the switcher and the shell's route
+// guard, so they cannot disagree about who has what.
 //
 // The first three are the tenants the platform designs use (see
-// /designs/platform-shell). The rest are DataTablePage's fixture, so the admin
-// table and the switcher's "load more" have a list long enough to page.
+// /designs/platform-shell). The rest give the switcher's "load more" a list
+// long enough to page.
 
 /** The parts of the platform a tenant can be given. */
 export type SpaceId = 'chat' | 'workflows' | 'insights' | 'ingestion'
@@ -55,7 +55,7 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
   {
     id: 'harbor-street',
-    name: 'Harbor Street Credit Union',
+    name: 'Harbor Street Supply',
     initials: 'HS',
     spaces: ['chat', 'workflows'],
     status: 'active',
@@ -64,7 +64,7 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
   {
     id: 'crestview',
-    name: 'Crestview Bank',
+    name: 'Crestview Builders',
     initials: 'CB',
     spaces: ALL,
     status: 'active',
@@ -73,34 +73,34 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
   {
     id: 'prosperity',
-    name: 'Prosperity Bank',
-    initials: 'PB',
+    name: 'Prosperity Labs',
+    initials: 'PL',
     spaces: ['chat', 'insights'],
     status: 'active',
     contact: 'Michael Smith',
     created: '2026-03-12',
   },
   {
-    id: 'liberty-savings',
-    name: 'Liberty Savings & Loan',
-    initials: 'LS',
+    id: 'liberty-print',
+    name: 'Liberty Print & Pack',
+    initials: 'LP',
     spaces: ['chat'],
     status: 'pending',
     contact: 'Emily Brown',
     created: '2026-03-09',
   },
   {
-    id: 'horizon-national',
-    name: 'Horizon National Bank',
-    initials: 'HB',
+    id: 'horizon-logistics',
+    name: 'Horizon Logistics',
+    initials: 'HL',
     spaces: ['chat', 'workflows', 'ingestion'],
     status: 'active',
     contact: 'David Rodriguez',
     created: '2026-02-28',
   },
   {
-    id: 'capital-trust',
-    name: 'Capital Trust Bank',
+    id: 'capstone-travel',
+    name: 'Capstone Travel',
     initials: 'CT',
     spaces: ['chat'],
     status: 'suspended',
@@ -108,8 +108,8 @@ export const INITIAL_TENANTS: Tenant[] = [
     created: '2026-02-21',
   },
   {
-    id: 'integrity-financial',
-    name: 'Integrity Financial Corp.',
+    id: 'integrity-software',
+    name: 'Integrity Software Corp.',
     initials: 'IC',
     spaces: ['chat', 'workflows'],
     status: 'active',
@@ -118,8 +118,8 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
   {
     id: 'summit-community',
-    name: 'Summit Community Bank',
-    initials: 'SB',
+    name: 'Summit Community Clinics',
+    initials: 'SC',
     spaces: ['chat', 'workflows'],
     status: 'active',
     contact: 'Ashley Taylor',
@@ -127,8 +127,8 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
   {
     id: 'pinnacle',
-    name: 'Pinnacle Credit Union',
-    initials: 'PC',
+    name: 'Pinnacle Studios',
+    initials: 'PS',
     spaces: ['chat'],
     status: 'pending',
     contact: 'Daniel Okafor',
@@ -136,7 +136,7 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
   {
     id: 'granite-state',
-    name: 'Granite State Savings',
+    name: 'Granite State Solar',
     initials: 'GS',
     spaces: ['chat', 'insights'],
     status: 'active',
@@ -144,8 +144,8 @@ export const INITIAL_TENANTS: Tenant[] = [
     created: '2026-01-19',
   },
   {
-    id: 'bayshore-financial',
-    name: 'Bayshore Financial',
+    id: 'bayshore-foods',
+    name: 'Bayshore Foods',
     initials: 'BF',
     spaces: ['chat', 'workflows'],
     status: 'active',
@@ -153,26 +153,26 @@ export const INITIAL_TENANTS: Tenant[] = [
     created: '2026-01-11',
   },
   {
-    id: 'ironwood-mutual',
-    name: 'Ironwood Mutual',
-    initials: 'IM',
+    id: 'ironwood-health',
+    name: 'Ironwood Health',
+    initials: 'IH',
     spaces: ['chat'],
     status: 'suspended',
     contact: 'Helen Park',
     created: '2025-12-30',
   },
   {
-    id: 'northgate-trust',
-    name: 'Northgate Trust',
-    initials: 'NT',
+    id: 'northgate-robotics',
+    name: 'Northgate Robotics',
+    initials: 'NR',
     spaces: ALL,
     status: 'active',
     contact: 'Tomas Alvarez',
     created: '2025-12-18',
   },
   {
-    id: 'fairfield-savings',
-    name: 'Fairfield Savings',
+    id: 'fairfield-studios',
+    name: 'Fairfield Studios',
     initials: 'FS',
     spaces: ['chat'],
     status: 'pending',
@@ -181,8 +181,8 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
   {
     id: 'redstone',
-    name: 'Redstone Bancorp',
-    initials: 'RB',
+    name: 'Redstone Energy',
+    initials: 'RE',
     spaces: ['chat', 'workflows', 'insights'],
     status: 'active',
     contact: 'Owen Fitzgerald',

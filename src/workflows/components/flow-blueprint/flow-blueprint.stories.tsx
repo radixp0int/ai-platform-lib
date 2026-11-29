@@ -15,7 +15,10 @@ const meta = {
       </div>
     ),
   ],
-  args: { stages: stagesOf('loan-review'), label: 'Commercial loan review: stage 4 of 5, Approve' },
+  args: {
+    stages: stagesOf('vendor-review'),
+    label: 'Vendor contract review: stage 4 of 5, Approve',
+  },
 } satisfies Meta<typeof FlowBlueprint>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -26,8 +29,8 @@ export const WaitingOnAPerson: Story = {}
 /** Ten stages in the same width: the lanes narrow, the bars stay readable. */
 export const TenStages: Story = {
   args: {
-    stages: stagesOf('loan-origination'),
-    label: 'Commercial loan origination: stage 7 of 10, Approve',
+    stages: stagesOf('supplier-onboarding'),
+    label: 'Supplier onboarding: stage 7 of 10, Approve',
   },
 }
 
@@ -38,5 +41,8 @@ export const Running: Story = {
 
 /** No live run: the shape the next run will take. */
 export const NotStarted: Story = {
-  args: { stages: stagesOf('kyc-refresh'), label: 'KYC refresh: not started, 9 stages' },
+  args: {
+    stages: stagesOf('supplier-refresh'),
+    label: 'Supplier compliance refresh: not started, 9 stages',
+  },
 }

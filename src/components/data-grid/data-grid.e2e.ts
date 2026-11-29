@@ -38,13 +38,13 @@ test.describe('DataGrid, the search box', () => {
     await search(page).fill('bay')
     const list = suggestions(page)
     const first = list.getByRole('option').first()
-    await expect(first).toContainText('Bayshore Financial')
+    await expect(first).toContainText('Bayshore Foods')
     await expect(first).toContainText('in Name')
     await expect(list.getByRole('option', { name: /Search for/ })).toBeVisible()
     await search(page).press('Enter')
-    await expect(page.getByTitle('name is Bayshore Financial', { exact: true })).toBeVisible()
+    await expect(page.getByTitle('name is Bayshore Foods', { exact: true })).toBeVisible()
     await expect(bodyRows(page)).toHaveCount(1)
-    await expect(bodyRows(page).first()).toContainText('Bayshore Financial')
+    await expect(bodyRows(page).first()).toContainText('Bayshore Foods')
   })
 
   test('after a pick, clicking the box again brings the quick picks back', async ({
@@ -64,7 +64,7 @@ test.describe('DataGrid, the search box', () => {
     await search(page).fill('bay')
     await search(page).press('Enter')
     await search(page).press('Backspace')
-    await expect(page.getByTitle('name is Bayshore Financial', { exact: true })).toHaveCount(0)
+    await expect(page.getByTitle('name is Bayshore Foods', { exact: true })).toHaveCount(0)
   })
 })
 
@@ -142,16 +142,13 @@ test.describe('DataGrid, selection limits', () => {
   }) => {
     await story.open(id('pick-one'))
     await expect(table(page).getByRole('checkbox')).toHaveCount(0)
-    await page.getByRole('radio', { name: 'Select Crestview Bank' }).check()
-    await expect(page.getByTestId('picked')).toContainText('Crestview Bank')
+    await page.getByRole('radio', { name: 'Select Crestview Builders' }).check()
+    await expect(page.getByTestId('picked')).toContainText('Crestview Builders')
     // A click anywhere on the row picks it.
-    await bodyRows(page)
-      .filter({ hasText: 'Capital Trust Bank' })
-      .getByText('Capital Trust Bank')
-      .click()
-    await expect(page.getByRole('radio', { name: 'Select Capital Trust Bank' })).toBeChecked()
-    await expect(page.getByRole('radio', { name: 'Select Crestview Bank' })).not.toBeChecked()
-    await expect(page.getByText('Capital Trust Bank selected')).toBeVisible()
+    await bodyRows(page).filter({ hasText: 'Capstone Travel' }).getByText('Capstone Travel').click()
+    await expect(page.getByRole('radio', { name: 'Select Capstone Travel' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Select Crestview Builders' })).not.toBeChecked()
+    await expect(page.getByText('Capstone Travel selected')).toBeVisible()
   })
 })
 

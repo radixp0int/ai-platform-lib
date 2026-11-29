@@ -7,7 +7,7 @@ test.describe('StepInspector', () => {
   }) => {
     await story.open('workflows-components-step-inspector--busy')
     const panel = page.getByRole('complementary')
-    await expect(panel.getByRole('heading', { name: 'Approve credit memo' })).toBeVisible()
+    await expect(panel.getByRole('heading', { name: 'Approve review memo' })).toBeVisible()
     await expect(panel.getByRole('button', { name: 'Open full view' })).toBeVisible()
     await expect(panel.getByRole('button', { name: 'Hide step details' })).toBeVisible()
   })

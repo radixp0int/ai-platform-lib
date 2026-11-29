@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
+import { VENDOR_REVIEW_SPEC } from '../../fixtures/vendorReviewSpec'
 import { WorkflowVersions } from './workflow-versions'
 
-const spec = COMMERCIAL_LOAN_SPEC
+const spec = VENDOR_REVIEW_SPEC
 
 const meta = {
   title: 'Workflows/Components/Workflow versions',

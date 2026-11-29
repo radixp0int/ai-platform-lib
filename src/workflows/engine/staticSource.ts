@@ -1,9 +1,9 @@
-// The hard-coded loan run, wearing the RunSource interface.
+// The hard-coded vendor review run, wearing the RunSource interface.
 //
-// This is what /workflow-demo runs on, so it needs no server and never changes
-// shape. It deliberately does NOT go through layout.ts: the loan run's positions
-// were hand-tuned (see docs/workflows/design.md), and re-deriving them would move nodes that
-// were placed deliberately.
+// It needs no server and never changes shape. It deliberately does NOT go
+// through layout.ts: this run's positions were hand-tuned (see
+// docs/workflows/design.md), and re-deriving them would move nodes that were
+// placed deliberately.
 import {
   APPROVAL_OUTPUTS,
   applyDecision,
@@ -15,7 +15,7 @@ import {
   STEP_BY_ID,
   STEP_IO,
   STEPS,
-} from '../fixtures/loanRun'
+} from '../fixtures/vendorRun'
 import type { Decision, LogEntry, RunEvent, RunGraph, RunSource } from './types'
 
 /** The extent the authored positions were drawn against. */
@@ -24,14 +24,14 @@ const LANE_BOTTOM = 540
 
 const GRAPH: RunGraph = {
   runId: 'run-4821',
-  variantId: 'loan-review',
-  title: 'Commercial loan review',
+  variantId: 'vendor-review',
+  title: 'Vendor contract review',
   header: {
-    primary: 'Harbor Street Bakery LLC',
-    secondary: 'Commercial term loan · $450,000',
+    primary: 'Harbor Street Supply Co.',
+    secondary: 'Supply agreement · $450,000',
     tertiary: 'Run 4821 · started 9:02 AM',
   },
-  actor: { initials: 'DW', name: 'Dana Whitfield', role: 'Credit analyst' },
+  actor: { initials: 'DW', name: 'Dana Whitfield', role: 'Buyer' },
   stages: STAGES,
   steps: STEPS,
   stepById: STEP_BY_ID,
@@ -50,17 +50,17 @@ const DECISIONS: Decision[] = ['approved', 'changes', 'declined']
 
 /** The run's history, as it would have been logged on the way to the gate. */
 const SEED_LOG: [number, LogEntry['level'], string, string, string][] = [
-  [0, 'info', 'trigger', 'Loan portal', 'Application received · 6 documents'],
-  [4_000, 'info', 'intake', 'Intake agent', 'Classified application, reading documents'],
+  [0, 'info', 'trigger', 'Vendor portal', 'Request received · 6 documents'],
+  [4_000, 'info', 'intake', 'Intake agent', 'Classified request, reading documents'],
   [48_000, 'info', 'intake', 'Intake agent', 'Extracted 14 fields from 6 documents'],
-  [48_500, 'info', 'bureau', 'credit_bureau.pull', 'Business score 742, no derogatories'],
-  [49_000, 'info', 'kyc', 'kyc.verify', '2 of 2 beneficial owners verified'],
-  [120_000, 'info', 'spread', 'Spread financials', 'DSCR 1.38× over 3 years'],
-  [120_500, 'warn', 'spread', 'Spread financials', 'Revenue down 18% year over year'],
-  [158_000, 'info', 'risk', 'Risk scoring', 'Grade 4 of 10 under CRM v3.2'],
-  [207_000, 'info', 'memo', 'Draft credit memo', 'Recommends approve with conditions'],
-  [207_500, 'warn', 'policy', 'Policy check', '1 exception: guarantor score 672 under 680'],
-  [208_000, 'info', 'policy', 'Policy check', 'Senior officer not required under $500,000'],
+  [48_500, 'info', 'registry', 'vendor_registry.pull', 'Supplier rating 742, no flags'],
+  [49_000, 'info', 'owners', 'owners.verify', '2 of 2 owners verified'],
+  [120_000, 'info', 'financials', 'Review financials', 'Margin cover 1.38× over 3 years'],
+  [120_500, 'warn', 'financials', 'Review financials', 'Sales down 18% year over year'],
+  [158_000, 'info', 'risk', 'Risk scoring', 'Grade 4 of 10 under model v3.2'],
+  [207_000, 'info', 'memo', 'Draft review memo', 'Recommends approve with conditions'],
+  [207_500, 'warn', 'policy', 'Policy check', '1 exception: parent company rating 672 under 680'],
+  [208_000, 'info', 'policy', 'Policy check', 'Senior buyer not required under $500,000'],
   [208_500, 'human', 'approve', 'Dana W.', 'Waiting on approval · due in 3h 40m'],
 ]
 
@@ -159,7 +159,7 @@ export function createStaticRunSource(): RunSource {
       }
 
       if (decision === 'changes') {
-        log('info', 'memo', 'Draft credit memo', 'Revising the memo with your notes')
+        log('info', 'memo', 'Draft review memo', 'Revising the memo with your notes')
         emit({ type: 'phase', phase: 'running' })
       } else {
         // The approval's outputs are what the letter is written from.

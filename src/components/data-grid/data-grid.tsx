@@ -34,7 +34,7 @@ const kbd =
  *
  * **The search box** does both kinds of filtering. Focused while empty, it
  * offers quick picks: a row for each date and each small filter. Typing swaps
- * them for what was typed: values from the data ("Bayshore Financial" in Name),
+ * them for what was typed: values from the data ("Bayshore Foods" in Name),
  * the filters and dates that match, then search every field or narrow to one.
  * Whatever is chosen becomes a chip; click the box again for the quick picks.
  *

@@ -300,16 +300,16 @@ describe('buildSuggestionGroups', () => {
 
 describe('matches from the data', () => {
   const rows = [
-    { name: 'Bayshore Financial', email: 'marcus@bayshore.example' },
-    { name: 'Bay Ridge Credit Union', email: 'baylee@bayridge.example' },
-    { name: 'Crestview Bank', email: 'sarah@crestview.example' },
-    { name: 'Bayshore Financial', email: 'dup@bayshore.example' },
+    { name: 'Bayshore Foods', email: 'marcus@bayshore.example' },
+    { name: 'Bay Ridge Clinics', email: 'baylee@bayridge.example' },
+    { name: 'Crestview Builders', email: 'sarah@crestview.example' },
+    { name: 'Bayshore Foods', email: 'dup@bayshore.example' },
   ]
 
   it('finds each value once, values that start with the query first', () => {
     expect(findMatches('bay', rows, termFields)).toEqual([
-      { field: 'name', value: 'Bayshore Financial' },
-      { field: 'name', value: 'Bay Ridge Credit Union' },
+      { field: 'name', value: 'Bayshore Foods' },
+      { field: 'name', value: 'Bay Ridge Clinics' },
       { field: 'email', value: 'baylee@bayridge.example' },
       { field: 'email', value: 'marcus@bayshore.example' },
       { field: 'email', value: 'dup@bayshore.example' },
@@ -334,19 +334,17 @@ describe('matches from the data', () => {
     expect(groups[0].id).toBe('matches')
     expect(groups.at(-2)!.id).toBe('search')
     const first = groups[0].items[0]
-    expect(`${first.lead}[${first.strong}]${first.tail}`).toBe('[Bay]shore Financial')
+    expect(`${first.lead}[${first.strong}]${first.tail}`).toBe('[Bay]shore Foods')
     expect(first.hint).toBe('in Name')
     first.run()
     expect(onTermsChange).toHaveBeenLastCalledWith([
-      { id: 'new', field: 'name', value: 'Bayshore Financial', exact: true },
+      { id: 'new', field: 'name', value: 'Bayshore Foods', exact: true },
     ])
   })
 
   it('leaves out a value already picked, and names it "is" in its chip', () => {
     const { fields } = fixture()
-    const picked: FilterTerm[] = [
-      { id: 'a', field: 'name', value: 'Bayshore Financial', exact: true },
-    ]
+    const picked: FilterTerm[] = [{ id: 'a', field: 'name', value: 'Bayshore Foods', exact: true }]
     const groups = buildSuggestionGroups({
       query: 'bay',
       fields,
@@ -354,12 +352,12 @@ describe('matches from the data', () => {
       termFields,
       onTermsChange: vi.fn(),
       today,
-      matches: [{ field: 'name', value: 'Bayshore Financial' }],
+      matches: [{ field: 'name', value: 'Bayshore Foods' }],
       labels,
     })
     expect(groups.map((g) => g.id)).not.toContain('matches')
     const chips = buildChips({ fields, terms: picked, termFields, onTermsChange: vi.fn(), today })
-    expect(chips[0]).toMatchObject({ prefix: 'name is', text: 'Bayshore Financial' })
+    expect(chips[0]).toMatchObject({ prefix: 'name is', text: 'Bayshore Foods' })
   })
 })
 

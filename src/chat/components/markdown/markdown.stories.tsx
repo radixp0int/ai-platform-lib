@@ -17,13 +17,13 @@ A paragraph with **bold**, _emphasis_, \`inline code\` and a [link](https://exam
 > A quotation, for the policy language that must be quoted rather than paraphrased.
 
 \`\`\`json
-{ "available": 4820000, "currency": "USD" }
+{ "open": 128, "medianReplyMinutes": 168 }
 \`\`\`
 
-| Account | Balance |
+| Queue | Open tickets |
 | :--- | ---: |
-| Operating | $3.10M |
-| Payroll | $1.72M |
+| Priority | 31 |
+| Standard | 97 |
 
 A marker with no matching source passes through untouched: [sic].`
 
@@ -87,7 +87,7 @@ export const WithCitations: Story = {
 /** The trailing `[1` is held back until the marker closes. */
 export const StreamingPartialMarker: Story = {
   args: {
-    text: 'The liquidity policy requires 30 days of forecast outflows [1',
+    text: 'The response policy asks for a first reply within 4 hours [1',
     streaming: true,
     sources,
   },
@@ -130,7 +130,7 @@ export const Mermaid: Story = {
 
 const QUOTE = `The answer draws on two passages.
 
-> Forecasts must cover at least 30 days of expected outflows, reviewed weekly by the owning team.
+> Priority tickets must get a first reply within four hours, reviewed daily by the owning team.
 
 Everything else in the policy is guidance rather than a requirement.`
 

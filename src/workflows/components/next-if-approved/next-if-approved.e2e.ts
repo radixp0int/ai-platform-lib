@@ -5,7 +5,7 @@ test.describe('NextIfApproved', () => {
     const root = await story.open('workflows-components-next-if-approved--default')
     await expect(root).toContainText('Next if approved')
     await expect(root).toContainText('Draft decision letter')
-    await expect(root).toContainText('Emails the applicant')
+    await expect(root).toContainText('Emails the vendor')
   })
 
   test('the steps keep the order they run in', async ({ story }) => {

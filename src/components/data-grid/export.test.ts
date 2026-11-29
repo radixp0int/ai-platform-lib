@@ -11,8 +11,8 @@ const columns: ExportColumn<Row>[] = [
 
 describe('toCsv', () => {
   it('writes a header line, then one line per row', () => {
-    expect(toCsv([{ name: 'Crestview Bank', seats: 412 }], columns)).toBe(
-      'Name,Seats,Note\r\nCrestview Bank,412,',
+    expect(toCsv([{ name: 'Crestview Builders', seats: 412 }], columns)).toBe(
+      'Name,Seats,Note\r\nCrestview Builders,412,',
     )
   })
 

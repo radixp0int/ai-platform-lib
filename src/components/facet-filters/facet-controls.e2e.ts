@@ -62,7 +62,7 @@ test('a consumer can hide optional facet chrome and keep selection working', asy
   await expect(page.getByRole('button', { name: 'Hide unavailable' })).toHaveCount(0)
   await expect(root.getByText(/items in scope/)).toHaveCount(0)
   await expect(root.getByRole('button', { name: 'Clear all', exact: true })).toHaveCount(0)
-  const picked = root.getByRole('checkbox', { name: /Operating/ }).first()
+  const picked = root.getByRole('checkbox', { name: /Support — Alderfinch/ }).first()
   await expect(picked).not.toHaveAccessibleName(/results/)
   await expect(picked).toBeChecked()
   await picked.uncheck()

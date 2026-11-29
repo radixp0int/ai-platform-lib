@@ -3,7 +3,7 @@ import { expect, test } from '../../../../tests/story'
 test.describe('RunTopBar', () => {
   test("the run's title is the page heading", async ({ story, page }) => {
     await story.open('workflows-components-run-top-bar--top-bar-awaiting')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Commercial loan review')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vendor contract review')
   })
 
   test('it says how many approvals the run is waiting on', async ({ story }) => {

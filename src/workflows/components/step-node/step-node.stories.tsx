@@ -10,7 +10,7 @@ import { EDGE_TOKENS } from '../workflow-canvas'
 import { MAX_ZOOM, MIN_ZOOM } from '../zoom'
 import { StepNode } from './step-node'
 const nodeTypes = { step: StepNode }
-const KINDS = ['trigger', 'intake', 'bureau', 'policy', 'approve']
+const KINDS = ['trigger', 'intake', 'registry', 'policy', 'approve']
 const STATUSES: StepStatus[] = [
   'queued',
   'running',
@@ -50,13 +50,13 @@ const CONTENT_STAGES: WireStage[] = ['gather', 'analyze', 'approve'].map((id) =>
 }))
 const rich = placeRun(
   [
-    withContent('pull', 'tool', 'credit_bureau.pull', 0, 0, {
+    withContent('pull', 'tool', 'vendor_registry.pull', 0, 0, {
       facts: [
-        ['Request', 'POST /bureau/pull'],
+        ['Request', 'POST /registry/pull'],
         ['Result', '201 Created'],
       ],
     }),
-    withContent('spread', 'agent', 'Spread financials', 0, 1, {
+    withContent('financials', 'agent', 'Review financials', 0, 1, {
       progress: { done: 2, total: 3, label: '2 of 3 years' },
       tools: ['docs.read', 'ocr.extract'],
     }),
@@ -66,13 +66,13 @@ const rich = placeRun(
         { when: 'Clear', to: 'Approve' },
       ],
     }),
-    withContent('kyc', 'flow', 'Verify owners', 1, 1, {
+    withContent('owners', 'flow', 'Verify owners', 1, 1, {
       progress: { done: 1, total: 2, label: '1 of 2 stages' },
     }),
-    withContent('approve', 'human', 'Approve credit memo', 2, 0, {
+    withContent('approve', 'human', 'Approve review memo', 2, 0, {
       note: 'Approve with conditions',
     }),
-    withContent('senior', 'human', 'Senior officer review', 2, 1),
+    withContent('senior', 'human', 'Senior buyer review', 2, 1),
   ],
   CONTENT_STAGES,
 ).steps
@@ -106,9 +106,9 @@ const SETS = {
     steps: rich.map((s) => ({ ...s, x: s.x - rich[0].x })),
     statuses: {
       pull: 'done',
-      spread: 'running',
+      financials: 'running',
       policy: 'done',
-      kyc: 'running',
+      owners: 'running',
       approve: 'waiting',
       senior: 'skipped',
     } as StatusMap,

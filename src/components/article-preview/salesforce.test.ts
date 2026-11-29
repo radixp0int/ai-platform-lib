@@ -8,7 +8,7 @@ describe('articleFromSalesforce', () => {
 
   it('carries the heading over', () => {
     expect(article).toMatchObject({
-      title: 'Same-day wire transfers: cut-off times and approvals',
+      title: 'Same-day orders: cut-off times and approvals',
       number: '000001004',
       version: 7,
       publishedAt: '2016-06-21T21:11:02Z',

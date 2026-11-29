@@ -34,7 +34,7 @@ type ConditionSpec = {
 export const NETWORK: Record<NetworkCondition, ConditionSpec> = {
   healthy: {
     label: 'Healthy',
-    hint: 'A server that answers promptly. Try “market” for tool calls, “quote” for a tool that fails, “degraded” for an answer with reported problems, or “error” for a server that gives up.',
+    hint: 'A server that answers promptly. Try “support” for tool calls, “quote” for a tool that fails, “degraded” for an answer with reported problems, or “error” for a server that gives up.',
     connectMs: 120,
     pace: 1,
   },

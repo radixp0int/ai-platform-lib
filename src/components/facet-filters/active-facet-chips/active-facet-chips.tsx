@@ -11,15 +11,15 @@ import type { ActiveFacetChipsProps } from './types'
  * Everything currently narrowing the answer, in one strip.
  *
  * Three chip shapes, because they are three different promises. A solid chip
- * is a value the index vouched for. A dark chip is a predicate — "Loan
+ * is a value the index vouched for. A dark chip is a predicate — "Order
  * contains 1772" — standing in for a selection too large to enumerate. A
  * dashed chip is something the viewer typed that the index never offered.
  *
- * Every chip that needs one names its field: `Merchant: Delta Air Lines`. A
+ * Every chip that needs one names its field: `Supplier: Northwind Supply`. A
  * hand-entered chip always does, because the field is the thing the reader
  * cannot otherwise work out; a facet chip does it only when its label appears
- * in more than one group, since this data really has a Payroll account and a
- * Payroll category and two identical chips is a bug report waiting to happen.
+ * in more than one group: real data has, say, a Logistics team and a Logistics
+ * category, and two identical chips is a bug report waiting to happen.
  */
 export function ActiveFacetChips({
   groups,

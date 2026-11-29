@@ -6,7 +6,7 @@ import type { FilterField } from '../filter-panel'
  * One typed condition, shown as a chip.
  *
  * `field` is null for a search across every field. `exact` is set when the
- * value was picked from the data ("Name is Bayshore Financial"); without it the
+ * value was picked from the data ("Name is Bayshore Foods"); without it the
  * field only has to contain the value ("Name contains bay"). The host filters
  * on both, as it would hand them to an API.
  */
@@ -27,7 +27,7 @@ export type FilterTermField = {
   param: string
 }
 
-/** A value from the data that contains what was typed: "Bayshore Financial" in `name`. */
+/** A value from the data that contains what was typed: "Bayshore Foods" in `name`. */
 export type FilterMatch = {
   /** A `FilterTermField` key. */
   field: string

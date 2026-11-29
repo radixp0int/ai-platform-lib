@@ -11,7 +11,7 @@ test.describe('WorkflowRunsTable', () => {
 
   test('each row is a link to its run, and a run still going has no “took”', async ({ story }) => {
     const root = await story.open('workflows-components-workflow-runs-table--default')
-    const harbor = root.getByRole('link', { name: /Harbor Street Bakery/ })
+    const harbor = root.getByRole('link', { name: /Harbor Street Supply Co./ })
     await expect(harbor).toHaveAttribute('href', '#harbor-street')
     await expect(harbor).toContainText('—')
     await expect(root.getByRole('link', { name: /Ridgeline Dental/ })).toContainText('2h 12m')
@@ -31,7 +31,7 @@ test.describe('WorkflowRunsTable', () => {
     const edgeOf = (el: Element) =>
       getComputedStyle(el).boxShadow.match(/([a-z]+\([^)]*\)) 3px 0px 0px 0px inset/)?.[1] ?? null
     const failed = root.getByRole('link', { name: /Bluefin Logistics/ })
-    const waiting = root.getByRole('link', { name: /Harbor Street Bakery/ })
+    const waiting = root.getByRole('link', { name: /Harbor Street Supply Co./ })
     const plain = root.getByRole('link', { name: /Ridgeline Dental/ })
     await expect(failed).toHaveAttribute('data-tone', 'error')
     await expect(waiting).toHaveAttribute('data-tone', 'warning')

@@ -26,7 +26,9 @@ export const InAPanel: Story = {
       </div>
       <div className="flex flex-col gap-2">
         <SectionLabel tone="caution">Policy exception</SectionLabel>
-        <p className="text-[13px] leading-5 text-ink">Leverage is above the 4.0x guideline.</p>
+        <p className="text-[13px] leading-5 text-ink">
+          Delivery time is above the 4-day guideline.
+        </p>
       </div>
     </div>
   ),

@@ -1,11 +1,11 @@
-// The commercial loan review as a workflow: how it is built, what each stage is
+// The vendor contract review as a workflow: how it is built, what each stage is
 // for, who decides, and how its runs have gone. The definition behind the
-// scripted run in `loanRun`, and the page the table's "Workflow details" opens.
+// scripted run in `vendorRun`.
 //
 // Step ids, stage ids and each step's typed inputs and outputs are the run's own,
 // so the shape drawn here, the run on the canvas, and the trace agree.
 import type { WorkflowSpec, WorkflowStageSpec, WorkflowStepSpec } from '../components/workflow-spec'
-import { RUN_INPUT_SPECS, RUN_OUTPUT_SPECS, STEP_IO } from './loanRun'
+import { RUN_INPUT_SPECS, RUN_OUTPUT_SPECS, STEP_IO } from './vendorRun'
 
 const step = (
   spec: Omit<WorkflowStepSpec, 'io'> & { id: keyof typeof STEP_IO },
@@ -16,25 +16,25 @@ const STAGES: WorkflowStageSpec[] = [
     id: 'intake',
     name: 'Intake',
     typicalTime: '0:48',
-    purpose: 'Takes the application in and reads every document attached to it.',
+    purpose: 'Takes the request in and reads every document attached to it.',
     columns: [
       [
         step({
           id: 'trigger',
           kind: 'trigger',
-          title: 'Application received',
-          does: 'Starts a run when the loan portal posts a completed application.',
-          reads: 'The loan portal',
-          handsOn: 'The application and 6 documents',
-          facts: [['Ignores', 'Drafts the applicant has not submitted']],
+          title: 'Request received',
+          does: 'Starts a run when the vendor portal posts a completed request.',
+          reads: 'The vendor portal',
+          handsOn: 'The request and 6 documents',
+          facts: [['Ignores', 'Drafts the vendor has not submitted']],
         }),
         step({
           id: 'intake',
           kind: 'agent',
           title: 'Intake agent',
-          does: 'Classifies the application and extracts the fields the rest of the run needs.',
-          reads: 'The application documents',
-          handsOn: 'Extracted fields: amount, term, owners, collateral',
+          does: 'Classifies the request and extracts the fields the rest of the run needs.',
+          reads: 'The request documents',
+          handsOn: 'Extracted fields: amount, term, owners, scope',
           facts: [['Can call', 'docs.read']],
         }),
       ],
@@ -45,38 +45,38 @@ const STAGES: WorkflowStageSpec[] = [
     name: 'Gather',
     typicalTime: '1:12',
     purpose:
-      'Collects what the bank needs to know about the borrower, from outside and from their own numbers.',
+      'Collects what the buyer needs to know about the vendor, from outside and from their own numbers.',
     columns: [
       [
         step({
-          id: 'bureau',
+          id: 'registry',
           kind: 'tool',
-          title: 'credit_bureau.pull',
-          does: 'Pulls the business credit file.',
-          reads: 'The business’s legal name and tax ID',
-          handsOn: 'A credit score and any derogatories',
+          title: 'vendor_registry.pull',
+          does: 'Pulls the supplier rating and any flags.',
+          reads: 'The vendor’s legal name and tax ID',
+          handsOn: 'A supplier rating and any flags',
           facts: [
-            ['System', 'Credit bureau'],
-            ['If it fails', 'Retries twice, then waits for the analyst'],
+            ['System', 'Vendor registry'],
+            ['If it fails', 'Retries twice, then waits for the buyer'],
           ],
         }),
         step({
-          id: 'spread',
+          id: 'financials',
           kind: 'agent',
-          title: 'Spread financials',
-          does: 'Spreads three years of tax returns into the bank’s standard template.',
+          title: 'Review financials',
+          does: 'Reads three years of statements into the standard review template.',
           reads: 'Tax returns and statements',
-          handsOn: 'A spread with DSCR and revenue trend',
+          handsOn: 'A summary with margin cover and sales trend',
           facts: [['Can call', 'docs.read']],
         }),
         step({
-          id: 'kyc',
+          id: 'owners',
           kind: 'tool',
-          title: 'kyc.verify',
-          does: 'Verifies the identity of every listed beneficial owner.',
+          title: 'owners.verify',
+          does: 'Checks every listed owner against the registry.',
           reads: 'The owners’ details',
           handsOn: 'Verified or not, per owner',
-          facts: [['System', 'KYC provider']],
+          facts: [['System', 'Identity provider']],
         }),
       ],
     ],
@@ -92,16 +92,16 @@ const STAGES: WorkflowStageSpec[] = [
           id: 'risk',
           kind: 'agent',
           title: 'Risk scoring',
-          does: 'Scores the borrower against the commercial risk model.',
-          reads: 'The credit file and the spread',
+          does: 'Scores the vendor against the risk model.',
+          reads: 'The rating and the financials',
           handsOn: 'A risk grade out of 10',
-          facts: [['Model', 'CRM v3.2']],
+          facts: [['Model', 'v3.2']],
         }),
         step({
           id: 'memo',
           kind: 'agent',
-          title: 'Draft credit memo',
-          does: 'Writes the credit memo and a recommendation for the analyst.',
+          title: 'Draft review memo',
+          does: 'Writes the review memo and a recommendation for the buyer.',
           reads: 'Everything gathered so far',
           handsOn: 'A memo and a recommendation',
           facts: [['Can call', 'docs.read, docs.merge']],
@@ -113,20 +113,19 @@ const STAGES: WorkflowStageSpec[] = [
     id: 'approve',
     name: 'Approve',
     typicalTime: '2h 50m',
-    purpose:
-      'A credit analyst reads the memo and decides. Larger loans also need a senior officer.',
+    purpose: 'A buyer reads the memo and decides. Larger contracts also need a senior buyer.',
     columns: [
       [
         step({
           id: 'policy',
           kind: 'decision',
           title: 'Policy check',
-          does: 'Routes the run by loan size and any policy exceptions.',
-          reads: 'The memo and the loan amount',
+          does: 'Routes the run by contract size and any policy exceptions.',
+          reads: 'The memo and the contract value',
           handsOn: 'Which approvals run',
           facts: [
-            ['Under $500k', 'Credit analyst'],
-            ['$500k and over', 'Senior officer as well'],
+            ['Under $500k', 'Buyer only'],
+            ['$500k and over', 'Senior buyer as well'],
           ],
         }),
       ],
@@ -134,29 +133,29 @@ const STAGES: WorkflowStageSpec[] = [
         step({
           id: 'approve',
           kind: 'human',
-          title: 'Approve credit memo',
-          note: 'analyst',
-          does: 'The analyst reviews the memo and any policy exception, then approves, asks for changes or declines.',
+          title: 'Approve review memo',
+          note: 'buyer',
+          does: 'The buyer reviews the memo and any policy exception, then approves, asks for changes or declines.',
           reads: 'The memo, the grade, the exception',
           handsOn: 'Approve, request changes or decline',
           facts: [
-            ['Who', 'Dana Whitfield, credit analyst'],
+            ['Who', 'Dana Whitfield, buyer'],
             ['Answer within', '4 hours'],
-            ['Request changes', 'Sends it back to Draft credit memo'],
+            ['Request changes', 'Sends it back to Draft review memo'],
           ],
         }),
         step({
           id: 'senior',
           kind: 'human',
-          title: 'Senior officer review',
+          title: 'Senior buyer review',
           note: '$500k+',
           sometimes: true,
-          does: 'A second approval on larger loans.',
+          does: 'A second approval on larger contracts.',
           reads: 'The approved memo',
           handsOn: 'Approve or decline',
           facts: [
-            ['Who', 'Any senior credit officer'],
-            ['Only when', 'The loan is $500,000 or more'],
+            ['Who', 'Any senior buyer'],
+            ['Only when', 'The contract is $500,000 or more'],
           ],
         }),
       ],
@@ -166,14 +165,14 @@ const STAGES: WorkflowStageSpec[] = [
     id: 'decide',
     name: 'Decide & notify',
     typicalTime: '0:40',
-    purpose: 'Writes the decision and tells the applicant.',
+    purpose: 'Writes the decision and tells the vendor.',
     columns: [
       [
         step({
           id: 'letter',
           kind: 'agent',
           title: 'Draft decision letter',
-          does: 'Prepares the approval letter with the analyst’s conditions.',
+          does: 'Prepares the approval letter with the buyer’s conditions.',
           reads: 'The decision and its conditions',
           handsOn: 'A decision letter',
         }),
@@ -181,28 +180,28 @@ const STAGES: WorkflowStageSpec[] = [
           id: 'notify',
           kind: 'tool',
           title: 'portal.notify',
-          does: 'Sends the decision letter to the applicant through the portal.',
+          does: 'Sends the decision letter to the vendor through the portal.',
           reads: 'The decision letter',
           handsOn: 'A delivery receipt',
-          facts: [['System', 'Loan portal']],
+          facts: [['System', 'Vendor portal']],
         }),
       ],
     ],
   },
 ]
 
-export const COMMERCIAL_LOAN_SPEC: WorkflowSpec = {
-  id: 'loan-review',
-  name: 'Commercial loan review',
+export const VENDOR_REVIEW_SPEC: WorkflowSpec = {
+  id: 'vendor-review',
+  name: 'Vendor contract review',
   description:
-    'Reviews a commercial loan application. Agents read the documents, pull credit, spread the financials and draft a credit memo; a credit analyst approves it before the decision letter goes out.',
+    'Reviews a vendor contract before it is signed. Agents read the documents, check the vendor registry, review the financials and draft a review memo; a buyer approves it before the decision letter goes out.',
   owner: 'Dana Whitfield',
-  startsWhen: 'a completed application is posted from the loan portal',
+  startsWhen: 'a completed request is posted from the vendor portal',
   version: 'v12 · edited 26 Sep by Dana W.',
   nextVersion: 'v13',
   liveRun: {
     state: 'waiting',
-    title: 'Live run · Harbor Street Bakery · $450,000',
+    title: 'Live run · Harbor Street Supply Co. · $450,000',
     sub: 'Stage 4 of 5, Approve · waiting on Dana W., due in 3h 40m',
   },
   stages: STAGES,
@@ -211,17 +210,17 @@ export const COMMERCIAL_LOAN_SPEC: WorkflowSpec = {
   approvers: [
     {
       initials: 'DW',
-      step: 'Approve credit memo',
-      who: 'Dana Whitfield, credit analyst',
-      when: 'Every loan · answer within 4 hours',
+      step: 'Approve review memo',
+      who: 'Dana Whitfield, buyer',
+      when: 'Every contract · answer within 4 hours',
     },
     {
-      step: 'Senior officer review',
-      who: 'Any senior credit officer',
-      when: 'Only loans of $500,000 or more',
+      step: 'Senior buyer review',
+      who: 'Any senior buyer',
+      when: 'Only contracts of $500,000 or more',
     },
   ],
-  systems: ['credit_bureau.pull', 'kyc.verify', 'docs.read', 'docs.merge', 'portal.notify'],
+  systems: ['vendor_registry.pull', 'owners.verify', 'docs.read', 'docs.merge', 'portal.notify'],
   stats: [
     ['Runs', '31'],
     ['Approved', '24'],
@@ -233,7 +232,7 @@ export const COMMERCIAL_LOAN_SPEC: WorkflowSpec = {
   runs: [
     {
       id: 'harbor-street',
-      name: 'Harbor Street Bakery · $450,000',
+      name: 'Harbor Street Supply Co. · $450,000',
       startedBy: 'Dana Whitfield',
       result: 'Waiting on Dana W.',
       state: 'waiting',
@@ -279,17 +278,21 @@ export const COMMERCIAL_LOAN_SPEC: WorkflowSpec = {
   versions: [
     {
       id: 'v12',
-      change: 'Senior officer review only from $500,000',
+      change: 'Senior buyer review only from $500,000',
       meta: '26 Sep · Dana Whitfield · 14 runs',
       current: true,
     },
     {
       id: 'v11',
-      change: 'Spreads three years of returns, not two',
+      change: 'Reads three years of statements, not two',
       meta: '3 Sep · Marcus Lee · 17 runs',
     },
-    { id: 'v10', change: 'KYC runs alongside the credit pull', meta: '12 Aug · Dana Whitfield' },
+    {
+      id: 'v10',
+      change: 'Owner check runs alongside the registry pull',
+      meta: '12 Aug · Dana Whitfield',
+    },
   ],
   draftNote:
-    'Nothing changes until you publish it. The live run for Harbor Street Bakery finishes on v12; runs that start after publishing use the new version.',
+    'Nothing changes until you publish it. The live run for Harbor Street Supply Co. finishes on v12; runs that start after publishing use the new version.',
 }

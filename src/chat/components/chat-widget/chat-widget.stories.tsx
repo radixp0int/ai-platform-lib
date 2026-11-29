@@ -164,7 +164,7 @@ export const WithStarters: Story = {
 export const Humanized: Story = { render: () => <Widget sidePanels={[]} humanized /> }
 
 /**
- * Mounted with `mountWidget`. Open the launcher and ask about the “market” to
+ * Mounted with `mountWidget`. Open the launcher and ask about “support” to
  * see tool calls arrive over the wire.
  */
 export const InAShadowRoot: Story = { render: () => <HostPage network="healthy" /> }

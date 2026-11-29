@@ -1,5 +1,4 @@
-// Tenants for the DataTable stories and the Tenants recipe — the rows from
-// the demo app's tenants page, lifted out so a story can import them.
+// Tenants for the DataTable and DataGrid stories.
 export type TenantStatus = 'active' | 'pending' | 'suspended'
 
 export type Tenant = {
@@ -20,7 +19,7 @@ export type Tenant = {
 export const TENANTS: Tenant[] = [
   {
     id: 'tnt_8f42c19b',
-    name: 'Crestview Bank',
+    name: 'Crestview Builders',
     initials: 'CB',
     status: 'active',
     contact: 'Sarah Johnson',
@@ -34,8 +33,8 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_2a77de05',
-    name: 'Prosperity Bank',
-    initials: 'PB',
+    name: 'Prosperity Labs',
+    initials: 'PL',
     status: 'active',
     contact: 'Michael Smith',
     email: 'michael.s@example.com',
@@ -48,8 +47,8 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_51c0b3aa',
-    name: 'Liberty Savings & Loan',
-    initials: 'LS',
+    name: 'Liberty Print & Pack',
+    initials: 'LP',
     status: 'pending',
     contact: 'Emily Brown',
     email: 'emily.b@example.com',
@@ -62,8 +61,8 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_9d31f7c2',
-    name: 'Horizon National Bank',
-    initials: 'HB',
+    name: 'Horizon Logistics',
+    initials: 'HL',
     status: 'active',
     contact: 'David Rodriguez',
     email: 'david.r@example.com',
@@ -76,7 +75,7 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_6b18ae44',
-    name: 'Capital Trust Bank',
+    name: 'Capstone Travel',
     initials: 'CT',
     status: 'suspended',
     contact: 'Jessica Nguyen',
@@ -90,7 +89,7 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_c402e8d1',
-    name: 'Integrity Financial Corp.',
+    name: 'Integrity Software Corp.',
     initials: 'IC',
     status: 'active',
     contact: 'Christopher Lee',
@@ -104,8 +103,8 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_7e95ba30',
-    name: 'Summit Community Bank',
-    initials: 'SB',
+    name: 'Summit Community Clinics',
+    initials: 'SC',
     status: 'active',
     contact: 'Ashley Taylor',
     email: 'ashley.t@example.com',
@@ -118,8 +117,8 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_1f6cd982',
-    name: 'Pinnacle Credit Union',
-    initials: 'PC',
+    name: 'Pinnacle Studios',
+    initials: 'PS',
     status: 'pending',
     contact: 'Daniel Okafor',
     email: 'daniel.o@example.com',
@@ -132,7 +131,7 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_ab3390ef',
-    name: 'Granite State Savings',
+    name: 'Granite State Solar',
     initials: 'GS',
     status: 'active',
     contact: 'Priya Raman',
@@ -146,7 +145,7 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_44de1207',
-    name: 'Bayshore Financial',
+    name: 'Bayshore Foods',
     initials: 'BF',
     status: 'active',
     contact: 'Marcus Webb',
@@ -160,8 +159,8 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_08bb5e73',
-    name: 'Ironwood Mutual',
-    initials: 'IM',
+    name: 'Ironwood Health',
+    initials: 'IH',
     status: 'suspended',
     contact: 'Helen Park',
     email: 'helen.p@example.com',
@@ -174,8 +173,8 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_ee7712c8',
-    name: 'Northgate Trust',
-    initials: 'NT',
+    name: 'Northgate Robotics',
+    initials: 'NR',
     status: 'active',
     contact: 'Tomas Alvarez',
     email: 'tomas.a@example.com',
@@ -188,7 +187,7 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_3c9a0b61',
-    name: 'Fairfield Savings',
+    name: 'Fairfield Studios',
     initials: 'FS',
     status: 'pending',
     contact: 'Nia Coleman',
@@ -202,8 +201,8 @@ export const TENANTS: Tenant[] = [
   },
   {
     id: 'tnt_5da6f4e9',
-    name: 'Redstone Bancorp',
-    initials: 'RB',
+    name: 'Redstone Energy',
+    initials: 'RE',
     status: 'active',
     contact: 'Owen Fitzgerald',
     email: 'owen.f@example.com',

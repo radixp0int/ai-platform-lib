@@ -5,9 +5,9 @@ test.describe('StepInputsOutputs', () => {
     await story.open('workflows-components-step-inputs-and-outputs--default')
     const inputs = page.getByRole('list', { name: 'Inputs' }).getByRole('listitem')
     await expect(inputs).toHaveCount(3)
-    await expect(inputs.first()).toContainText('credit_memo')
+    await expect(inputs.first()).toContainText('review_memo')
     await expect(inputs.first()).toContainText('7 pages')
-    await expect(inputs.first()).toContainText('From Draft credit memo')
+    await expect(inputs.first()).toContainText('From Draft review memo')
   })
 
   test('a waiting step says so in place of its outputs', async ({ story, page }) => {
@@ -20,7 +20,7 @@ test.describe('StepInputsOutputs', () => {
   test('a finished step shows what it produced', async ({ story, page }) => {
     await story.open('workflows-components-step-inputs-and-outputs--produced')
     const outputs = page.getByRole('list', { name: 'Outputs' })
-    await expect(outputs).toContainText('Analyst approval')
+    await expect(outputs).toContainText('Buyer approval')
     await expect(outputs).toContainText('1 exception')
   })
 
@@ -34,6 +34,6 @@ test.describe('StepInputsOutputs', () => {
     await story.open('workflows-components-step-inputs-and-outputs--from-the-run')
     const inputs = page.getByRole('list', { name: 'Inputs' })
     await expect(inputs).toContainText('From the run’s inputs')
-    await expect(inputs).toContainText('Harbor_Street_application.pdf')
+    await expect(inputs).toContainText('Harbor_Street_request.pdf')
   })
 })

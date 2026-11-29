@@ -201,7 +201,7 @@ export type SuggestionGroupSpec = {
 
 type SuggestionArgs = ChipArgs & {
   query: string
-  /** Values from the data that contain the query: "Bayshore Financial" in Name. */
+  /** Values from the data that contain the query: "Bayshore Foods" in Name. */
   matches?: FilterMatch[]
   newId?: () => string
   labels: {
@@ -222,10 +222,10 @@ const slug = (s: string) =>
 
 /**
  * What typing offers, in this order: values from the data that contain what was
- * typed ("Bayshore Financial" in Name), the filter values and dates that match,
+ * typed ("Bayshore Foods" in Name), the filter values and dates that match,
  * then search every field, then narrow to one field.
  *
- * The most specific comes first, so Enter on "bay" picks Bayshore Financial,
+ * The most specific comes first, so Enter on "bay" picks Bayshore Foods,
  * and Enter on "pend" picks Status · Pending. When nothing in the data or the
  * filters matches, search is first and Enter searches. The filter values and
  * dates swap places when a value starts with what was typed: "act" is Active

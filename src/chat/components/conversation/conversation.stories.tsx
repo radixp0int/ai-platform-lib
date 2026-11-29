@@ -208,7 +208,7 @@ const overTheWire = {
 
 /**
  * A healthy server, over the wire protocol. The prompt picks what it does:
- * “market” runs three tool calls, “quote” has one fail and the model work
+ * “support” runs three tool calls, “quote” has one fail and the model work
  * around it, “degraded” reports problems alongside a good answer, and “error”
  * has the server give up mid-answer.
  */

@@ -302,7 +302,7 @@ const rowActionList = (say: (line: string) => void): RowAction<Tenant>[] => [
   },
 ]
 
-/** A row's name for people, so a button reads "Edit for Crestview Bank", not "Edit for tnt_…". */
+/** A row's name for people, so a button reads "Edit for Crestview Builders", not "Edit for tnt_…". */
 const rowLabel = (t: Tenant) => t.name
 
 /** The same list, as a story: what was last chosen is said under the table. */
@@ -324,7 +324,7 @@ function ActionListTable({
 const openFirstMenu: Story['play'] = async ({ canvasElement }) => {
   await userEvent.click(
     within(canvasElement).getByRole('button', {
-      name: 'More actions for Crestview Bank',
+      name: 'More actions for Crestview Builders',
     }),
   )
 }
@@ -503,7 +503,7 @@ export const Paged: Story = {
  */
 const SORT_ROWS: Tenant[] = [
   ...TENANTS.slice(0, 7),
-  { ...TENANTS[0], id: 'tnt_gap', name: 'apex Credit Union', initials: 'AC', created: '' },
+  { ...TENANTS[0], id: 'tnt_gap', name: 'apex Cooperative', initials: 'AC', created: '' },
 ]
 
 /**

@@ -22,7 +22,7 @@ test.describe('Breadcrumbs', () => {
       'href',
       '/t/alderfinch-group/workflows',
     )
-    await expect(root.getByText('Harbor Street Bakery · $450,000')).toHaveAttribute(
+    await expect(root.getByText('Harbor Street Supply · $450,000')).toHaveAttribute(
       'aria-current',
       'page',
     )
@@ -58,7 +58,7 @@ test.describe('Breadcrumbs', () => {
     story,
   }) => {
     const root = await story.open('primitives-breadcrumbs--long-last-item')
-    const current = root.getByText(/Commercial loan review · Harbor Street/)
+    const current = root.getByText(/Vendor contract review · Harbor Street/)
     const box = (await current.boundingBox())!
     const trail = (await root.getByRole('list').boundingBox())!
     expect(box.x + box.width).toBeLessThanOrEqual(trail.x + trail.width + 1)

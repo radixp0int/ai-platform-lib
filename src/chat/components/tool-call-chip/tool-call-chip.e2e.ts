@@ -3,7 +3,7 @@ import { expect, test } from '../../../../tests/story'
 test.describe('ToolCallChip', () => {
   test('a running call says it is running', async ({ story, page }) => {
     await story.open('chat-components-toolcallchip--running')
-    await expect(page.getByRole('button', { name: 'Running ledger.balances…' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Running tickets.stats…' })).toBeVisible()
   })
 
   test('a finished call opens to show what was sent and what came back', async ({
@@ -11,7 +11,7 @@ test.describe('ToolCallChip', () => {
     page,
   }) => {
     await story.open('chat-components-toolcallchip--completed')
-    const chip = page.getByRole('button', { name: 'ledger.balances' })
+    const chip = page.getByRole('button', { name: 'tickets.stats' })
     await expect(chip).toHaveAttribute('aria-expanded', 'false')
     await chip.click()
     await expect(chip).toHaveAttribute('aria-expanded', 'true')

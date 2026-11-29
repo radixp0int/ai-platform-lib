@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
+import { VENDOR_REVIEW_SPEC } from '../../fixtures/vendorReviewSpec'
 import { shapeLine, shapeOf, stepCount, totalSteps } from './spec'
 
 describe('shapeOf', () => {
-  const shape = shapeOf(COMMERCIAL_LOAN_SPEC.stages)
+  const shape = shapeOf(VENDOR_REVIEW_SPEC.stages)
 
   it('keeps the stages and their columns as the workflow has them', () => {
     expect(shape.map((stage) => stage.name)).toEqual([
@@ -34,19 +34,17 @@ describe('shapeOf', () => {
 
 describe('counts', () => {
   it('counts the steps in a stage across its columns', () => {
-    const approve = COMMERCIAL_LOAN_SPEC.stages.find((stage) => stage.id === 'approve')!
+    const approve = VENDOR_REVIEW_SPEC.stages.find((stage) => stage.id === 'approve')!
     expect(stepCount(approve)).toBe(3)
   })
 
-  it('counts twelve steps over five stages in the commercial loan review', () => {
-    expect(totalSteps(COMMERCIAL_LOAN_SPEC)).toBe(12)
-    expect(shapeLine(COMMERCIAL_LOAN_SPEC)).toBe('5 stages · 12 steps')
+  it('counts twelve steps over five stages in the vendor contract review', () => {
+    expect(totalSteps(VENDOR_REVIEW_SPEC)).toBe(12)
+    expect(shapeLine(VENDOR_REVIEW_SPEC)).toBe('5 stages · 12 steps')
   })
 
   it('gives every step an id that is unique in the workflow', () => {
-    const ids = COMMERCIAL_LOAN_SPEC.stages.flatMap((stage) =>
-      stage.columns.flat().map((s) => s.id),
-    )
+    const ids = VENDOR_REVIEW_SPEC.stages.flatMap((stage) => stage.columns.flat().map((s) => s.id))
     expect(new Set(ids).size).toBe(ids.length)
   })
 })

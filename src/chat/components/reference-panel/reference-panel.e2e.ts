@@ -5,10 +5,10 @@ test.describe('ReferencePanel', () => {
     const root = await story.open('chat-components-referencepanel--back-button')
     const tabs = page.getByRole('tablist', { name: 'References' })
     await expect(tabs.getByRole('tab', { name: '1' })).toHaveAttribute('aria-selected', 'true')
-    await expect(root).toContainText('Treasury liquidity policy (2026)')
+    await expect(root).toContainText('Support response policy (2026)')
     await tabs.getByRole('tab', { name: '2' }).click()
     await expect(tabs.getByRole('tab', { name: '2' })).toHaveAttribute('aria-selected', 'true')
-    await expect(root).not.toContainText('Treasury liquidity policy (2026)')
+    await expect(root).not.toContainText('Support response policy (2026)')
   })
 
   test('Next and Previous step through, and stop at the ends', async ({ story, page }) => {
@@ -24,14 +24,14 @@ test.describe('ReferencePanel', () => {
 
   test('the cited passages are marked in the source', async ({ story }) => {
     const root = await story.open('chat-components-referencepanel--back-button')
-    await expect(root.locator('mark').first()).toHaveText('at least 30 days')
+    await expect(root.locator('mark').first()).toHaveText('within 4 hours at all times')
   })
 
   test('a source with a file links to the original', async ({ story, page }) => {
     await story.open('chat-components-referencepanel--back-button')
     await expect(
-      page.getByRole('link', { name: 'Open original document: Treasury liquidity policy (2026)' }),
-    ).toHaveAttribute('href', /liquidity-2026\.pdf$/)
+      page.getByRole('link', { name: 'Open original document: Support response policy (2026)' }),
+    ).toHaveAttribute('href', /support-2026\.pdf$/)
   })
 
   test('many references still fit: the tab list scrolls', async ({ story, page }) => {
@@ -58,7 +58,7 @@ test.describe('ReferencePanel', () => {
       'true',
     )
     await page.getByRole('button', { name: 'Open original in a pop-up' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Treasury liquidity policy (2026)' })
+    const dialog = page.getByRole('dialog', { name: 'Support response policy (2026)' })
     await expect(dialog).toBeVisible()
     await expect(dialog.locator('canvas').first()).toBeVisible({ timeout: 20_000 })
     await expect(dialog.getByText('Page 1 of 3')).toBeVisible()

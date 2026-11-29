@@ -44,10 +44,10 @@ test.describe('ChatWidget', () => {
     await story.open('chat-components-chatwidget--without-side-panels')
     await page.getByRole('button', { name: 'Ask Acme' }).click()
     const box = page.getByRole('textbox', { name: 'Message Acme' })
-    await box.fill('Are our operating accounts within the liquidity policy?')
+    await box.fill('Is the priority queue within the response policy?')
     await box.press('Enter')
     await expect(page.getByRole('dialog', { name: 'Acme chat' })).toContainText(
-      'Are our operating accounts within the liquidity policy?',
+      'Is the priority queue within the response policy?',
     )
     await expect(
       page
@@ -110,10 +110,10 @@ test.describe('ChatWidget mounted on a host page', () => {
 
   test('it answers over the wire from inside its shadow root', async ({ story, page }) => {
     await story.open('chat-components-chatwidget--in-a-shadow-root')
-    await openAndAsk(page, 'How is the market doing?')
+    await openAndAsk(page, 'How is support doing?')
     await page.clock.runFor(20_000)
-    await expect(page.getByRole('button', { name: 'get_benchmark_rates' })).toBeVisible()
-    await expect(page.getByText('There is no urgency to rebalance.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'get_ticket_volume' })).toBeVisible()
+    await expect(page.getByText('There is no urgency to add cover.')).toBeVisible()
     // The panel is in the shadow root, not in the page's own tree.
     expect(
       await page.evaluate(() => {

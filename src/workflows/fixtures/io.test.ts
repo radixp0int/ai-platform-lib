@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { validateIO } from '../engine/io'
-import { EDGE_SEEDS, RUN_INPUT_SPECS, RUN_INPUTS, STEP_IO, STEPS } from './loanRun'
+import { EDGE_SEEDS, RUN_INPUT_SPECS, RUN_INPUTS, STEP_IO, STEPS } from './vendorRun'
 
-const loan = {
-  id: 'loan-review',
+const review = {
+  id: 'vendor-review',
   steps: STEPS.map((s) => ({ ...s, io: STEP_IO[s.id] })),
   edges: EDGE_SEEDS,
   inputs: RUN_INPUT_SPECS,
 }
 
-describe('the loan run’s I/O', () => {
-  const run = loan
+describe('the vendor run’s I/O', () => {
+  const run = review
 
   it('is wired soundly', () => {
     expect(validateIO(run, run.inputs)).toEqual([])
@@ -31,7 +31,7 @@ describe('the loan run’s I/O', () => {
   })
 })
 
-describe('the loan run’s start values', () => {
+describe('the vendor run’s start values', () => {
   it('fill every required input', () => {
     for (const input of RUN_INPUT_SPECS.filter((i) => i.required))
       expect(RUN_INPUTS[input.name], input.name).toBeTruthy()

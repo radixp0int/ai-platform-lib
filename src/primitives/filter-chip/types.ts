@@ -11,7 +11,7 @@ export type FilterChipProps = {
   tone?: FilterChipTone
   /**
    * The field the chip constrains, rendered ahead of the label:
-   * "Merchant: Delta Air Lines". A query prefix is already a phrase
+   * "Supplier: Northwind Supply". A query prefix is already a phrase
    * ("Loan Number contains") and takes no colon.
    */
   prefix?: string

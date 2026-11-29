@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import type { VariantId } from '../../engine'
 import { STORY_RUN } from '../../fixtures/storyRun'
 import { RECENT_RUNS } from '../../fixtures/workflowSummaries'
 import { RunSidebar } from './run-sidebar'
@@ -17,11 +18,11 @@ const meta = {
   args: {
     header: STORY_RUN.graph.header,
     stages: STORY_RUN.graph.stages,
-    needs: [{ stepId: 'approve', title: 'Credit approval', sub: 'Dana Whitfield · due 3h 40m' }],
+    needs: [{ stepId: 'approve', title: 'Contract approval', sub: 'Dana Whitfield · due 3h 40m' }],
     selectedStageId: 'decide',
     onSelectStage: fn(),
     variants: [],
-    variantId: 'loan-review',
+    variantId: 'vendor-review',
     onVariant: fn(),
     onOpenStep: fn(),
     selectedStepId: 'approve',
@@ -50,7 +51,12 @@ export const TwoApprovals: Story = {
 export const WithVariants: Story = {
   args: {
     variants: [
-      { id: 'loan-review', label: 'Commercial loan review', blurb: 'One gate, three answers.' },
+      {
+        // The mock server still names its first script otherwise: see `VariantId`.
+        id: 'vendor-review' as VariantId,
+        label: 'Vendor contract review',
+        blurb: 'One gate, three answers.',
+      },
       {
         id: 'incident-triage',
         label: 'Incident triage',
@@ -70,7 +76,7 @@ export const WithFolds: Story = {
 export const WithRecent: Story = {
   args: {
     recent: RECENT_RUNS,
-    activeRecentId: 'loan-review',
+    activeRecentId: 'vendor-review',
     onOpenRecent: fn(),
     foldedStageIds: ['intake'],
     onToggleFold: fn(),

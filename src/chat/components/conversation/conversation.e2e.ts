@@ -37,11 +37,11 @@ test.describe('Conversation', () => {
   }) => {
     await story.open('chat-components-conversation--empty')
     await expect(page.locator('[data-ghost-prompt]')).toHaveText(
-      'What changed in our cash position since Friday?',
+      'What changed in the support queue since Friday?',
     )
     await expect(
       page.getByRole('region', { name: 'Suggested for today' }).locator('[data-active]'),
-    ).toHaveAccessibleName(/^What changed in our cash position since Friday\?/)
+    ).toHaveAccessibleName(/^What changed in the support queue since Friday\?/)
   })
 
   test('Tab takes the suggestion without sending it', async ({ story, page }) => {
@@ -50,7 +50,7 @@ test.describe('Conversation', () => {
     const box = page.getByRole('textbox', { name: 'Message Acme' })
     await box.focus()
     await box.press('Tab')
-    await expect(box).toHaveValue('What changed in our cash position since Friday?')
+    await expect(box).toHaveValue('What changed in the support queue since Friday?')
     await expect(page.getByRole('region', { name: 'Suggested for today' })).toBeVisible()
     await expect(
       page.getByRole('region', { name: 'Suggested for today' }).locator('[data-active]'),
@@ -64,11 +64,11 @@ test.describe('Conversation', () => {
     await story.open('chat-components-conversation--empty')
     const box = page.getByRole('textbox', { name: 'Message Acme' })
     const before = (await box.boundingBox())!.y
-    await box.fill('Are our operating accounts within the liquidity policy right now?')
+    await box.fill('Is the priority queue within the response policy right now?')
     await box.press('Enter')
     await expect(page.getByRole('heading', { name: 'Good morning, Joe' })).toHaveCount(0)
     await expect(
-      page.getByText('Are our operating accounts within the liquidity policy right now?'),
+      page.getByText('Is the priority queue within the response policy right now?'),
     ).toBeVisible()
     const docked = page.getByRole('textbox', { name: 'Message Acme' })
     await expect.poll(async () => (await docked.boundingBox())!.y).toBeGreaterThan(before)
@@ -148,20 +148,20 @@ test.describe('Conversation over a simulated network', () => {
     page,
   }) => {
     const root = await story.open('chat-components-conversation--healthy-server')
-    await ask(page, 'How is the market doing?')
+    await ask(page, 'How is support doing?')
 
     await page.clock.runFor(2_000)
-    await expect(page.getByRole('button', { name: 'get_benchmark_rates' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'get_ticket_volume' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Stop response' })).toBeVisible()
 
     await page.clock.runFor(18_000)
-    await expect(page.getByRole('button', { name: 'market_snapshot' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'get_account_allocation' })).toBeVisible()
-    await expect(root).toContainText('There is no urgency to rebalance.')
+    await expect(page.getByRole('button', { name: 'get_reply_times' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'get_queue_mix' })).toBeVisible()
+    await expect(root).toContainText('There is no urgency to add cover.')
     // The model and token count only exist on the wire's closing summary.
     await expect(root).toContainText('acme-sim · 412 tokens')
     await expect(
-      page.getByRole('button', { name: 'What would moving the cash into bonds change?' }),
+      page.getByRole('button', { name: 'What would moving two people to access tickets change?' }),
     ).toBeVisible()
   })
 
@@ -173,7 +173,7 @@ test.describe('Conversation over a simulated network', () => {
     await ask(page, 'Give me a quote')
     await page.clock.runFor(15_000)
     await expect(root).toContainText('Upstream timed out after 5s')
-    await expect(root).toContainText('AGG finished at $98.42')
+    await expect(root).toContainText('carton CTN-40 was $0.84 each')
     await expect(page.getByRole('button', { name: /recovered/ })).toBeVisible()
     await expect(page.getByRole('alert')).toHaveCount(0)
   })
@@ -182,7 +182,7 @@ test.describe('Conversation over a simulated network', () => {
     const root = await story.open('chat-components-conversation--healthy-server')
     await ask(page, 'show me a degraded answer')
     await page.clock.runFor(15_000)
-    await expect(root).toContainText('45 days')
+    await expect(root).toContainText('4 hours')
     await expect(root).toContainText('Search fell back to the secondary index')
     await expect(root).toContainText('Results were not reranked')
   })
@@ -194,7 +194,7 @@ test.describe('Conversation over a simulated network', () => {
     const root = await story.open('chat-components-conversation--healthy-server')
     await ask(page, 'make an error')
     await page.clock.runFor(12_000)
-    await expect(root).toContainText('Available cash covers roughly 68 days')
+    await expect(root).toContainText('The open tickets would take roughly 6 days to clear')
     await expect(page.getByRole('alert')).toContainText('The model stopped responding.')
     await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
   })

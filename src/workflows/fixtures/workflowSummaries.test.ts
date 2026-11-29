@@ -16,18 +16,18 @@ describe('the workflow summaries', () => {
   })
 
   it('stops a waiting run at its approvals and nowhere else', () => {
-    const loan = byId('loan-review')
-    expect(loan.stages.map((s) => s.status)).toEqual([
+    const review = byId('vendor-review')
+    expect(review.stages.map((s) => s.status)).toEqual([
       'done',
       'done',
       'done',
       'current',
       'upcoming',
     ])
-    expect(loan.needs.map((n) => n.title)).toEqual(['Approve credit memo'])
-    expect(statuses('loan-review').filter((s) => s === 'waiting')).toHaveLength(1)
-    expect(statuses('loan-review')).toContain('skipped')
-    expect(loan.now.title).toBe('Approve credit memo')
+    expect(review.needs.map((n) => n.title)).toEqual(['Approve review memo'])
+    expect(statuses('vendor-review').filter((s) => s === 'waiting')).toHaveLength(1)
+    expect(statuses('vendor-review')).toContain('skipped')
+    expect(review.now.title).toBe('Approve review memo')
   })
 
   it('lists every approval a run is waiting on', () => {
@@ -42,14 +42,14 @@ describe('the workflow summaries', () => {
   })
 
   it('leaves an idle workflow unstarted', () => {
-    expect(new Set(statuses('kyc-refresh'))).toEqual(new Set(['queued']))
-    expect(byId('kyc-refresh').stages.every((s) => s.status === 'upcoming')).toBe(true)
+    expect(new Set(statuses('supplier-refresh'))).toEqual(new Set(['queued']))
+    expect(byId('supplier-refresh').stages.every((s) => s.status === 'upcoming')).toBe(true)
   })
 
   it('gives the Recent list the one fact worth a glance', () => {
     const recent = new Map(RECENT_RUNS.map((r) => [r.id, r]))
-    expect(recent.get('loan-review')!.trailing).toBe('3h 40m')
+    expect(recent.get('vendor-review')!.trailing).toBe('3h 40m')
     expect(recent.get('incident-triage')!.trailing).toBe('Diagnose')
-    expect(recent.get('kyc-refresh')!.trailing).toBeUndefined()
+    expect(recent.get('supplier-refresh')!.trailing).toBeUndefined()
   })
 })

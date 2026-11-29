@@ -2,9 +2,9 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import {
-  COMMERCIAL_LOAN_TRACE,
-  COMMERCIAL_LOAN_TRACE_BUREAU_FAILED,
-} from '../../fixtures/commercialLoanTrace'
+  VENDOR_REVIEW_TRACE,
+  VENDOR_REVIEW_TRACE_REGISTRY_FAILED,
+} from '../../fixtures/vendorReviewTrace'
 import { TraceStepList } from './trace-step-list'
 import type { TraceStepListProps } from './types'
 
@@ -23,7 +23,7 @@ function Held(args: TraceStepListProps) {
   )
 }
 
-const inStage = (stageId: string, trace = COMMERCIAL_LOAN_TRACE) =>
+const inStage = (stageId: string, trace = VENDOR_REVIEW_TRACE) =>
   trace.steps.filter((step) => step.stageId === stageId)
 
 const meta = {
@@ -56,14 +56,14 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A decision, the analyst the run is waiting on, and a review this loan is too small to need. */
+/** A decision, the buyer the run is waiting on, and a review this contract is too small to need. */
 export const WaitingOnAPerson: Story = {}
 
-/** The credit pull timed out and the run carried on: the failure is a finding, not a stop. */
+/** The registry pull timed out and the run carried on: the failure is a finding, not a stop. */
 export const AFailedStep: Story = {
   args: {
-    steps: inStage('gather', COMMERCIAL_LOAN_TRACE_BUREAU_FAILED),
-    selectedId: 'bureau',
+    steps: inStage('gather', VENDOR_REVIEW_TRACE_REGISTRY_FAILED),
+    selectedId: 'registry',
     heading: 'Gather · 3 steps',
   },
 }

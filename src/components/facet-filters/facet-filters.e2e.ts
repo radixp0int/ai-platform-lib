@@ -8,23 +8,23 @@ test.describe('FacetFilters', () => {
 
   test('ticking a value selects it and counts it in its group', async ({ story, page }) => {
     await story.open('components-facetfilters--comfortable')
-    const group = page.getByRole('button', { name: /^Accounts \d of 7/ })
+    const group = page.getByRole('button', { name: /^Teams \d of 7/ })
     await expect(group).toHaveText(/2 of 7/)
-    await page.getByRole('checkbox', { name: /^Money Market/ }).check()
+    await page.getByRole('checkbox', { name: /^Facilities/ }).check()
     await expect(group).toHaveText(/3 of 7/)
   })
 
   test("an active filter's chip removes it", async ({ story, page }) => {
     await story.open('components-facetfilters--comfortable')
-    const payroll = page.getByRole('checkbox', { name: 'Payroll , 2,489 results' })
-    await expect(payroll).toBeChecked()
-    await page.getByRole('button', { name: 'Remove the Accounts Payroll filter' }).click()
-    await expect(payroll).not.toBeChecked()
+    const logistics = page.getByRole('checkbox', { name: 'Logistics , 2,489 results' })
+    await expect(logistics).toBeChecked()
+    await page.getByRole('button', { name: 'Remove the Teams Logistics filter' }).click()
+    await expect(logistics).not.toBeChecked()
   })
 
   test("a group's select-all is mixed when some of it is chosen", async ({ story, page }) => {
     await story.open('components-facetfilters--comfortable')
-    const all = page.getByRole('checkbox', { name: 'Select all 6 available in Accounts' })
+    const all = page.getByRole('checkbox', { name: 'Select all 6 available in Teams' })
     expect(await all.evaluate((box: HTMLInputElement) => box.indeterminate)).toBe(true)
   })
 
@@ -43,28 +43,28 @@ test.describe('FacetFilters', () => {
     await expect(group).toHaveAttribute('aria-expanded', 'true')
     await group.click()
     await expect(group).toHaveAttribute('aria-expanded', 'false')
-    await expect(page.getByRole('checkbox', { name: /^Groceries/ })).toHaveCount(0)
+    await expect(page.getByRole('checkbox', { name: /^Packaging/ })).toHaveCount(0)
   })
 
   test("a group's own search narrows its options", async ({ story, page }) => {
     await story.open('components-facetfilters--comfortable')
-    await page.getByRole('textbox', { name: 'Filter Categories options' }).fill('wire')
-    await expect(page.getByRole('checkbox', { name: /^Wire fees/ })).toBeVisible()
-    await expect(page.getByRole('checkbox', { name: /^Groceries/ })).toHaveCount(0)
+    await page.getByRole('textbox', { name: 'Filter Categories options' }).fill('freight')
+    await expect(page.getByRole('checkbox', { name: /^Freight/ })).toBeVisible()
+    await expect(page.getByRole('checkbox', { name: /^Packaging/ })).toHaveCount(0)
   })
 
   test('Clear all removes every active filter', async ({ story, page }) => {
     await story.open('components-facetfilters--comfortable')
     await page.getByRole('button', { name: 'Clear all' }).click()
     await expect(page.getByRole('button', { name: /^Remove the / })).toHaveCount(0)
-    await expect(page.getByRole('checkbox', { name: /^Payroll/ }).first()).not.toBeChecked()
+    await expect(page.getByRole('checkbox', { name: /^Logistics/ }).first()).not.toBeChecked()
   })
 
   test('a custom facet can only be added once it has a value', async ({ story, page }) => {
     await story.open('components-facetfilters--comfortable')
     const add = page.getByRole('button', { name: 'Add facet' })
     await expect(add).toBeDisabled()
-    await page.getByRole('textbox', { name: 'Facet value' }).fill('Delta Air Lines')
+    await page.getByRole('textbox', { name: 'Facet value' }).fill('Northwind Supply')
     await expect(add).toBeEnabled()
   })
 

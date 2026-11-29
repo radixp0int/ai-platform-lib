@@ -52,7 +52,7 @@ export type VariantId = 'loan-review' | 'incident-triage' | 'onboarding' | 'rfp-
  * it, so all three variants share one shape rather than one per run.
  *
  * `recommendation.label` and `exception.label` exist so incident triage can say
- * "Probe failure" where the loan run says "Policy exception", without either the
+ * "Probe failure" where the vendor review says "Policy exception", without either the
  * kit or the panel learning what a run is about.
  */
 export type RunDetail = {
@@ -230,7 +230,7 @@ export type LogEntry = {
   level: LogLevel
   /** Clicking the row selects this step. */
   stepId?: string
-  /** Short attribution: 'Intake agent', 'credit_bureau.pull', 'Dana W.' */
+  /** Short attribution: 'Intake agent', 'vendor_registry.pull', 'Dana W.' */
   source?: string
   text: string
 }

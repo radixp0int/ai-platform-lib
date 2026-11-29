@@ -10,9 +10,9 @@ import { WizardPage } from './pages/WizardPage'
 //
 // It keeps a path in state, builds that tenant's menu, and renders a sample page — or, when the URL names a
 // space the tenant does not have, the page that says so. The atoms it composes
-// (TopBar, PinnedPages, TenantSwitcher, SideMenu) take data and
-// callbacks and know nothing of the router; this file is where routing,
-// the demo's fixtures meet them.
+// (TopBar, TenantSwitcher, SideMenu) take data and callbacks and know
+// nothing of the router; this file is where routing and the demo's
+// fixtures meet them.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SideMenu, SideMenuSlotProvider, matchDestination } from '../../components/side-menu'
 import { TenantSwitcher } from '../../components/tenant-switcher'

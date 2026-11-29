@@ -1,8 +1,8 @@
 // A step's inputs and outputs written as one line each way, so a fixture's I/O
 // reads as prose the way workflowSummaries.ts reads its flows:
 //
-//   inputs   'credit_memo:file<memo; amount:money<run; spread:object<spread.table'
-//   outputs  'route:choice=Analyst approval; exceptions:list=1 exception'
+//   inputs   'review_memo:file<memo; amount:money<run; financials:object<financials.table'
+//   outputs  'route:choice=Buyer approval; exceptions:list=1 exception'
 //
 // An input is `name:type<source`. The source is a step id, and the output it reads
 // has the input's name unless written `step.output`; `run` reads the run input of

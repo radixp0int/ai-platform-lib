@@ -19,8 +19,8 @@ test.describe('DecisionForm', () => {
   test('the note is optional and is labelled for the audit trail', async ({ story, page }) => {
     await story.open('workflows-components-decision-form--default')
     const note = page.getByRole('textbox', { name: 'Note for the audit trail' })
-    await note.fill('Reserves cover the exception.')
-    await expect(note).toHaveValue('Reserves cover the exception.')
+    await note.fill('The review covers the exception.')
+    await expect(note).toHaveValue('The review covers the exception.')
     await expect(page.getByRole('button', { name: 'Approve' })).toBeEnabled()
   })
 

@@ -66,8 +66,8 @@ export function ChatMenuBody({
 
         {/* The section that replaced Library. Everything it needs arrives as
             props — counts, selection, the lookup page — so the library
-            component stays host-agnostic and `useDemoFacets` is the only
-            piece that would be swapped for real endpoints. */}
+            component stays host-agnostic and the host's facet hook is the only
+            piece that talks to real endpoints. */}
         <FacetFilters
           className={collapsed ? '' : 'min-h-0 flex-1'}
           {...facets}

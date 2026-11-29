@@ -1,7 +1,7 @@
 import { expect, test } from '../../../tests/story'
 
 test.describe('HoverCard', () => {
-  const card = 'text=2025 financial statements · p. 4'
+  const card = 'text=2025 supplier review · p. 4'
 
   test('hovering the anchor opens it, and leaving closes it', async ({ story, page }) => {
     await story.open('primitives-hovercard--citation')
