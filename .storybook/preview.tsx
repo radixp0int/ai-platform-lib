@@ -83,6 +83,8 @@ const preview: Preview = {
   },
   parameters: {
     layout: 'padded',
+    // A story's usage code, beside it in the Code panel as well as on its Docs page.
+    docs: { codePanel: true },
     // The palette owns the canvas colour; Storybook's own swatches would fight it.
     backgrounds: { disabled: true },
     controls: {

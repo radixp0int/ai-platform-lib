@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import type { StorybookConfig } from '@storybook/react-vite'
 import remarkGfm from 'remark-gfm'
+import { usageCode } from './usage-code/plugin.ts'
 
 // Fonts and the colour-scheme meta come from the same snippet an app's
 // index.html gets, so a story renders in the brand face. Its pre-paint script
@@ -49,6 +51,11 @@ const config: StorybookConfig = {
       exclude: ['src/**/*.stories.tsx', 'src/**/*.test.tsx'],
     },
   },
+  // "Show code" on a component story: what an app would write to draw it.
+  viteFinal: (config) => ({
+    ...config,
+    plugins: [usageCode(fileURLToPath(new URL('..', import.meta.url))), ...(config.plugins ?? [])],
+  }),
   previewHead: (head) => `${head}\n${brandHead()}`,
   core: { disableTelemetry: true },
 }

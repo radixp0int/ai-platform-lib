@@ -14,7 +14,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    // `tests/*.test.ts` holds the checks that are about the library as a whole.
+    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     setupFiles: ['tests/unit-setup.ts'],
     // Stylesheets a module imports resolve to nothing rather than being parsed.
     css: false,

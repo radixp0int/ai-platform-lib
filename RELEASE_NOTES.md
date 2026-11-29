@@ -3,6 +3,19 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-29 — Show code: the whole example
+
+- **Every component story shows the code that draws it**, on its Docs page and
+  in a new **Code** panel: imports from the package, the host component with its
+  state, and the sample data, where it used to show a line such as
+  `<TenantsGrid />`. It is generated from the story files and type-checked
+  against the package (`.storybook/usage-code`, `tests/usage-code.test.ts`).
+  Recipes are not covered.
+- **New public exports** that those examples need: `SectionCard` (and
+  `SectionCardProps`) and `useInfinitePages` (with `FetchPage`) in
+  `ai-platform-lib`; `WireStep`, `WireStage`, `WireStepContent`, `WireStepKind`
+  and `WireStageStatus` in `ai-platform-lib/workflows`.
+
 ## 2026-11-29 — Docs: READMEs and handbook brought up to date
 
 No library code changes. The pages below now describe the library as it is after

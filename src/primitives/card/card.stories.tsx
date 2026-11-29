@@ -20,6 +20,7 @@ const meta = {
     return (
       <Card
         {...args}
+        draggable
         style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
         onMove={(delta: CardMove) => {
           setPosition((previous) => ({ x: previous.x + delta.x, y: previous.y + delta.y }))
