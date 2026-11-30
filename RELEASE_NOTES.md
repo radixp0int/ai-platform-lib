@@ -3,6 +3,19 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-29 — A2UI: forms an agent draws in the chat (experimental)
+
+- **New in `ai-platform-lib/chat`:** `A2uiSurface` draws one surface an agent
+  sent with A2UI 1.0, from a catalog of the library’s primitives (`chatCatalog`,
+  `Catalog` to add to it). `SurfaceStore` and `SurfacesProvider` hold a
+  conversation’s surfaces, and the wire types come with them.
+- **In a chat:** `useChat` takes a `surfaces` option and returns `surfaces` and
+  `sendAction` for `SurfacesProvider`. `ChatMessage` draws the surfaces an
+  answer created, and shows a press as a short receipt.
+- **Stories:** **Chat / Components / A2uiSurface** has Form, Answered, Inputs,
+  Loading and Own Catalog, each showing the code that draws it, with browser
+  tests.
+
 ## v1.0.0 — 2026-11-29
 
 The first tagged release (`v1.0.0` on `main`). Everything in the entries below
