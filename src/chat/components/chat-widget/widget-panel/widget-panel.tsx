@@ -1,7 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useState } from 'react'
 import { ResizableColumn } from '../../../../components/resizable-column'
 import { SideTabPanel, SideTabRail, type SideTab } from '../../../../components/side-tabs'
-import { useStickToBottom } from '../../../../hooks/useStickToBottom'
 import { IconButton } from '../../../../primitives/icon-button'
 import {
   CollapseDiagonalIcon,
@@ -16,33 +15,22 @@ import { useBranding } from '../../../engine/branding'
 import type {
   AskedOverChip,
   AskedOverScope,
-  ChainControls,
-  ComposerFeatures,
   Highlight,
   Message,
-  QueueMove,
-  QueuedMessage,
   SidePanel,
   Source,
-  Suggestion,
 } from '../../../engine/types'
 import { ChatMessage } from '../../chat-message'
-import { Composer } from '../../composer'
-import { QueueDock, QueueDraft, type QueueDockHandle } from '../../queue-dock'
+import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
 import { ReferencePanel } from '../../reference-panel'
 
 /** Host-provided profile shown in the header and greeting. */
 export type WidgetProfile = { name: string; loginId?: string }
 
-type WidgetPanelProps = {
+type WidgetPanelProps = QueueControls & {
   messages: Message[]
-  busy: boolean
   expanded: boolean
   citation: { sources: Source[]; activeId: number; highlights?: Highlight[] } | null
-  /** Today's suggested questions (the composer's sparkle menu), and more
-   *  for suggest-as-you-type to match. */
-  suggestions?: Suggestion[]
-  typeaheadPool?: Suggestion[]
   /** Suggested prompts shown on the empty greeting screen. */
   starters: string[]
   /** Host-provided user profile (name / login). */
@@ -54,23 +42,6 @@ type WidgetPanelProps = {
   sidePanels: SidePanel[]
   onSelectCitation: (id: number) => void
   onCloseCitation: () => void
-  /** Messages written but not yet run — the dock above the composer. */
-  queue: QueuedMessage[]
-  held: boolean
-  onSubmit: (text: string) => void
-  onStop: () => void
-  onSendNow: (text: string) => void
-  onSendQueuedNow: (id: number) => void
-  onEditQueued: (id: number, text: string) => void
-  onMoveQueued: (id: number, to: QueueMove) => void
-  onRemoveQueued: (id: number) => void
-  onHold: () => void
-  onResume: () => void
-  onClearQueue: () => void
-  /** The chain being built or run, and its controls. */
-  chain: ChainControls
-  /** Composer features switched on for this viewer. */
-  features?: ComposerFeatures
   onRetry: (id: number) => void
   onReset: () => void
   onToggleExpand: () => void
@@ -84,11 +55,8 @@ type WidgetPanelProps = {
  *  Brand-agnostic: suggestions, starters, profile, and side panels are injected. */
 export function WidgetPanel({
   messages,
-  busy,
   expanded,
   citation,
-  suggestions,
-  typeaheadPool,
   starters,
   profile,
   sidePanels,
@@ -96,29 +64,16 @@ export function WidgetPanel({
   onRestoreScope,
   onSelectCitation,
   onCloseCitation,
-  queue,
-  held,
-  onSubmit,
-  onStop,
-  onSendNow,
-  onSendQueuedNow,
-  onEditQueued,
-  onMoveQueued,
-  onRemoveQueued,
-  onHold,
-  onResume,
-  onClearQueue,
-  chain,
-  features = {},
   onRetry,
   onReset,
   onToggleExpand,
   onMinimize,
   onClose,
+  ...given
 }: WidgetPanelProps) {
   const { appName, disclaimer } = useBranding()
-  const dockRef = useRef<QueueDockHandle>(null)
-  const { containerRef, contentRef, atBottom, scrollToBottom } = useStickToBottom()
+  const { containerRef, contentRef, atBottom, scrollToBottom, controls } = useFollowedThread(given)
+  const { busy, onSubmit: submit } = controls
   const inChat = messages.length > 0
   // Only the newest turn offers follow-ups, so branches don't stack up the thread.
   const lastId = messages[messages.length - 1]?.id
@@ -147,28 +102,6 @@ export function WidgetPanel({
 
   const { name, loginId } = profile
   const firstName = name.split(' ')[0]
-
-  const queueOn = features.queue !== false
-  const suggestOn = features.suggestions !== false
-  // Running a chain puts its first question on screen, so bring it into view.
-  const chainControls = useMemo<ChainControls>(
-    () => ({
-      ...chain,
-      run: () => {
-        chain.run()
-        scrollToBottom()
-      },
-    }),
-    [chain, scrollToBottom],
-  )
-
-  // A message the reader sends themselves always comes into view, even if
-  // they'd scrolled up to reread earlier turns — streamed replies then keep
-  // following automatically because this also re-arms `atBottom`.
-  const submit = (text: string) => {
-    onSubmit(text)
-    scrollToBottom()
-  }
 
   return (
     <>
@@ -274,47 +207,7 @@ export function WidgetPanel({
           </div>
 
           <div className="px-3 pb-2">
-            <QueueDraft>
-              {(draft, onDraftChange) => (
-                <>
-                  <QueueDock
-                    ref={dockRef}
-                    items={queue}
-                    held={held}
-                    busy={busy}
-                    draft={draft}
-                    onSendNow={onSendQueuedNow}
-                    onEdit={onEditQueued}
-                    onMove={onMoveQueued}
-                    onRemove={onRemoveQueued}
-                    onHold={onHold}
-                    onResume={onResume}
-                    onClear={onClearQueue}
-                    chain={queueOn ? chainControls : undefined}
-                  />
-                  <Composer
-                    docked
-                    streaming={busy}
-                    onStop={onStop}
-                    onSubmit={(text, opts) => {
-                      if (opts?.steer) {
-                        onSendNow(text)
-                        scrollToBottom()
-                      } else {
-                        submit(text)
-                      }
-                    }}
-                    onArrowUp={() => dockRef.current?.focusLast()}
-                    onDraftChange={onDraftChange}
-                    suggestions={suggestOn ? suggestions : undefined}
-                    typeaheadPool={typeaheadPool}
-                    typeaheadStorageKey="composer-typeahead:widget"
-                    queueing={queueOn}
-                    chain={queueOn ? chainControls : undefined}
-                  />
-                </>
-              )}
-            </QueueDraft>
+            <QueuedComposer {...controls} typeaheadStorageKey="composer-typeahead:widget" />
             <p className="mt-1.5 text-center text-[10px] text-ink-soft/70">{disclaimer}</p>
           </div>
 

@@ -72,7 +72,8 @@ import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 @import 'ai-platform-lib/workflows.css';
 ```
 
-React 19 is a peer dependency.
+React 19 is a peer dependency. Releases are tagged on `main`, `v1.0.0` being the
+first, and `package.json` carries the same number.
 
 Every module under `primitives`, `components`, `chat/components` and
 `workflows/components` is exported by one of the three entry points

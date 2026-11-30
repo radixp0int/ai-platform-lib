@@ -3,6 +3,21 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.0.0 — 2026-11-29
+
+The first tagged release (`v1.0.0` on `main`). Everything in the entries below
+is in it.
+
+- **Three entry points,** source-only, with React 19 as a peer dependency:
+  `ai-platform-lib`, `ai-platform-lib/chat` and `ai-platform-lib/workflows`.
+- **Every component module is exported,** including the smaller pieces the
+  recipes are built from, so another repository can take a piece without the
+  screen. README, “The recipes’ pieces”, lists each with what it builds on.
+- **Every component story shows the code that draws it.**
+- **Recipes** are whole screens in Storybook and are not exported.
+- **Toast:** the bottom placement keeps its live region exposed while empty, so
+  a screen reader announces the first message.
+
 ## 2026-11-29 — Components: the recipes’ smaller pieces are exported
 
 What the recipes drew for themselves is now components, each with stories and
@@ -57,6 +72,19 @@ the move to Finals 2.0.
 - **Designs:** Mercury direction 2.0 is marked superseded, the DataGrid and
   DataTable folders are listed, and the responsive guidance points at the checks
   this repository has.
+
+## 2026-11-29 — QueuedComposer: the composer and its queue in one piece
+
+- **New component:** `QueuedComposer` (and `QueuedComposerProps`) in
+  `ai-platform-lib/chat`, under **Chat / Components / QueuedComposer**. It is
+  the composer with its send queue above it, for a host that draws its own chat
+  surface.
+- **New hook:** `useFollowedThread` keeps a thread at its bottom edge and
+  brings what the reader sends into view.
+- **New type:** `QueueControls`, the queue, chain and send props.
+  `ConversationProps` is built from it and takes the same props as before.
+- Conversation and the chat widget's panel are built on these. Neither looks
+  or behaves differently.
 
 ## 2026-11-29 — Toast, SectionLabel sizes and less repeated code
 
