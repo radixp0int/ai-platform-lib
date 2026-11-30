@@ -3,6 +3,12 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-30 — SideTabRail: the rail’s edge runs its full height
+
+- **`SideTabRail`** (Components/Side tabs, and the chat widget’s panel): the
+  line beside the icons stopped under the last icon. It now runs the height of
+  the panel.
+
 ## v1.0.0 — 2026-11-29
 
 The first tagged release (`v1.0.0` on `main`). Everything in the entries below
