@@ -18,11 +18,12 @@ export function SideTabRail({ tabs, activeId, onSelect }: SideTabRailProps) {
       allowDeselect
       orientation="vertical"
       activationMode="manual"
-      className="w-10 shrink-0"
+      className="flex w-10 shrink-0 flex-col"
     >
+      {/* The list fills the rail's height, so its edge runs the whole panel. */}
       <TabsList
         variant="unstyled"
-        className="flex w-10 flex-col items-center gap-1 border-r border-line py-2"
+        className="flex w-10 flex-1 flex-col items-center gap-1 border-r border-line py-2"
       >
         {tabs.map((tab, index) => {
           const active = tab.id === activeId
