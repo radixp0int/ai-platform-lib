@@ -24,6 +24,12 @@ test.describe('AskedOverStrip', () => {
     ).toBeVisible()
   })
 
+  test('counts documents when told to', async ({ story, page }) => {
+    await story.open('chat-components-askedoverstrip--documents')
+    await page.getByRole('button', { name: 'Filters used: 12,408 documents' }).click()
+    await expect(page.locator('#storybook-root')).toContainText('Searched over 12,408 documents')
+  })
+
   test('compact shows fewer chips and counts the rest', async ({ story, page }) => {
     await story.open('chat-components-askedoverstrip--compact')
     await expect(page.getByRole('button', { name: /^Filters used/ })).toContainText('+4')

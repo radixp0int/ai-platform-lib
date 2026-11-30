@@ -161,6 +161,13 @@ export function AppShell({
     navigate(`/t/${id}/${keep ? segment : 'home'}`)
   }
 
+  // ── Settings ─────────────────────────────────────────────────────────────
+  // The drawer shuts first: left open it would take the dialog's Escape.
+  const openSettings = useCallback((section: DemoSettingsSection) => {
+    setDrawerOpen(false)
+    setSettings(section)
+  }, [])
+
   const value: PlatformValue = {
     tenant,
     tenants,
@@ -168,6 +175,7 @@ export function AppShell({
     runs,
     tasks,
     go: navigate,
+    openSettings,
   }
 
   useEffect(() => {
@@ -175,6 +183,8 @@ export function AppShell({
   }, [routeTenantId, routeTenant, base])
   const space = SPACE_ORDER.find((id) => rest === `/${id}` || rest.startsWith(`/${id}/`))
   const unavailable = space && !tenant.spaces.includes(space) ? space : undefined
+  // Where a chat is shown — not its History. What an answer shows is set there.
+  const onChatPage = space === 'chat' && !unavailable && rest.split('?')[0] !== '/chat/history'
 
   // Docked, the rail is always there. Narrow, it opens over the page from here.
   const drawerToggle = (
@@ -240,7 +250,7 @@ export function AppShell({
           id: 'settings',
           label: 'Settings',
           icon: <SlidersIcon />,
-          onSelect: () => setSettings('look'),
+          onSelect: () => openSettings('look'),
         },
       ]}
       panelOpen={panelOpen}
@@ -305,8 +315,8 @@ export function AppShell({
                       </>
                     )}
                     <AccountButton
-                      onOpenUserSettings={() => setSettings('look')}
-                      onOpenFeatureToggles={() => setSettings('features')}
+                      onOpenUserSettings={() => openSettings('look')}
+                      onOpenFeatureToggles={onChatPage ? () => openSettings('features') : undefined}
                     />
                   </>
                 }
@@ -413,6 +423,7 @@ export function AppShell({
             section={settings ?? 'look'}
             onSectionChange={setSettings}
             onClose={() => setSettings(null)}
+            features={onChatPage}
           />
         </PlatformContext.Provider>
       </DemoFeaturesProvider>

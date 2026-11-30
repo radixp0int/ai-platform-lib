@@ -28,6 +28,7 @@ export function QueuedComposer({
   suggestions,
   typeaheadPool,
   typeaheadStorageKey,
+  tools,
   opening,
 }: QueuedComposerProps) {
   const dockRef = useRef<QueueDockHandle>(null)
@@ -45,6 +46,7 @@ export function QueuedComposer({
     onArrowUp: () => dockRef.current?.focusLast(),
     typeaheadPool,
     typeaheadStorageKey,
+    tools,
     queueing: queueOn,
   } satisfies Partial<ComposerProps>
 

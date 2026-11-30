@@ -344,6 +344,13 @@ export const PencilIcon = (p: IconProps) => (
   </svg>
 )
 
+/** New chat: a pen on the line it is about to write. */
+export const ComposeIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+  </svg>
+)
+
 export const TrashIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M4.5 6.5h15M10 6.5V3.5h4v3M6.5 6.5 7.5 20.5h9l1-14" />

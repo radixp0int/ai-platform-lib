@@ -4,6 +4,7 @@ export { MenuPanelLabel, MenuPanelRow, MenuPanelSearch } from './panel-parts'
 export { MENU_STATUS_DOT } from './status-dots'
 export type { MenuPanelRowProps, MenuPanelSearchProps } from './panel-parts'
 export { InSideMenu, SideMenuSlotProvider } from './slot'
+export { useSideMenuHeadingShown } from './slot-context'
 export type { InSideMenuProps } from './slot'
 export type {
   MenuDestination,

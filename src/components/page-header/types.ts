@@ -57,6 +57,13 @@ export type PageBandProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
    */
   align?: 'start' | 'center'
   /**
+   * Where what is lifted over the band sits. `top` keeps the band as short as its
+   * words. `middle` grows the band with the window, so the first thing lifted
+   * over it sits in the middle of the screen: for a page that starts on one box,
+   * such as a new chat. Defaults to `top`.
+   */
+  placement?: 'top' | 'middle'
+  /**
    * A row along the bottom of the band, under a hairline: the heading of the
    * first section and links that jump down the page, as on Insights. The page
    * body still lifts over the band below it.

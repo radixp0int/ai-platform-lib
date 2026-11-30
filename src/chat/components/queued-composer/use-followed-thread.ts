@@ -15,8 +15,12 @@ import type { QueueControls } from './types'
  *   </div>
  *   <QueuedComposer {...controls} />
  */
-export function useFollowedThread<Controls extends QueueControls>(given: Controls) {
-  const { containerRef, contentRef, atBottom, scrollToBottom } = useStickToBottom()
+export function useFollowedThread<Controls extends QueueControls>(
+  given: Controls,
+  /** `follow: false` while there is no thread yet: see `useStickToBottom`. */
+  options: { follow?: boolean } = {},
+) {
+  const { containerRef, contentRef, atBottom, scrollToBottom } = useStickToBottom(options)
   const { onSubmit, onSendNow, chain } = given
 
   // Running a chain puts its first question on screen, so bring it into view.

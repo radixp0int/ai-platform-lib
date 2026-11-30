@@ -37,8 +37,34 @@ test.describe('Recipes/Settings', () => {
     await settings(page).getByRole('button', { name: 'Done' }).click()
     await expect(settings(page)).toHaveCount(0)
     await expect(page.getByRole('textbox', { name: 'Message Acme' })).toBeVisible()
-    await page.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await expect(settings(page)).toBeVisible()
+  })
+})
+
+test.describe('Recipes/Settings, away from the chat page', () => {
+  test('is Profile and look alone, and the account menu offers no toggles', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-settings--away-from-chat')
+    const dialog = settings(page)
+    await expect(dialog.getByRole('heading', { name: 'Profile and look' })).toBeVisible()
+    await expect(dialog.getByRole('tab')).toHaveText(['Profile and look'])
+    await expect(dialog.getByRole('switch')).toHaveCount(0)
+    await expect(dialog.getByText('Saved on this device.', { exact: true })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Done' }).click()
+    await page.getByRole('button', { name: /John Ozzo/ }).click()
+    await expect(page.getByRole('menuitem', { name: /User settings/ })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: /Feature toggles/ })).toHaveCount(0)
+  })
+
+  test('the chat’s History page is not the chat page', async ({ story, page }) => {
+    await story.open('recipes-chat-history--default')
+    await expect(page.getByRole('complementary', { name: 'Chat' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Chat settings' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await expect(settings(page).getByRole('tab')).toHaveText(['Profile and look'])
   })
 })
 
@@ -100,6 +126,11 @@ test.describe('Recipes/Settings, Profile and look', () => {
 })
 
 test.describe('Recipes/Settings, Answer features', () => {
+  test('opens from the chat panel’s ⋯', async ({ story, page }) => {
+    await story.open('recipes-settings--from-chat')
+    await expect(settings(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
+  })
+
   test('the preview answer follows the feature switches', async ({ story, page }) => {
     await story.open('recipes-settings--features')
     const dialog = settings(page)

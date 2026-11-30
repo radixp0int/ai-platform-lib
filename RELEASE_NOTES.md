@@ -3,6 +3,66 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-30 — New chat is a pen
+
+- **Icons** (Primitives/Icons): new **`ComposeIcon`**, a pen on a line.
+- Every **New chat** button draws it: the Chat panel’s heading, the thread’s
+  header and Chat history (with its **Start a chat**), which showed a plus; the
+  chat widget’s header, which showed a refresh arrow; and **`ChatMenu`**, which
+  showed a speech bubble.
+
+## 2026-11-30 — Chat settings open from ⋯ in the Chat panel
+
+- **Recipes/Chat:** a ⋯ button between **New chat** and **Collapse panel** opens
+  Settings on **Answer features**. While the panel is shut it sits at the top
+  right of the page. Switching **Suggested questions** off now takes the
+  suggestions off the new chat too. The sample answers call tools, so the **Tool
+  calls** switch has something to hide. On a phone **New chat** in the thread’s
+  header is its icon.
+- **Recipes/Settings:** **Answer features** and the account menu’s **Feature
+  toggles** are on the chat page only. Elsewhere, and on the chat’s History, the
+  dialog is Profile and look. New stories: **From chat**, **Away from chat**.
+- **`InSideMenu`** (Components/SideMenu): `action` takes one button or several,
+  in order, and a button can say `hasPopup: 'dialog'`. New
+  **`useSideMenuHeadingShown`** says whether they are on screen.
+- **`ChatMessage`:** `showActions={false}` no longer takes the turn’s details
+  with it: a message with a `trace` still shows its time. Delete the field, as
+  `applyFeatureGate` does, to hide it.
+- **`createCannedResponder`:** a turn can list `tools` to call before it answers.
+
+## 2026-11-30 — Chat: a new chat’s box is in the middle of the screen
+
+- **`PageBand`** (Components/Page band): `placement="middle"` grows the band with
+  the window, so the first thing lifted over it sits in the middle of the screen.
+  New story: **Middle**.
+- **`Composer`** (chat and widget): the attach button is a paperclip. It was a
+  plus, which reads as a menu and is also **New chat** in the panel.
+- **Recipes/Chat:** the composer of a new chat was near the top of the page. It
+  now sits in the middle at any window height, as the boards “Chat 2.0” draw it.
+- **`Conversation`:** the empty chat opens at its top. On a short window it
+  scrolled itself to the bottom, past the greeting. **`useStickToBottom`** and
+  **`useFollowedThread`** take `follow: false` for a region with nothing to
+  follow yet.
+
+## 2026-11-30 — Chat: choose what a question reads, where you ask it
+
+- **`SourcePicker`** (Chat/Components/SourcePicker, new): a button in the
+  composer that says what the next question reads, over a short list with a
+  date range. For a long list the app answers searches, and a search can be
+  used as one filter. `onAllFilters` adds an optional button to the app’s full
+  filters. `sourceScopeChips` records the scope on a question and
+  `sourceScopeFromChips` puts it back.
+- **`Composer`**, **`QueuedComposer`:** `tools` for controls of your own beside
+  the paperclip. **`Conversation`:** `composerTools`.
+- **Recipes/Chat:** the composer picks from the tenant’s sources; the greeting,
+  the thread’s band and each question say what was read.
+
+## 2026-11-30 — Chat: the filters summary counts items or documents
+
+- **`AskedOverStrip`:** `unit` words the count as `items` (the default) or
+  `documents`. New story: **Documents**. `Conversation` and `ChatMessage` take
+  it as `scopeUnit`; the chat widget reads `unit` from `useScope`.
+
 ## 2026-11-30 — SideTabRail: the rail’s edge runs its full height
 
 - **`SideTabRail`** (Components/Side tabs, and the chat widget’s panel): the

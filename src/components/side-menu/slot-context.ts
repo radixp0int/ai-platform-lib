@@ -14,3 +14,13 @@ export const SlotsContext = createContext<Slots | null>(null)
 export function useSideMenuSlots() {
   return useContext(SlotsContext)
 }
+
+/**
+ * Whether the menu panel's heading is on screen to hold an `InSideMenu` action.
+ * False while the panel is shut or showing All apps, and outside a
+ * `SideMenuSlotProvider`: a page whose action has to stay in reach draws its
+ * own button then.
+ */
+export function useSideMenuHeadingShown() {
+  return useContext(SlotsContext)?.action != null
+}

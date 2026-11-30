@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
 
 test.describe('Recipes/Chat', () => {
@@ -18,6 +19,56 @@ test.describe('Recipes/Chat', () => {
     )
     const pickUp = page.getByRole('region', { name: 'Pick up where you left off' })
     await expect(pickUp.getByRole('link')).toHaveCount(3)
+  })
+
+  for (const [width, height] of [
+    [1440, 900],
+    [1920, 1200],
+    [1024, 768],
+    [834, 1112],
+    [390, 844],
+  ]) {
+    test(`a new chat’s box sits in the middle of a ${width} × ${height} window`, async ({
+      story,
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await story.open('recipes-chat--default')
+      const box = page.getByRole('textbox', { name: 'Message Acme' })
+      await expect(box).toBeVisible()
+      // The composer's card, which the textbox fills the top of.
+      const card = (await box
+        .locator('xpath=ancestor::div[contains(@class,"glass")][1]')
+        .boundingBox())!
+      const centre = (card.y + card.height / 2) / height
+      expect(centre).toBeGreaterThan(0.4)
+      expect(centre).toBeLessThan(0.56)
+    })
+  }
+
+  test('a new chat opens at its top; a question takes the thread to its foot', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 640 })
+    await story.open('recipes-chat--default')
+    const heading = page.getByRole('heading', { level: 1, name: /What should we work on, John\?/ })
+    await expect(heading).toBeInViewport()
+    // The page's scroller, held on to: the thread takes the greeting's place in it.
+    const scroller = (await heading
+      .locator('xpath=ancestor::div[contains(@class,"overflow-y-auto")][1]')
+      .elementHandle())!
+    // The page is taller than this window, so there was somewhere to scroll to.
+    expect(await scroller.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0)
+    await page.waitForTimeout(300)
+    expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0)
+    await page.getByRole('group', { name: 'Suggestions' }).getByRole('button').first().click()
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollTop), { timeout: 15_000 })
+      .toBeGreaterThan(0)
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeLessThan(4)
   })
 
   test('a suggestion starts the thread: band with its title, notice docked over the composer', async ({
@@ -45,6 +96,31 @@ test.describe('Recipes/Chat', () => {
     await expect(page.getByRole('list', { name: 'Suggested follow-ups' })).toBeVisible({
       timeout: 15_000,
     })
+  })
+
+  test('the next question reads what is picked, and records it', async ({ story, page }) => {
+    await story.open('recipes-chat--default')
+    const picker = page.getByRole('button', { name: 'All sources' })
+    await picker.click()
+    const dialog = page.getByRole('dialog', { name: 'Choose sources' })
+    // Fourteen sources need no further filters, so there is no way to them.
+    await expect(dialog.getByRole('button', { name: 'All filters' })).toHaveCount(0)
+    await expect(dialog.getByRole('checkbox', { name: /Release notes/ })).toBeDisabled()
+    await dialog.getByRole('checkbox', { name: /Vendor contracts/ }).check()
+    await dialog.getByRole('checkbox', { name: /Pricing sheets API/ }).check()
+    await dialog.getByRole('button', { name: '30 days' }).click()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(
+      page.getByText('Your next question reads 2 sources, last 30 days: 70 documents.'),
+    ).toBeVisible()
+    await page.getByRole('group', { name: 'Suggestions' }).getByRole('button').first().click()
+    await expect(page.getByText('Just now · Reading from 2 sources, last 30 days')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Filters used: 70 documents' })).toBeVisible()
+    await page.getByRole('button', { name: 'Read all sources again' }).click()
+    await page.getByRole('button', { name: 'Filters used: 70 documents, changed since' }).click()
+    await page.getByRole('button', { name: 'Use these filters again' }).click()
+    await expect(page.getByRole('button', { name: '2 sources, last 30 days' })).toBeVisible()
   })
 
   test('dismissing the notice brings back the disclaimer line', async ({ story, page }) => {
@@ -105,5 +181,124 @@ test.describe('Recipes/Chat', () => {
       'data-overlay',
       'true',
     )
+  })
+})
+
+test.describe('Recipes/Chat, chat settings', () => {
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'Settings' })
+  const more = (page: Page) => page.getByRole('button', { name: 'Chat settings' })
+
+  test('⋯ sits between New chat and Collapse, and opens Settings on Answer features', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-chat--default')
+    const panel = page.getByRole('complementary', { name: 'Chat' })
+    await expect(more(page)).toHaveCount(1)
+    const left = async (name: string) =>
+      (await panel.getByRole('button', { name, exact: true }).boundingBox())!.x
+    expect(await left('New chat')).toBeLessThan(await left('Chat settings'))
+    expect(await left('Chat settings')).toBeLessThan(await left('Collapse panel'))
+    await panel.getByRole('button', { name: 'Chat settings' }).click()
+    await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
+    await expect(dialog(page).getByRole('switch')).toHaveCount(8)
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+    await expect(dialog(page)).toHaveCount(0)
+    await expect(more(page)).toBeFocused()
+  })
+
+  test('switching suggested questions off takes them off the new chat', async ({ story, page }) => {
+    await story.open('recipes-chat--default')
+    const suggestions = page.getByRole('group', { name: 'Suggestions' })
+    await expect(suggestions).toBeVisible()
+    await more(page).click()
+    await dialog(page)
+      .getByRole('switch', { name: /^Suggested questions/ })
+      .click()
+    await expect(suggestions).toHaveCount(0)
+    await dialog(page).getByRole('button', { name: 'Reset to defaults' }).click()
+    await expect(suggestions).toBeVisible()
+  })
+
+  test('each switch takes its part out of the answers behind the dialog', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-chat--conversation')
+    const reasoning = page.getByRole('button', { name: /^Thought for/ })
+    const tool = page.getByRole('button', { name: 'sync_log.read' })
+    const rating = page.getByRole('button', { name: 'Good response' })
+    const timing = page.getByRole('button', { name: /^\d+\.\ds$/ })
+    await expect(reasoning).toHaveCount(2)
+    await expect(tool).toHaveCount(1)
+    await expect(rating).toHaveCount(2)
+    await expect(timing).toHaveCount(2)
+
+    await more(page).click()
+    const flip = (name: RegExp) => dialog(page).getByRole('switch', { name }).click()
+    await flip(/^Reasoning/)
+    await expect(
+      page.getByRole('button', { name: /Thought for/, includeHidden: true }),
+    ).toHaveCount(0)
+    await flip(/^Tool calls/)
+    await flip(/^Message actions/)
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+    await expect(tool).toHaveCount(0)
+    await expect(rating).toHaveCount(0)
+    // Turn details are their own switch.
+    await expect(timing).toHaveCount(2)
+    await more(page).click()
+    await flip(/^Turn details/)
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+    await expect(timing).toHaveCount(0)
+  })
+
+  for (const [width, height] of [
+    [1024, 768],
+    [834, 1112],
+  ]) {
+    test(`at ${width}, ⋯ is on the page while the panel is shut, and in it when open`, async ({
+      story,
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await story.open('recipes-chat--tablet')
+      const panel = page.getByRole('complementary', { name: 'Chat' })
+      await expect(panel).toHaveCount(0)
+      await expect(more(page)).toHaveCount(1)
+      // Top right of the new chat.
+      const button = (await more(page).boundingBox())!
+      expect(button.x + button.width).toBeGreaterThan(width - 40)
+      await page
+        .getByRole('navigation', { name: 'Apps' })
+        .getByRole('link', { name: 'Chat' })
+        .click()
+      await expect(panel).toBeVisible()
+      await expect(more(page)).toHaveCount(1)
+      await panel.getByRole('button', { name: 'Chat settings' }).click()
+      await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
+    })
+  }
+
+  test('on a phone, ⋯ is in the chat’s header, and in the menu’s panel', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await story.open('recipes-chat--conversation')
+    await expect(more(page)).toHaveCount(1)
+    await more(page).click()
+    await expect(dialog(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog(page)).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    const menu = page.getByRole('dialog', { name: 'Menu' })
+    await menu.getByRole('button', { name: 'Chat settings' }).click()
+    // The drawer gives way, so Escape is the dialog's.
+    await expect(menu).toHaveCount(0)
+    await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog(page)).toHaveCount(0)
   })
 })

@@ -41,4 +41,7 @@ export type ComposerProps = {
   /** Drawn at the start of the text line — the assistant's mark, beside the
    *  question it is typing. */
   leading?: ReactNode
+  /** Controls of your own in the row under the box, after the paperclip: a
+   *  `SourcePicker`, say. */
+  tools?: ReactNode
 }

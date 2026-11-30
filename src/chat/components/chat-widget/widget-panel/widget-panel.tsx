@@ -4,9 +4,9 @@ import { SideTabPanel, SideTabRail, type SideTab } from '../../../../components/
 import { IconButton } from '../../../../primitives/icon-button'
 import {
   CollapseDiagonalIcon,
+  ComposeIcon,
   ExpandDiagonalIcon,
   MinusIcon,
-  RefreshIcon,
   XIcon,
 } from '../../../../primitives/icons'
 import { AssistantAvatar } from '../../assistant-avatar'
@@ -19,6 +19,7 @@ import type {
   Message,
   SidePanel,
   Source,
+  ScopeUnit,
 } from '../../../engine/types'
 import { ChatMessage } from '../../chat-message'
 import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
@@ -38,6 +39,7 @@ type WidgetPanelProps = QueueControls & {
   /** Filters in force now — a question recorded under different ones says so. */
   scopeChips?: AskedOverChip[]
   onRestoreScope?: (scope: AskedOverScope) => void
+  scopeUnit?: ScopeUnit
   /** Host-injected side-rail tabs and their panels. */
   sidePanels: SidePanel[]
   onSelectCitation: (id: number) => void
@@ -62,6 +64,7 @@ export function WidgetPanel({
   sidePanels,
   scopeChips,
   onRestoreScope,
+  scopeUnit,
   onSelectCitation,
   onCloseCitation,
   onRetry,
@@ -119,7 +122,7 @@ export function WidgetPanel({
         <div className="ml-auto flex items-center gap-0.5">
           {inChat && (
             <IconButton onClick={onReset} aria-label="New chat" title="New chat">
-              <RefreshIcon width={16} height={16} />
+              <ComposeIcon width={16} height={16} />
             </IconButton>
           )}
           {/* The mobile sheet is already full-screen; expand only matters on desktop. */}
@@ -167,6 +170,7 @@ export function WidgetPanel({
                         busy={busy}
                         scopeChips={scopeChips}
                         onRestoreScope={onRestoreScope}
+                        scopeUnit={scopeUnit}
                         showSourceTip={m.id === firstCitedId}
                       />
                     ))}

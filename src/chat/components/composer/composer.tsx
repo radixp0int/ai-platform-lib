@@ -56,6 +56,7 @@ export function Composer({
   onDraftChange,
   ghostPrompt,
   leading,
+  tools,
 }: ComposerProps) {
   const { appName } = useBranding()
   const size = useUiSize()
@@ -332,8 +333,10 @@ export function Composer({
           aria-label="Attach files"
           title="Attach files"
         >
-          <PlusIcon width={toolIconSize} height={toolIconSize} />
+          <PaperclipIcon width={toolIconSize} height={toolIconSize} />
         </IconButton>
+
+        {tools}
 
         {speech.supported && (
           <button

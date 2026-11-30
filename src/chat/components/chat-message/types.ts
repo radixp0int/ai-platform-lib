@@ -1,4 +1,4 @@
-import type { AskedOverChip, AskedOverScope, Message } from '../../engine/types'
+import type { AskedOverChip, AskedOverScope, Message, ScopeUnit } from '../../engine/types'
 import type { MarkdownQuoteStyle } from '../markdown'
 
 export type ChatMessageProps = {
@@ -11,8 +11,10 @@ export type ChatMessageProps = {
   onRetry?: (id: number) => void
   /** Held while a turn is in flight, so a follow-up can't jump the send queue. */
   busy?: boolean
-  /** Copy / regenerate / vote row under a finished answer, and the copy
-   *  action under a question. Defaults to shown. */
+  /** Copy, regenerate and the vote under a finished answer, and the copy
+   *  action under a question. Defaults to shown. A message with a `trace`
+   *  still offers the turn's details when this is off; delete the field to
+   *  hide those too. */
   showActions?: boolean
   /**
    * The filters in force now, as chips. A question recorded under different
@@ -22,6 +24,8 @@ export type ChatMessageProps = {
   scopeChips?: AskedOverChip[]
   /** Offered on a changed record: put that scope back. */
   onRestoreScope?: (scope: AskedOverScope) => void
+  /** What a recorded scope’s count is of. Defaults to `items`. */
+  scopeUnit?: ScopeUnit
   /**
    * Show the one-time "citations open the source" tip on this message if it
    * has sources and the tip hasn't been dismissed yet. The caller decides

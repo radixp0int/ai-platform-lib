@@ -5,7 +5,7 @@ import { createCannedResponder, type Responder } from '../../chat/engine/chatEng
 import { CitationsProvider } from '../../chat/engine/citations'
 import { applyFeatureGate } from '../../chat/engine/featureGate'
 import { useChat } from '../../chat/engine/useChat'
-import { InSideMenu } from '../../components/side-menu'
+import { InSideMenu, useSideMenuHeadingShown } from '../../components/side-menu'
 import { PageBand } from '../../components/page-header'
 import {
   CHAT_SUGGESTIONS,
@@ -16,12 +16,21 @@ import {
 import { DEMO_USER } from '../../fixtures/platform/user'
 import { Alert } from '../../primitives/alert'
 import { Button } from '../../primitives/button'
-import { PlusIcon } from '../../primitives/icons'
+import { ComposeIcon, DotsIcon } from '../../primitives/icons'
 import type { MarkdownQuoteStyle } from '../../chat/components/markdown'
 import { useDemoFeatures } from '../settings/settings-state'
 import { ResumeList } from '../../chat/components/resume-list'
+import {
+  SourcePicker,
+  emptySourceScope,
+  isSourceScopeNarrowed,
+  sourceScopeChips,
+  sourceScopeFromChips,
+  sourceScopePhrase,
+} from '../../chat/components/source-picker'
 import { ThreadHeader } from '../../chat/components/thread-header'
 import { ChatPanel } from './chat-panel'
+import { chatSources, documentsIn } from './chat-sources'
 import { CHAT_BRANDING, CHAT_TURNS, transcriptOf } from './chat-turns'
 
 const cannedResponder = createCannedResponder(CHAT_TURNS)
@@ -47,16 +56,21 @@ export type ChatPageProps = {
   onNewChat?: () => void
   /** Asked as soon as the page opens — a follow-up picked on the History page. */
   initialQuestion?: string
+  /** Opens the chat's settings, from ⋯. Left out, there is no ⋯. */
+  onOpenSettings?: () => void
 }
 
 /**
  * The Finals 2.0 chat page. Before the first message, a navy greeting band
- * with the composer lifted over its edge, today's suggestions and the chats to
- * pick back up. Once a chat begins, a slim band with its title over the
+ * with the composer lifted over its edge in the middle of the screen, today's
+ * suggestions and the chats to pick back up. Once a chat begins, a slim band with its title over the
  * thread, and the composer docked at the bottom under the AI notice.
  *
- * The chat's own panel — search, Pinned, Today, Yesterday, Previous 7 days and
- * New chat — goes into the shell's menu with `InSideMenu`.
+ * The composer says what the next question reads (`SourcePicker`), and each
+ * question records it. The chat's own panel — search, Pinned, Today, Yesterday,
+ * Previous 7 days, New chat and ⋯ for the chat's settings — goes into the
+ * shell's menu with `InSideMenu`. While that panel is shut, ⋯ sits at the top
+ * of the page instead.
  */
 export function ChatPage({
   base,
@@ -64,9 +78,21 @@ export function ChatPage({
   responder = cannedResponder,
   onNewChat,
   initialQuestion,
+  onOpenSettings,
 }: ChatPageProps) {
   const demo = useDemoFeatures()
-  const chat = useChat(responder)
+  const inPanel = useSideMenuHeadingShown()
+  // What the next question reads. It carries over to a new chat.
+  const [scope, setScope] = useState(() => emptySourceScope())
+  const narrowed = isSourceScopeNarrowed(scope)
+  const inScope = documentsIn(scope)
+  const documents = `${inScope.toLocaleString('en-US')} ${inScope === 1 ? 'document' : 'documents'}`
+  const chat = useChat(responder, {
+    captureScope: () =>
+      narrowed
+        ? { total: inScope, chips: sourceScopeChips(scope), capturedAt: new Date().toISOString() }
+        : undefined,
+  })
   const [noticeOpen, setNoticeOpen] = useState(true)
   const past = CONVERSATIONS.find((c) => c.id === conversationId)
   const history = useMemo(() => (past ? transcriptOf(past) : []), [past])
@@ -81,7 +107,11 @@ export function ChatPage({
     asked.current = true
     send(initialQuestion)
   }, [initialQuestion, send])
-  const firstQuestion = chat.messages.find((m) => m.role === 'user')?.content
+  const opening = chat.messages.find((m) => m.role === 'user')
+  const firstQuestion = opening?.content
+  const readFrom = opening?.askedOver
+    ? sourceScopePhrase(sourceScopeFromChips(opening.askedOver.chips))
+    : 'all sources'
 
   const newChat = () => {
     chat.reset()
@@ -89,15 +119,40 @@ export function ChatPage({
     if (past || initialQuestion) onNewChat?.()
   }
 
+  const settingsButton = onOpenSettings && !inPanel && (
+    <Button
+      variant="inverse"
+      size="sm"
+      className="w-8 !px-0"
+      aria-label="Chat settings"
+      aria-haspopup="dialog"
+      title="Chat settings"
+      icon={<DotsIcon width={16} height={16} />}
+      onClick={onOpenSettings}
+    />
+  )
+
   const title = past?.title ?? firstQuestion
   const meta = past
     ? `${dayOf(past) === 'Today' ? 'Today' : whenLabel(past)}, ${past.time} · Reading from ${past.sources.join(' and ')}`
-    : 'Just now · Reading from all sources'
+    : `Just now · Reading from ${readFrom}`
 
   return (
     <BrandingProvider value={CHAT_BRANDING}>
       <InSideMenu
-        action={{ label: 'New chat', icon: <PlusIcon width={16} height={16} />, onSelect: newChat }}
+        action={[
+          { label: 'New chat', icon: <ComposeIcon width={16} height={16} />, onSelect: newChat },
+          ...(onOpenSettings
+            ? [
+                {
+                  label: 'Chat settings',
+                  icon: <DotsIcon width={16} height={16} />,
+                  onSelect: onOpenSettings,
+                  hasPopup: 'dialog' as const,
+                },
+              ]
+            : []),
+        ]}
       >
         <ChatPanel
           base={base}
@@ -117,17 +172,20 @@ export function ChatPage({
               meta={meta}
               actions={
                 <>
+                  {/* On a phone it keeps to its pen, so the title has room. */}
                   <Button
                     variant="inverse"
                     size="sm"
-                    icon={<PlusIcon width={14} height={14} />}
+                    className="max-sm:w-8 max-sm:!px-0"
+                    icon={<ComposeIcon width={14} height={14} />}
                     onClick={newChat}
                   >
-                    New chat
+                    <span className="max-sm:sr-only">New chat</span>
                   </Button>
                   <Button variant="inverse" size="sm">
                     Share
                   </Button>
+                  {settingsButton}
                 </>
               }
             />
@@ -154,6 +212,18 @@ export function ChatPage({
             showActions={demo.flags.actions}
             disclaimer={CHAT_BRANDING.disclaimer}
             quote={QUOTE}
+            scopeChips={sourceScopeChips(scope)}
+            onRestoreScope={(recorded) => setScope(sourceScopeFromChips(recorded.chips))}
+            scopeUnit="documents"
+            composerTools={
+              <SourcePicker
+                value={scope}
+                onChange={setScope}
+                sources={chatSources(scope)}
+                count={inScope}
+                unit="documents"
+              />
+            }
             notice={
               noticeOpen ? (
                 <Alert
@@ -170,38 +240,50 @@ export function ChatPage({
               ) : undefined
             }
             landing={(composer) => (
-              <PageBand
-                align="center"
-                breadcrumbs={[{ label: 'Overview', href: `${base}/home` }, { label: 'Use' }]}
-                title={`What should we work on, ${firstName}?`}
-                description="It reads everything this tenant has connected: 14 sources, 1,171 documents."
-              >
-                <div className="mx-auto flex w-full max-w-[760px] flex-col gap-7">
-                  {/* Lifted over the band, the glass would show the navy
+              <div className="relative">
+                {settingsButton && (
+                  <div className="absolute top-3.5 right-3.5 z-10">{settingsButton}</div>
+                )}
+                <PageBand
+                  align="center"
+                  placement="middle"
+                  breadcrumbs={[{ label: 'Overview', href: `${base}/home` }, { label: 'Use' }]}
+                  title={`What should we work on, ${firstName}?`}
+                  description={
+                    narrowed
+                      ? `Your next question reads ${sourceScopePhrase(scope)}: ${documents}.`
+                      : 'It reads everything this tenant has connected: 14 sources, 1,171 documents.'
+                  }
+                >
+                  <div className="mx-auto flex w-full max-w-[760px] flex-col gap-7">
+                    {/* Lifted over the band, the glass would show the navy
                       through; here it is the solid panel. */}
-                  <div className="[&_.glass]:bg-panel-solid">{composer}</div>
-                  <div
-                    role="group"
-                    aria-label="Suggestions"
-                    className="flex flex-wrap justify-center gap-1.5"
-                  >
-                    {CHAT_SUGGESTIONS.map((text) => (
-                      <Button key={text} size="sm" onClick={() => chat.send(text)}>
-                        {text}
-                      </Button>
-                    ))}
+                    <div className="[&_.glass]:bg-panel-solid">{composer}</div>
+                    {demo.flags.suggestions && (
+                      <div
+                        role="group"
+                        aria-label="Suggestions"
+                        className="flex flex-wrap justify-center gap-1.5"
+                      >
+                        {CHAT_SUGGESTIONS.map((text) => (
+                          <Button key={text} size="sm" onClick={() => chat.send(text)}>
+                            {text}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                    <ResumeList
+                      items={PICK_UP.map((c) => ({
+                        id: c.id,
+                        title: c.title,
+                        sub: c.note ?? c.area,
+                        href: `${base}/chat/c/${c.id}`,
+                        when: c.daysAgo === 0 ? c.time : 'Yesterday',
+                      }))}
+                    />
                   </div>
-                  <ResumeList
-                    items={PICK_UP.map((c) => ({
-                      id: c.id,
-                      title: c.title,
-                      sub: c.note ?? c.area,
-                      href: `${base}/chat/c/${c.id}`,
-                      when: c.daysAgo === 0 ? c.time : 'Yesterday',
-                    }))}
-                  />
-                </div>
-              </PageBand>
+                </PageBand>
+              </div>
             )}
           />
         </div>

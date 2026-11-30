@@ -34,3 +34,6 @@ export const ChangedSince: Story = { args: { current: scope.chips.slice(0, 2), o
 export const ClearedSince: Story = { args: { current: [], onRestore: fn() } }
 
 export const Compact: Story = { args: { density: 'compact', current: scope.chips } }
+
+/** `unit` words the count for what the app holds. */
+export const Documents: Story = { args: { unit: 'documents' } }
