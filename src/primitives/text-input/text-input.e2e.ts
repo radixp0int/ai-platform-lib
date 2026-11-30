@@ -4,8 +4,8 @@ test.describe('TextInput', () => {
   test('it takes typing', async ({ story, page }) => {
     await story.open('primitives-textinput--playground')
     const input = page.getByRole('textbox', { name: 'Tenant name' })
-    await input.fill('Crestview Bank')
-    await expect(input).toHaveValue('Crestview Bank')
+    await input.fill('Crestview Builders')
+    await expect(input).toHaveValue('Crestview Builders')
   })
 
   test('the clear button empties a search field', async ({ story, page }) => {

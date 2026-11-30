@@ -34,7 +34,7 @@ type ChatEvent =
 - A recoverable `error` puts a fault on the turn's trace and the answer carries on (`status: 'recovered'`). A fatal one ends the turn; only then does `Message.error` get set.
 - Aborting the `signal` is a cancel. Never throw — report failures as `error` events so they render in the conversation.
 
-Shipped: `createCannedResponder(turns)` (the stories and the demo), `createWsResponder(url)` (the mock WebSocket server). **Chat / Recipes / Conversation** runs `useChat` on the canned one; swapping in your own is one line.
+Shipped: `createCannedResponder(turns)` (the stories and the demo), `createWsResponder(url)` (the mock WebSocket server). **Chat / Components / Conversation** runs `useChat` on the canned one; swapping in your own is one line.
 
 ---
 
@@ -65,7 +65,7 @@ and a live adapter explorer.
 A list that grows instead of turning pages reads the same shape. `LoadMore`
 (`src/components/load-more`) sits after the last row and calls `onLoadMore` as
 the reader nears it; the host fetches `page + 1` and appends until `last`.
-**Recipes / Chat history page** is the reference host.
+**Components / LoadMore**, the `Over pages` story, is the reference host.
 
 ---
 
@@ -118,8 +118,9 @@ type RunSource = {
 ```
 
 The same shape `Responder` gives chat: the page draws whatever the source
-emits. `staticRunSource` replays the hand-tuned loan run (**Workflows / Recipes
-/ Loan review run**); `createWsRunSource(url)` talks to `workflow-ws-server`.
+emits. `staticRunSource` replays the hand-tuned vendor contract review, which the
+workflow component stories draw; `createWsRunSource(url)` talks to
+`workflow-ws-server`.
 The source must be stable across renders — a module constant or a memo — or
 the subscription is torn down and, for the socket, a new run starts.
 
@@ -135,14 +136,27 @@ keep native browser behavior.
 optional paging/edit callbacks. `PinnedPages` reports a complete next list and
 refuses additions at its maximum. `SideMenu` takes the destinations, the ids that
 get a place in its rail, and a panel for each app that has one; the panel can be
-controlled open or folded, and neither component owns persistence. A page whose
-panel depends on its own state adds to it with `InSideMenu`, inside a
-`SideMenuSlotProvider` (the `AppShell` has one).
+controlled open or folded, and neither component owns persistence. A panel can
+list destinations as data (`sections`), each with an optional description and
+status dot, and below 1200px it slides over the page instead of pushing it. A
+page whose panel depends on its own state adds to it with `InSideMenu`, inside a
+`SideMenuSlotProvider` (the `AppShell` has one); `action` puts the page's own
+button at the end of the panel's heading.
 
-`PageHeader`, `RecordList`, `DescriptionList`, and `StatTile` preserve the
-platform pages' open layout through explicit class props. `SideDialog` uses a
-native modal dialog for focus trapping and Escape. `SlideOver` owns keyboard
-focus inside a contained drawer and returns focus to its trigger.
+`PageBand` is the title band at the top of a page: trail, title, actions, facts,
+a Details strip, and a body that lifts over its lower edge. `PageHeader`,
+`RecordList`, `DescriptionList`, and `StatTile` (without a `size`) keep an open
+layout through explicit class props; a `StatTile` with a `size` is a card.
+`SideDialog` uses a native modal dialog for focus trapping and Escape.
+`SlideOver` owns keyboard focus inside a contained drawer and returns focus to
+its trigger.
+
+## Settings and feedback
+
+`SettingsDialog` takes its sections as data, each with its content and an
+optional reset, and can control the open one. `useThemeMode(options)` keeps the
+light, dark or match-system choice under the `storageKey` the host passes.
+`Toast` draws one short message with an optional action; `useToast` times it.
 
 ## Workflows
 

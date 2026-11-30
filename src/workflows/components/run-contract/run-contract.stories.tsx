@@ -14,8 +14,8 @@ const meta = {
     ),
   ],
   args: {
-    inputs: RUN_CONTRACTS['loan-review'].inputs,
-    outputs: RUN_CONTRACTS['loan-review'].outputs,
+    inputs: RUN_CONTRACTS['vendor-review'].inputs,
+    outputs: RUN_CONTRACTS['vendor-review'].outputs,
   },
 } satisfies Meta<typeof RunContract>
 export default meta
@@ -38,7 +38,7 @@ export const Narrow: Story = {
 /** A workflow started by a monitor: every input is optional. */
 export const AllOptional: Story = {
   args: {
-    inputs: RUN_CONTRACTS['loan-review'].inputs.map((i) => ({ ...i, required: false })),
-    outputs: RUN_CONTRACTS['loan-review'].outputs,
+    inputs: RUN_CONTRACTS['vendor-review'].inputs.map((i) => ({ ...i, required: false })),
+    outputs: RUN_CONTRACTS['vendor-review'].outputs,
   },
 }

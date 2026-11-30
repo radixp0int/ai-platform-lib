@@ -1,6 +1,6 @@
 import { expect, test } from '../../../tests/story'
 
-const TITLE = 'Same-day wire transfers: cut-off times and approvals'
+const TITLE = 'Same-day orders: cut-off times and approvals'
 
 test.describe('ArticlePreview', () => {
   test('it is a group named for the article, holding one article', async ({ story, page }) => {
@@ -73,7 +73,7 @@ test.describe('ArticlePreview', () => {
     const sheet = page.getByRole('article')
     await expect(sheet.getByRole('table')).toBeAttached()
     await expect(
-      sheet.getByRole('link', { name: 'https://library.example.com/policies/wires' }),
+      sheet.getByRole('link', { name: 'https://library.example.com/policies/orders' }),
     ).toBeAttached()
     await expect(sheet).not.toContainText('<p>')
   })

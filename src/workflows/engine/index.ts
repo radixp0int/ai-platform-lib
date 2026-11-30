@@ -32,5 +32,10 @@ export type {
   StepIO,
   StepOutput,
   VariantId,
+  WireStage,
+  WireStageStatus,
+  WireStep,
+  WireStepContent,
+  WireStepKind,
 } from './wireProtocol'
 export { createWsRunSource, wsRunSource } from './wsRunSource'

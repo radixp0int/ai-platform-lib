@@ -5,6 +5,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
+import { useFollowAnchor } from '../../../hooks/useFollowAnchor'
 import { useOverlayLayer } from '../../../hooks/useOverlayLayer'
 
 /**
@@ -73,25 +74,12 @@ export function DatePopover({
     if (open) place.current()
   })
 
-  // The field moves without telling anyone — a panel scrolls, a list above it
-  // grows — so follow it while open, one measurement per frame.
-  useEffect(() => {
-    if (!open || !anchor) return
-    let raf = 0
-    let last = ''
-    const tick = () => {
-      const r = anchor.getBoundingClientRect()
-      const el = ref.current
-      const key = `${r.top}|${r.left}|${el?.offsetHeight}|${window.innerWidth}|${window.innerHeight}`
-      if (key !== last) {
-        last = key
-        place.current()
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [open, anchor])
+  useFollowAnchor(
+    anchor,
+    open,
+    () => place.current(),
+    () => `${ref.current?.offsetHeight}`,
+  )
 
   // A press anywhere else closes it. composedPath, so a field inside the
   // widget's shadow root still recognises its own popover.

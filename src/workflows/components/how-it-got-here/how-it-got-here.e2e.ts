@@ -4,7 +4,7 @@ test.describe('HowItGotHere', () => {
   test('the trail is an ordered list, one entry per thing that happened', async ({ story }) => {
     const root = await story.open('workflows-components-how-it-got-here--default')
     await expect(root.locator('ol > li')).toHaveCount(8)
-    await expect(root.locator('ol > li').first()).toContainText('Application received')
+    await expect(root.locator('ol > li').first()).toContainText('Request received')
   })
 
   test('each entry shows when it happened and how long it took', async ({ story }) => {

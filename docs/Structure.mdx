@@ -11,13 +11,18 @@ import { Meta } from '@storybook/addon-docs/blocks'
 | `primitives`        | One control or one visual atom. Props in, events out, no data shape of its own.                                                                        | `hooks`, `lib`, other primitives    |
 | `components`        | Primitives assembled to do one job, with a data contract (rows, groups, tenants). No routing, no fetching, no sample data.                             | `primitives`, other components      |
 | `recipes`           | A screen or flow built from components, with sample data. A story only; recipes may compose other recipes, but package entry points never export them. | anything generic                    |
-| `chat`, `workflows` | The same components / recipes split for what only makes sense in that area, plus `engine/` for logic with no UI.                                       | the generic tiers, never each other |
+| `chat`, `workflows` | Components that only make sense in that area, plus `engine/` for logic with no UI. Their screens are recipes too, under `recipes`.                     | the generic tiers, never each other |
 
 Two rules follow from the table. Generic code never imports from `chat/` or
 `workflows/`. And a component never knows about a router: a link takes `href`
 plus an optional `onNavigate`, so the host decides how navigation happens.
 
 ## One folder per module
+
+Every module in the four component areas is **exported** by an entry point, so
+an app can import any piece without the screen it was drawn for;
+`tests/exports.test.ts` fails when one is not. A sub-component nested inside a
+module is its parent's to publish or keep.
 
 Every component is one folder, and the folder is the unit you copy when a
 component moves somewhere else.
@@ -105,19 +110,40 @@ Conventions the existing stories follow:
 - **Interactions go in `play`.** Card and DatePicker assert behaviour with `play` functions from `storybook/test`; they run every time the story renders.
 - **Relative imports only.** A story that imports the package barrel pulls every module into its chunk; `../button` pulls one.
 
+## Show code
+
+Every component story shows, on its Docs page and in the Code panel, the code an
+app would write to draw it: imports from the package, then everything the story
+leans on, written out. It is built from the story file when Storybook loads it
+(`.storybook/usage-code`), so it cannot drift:
+
+- A name the package exports is imported from `ai-platform-lib`, `/chat` or
+  `/workflows`.
+- A host component or sample data from a stories, `.example.tsx` or fixtures
+  file is written out with its state, so the reader sees how each prop is fed. A
+  long list of plain rows keeps its first three.
+- `{...args}` becomes the props themselves, and `fn()` an empty function. A story
+  whose args are all plain values keeps Storybook's live element, under its
+  import line.
+
+That sets two rules for a story. Library code it needs must be **exported** by an
+entry point; and its name must not be declared twice across the files it draws
+on. A story the generator cannot read (one with `loaders`, say) writes its own
+`parameters.docs.source.code`. `tests/usage-code.test.ts` builds the code for
+every component story and type-checks it against the package.
+
 ## Titles
 
 The `title` is the folder path in words:
 
-| Folder                             | Title                         |
-| ---------------------------------- | ----------------------------- |
-| `src/primitives/pill`              | `Primitives/Pill`             |
-| `src/components/data-grid`         | `Components/DataGrid`         |
-| `src/components/data-table`        | `Components/DataTable`        |
-| `src/recipes/app-shell`            | `Recipes/App shell`           |
-| `src/chat/components/composer`     | `Chat/Components/Composer`    |
-| `src/chat/recipes/conversation`    | `Chat/Recipes/Conversation`   |
-| `src/workflows/components/run-log` | `Workflows/Components/RunLog` |
+| Folder                             | Title                          |
+| ---------------------------------- | ------------------------------ |
+| `src/primitives/pill`              | `Primitives/Pill`              |
+| `src/components/data-grid`         | `Components/DataGrid`          |
+| `src/components/data-table`        | `Components/DataTable`         |
+| `src/recipes/overview`             | `Recipes/Overview`             |
+| `src/chat/components/composer`     | `Chat/Components/Composer`     |
+| `src/workflows/components/run-log` | `Workflows/Components/Run log` |
 
 ## Fixtures
 
@@ -127,8 +153,8 @@ It is never exported from an entry point.
 | Folder                    | Holds                                                               |
 | ------------------------- | ------------------------------------------------------------------- |
 | `src/fixtures/`           | Tenants, code samples, the facet corpus, the platform's sample work |
-| `src/chat/fixtures/`      | Sources, highlights, traces, messages, canned turns                 |
-| `src/workflows/fixtures/` | The loan review run                                                 |
+| `src/chat/fixtures/`      | Sources, traces, messages, canned turns and the simulated server    |
+| `src/workflows/fixtures/` | The vendor contract review run                                      |
 
 ## Testing
 
@@ -205,9 +231,17 @@ test.describe('Switch', () => {
 - **A story that needs time** (a stream, a countdown) is driven with
   `page.clock`, not with a sleep.
 
+A layout fault rarely throws, so `tests/layout.ts` looks for it: `findCutOff`
+reports anything hidden by a container, chopped without an ellipsis or off the
+screen, and `findTruncated` lists text that ends in one. Call them from a
+module's `.e2e.ts` at the widths it supports, as the DataGrid, Ingestion and
+Tenants tests do.
+
 `tests/stories.e2e.ts` covers the library as a whole from Storybook's index:
 every story renders without an error, and every component has at least three
 stories. A new story is covered the moment it is added.
+`tests/handbook.e2e.ts` does the same for the MDX pages: each one opens without
+an error and draws its tables.
 
 ## Checking your work
 
@@ -234,25 +268,30 @@ npm run build-storybook && npm run screenshots && npm run screenshots:compare
 
 ## Platform and domain compositions
 
-`Recipes/Top bar`, `Recipes/App shell`, `Recipes/Tenants page`, and
-`Recipes/Chat history page` show the platform.
-The shell owns its path, tenant edits, menu state, and pins in memory. Its
-`renderSpace` slot lets chat and workflow recipes supply a page without the
-generic shell importing either area.
+The recipes under `src/recipes` are the platform's screens, each shown inside
+`recipes/app-shell`: Overview, Chat, Chat history, Ingestion, Insights,
+Workflows, Workflow detail, Workflow run, Tenants and Settings. The shell owns
+its path and menu state in memory, and routes a path to the page that draws it.
+Its `renderSpace` slot lets a story put another page in a space's place, for a
+state a URL cannot reach.
+
+Every recipe has `Default`, `Dark`, `Tablet` and `Portrait` stories, then one
+for each state of its own. The tablet frames (1024 wide, and 834 wide in dark)
+are shared from `recipes/story-viewports.ts`.
 
 `chat/components/conversation`, `chat-menu`, and `greeting` accept host copy and
 controlled data. Demo responders, facet lookups, personas, and settings state
 live in fixtures or recipes. `workflows/components` accepts a graph and statuses;
 `workflows/engine` owns run sources, layout, wire events, and the reducer.
-The authored loan graph is in `workflows/fixtures`.
+The authored vendor review graph is in `workflows/fixtures`.
 
-### A simulated network for the chat recipes
+### A simulated network for chat stories
 
-The chat recipes have stories that stream over the real WebSocket responder
-with no server behind it. `createWsResponder(url, connect)` takes the function
-that opens its socket; `chat/recipes/shared/simulatedNetwork.ts` supplies one
-that answers from a script in the wire protocol, so everything past the socket
-is the code an app runs. Nothing leaves the page.
+Some chat stories stream over the real WebSocket responder with no server behind
+it. `createWsResponder(url, connect)` takes the function that opens its socket;
+`chat/fixtures/simulatedNetwork.ts` supplies one that answers from a script in
+the wire protocol, so everything past the socket is the code an app runs. Nothing
+leaves the page.
 
 | Story                | What the connection does                                        |
 | -------------------- | --------------------------------------------------------------- |
@@ -262,13 +301,13 @@ is the code an app runs. Nothing leaves the page.
 | `Retry succeeds`     | Every other connection is refused, so the first Retry connects. |
 | `Connection drops`   | Closes partway through the answer, without an error.            |
 
-`Chat/Recipes/Conversation` has all five. The full chat app, the chat page in
-the shell and the widget each have two, and every one of them has a `network`
-control: change it in the Controls panel and the next question meets the new
-connection.
+`Chat/Components/Conversation` has all five, each with a `network` control:
+change it in the Controls panel and the next question meets the new connection.
+`Chat/Components/ChatWidget` has two, **In A Shadow Root** (healthy) and
+**Server Unreachable**.
 
 On a healthy server, a keyword in the prompt chooses what the server does, the
-same way the mock server does: `market` runs tool calls, `quote` has a tool
+same way the mock server does: `support` runs tool calls, `quote` has a tool
 fail and the model work around it, `degraded` reports problems with a good
 answer, `error` has the server give up mid-answer, and `draw` streams diagrams.
 The scripts are in `chat/fixtures/wireScenarios.ts`.

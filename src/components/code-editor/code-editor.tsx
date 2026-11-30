@@ -14,12 +14,15 @@ import { CheckIcon, SearchIcon } from '../../primitives/icons'
 import { IconButton } from '../../primitives/icon-button'
 import { EditorOptionsMenu } from './editor-options'
 import { FindReplaceBar } from './find-replace'
+import { SearchMark } from './find-replace/search-mark'
+import { useFindReplace } from './find-replace/use-find-replace'
 import {
   findTextMatches,
   replaceAllText,
   splitSearchParts,
 } from './find-replace/find-replace-model'
 import { lintCode, tokenClass, tokenizeLine } from './languages'
+import { indentLines, nextLineIndent } from './text-edits'
 import type { CodeEditorProps } from './types'
 
 /**
@@ -110,14 +113,7 @@ export function CodeEditor({
   const [validationAttempt, setValidationAttempt] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const highlightedRef = useRef<HTMLDivElement>(null)
-  const findInputRef = useRef<HTMLInputElement>(null)
-  const replacementInputRef = useRef<HTMLInputElement>(null)
-  const findReturnRef = useRef<HTMLElement | null>(null)
-  const [findOpen, setFindOpen] = useState(false)
-  const [replaceOpen, setReplaceOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [replacement, setReplacement] = useState('')
-  const [currentMatch, setCurrentMatch] = useState(0)
   const [wordWrap, setWordWrap] = useState(options?.wordWrap === 'on')
   const [showLineNumbers, setShowLineNumbers] = useState(
     options?.lineNumbers === undefined ? lineNumbers : options.lineNumbers === 'on',
@@ -185,14 +181,15 @@ export function CodeEditor({
     })
   }, [lines])
   const searchMatches = useMemo(() => findTextMatches(value, query), [value, query])
-  const activeMatch = searchMatches[Math.min(currentMatch, Math.max(0, searchMatches.length - 1))]
+  const find = useFindReplace({
+    query,
+    setQuery,
+    total: searchMatches.length,
+    canOpen: !disabled,
+    canReplace: !locked,
+  })
+  const activeMatch = searchMatches[find.index]
 
-  useEffect(() => {
-    setCurrentMatch((current) => Math.min(current, Math.max(0, searchMatches.length - 1)))
-  }, [searchMatches.length])
-  useEffect(() => {
-    if (findOpen) (replaceOpen ? replacementInputRef : findInputRef).current?.focus()
-  }, [findOpen, replaceOpen])
   useEffect(() => {
     if (!activeMatch) return
     highlightedRef.current
@@ -204,46 +201,15 @@ export function CodeEditor({
     if (!controlled) setUncontrolledValue(next)
     onChange?.(next)
   }
-  const stepFind = (delta: number) => {
-    if (!searchMatches.length) return
-    setCurrentMatch(
-      (current) =>
-        (Math.min(current, searchMatches.length - 1) + delta + searchMatches.length) %
-        searchMatches.length,
-    )
-  }
   const replaceCurrent = () => {
     if (locked || !activeMatch) return
-    updateValue(value.slice(0, activeMatch.start) + replacement + value.slice(activeMatch.end))
-    if (replacement.toLocaleLowerCase() === query.toLocaleLowerCase()) stepFind(1)
+    updateValue(value.slice(0, activeMatch.start) + find.replacement + value.slice(activeMatch.end))
+    find.passReplaced()
   }
   const replaceAll = () => {
     if (!locked && searchMatches.length)
-      updateValue(replaceAllText(value, searchMatches, replacement))
+      updateValue(replaceAllText(value, searchMatches, find.replacement))
   }
-  const openFind = (replace = false) => {
-    if (disabled) return
-    if (!findOpen) findReturnRef.current = document.activeElement as HTMLElement | null
-    setFindOpen(true)
-    if (replace && !locked) setReplaceOpen(true)
-  }
-  const closeFind = () => {
-    setFindOpen(false)
-    requestAnimationFrame(() => findReturnRef.current?.focus())
-  }
-  const onShortcut = (event: KeyboardEvent<HTMLDivElement>) => {
-    const mod = event.metaKey || event.ctrlKey
-    const key = event.key.toLowerCase()
-    if (mod && !event.altKey && (key === 'f' || key === 'h')) {
-      event.preventDefault()
-      openFind(key === 'h')
-    } else if (event.key === 'Escape' && findOpen) {
-      event.preventDefault()
-      event.stopPropagation()
-      closeFind()
-    }
-  }
-
   useLayoutEffect(() => {
     if (!wordWrap) {
       setLineHeights([])
@@ -292,32 +258,15 @@ export function CodeEditor({
         return
       }
       e.preventDefault()
-      const lineStart = v.lastIndexOf('\n', s - 1) + 1
-      const multiLine = v.slice(s, end).includes('\n')
-
-      if (!e.shiftKey && !multiLine) {
+      if (!e.shiftKey && !v.slice(s, end).includes('\n')) {
         insertText(ta, unit)
         return
       }
-      // Indent or outdent every line the selection touches. A selection that
-      // ends at the very start of a line does not include that line.
-      const lastChar = end > s && v[end - 1] === '\n' ? end - 1 : end
-      const blockEnd = v.indexOf('\n', lastChar) === -1 ? v.length : v.indexOf('\n', lastChar)
-      const block = v.slice(lineStart, blockEnd)
-      const outdent = new RegExp(`^ {1,${tabSize}}`)
-      const firstRemoved = e.shiftKey ? (block.match(outdent)?.[0].length ?? 0) : 0
-      const next = block
-        .split('\n')
-        .map((l) => (e.shiftKey ? l.replace(outdent, '') : unit + l))
-        .join('\n')
-      if (next === block) return
-      ta.setSelectionRange(lineStart, blockEnd)
-      insertText(ta, next)
-      if (multiLine) ta.setSelectionRange(lineStart, lineStart + next.length)
-      else {
-        const at = Math.max(lineStart, s - firstRemoved)
-        ta.setSelectionRange(at, at)
-      }
+      const edit = indentLines(v, s, end, tabSize, e.shiftKey)
+      if (!edit) return
+      ta.setSelectionRange(edit.from, edit.to)
+      insertText(ta, edit.text)
+      ta.setSelectionRange(...edit.selection)
       return
     }
     setReleased(false)
@@ -329,20 +278,8 @@ export function CodeEditor({
       !e.ctrlKey &&
       !e.nativeEvent.isComposing
     ) {
-      // Keep the current indent, one step deeper after an opener. In YAML a
-      // `key:` opens a block and a list item continues the list.
-      const current = v.slice(v.lastIndexOf('\n', s - 1) + 1, s)
-      let indent = current.match(/^ */)![0]
-      if (/[{[]\s*$/.test(current)) indent += unit
-      else if (language === 'yaml' && /:\s*$/.test(current)) indent += unit
-      else if (language === 'yaml' && /^ *- \S/.test(current)) indent += '- '
-      else if (
-        language === 'html' &&
-        /<(?!\/|!|\?)(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b)[a-z][^>]*>\s*$/i.test(
-          current,
-        )
-      )
-        indent += unit
+      const line = v.slice(v.lastIndexOf('\n', s - 1) + 1, s)
+      const indent = nextLineIndent(line, language, tabSize)
       if (!indent) return
       e.preventDefault()
       insertText(ta, `\n${indent}`)
@@ -353,7 +290,7 @@ export function CodeEditor({
   return (
     <div
       aria-disabled={disabled || undefined}
-      onKeyDownCapture={onShortcut}
+      onKeyDownCapture={find.onShortcut}
       className={[
         'flex min-h-0 flex-col overflow-hidden rounded-surface border bg-panel-solid transition',
         diagnostic
@@ -377,7 +314,7 @@ export function CodeEditor({
             aria-label={labels.findInEditor}
             title={labels.find}
             disabled={disabled}
-            onClick={() => openFind()}
+            onClick={() => find.open()}
           >
             <SearchIcon width={15} height={15} />
           </IconButton>
@@ -399,30 +336,15 @@ export function CodeEditor({
         )}
       </div>
 
-      {findOpen && (
+      {find.isOpen && (
         <FindReplaceBar
+          {...find.bar}
           labels={labels}
-          query={query}
-          replacement={replacement}
-          replaceOpen={replaceOpen}
           replaceAvailable={!locked}
-          current={Math.min(currentMatch, Math.max(0, searchMatches.length - 1))}
-          total={searchMatches.length}
           canReplaceCurrent={!locked && !!activeMatch}
           canReplaceAll={!locked && !!searchMatches.length}
-          inputRef={findInputRef}
-          replacementInputRef={replacementInputRef}
-          onQueryChange={(next) => {
-            setQuery(next)
-            setCurrentMatch(0)
-          }}
-          onReplacementChange={setReplacement}
-          onToggleReplace={() => setReplaceOpen((open) => !open)}
-          onPrevious={() => stepFind(-1)}
-          onNext={() => stepFind(1)}
           onReplace={replaceCurrent}
           onReplaceAll={replaceAll}
-          onClose={closeFind}
         />
       )}
 
@@ -522,13 +444,9 @@ export function CodeEditor({
                         </span>
                       )
                       return match ? (
-                        <mark
-                          key={k}
-                          data-current-search={current || undefined}
-                          className={`rounded-[2px] text-inherit ${current ? 'bg-brand-solid/35 ring-1 ring-brand-fg' : 'bg-caution/35'}`}
-                        >
+                        <SearchMark key={k} current={current}>
                           {contents}
-                        </mark>
+                        </SearchMark>
                       ) : (
                         <span key={k}>{contents}</span>
                       )

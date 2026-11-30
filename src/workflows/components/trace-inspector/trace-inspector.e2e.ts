@@ -3,7 +3,7 @@ import { expect, test } from '../../../../tests/story'
 test.describe('TraceInspector', () => {
   test('an agent step shows its calls against the clock and its reasoning', async ({ story }) => {
     const root = await story.open('workflows-components-trace-inspector--agent-step')
-    await expect(root.getByRole('heading', { name: 'Draft credit memo', level: 2 })).toBeVisible()
+    await expect(root.getByRole('heading', { name: 'Draft review memo', level: 2 })).toBeVisible()
     await expect(root.getByText('Write the memo')).toBeVisible()
     await expect(root.getByText('docs.merge')).toBeVisible()
     await expect(root.getByText('Agent’s reasoning, summarized')).toBeVisible()
@@ -43,7 +43,7 @@ test.describe('TraceInspector', () => {
     await root.getByRole('tab', { name: 'Input and output' }).click()
     await expect(root.getByRole('heading', { name: 'Input', level: 3 })).toBeVisible()
     await expect(root.getByRole('heading', { name: 'Output', level: 3 })).toBeVisible()
-    await expect(root.getByText('dscr: 1.38×')).toBeVisible()
+    await expect(root.getByText('margin_cover: 1.38×')).toBeVisible()
 
     await root.getByRole('tab', { name: 'Input and output' }).focus()
     await page.keyboard.press('ArrowRight')

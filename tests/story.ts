@@ -1,6 +1,6 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
-export type StoryGlobals = {
+type StoryGlobals = {
   mode?: 'light' | 'dark'
   palette?: 'default' | 'classic' | 'deep' | 'graphite'
   density?: 'default' | 'compact'

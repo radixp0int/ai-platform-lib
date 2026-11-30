@@ -20,6 +20,7 @@ const meta = {
     return (
       <Card
         {...args}
+        draggable
         style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
         onMove={(delta: CardMove) => {
           setPosition((previous) => ({ x: previous.x + delta.x, y: previous.y + delta.y }))
@@ -153,7 +154,7 @@ export const Anatomy: Story = {
   args: {
     title: 'Questions asked',
     eyebrow: 'Last 30 days',
-    description: 'All members of Crestview Bank',
+    description: 'All members of Crestview Builders',
     icon: <ChatIcon width={17} height={17} />,
     headerAction: (
       <Button size="sm" variant="ghost">
@@ -262,7 +263,7 @@ export const WithFooterActions: Story = {
   args: {
     title: 'Single sign-on',
     eyebrow: 'Security',
-    description: 'How members of Crestview Bank sign in',
+    description: 'How members of Crestview Builders sign in',
     footer: (
       <>
         <span>Last saved Sep 28, 2026</span>

@@ -22,23 +22,23 @@ type Story = StoryObj<typeof ChoiceCard>
 
 export const RadioGroup: Story = {
   render: function RadioStory() {
-    const [plan, setPlan] = useState('home-equity')
+    const [plan, setPlan] = useState('on-site')
     const options = [
       {
-        value: 'home-equity',
-        label: 'Home equity',
-        description: 'Use available home value',
+        value: 'on-site',
+        label: 'On-site support',
+        description: 'An engineer visits you',
         icon: <HomeIcon />,
       },
       {
-        value: 'line-of-credit',
-        label: 'Line of credit',
-        description: 'Flexible access as needed',
+        value: 'remote',
+        label: 'Remote support',
+        description: 'Help by call or chat',
         icon: <PlanIcon />,
       },
       {
-        value: 'refinance',
-        label: 'Refinance',
+        value: 'weekend',
+        label: 'Weekend cover',
         description: 'Currently unavailable',
         icon: <RefreshIcon />,
         disabled: true,
@@ -46,7 +46,7 @@ export const RadioGroup: Story = {
     ]
     return (
       <fieldset className="grid w-full max-w-3xl grid-cols-3 gap-3 max-md:grid-cols-1">
-        <legend className="sr-only">Financing product</legend>
+        <legend className="sr-only">Support plan</legend>
         {options.map((o) => (
           <ChoiceCard
             key={o.value}

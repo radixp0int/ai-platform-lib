@@ -1,4 +1,4 @@
-export { pageColumn, sectionTitle } from '../../../components/page-header'
+export { pageColumn } from '../../../components/page-header'
 // Class strings the platform pages share. They are the Mercury-direction
 // treatment from /designs/platform-shell — light page titles, shared buttons,
 // hairline cards — written once so the pages cannot drift apart. They are

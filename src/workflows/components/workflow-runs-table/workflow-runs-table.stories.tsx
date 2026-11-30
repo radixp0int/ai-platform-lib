@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
+import { VENDOR_REVIEW_SPEC } from '../../fixtures/vendorReviewSpec'
 import { WorkflowRunsTable } from './workflow-runs-table'
 
-const spec = COMMERCIAL_LOAN_SPEC
+const spec = VENDOR_REVIEW_SPEC
 
 const meta = {
   title: 'Workflows/Components/Workflow runs table',
@@ -35,7 +35,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** One run waiting on its analyst, two approved and one declined at the approval. */
+/** One run waiting on its buyer, two approved and one declined at the approval. */
 export const Default: Story = {}
 
 /** A run still going with nobody to wait for. */
@@ -59,3 +59,31 @@ export const Running: Story = {
 
 /** A workflow that has only just started: its one run, and no history. */
 export const FirstRun: Story = { args: { runs: spec.runs.slice(0, 1), total: 1 } }
+
+/**
+ * `rowTone` edges the runs that need attention: amber for the run waiting on a person, red for one
+ * that failed a step. The result says the same in words; the rest stay plain.
+ */
+export const NeedsAttention: Story = {
+  args: {
+    runs: [
+      {
+        id: 'bluefin',
+        name: 'Bluefin Logistics · $310,000',
+        startedBy: 'Marcus Lee',
+        result: 'Failed at Registry lookup',
+        state: 'stopped',
+        stagesDone: 1,
+        progress: 'Stopped at stage 2 · Gather',
+        started: 'Today 10:14',
+        took: '4m',
+      },
+      ...spec.runs,
+    ],
+    rowTone: (run) =>
+      run.id === 'bluefin' ? 'error' : run.state === 'waiting' ? 'warning' : undefined,
+  },
+}
+
+/** The same in dark. */
+export const NeedsAttentionDark: Story = { ...NeedsAttention, globals: { mode: 'dark' } }

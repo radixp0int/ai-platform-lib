@@ -39,7 +39,7 @@ test.describe('Composer', () => {
     const button = page.getByRole('button', { name: /^Suggested questions/ })
     await button.click()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.getByText('What changed in our cash position since Friday?')).toBeVisible()
+    await expect(page.getByText('What changed in the support queue since Friday?')).toBeVisible()
   })
 
   test('disabled, typing is refused', async ({ story, page }) => {
@@ -50,7 +50,7 @@ test.describe('Composer', () => {
   test('the assistant types a suggested question into the empty box', async ({ story, page }) => {
     await story.open('chat-components-composer--ghost-prompt')
     const ghost = page.locator('[data-ghost-prompt]')
-    await expect(ghost).toHaveText('What changed in our cash position since Friday?')
+    await expect(ghost).toHaveText('What changed in the support queue since Friday?')
     await expect(page.getByText('Tab to use', { exact: true })).toBeVisible()
   })
 
@@ -58,11 +58,11 @@ test.describe('Composer', () => {
     await story.open('chat-components-composer--ghost-prompt')
     const box = page.getByRole('textbox', { name: 'Message Acme' })
     await expect(box).toHaveAccessibleDescription(
-      'Suggestion: What changed in our cash position since Friday?. Press Tab to use it.',
+      'Suggestion: What changed in the support queue since Friday?. Press Tab to use it.',
     )
     await box.focus()
     await box.press('Tab')
-    await expect(box).toHaveValue('What changed in our cash position since Friday?')
+    await expect(box).toHaveValue('What changed in the support queue since Friday?')
     await expect(box).toBeFocused()
     await expect(page.locator('[data-ghost-prompt]')).toHaveCount(0)
   })
@@ -83,6 +83,6 @@ test.describe('Composer', () => {
     const ghost = page.locator('[data-ghost-prompt]')
     // Visible at all only once whole: there is no partly typed moment to catch.
     await expect(ghost).toBeVisible()
-    await expect(ghost).toHaveText('What changed in our cash position since Friday?')
+    await expect(ghost).toHaveText('What changed in the support queue since Friday?')
   })
 })

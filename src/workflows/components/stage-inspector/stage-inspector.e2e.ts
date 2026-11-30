@@ -20,7 +20,7 @@ test.describe('StageInspector', () => {
     page,
   }) => {
     await story.open('workflows-components-stage-inspector--default')
-    await expect(page.getByRole('button', { name: /^Approve credit memo/ })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: /^Approve review memo/ })).toHaveAttribute(
       'aria-current',
       'true',
     )

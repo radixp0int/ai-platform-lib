@@ -4,7 +4,7 @@ test.describe('RunLog', () => {
   test('it counts its lines and lists them oldest first', async ({ story, page }) => {
     const root = await story.open('workflows-components-run-log--log')
     await expect(root).toContainText('7 lines')
-    await expect(page.getByRole('listitem').first()).toContainText('Application received')
+    await expect(page.getByRole('listitem').first()).toContainText('Request received')
     await expect(page.getByRole('listitem').last()).toContainText('Requested changes')
   })
 
@@ -14,7 +14,7 @@ test.describe('RunLog', () => {
   }) => {
     await story.open('workflows-components-run-log--log')
     await expect(
-      page.getByRole('button', { name: /^0:49 Credit bureau pull Business score 742/ }),
+      page.getByRole('button', { name: /^0:49 Vendor registry pull Supplier rating 742/ }),
     ).toBeVisible()
   })
 
@@ -39,8 +39,8 @@ test.describe('RunLog', () => {
     await story.open('workflows-components-run-log--log')
     const colour = (text: string) =>
       page.getByText(text, { exact: true }).evaluate((node) => getComputedStyle(node).color)
-    expect(await colour('Beneficial owner #3 did not match the registry')).not.toBe(
-      await colour('Business score 742, no derogatories'),
+    expect(await colour('Owner #3 did not match the registry')).not.toBe(
+      await colour('Supplier rating 742, no flags'),
     )
   })
 })

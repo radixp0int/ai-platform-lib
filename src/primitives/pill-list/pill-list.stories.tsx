@@ -92,7 +92,7 @@ export const InANarrowCell: Story = {
         <PillList
           {...args}
           max={3}
-          items={tags(['Commercial real estate lending', 'Treasury', 'Wire transfers', 'Audit'])}
+          items={tags(['Commercial packaging suppliers', 'Purchasing', 'Delivery notes', 'Audit'])}
         />
       </div>
     </div>

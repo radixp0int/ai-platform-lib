@@ -4,11 +4,11 @@ import type { RunInputSpec } from '../../engine/wireProtocol'
 import { RUN_CONTRACTS } from '../../fixtures/runContracts'
 import { RunInputsForm } from './run-inputs-form'
 
-const loan = RUN_CONTRACTS['loan-review']
+const review = RUN_CONTRACTS['vendor-review']
 
 /** One input of every type, so each field can be seen in one place. */
 const EVERY_TYPE: RunInputSpec[] = [
-  { name: 'applicant', type: 'text', required: true, description: 'Free text.' },
+  { name: 'vendor', type: 'text', required: true, description: 'Free text.' },
   { name: 'term_months', type: 'number', required: true, description: 'A whole number.' },
   { name: 'amount', type: 'money', required: false, description: 'An amount, with its currency.' },
   {
@@ -18,12 +18,12 @@ const EVERY_TYPE: RunInputSpec[] = [
     description: 'Typed, or picked from the calendar.',
   },
   {
-    name: 'application',
+    name: 'request',
     type: 'file',
     required: true,
     description: 'Its file name is what is sent.',
   },
-  { name: 'guarantors', type: 'list', required: false, description: 'One per line.' },
+  { name: 'references', type: 'list', required: false, description: 'One per line.' },
   { name: 'terms', type: 'object', required: false, description: 'Structured text.' },
   {
     name: 'severity',
@@ -53,7 +53,7 @@ const meta = {
       </div>
     ),
   ],
-  args: { inputs: loan.inputs, onSubmit: fn(), onCancel: fn() },
+  args: { inputs: review.inputs, onSubmit: fn(), onCancel: fn() },
 } satisfies Meta<typeof RunInputsForm>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -62,7 +62,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /** Opened with what is already known about the run. */
-export const Prefilled: Story = { args: { inputs: loan.inputs, initialValues: loan.defaults } }
+export const Prefilled: Story = { args: { inputs: review.inputs, initialValues: review.defaults } }
 
 /** Every input type, and the field each one gets. */
 export const EveryType: Story = { args: { inputs: EVERY_TYPE } }
@@ -72,5 +72,5 @@ export const NothingToFill: Story = { args: { inputs: [] } }
 
 /** The start has been sent: the button is held until the source answers. */
 export const Busy: Story = {
-  args: { inputs: loan.inputs, initialValues: loan.defaults, busy: true },
+  args: { inputs: review.inputs, initialValues: review.defaults, busy: true },
 }

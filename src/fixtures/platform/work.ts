@@ -1,9 +1,9 @@
 // The workflow runs and approvals the platform pages show. They are the three
-// runs the workflow demos already ship (workflow-demo/example and the
-// workflow-ws-server variants), listed here so Home, Tasks and Runs agree.
+// runs the library's run fixtures and the workflow-ws-server variants tell,
+// listed here so Home, Tasks and Runs agree.
 //
 // They belong to one tenant. Every other tenant has none, which is what the
-// empty states are for — the same three approvals turning up in every bank
+// empty states are for — the same three approvals turning up in every tenant
 // would be the fixture showing through.
 import type { Tenant } from './tenants'
 
@@ -28,11 +28,11 @@ export type Task = {
 
 const RUNS: Run[] = [
   {
-    id: 'loan-review',
-    title: 'Commercial loan review',
-    step: 'Approve credit memo',
+    id: 'vendor-review',
+    title: 'Vendor contract review',
+    step: 'Approve review memo',
     status: 'waiting',
-    startedBy: { name: 'Dana Whitfield', role: 'Credit analyst' },
+    startedBy: { name: 'Dana Whitfield', role: 'Buyer' },
     path: 'workflows/demo',
   },
   {
@@ -54,11 +54,11 @@ const RUNS: Run[] = [
 ]
 
 const TASKS: Task[] = [
-  { id: 'credit-memo', title: 'Approve credit memo', run: RUNS[0], stage: 'Approve' },
+  { id: 'review-memo', title: 'Approve review memo', run: RUNS[0], stage: 'Approve' },
   { id: 'elevated-access', title: 'Approve elevated access', run: RUNS[1], stage: 'Compliance' },
 ]
 
-const OWNER = 'alderfinch-treasury'
+const OWNER = 'alderfinch-group'
 
 const owns = (tenant: Tenant) => tenant.id === OWNER && tenant.spaces.includes('workflows')
 

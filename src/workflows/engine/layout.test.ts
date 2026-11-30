@@ -22,7 +22,7 @@ const STAGES: WireStage[] = ['a', 'b', 'c'].map((id) => ({
   status: 'upcoming',
 }))
 
-/** A longer run than the loan's: five stages, two steps in the middle one. */
+/** A longer run than the vendor review's: five stages, two steps in the middle one. */
 const LONG_STAGES: WireStage[] = ['intake', 'qualify', 'draft', 'review', 'submit'].map((id) => ({
   id,
   name: id,
@@ -41,10 +41,10 @@ const LONG_STEPS: WireStep[] = [
 const byId = (steps: { id: string; x: number; y: number }[]) => new Map(steps.map((s) => [s.id, s]))
 
 describe('placeRun', () => {
-  it('reproduces the loan run’s authored columns, gate narrowing included', () => {
+  it('reproduces the vendor review’s authored columns, gate narrowing included', () => {
     const steps: WireStep[] = [
       step('trigger', 'a', 0),
-      step('bureau', 'a', 1),
+      step('registry', 'a', 1),
       step('risk', 'b', 2),
       step('policy', 'b', 3, 0, { kind: 'decision' }),
       step('approve', 'c', 4),

@@ -72,7 +72,7 @@ export const FocusedFlow: Story = {
     ),
     trailing: (
       <span className="flex h-11 items-center rounded-control border border-white/20 px-3.5 text-sm font-bold">
-        Alderfinch Treasury
+        Alderfinch Group
       </span>
     ),
   },

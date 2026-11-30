@@ -1,6 +1,23 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from '../../../../tests/story'
 
+async function ask(page: Page, prompt: string) {
+  const box = page.getByRole('textbox', { name: 'Message Acme' })
+  await box.fill(prompt)
+  await box.press('Enter')
+}
+
+const unreachable = /server not reachable/i
+
 test.describe('Conversation', () => {
+  test('a canned responder answers without a socket', async ({ story, page }) => {
+    await page.clock.install()
+    await story.open('chat-components-conversation--empty')
+    await ask(page, 'hello')
+    await page.clock.runFor(60_000)
+    await expect(page.getByRole('button', { name: 'Copy response' })).toBeVisible()
+  })
+
   test('empty, it greets, then the composer, then the suggestions', async ({ story, page }) => {
     await story.open('chat-components-conversation--empty')
     const heading = page.getByRole('heading', { name: 'Good morning, Joe' })
@@ -20,11 +37,11 @@ test.describe('Conversation', () => {
   }) => {
     await story.open('chat-components-conversation--empty')
     await expect(page.locator('[data-ghost-prompt]')).toHaveText(
-      'What changed in our cash position since Friday?',
+      'What changed in the support queue since Friday?',
     )
     await expect(
       page.getByRole('region', { name: 'Suggested for today' }).locator('[data-active]'),
-    ).toHaveAccessibleName(/^What changed in our cash position since Friday\?/)
+    ).toHaveAccessibleName(/^What changed in the support queue since Friday\?/)
   })
 
   test('Tab takes the suggestion without sending it', async ({ story, page }) => {
@@ -33,7 +50,7 @@ test.describe('Conversation', () => {
     const box = page.getByRole('textbox', { name: 'Message Acme' })
     await box.focus()
     await box.press('Tab')
-    await expect(box).toHaveValue('What changed in our cash position since Friday?')
+    await expect(box).toHaveValue('What changed in the support queue since Friday?')
     await expect(page.getByRole('region', { name: 'Suggested for today' })).toBeVisible()
     await expect(
       page.getByRole('region', { name: 'Suggested for today' }).locator('[data-active]'),
@@ -47,11 +64,11 @@ test.describe('Conversation', () => {
     await story.open('chat-components-conversation--empty')
     const box = page.getByRole('textbox', { name: 'Message Acme' })
     const before = (await box.boundingBox())!.y
-    await box.fill('Are our operating accounts within the liquidity policy right now?')
+    await box.fill('Is the priority queue within the response policy right now?')
     await box.press('Enter')
     await expect(page.getByRole('heading', { name: 'Good morning, Joe' })).toHaveCount(0)
     await expect(
-      page.getByText('Are our operating accounts within the liquidity policy right now?'),
+      page.getByText('Is the priority queue within the response policy right now?'),
     ).toBeVisible()
     const docked = page.getByRole('textbox', { name: 'Message Acme' })
     await expect.poll(async () => (await docked.boundingBox())!.y).toBeGreaterThan(before)
@@ -86,5 +103,156 @@ test.describe('Conversation', () => {
     await story.open('chat-components-conversation--failed-turn')
     await expect(page.getByRole('alert')).toContainText('The connection to the model was lost.')
     await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  })
+
+  test('`landing` lays out the empty page around the composer', async ({ story, page }) => {
+    await story.open('chat-components-conversation--landing')
+    const heading = page.getByRole('heading', { name: 'What should we work on?' })
+    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    await expect(heading).toBeVisible()
+    await expect(box).toBeVisible()
+    // The library's own empty state steps aside.
+    await expect(page.getByRole('region', { name: 'Suggested for today' })).toHaveCount(0)
+    expect((await box.boundingBox())!.y).toBeGreaterThan((await heading.boundingBox())!.y)
+  })
+
+  test('`notice` docks above the composer and the disclaimer steps aside', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--with-notice')
+    const notice = page.getByText('Acme can make mistakes.', { exact: true })
+    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    await expect(notice).toBeVisible()
+    expect((await box.boundingBox())!.y).toBeGreaterThan((await notice.boundingBox())!.y)
+    await expect(page.getByText('AI can make mistakes. Verify important details.')).toHaveCount(0)
+    await expect(page.locator('blockquote')).toHaveCSS('font-style', 'italic')
+  })
+})
+
+// The network stories run the real WebSocket responder against a simulated
+// server, on timers. The clock is installed before the story loads, so each
+// test decides how much time passes.
+test.describe('Conversation over a simulated network', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install()
+  })
+
+  test('each story says what its network will do', async ({ story }) => {
+    const root = await story.open('chat-components-conversation--server-unreachable')
+    await expect(root).toContainText('Every connection is refused')
+  })
+
+  test('a healthy server streams tool calls, then the answer and its trace', async ({
+    story,
+    page,
+  }) => {
+    const root = await story.open('chat-components-conversation--healthy-server')
+    await ask(page, 'How is support doing?')
+
+    await page.clock.runFor(2_000)
+    await expect(page.getByRole('button', { name: 'get_ticket_volume' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Stop response' })).toBeVisible()
+
+    await page.clock.runFor(18_000)
+    await expect(page.getByRole('button', { name: 'get_reply_times' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'get_queue_mix' })).toBeVisible()
+    await expect(root).toContainText('There is no urgency to add cover.')
+    // The model and token count only exist on the wire's closing summary.
+    await expect(root).toContainText('acme-sim · 412 tokens')
+    await expect(
+      page.getByRole('button', { name: 'What would moving two people to access tickets change?' }),
+    ).toBeVisible()
+  })
+
+  test('a tool that fails is shown with its reason, and the answer still arrives', async ({
+    story,
+    page,
+  }) => {
+    const root = await story.open('chat-components-conversation--healthy-server')
+    await ask(page, 'Give me a quote')
+    await page.clock.runFor(15_000)
+    await expect(root).toContainText('Upstream timed out after 5s')
+    await expect(root).toContainText('carton CTN-40 was $0.84 each')
+    await expect(page.getByRole('button', { name: /recovered/ })).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
+  test('problems the server reports with the answer land on the trace', async ({ story, page }) => {
+    const root = await story.open('chat-components-conversation--healthy-server')
+    await ask(page, 'show me a degraded answer')
+    await page.clock.runFor(15_000)
+    await expect(root).toContainText('4 hours')
+    await expect(root).toContainText('Search fell back to the secondary index')
+    await expect(root).toContainText('Results were not reranked')
+  })
+
+  test('a server that gives up mid-answer leaves the partial answer and a Retry', async ({
+    story,
+    page,
+  }) => {
+    const root = await story.open('chat-components-conversation--healthy-server')
+    await ask(page, 'make an error')
+    await page.clock.runFor(12_000)
+    await expect(root).toContainText('The open tickets would take roughly 6 days to clear')
+    await expect(page.getByRole('alert')).toContainText('The model stopped responding.')
+    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  })
+
+  test('a slow connection waits, can be stopped, and gets there in the end', async ({
+    story,
+    page,
+  }) => {
+    const root = await story.open('chat-components-conversation--slow-connection')
+    await ask(page, 'hello')
+
+    // Still connecting: nothing has arrived, and the turn can be stopped.
+    await page.clock.runFor(2_000)
+    await expect(page.getByRole('button', { name: 'Stop response' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Thought for/ })).toHaveCount(0)
+
+    await page.clock.runFor(120_000)
+    await expect(page.getByRole('button', { name: /^Thought for/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy response' })).toBeVisible()
+    await expect(root).not.toContainText(unreachable)
+  })
+
+  test('an unreachable server fails the turn, and Retry fails again', async ({ story, page }) => {
+    await story.open('chat-components-conversation--server-unreachable')
+    await ask(page, 'hello')
+    await page.clock.runFor(3_000)
+    await expect(page.getByRole('alert')).toContainText(unreachable)
+
+    await page.getByRole('button', { name: 'Retry' }).click()
+    await page.clock.runFor(3_000)
+    await expect(page.getByRole('alert')).toContainText(unreachable)
+    await expect(page.getByRole('button', { name: 'Copy response' })).toHaveCount(0)
+    // The failure stays with the turn: the next question can still be written.
+    await expect(page.getByRole('textbox', { name: 'Message Acme' })).toBeEnabled()
+  })
+
+  test('Retry gets through when the second connection is accepted', async ({ story, page }) => {
+    await story.open('chat-components-conversation--retry-succeeds')
+    await ask(page, 'hello')
+    await page.clock.runFor(3_000)
+    await expect(page.getByRole('alert')).toContainText(unreachable)
+
+    await page.getByRole('button', { name: 'Retry' }).click()
+    await page.clock.runFor(30_000)
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Copy response' })).toBeVisible()
+  })
+
+  test('a dropped connection keeps what had arrived and frees the composer', async ({
+    story,
+    page,
+  }) => {
+    const root = await story.open('chat-components-conversation--connection-drops')
+    await ask(page, 'hello')
+    await page.clock.runFor(20_000)
+    await expect(root).toContainText('Here is a straightforward way to think about it.')
+    // Nothing after the drop: the closing summary carries the follow-ups.
+    await expect(page.getByRole('list', { name: 'Suggested follow-ups' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Stop response' })).toHaveCount(0)
   })
 })

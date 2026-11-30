@@ -4,18 +4,24 @@ A multi-step agentic run with a human in the loop. The rules below are the ones
 that are easy to break by accident; everything else follows the app's usual
 tokens in [brand/tokens.css](../../brand/tokens.css).
 
-For _what the demo does_ rather than why, see [Overview](./overview.md).
+For _what the components and recipes do_ rather than why, see
+[Overview](./overview.md).
+
+Much of this describes behaviour a **host** composes from the kit: the run
+panel, the details panel, the top bar and a live source. **Recipes / Workflow
+run** uses the canvas and the run log on sample records; the other pieces are
+shown by their component stories.
 
 ## Layout and boundaries
 
-| Folder                                        | What it contains                                                                         |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [components/](../../src/workflows/components) | The canvas kit and host panels: nodes, edges, zoom, run panel, inspector, lanes, and log |
-| [engine/](../../src/workflows/engine)         | Wire types, placement, reducer, and run sources                                          |
-| [fixtures/](../../src/workflows/fixtures)     | The authored loan run and story data                                                     |
-| [recipes/](../../src/workflows/recipes)       | Screen composition                                                                       |
+| Folder                                            | What it contains                                                                         |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [components/](../../src/workflows/components)     | The canvas kit and host panels: nodes, edges, zoom, run panel, inspector, lanes, and log |
+| [engine/](../../src/workflows/engine)             | Wire types, placement, reducer, and run sources                                          |
+| [fixtures/](../../src/workflows/fixtures)         | The authored vendor review run and story data                                            |
+| [recipes/workflows/](../../src/recipes/workflows) | Screen composition                                                                       |
 
-[WorkflowDemoPage.tsx](../../src/workflows/recipes/loan-review-run/loan-review-run.tsx) is composition and selection only;
+[workflow-run-page.tsx](../../src/recipes/workflows/workflow-run/workflow-run-page.tsx) is composition and selection only;
 [WorkflowCanvas.tsx](../../src/workflows/components/workflow-canvas/workflow-canvas.tsx) holds React Flow, because it is the
 one part with a render budget worth keeping in view.
 
@@ -58,7 +64,9 @@ else again: a step routed to a role rather than to someone in particular.
 ## Colour only ever means state
 
 Orange (`--notify`) appears in exactly one situation: **a person is being waited
-on**. Nothing decorative may use it.
+on**. Nothing decorative may use it. Outside the canvas, the edge of a table row
+or status bar for that same wait is the amber `--caution` (`rowTone` and
+`Alert`'s `warning` tone), beside the orange pill or mark.
 
 Use `--on-notify` for text on the notification fill. The current
 [brand tokens](../../brand/brand.css) pair white text with `#cb4a11`, clearing
@@ -114,10 +122,9 @@ Folding is what makes a long run readable, and it is the performance lever too.
 A ten-stage run is three screens wide at the detail tier; zooming out to fit it
 lands in the glyph tier, where nothing can be read. Folding the stages away from
 where the run has got to keeps the ones that matter at full size, and replaces
-the rest with one node each. A run of more than six stages therefore opens with
-only the current stage and its two neighbours unfolded
-([`defaultFolds`](../../src/workflows/recipes/loan-review-run/loan-review-run.tsx));
-a shorter one opens with nothing folded.
+the rest with one node each. A host with a long run can therefore open it with
+only the current stage and its two neighbours unfolded, and a short one with
+nothing folded.
 
 Three rules that are easy to break:
 
@@ -126,12 +133,12 @@ Three rules that are easy to break:
   [`foldRun`](../../src/workflows/engine/layout.ts) rather than having nodes
   hidden in place. It never moves a node vertically. A run with nothing folded
   skips this and keeps the positions it arrived with — which is what keeps the
-  hand-placed loan run where it was put, until its first fold.
+  hand-placed vendor review where it was put, until its first fold.
 - **A fold is framed like a stage click, not like a new graph.** The node set
   changes, which flips `useNodesInitialized()`, but the whole-run fit is keyed on
   `epoch` and stays put. The canvas frames the stage that was toggled,
-  from a `foldFocus` counter the page bumps only on a deliberate toggle.
-- **The stage a run reaches is never left folded.** The page unfolds it without
+  from a `foldFocus` counter the host bumps only on a deliberate toggle.
+- **The stage a run reaches is never left folded.** The host unfolds it without
   re-framing: a live run would otherwise walk off into a column of bars, and
   nobody asked for the viewport to move.
 
@@ -171,8 +178,9 @@ At desktop widths both animate width rather than unmounting, so the canvas reflo
 re-measures as they move. The wrapper carries a negative margin when closed,
 otherwise the flex gap leaves a 16px dent where the panel used to be.
 
-Below 1280px the recipe opens each panel in a modal instead. The canvas keeps
-its width, controls stay in the viewport, and closing restores trigger focus.
+On a narrow screen a host should open each panel in a modal instead, so the
+canvas keeps its width, controls stay in the viewport, and closing restores
+trigger focus.
 
 ## The top bar sheds content in order
 
@@ -185,9 +193,11 @@ someone wants that 400px back.
 
 ## Loading
 
-The [loading recipe](../../src/workflows/recipes/loading-skeleton/loading-skeleton.tsx)
-draws the same three-panel shell so the layout doesn't jump, and uses the library's
-own motion (`animate-orb-drift`, `shimmer-text`, `animate-fade-up`).
+A host's loading state should draw the same shell as the page it resolves into,
+so the layout doesn't jump, and use the library's own motion
+(`animate-orb-drift`, `shimmer-text`, `animate-fade-up`). Keep it outside the
+lazy chunk that holds React Flow: a fallback that has to be fetched before it can
+be shown defeats the point.
 
 ## Steps have inputs and outputs
 
@@ -225,13 +235,14 @@ how a reader finds out what is missing.
 
 ## The source seam
 
-The page holds no run content. It takes a `RunSource` and draws whatever comes
-out of it — the same shape `Responder` gives the chat demo in
+A host of a live run holds no run content. It takes a `RunSource` (with
+`useRun`) and draws whatever comes out of it — the same shape `Responder` gives
+the chat demo in
 [chatEngine.ts](../../src/chat/engine/chatEngine.ts) in `ai-platform-lib/chat`.
 
 | Source                    | Connection                  |
 | ------------------------- | --------------------------- |
-| `createStaticRunSource()` | None; authored loan fixture |
+| `createStaticRunSource()` | None; authored review run   |
 | `createWsRunSource(url)`  | Host-supplied WebSocket URL |
 
 A source pushes `RunEvent`s at a pure reducer ([runReducer.ts](../../src/workflows/engine/runReducer.ts)).
@@ -260,10 +271,10 @@ and [wsRunSource.ts](../../src/workflows/engine/wsRunSource.ts) rehydrates it th
 That layout lives in `engine/`, outside the canvas kit, on purpose: the kit's contract is
 "you provide steps with x/y", and this is the thing that provides them.
 
-**The derived positions are not the authored ones.** Fed the loan run's columns,
+**The derived positions are not the authored ones.** Fed the vendor review's columns,
 `placeRun` reproduces its x exactly — `0/300/600/900/1174/1474`, gate narrowing
 included — but its y centres each column on an axis, where the authored values
-were tuned per node. So the authored loan fixture and the wire-derived layout are not
+were tuned per node. So the authored fixture and the wire-derived layout are not
 pixel-identical, and the static source bypasses `placeRun` altogether to keep the
 hand-placed run exactly as it was.
 
@@ -312,7 +323,7 @@ reader's own choice is the louder of the two, and both can be true at once.
 moves when a step is selected, so the canvas always agrees with the panel — and a
 live run selects steps by itself when it reaches a gate. If framing keyed on that
 id, the viewport would jump while you were reading something else. So framing
-keys on `stageFocusSeq`, a counter the page bumps only on a deliberate stage
+keys on `stageFocusSeq`, a counter the host bumps only on a deliberate stage
 click.
 
 ### Two fits that used to fight

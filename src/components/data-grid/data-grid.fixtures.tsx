@@ -6,10 +6,10 @@ import type { Column } from '../data-table'
 import type { ExportColumn } from './export'
 import type { FilterTermField } from './types'
 
-type FieldKey = 'name' | 'contact' | 'email'
+export type FieldKey = 'name' | 'contact' | 'email'
 
 /** `yyyy-mm-dd`, `offset` days from today, so the date quick picks always have something to find. */
-export const day = (offset: number) => {
+const day = (offset: number) => {
   const d = new Date()
   d.setDate(d.getDate() + offset)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -62,6 +62,7 @@ export const COLUMNS: Column<Tenant>[] = [
     id: 'contact',
     header: 'Primary contact',
     sortKey: 'contact',
+    width: '184px',
     hideBelow: 'lg',
     cell: (t) => <span className="block truncate">{t.contact}</span>,
   },

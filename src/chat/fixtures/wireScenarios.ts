@@ -1,6 +1,6 @@
 // What the simulated server says. A scenario is a script in the server's own
 // terms — reasoning, tool calls, an answer, an error — which
-// ../recipes/shared/simulatedNetwork.ts plays as wire events.
+// ./simulatedNetwork.ts plays as wire events.
 //
 // The shapes and the prompt keywords follow the mock WebSocket server
 // (chat-ws-server), so a story behaves the way the demo app does when it is
@@ -10,7 +10,7 @@ import type { ToolStatus, WSHighlight, WSSource, WSTurnError } from '../engine/w
 import { cannedTurns } from './cannedTurns'
 
 /** One step of a scenario, in the order it plays out. */
-export type ScenarioStep =
+type ScenarioStep =
   | { kind: 'thinking'; text: string }
   | {
       kind: 'tool'
@@ -38,79 +38,79 @@ export type ScenarioStep =
 
 export type Scenario = ScenarioStep[]
 
-/** Four tool calls, each answered by a line of reasoning, then the answer. */
+/** Three tool calls, each led in by a line of reasoning, then the answer. */
 const toolHeavy: Scenario = [
   {
     kind: 'thinking',
-    text: 'The user wants current market context, and I should not lean on figures that could be a quarter stale. I will start with the two headline benchmarks.',
+    text: 'The user wants a picture of how support is doing, and I should not lean on figures that could be a week stale. I will start with the headline numbers.',
   },
   {
     kind: 'tool',
-    name: 'get_benchmark_rates',
-    input: { series: ['fed_funds', 'us10y'], region: 'US' },
-    output: { fed_funds: 4.25, us10y: 3.98, as_of: '2026-07-15' },
+    name: 'get_ticket_volume',
+    input: { queues: ['priority', 'standard'], window: '1M' },
+    output: { opened: 1240, closed: 1196, as_of: '2026-07-15' },
     durationMs: 900,
   },
   {
     kind: 'thinking',
-    text: 'Rates alone do not tell the whole story. I should see how equities and bonds behaved over the same window.',
+    text: 'Volume alone does not tell the whole story. I should see how reply times moved over the same window.',
   },
   {
     kind: 'tool',
-    name: 'market_snapshot',
-    input: { symbols: ['SPY', 'AGG'], window: '1M' },
-    output: { SPY: { change_pct: 2.4 }, AGG: { change_pct: 0.6 } },
+    name: 'get_reply_times',
+    input: { queues: ['priority', 'standard'], window: '1M' },
+    output: { priority: { median_minutes: 130 }, standard: { median_minutes: 1140 } },
     durationMs: 1100,
   },
   {
     kind: 'thinking',
-    text: 'Both are up. Before I lean on that, I want their current mix rather than a guess at it.',
+    text: 'Both are inside their targets. Before I lean on that, I want the current queue mix rather than a guess at it.',
   },
   {
     kind: 'tool',
-    name: 'get_account_allocation',
-    input: { account_id: 'demo-001' },
-    output: { equities_pct: 62, bonds_pct: 33, cash_pct: 5, last_updated: '2026-07-01' },
+    name: 'get_queue_mix',
+    input: { team: 'support' },
+    output: { orders_pct: 62, access_pct: 33, other_pct: 5, last_updated: '2026-07-01' },
     durationMs: 750,
   },
   {
     kind: 'answer',
-    text: 'Here is where things stand as of yesterday’s close.\n\nThe fed funds rate sits at **4.25%** and the 10-year Treasury yields **3.98%**, so the curve remains mildly inverted at the short end. Over the past month broad equities added about 2.4% while core bonds gained 0.6%.\n\nYour account is 62% equities, 33% bonds and 5% cash — close to a classic 70/30 split with a little more cash than that model calls for. There is no urgency to rebalance.',
-    followups: ['What would moving the cash into bonds change?', 'Show me the same for last year'],
+    text: 'Here is where support stands as of yesterday’s close.\n\n**1,240** tickets were opened over the past month and **1,196** closed, so the backlog grew by 44. The median first reply on priority tickets is **2h 10m**, inside the 4-hour target, and standard tickets are inside theirs.\n\nThe queue is 62% orders, 33% access and 5% everything else, close to the usual mix. There is no urgency to add cover.',
+    followups: ['What would moving two people to access tickets change?', 'Show me last month'],
     model: 'acme-sim',
     tokens: 412,
   },
 ]
 
-/** Two quote sources fail before a cached one answers; the model works around it. */
+/** A live price fails and a cached one answers; the model works around it. */
 const toolFailure: Scenario = [
   {
     kind: 'thinking',
-    text: 'A live price needs a live quote. I will try the primary feed first.',
+    text: 'A current price needs the supplier’s live list. I will try that first.',
   },
   {
     kind: 'tool',
-    name: 'live_quote',
-    input: { symbol: 'AGG', feed: 'primary' },
+    name: 'live_price',
+    input: { sku: 'CTN-40', source: 'supplier' },
     outcome: 'failed',
     error: 'Upstream timed out after 5s',
     durationMs: 1200,
   },
   {
     kind: 'thinking',
-    text: 'The primary feed timed out. The cached close is a few hours old, which is fine for this question as long as I say so.',
+    text: 'The live list timed out. The cached price is a few hours old, which is fine for this question as long as I say so.',
   },
   {
     kind: 'tool',
-    name: 'cached_quote',
-    input: { symbol: 'AGG' },
-    output: { price: 98.42, as_of: '2026-07-15T16:00:00-04:00' },
+    name: 'cached_price',
+    input: { sku: 'CTN-40' },
+    output: { unit_price: 0.84, as_of: '2026-07-15T16:00:00-04:00' },
     durationMs: 500,
   },
   {
     kind: 'answer',
-    text: 'The live feed did not answer, so this is **yesterday’s close**: AGG finished at $98.42.\n\nThat is recent enough to reason about an allocation, and not recent enough to trade on.',
-    followups: ['Try the live quote again'],
+    text: 'The live price list did not answer, so this is **yesterday’s price**: carton CTN-40 was $0.84 each.\n\nThat is recent enough to plan an order, and not recent enough to confirm one.',
+    followups: ['Try the live price again'],
     model: 'acme-sim',
     tokens: 188,
   },
@@ -118,22 +118,25 @@ const toolFailure: Scenario = [
 
 /** Two tools succeed, the answer starts, and the server gives up for good. */
 const fatalError: Scenario = [
-  { kind: 'thinking', text: 'I need the balance and the run rate before I can compare them.' },
+  {
+    kind: 'thinking',
+    text: 'I need the open tickets and the close rate before I can compare them.',
+  },
   {
     kind: 'tool',
-    name: 'get_balances',
-    input: { accounts: 'operating' },
-    output: { available: 4_180_000 },
+    name: 'get_open_tickets',
+    input: { queue: 'priority' },
+    output: { open: 128 },
     durationMs: 700,
   },
   {
     kind: 'tool',
-    name: 'get_run_rate',
+    name: 'get_close_rate',
     input: { window: '90d' },
-    output: { daily_outflow: 61_500 },
+    output: { closed_per_day: 21 },
     durationMs: 700,
   },
-  { kind: 'answer', text: 'Available cash covers roughly 68 days of forecast outflows, which is' },
+  { kind: 'answer', text: 'The open tickets would take roughly 6 days to clear, which is' },
   {
     kind: 'error',
     message: 'The model stopped responding.',
@@ -152,7 +155,7 @@ const degraded: Scenario = [
   {
     kind: 'tool',
     name: 'search_policies',
-    input: { query: 'liquidity floor' },
+    input: { query: 'first reply target' },
     output: { hits: 6, index: 'fallback' },
     durationMs: 900,
   },
@@ -173,7 +176,7 @@ const degraded: Scenario = [
   },
   {
     kind: 'answer',
-    text: 'The liquidity policy sets a floor of **45 days** of forecast outflows across the operating accounts.\n\nI found that in the policy library, though the search ran on the secondary index and the results were not reranked, so treat the wording as accurate and the choice of passage as second best.',
+    text: 'The response policy sets a first-reply target of **4 hours** for priority tickets.\n\nI found that in the policy library, though the search ran on the secondary index and the results were not reranked, so treat the wording as accurate and the choice of passage as second best.',
     errors: [
       {
         message: 'Search fell back to the secondary index',
@@ -237,7 +240,7 @@ export function createScenarioPicker(): (prompt: string) => Scenario {
     if (/degraded|partial|issues/i.test(prompt)) return degraded
     if (/error/i.test(prompt)) return fatalError
     if (/quote|price/i.test(prompt)) return toolFailure
-    if (/tool|search|rate|market/i.test(prompt)) return toolHeavy
+    if (/tool|search|status|support|market/i.test(prompt)) return toolHeavy
     const matched = onDemand.find((turn) => turn.match!.test(prompt))
     return matched ? fromCanned(matched) : cycle[next++ % cycle.length]
   }

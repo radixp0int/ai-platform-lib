@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /** A system call has no person to lead with: the box is the facts alone. */
-export const FactsOnly: Story = { args: { step: STORY_RUN.graph.stepById.get('bureau')! } }
+export const FactsOnly: Story = { args: { step: STORY_RUN.graph.stepById.get('registry')! } }
 
 /** An agent's step: the figures it produced, with nobody to lead with. */
 export const AgentStep: Story = { args: { step: STORY_RUN.graph.stepById.get('risk')! } }

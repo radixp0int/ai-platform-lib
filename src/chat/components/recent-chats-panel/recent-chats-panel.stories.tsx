@@ -39,15 +39,15 @@ export const LongTitles: Story = {
     chats: [
       {
         id: 'current',
-        title: 'Monthly liquidity position against the thirty-day policy floor, all entities',
+        title: 'Monthly support summary against the four-hour first reply target, all queues',
         snippet:
-          'Your operating accounts are within policy, with forty-one days of cover against the floor.',
+          'The priority queue is within policy, with a median first reply well inside four hours.',
         when: 'Active now',
       },
       {
         id: 'older',
-        title: 'Wire approval limits for the treasury team after the March policy update',
-        snippet: 'Two approvers are required above the single-signature limit for any wire.',
+        title: 'Refund approval limits for the support team after the March policy update',
+        snippet: 'Two approvers are required above the single-signature limit for any refund.',
         when: 'Yesterday',
       },
     ],

@@ -6,7 +6,7 @@ test.describe('QueueDock', () => {
     const list = page.getByRole('list', { name: 'Queued messages' })
     await expect(list.getByRole('listitem')).toHaveCount(3)
     await expect(
-      list.getByRole('listitem', { name: /^Queued message 1 of 3: How many days of cover/ }),
+      list.getByRole('listitem', { name: /^Queued message 1 of 3: How long to a first reply/ }),
     ).toBeVisible()
   })
 

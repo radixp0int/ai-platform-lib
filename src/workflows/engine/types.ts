@@ -25,7 +25,7 @@ import type {
   VariantInfo,
 } from './wireProtocol'
 
-export type { ControlAction, Decision, LogEntry, OpenGate, RunPhase, VariantInfo }
+export type { ControlAction, Decision, LogEntry, RunPhase, VariantInfo }
 
 export type Lane = { x: number; w: number }
 

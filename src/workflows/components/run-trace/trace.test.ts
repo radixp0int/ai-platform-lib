@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  COMMERCIAL_LOAN_TRACE,
-  COMMERCIAL_LOAN_TRACE_BUREAU_FAILED,
-} from '../../fixtures/commercialLoanTrace'
+  VENDOR_REVIEW_TRACE,
+  VENDOR_REVIEW_TRACE_REGISTRY_FAILED,
+} from '../../fixtures/vendorReviewTrace'
 import {
   currentStageId,
   currentStepId,
@@ -42,7 +42,7 @@ describe('formatTokens', () => {
 })
 
 describe('summarizeStages', () => {
-  const stages = summarizeStages(COMMERCIAL_LOAN_TRACE)
+  const stages = summarizeStages(VENDOR_REVIEW_TRACE)
   const byId = (id: string) => stages.find((stage) => stage.id === id)!
 
   it('makes one tile per stage, in order', () => {
@@ -66,7 +66,7 @@ describe('summarizeStages', () => {
   })
 
   it('names a failure even though the run went on past it', () => {
-    const failed = summarizeStages(COMMERCIAL_LOAN_TRACE_BUREAU_FAILED).find(
+    const failed = summarizeStages(VENDOR_REVIEW_TRACE_REGISTRY_FAILED).find(
       (stage) => stage.id === 'gather',
     )!
     expect(failed.state).toBe('failed')
@@ -79,7 +79,7 @@ describe('summarizeStages', () => {
   })
 
   it('measures a stage from its first step beginning to its last one ending', () => {
-    // Gather: the credit pull begins at 48s, the spread ends at 120s.
+    // Gather: the registry pull begins at 48s, the financials end at 120s.
     expect(byId('gather').duration).toBeCloseTo(72, 5)
     expect(byId('intake').duration).toBeCloseTo(48, 5)
   })
@@ -91,7 +91,7 @@ describe('summarizeStages', () => {
 })
 
 describe('where a reader lands', () => {
-  const stages = summarizeStages(COMMERCIAL_LOAN_TRACE)
+  const stages = summarizeStages(VENDOR_REVIEW_TRACE)
 
   it('opens on the stage that is waiting', () => {
     expect(currentStageId(stages)).toBe('approve')
@@ -105,20 +105,20 @@ describe('where a reader lands', () => {
   })
 
   it('opens the step that is still going, else the failed one, else the first', () => {
-    expect(currentStepId(COMMERCIAL_LOAN_TRACE, 'approve')).toBe('approve')
-    expect(currentStepId(COMMERCIAL_LOAN_TRACE_BUREAU_FAILED, 'gather')).toBe('bureau')
-    expect(currentStepId(COMMERCIAL_LOAN_TRACE, 'gather')).toBe('bureau')
-    expect(currentStepId(COMMERCIAL_LOAN_TRACE, 'analyze')).toBe('risk')
+    expect(currentStepId(VENDOR_REVIEW_TRACE, 'approve')).toBe('approve')
+    expect(currentStepId(VENDOR_REVIEW_TRACE_REGISTRY_FAILED, 'gather')).toBe('registry')
+    expect(currentStepId(VENDOR_REVIEW_TRACE, 'gather')).toBe('registry')
+    expect(currentStepId(VENDOR_REVIEW_TRACE, 'analyze')).toBe('risk')
   })
 
   it('has nothing to open in a stage that does not exist', () => {
-    expect(currentStepId(COMMERCIAL_LOAN_TRACE, 'nowhere')).toBeUndefined()
+    expect(currentStepId(VENDOR_REVIEW_TRACE, 'nowhere')).toBeUndefined()
   })
 })
 
 describe('spanRecord', () => {
   it('is JSON a person can read, with the run it belongs to', () => {
-    const step = COMMERCIAL_LOAN_TRACE.steps.find((s) => s.id === 'memo')!
+    const step = VENDOR_REVIEW_TRACE.steps.find((s) => s.id === 'memo')!
     const parsed = JSON.parse(spanRecord(step, 'harbor-street'))
     expect(parsed).toMatchObject({ span_id: 'memo', run_id: 'harbor-street', status: 'done' })
     expect(parsed.usage).toEqual({
@@ -130,14 +130,14 @@ describe('spanRecord', () => {
   })
 })
 
-describe('the commercial loan trace', () => {
+describe('the vendor review trace', () => {
   it('follows the scripted run: twelve steps over five stages', () => {
-    expect(COMMERCIAL_LOAN_TRACE.steps).toHaveLength(12)
-    expect(COMMERCIAL_LOAN_TRACE.stages).toHaveLength(5)
+    expect(VENDOR_REVIEW_TRACE.steps).toHaveLength(12)
+    expect(VENDOR_REVIEW_TRACE.stages).toHaveLength(5)
   })
 
   it('has every call inside the step that made it', () => {
-    for (const step of COMMERCIAL_LOAN_TRACE.steps) {
+    for (const step of VENDOR_REVIEW_TRACE.steps) {
       for (const call of step.calls ?? []) {
         expect(call.startedAt + call.duration).toBeLessThanOrEqual((step.duration ?? 0) + 1e-6)
       }
@@ -145,10 +145,10 @@ describe('the commercial loan trace', () => {
   })
 
   it('never lets a step begin before the run could have reached it', () => {
-    for (const step of COMMERCIAL_LOAN_TRACE.steps) {
+    for (const step of VENDOR_REVIEW_TRACE.steps) {
       if (step.startedAt === undefined) continue
       expect(step.startedAt + (step.duration ?? 0)).toBeLessThanOrEqual(
-        COMMERCIAL_LOAN_TRACE.elapsed + 1e-6,
+        VENDOR_REVIEW_TRACE.elapsed + 1e-6,
       )
     }
   })

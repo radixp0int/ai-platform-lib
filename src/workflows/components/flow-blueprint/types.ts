@@ -17,7 +17,7 @@ export type FlowBlueprintProps = {
    * is right for a run whose stages follow one another.
    */
   edges?: { from: string; to: string }[]
-  /** Accessible name, e.g. "Commercial loan review: stage 4 of 5, Approve". */
+  /** Accessible name, e.g. "Vendor contract review: stage 4 of 5, Approve". */
   label: string
   /**
    * `run` (default) shows a run's progress: a marker on each lane and a fill

@@ -7,7 +7,7 @@ test.describe('RecordList', () => {
       (await root.getByText(text, { exact: true }).boundingBox())!.x
     // The "Current step" heading and a row's step start at the same x.
     expect(
-      Math.abs((await starts('Current step')) - (await starts('Approve credit memo'))),
+      Math.abs((await starts('Current step')) - (await starts('Approve review memo'))),
     ).toBeLessThan(1)
     expect(Math.abs((await starts('Started by')) - (await starts('Dana Whitfield')))).toBeLessThan(
       1,
@@ -19,7 +19,7 @@ test.describe('RecordList', () => {
     page,
   }) => {
     await story.open('components-record-list--selectable-rows')
-    const first = page.getByRole('button', { name: /Commercial loan review/ })
+    const first = page.getByRole('button', { name: /Vendor contract review/ })
     const second = page.getByRole('button', { name: /New hire/ })
     await expect(first).toHaveAttribute('aria-pressed', 'true')
     await second.click()

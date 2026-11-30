@@ -7,6 +7,7 @@ import { SectionLabel } from '../../../primitives/section-label'
 import type { RunDetail } from '../../engine/index'
 import type { StatusMap, StepSeed, StepStatus } from '../index'
 import { DEFAULT_STATUS_LABEL, KindIcon, StageMarker, StatusMark } from '../index'
+import { plural } from '../../../lib/plural'
 
 const STAGE_STATUS_LABEL = {
   done: 'Finished',
@@ -75,9 +76,7 @@ export function StageInspector({
         </div>
 
         <div className="flex flex-col gap-2.5">
-          <SectionLabel>
-            {steps.length} {steps.length === 1 ? 'step' : 'steps'}
-          </SectionLabel>
+          <SectionLabel>{plural(steps.length, 'step')}</SectionLabel>
           {steps.length > 0 && (
             <p className="text-[12.5px] leading-[18px] text-ink-soft">{tally(steps, statuses)}</p>
           )}

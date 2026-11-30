@@ -33,9 +33,9 @@ export const CustomLabel: Story = {
 export const LongText: Story = {
   args: {
     exc: {
-      text: 'The guarantor score of 672 is under the 680 floor, and revenue is down 18% year over year, which together put the request outside two guidelines at once.',
+      text: 'The parent company rating of 672 is under the 680 floor, and sales are down 18% year over year, which together put the request outside two guidelines at once.',
       mitigant:
-        'A first lien on receivables and equipment, quarterly covenant testing, and a cash sweep above 3.5x leverage were offered in return.',
+        'A longer notice period, a quarterly performance review and a price cap on every renewal were offered by the vendor in return.',
     },
   },
 }

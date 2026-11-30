@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { LoadMore } from './load-more'
 import type { LoadMoreProps } from './types'
+import { useInfinitePages, type FetchPage } from './useInfinitePages'
 
 const meta = {
   title: 'Components/LoadMore',
@@ -112,3 +113,65 @@ export const FailsThenRecovers: Story = {
   args: { auto: true },
   render: (args) => <RowsHost {...args} failOnce />,
 }
+
+type Row = { id: string }
+const rowId = (row: Row) => row.id
+const EVERY_ROW: Row[] = Array.from({ length: 60 }, (_, index) => ({ id: `Row ${index + 1}` }))
+
+/** A `Page<T>` endpoint over those rows, 600ms a page, that can be cancelled. */
+const fetchRows: FetchPage<Row> = ({ page, size, sort }, signal) =>
+  new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      const content = EVERY_ROW.slice((page - 1) * size, page * size)
+      const totalPages = Math.ceil(EVERY_ROW.length / size)
+      resolve({
+        content,
+        page,
+        size,
+        elements: content.length,
+        offset: (page - 1) * size + 1,
+        first: page === 1,
+        last: page >= totalPages,
+        totalElements: EVERY_ROW.length,
+        totalPages,
+        sort,
+      })
+    }, 600)
+    signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
+  })
+
+function PagedHost() {
+  const { items, total, hasMore, loading, failed, loadMore } = useInfinitePages(fetchRows, {
+    size: 20,
+    getId: rowId,
+  })
+  return (
+    <div className="flex flex-col gap-2">
+      <p aria-live="polite" className="text-[13px] text-ink-soft">
+        {total === null ? 'Loading…' : `${items.length} of ${total} rows`}
+      </p>
+      <div
+        role="region"
+        aria-label="Rows"
+        tabIndex={0}
+        className="h-80 overflow-y-auto rounded-surface border border-line bg-panel-solid"
+      >
+        <ul>
+          {items.map((row) => (
+            <li key={row.id} className="border-b border-line px-4 py-2.5 text-[13px] text-ink">
+              {row.id}
+            </li>
+          ))}
+        </ul>
+        <LoadMore hasMore={hasMore} loading={loading} error={failed} onLoadMore={loadMore} />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The host half over a `?page=` endpoint: `useInfinitePages` owns the page
+ * number, the request in flight and the rows so far, and `LoadMore` only says
+ * that more is wanted.
+ */
+export const OverPages: Story = { render: () => <PagedHost /> }

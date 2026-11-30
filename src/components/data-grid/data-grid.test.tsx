@@ -10,9 +10,9 @@ import type { DataGridProps, FilterTerm } from './types'
 type Row = { id: string; name: string; contact: string }
 
 const ROWS: Row[] = [
-  { id: 'a', name: 'Bayshore Financial', contact: 'Marcus Webb' },
-  { id: 'b', name: 'Crestview Bank', contact: 'Sarah Johnson' },
-  { id: 'c', name: 'Prosperity Bank', contact: 'Michael Smith' },
+  { id: 'a', name: 'Bayshore Foods', contact: 'Marcus Webb' },
+  { id: 'b', name: 'Crestview Builders', contact: 'Sarah Johnson' },
+  { id: 'c', name: 'Prosperity Labs', contact: 'Michael Smith' },
 ]
 const COLUMNS: Column<Row>[] = [
   { id: 'name', header: 'Name', cell: (r) => r.name },
@@ -51,10 +51,10 @@ describe('DataGrid', () => {
     const box = screen.getByRole('combobox', { name: 'Search tenants' })
     await user.type(box, 'bay')
     const options = screen.getAllByRole('option')
-    expect(options[0]).toHaveTextContent('Bayshore Financial')
+    expect(options[0]).toHaveTextContent('Bayshore Foods')
     expect(options[0]).toHaveTextContent('in Name')
     await user.keyboard('{Enter}')
-    expect(screen.getByTitle('name is Bayshore Financial')).toBeInTheDocument()
+    expect(screen.getByTitle('name is Bayshore Foods')).toBeInTheDocument()
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2)
   })
 
@@ -75,8 +75,8 @@ describe('DataGrid', () => {
       />,
     )
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
-    expect(screen.getByText('Bayshore Financial selected')).toBeInTheDocument()
-    await user.click(screen.getByRole('radio', { name: 'Select Crestview Bank' }))
+    expect(screen.getByText('Bayshore Foods selected')).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Select Crestview Builders' }))
     expect(onSelectionChange).toHaveBeenLastCalledWith(['b'])
   })
 
@@ -145,20 +145,41 @@ describe('DataGrid', () => {
     rerender(<Host rows={[]} pagination={{ ...page, totalElements: 0 }} />)
     expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
   })
+
+  it('passes actionsHeader to the table: Actions is named in the header only when asked', () => {
+    const rowActions = (r: Row) => <button type="button">Open {r.name}</button>
+    const { rerender } = render(<Host rowActions={rowActions} />)
+    expect(
+      within(screen.getByRole('columnheader', { name: 'Actions' })).getByText('Actions'),
+    ).toHaveClass('sr-only')
+    rerender(<Host rowActions={rowActions} actionsHeader="visible" />)
+    expect(
+      within(screen.getByRole('columnheader', { name: 'Actions' })).getByText('Actions'),
+    ).not.toHaveClass('sr-only')
+  })
 })
 
 describe('termMatches', () => {
   it('is exact for a value from the data and "contains" for typed text, ignoring case', () => {
     expect(
       termMatches(
-        { id: '1', field: 'name', value: 'crestview bank', exact: true },
-        'Crestview Bank',
+        { id: '1', field: 'name', value: 'crestview builders', exact: true },
+        'Crestview Builders',
       ),
     ).toBe(true)
     expect(
-      termMatches({ id: '1', field: 'name', value: 'Crest', exact: true }, 'Crestview Bank'),
+      termMatches({ id: '1', field: 'name', value: 'Crest', exact: true }, 'Crestview Builders'),
     ).toBe(false)
-    expect(termMatches({ id: '1', field: 'name', value: 'crest' }, 'Crestview Bank')).toBe(true)
+    expect(termMatches({ id: '1', field: 'name', value: 'crest' }, 'Crestview Builders')).toBe(true)
     expect(termMatches({ id: '1', field: null, value: 'x' }, undefined)).toBe(false)
+  })
+})
+
+describe('DataGrid rowTone', () => {
+  it('passes rowTone through to the table rows', () => {
+    render(<Host rowTone={(r) => (r.id === 'b' ? 'error' : undefined)} />)
+    const row = screen.getByText('Sarah Johnson').closest('tr')!
+    expect(row).toHaveAttribute('data-tone', 'error')
+    expect(screen.getByText('Marcus Webb').closest('tr')).not.toHaveAttribute('data-tone')
   })
 })

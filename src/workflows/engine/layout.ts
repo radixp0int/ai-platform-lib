@@ -5,11 +5,11 @@
 // steps with x/y" (see canvas/README.md), and this is what provides them. The
 // dependency runs one way: layout imports the kit's widths, never the reverse.
 //
-// The constants below are not arbitrary. Fed the loan run's columns they
+// The constants below are not arbitrary. Fed the vendor review's columns they
 // reproduce its authored x positions exactly, gate narrowing included:
 //
 //   col 0  trigger, intake        196 wide   x = 0
-//   col 1  bureau, spread, kyc    196        x = 0    + 196 + 104 = 300
+//   col 1  registry, fin., owners 196        x = 0    + 196 + 104 = 300
 //   col 2  risk, memo             196        x = 300  + 196 + 104 = 600
 //   col 3  policy (decision)      170        x = 600  + 196 + 104 = 900
 //   col 4  approve, senior        196        x = 900  + 170 + 104 = 1174
@@ -19,9 +19,9 @@
 // column is spaced by the heights of what is in it rather than by the fixed
 // pitch — see `stepHeight` in ../components/build.ts.
 //
-// The y values it derives are NOT the loan run's authored ones: those were
+// The y values it derives are NOT the vendor review's authored ones: those were
 // hand-tuned per node, and a column here is simply centred on the axis. That is
-// why /workflow-demo keeps its own positions and only the live routes come
+// why the hard-coded run keeps its own positions and only wire runs come
 // through this function — see docs/workflows/design.md.
 import {
   FOLD_W,
@@ -39,7 +39,7 @@ import type { Lane } from './types'
 import type { RunDetail, WireStage, WireStep } from './wireProtocol'
 
 /** Horizontal space between one column's right edge and the next column's left. */
-export const COLUMN_GUTTER = 104
+const COLUMN_GUTTER = 104
 /** The same, where either side is a folded stage. There is less to keep apart. */
 export const FOLD_GUTTER = 56
 /** Vertical distance between two nodes in the same column. */
@@ -50,11 +50,11 @@ export const ROW_AXIS = 200
 /** How far the first and last lanes overhang the run. */
 export const LANE_BLEED = 80
 /** How far short of the next column an interior lane boundary stops. */
-export const LANE_INSET = 50
+const LANE_INSET = 50
 /** Headroom above the highest node — the lane's own title bar sits in it. */
-export const LANE_HEAD = 110
+const LANE_HEAD = 110
 /** Room below the lowest node's top edge, so a node never touches the floor. */
-export const LANE_FOOT = 160
+const LANE_FOOT = 160
 
 export type PlacedRun = {
   /** Every step, placed. In a folded stage they keep a position but are not drawn. */
@@ -218,7 +218,7 @@ export function placeRun(
  * folded.
  *
  * A `RunGraph` carries pixels, not the `{column, row}` it was placed from, and
- * the hard-coded loan run never had any. So the grid is read back off the
+ * the hard-coded vendor review never had any. So the grid is read back off the
  * positions: steps that share an x share a column, and y orders them within it.
  * That is exact for anything `placeRun` produced and close enough for a run
  * placed by hand, whose columns are still columns.

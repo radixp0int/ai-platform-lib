@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { COMMERCIAL_LOAN_SPEC } from '../../fixtures/commercialLoanSpec'
+import { VENDOR_REVIEW_SPEC } from '../../fixtures/vendorReviewSpec'
 import { WorkflowStageList } from './workflow-stage-list'
 
 const meta = {
@@ -14,8 +14,8 @@ const meta = {
     ),
   ],
   args: {
-    stages: COMMERCIAL_LOAN_SPEC.stages,
-    timeNote: COMMERCIAL_LOAN_SPEC.timeNote,
+    stages: VENDOR_REVIEW_SPEC.stages,
+    timeNote: VENDOR_REVIEW_SPEC.timeNote,
   },
   parameters: {
     docs: {
@@ -37,10 +37,10 @@ export const ApprovalOpen: Story = { args: { defaultOpenIds: ['approve'] } }
 
 /** Everything open, with the button now offering to close it. */
 export const AllOpen: Story = {
-  args: { defaultOpenIds: COMMERCIAL_LOAN_SPEC.stages.map((stage) => stage.id) },
+  args: { defaultOpenIds: VENDOR_REVIEW_SPEC.stages.map((stage) => stage.id) },
 }
 
 /** Two stages and no time note. */
 export const Short: Story = {
-  args: { stages: COMMERCIAL_LOAN_SPEC.stages.slice(0, 2), timeNote: undefined },
+  args: { stages: VENDOR_REVIEW_SPEC.stages.slice(0, 2), timeNote: undefined },
 }

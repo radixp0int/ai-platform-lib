@@ -48,9 +48,9 @@ const INBOXES = [
     pill: ['Paused', 'neutral'],
   },
   {
-    value: 'loans',
-    title: 'Loan requests',
-    address: 'loans@alderfinch.com',
+    value: 'orders',
+    title: 'Order requests',
+    address: 'orders@alderfinch.com',
     pill: ['Syncing', 'green'],
   },
   {
@@ -205,7 +205,7 @@ export const Controlled: Story = {
 
 /** A leading `icon`, a `meta` status beside the title, the address as `summary`. */
 export const Customized: Story = {
-  args: { defaultValue: 'loans' },
+  args: { defaultValue: 'orders' },
   render: (args) => (
     <Accordion {...args}>
       {INBOXES.map((inbox) => (
@@ -248,7 +248,7 @@ export const StatefulContent: Story = {
         <AccordionContent>
           <Field>
             <FieldLabel htmlFor="handover">Note for the next analyst</FieldLabel>
-            <TextInput id="handover" defaultValue="Waiting on the guarantor's revised statement." />
+            <TextInput id="handover" defaultValue="Waiting on the supplier's revised quote." />
           </Field>
         </AccordionContent>
       </AccordionItem>
@@ -288,7 +288,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
   const [people, setPeople] = useState(['Priya Raman', 'Marcus Webb', 'Nia Coleman'])
   const [connected, setConnected] = useState<Record<string, boolean>>({
     general: false,
-    loans: true,
+    orders: true,
     disputes: true,
   })
   const roleName = ROLES.find((r) => r.id === role)!.title

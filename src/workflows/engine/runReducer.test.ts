@@ -4,7 +4,7 @@ import type { LogEntry, RunAction, RunGraph, RunState } from './types'
 
 // A three-step run. Only what the reducer reads is filled in.
 function graph(): RunGraph {
-  const steps = ['intake', 'credit', 'approve'].map((id, i) => ({
+  const steps = ['intake', 'rating', 'approve'].map((id, i) => ({
     id,
     kind: 'tool' as const,
     title: id,
@@ -22,7 +22,7 @@ function graph(): RunGraph {
       { id: 'close', name: 'Close', sub: '1 step', status: 'upcoming' },
     ],
     io: {
-      credit: { inputs: [], outputs: [{ name: 'score', type: 'number' }] },
+      rating: { inputs: [], outputs: [{ name: 'score', type: 'number' }] },
     },
     inputs: {},
     epoch: 1,
@@ -41,7 +41,7 @@ const entries = (count: number, from = 0): LogEntry[] =>
 const snapshot = (over: Partial<Extract<RunAction, { type: 'snapshot' }>> = {}): RunAction => ({
   type: 'snapshot',
   graph: graph(),
-  statuses: { intake: 'done', credit: 'running', approve: 'queued' },
+  statuses: { intake: 'done', rating: 'running', approve: 'queued' },
   phase: 'running',
   log: [],
   awaiting: [],
@@ -55,13 +55,13 @@ describe('runReducer', () => {
     it('takes the graph, the statuses and the phase whole', () => {
       const state = run(snapshot())
       expect(state.graph?.steps).toHaveLength(3)
-      expect(state.statuses).toEqual({ intake: 'done', credit: 'running', approve: 'queued' })
+      expect(state.statuses).toEqual({ intake: 'done', rating: 'running', approve: 'queued' })
       expect(state.phase).toBe('running')
     })
 
     it('lists the waiting steps in graph order, whatever order the statuses came in', () => {
       const state = run(
-        snapshot({ statuses: { approve: 'waiting', credit: 'running', intake: 'waiting' } }),
+        snapshot({ statuses: { approve: 'waiting', rating: 'running', intake: 'waiting' } }),
       )
       expect(state.awaiting).toEqual(['intake', 'approve'])
     })
@@ -69,7 +69,7 @@ describe('runReducer', () => {
     it('learns what each open gate accepts', () => {
       const state = run(
         snapshot({
-          statuses: { intake: 'done', credit: 'done', approve: 'waiting' },
+          statuses: { intake: 'done', rating: 'done', approve: 'waiting' },
           awaiting: [{ stepId: 'approve', decisions: ['approved', 'declined'] }],
         }),
       )
@@ -100,10 +100,10 @@ describe('runReducer', () => {
       const before = run(snapshot())
       const after = runReducer(before, {
         type: 'step',
-        stepId: 'credit',
+        stepId: 'rating',
         change: { status: 'done' },
       })
-      expect(after.statuses).toEqual({ intake: 'done', credit: 'done', approve: 'queued' })
+      expect(after.statuses).toEqual({ intake: 'done', rating: 'done', approve: 'queued' })
       expect(after.graph).toBe(before.graph)
     })
 
@@ -111,7 +111,7 @@ describe('runReducer', () => {
       const before = run(snapshot())
       const after = runReducer(before, {
         type: 'step',
-        stepId: 'credit',
+        stepId: 'rating',
         change: { status: 'running' },
       })
       expect(after).toBe(before)
@@ -121,16 +121,16 @@ describe('runReducer', () => {
       const before = run(snapshot())
       const after = runReducer(before, {
         type: 'step',
-        stepId: 'credit',
+        stepId: 'rating',
         change: { meta: 'Score 712', assignee: 'Dana W.' },
       })
       expect(after.statuses).toBe(before.statuses)
-      expect(after.graph?.stepById.get('credit')).toMatchObject({
+      expect(after.graph?.stepById.get('rating')).toMatchObject({
         meta: 'Score 712',
         assignee: 'Dana W.',
       })
-      expect(after.graph?.steps.find((step) => step.id === 'credit')).toBe(
-        after.graph?.stepById.get('credit'),
+      expect(after.graph?.steps.find((step) => step.id === 'rating')).toBe(
+        after.graph?.stepById.get('rating'),
       )
       // The other steps are the same objects they were.
       expect(after.graph?.steps[0]).toBe(before.graph?.steps[0])
@@ -140,7 +140,7 @@ describe('runReducer', () => {
       const before = run(snapshot())
       const after = runReducer(before, {
         type: 'step',
-        stepId: 'credit',
+        stepId: 'rating',
         change: { status: 'done', meta: 'Score 712' },
       })
       expect(after.graph).not.toBe(before.graph)
@@ -160,8 +160,8 @@ describe('runReducer', () => {
     it('replaces a step’s I/O whole and leaves the steps alone, so nothing rebuilds', () => {
       const before = run(snapshot())
       const io = { inputs: [], outputs: [{ name: 'score', type: 'number' as const, value: '742' }] }
-      const after = runReducer(before, { type: 'step', stepId: 'credit', change: { io } })
-      expect(after.graph?.io.credit).toBe(io)
+      const after = runReducer(before, { type: 'step', stepId: 'rating', change: { io } })
+      expect(after.graph?.io.rating).toBe(io)
       expect(after.graph?.steps).toBe(before.graph?.steps)
       expect(after.graph?.epoch).toBe(before.graph?.epoch)
       expect(after.statuses).toBe(before.statuses)
@@ -171,11 +171,11 @@ describe('runReducer', () => {
       const io = { inputs: [], outputs: [{ name: 'score', type: 'number' as const, value: '742' }] }
       const state = run(snapshot(), {
         type: 'step',
-        stepId: 'credit',
+        stepId: 'rating',
         change: { status: 'done', io },
       })
-      expect(state.statuses.credit).toBe('done')
-      expect(state.graph?.io.credit).toBe(io)
+      expect(state.statuses.rating).toBe('done')
+      expect(state.graph?.io.rating).toBe(io)
     })
 
     it('ignores an I/O patch for a step the graph does not have', () => {
@@ -199,7 +199,7 @@ describe('runReducer', () => {
 
     it('settles a decision once the step leaves waiting', () => {
       const state = run(
-        snapshot({ statuses: { intake: 'done', credit: 'done', approve: 'waiting' } }),
+        snapshot({ statuses: { intake: 'done', rating: 'done', approve: 'waiting' } }),
         { type: 'awaiting', stepId: 'approve', decisions: ['approved', 'changes'] },
         { type: 'local/busy', stepId: 'approve' },
         { type: 'step', stepId: 'approve', change: { status: 'approved' } },
@@ -211,11 +211,11 @@ describe('runReducer', () => {
 
     it('keeps the awaiting list as the same array when it has not changed', () => {
       const before = run(
-        snapshot({ statuses: { intake: 'done', credit: 'running', approve: 'waiting' } }),
+        snapshot({ statuses: { intake: 'done', rating: 'running', approve: 'waiting' } }),
       )
       const after = runReducer(before, {
         type: 'step',
-        stepId: 'credit',
+        stepId: 'rating',
         change: { status: 'done' },
       })
       expect(after.awaiting).toBe(before.awaiting)

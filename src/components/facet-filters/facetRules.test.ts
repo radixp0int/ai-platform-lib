@@ -132,7 +132,7 @@ describe('singularOf', () => {
   it.each([
     ['Accounts', 'account'],
     ['Doc types', 'doc type'],
-    ['Loan Number', 'loan number'],
+    ['Order Number', 'order number'],
     ['Categories', 'category'],
     ['Countries', 'country'],
     ['Status', 'status'],
@@ -189,7 +189,7 @@ describe('filterRows', () => {
   const rows = toRows(
     group({
       values: [
-        { value: 'acme', label: 'Acme Lending' },
+        { value: 'acme', label: 'Acme Logistics' },
         { value: 'nw', label: 'Northwind' },
         { value: 'contoso', label: 'Contoso' },
       ],
@@ -198,7 +198,7 @@ describe('filterRows', () => {
   )
 
   it('matches the label or the value, ignoring case', () => {
-    expect(filterRows(rows, 'LEND').map((r) => r.value)).toContain('acme')
+    expect(filterRows(rows, 'LOGI').map((r) => r.value)).toContain('acme')
     expect(filterRows(rows, 'nw').map((r) => r.value)).toContain('nw')
   })
 
@@ -266,7 +266,7 @@ describe('loading what is left', () => {
     expect(weightOf(20_000)).toBe('1.1 MB')
   })
 
-  it('warns by payload, so 1,490 loan numbers pass quietly and 5,000 do not', () => {
+  it('warns by payload, so 1,490 order numbers pass quietly and 5,000 do not', () => {
     expect(isHeavyLoad(1490)).toBe(false)
     expect(isHeavyLoad(5000)).toBe(true)
   })

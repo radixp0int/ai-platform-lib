@@ -1,17 +1,21 @@
 import { withDefaults } from '../../lib/withDefaults'
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Checkbox } from '../../primitives/checkbox'
+import { IconButton } from '../../primitives/icon-button'
 import { RADIO_CLASS } from '../../primitives/radio-group'
 import { Pagination } from '../pagination'
 import { Button } from '../../primitives/button'
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  ChevronRightIcon,
   InboxIcon,
   RefreshIcon,
   TriangleAlertIcon,
 } from '../../primitives/icons'
 import { BulkBar } from './bulk-bar'
+import { RowActions } from './row-actions'
+import { actionsColumnWidth, DEFAULT_ACTIONS_WIDTH, DEFAULT_SHOW_VISIBLE } from './row-action-model'
 import { directionFor, isColumnSortable, toggleSort } from './sorting'
 import {
   canSelectAll,
@@ -21,6 +25,7 @@ import {
 } from './selection'
 import { SkeletonRows, StateRow } from './states'
 import { DEFAULT_TABLE_LABELS, HEADER_HEIGHT, MIN_BODY_HEIGHT, selectionLabel } from './labels'
+import { ROW_TONE_EDGE } from './row-tone'
 import type { Column, DataTableLabels, DataTableProps } from './types'
 
 /** A radio in the selection column, for `maxSelections={1}`. */
@@ -132,7 +137,7 @@ export function DataTableView<T>({
   rowLabel,
   caption,
   minWidth = '680px',
-  actionsWidth = '128px',
+  actionsWidth: actionsWidthProp,
   loading = false,
   skeletonRows = 5,
   sort = [],
@@ -144,7 +149,12 @@ export function DataTableView<T>({
   renderExpanded,
   expandedIds = [],
   onExpandedChange,
+  expandToggle = 'row',
   rowActions,
+  showVisible = DEFAULT_SHOW_VISIBLE,
+  rowActionsVisible = 'hover',
+  actionsHeader = 'hidden',
+  rowTone,
   empty,
   emptyAction,
   noMatch,
@@ -159,6 +169,9 @@ export function DataTableView<T>({
 
   const selectable = Boolean(onSelectionChange)
   const expandable = Boolean(renderExpanded)
+  // A chevron button of its own opens the row, and the row itself stays inert:
+  // for rows full of links, where a stray click should not open anything.
+  const chevron = expandable && expandToggle === 'button'
   const single = maxSelections === 1
   const selected = clampSelection(selectedIds ?? [], maxSelections)
 
@@ -167,7 +180,15 @@ export function DataTableView<T>({
   const someSelected = selected.length > 0 && !allSelected
   const showSelectAll = canSelectAll(pageIds.length, maxSelections)
 
-  const extraCols = (selectable ? 1 : 0) + (rowActions ? 1 : 0)
+  // `rowActions` is a function that draws a row's controls, or a list the table draws itself.
+  const actionList = typeof rowActions === 'function' ? undefined : rowActions
+  const hasActions = typeof rowActions === 'function' || Boolean(actionList?.length)
+  const actionsWidth =
+    actionsWidthProp ??
+    (actionList && actionsColumnWidth(actionList, showVisible)) ??
+    DEFAULT_ACTIONS_WIDTH
+
+  const extraCols = (chevron ? 1 : 0) + (selectable ? 1 : 0) + (hasActions ? 1 : 0)
   const totalCols = columns.length + extraCols
   const nameOf = (row: T) => (rowLabel ? rowLabel(row) : rowId(row))
 
@@ -203,7 +224,9 @@ export function DataTableView<T>({
 
   // One radio per row picks on a row click too: there is nothing else for the row to do.
   const rowClick = expandable
-    ? (id: string) => toggleExpanded(id)
+    ? chevron
+      ? null
+      : (id: string) => toggleExpanded(id)
     : selectable && single
       ? (id: string) => toggleRow(id)
       : null
@@ -285,6 +308,11 @@ export function DataTableView<T>({
 
           <thead>
             <tr className="border-b border-line bg-canvas">
+              {chevron && (
+                <th scope="col" style={{ width: '40px' }} className="py-0 pr-0 pl-3">
+                  <span className="sr-only">{t.expandRow('').trim()}</span>
+                </th>
+              )}
               {selectable && (
                 <th scope="col" style={{ width: '44px' }} className="px-4 py-0">
                   {showSelectAll ? (
@@ -347,11 +375,23 @@ export function DataTableView<T>({
                 )
               })}
 
-              {rowActions && (
-                <th scope="col" style={{ width: actionsWidth }} className="px-4">
-                  <span className="sr-only">Actions</span>
-                </th>
-              )}
+              {hasActions &&
+                (actionsHeader === 'visible' ? (
+                  // `px-3`, like the cells below, so the word ends where the last button does.
+                  <th
+                    scope="col"
+                    style={{ width: actionsWidth }}
+                    className="h-11 truncate px-3 text-right align-middle whitespace-nowrap text-ink-soft"
+                  >
+                    <span className="text-[10.5px] font-extrabold tracking-[0.07em] uppercase">
+                      Actions
+                    </span>
+                  </th>
+                ) : (
+                  <th scope="col" style={{ width: actionsWidth }} className="px-4">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                ))}
             </tr>
           </thead>
 
@@ -363,7 +403,7 @@ export function DataTableView<T>({
                 cellClasses={[
                   ...(selectable ? [''] : []),
                   ...columns.map(hideClass),
-                  ...(rowActions ? [''] : []),
+                  ...(hasActions ? [''] : []),
                 ]}
               />
             )}
@@ -378,12 +418,21 @@ export function DataTableView<T>({
                 const isSelected = selected.includes(id)
                 const panelId = `${baseId}-panel-${id}`
                 const [first, ...rest] = columns
+                const tone = rowTone?.(row)
+                // The state edge, or for an open row with no tone, the brand rail. With a
+                // chevron the chevron says the row is open, so the edge is the state's alone.
+                const edge = tone
+                  ? ROW_TONE_EDGE[tone]
+                  : isOpen && !chevron
+                    ? 'shadow-[inset_3px_0_0_var(--brand-solid)]'
+                    : ''
 
                 return (
                   <Fragment key={id}>
                     <tr
                       data-open={isOpen}
                       data-selected={isSelected}
+                      data-tone={tone}
                       onClick={
                         rowClick
                           ? (e) => {
@@ -393,18 +442,39 @@ export function DataTableView<T>({
                       }
                       className={[
                         'group/row border-b border-line/70 transition',
+                        edge,
                         isOpen
-                          ? 'shadow-[inset_3px_0_0_var(--brand-solid)] [&_[data-avatar]]:bg-brand-solid [&_[data-avatar]]:text-on-brand-solid'
+                          ? '[&_[data-avatar]]:bg-brand-solid [&_[data-avatar]]:text-on-brand-solid'
                           : isSelected
                             ? 'bg-chip/50'
                             : 'hover:bg-tint/4',
                         !isOpen &&
+                          !chevron &&
                           'hover:[&_[data-row-title]]:underline has-[button:focus-visible]:[&_[data-row-title]]:underline [&_[data-row-title]]:decoration-ink-soft/40 [&_[data-row-title]]:decoration-[1.5px] [&_[data-row-title]]:underline-offset-4',
                         rowClick ? 'cursor-pointer' : '',
                       ]
                         .filter(Boolean)
                         .join(' ')}
                     >
+                      {chevron && (
+                        <td className="py-0 pr-0 pl-3">
+                          <IconButton
+                            size="sm"
+                            shape="rounded"
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            aria-label={t.expandRow(nameOf(row))}
+                            title={t.expandRow(nameOf(row))}
+                            onClick={() => toggleExpanded(id)}
+                          >
+                            <ChevronRightIcon
+                              width={15}
+                              height={15}
+                              className={`transition-transform ${isOpen ? 'rotate-90' : ''}`}
+                            />
+                          </IconButton>
+                        </td>
+                      )}
                       {selectable && (
                         <td className="px-4">
                           {single ? (
@@ -433,7 +503,7 @@ export function DataTableView<T>({
                           .filter(Boolean)
                           .join(' ')}
                       >
-                        {expandable ? (
+                        {expandable && !chevron ? (
                           <button
                             type="button"
                             aria-expanded={isOpen}
@@ -464,22 +534,44 @@ export function DataTableView<T>({
                         </td>
                       ))}
 
-                      {rowActions && (
+                      {hasActions && (
                         <td className="px-3">
-                          <div className="flex items-center justify-end gap-0.5 opacity-0 transition group-hover/row:opacity-100 group-data-[open=true]/row:opacity-100 group-data-[selected=true]/row:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
-                            {rowActions(row)}
+                          <div
+                            className={`flex items-center justify-end gap-0.5 ${
+                              rowActionsVisible === 'always'
+                                ? ''
+                                : 'opacity-0 transition group-hover/row:opacity-100 group-data-[open=true]/row:opacity-100 group-data-[selected=true]/row:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:opacity-100'
+                            }`}
+                          >
+                            {typeof rowActions === 'function' ? (
+                              rowActions(row)
+                            ) : (
+                              <RowActions
+                                actions={rowActions ?? []}
+                                row={row}
+                                name={nameOf(row)}
+                                showVisible={showVisible}
+                                labels={t}
+                              />
+                            )}
                           </div>
                         </td>
                       )}
                     </tr>
 
                     {expandable && isOpen && (
-                      <tr className="border-b border-line bg-canvas shadow-[inset_3px_0_0_var(--brand-solid)]">
+                      <tr className={`border-b border-line bg-canvas ${edge}`}>
                         <td
                           id={panelId}
                           colSpan={visibleCols}
                           className="px-4 py-4"
-                          style={selectable ? { paddingLeft: 'calc(44px + 1rem)' } : undefined}
+                          style={
+                            selectable || chevron
+                              ? {
+                                  paddingLeft: `calc(${(selectable ? 44 : 0) + (chevron ? 40 : 0)}px + 1rem)`,
+                                }
+                              : undefined
+                          }
                         >
                           {renderExpanded?.(row)}
                         </td>

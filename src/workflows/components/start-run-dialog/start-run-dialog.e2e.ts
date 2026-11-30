@@ -9,7 +9,7 @@ async function choose(page: Page, within: Locator, label: string, option: string
 test.describe('StartRunDialog', () => {
   test('it will not start with a required field empty', async ({ story, page }) => {
     await story.open('workflows-components-start-run-dialog--default')
-    const dialog = page.getByRole('dialog', { name: 'Start Commercial loan review' })
+    const dialog = page.getByRole('dialog', { name: 'Start Vendor contract review' })
     await dialog.getByLabel('Term months').fill('')
     await dialog.getByRole('button', { name: 'Start run' }).click()
     await expect(dialog.getByText('Fill this in to start the run.')).toHaveCount(1)
@@ -28,15 +28,15 @@ test.describe('StartRunDialog', () => {
     await story.open('workflows-components-start-run-dialog--pick-a-workflow')
     const dialog = page.getByRole('dialog', { name: 'Start a workflow' })
     await expect(dialog.getByLabel('Term months')).toBeVisible()
-    await choose(page, dialog, 'Workflow', 'Month-end close')
+    await choose(page, dialog, 'Workflow', 'Release readiness')
     await expect(dialog).toContainText('This workflow needs nothing to start.')
     await expect(dialog.getByLabel('Term months')).toHaveCount(0)
-    await choose(page, dialog, 'Workflow', 'Commercial loan review')
+    await choose(page, dialog, 'Workflow', 'Vendor contract review')
     await expect(dialog.getByLabel('Term months')).toBeVisible()
   })
 
   test('a refused start says why above the form', async ({ story, page }) => {
     await story.open('workflows-components-start-run-dialog--refused')
-    await expect(page.getByRole('dialog')).toContainText('“analyst” is required')
+    await expect(page.getByRole('dialog')).toContainText('“reviewer” is required')
   })
 })

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { PaginationProps } from '../pagination'
 import type { Sort } from '../paging'
+import type { RowTone } from './row-tone'
 
 export type ColumnAlign = 'start' | 'end'
 
@@ -60,6 +61,57 @@ export type Column<T> = {
   cellClassName?: string
 }
 
+/** A value, or a function of the row for one that depends on it. */
+export type PerRow<V, T> = V | ((row: T) => V)
+
+/**
+ * One row action, for `rowActions` given as a list. The first `showVisible`
+ * show as buttons; the rest go into the built-in ⋯ menu, in order.
+ */
+export type RowAction<T> = {
+  /** Stable key. */
+  id: string
+  /**
+   * The action's name: the button's tooltip, its text when it has no icon, and
+   * the menu item's label. A button's accessible name adds the row's, as
+   * `labels.rowAction` writes it ("Edit for Bayshore Foods").
+   */
+  label: string
+  /**
+   * A glyph, about 15px. With one, a visible action is an icon button; without
+   * one it is a small text button. In the menu it is an optional glyph before
+   * the label.
+   */
+  icon?: ReactNode
+  onSelect: (row: T) => void
+  /**
+   * Where the action goes. A button with one is a link, so it can be opened in a
+   * new tab, and it does not call `onSelect`. In the ⋯ menu the item calls
+   * `onSelect` like any other.
+   */
+  href?: PerRow<string | undefined, T>
+  /** Fills a text button in, for a row's one call to action: "Review". */
+  variant?: 'primary'
+  /**
+   * Keeps the action in the ⋯ menu however many buttons show, so a row that
+   * hides a button does not pull a menu entry up into its place.
+   */
+  menuOnly?: boolean
+  /** Leaves this action out for the rows it says so for: no "Switch" on the tenant you are in. */
+  hidden?: PerRow<boolean, T>
+  disabled?: PerRow<boolean, T>
+  /**
+   * A quieter line under the label in the menu: why it is disabled, say. A
+   * disabled button whose hint is a string says it in its tooltip, and stays
+   * focusable so the reason can be reached.
+   */
+  hint?: PerRow<ReactNode, T>
+  /** `danger` for an action that removes something. It colours the menu item and a text button. */
+  tone?: 'default' | 'danger'
+  /** A rule above this item when it is in the menu — before a destructive one. */
+  separatorBefore?: boolean
+}
+
 export type DataTableLabels = {
   selectAll: string
   selectRow: (row: string) => string
@@ -68,9 +120,13 @@ export type DataTableLabels = {
   selected: (n: number) => string
   /** The bulk bar's count when there is a limit: "2 of 3 selected". */
   selectedOf: (n: number, max: number) => string
-  /** The bulk bar when one row may be picked: "Crestview selected". */
+  /** The bulk bar when one row may be picked: "Crestview Builders selected". */
   selectedOne: (row: string) => string
   clearSelection: string
+  /** A row action button's accessible name: "Edit for Bayshore Foods". */
+  rowAction: (action: string, row: string) => string
+  /** The ⋯ button's tooltip, and with the row's name its accessible name and its menu's. */
+  moreActions: string
   emptyTitle: string
   emptyBody?: ReactNode
   errorTitle: string
@@ -101,7 +157,9 @@ export type DataTableProps<T> = {
    * Width of the row-actions column. It is sized rather than left to share
    * what the other columns leave over: unsized, it takes half of the slack and
    * squeezes whichever data column was also unsized. Default fits three
-   * `sm` icon buttons; a lone `lg` one needs about `72px`.
+   * `sm` icon buttons; a lone `lg` one needs about `72px`. With `rowActions` as
+   * a list of icon actions it is worked out from `showVisible`, and this
+   * overrides it; give one when a visible action is a text button.
    */
   actionsWidth?: string
 
@@ -149,9 +207,60 @@ export type DataTableProps<T> = {
   renderExpanded?: (row: T) => ReactNode
   expandedIds?: string[]
   onExpandedChange?: (ids: string[]) => void
+  /**
+   * What opens a row. `row` (default): a click anywhere on it, or its name
+   * button. `button`: a chevron button of its own at the start of the row,
+   * named by `labels.expandRow`, and the row itself stays inert. Use `button`
+   * for rows full of links, where a click on the row should open nothing. An
+   * open row then draws no brand rail: only `rowTone` colours its edge.
+   */
+  expandToggle?: 'row' | 'button'
 
-  /** Trailing per-row controls. Clicks inside never toggle the row. */
-  rowActions?: (row: T) => ReactNode
+  /**
+   * Trailing per-row controls. Clicks inside never toggle the row.
+   *
+   * Either a function that draws whatever you like for the row, or a list of
+   * `RowAction`s, which the table draws for you: the first `showVisible` as
+   * buttons and the rest in a ⋯ menu that opens, closes, flips upward near the
+   * foot of the screen and works from the keyboard with nothing more from you.
+   */
+  rowActions?: ((row: T) => ReactNode) | RowAction<T>[]
+  /**
+   * With `rowActions` as a list: how many show as buttons before the rest move
+   * into the ⋯ menu. Defaults to `2`, which with the ⋯ is about as wide as the
+   * default `actionsWidth`. Enough to show them all leaves no ⋯; `0` leaves only the ⋯.
+   */
+  showVisible?: number
+  /**
+   * When the row actions show. `hover` (the default) keeps a long list quiet:
+   * they appear on hover, focus, selection or an open row, and always on a
+   * touch screen. `always` draws them on every row, for a list whose action is
+   * the point of the row — a "Resend invite" button, say.
+   */
+  rowActionsVisible?: 'hover' | 'always'
+  /**
+   * Whether the row-actions column's header shows its name. The header is named
+   * "Actions" and stays a column header either way. `hidden` (the default)
+   * keeps that name for screen readers only, so the column looks unlabelled;
+   * `visible` draws it in the other headers' small caps, right-aligned so it
+   * ends over the last button.
+   */
+  actionsHeader?: 'visible' | 'hidden'
+
+  /**
+   * A row's state, drawn as a 3px edge down the row's full height on the left:
+   * `'error'` for a failed step, `'warning'` for a row that needs someone,
+   * `'info'` or `'success'`. The same tone names `Alert` takes. Return
+   * `undefined` for a row with nothing to say, and it renders as it always has.
+   *
+   * The edge is an inset shadow, so the cells do not move. It sits alongside
+   * hover, focus and selection: a selected warning row keeps its edge. An open
+   * row's rail takes the tone too, down through its expanded detail.
+   *
+   * Colour is reinforcement, not the message: say the state in a cell as well
+   * ("Failed at Approve", "Waiting on you").
+   */
+  rowTone?: (row: T) => RowTone | undefined
 
   /** Replaces the whole empty state. */
   empty?: ReactNode

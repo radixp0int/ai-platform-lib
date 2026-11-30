@@ -1,6 +1,6 @@
 {
   "name": "ai-platform-lib",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "The AI platform's component library: brand, primitives, components and recipes, with chat and workflows as their own areas. Source-only; each app's Vite compiles it. One Storybook shows all of it.",
   "type": "module",
@@ -28,8 +28,6 @@
     "screenshots": "node scripts/story-screenshots.mjs storybook-static .screenshots/current",
     "screenshots:compare": "node scripts/compare-screenshots.mjs .screenshots/baseline .screenshots/current",
     "prepare": "node .husky/install.mjs",
-    "test:tablet-workflow": "node scripts/check-tablet-workflow.mjs",
-    "test:static-workflows": "node scripts/check-static-workflows.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

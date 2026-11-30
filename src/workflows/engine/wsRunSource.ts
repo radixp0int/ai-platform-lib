@@ -218,7 +218,7 @@ export function createWsRunSource(url: string): RunSource {
       if (!lastSnapshot) {
         emit({
           type: 'error',
-          message: `No workflow server at ${url}. Start it with \`npm run dev\` in workflow-ws-server, or open /workflow-demo for the hard-coded run.`,
+          message: `No workflow server at ${url}. Start it with \`npm run dev\` in workflow-ws-server.`,
           code: 'SOCKET_UNREACHABLE',
           recoverable: true,
         })

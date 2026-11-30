@@ -5,11 +5,11 @@ import { MermaidBlock } from './mermaid-block'
 const SEQUENCE = `sequenceDiagram
   participant I as Initiator
   participant A as Approver
-  participant B as Bank
-  I->>A: Submit wire
-  A->>A: Check beneficiary
-  A->>B: Release
-  B-->>I: Confirmation`
+  participant W as Warehouse
+  I->>A: Submit order
+  A->>A: Check address
+  A->>W: Release
+  W-->>I: Confirmation`
 
 const meta = {
   title: 'Components/MermaidBlock',

@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import type { ChangeEvent, KeyboardEvent, Ref, SyntheticEvent } from 'react'
 import type { CodeLanguage } from '../../code-editor'
 import { languageLabels } from '../../code-editor/languages'
+import { indentLines, nextLineIndent } from '../../code-editor/text-edits'
 import {
   caretToIndex,
   indexToCaret,
@@ -242,47 +243,23 @@ export function EditPane({
         return
       }
       e.preventDefault()
-      const lineStart = v.lastIndexOf('\n', s - 1) + 1
-      const multiLine = v.slice(s, end).includes('\n')
-      if (!e.shiftKey && !multiLine) {
+      if (!e.shiftKey && !v.slice(s, end).includes('\n')) {
         commit(v.slice(0, s) + unit + v.slice(end), s + unit.length, s + unit.length, 'other')
         return
       }
-      // Indent or outdent every line the selection touches — the same rules
-      // as CodeEditor, applied to the side's text so the gaps stay empty.
-      const lastChar = end > s && v[end - 1] === '\n' ? end - 1 : end
-      const blockEnd = v.indexOf('\n', lastChar) === -1 ? v.length : v.indexOf('\n', lastChar)
-      const block = v.slice(lineStart, blockEnd)
-      const outdent = new RegExp(`^ {1,${tabSize}}`)
-      const firstRemoved = e.shiftKey ? (block.match(outdent)?.[0].length ?? 0) : 0
-      const next = block
-        .split('\n')
-        .map((l) => (e.shiftKey ? l.replace(outdent, '') : unit + l))
-        .join('\n')
-      if (next === block) return
-      const out = v.slice(0, lineStart) + next + v.slice(blockEnd)
-      if (multiLine) commit(out, lineStart, lineStart + next.length, 'other')
-      else {
-        const at = Math.max(lineStart, s - firstRemoved)
-        commit(out, at, at, 'other')
-      }
+      // The same rules as CodeEditor, applied to the side's text so the gaps
+      // stay empty.
+      const edit = indentLines(v, s, end, tabSize, e.shiftKey)
+      if (!edit) return
+      const out = v.slice(0, edit.from) + edit.text + v.slice(edit.to)
+      commit(out, ...edit.selection, 'other')
       return
     }
     setReleased(false)
 
     if (e.key === 'Enter' && !e.shiftKey && !mod && !e.altKey && !e.nativeEvent.isComposing) {
-      const currentLine = v.slice(v.lastIndexOf('\n', s - 1) + 1, s)
-      let indent = currentLine.match(/^ */)![0]
-      if (/[{[]\s*$/.test(currentLine)) indent += unit
-      else if (language === 'yaml' && /:\s*$/.test(currentLine)) indent += unit
-      else if (language === 'yaml' && /^ *- \S/.test(currentLine)) indent += '- '
-      else if (
-        language === 'html' &&
-        /<(?!\/|!|\?)(?!(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b)[a-z][^>]*>\s*$/i.test(
-          currentLine,
-        )
-      )
-        indent += unit
+      const line = v.slice(v.lastIndexOf('\n', s - 1) + 1, s)
+      const indent = nextLineIndent(line, language, tabSize)
       e.preventDefault()
       const at = s + 1 + indent.length
       commit(v.slice(0, s) + '\n' + indent + v.slice(end), at, at, 'other')

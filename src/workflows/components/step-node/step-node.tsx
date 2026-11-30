@@ -14,6 +14,7 @@ import { StatusMark } from '../status-mark'
 import type { StepContent, StepKind, StepStatus } from '../types'
 import { DEFAULT_STATUS_LABEL, STEP_KIND_LABEL } from '../types'
 import { useZoomTier } from '../zoom'
+import { HANDLE_STYLE } from '../node-style'
 
 /* One hue, four weights of emphasis. A person's step is the loudest because it
    is the one that stops the run. */
@@ -38,13 +39,6 @@ function shellFor(status: StepStatus, selected: boolean) {
         ? 'border-danger/40'
         : ''
   return `${base} ${state} ${selected ? 'ring-2 ring-accent' : ''}`
-}
-
-const handleStyle = {
-  width: 8,
-  height: 8,
-  background: 'var(--panel-solid)',
-  border: '1.5px solid color-mix(in srgb, var(--ink-soft) 55%, transparent)',
 }
 
 /**
@@ -136,7 +130,7 @@ function StepNodeView({ data, selected }: StepNodeProps) {
       }`}
       style={tier === 'detail' ? undefined : { height: tier === 'simplified' ? 64 : 48 }}
     >
-      <Handle type="target" position={Position.Left} style={handleStyle} />
+      <Handle type="target" position={Position.Left} style={HANDLE_STYLE} />
 
       {tier === 'detail' ? (
         <div className="flex flex-col gap-1.5">
@@ -192,7 +186,7 @@ function StepNodeView({ data, selected }: StepNodeProps) {
         </div>
       )}
 
-      <Handle type="source" position={Position.Right} style={handleStyle} />
+      <Handle type="source" position={Position.Right} style={HANDLE_STYLE} />
     </div>
   )
 }

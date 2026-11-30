@@ -1,4 +1,5 @@
-// Canned assistant turns for the design mockup — cycled in order.
+// Canned assistant turns for the simulated server — cycled in order, with a few
+// played on cue by their `match`.
 // Inline [n] markers in content refer to the turn's `sources` by id.
 import { type CannedTurn } from '../engine/chatEngine'
 import { sourceHighlights } from '../engine/highlights'
@@ -7,16 +8,16 @@ import { type Source } from '../engine/types'
 // Stress-test corpus: many small generated docs to exercise the reference
 // rail at scale (x-scroll, auto-scroll-into-view, prev/next across 50).
 const stressTopics = [
-  'Savings Rates',
-  'Account Fees',
-  'Budget Ratios',
-  'Card Rewards',
-  'Loan Terms',
-  'Tax Brackets',
-  'Insurance Riders',
-  'Index Funds',
-  'Cash Flow',
-  'Credit Scores',
+  'Response Times',
+  'Delivery Windows',
+  'Ticket Volume',
+  'Supplier Ratings',
+  'Contract Terms',
+  'Stock Levels',
+  'Returns Handling',
+  'Onboarding Steps',
+  'Service Credits',
+  'Escalation Paths',
 ]
 
 function makeStressSources(count: number): Source[] {
@@ -30,19 +31,19 @@ function makeStressSources(count: number): Source[] {
 
 | Metric | Value | Percentile |
 | :--- | ---: | ---: |
-| Median | ${(2 + (id % 7) * 0.45).toFixed(2)}% | 50th |
-| Upper band | ${(4 + (id % 5) * 0.6).toFixed(2)}% | 90th |
-| Floor | ${(0.5 + (id % 3) * 0.25).toFixed(2)}% | 10th |
+| Median | ${(2 + (id % 7) * 0.45).toFixed(2)} h | 50th |
+| Upper band | ${(4 + (id % 5) * 0.6).toFixed(2)} h | 90th |
+| Floor | ${(0.5 + (id % 3) * 0.25).toFixed(2)} h | 10th |
 
 > Figures in doc ${id} are illustrative sample data for the ${topic.toLowerCase()} series.`
         : flavor === 1
           ? `### Checklist
 
-1. Confirm the ${topic.toLowerCase()} assumptions against the latest statement.
+1. Confirm the ${topic.toLowerCase()} assumptions against the latest report.
 2. Flag anything that moved more than **±${(id % 9) + 1}%** quarter over quarter.
 3. Record exceptions in the shared tracker with code \`${topic.replace(/\s/g, '-').toUpperCase()}-${id}\`.
 
-- Applies to statements after Q${(id % 4) + 1} 2025
+- Applies to reports after Q${(id % 4) + 1} 2025
 - Review cadence: every ${(id % 3) + 1} month(s)`
           : `### Notes
 
@@ -65,16 +66,13 @@ Cross-reference the adjacent docs for the surrounding ${topic.toLowerCase()} con
   })
 }
 
-/** The `fileType` of a source that is a knowledge article — a record, not a file. */
-export const ARTICLE_FILE_TYPE = 'Knowledge article'
-
 export const cannedTurns: CannedTurn[] = [
   {
     match: /50|stress|many ref|lots of ref/i,
     thinking:
       'The user wants to see how the reference UI behaves with a large corpus. I will cite documents scattered across the full range — low, middle, and high numbers — so jumping between distant references gets exercised.',
     content:
-      'Here is a synthesis drawn from a **50-document corpus** — the point of this turn is navigation, so the citations jump around on purpose.\n\nThe headline series sits near its five-year median [3], though the fee data tells a different story [17]. Three things stand out:\n\n1. Rate dispersion is widest in the upper band [8], and the pattern repeats across the quarterly cuts [23].\n2. The checklist-style docs [11] and [29] both flag quarter-over-quarter moves that exceed their thresholds — compare them against the summary in [36].\n3. The tail of the corpus is where the caveats live: methodology notes [42], the confidence table [47], and the final reconciliation [50].\n\nJump between [3] and [50] to feel the navigation, or open any middle document like [23] and arrow through its neighbors.',
+      'Here is a synthesis drawn from a **50-document corpus** — the point of this turn is navigation, so the citations jump around on purpose.\n\nThe headline series sits near its five-year median [3], though the delivery data tells a different story [17]. Three things stand out:\n\n1. Spread is widest in the upper band [8], and the pattern repeats across the quarterly cuts [23].\n2. The checklist-style docs [11] and [29] both flag quarter-over-quarter moves that exceed their thresholds — compare them against the summary in [36].\n3. The tail of the corpus is where the caveats live: methodology notes [42], the confidence table [47], and the final reconciliation [50].\n\nJump between [3] and [50] to feel the navigation, or open any middle document like [23] and arrow through its neighbors.',
     sources: makeStressSources(50),
     followups: [
       'Summarize just the tail documents',
@@ -84,36 +82,35 @@ export const cannedTurns: CannedTurn[] = [
   },
   {
     thinking:
-      'The user is asking a personal-finance question. I should ground the answer in their stated goal, keep the math simple, and end with one concrete next step rather than a wall of options.\nKey factors: monthly cash flow, timeline, and how liquid the money needs to stay.',
+      'The user is asking how to get a handle on a support backlog. I should ground the answer in their stated goal, keep the numbers simple, and end with one concrete next step rather than a wall of options.\nKey factors: weekly volume, the response target, and who is free to take tickets.',
     content:
-      'Here is a straightforward way to think about it.\n\nStart with your monthly surplus — income after fixed costs and typical spending. Whatever that number is, automating a transfer on payday matters more than the exact amount [3], because consistency beats optimization at this stage [1].\n\nA practical split many people use:\n\n1. Keep one month of expenses in checking as a buffer [1].\n2. Direct new savings to a high-yield account until you reach your target — rates vary widely between providers [2], so it pays to compare.\n3. Only after that, route the overflow toward investing or extra debt payments [5].\n\nMost people land on a three-to-six-month emergency fund [1], though gig and single-income households often stretch that further [4].\n\nIf you share your monthly surplus and target date, I can turn this into a specific schedule with milestones.',
+      'Here is a straightforward way to think about it.\n\nStart with your weekly net — tickets opened minus tickets closed. Whatever that number is, a short daily triage matters more than a big clean-up [3], because consistency beats bursts at this stage [1].\n\nA practical split many teams use:\n\n1. Keep one person on priority tickets all day [1].\n2. Group repeat questions and answer them from one article — volumes vary widely between topics [2], so it pays to compare.\n3. Only after that, give the older queue a fixed hour [5].\n\nMost teams aim to clear a week of backlog in a fortnight [1], though a team with a release due often stretches that further [4].\n\nIf you share your weekly volume and target date, I can turn this into a plan with checkpoints.',
     sources: [
       {
         id: 1,
-        title: 'Emergency Fund Sizing Guidelines',
-        markdown: `## How large should an emergency fund be?
+        title: 'Triage Guidelines for a Growing Backlog',
+        markdown: `## How much backlog is too much?
 
-The classic guidance is **three to six months of essential expenses**, but the right number depends on income stability, household structure, and insurance coverage.
+The usual guidance is **under one week of closures**, but the right number depends on ticket mix, team size, and the response target you have promised.
 
-### Sizing by situation
+### Targets by situation
 
-| Situation | Suggested months | Rationale |
+| Situation | Suggested ceiling | Rationale |
 | :--- | :---: | :--- |
-| Dual income, stable jobs | **3** | Two paychecks cushion a single job loss |
-| Single income, stable job | **4–5** | No second earner to absorb a gap |
-| Variable / gig income | **6–9** | Income itself is the risk |
-| Small-business owner | **9–12** | Personal and business risk are correlated |
+| Large team, steady volume | **3 days** | Cover absorbs an absence |
+| Small team, steady volume | **1 week** | No second person to take over |
+| Seasonal volume | **2 weeks** | The peak itself is the risk |
+| New product | **1 week** | Questions repeat until the docs catch up |
 
-> An emergency fund is insurance, not an investment. Judge it by how well it lets you sleep, not by its yield.
+> A backlog is a queue, not a failure. Judge it by whether priority tickets still meet their target.
 
-### What counts as "essential expenses"
+### What counts as backlog
 
-- Housing (rent or mortgage, insurance, property tax)
-- Utilities and groceries
-- Insurance premiums and minimum debt payments
-- Transportation to work
+- Tickets past their first-reply target
+- Tickets waiting on your team, not the customer
+- Reopened tickets
 
-Discretionary spending — travel, dining out, subscriptions — is excluded, which is why the target is usually **60–75%** of normal monthly spending.`,
+Tickets waiting on a customer are excluded, which is why the figure is usually **60–75%** of everything open.`,
         // A real file, served from public/docs, so the panel's Original view
         // has something to draw. No pageCount: the file says how long it is.
         url: '/docs/sample.pdf',
@@ -122,102 +119,102 @@ Discretionary spending — travel, dining out, subscriptions — is excluded, wh
       },
       {
         id: 2,
-        title: 'High-Yield Savings Accounts: 2026 Rate Survey',
-        markdown: `## 2026 rate survey
+        title: 'Help Desk Tools: 2026 Feature Survey',
+        markdown: `## 2026 feature survey
 
-A comparison of widely available high-yield savings accounts as of Q2 2026. APYs move with the federal funds rate — treat these as a snapshot, not a promise.
+A comparison of widely available help desk tools as of Q2 2026. Plans change often — treat these as a snapshot, not a promise.
 
-| Provider | APY | Monthly fee | Minimum balance | FDIC insured | Transfer limit | Notes |
-| :--- | ---: | ---: | ---: | :---: | :--- | :--- |
-| Meridian Direct | **4.35%** | $0 | $0 | Yes | 6/month | Rate drops to 0.25% above \`$250k\` |
-| Bluepeak Savings | 4.20% | $0 | $500 | Yes | Unlimited | $500 min to earn stated APY |
-| Harborline Bank | 4.10% | $5 | $1,000 | Yes | 6/month | Fee waived with \`$2,500\` balance |
-| Foxglove Financial | **4.50%** | $0 | $0 | Yes | 6/month | Promo rate, reverts after 6 months |
-| Cornerstone Mutual | 3.85% | $0 | $100 | Yes | Unlimited | Slower ACH (2–3 business days) |
-| Atlas Savings Co. | 4.25% | $0 | $0 | No* | Unlimited | *NCUA insured (credit union) |
+| Tool | Auto-triage | Price per seat | Minimum seats | Single sign-on | API calls a day | Notes |
+| :--- | :---: | ---: | ---: | :---: | ---: | :--- |
+| Meridian Desk | **Yes** | $29 | 3 | Yes | 6,000 | Reporting needs the \`Plus\` plan |
+| Bluepeak Support | Yes | $24 | 5 | Yes | Unlimited | Five-seat minimum |
+| Harborline Help | No | $18 | 1 | Yes | 6,000 | Fee waived for \`2,500\` tickets a year |
+| Foxglove Inbox | **Yes** | $32 | 1 | Yes | 6,000 | Introductory price for 6 months |
+| Cornerstone Tickets | No | $15 | 3 | Yes | Unlimited | Slower sync (2–3 hours) |
+| Atlas Queue | Yes | $22 | 1 | No* | Unlimited | *Single sign-on on the annual plan |
 
 ### Reading the table
 
-- **Promo rates** (like Foxglove's) are fine for parking cash short-term, but compare the *reversion* rate before committing.
-- The federal **6 transfers/month** convention survives at many banks even though the underlying regulation was relaxed.
-- Insurance cap is **$250,000 per depositor, per institution** — split larger balances across providers.`,
-        url: 'https://rates.example.com/high-yield-savings-2026',
+- **Introductory prices** (like Foxglove's) are fine for a trial, but compare the *renewal* price before committing.
+- Most vendors still count **API calls per day**, even where the plan page says "unlimited seats".
+- Check the export format before you sign — moving a ticket history is the costly part.`,
+        url: 'https://reviews.example.com/help-desk-tools-2026',
         fileType: 'Web page',
         updatedLabel: 'Apr 2026',
       },
       {
         id: 3,
-        title: 'Why Automation Beats Willpower',
-        markdown: `## The case for automatic transfers
+        title: 'Why Routine Beats Heroics',
+        markdown: `## The case for a fixed rhythm
 
-Behavioral studies consistently find that *defaults dominate decisions*: money moved before it reaches the spending account gets saved at 2–3× the rate of money saved "when there's some left over."
+Teams that triage at a set time close more than teams that wait for a quiet afternoon: *defaults dominate decisions*.
 
 ### A minimal setup
 
 \`\`\`text
-payday (1st, 15th)
-  ├─ 60%  → checking        (fixed costs + spending)
-  ├─ 25%  → high-yield      (emergency fund, then goals)
-  └─ 15%  → retirement      (401k / IRA, pre-tax first)
+every morning (09:00)
+  ├─ 60%  → priority queue   (first reply within target)
+  ├─ 25%  → repeat questions (one article, many replies)
+  └─ 15%  → oldest tickets   (oldest first)
 \`\`\`
 
-1. Schedule the transfer for the **morning after payday** so it never competes with weekend spending.
-2. Start smaller than feels ambitious — a transfer you never pause beats one you keep editing.
-3. Increase the amount by 1% of income every quarter; the change is too small to feel.
+1. Put triage **first thing** so it never competes with meetings.
+2. Start smaller than feels ambitious — a routine you never skip beats one you keep editing.
+3. Add one ticket per person each week; the change is too small to feel.
 
-> Consistency beats optimization: a mediocre plan you follow for ten years outperforms a perfect plan you abandon in March.`,
+> Consistency beats optimization: a plain routine you keep for a year outperforms a perfect one you drop in March.`,
         url: '/docs/sample.docx',
         fileType: 'DOCX',
         updatedLabel: 'Nov 2025',
       },
       {
         id: 4,
-        title: 'Income Volatility and Household Buffers',
-        markdown: `## Buffers for variable income
+        title: 'Volume Spikes and Team Cover',
+        markdown: `## Cover for uneven volume
 
-Households with variable income face a different problem: the *average* month is fine, but the sequence of months is not. A buffer converts a volatile income stream into a steady personal "salary."
+Teams with uneven volume face a different problem: the *average* week is fine, but the sequence of weeks is not. Spare cover turns a spiky queue into a steady day.
 
-### The two-account pattern
+### The two-queue pattern
 
-- **Income account** — every payment lands here, nothing is spent from it.
-- **Salary account** — a fixed monthly transfer from the income account funds all spending.
+- **Incoming** — every new ticket lands here, and one person sorts it.
+- **Working** — a fixed number of tickets per person moves across each morning.
 
-The buffer's job is to keep the salary transfer alive through lean months.
+The spare cover's job is to keep the working queue steady through busy weeks.
 
-### Sizing the buffer
+### Sizing the cover
 
-| Coefficient of variation* | Buffer target |
+| Variation in weekly volume* | Spare cover |
 | :--- | ---: |
-| Under 15% (mild swings) | 2 months of salary |
-| 15–35% (freelance typical) | 4 months |
-| Over 35% (seasonal, commission) | 6+ months |
+| Under 15% (mild swings) | half a person |
+| 15–35% (typical) | one person |
+| Over 35% (seasonal, launches) | two or more |
 
-*Standard deviation of monthly income ÷ average monthly income, over the trailing year.
+*Standard deviation of weekly volume ÷ average weekly volume, over the trailing year.
 
-**Bold move that pays off:** during a strong month, top the buffer *first* and only then raise your salary transfer.`,
-        url: 'https://guides.example.com/income-volatility-buffers.pdf',
+**Bold move that pays off:** in a quiet week, write the missing articles *first* and only then take on new work.`,
+        url: 'https://guides.example.com/volume-spikes.pdf',
         fileType: 'PDF',
         pageCount: 5,
         updatedLabel: 'Feb 2026',
       },
       {
         id: 5,
-        title: 'Ordering Savings, Debt, and Investing',
-        markdown: `## Where the next dollar goes
+        title: 'Which Ticket Comes Next',
+        markdown: `## Where the next hour goes
 
-A widely used priority order for each marginal dollar of surplus:
+A widely used priority order for each spare hour:
 
-1. **Employer match** — contribute enough to capture any 401(k) match; it is an instant 50–100% return.
-2. **High-interest debt** — anything above ~8% APR (credit cards first).
-3. **Emergency fund** — to your target from the sizing guidelines.
-4. **Tax-advantaged investing** — IRA / 401(k) beyond the match.
-5. **Taxable investing or mortgage prepayment** — personal preference territory.
+1. **Anything breaching its target** — a late priority ticket costs more than any other.
+2. **Blocked customers** — anyone who cannot work until you reply.
+3. **Repeat questions** — one article closes many tickets.
+4. **Reopened tickets** — they rarely close themselves.
+5. **Oldest first** — everything else.
 
-### Why debt sits above the fund's *completion* but below its *start*
+### Why repeats sit above reopened tickets
 
-Keep a small starter buffer (**$1,000–$2,000**) even while attacking debt — without it, every surprise expense goes straight back on the card, undoing the payoff.
+Keep a short list of the week's repeats **even while the queue is long** — without it, the same question arrives again tomorrow, undoing the progress.
 
-> The order is a default, not a law. A guaranteed 22% return from paying off a credit card beats any savings account; the reverse is rarely true.`,
+> The order is a default, not a law. A contract that promises a faster reply moves that customer to the top.`,
         // The third placeholder in public/docs: a deck, drawn slide by slide.
         url: '/docs/sample.pptx',
         fileType: 'PPTX',
@@ -225,145 +222,143 @@ Keep a small starter buffer (**$1,000–$2,000**) even while attacking debt — 
       },
     ],
     followups: [
-      'My surplus is $600 a month — turn this into a schedule',
-      'Should I pay down my card debt before saving?',
-      'How do I pick a high-yield account?',
-      'What counts as an emergency?',
+      'We close 120 tickets a week — turn this into a plan',
+      'Should one person own the priority queue?',
+      'Which repeat question should we write up first?',
+      'What counts as breaching the target?',
     ],
   },
   {
     thinking:
       'This is a planning request. A good plan needs a measurable target, a timeline, and checkpoints — I should propose defaults the user can adjust instead of asking too many questions up front.',
     content:
-      'A plan works best when it has three parts: a target, a cadence, and checkpoints [1].\n\n**Target — define done.** Pick the number or outcome you want and write it down; vague goals quietly expand.\n\n**Cadence — make it automatic.** A fixed transfer or recurring block of time every week removes the daily decision entirely.\n\n**Checkpoints — review monthly, not daily.** Once a month, compare where you are against where the plan says you should be, and adjust the cadence rather than the target. A twelve-month schedule makes the drift visible early [2].\n\nWant me to draft this as a month-by-month table you can track against?',
+      'A plan works best when it has three parts: a target, a cadence, and checkpoints [1].\n\n**Target — define done.** Pick the number or outcome you want and write it down; vague goals quietly expand.\n\n**Cadence — make it routine.** A fixed block of time every week removes the daily decision entirely.\n\n**Checkpoints — review weekly, not hourly.** Once a week, compare where you are against where the plan says you should be, and adjust the cadence rather than the target. A twelve-week schedule makes the drift visible early [2].\n\nWant me to draft this as a week-by-week table you can track against?',
     sources: [
       {
         id: 1,
-        title: 'Anatomy of a Financial Plan',
+        title: 'Anatomy of a Rollout Plan',
         markdown: `## Target, cadence, checkpoints
 
 Every durable plan reduces to three commitments:
 
-- **A target** with a number and a date. "Save more" is a wish; "*$9,000 by June 30*" is a plan.
-- **A cadence** that runs without a decision — an automatic transfer, a standing order, a calendar block.
+- **A target** with a number and a date. "Onboard more suppliers" is a wish; "*40 suppliers by June 30*" is a plan.
+- **A cadence** that runs without a decision — a standing meeting, a weekly batch, a calendar block.
 - **Checkpoints** on a fixed rhythm, where you adjust the *cadence*, never the target.
 
 ### Common failure modes
 
 | Failure | Symptom | Fix |
 | :--- | :--- | :--- |
-| No number | "Doing my best" | Write the target down |
-| Manual cadence | Skipped months | Automate the transfer |
-| Daily checking | Anxiety, tinkering | Monthly review only |
+| No number | "Doing our best" | Write the target down |
+| Manual cadence | Skipped weeks | Put it on the calendar |
+| Daily checking | Noise, tinkering | Weekly review only |
 | Moving the goalposts | Target shrinks to match reality | Adjust cadence instead |
 
-> A plan you re-negotiate daily is not a plan; it is a mood.`,
-        // Not a file: the recipe draws it with ArticlePreview, from the
-        // placeholder article in public/docs.
-        fileType: ARTICLE_FILE_TYPE,
+> A plan you renegotiate daily is not a plan; it is a mood.`,
+        fileType: 'Note',
         updatedLabel: 'Jun 2026',
       },
       {
         id: 2,
-        title: 'Twelve-Month Savings Schedule (Worked Example)',
-        markdown: `## Worked example: $9,000 in twelve months
+        title: 'Twelve-Week Onboarding Schedule (Worked Example)',
+        markdown: `## Worked example: 40 suppliers in twelve weeks
 
-Assumes a **$750/month** base transfer, a small annual raise in month 7, and interest compounding monthly at 4.2% APY.
+Assumes **3 suppliers a week** to start, a fourth from week 7, and a target of 3.4 a week.
 
-| Month | Deposit | Interest | Balance | Cumulative target | Drift |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Jan | $750 | $0 | $750 | $750 | $0 |
-| Feb | $750 | $3 | $1,503 | $1,500 | +$3 |
-| Mar | $750 | $5 | $2,258 | $2,250 | +$8 |
-| Apr | $750 | $8 | $3,016 | $3,000 | +$16 |
-| May | $750 | $11 | $3,777 | $3,750 | +$27 |
-| Jun | $750 | $13 | $4,540 | $4,500 | +$40 |
-| Jul | $800 | $16 | $5,356 | $5,250 | +$106 |
-| Aug | $800 | $19 | $6,175 | $6,000 | +$175 |
-| Sep | $800 | $22 | $6,997 | $6,750 | +$247 |
-| Oct | $800 | $24 | $7,821 | $7,500 | +$321 |
-| Nov | $800 | $27 | $8,648 | $8,250 | +$398 |
-| Dec | $800 | $30 | $9,478 | $9,000 | **+$478** |
+| Week | Added | Total | Cumulative target | Drift |
+| :--- | ---: | ---: | ---: | ---: |
+| 1 | 3 | 3 | 3 | 0 |
+| 2 | 3 | 6 | 7 | −1 |
+| 3 | 3 | 9 | 10 | −1 |
+| 4 | 3 | 12 | 13 | −1 |
+| 5 | 3 | 15 | 17 | −2 |
+| 6 | 3 | 18 | 20 | −2 |
+| 7 | 4 | 22 | 23 | −1 |
+| 8 | 4 | 26 | 27 | −1 |
+| 9 | 4 | 30 | 30 | 0 |
+| 10 | 4 | 34 | 33 | +1 |
+| 11 | 4 | 38 | 37 | +1 |
+| 12 | 4 | 42 | 40 | **+2** |
 
 ### How to use the drift column
 
-- Drift **positive and growing**: your cadence is beating the plan — consider raising the target next cycle, not the transfer.
-- Drift **negative two months running**: raise the cadence by the average monthly shortfall.
-- One bad month is noise; two is a trend.`,
+- Drift **positive and growing**: the cadence is beating the plan — raise the target next cycle, not the pace.
+- Drift **negative two weeks running**: raise the cadence by the average weekly shortfall.
+- One bad week is noise; two is a trend.`,
       },
     ],
     followups: [
-      'Yes, draft the month-by-month table',
-      'What should I do if I miss two months in a row?',
-      'Help me pick a target I can actually hit',
+      'Yes, draft the week-by-week table',
+      'What should we do if we miss two weeks in a row?',
+      'Help me pick a target we can actually hit',
     ],
   },
   {
     thinking:
       'The user wants ideas. Brainstorms are most useful when the options are genuinely different from each other, not five variations of one idea. I will group by effort level so they can pick based on energy, not just appeal.',
     content:
-      'Here are a few directions, grouped by how much effort they take.\n\n**Quick wins (this week):** audit subscriptions and cancel anything unused for 60 days [1]; switch one recurring bill to an annual plan for the discount.\n\n**Medium lift (this month):** set a per-category spending cap in your banking app and turn on alerts; renegotiate one fixed bill — internet and insurance respond well to a single call [2].\n\n**Bigger swings (this quarter):** consolidate accounts so every dollar has one home, then automate the flow between them.\n\nI can go deeper on any of these — the subscription audit is usually the fastest payoff [1].',
+      'Here are a few directions, grouped by how much effort they take.\n\n**Quick wins (this week):** audit your saved replies and retire any unused for 60 days [1]; link the three most asked questions from the contact form.\n\n**Medium lift (this month):** set a response target per queue and turn on alerts; renegotiate one supplier term — delivery windows respond well to a single call [2].\n\n**Bigger swings (this quarter):** merge the inboxes so every request has one home, then route between them automatically.\n\nI can go deeper on any of these — the saved-reply audit is usually the fastest payoff [1].',
     sources: [
       {
         id: 1,
-        title: 'The 60-Day Subscription Audit',
-        markdown: `## Finding the leaks
+        title: 'The 60-Day Saved-Reply Audit',
+        markdown: `## Finding the clutter
 
-The average household pays for **12 subscriptions** and can name 8. The audit takes one evening.
+A typical team keeps **80 saved replies** and uses 20. The audit takes one afternoon.
 
 ### Method
 
-1. Export 90 days of transactions (CSV works fine).
-2. Filter for recurring merchants — same amount, monthly rhythm.
-3. For each one, ask a single question: *have I used this in the last 60 days?*
-4. No → cancel today. Unsure → cancel anyway; re-subscribing takes two minutes.
+1. Export 90 days of ticket replies (CSV works fine).
+2. Count how often each saved reply was used.
+3. For each one, ask a single question: *has anyone used this in the last 60 days?*
+4. No → retire it today. Unsure → retire it anyway; restoring takes two minutes.
 
 \`\`\`sql
--- if your bank export lands in a spreadsheet or db, this finds candidates
-SELECT merchant, amount, COUNT(*) AS charges
-FROM transactions
-WHERE date > CURRENT_DATE - INTERVAL '90 days'
-GROUP BY merchant, amount
-HAVING COUNT(*) >= 3;
+-- if your export lands in a spreadsheet or db, this finds candidates
+SELECT reply_name, COUNT(*) AS uses
+FROM ticket_replies
+WHERE sent_at > CURRENT_DATE - INTERVAL '90 days'
+GROUP BY reply_name
+HAVING COUNT(*) < 3;
 \`\`\`
 
 ### Typical findings
 
-- Duplicate streaming services covering the same catalog
-- Free trials that quietly converted
-- Annual renewals nobody remembers approving
+- Two replies that answer the same question differently
+- Replies that mention a retired feature
+- Drafts nobody remembers approving
 
-> The audit's payoff is not just the cancelled charges — it is the inventory. You cannot manage what you have not listed.`,
+> The audit's payoff is not just the shorter list — it is the inventory. You cannot maintain what you have not listed.`,
       },
       {
         id: 2,
-        title: 'Negotiating Fixed Bills: Scripts That Work',
-        markdown: `## One call, real savings
+        title: 'Agreeing Supplier Terms: Scripts That Work',
+        markdown: `## One call, real gains
 
-Internet, insurance, and phone plans are priced for inertia. A single retention call typically recovers **10–25%**.
+Delivery windows, notice periods and service levels are set by default. A single review call often improves one of them.
 
 ### The script skeleton
 
-1. **Open with the ask**: "I'm reviewing my bills and this one is above market — what can you do?"
-2. **Name a competitor's number** (have it open in a tab).
+1. **Open with the ask**: "We're reviewing terms and this one is tighter than we need — what can you do?"
+2. **Name your constraint** (have the dates in front of you).
 3. **Let silence work.** The first offer is rarely the last.
-4. **Take the retention offer in writing** — confirmation email or chat transcript.
+4. **Take the new terms in writing** — an amended order or an email confirmation.
 
-### What to expect by bill type
+### What to expect by term
 
-| Bill | Typical win | Best lever | Frequency |
+| Term | Typical gain | Best lever | How often |
 | :--- | :---: | :--- | :--- |
-| Internet | 15–25% | Competitor promo price | Every 12 months |
-| Auto insurance | 10–20% | Re-quote + bundle | Every renewal |
-| Phone plan | 10–15% | Downgrade threat, MVNO quote | Every 12 months |
-| Streaming bundles | 20–30% | Pause instead of cancel | As needed |
+| Delivery window | 1–2 days | Predictable order sizes | Every 12 months |
+| Notice period | 2–4 weeks | Longer commitment | At renewal |
+| Service level | One tier | Shared reporting | Every 12 months |
+| Minimum order | 10–20% | Fewer, larger orders | As needed |
 
-**Key detail:** promotions expire silently. Put the expiry date on your calendar the day you accept the offer.`,
+**Key detail:** agreed changes lapse silently. Put the review date on your calendar the day you accept them.`,
       },
     ],
     followups: [
-      'Walk me through the subscription audit',
-      'Which bill is worth renegotiating first?',
+      'Walk me through the saved-reply audit',
+      'Which term is worth raising first?',
       'Draft what I should say on that call',
     ],
   },
@@ -396,42 +391,42 @@ Internet, insurance, and phone plans are priced for inertia. A single retention 
   {
     match: /diagram|mermaid|flowchart|draw/i,
     thinking:
-      'A process question answers best as a picture. I will draw the approval path as a flowchart, then show the same transfer as the messages that pass between the parties, and keep the prose to what the diagrams cannot say.',
-    content: `Here is how a wire transfer gets from your request to the recipient's account.
+      'A process question answers best as a picture. I will draw the approval path as a flowchart, then show the same request as the messages that pass between the parties, and keep the prose to what the diagrams cannot say.',
+    content: `Here is how a refund gets from a customer's request to their card.
 
 \`\`\`mermaid
 flowchart TD
-  A[Transfer requested] --> B{Over $10,000?}
-  B -- No --> C[Automated fraud screen]
+  A[Refund requested] --> B{Over $2,500?}
+  B -- No --> C[Automated order check]
   B -- Yes --> D[Second approver signs off]
   D --> C
-  C -->|Clear| E[Sent to the payment network]
+  C -->|Clear| E[Sent to the payment provider]
   C -->|Flagged| F[Held for a specialist]
   F -->|Released| E
-  E --> G[Settled in the recipient's account]
+  E --> G[Shown on the customer's statement]
 \`\`\`
 
-Most transfers take the short path down the left: under the threshold, clear of the fraud screen, and settled the same business day. The two places a transfer can wait are the second approval and a specialist hold — both are people, not systems, which is why they are the ones worth asking about when a transfer is late.
+Most refunds take the short path down the left: under the threshold, clear of the order check, and sent the same business day. The two places a refund can wait are the second approval and a specialist hold — both are people, not systems, which is why they are the ones worth asking about when a refund is late.
 
-The same transfer, as the messages that pass between you, your bank and the network:
+The same refund, as the messages that pass between the customer, your team and the provider:
 
 \`\`\`mermaid
 sequenceDiagram
-  participant You
-  participant Bank as Your bank
-  participant Net as Payment network
-  You->>Bank: Request a wire
-  Bank->>Bank: Fraud screen
-  Bank->>Net: Send payment
-  Net-->>Bank: Accepted
-  Bank-->>You: Transfer complete
+  participant Customer
+  participant Team as Support team
+  participant Pay as Payment provider
+  Customer->>Team: Request a refund
+  Team->>Team: Order check
+  Team->>Pay: Send refund
+  Pay-->>Team: Accepted
+  Team-->>Customer: Refund confirmed
 \`\`\`
 
-Once the network has accepted it, a wire can no longer be recalled by your bank alone — so the fraud screen is the last cheap place to stop one.`,
+Once the provider has accepted it, a refund can no longer be stopped by your team alone — so the order check is the last cheap place to catch a mistake.`,
     followups: [
       'What triggers a specialist hold?',
       'How long does the second approval usually take?',
-      'Draw the same flow for an ACH transfer',
+      'Draw the same flow for an exchange',
     ],
   },
 ]
@@ -463,14 +458,14 @@ attachSourceHighlights(cannedTurns[0], [
 attachSourceHighlights(cannedTurns[1], [
   {
     referenceNumber: 1,
-    phrase: 'the right number depends on income stability, household structure',
+    phrase: 'the right number depends on ticket mix, team size',
   },
-  { referenceNumber: 1, phrase: 'An emergency fund is insurance, not an investment' },
-  { referenceNumber: 2, phrase: 'APYs move with the federal funds rate' },
-  { referenceNumber: 3, phrase: 'money moved before it reaches the spending account' },
+  { referenceNumber: 1, phrase: 'A backlog is a queue, not a failure' },
+  { referenceNumber: 2, phrase: 'Plans change often' },
+  { referenceNumber: 3, phrase: 'Teams that triage at a set time close more' },
   {
     referenceNumber: 4,
-    phrase: 'A buffer converts a volatile income stream into a steady personal',
+    phrase: 'Spare cover turns a spiky queue into a steady day',
   },
-  { referenceNumber: 5, phrase: 'even while attacking debt' },
+  { referenceNumber: 5, phrase: 'even while the queue is long' },
 ])

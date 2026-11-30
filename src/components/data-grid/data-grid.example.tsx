@@ -10,13 +10,12 @@ import { sortRows } from '../data-table'
 import type { FilterField } from '../filter-panel'
 import type { Sort } from '../paging'
 import { DataGrid } from './data-grid'
-import { COLUMNS, EXPORT_COLUMNS, ROWS, TERM_FIELDS } from './data-grid.fixtures'
+import { COLUMNS, EXPORT_COLUMNS, ROWS, TERM_FIELDS, type FieldKey } from './data-grid.fixtures'
 import { downloadRows } from './export'
 import { findMatches, termMatches } from './filterModel'
 import type { DataGridProps, ExportFormat, FilterTerm } from './types'
 
 type Status = Tenant['status']
-type FieldKey = 'name' | 'contact' | 'email'
 
 const NONE: DateRange = { from: null, to: null }
 
@@ -145,6 +144,9 @@ export function TenantsGrid({
       searchLabel="Search and filter tenants"
       caption="Tenants"
       columns={COLUMNS}
+      // Sized so every header and date fits beside a docked panel; a narrower
+      // card scrolls sideways rather than clipping them.
+      minWidth="800px"
       rows={pageRows}
       rowId={(t) => t.id}
       rowLabel={(t) => t.name}

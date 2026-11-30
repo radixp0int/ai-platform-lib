@@ -83,6 +83,8 @@ const preview: Preview = {
   },
   parameters: {
     layout: 'padded',
+    // A story's usage code, beside it in the Code panel as well as on its Docs page.
+    docs: { codePanel: true },
     // The palette owns the canvas colour; Storybook's own swatches would fight it.
     backgrounds: { disabled: true },
     controls: {
@@ -91,8 +93,8 @@ const preview: Preview = {
     },
     a11y: { test: 'todo' },
     options: {
-      // The sidebar mirrors the folders: brand, then the three generic tiers,
-      // then each product area with its own components and recipes.
+      // The sidebar mirrors the folders: brand, the three generic tiers (the
+      // recipes are every area's screens), then each product area's components.
       storySort: {
         order: [
           'Docs',
@@ -102,10 +104,22 @@ const preview: Preview = {
           'Primitives',
           'Components',
           'Recipes',
+          [
+            'Overview',
+            'Chat',
+            'Chat history',
+            'Ingestion',
+            'Insights',
+            'Workflows',
+            'Workflow detail',
+            'Workflow run',
+            'Tenants',
+            'Settings',
+          ],
           'Chat',
-          ['Components', 'Recipes'],
+          ['Components'],
           'Workflows',
-          ['Components', 'Recipes'],
+          ['Components'],
         ],
       },
     },

@@ -223,11 +223,11 @@ export const Highlights: Story = {
           >
             <code className="text-[11.5px] text-ink-soft">chat-highlight-{swatch}</code>
             <p className="text-[13.5px] leading-6 text-ink">
-              The borrower shall maintain{' '}
+              The supplier shall keep{' '}
               <mark className="highlight-wash rounded-[3px] px-0.5 text-ink-strong">
-                a debt service coverage ratio of at least 1.25
+                an on-time delivery rate of at least 95 percent
               </mark>{' '}
-              at each test date.
+              at each review date.
             </p>
           </div>
         ))}

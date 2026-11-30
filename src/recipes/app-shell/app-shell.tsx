@@ -1,39 +1,33 @@
 import { SlideOver } from '../../components/slide-over'
 import { NavigateProvider } from '../../primitives/link'
-import { HomePage } from './pages/HomePage'
+import { InsightsPage } from '../insights'
+import { OverviewPage } from '../overview'
+import { AccountButton } from './account-button'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { TasksPage } from './pages/TasksPage'
-import { TenantsPage } from './pages/TenantsPage'
 import { WizardPage } from './pages/WizardPage'
 // The platform shell: one top bar and one side menu around every page.
 //
 // It keeps a path in state, builds that tenant's menu, and renders a sample page — or, when the URL names a
 // space the tenant does not have, the page that says so. The atoms it composes
-// (TopBar, PinnedPages, TenantSwitcher, SideMenu) take data and
-// callbacks and know nothing of the router; this file is where routing,
-// the demo's fixtures meet them.
+// (TopBar, TenantSwitcher, SideMenu) take data and callbacks and know
+// nothing of the router; this file is where routing and the demo's
+// fixtures meet them.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { PinnedPages, type PinnedPage } from '../../components/pinned-pages'
-import {
-  SideMenu,
-  SideMenuSlotProvider,
-  flattenMenu,
-  matchDestination,
-  parentOf,
-} from '../../components/side-menu'
+import { SideMenu, SideMenuSlotProvider, matchDestination } from '../../components/side-menu'
 import { TenantSwitcher } from '../../components/tenant-switcher'
 import { TopBar, TopBarButton } from '../../components/top-bar'
-import { buildMenu } from '../../fixtures/platform/menu'
+import { buildHomePanel, buildMenu } from '../../fixtures/platform/menu'
 import {
   DEFAULT_TENANT_ID,
   INITIAL_TENANTS,
   SPACE_ORDER,
   describeSpaces,
   type SpaceId,
-  type Tenant,
 } from '../../fixtures/platform/tenants'
 import { APP_NAME } from '../../fixtures/platform/user'
 import { runsFor, tasksFor } from '../../fixtures/platform/work'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Breadcrumbs } from '../../primitives/breadcrumbs'
 import {
   BellIcon,
@@ -45,45 +39,31 @@ import {
 } from '../../primitives/icons'
 import type { NavigateHandler } from '../../primitives/link'
 import { ThemeToggle } from '../../primitives/theme-toggle'
-import { FeatureTogglesModal } from '../settings/feature-toggles-modal'
+import { IngestionPage } from '../ingestion'
 import { DemoFeaturesProvider, useDemoFeatureState } from '../settings/settings-state'
-import { UserSettingsModal } from '../settings/user-settings-modal'
-import { AccountButton } from '../top-bar/account-button'
+import { DemoSettingsDialog, type DemoSettingsSection } from '../settings/settings-dialog'
+import { TenantsPage } from '../tenants'
+import { ChatSpace } from '../chat/chat-space'
 import { SpaceUnavailablePage } from './pages/SpaceUnavailablePage'
-import { WorkflowsFlyout, WorkflowsPanel } from './menu-panels'
+import { WORKFLOWS } from '../workflows/fixtures/workflows'
+import { WorkflowsRoute } from '../workflows/workflows-route'
+import { WorkflowsFlyout, WorkflowsPanel } from '../../workflows/components/workflows-panel'
 import { PlatformContext, type PlatformValue } from './platform-context'
 
-const DEFAULT_PINS = ['tasks', 'runs', 'chat']
-const MAX_PINS = 3
 /** How many tenants the switcher lists before "Load more". */
 const SWITCHER_PAGE = 6
 
 /** The apps with a place in the rail, in order. The rest are under All apps. */
 const RAIL = ['home', 'chat', 'workflows', 'tasks']
 /** A run on its canvas. It has a run panel of its own beside the rail, so the app's panel starts folded. */
-const RUN_PAGE = /\/workflows\/(demo|live)(\/|$)/
+const RUN_PAGE = /\/workflows\/[^/]+\/runs\//
 /** A wizard: no menu at all, a close button, and the tenant shown as a label. */
 const WIZARD = /^\/ingestion\/new(\/|$)/
-
-function useNarrow(): boolean {
-  const query = '(max-width: 767px)'
-  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const media = window.matchMedia(query)
-    const onChange = () => setNarrow(media.matches)
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [])
-  return narrow
-}
 
 export type SpacePageProps = {
   space: SpaceId
   path: string
-  tenant: Tenant
   base: string
-  onOpenUserSettings: () => void
-  onOpenFeatureToggles: () => void
 }
 export type AppShellProps = {
   initialPath?: string
@@ -97,12 +77,12 @@ export function AppShell({
   renderSpace,
 }: AppShellProps) {
   const [pathname, navigate] = useState(initialPath)
-  const narrow = useNarrow()
-  // Owned here so the chat page and the two settings dialogs share one copy:
-  // the dialogs are opened from the top bar, the flags are read by the chat.
+  const narrow = useMediaQuery('(max-width: 767px)')
+  // Owned here so the chat page and the Settings dialog share one copy: the
+  // dialog is opened from the top bar, the flags are read by the chat.
   const demo = useDemoFeatureState()
-  const [dialog, setDialog] = useState<'user' | 'features' | null>(null)
-  const [tenants, setTenants] = useState<Tenant[]>(INITIAL_TENANTS)
+  const [settings, setSettings] = useState<DemoSettingsSection | null>(null)
+  const tenants = INITIAL_TENANTS
 
   const routeTenantId = /^\/t\/([^/]+)/.exec(pathname)?.[1]
   const [lastTenantId, setLastTenantId] = useState(DEFAULT_TENANT_ID)
@@ -120,7 +100,25 @@ export function AppShell({
   const runs = useMemo(() => runsFor(tenant), [tenant])
   const tasks = useMemo(() => tasksFor(tenant), [tenant])
   const sections = useMemo(() => buildMenu(tenant, tasks.length), [tenant, tasks.length])
-  const active = routeTenantId ? matchDestination(sections, pathname) : undefined
+  const homeSections = useMemo(() => buildHomePanel(tenant), [tenant])
+  // Home's panel lists every area. A page with an app in the rail (Chat,
+  // Workflows, Tasks) belongs to that app; the rest — Ingestion, Insights,
+  // Tenants — are Home's pages, so opening one keeps Home's panel up with its
+  // row marked. The rail's entries go last, so on a tie Chat stays Chat.
+  const railSections = useMemo(
+    () =>
+      sections.map((section) => ({
+        ...section,
+        items: section.items.filter((item) => RAIL.includes(item.id)),
+      })),
+    [sections],
+  )
+  const routed = pathname === '/tenants' || pathname.startsWith('/tenants?') || !!routeTenantId
+  const path = pathname.split('?')[0]
+  const active = routed
+    ? (matchDestination([...homeSections, ...railSections], path) ??
+      matchDestination(sections, path))
+    : undefined
 
   // ── Side menu ────────────────────────────────────────────────────────────
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -146,32 +144,6 @@ export function AppShell({
     [navigate],
   )
 
-  // ── Pinned pages ─────────────────────────────────────────────────────────
-  const [pinsByTenant, setPinsByTenant] = useState<Record<string, string[]>>({})
-  const pinIds = pinsByTenant[tenant.id] ?? DEFAULT_PINS
-  const destinations = useMemo(() => flattenMenu(sections), [sections])
-  const toPinned = useCallback(
-    (id: string): PinnedPage | undefined => {
-      const item = destinations.find((destination) => destination.id === id)
-      if (!item) return undefined
-      const parent = parentOf(sections, id)
-      return {
-        id: item.id,
-        label: item.label,
-        href: item.href,
-        icon: item.icon ?? parent?.icon,
-        context: parent?.label,
-      }
-    },
-    [destinations, sections],
-  )
-  // A pin for a space this tenant lost simply does not resolve.
-  const pinned = pinIds.flatMap((id) => toPinned(id) ?? []).slice(0, MAX_PINS)
-  const setPinned = (pages: PinnedPage[]) => {
-    const ids = pages.map((page) => page.id)
-    setPinsByTenant((all) => ({ ...all, [tenant.id]: ids }))
-  }
-
   // ── Tenant switcher ──────────────────────────────────────────────────────
   const [loaded, setLoaded] = useState(SWITCHER_PAGE)
   const listed = useMemo(
@@ -195,8 +167,6 @@ export function AppShell({
     base,
     runs,
     tasks,
-    updateTenant: (id, patch) =>
-      setTenants((all) => all.map((item) => (item.id === id ? { ...item, ...patch } : item))),
     go: navigate,
   }
 
@@ -221,24 +191,34 @@ export function AppShell({
   // The panels of the apps that have one. Chat's is filled by the chat page itself.
   const panels = useMemo(
     () => ({
+      home: { sections: homeSections },
       ...(tenant.spaces.includes('workflows')
         ? {
             workflows: {
               content: (
                 <WorkflowsPanel
-                  base={base}
-                  runs={runs}
-                  activeId={active?.id}
+                  workflows={runs.length ? WORKFLOWS : []}
+                  hrefFor={(id) => `${base}/workflows/${id}`}
+                  allHref={`${base}/workflows`}
+                  currentId={/^\/workflows\/([^/?]+)/.exec(rest)?.[1]}
+                  allCurrent={rest.split('?')[0] === '/workflows'}
                   onNavigate={onNavigate}
                 />
               ),
-              flyout: <WorkflowsFlyout base={base} runs={runs} onNavigate={onNavigate} />,
+              flyout: (
+                <WorkflowsFlyout
+                  workflows={runs.length ? WORKFLOWS : []}
+                  hrefFor={(id) => `${base}/workflows/${id}`}
+                  allHref={`${base}/workflows`}
+                  onNavigate={onNavigate}
+                />
+              ),
             },
           }
         : {}),
       ...(tenant.spaces.includes('chat') ? { chat: { title: 'Chat' } } : {}),
     }),
-    [tenant.spaces, base, runs, active?.id, onNavigate],
+    [tenant.spaces, base, runs, rest, onNavigate, homeSections],
   )
   const places = [
     ...runs.slice(0, 2).map((run) => ({
@@ -260,7 +240,7 @@ export function AppShell({
           id: 'settings',
           label: 'Settings',
           icon: <SlidersIcon />,
-          onSelect: () => setDialog('user'),
+          onSelect: () => setSettings('look'),
         },
       ]}
       panelOpen={panelOpen}
@@ -293,25 +273,6 @@ export function AppShell({
                 }
                 trailing={
                   <>
-                    <TenantSwitcher
-                      tenants={listed.map((item) => ({
-                        id: item.id,
-                        name: item.name,
-                        initials: item.initials,
-                        description:
-                          item.status === 'active'
-                            ? describeSpaces(item.spaces)
-                            : `${item.status === 'pending' ? 'Pending' : 'Suspended'} · ${describeSpaces(item.spaces)}`,
-                      }))}
-                      currentId={tenant.id}
-                      onSelect={switchTo}
-                      readOnly={wizard}
-                      remaining={tenants.length - listed.length}
-                      pageSize={SWITCHER_PAGE}
-                      onLoadMore={() => setLoaded((count) => count + SWITCHER_PAGE)}
-                      onViewAll={() => navigate('/tenants')}
-                      onEditTenant={(id) => navigate(`/tenants?edit=${id}`)}
-                    />
                     {!wizard && (
                       <>
                         {/* Search is not built yet. The control keeps its place in
@@ -327,7 +288,13 @@ export function AppShell({
                         {/* The one theme switch for every page under this bar, so
                         no page needs to carry its own. Restyled from the
                         primitive's glass disc to sit among the bar's buttons. */}
-                        <ThemeToggle className="!size-11 shrink-0 !rounded-control !border-0 !bg-transparent !text-brand-100 !backdrop-filter-none hover:!bg-white/10 hover:!text-white max-sm:hidden" />
+                        <ThemeToggle
+                          dark={demo.dark}
+                          onDarkChange={(next) => demo.setThemeMode(next ? 'dark' : 'light')}
+                          storageKey={null}
+                          applyToDocument={false}
+                          className="!size-11 shrink-0 !rounded-control !border-0 !bg-transparent !text-brand-100 !backdrop-filter-none hover:!bg-white/10 hover:!text-white max-sm:hidden"
+                        />
                         <TopBarButton
                           aria-label="Notifications"
                           title="Notifications"
@@ -338,8 +305,8 @@ export function AppShell({
                       </>
                     )}
                     <AccountButton
-                      onOpenUserSettings={() => setDialog('user')}
-                      onOpenFeatureToggles={() => setDialog('features')}
+                      onOpenUserSettings={() => setSettings('look')}
+                      onOpenFeatureToggles={() => setSettings('features')}
                     />
                   </>
                 }
@@ -351,13 +318,24 @@ export function AppShell({
                     items={[{ label: 'Ingestion' }, { label: 'Add a source' }]}
                   />
                 ) : (
-                  <PinnedPages
-                    pages={pinned}
-                    activeId={active?.id}
-                    current={active ? toPinned(active.id) : undefined}
-                    onPagesChange={setPinned}
-                    onNavigate={onNavigate}
-                    max={MAX_PINS}
+                  <TenantSwitcher
+                    tenants={listed.map((item) => ({
+                      id: item.id,
+                      name: item.name,
+                      initials: item.initials,
+                      description:
+                        item.status === 'active'
+                          ? describeSpaces(item.spaces)
+                          : `${item.status === 'pending' ? 'Pending' : 'Suspended'} · ${describeSpaces(item.spaces)}`,
+                    }))}
+                    currentId={tenant.id}
+                    onSelect={switchTo}
+                    readOnly={wizard}
+                    remaining={tenants.length - listed.length}
+                    pageSize={SWITCHER_PAGE}
+                    onLoadMore={() => setLoaded((count) => count + SWITCHER_PAGE)}
+                    onViewAll={() => navigate('/tenants')}
+                    onEditTenant={(id) => navigate(`/tenants?edit=${id}`)}
                   />
                 )}
               </TopBar>
@@ -391,41 +369,35 @@ export function AppShell({
                       }
                     >
                       {pathname.split('?')[0] === '/tenants' ? (
+                        // `/tenants?q=…` starts with a search, `?details` with the strip open.
                         <TenantsPage
-                          editId={new URLSearchParams(pathname.split('?')[1]).get('edit')}
-                          onClearEdit={() => navigate('/tenants')}
+                          initialQuery={
+                            new URLSearchParams(pathname.split('?')[1]).get('q') ?? undefined
+                          }
+                          defaultDetailsOpen={new URLSearchParams(pathname.split('?')[1]).has(
+                            'details',
+                          )}
                         />
                       ) : rest === '/home' || !rest ? (
-                        <HomePage />
+                        <OverviewPage />
                       ) : rest === '/tasks' ? (
                         <TasksPage />
                       ) : wizard ? (
                         <WizardPage />
                       ) : space ? (
-                        (renderSpace?.({
-                          space,
-                          path: rest,
-                          tenant,
-                          base,
-                          onOpenUserSettings: () => setDialog('user'),
-                          onOpenFeatureToggles: () => setDialog('features'),
-                        }) ?? (
-                          // The workflows list is the workflows recipe's: a host
-                          // supplies it through `renderSpace`, as the stories do.
-                          <PlaceholderPage
-                            title={
-                              active?.label ??
-                              (space === 'chat'
-                                ? 'Chat'
-                                : space === 'insights'
-                                  ? 'Insights'
-                                  : space === 'workflows'
-                                    ? 'Workflows'
-                                    : 'Ingestion')
-                            }
-                            addSource={space === 'ingestion'}
-                          />
-                        ))
+                        (renderSpace?.({ space, path: rest, base }) ??
+                        (space === 'chat' ? (
+                          <ChatSpace path={rest} base={base} />
+                        ) : space === 'insights' ? (
+                          <InsightsPage base={base} />
+                        ) : space === 'workflows' ? (
+                          <WorkflowsRoute path={rest} />
+                        ) : space === 'ingestion' && rest === '/ingestion' ? (
+                          <IngestionPage />
+                        ) : (
+                          // The rest of Ingestion has no screens yet.
+                          <PlaceholderPage title={active?.label ?? 'Ingestion'} addSource />
+                        )))
                       ) : (
                         <PlaceholderPage title="Page unavailable" />
                       )}
@@ -436,8 +408,12 @@ export function AppShell({
             </div>
           </SideMenuSlotProvider>
 
-          <UserSettingsModal open={dialog === 'user'} onClose={() => setDialog(null)} />
-          <FeatureTogglesModal open={dialog === 'features'} onClose={() => setDialog(null)} />
+          <DemoSettingsDialog
+            open={settings !== null}
+            section={settings ?? 'look'}
+            onSectionChange={setSettings}
+            onClose={() => setSettings(null)}
+          />
         </PlatformContext.Provider>
       </DemoFeaturesProvider>
     </NavigateProvider>

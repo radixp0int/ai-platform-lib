@@ -3,16 +3,25 @@ import { useMemo } from 'react'
 import { fn } from 'storybook/test'
 import { CitationsProvider } from '../../engine/citations'
 import type { Message, QueuedMessage } from '../../engine/types'
-import { createCannedResponder } from '../../engine/chatEngine'
+import { createCannedResponder, type Responder } from '../../engine/chatEngine'
 import { useChat } from '../../engine/useChat'
 import { cannedTurns, messages, queue, suggestions, typeaheadPool } from '../../fixtures/chat'
+import {
+  NETWORK,
+  networkArgTypes,
+  useSimulatedResponder,
+  type NetworkCondition,
+} from '../../fixtures/simulatedNetwork'
+import { Alert } from '../../../primitives/alert'
 import { Greeting } from '../greeting'
 import { Conversation } from './conversation'
-function Example() {
-  const responder = useMemo(() => createCannedResponder(cannedTurns), [])
+import type { ConversationProps } from './types'
+/** `useChat` over a responder, wired to every one of the component's callbacks. */
+function Live({ responder, hint }: { responder: Responder; hint?: string }) {
   const chat = useChat(responder)
   return (
     <div className="flex h-[760px] flex-col">
+      {hint && <p className="mx-auto max-w-xl px-5 pt-3 text-center text-[13px]">{hint}</p>}
       <Conversation
         greeting={<Greeting name="Joe" salutation="Good morning" />}
         disclaimer="AI can make mistakes. Verify important details."
@@ -38,6 +47,23 @@ function Example() {
     </div>
   )
 }
+
+/** The conversation over the canned responder: no wire, no socket. */
+function Example() {
+  // A responder must be stable across renders, or useChat rebuilds its stream.
+  const responder = useMemo(() => createCannedResponder(cannedTurns), [])
+  return <Live responder={responder} />
+}
+
+/**
+ * The same conversation over `createWsResponder`, connected to a simulated
+ * server (`../../fixtures/simulatedNetwork.ts`). Nothing leaves the page, and
+ * the client code that runs is the code an app runs against a real server.
+ */
+function OverTheWire({ network }: { network: NetworkCondition }) {
+  return <Live responder={useSimulatedResponder(network)} hint={NETWORK[network].hint} />
+}
+
 const meta = {
   title: 'Chat/Components/Conversation',
   component: Example,
@@ -54,11 +80,14 @@ function Static({
   busy = false,
   queued = [],
   held = false,
+  extra,
 }: {
   transcript: Message[]
   busy?: boolean
   queued?: QueuedMessage[]
   held?: boolean
+  /** The optional layout props: `landing`, `notice`, `quote`. */
+  extra?: Pick<ConversationProps, 'landing' | 'notice' | 'quote'>
 }) {
   return (
     <CitationsProvider value={fn()}>
@@ -84,6 +113,7 @@ function Static({
           chain={{ state: null, start: fn(), add: fn(), run: fn(), cancel: fn() }}
           suggestions={suggestions}
           typeaheadPool={typeaheadPool}
+          {...extra}
         />
       </div>
     </CitationsProvider>
@@ -110,3 +140,95 @@ export const WithQueuedQuestions: Story = {
 export const FailedTurn: Story = {
   render: () => <Static transcript={[messages.question, messages.failed]} />,
 }
+
+/** `landing` lays out the page before the first message around the composer it
+ *  is handed: here a navy band with the composer lifted over its edge. */
+export const Landing: Story = {
+  render: () => (
+    <Static
+      transcript={[]}
+      extra={{
+        landing: (composer) => (
+          <>
+            <div className="bg-brand-900 px-8 pt-16 pb-20 text-center text-white">
+              <h1 className="text-[34px] font-light">What should we work on?</h1>
+            </div>
+            <div className="relative mx-auto -mt-11 max-w-[760px] px-8">{composer}</div>
+          </>
+        ),
+      }}
+    />
+  ),
+}
+
+const draftQuestion: Message = {
+  id: 21,
+  role: 'user',
+  content: 'Draft a short note asking Dana to renew the API key.',
+}
+const draftAnswer: Message = {
+  id: 22,
+  role: 'assistant',
+  content:
+    'Here is a draft you can send:\n\n> Hi Dana, the pricing sheets API has failed to sync since Nov 23 with an authentication error. Could you renew the key in Ingestion when you have a moment?',
+  followups: ['Who else can renew API keys?', 'Check the sync log tomorrow'],
+}
+
+/** `notice` docks a standing notice above the composer, in place of the
+ *  disclaimer line; `quote` styles the quotes in the answers. */
+export const WithNotice: Story = {
+  render: () => (
+    <Static
+      transcript={[draftQuestion, draftAnswer]}
+      extra={{
+        quote: { quoteRail: 'subtle', quoteFont: 'italic', quoteSpacing: 'snug' },
+        notice: (
+          <Alert
+            variant="bar"
+            tone="warning"
+            title="Acme can make mistakes."
+            secondaryAction={{ label: 'How answers are checked', onClick: fn() }}
+            onDismiss={fn()}
+            dismissLabel="Dismiss this notice"
+          >
+            Check the sources under each answer before you act on it.
+          </Alert>
+        ),
+      }}
+    />
+  ),
+}
+
+type NetworkStory = StoryObj<Meta<typeof OverTheWire>>
+
+const overTheWire = {
+  render: (args) => <OverTheWire {...args} />,
+  argTypes: networkArgTypes,
+} satisfies NetworkStory
+
+/**
+ * A healthy server, over the wire protocol. The prompt picks what it does:
+ * “support” runs three tool calls, “quote” has one fail and the model work
+ * around it, “degraded” reports problems alongside a good answer, and “error”
+ * has the server give up mid-answer.
+ */
+export const HealthyServer: NetworkStory = { ...overTheWire, args: { network: 'healthy' } }
+
+/**
+ * A slow handshake and a slow stream. The waiting state lasts long enough to
+ * look at, and to queue, steer or stop while it does.
+ */
+export const SlowConnection: NetworkStory = { ...overTheWire, args: { network: 'slow' } }
+
+/** No server at all: the turn fails with the transport's own message, and Retry fails again. */
+export const ServerUnreachable: NetworkStory = { ...overTheWire, args: { network: 'offline' } }
+
+/** The first attempt is refused and the second connects, so Retry is seen to work. */
+export const RetrySucceeds: NetworkStory = { ...overTheWire, args: { network: 'flaky' } }
+
+/**
+ * The server goes away partway through an answer without sending an error.
+ * The client treats a close as the end of the stream, so the cut-off answer
+ * stays on screen as though it were whole.
+ */
+export const ConnectionDrops: NetworkStory = { ...overTheWire, args: { network: 'drops' } }

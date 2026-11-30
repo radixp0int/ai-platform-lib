@@ -1,5 +1,5 @@
+import type { Lane } from '../../engine/types'
 import type { StageSeed } from '../index'
-export type Lane = { x: number; w: number }
 
 export type StageLanesProps = {
   stages: StageSeed[]

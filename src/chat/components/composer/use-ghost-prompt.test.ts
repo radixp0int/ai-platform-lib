@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GHOST_TIMING as T, useGhostPrompt, type UseGhostPromptOptions } from './use-ghost-prompt'
 
-const ITEMS = ['Which invoices are due?', 'Show wires sent today']
+const ITEMS = ['Which invoices are due?', 'Show refunds sent today']
 
 function setup(options: Partial<UseGhostPromptOptions> = {}) {
   return renderHook((props: UseGhostPromptOptions) => useGhostPrompt(props), {

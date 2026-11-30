@@ -167,8 +167,8 @@ test('large searches promote a query instead of enumerating, small searches supp
 
 test('remote lookup still searches and loads additional pages', async ({ story, page }) => {
   await story.open('components-facetfilters--comfortable')
-  await page.getByRole('button', { name: /^Loan Number/ }).click()
-  const list = page.getByRole('group', { name: 'Loan Number options', exact: true })
+  await page.getByRole('button', { name: /^Order Number/ }).click()
+  const list = page.getByRole('group', { name: 'Order Number options', exact: true })
   await expect(list).toBeVisible()
   expect(await list.getByRole('checkbox').count()).toBeLessThan(25)
   const before = await list.getByRole('listitem').first().getAttribute('aria-setsize')
@@ -177,7 +177,7 @@ test('remote lookup still searches and loads additional pages', async ({ story, 
     'aria-setsize',
     String(Number(before) + 50),
   )
-  const search = page.getByRole('textbox', { name: 'Filter Loan Number options' })
+  const search = page.getByRole('textbox', { name: 'Filter Order Number options' })
   const value = (await list
     .getByRole('listitem')
     .first()

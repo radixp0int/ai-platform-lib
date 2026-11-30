@@ -8,9 +8,9 @@ const meta = {
   tags: ['autodocs'],
   args: {
     items: [
-      'How many days of cover after the tax payment?',
-      'Who can approve a wire today?',
-      'Show the reserve tier in detail',
+      'How long to a first reply after the release?',
+      'Who can approve a refund today?',
+      'Show the standard tier in detail',
     ],
     onPick: fn(),
     disabled: false,

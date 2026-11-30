@@ -1,6 +1,6 @@
 # DatePicker
 
-An inline branded calendar backed by react-datepicker. Import `ai-platform-lib/styles.css` after the tokens stylesheet as usual; the vendor CSS is deliberately not imported. Existing DateField and DateRangeField remain native input alternatives.
+An inline branded calendar backed by react-datepicker. Import `ai-platform-lib/styles.css` after the tokens stylesheet as usual; the vendor CSS is deliberately not imported. DateField and DateRangeField are the typed fields that open this calendar in a popover.
 
 ```tsx
 <DatePicker label="Renewal" value={date} onChange={setDate} />

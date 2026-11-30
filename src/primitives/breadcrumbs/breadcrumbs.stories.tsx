@@ -22,7 +22,7 @@ const meta = {
     items: [
       { label: 'Dashboard', href: '#dashboard' },
       { label: 'Tenants', href: '#tenants' },
-      { label: 'Northeast portfolio', href: '#northeast' },
+      { label: 'Northeast region', href: '#northeast' },
       { label: 'Crestview Health' },
     ],
   },
@@ -45,7 +45,7 @@ export const Trail: Story = {}
 /** The shortest useful trail: where you came from, and where you are. */
 export const TwoLevels: Story = {
   args: {
-    items: [{ label: 'Workflows', href: '#workflows' }, { label: 'Commercial loan review' }],
+    items: [{ label: 'Workflows', href: '#workflows' }, { label: 'Vendor contract review' }],
   },
 }
 
@@ -53,9 +53,9 @@ export const TwoLevels: Story = {
 export const ThreeLevels: Story = {
   args: {
     items: [
-      { label: 'Workflows', href: '/t/alderfinch-treasury/workflows' },
-      { label: 'Commercial loan review', href: '/t/alderfinch-treasury/workflows/loan-review' },
-      { label: 'Harbor Street Bakery · $450,000' },
+      { label: 'Workflows', href: '/t/alderfinch-group/workflows' },
+      { label: 'Vendor contract review', href: '/t/alderfinch-group/workflows/vendor-review' },
+      { label: 'Harbor Street Supply · $450,000' },
     ],
   },
 }
@@ -72,7 +72,7 @@ export const LongLastItem: Story = {
   args: {
     items: [
       { label: 'Workflows', href: '#workflows' },
-      { label: 'Commercial loan review · Harbor Street Bakery Limited Liability Company' },
+      { label: 'Vendor contract review · Harbor Street Supply Limited Liability Company' },
     ],
   },
 }
@@ -95,8 +95,8 @@ export const WrappingInANarrowColumn: Story = {
     items: [
       { label: 'Dashboard', href: '#dashboard' },
       { label: 'Tenants', href: '#tenants' },
-      { label: 'Northeast portfolio', href: '#northeast' },
-      { label: 'Harbor Street Credit Union', href: '#harbor' },
+      { label: 'Northeast region', href: '#northeast' },
+      { label: 'Harbor Street Logistics', href: '#harbor' },
       { label: 'Access and roles' },
     ],
   },
@@ -133,7 +133,7 @@ export const OnABrandBand: Story = {
 /** A host's router takes the click, so the page does not reload. */
 export const WithARouter: Story = {
   args: {
-    items: [{ label: 'Workflows', href: '/t/alderfinch-treasury/workflows' }, { label: 'Run 41' }],
+    items: [{ label: 'Workflows', href: '/t/alderfinch-group/workflows' }, { label: 'Run 41' }],
   },
   decorators: [
     (Story) => (

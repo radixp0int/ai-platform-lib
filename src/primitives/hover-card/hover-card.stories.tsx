@@ -33,7 +33,7 @@ function Demo({
   const { open, anchorProps, cardProps } = useHoverCard()
   return (
     <p className="max-w-lg text-[14px] leading-relaxed text-ink">
-      Debt service coverage held at 1.38× over three years{' '}
+      Margin cover held at 1.38× over three years{' '}
       <button
         ref={setAnchor}
         type="button"
@@ -42,7 +42,7 @@ function Demo({
       >
         [2]
       </button>
-      , though revenue fell 18% year over year.
+      , though sales fell 18% year over year.
       <HoverCard
         anchor={anchor}
         open={open}
@@ -51,10 +51,10 @@ function Demo({
         {...cardProps}
       >
         <div className="flex flex-col gap-1.5 p-3 text-[12.5px] leading-relaxed text-ink">
-          <strong className="text-ink-strong">2025 financial statements · p. 4</strong>
+          <strong className="text-ink-strong">2025 supplier review · p. 4</strong>
           <span>
-            Net operating income of $512,400 against annual debt service of $371,300 yields a
-            coverage ratio of 1.38×.
+            Operating margin of $512,400 against committed costs of $371,300 gives a margin cover of
+            1.38×.
           </span>
           {long &&
             Array.from({ length: 12 }, (_, i) => (

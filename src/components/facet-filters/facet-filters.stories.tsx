@@ -4,10 +4,10 @@ import { fn } from 'storybook/test'
 import {
   DATE_RANGES,
   FACET_TYPES,
-  LOAN_COUNT,
+  ORDER_COUNT,
   describeFacetType,
   queryFacets,
-  searchLoans,
+  searchOrders,
 } from '../../fixtures/facets'
 import { FacetFilters } from './facet-filters'
 import type { CustomFacet, FacetFiltersProps, FacetQuery, FacetSelection } from './types'
@@ -20,26 +20,26 @@ const PAGE = 50
  * the fixture index — exactly what a real host does against `/facets`.
  */
 function Host(props: Partial<FacetFiltersProps>) {
-  const [selection, setSelection] = useState<FacetSelection>({ accounts: ['ops', 'pay'] })
+  const [selection, setSelection] = useState<FacetSelection>({ teams: ['sup', 'log'] })
   const [days, setDays] = useState('90')
   const [queries, setQueries] = useState<FacetQuery[]>([])
   const [custom, setCustom] = useState<CustomFacet[]>([])
-  const [loanQuery, setLoanQuery] = useState('')
-  const [loanLimit, setLoanLimit] = useState(PAGE)
+  const [orderQuery, setOrderQuery] = useState('')
+  const [orderLimit, setOrderLimit] = useState(PAGE)
 
   const facets = useMemo(
     () => queryFacets(selection, Number(days), queries),
     [selection, days, queries],
   )
   const lookup = useMemo(
-    () => searchLoans(selection, Number(days), loanQuery, loanLimit, queries),
-    [selection, days, loanQuery, loanLimit, queries],
+    () => searchOrders(selection, Number(days), orderQuery, orderLimit, queries),
+    [selection, days, orderQuery, orderLimit, queries],
   )
 
   const searchGroup = useCallback((key: string, query: string) => {
-    if (key !== 'loans') return
-    setLoanQuery(query)
-    setLoanLimit(PAGE)
+    if (key !== 'orders') return
+    setOrderQuery(query)
+    setOrderLimit(PAGE)
   }, [])
 
   return (
@@ -47,9 +47,9 @@ function Host(props: Partial<FacetFiltersProps>) {
       groups={[
         ...facets.groups,
         {
-          key: 'loans',
-          label: 'Loan Number',
-          cardinality: LOAN_COUNT,
+          key: 'orders',
+          label: 'Order Number',
+          cardinality: ORDER_COUNT,
           values: lookup.values,
           loaded: lookup.loaded,
           matchCount: lookup.matchCount,
@@ -76,8 +76,8 @@ function Host(props: Partial<FacetFiltersProps>) {
         setQueries((list) => list.filter((x) => x.groupKey !== q.groupKey || x.query !== q.query))
       }
       onSearchGroup={searchGroup}
-      onLoadMore={() => setLoanLimit((n) => n + PAGE)}
-      onLoadAll={() => setLoanLimit(LOAN_COUNT)}
+      onLoadMore={() => setOrderLimit((n) => n + PAGE)}
+      onLoadAll={() => setOrderLimit(ORDER_COUNT)}
       pageSize={PAGE}
       onClearAll={() => {
         setSelection({})

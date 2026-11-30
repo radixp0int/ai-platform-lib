@@ -86,7 +86,7 @@ export interface WSTurnError {
   recoverable: boolean
   /** Optional short code you can switch on in code. */
   code?: string
-  /** Which part of the turn it came from — 'retrieval', 'tool:live_quote'. */
+  /** Which part of the turn it came from — 'retrieval', 'tool:live_price'. */
   source?: string
   /** Times it occurred, when the server collapses repeats. */
   count?: number

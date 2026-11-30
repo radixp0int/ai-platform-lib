@@ -11,8 +11,8 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   args: {
     rows: [
-      ['Run', 'Commercial loan review'],
-      ['Stage', 'Credit approval'],
+      ['Run', 'Vendor contract review'],
+      ['Stage', 'Contract approval'],
     ],
     className: 'grid grid-cols-[92px_minmax(0,1fr)] gap-x-3.5 gap-y-1.5',
   },
@@ -22,10 +22,10 @@ export const Default: Story = {
 export const SplitRows: Story = {
   args: {
     rows: [
-      ['Run', 'Commercial loan review'],
+      ['Run', 'Vendor contract review'],
       ['Stage', 'Approve'],
-      ['Requested by', 'Dana Whitfield, Credit analyst'],
-      ['Tenant', 'Alderfinch Treasury'],
+      ['Requested by', 'Dana Whitfield, Buyer'],
+      ['Tenant', 'Alderfinch Group'],
     ],
     className: 'flex w-80 flex-col text-sm',
     rowClassName: 'flex justify-between gap-4 py-1.5',
@@ -53,7 +53,7 @@ export const WithRichDetails: Story = {
       [
         'Reference',
         <code key="reference" className="font-mono text-[12.5px]">
-          LN-2291
+          PO-2291
         </code>,
       ],
     ],
@@ -65,8 +65,11 @@ export const WithRichDetails: Story = {
 export const LongValues: Story = {
   args: {
     rows: [
-      ['Summary', 'Leverage is above the 4.0x guideline, offset by a first lien on receivables.'],
-      ['Mitigant', 'Quarterly covenant testing, with a cash sweep above 3.5x.'],
+      [
+        'Summary',
+        'The parent rating is under the 680 guideline, offset by a longer notice period.',
+      ],
+      ['Mitigant', 'A quarterly performance review, with a price cap on every renewal.'],
     ],
     className: 'grid w-96 grid-cols-[92px_minmax(0,1fr)] gap-x-3.5 gap-y-1.5',
   },

@@ -7,7 +7,7 @@ Design for the space a task needs, then decide what can change when that space s
 - Non-chat components and recipes support tablet widths of **768, 820 and 1024 CSS pixels**, with a **1440px** desktop baseline.
 - Chat components and chat recipes additionally support **320, 360 and 390px** phone widths.
 - A viewport is not a component's available width. A tablet sidebar can be narrower than a phone viewport. Use container queries for local content decisions; let the parent change the composition when a component cannot perform its task in the allotted space.
-- Alert and Card are temporarily excluded from the audit while they are being reworked. This is an audit exclusion, not a permanent exemption from responsive behavior.
+- The September 2026 review left Alert and Card out while they were being reworked. That was an audit exclusion, not an exemption from responsive behavior.
 
 ## Choose the smallest logical fix
 
@@ -47,30 +47,19 @@ Prefer an existing component or brand token over a new responsive prop. The pare
 - Compare before and after using the same viewport, story, data, theme and asset conditions. Verify the desktop baseline still works.
 - Treat deliberate graph clipping and table scrolling separately from accidental loss of controls.
 
-## Storybook and audit conventions
+## Storybook and checks
 
-Keep stories beside their component, with `Playground` first for args-driven components, real component metadata, documented props and Actions logging, following [Module anatomy](../../apps/storybook/src/docs/ModuleAnatomy.mdx). Use the existing sidebar organization. Constrain story wrappers to the host width unless the story explicitly demonstrates a fixed-size contract. Generate Tailwind classes for every registered app-story source directory.
+Keep stories beside their component, with `Playground` first for args-driven components, real component metadata, documented props and Actions logging, following [Structure](../../docs/Structure.mdx). Use the existing sidebar organization. Constrain story wrappers to the host width unless the story explicitly demonstrates a fixed-size contract.
 
 ```sh
 npm run build-storybook
-npx playwright install chromium
-npm run audit:responsive
-npm run test:tablet-workflow
+npm run test:e2e
 ```
 
-The audit discovers registered stories. Non-chat stories run at tablet/desktop widths; `Recipes/Chat/*` also runs at phone widths. The script serves the built Storybook locally and closes its isolated browsers and server when finished.
+- A module's `.e2e.ts` checks it at the widths it supports. `findCutOff` and `findTruncated` in [tests/layout.ts](../../tests/layout.ts) report what a screen would show cut off.
+- Recipes carry `Tablet` (1024) and `Portrait` (834) stories.
+- `npm run screenshots` captures every story for visual comparison.
 
-Options:
+The geometry audit behind the September 2026 review belonged to the previous repository and was not moved here.
 
-- `STORYBOOK_URL`: use an existing Storybook server.
-- `AUDIT_WIDTHS`: override the width list; the non-chat 768px floor still applies.
-- `AUDIT_MATCH`: filter by a substring of the story ID.
-- `AUDIT_OUTPUT`: choose a results directory; default `reports/responsive`.
-- `AUDIT_CAPTURE=1`: capture passing cases as well as flagged ones.
-- `AUDIT_FAIL=1`: fail on raw geometry flags or render errors. Triage deliberate scrolling and story-wrapper issues before using this as a release gate.
-
-Generated JSON, HTML galleries and screenshots live under ignored `reports/responsive/`. Keep reviewed evidence in docs rather than committing every run. The regression script specifically tests workflow canvas space, toolbar access, tablet panel actions and focus restoration.
-
-The audit uses Chromium, light mode, reduced motion and a 900px viewport height. External assets are blocked, so fonts/images may fall back. It runs existing story play functions but does not systematically explore every interaction; it is not a full accessibility certification.
-
-See [Tablet and chat responsive review](tablet-and-chat-responsive-review.md) for the latest assessment, fixes and before/after evidence.
+See [Tablet and chat responsive review](tablet-and-chat-responsive-review.md) for that assessment, its fixes and before/after evidence.

@@ -26,7 +26,7 @@ export const EveryKind: Story = {
         [
           ['trigger', 'done'],
           ['intake', 'done'],
-          ['bureau', 'failed'],
+          ['registry', 'failed'],
           ['policy', 'skipped'],
           ['approve', 'changes'],
         ] satisfies [string, StepStatus][]

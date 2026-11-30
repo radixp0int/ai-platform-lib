@@ -3,6 +3,578 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.0.0 — 2026-11-29
+
+The first tagged release (`v1.0.0` on `main`). Everything in the entries below
+is in it.
+
+- **Three entry points,** source-only, with React 19 as a peer dependency:
+  `ai-platform-lib`, `ai-platform-lib/chat` and `ai-platform-lib/workflows`.
+- **Every component module is exported,** including the smaller pieces the
+  recipes are built from, so another repository can take a piece without the
+  screen. README, “The recipes’ pieces”, lists each with what it builds on.
+- **Every component story shows the code that draws it.**
+- **Recipes** are whole screens in Storybook and are not exported.
+- **Toast:** the bottom placement keeps its live region exposed while empty, so
+  a screen reader announces the first message.
+
+## 2026-11-29 — Components: the recipes’ smaller pieces are exported
+
+What the recipes drew for themselves is now components, each with stories and
+browser tests, so an app can take a piece without the screen. The recipes use
+them and look as they did.
+
+- **`ai-platform-lib`:** `LineChart` and `LineKey`, `BarList`, `ColumnChart`,
+  `RangePicker` (the Insights and Chat history date ranges, as one),
+  `GridCard`, `PageSection`, `LoadError`, `Meter`, `SplitBar` and `InfoLabel`.
+- **`ai-platform-lib/chat`:** `ConversationPanel`, `ConversationPreview`,
+  `ThreadHeader` and `ResumeList`.
+- **`ai-platform-lib/workflows`:** `WorkflowsPanel` and `WorkflowsFlyout`,
+  `RunBand` and `RunBandButton`, `LiveRunStrip`, `StepPreview` and
+  `CancelRunDialog`.
+- Data comes in as props: none of them knows the sample tenants, chats or runs.
+- Every module in the four component areas is exported, and
+  `tests/exports.test.ts` fails when one is not. README lists each new piece
+  with its folder and what it builds on.
+
+## 2026-11-29 — Show code: the whole example
+
+- **Every component story shows the code that draws it**, on its Docs page and
+  in a new **Code** panel: imports from the package, the host component with its
+  state, and the sample data, where it used to show a line such as
+  `<TenantsGrid />`. It is generated from the story files and type-checked
+  against the package (`.storybook/usage-code`, `tests/usage-code.test.ts`).
+  Recipes are not covered.
+- **New public exports** that those examples need: `SectionCard` (and
+  `SectionCardProps`) and `useInfinitePages` (with `FetchPage`) in
+  `ai-platform-lib`; `WireStep`, `WireStage`, `WireStepContent`, `WireStepKind`
+  and `WireStageStatus` in `ai-platform-lib/workflows`.
+
+## 2026-11-29 — Docs: READMEs and handbook brought up to date
+
+No library code changes. The pages below now describe the library as it is after
+the move to Finals 2.0.
+
+- **Handbook tables now draw.** On the MDX pages (Introduction, Structure,
+  Contracts, Configuration, Designs, Brand and Paging model) they showed as
+  lines of `|`. Storybook now reads them, and `tests/handbook.e2e.ts` checks
+  every MDX page.
+- **README:** the ten recipes with their routes and folders, a pointer to these
+  notes, and the `serve-storybook` script.
+- **Docs / Structure, Contracts, Configuration and Brand:** the recipe stories
+  and layout checks; `PageBand`, the side menu's panels, `SettingsDialog` and
+  `Toast`; the DataTable's row settings; the new colour tokens, and amber for
+  the edge of anything waiting on a person.
+- **Docs / Workflows:** the runs list and `RunGlance`, and which behaviour is a
+  host's rather than the run recipe's.
+- **DataTable README:** the Actions header, action visibility, rows that open
+  and row tones.
+- **Designs:** Mercury direction 2.0 is marked superseded, the DataGrid and
+  DataTable folders are listed, and the responsive guidance points at the checks
+  this repository has.
+
+## 2026-11-29 — QueuedComposer: the composer and its queue in one piece
+
+- **New component:** `QueuedComposer` (and `QueuedComposerProps`) in
+  `ai-platform-lib/chat`, under **Chat / Components / QueuedComposer**. It is
+  the composer with its send queue above it, for a host that draws its own chat
+  surface.
+- **New hook:** `useFollowedThread` keeps a thread at its bottom edge and
+  brings what the reader sends into view.
+- **New type:** `QueueControls`, the queue, chain and send props.
+  `ConversationProps` is built from it and takes the same props as before.
+- Conversation and the chat widget's panel are built on these. Neither looks
+  or behaves differently.
+
+## 2026-11-29 — Toast, SectionLabel sizes and less repeated code
+
+- **New primitive:** `Toast` with `useToast` (and `ToastProps`) in
+  `ai-platform-lib`, under **Primitives / Toast**. It is the short line the
+  recipes showed in the corner, and Chat history's bar with an Undo.
+- **SectionLabel** takes a `size` (`md`, `sm`, `xs`) and an `as` element,
+  passes other attributes through, and has an `inherit` tone for dark
+  surfaces. Its defaults are unchanged. Menus, filters and recipes that wrote
+  the same small caps heading by hand now use it.
+- **No public export is removed** and no component's props change otherwise.
+- Behind the same props, one copy now instead of two or three: CodeEditor and
+  DiffViewer's find and replace, Tab and Enter rules and match highlight; the
+  way HoverCard, Tooltip and the date popover follow their anchor; the two
+  date fields' labels and calendar button; the workflow node styles.
+- HoverCard and the date popover now also move when their anchor changes
+  width, as Tooltip did.
+- Recipes only: the app shell no longer keeps editable tenant state or passes
+  settings callbacks to a hosted page, and the recipes share their tablet
+  viewports, the cancel run dialog and the load error.
+
+## 2026-11-29 — Recipes: one area, and the old ones removed
+
+**Recipes** now holds one entry per screen: Overview, Chat, Chat history,
+Ingestion, Insights, Workflows, Workflow detail, Workflow run, Tenants and
+Settings. All 19 older recipe entries are gone.
+
+| Removed                                                             | Where it went                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------ |
+| Chat/Recipes: Chat inside app shell, Conversation, Full chat app    | Recipes/Chat                                     |
+| Chat/Recipes: Settings dialog                                       | Recipes/Settings                                 |
+| Chat/Recipes: Widget on a host page, Widget side panels             | Dropped; the widget is shown by its component    |
+| Workflows/Recipes: Runs list                                        | Recipes/Workflows                                |
+| Workflows/Recipes: Workflow detail                                  | Recipes/Workflow detail                          |
+| Workflows/Recipes: the canvas run, Run detail, Run inside app shell | Recipes/Workflow run                             |
+| Workflows/Recipes: Loading skeleton, Run unavailable                | Each workflow recipe has its own states          |
+| Workflows/Recipes: Workflow versions                                | Workflows/Components/Workflow versions           |
+| Recipes/App shell                                                   | The shell stays; every recipe is shown inside it |
+| Recipes/Chat history page                                           | Recipes/Chat history                             |
+| Recipes/Tenants page                                                | Recipes/Tenants                                  |
+| Recipes/Top bar, Card icon options                                  | The TopBar, TenantSwitcher and Card components   |
+
+- **No public export is removed.** Recipes were never exported, and the three
+  entry points and the stylesheets export everything they did.
+- **New public export:** `WorkflowVersions` (and `WorkflowVersionsProps`) in
+  `ai-platform-lib/workflows`.
+- **`npm run test:tablet-workflow` and `test:static-workflows` are removed.**
+  Both drove the removed run recipe.
+- **Component stories and tests took over what only recipes checked.**
+  Components/Conversation streams over a simulated network (Healthy server, Slow
+  connection, Server unreachable, Retry succeeds, Connection drops);
+  Components/ChatWidget adds Humanized, In a shadow root and Server
+  unreachable; Components/LoadMore adds Over pages, with the infinite paging
+  hook beside it (not exported); the DataGrid, settings dialog and app shell
+  checks moved with them.
+- **The demo tenant is Alderfinch Group** (`alderfinch-group`, initials AG).
+- **Example content is now vendors, suppliers, orders and support.** Fixtures,
+  stories, docs and tests changed together, so story ids and sample ids changed
+  too: the workflow example is the vendor contract review
+  (`vendorRun`, `VENDOR_REVIEW_SPEC`, `VENDOR_REVIEW_TRACE`,
+  `VENDOR_REVIEW_TRACE_REGISTRY_FAILED`; run summaries `vendor-review`,
+  `supplier-onboarding`, `release-readiness`, `capacity-plan` and
+  `supplier-refresh`), and the facet example is teams and order numbers.
+- **The simulated chat server** runs its tool calls on `support` as well as the
+  keywords the mock server uses.
+- **Not changed:** the workflow wire protocol still names its first variant as
+  `workflow-ws-server` does; rename the two together. The saved design canvases
+  in `designs/` keep their wording apart from the tenant's name.
+
+## 2026-11-28 — Recipes: Workflows from Finals 2.0
+
+Three new recipes inside the shared app shell. The old Workflows/Recipes stories
+stay until the cleanup PR.
+
+- **Recipes/Workflows** is the shell's `workflows` route: every workflow and its
+  live run. A `PageBand` with Show summary over a `DataGrid`: status pill, a
+  stage bar that turns continuous past twelve stages, what is happening now,
+  Review where a run needs you or failed, Open live run, View workflow and a
+  More actions menu ending in Cancel run…, under an Actions header. Rows are
+  edged amber where a person is awaited and red where a step failed. A chevron opens a row into the stage
+  line and step chain around the current step, what the run waits on, the latest
+  events and Open run log / Open run details.
+- **Recipes/Workflow run** (`/workflows/<id>/runs/<run>`) is one page with two
+  views, Canvas and Details. Details groups the steps under their stages beside
+  the selected step, with an approval or failed bar on top. A run that needs you
+  opens on that step; a failed step opens on Trace; a finished run offers Run
+  again. Below 900px the list and the step take turns.
+- **Recipes/Workflow detail** (`/workflows/<id>`): the facts, the live run as a
+  square status strip, Overview (a diagram whose steps open a Needs / Produces
+  panel), Runs, each opening its run page, and Versions.
+- The shell's Workflows panel groups workflows by where their live run stands,
+  and the rail says **Workflows**, not Flows.
+
+Library changes:
+
+- **`RunGlance`**, **`RunStepGroups`** and **`WorkflowDiagram`** (new, in
+  `ai-platform-lib/workflows`): a run at a glance, a run's steps grouped by
+  stage, and a workflow's shape with every step named and pickable.
+- **`RowAction` gains `href`, `variant: 'primary'` and `menuOnly`**, and a
+  disabled button with a text `hint` says it in its tooltip and stays
+  focusable. A button with an `href` is a link; a `menuOnly` action never moves
+  up into the buttons. New story: Components/DataTable › Row Action Links.
+- **`DataTable`** takes `expandToggle="button"`: a chevron opens the row, the row
+  click does nothing, and an open row with no `rowTone` has no rail.
+- **`PageBand`** takes `facts`, a row of labelled facts under the description.
+- **`StageProgress`** takes `current="failed"`, `failed` (stages with a failed
+  step), `names` and `tone="inverse"`, and draws one continuous bar past twelve
+  stages.
+- **`TraceInspector`** gains a Summary tab (`notes`, `history` on a step), facts
+  by step kind, and `actions`, `statusLabel` and `context`. A `TraceCall` can be
+  `failed`.
+- **`WorkflowStepCard`** takes `layout="panel"` with `stage` and `actions`.
+- **`DecisionForm`** takes `noteRequiredFor`, so Request changes can need a note.
+- **`MENU_STATUS_DOT`** is exported from the side menu.
+
+## 2026-11-28 — DataTable: a visible "Actions" header, and row actions as a list
+
+- **DataTable: `actionsHeader`** (`'hidden'` by default, or `'visible'`). The
+  row-actions column's header has always been named "Actions" for screen
+  readers only, so a column of icon buttons looked unlabelled. `visible` draws
+  the word in the other headers' small caps, right-aligned so it ends over the
+  last button, as the Finals 2.0 Tenants and Runs boards do. The header is the
+  same real column header either way, named "Actions". `DataGrid` passes it
+  through. Nothing changes for a table that does not ask for it. New stories:
+  Components/DataTable › Actions Header Visible, Actions Header Hidden, and a
+  dark one of each.
+- **DataTable: `rowActions` as a list, and `showVisible`.** Besides a function
+  that draws a row's controls, `rowActions` takes a list of `RowAction`s
+  (`id`, `label`, optional `icon`, `onSelect(row)`, and `hidden`, `disabled`
+  and `hint` as a value or a function of the row, `tone: 'danger'`,
+  `separatorBefore`). The table draws the first `showVisible` (default `2`) as
+  buttons, an icon button with an icon and a small text button without, and puts
+  the rest in a ⋯ menu that is ready to use: it opens below its button and
+  flips upward near the foot of the screen, closes on Escape or a choice and
+  returns focus to the ⋯, works from the keyboard, and never toggles an
+  expandable row. Enough room to show them all leaves no ⋯; `0` leaves only
+  the ⋯. The column's width follows from `showVisible` for icon actions, so
+  `actionsWidth` is only needed for a text button. A hidden action is left out
+  before counting, so the next one moves up. `DataGrid` passes both through.
+  New labels: `rowAction` ("Edit for Bayshore Foods") and `moreActions`. With
+  `rowActionsVisible="hover"` the ⋯ now stays showing while its menu is open.
+  New stories: Row Action List, Row Action List On Hover, Show Visible Three,
+  Show Visible None, Show Visible All, Text Buttons, Row Action Menu Open and
+  its dark one.
+- **Recipes/Tenants** opts in and uses the list: View details and Edit, then
+  the ⋯ with Switch to this tenant (not on the tenant you are in), Copy tenant
+  ID, Manage people, a rule and Delete tenant… (disabled on the tenant you are
+  in). Its hand-built menu is gone, and its menu now flips by what fits on
+  screen, not by being among the last three rows. Its buttons' names read "Edit
+  for …". The Workflows recipe's runs list will opt in when it is built;
+  Ingestion stays as it is until a decision is made.
+- **Tests:** unit tests for the split, the width and the height estimate; for
+  both header settings, the list form, the menu and its focus, and `DataGrid`
+  passing them on; e2e for the header (visible, in the header style, ending
+  where the last button does, still the column header), for the list in every
+  `showVisible` case, the menu's placement above and below, the keyboard, and
+  the hover behaviour, and for the Tenants page.
+
+## 2026-11-27 — DataTable: row tones
+
+- **`DataTable` and `DataGrid` take `rowTone(row)`.** It returns `'error'`,
+  `'warning'`, `'info'`, `'success'` or `undefined`, the tone names `Alert`
+  takes, and a toned row gets a 3px edge down its full height on the left. Red
+  for a failed step, amber for a row that needs someone. Return `undefined` and
+  the row renders exactly as before; leave `rowTone` out and nothing changes.
+- **The edge takes no layout.** It is an inset shadow on the row, so the cells
+  sit where an untoned row puts them. It holds through hover, focus and
+  selection: a selected warning row keeps its edge. An open row's rail takes
+  the tone too, down through its expanded detail; an open row with no tone keeps
+  the brand rail.
+- **Colours are `Alert`'s edge colours**, with their dark values: info
+  `--brand-fg`, success `--success-fg`, warning `--caution`, error
+  `--danger-fg`. Say the state in a cell as well; colour is reinforcement.
+- **`RowTone` and `ROW_TONE_EDGE`** are exported from `components/data-table`
+  for rows a table draws itself.
+- **`WorkflowRunsTable` gains `rowTone(run)`** with the same tones and edge.
+- **Stories:** Components/DataTable: Row Tones, Row Tones Dark, Runs List and
+  Runs List Dark (one failed run, three waiting on someone, the rest plain, with
+  a selected warning row). Workflows/Components/Workflow runs table: Needs
+  Attention and Needs Attention Dark.
+
+## 2026-11-27 — Recipes: Chat, Chat history and Settings from Finals 2.0
+
+Three new recipes inside the shared app shell. The old Chat/Recipes stories stay
+until the cleanup PR.
+
+- **Recipes/Chat** is the shell's `chat` route. Before the first message, a
+  centred `PageBand` greeting with the composer lifted over its edge, today's
+  suggestions and "Pick up where you left off". Once a chat begins, a slim band
+  with its title, New chat and Share over the thread; follow-ups on the circle
+  rail; the AI notice as an `Alert variant="bar"` docked over the composer; and
+  quotes in the subtle, italic, snug blockquote style. The Chat panel lists the
+  chats under Pinned, Today, Yesterday and Previous 7 days, with search, a
+  History row and New chat in its heading. A past chat opens at
+  `/chat/c/<id>`. Stories: Default, Dark, Tablet, Portrait, Conversation,
+  ConversationDark, Answering.
+- **Recipes/Chat history** at `/chat/history`: a `PageBand` with New chat;
+  search; Any time / Today / This week / Custom range, with a date popover that
+  checks its dates; label pills with counts; the chats grouped by day beside a
+  preview with Continue, Pin, Share, Rename and Delete (with undo), the last
+  answer, sources, and follow-ups that start a new chat. Below 900px the list
+  and preview take turns. Stories add Loading, LoadError and Empty.
+- **Recipes/Settings**: the one Settings dialog over the chat page, opened from
+  the rail's Settings item (Profile and look) and the account menu (Answer
+  features). Stories: Default, Features, Dark, FeaturesDark, Tablet, Portrait.
+- **Conversation**: `landing` lays out the page before the first message
+  around the composer it is handed; `notice` docks a standing notice over the
+  composer and hides the disclaimer while it shows; `quote` passes a
+  blockquote style to each message. New stories: Landing, WithNotice.
+- **InSideMenu**: `action` puts a page's own button at the end of the panel's
+  heading, for something only the page can do (the chat's New chat).
+- **PageBand**: `align="center"` centres the title and line over a centred
+  page body, keeping the trail at the start. New story: Centred.
+- **Fixtures**: `fixtures/platform/conversations.ts`, one list of past chats
+  for the panel, the pick-up list and the history page.
+- **Tests:** e2e for each recipe and for the three component additions; unit
+  tests for `InSideMenu`'s action and `PageBand`'s alignment.
+
+## 2026-11-27 — Recipes: Ingestion and Tenants from Finals 2.0
+
+- **Recipes/Ingestion** (new), the shell's `/t/<tenant>/ingestion` page.
+  `PageBand` with "1 failing · Show details" and its figures (Documents,
+  Sources syncing, Added this week, Last sync), and Schedule a sync, Connect an
+  API and Upload documents in the band. Upload documents opens the Add a source
+  wizard. Below it, one card holds the sources `DataGrid`: a Filters panel
+  (Status, Type), chips in the search box, Export (CSV, JSON), a bulk bar
+  (Sync now, Pause), pagination, and Sync now / Edit / More on every row.
+- **Recipes/Tenants** (new) replaces the shell's old `/tenants` page. Status
+  means the tenant you are in: Alderfinch Group shows **Active**, every other
+  row a muted dash.
+  - `PageBand` with Show details. The figures are Tenants ("You are in
+    Alderfinch Group"), Seats in use, Plans (6 · 6 · 3) and New in the last 90
+    days. Import from CSV and Add a tenant sit in the band.
+  - The grid shows plan · region under each name, the primary contact, a seats
+    bar that says "nearly full" at 90%, and the created date.
+  - Every row has **View details**, **Edit** and **More actions**: Switch to
+    this tenant (not on the one you are in), Copy tenant ID, Manage people, a
+    rule, then Delete tenant… in red, disabled on the tenant you are in ("You
+    are in it"). On the last three rows of a page the menu opens upward.
+  - Filters: Plan, Region, Created (Last 30 days, Last 90 days, Over a year ago)
+    and Has active seats. Bulk: Change plan, Export, Delete. `/tenants?q=…`
+    starts with a search and `/tenants?details` with the strip open.
+  - The Home panel reads "15 tenants · 1,204 people" under Tenant Admin and
+    "Every organisation, and the one you are in" under Tenants.
+- **DataTable: `rowActionsVisible`** (`'hover'` by default, or `'always'`).
+  `always` draws the row actions on every row instead of on hover, for a list
+  whose action is the point of the row. `DataGrid` passes it through. New story:
+  Components/DataTable › Row Actions Always.
+- **Popover: `align="above-end"`** rises from the anchor, lined up with its
+  right edge — for a row menu near the foot of a list. Story: Above End.
+- **`MenuSeparator`**: a rule between groups of menu items; the arrow keys pass
+  over it. Story: Primitives/Menu › With Separator.
+- **Icons:** `UsersIcon` and `SwitchIcon`.
+- Each recipe has Default, Dark, Details open, Tablet (1024), Portrait (834,
+  dark), Empty and No match stories; Tenants adds Row Menu Open and Row Menu
+  Open Dark. Fixture dates move with today, so date
+  filters always find something.
+- **Tests:** e2e for both pages (Details, filters, sorting, paging, bulk
+  select, row actions and the row menu, export, empty and no-match states, and
+  nothing cut off at 1024 and 834), and for `rowActionsVisible`, `above-end`
+  and `MenuSeparator`. The shell's
+  older tenants-table tests are gone with that page.
+
+## 2026-11-27 — Recipes: Overview and Insights from Finals 2.0
+
+- **Recipes/Overview** is the new landing page, and the shell's Home page
+  (`app-shell/pages/HomePage.tsx`) is gone. It has:
+  - a greeting band with an "Ask Acme, or jump" search. It asks Chat, or jumps
+    to an action in any section, and ⌘K focuses it;
+  - floating section tabs grouped Use · Build · Automate · Measure · Govern,
+    each with a count of what waits in it. Number keys 1–8 open a tab;
+  - quick actions and a Hide numbers switch;
+  - Answer quality, the Sections list, Needs you, and Pick up where you left
+    off with a filter;
+  - a view of one section when you pick its tab.
+    Only the sections the tenant has are shown.
+- **Recipes/Insights** renders for the shell's `insights` route. It has:
+  - a PageBand with the date range (14 days, 7 days, Today, or a custom range
+    in a popover) and Export;
+  - four large and six small StatTiles, Questions per day and Top topics;
+  - three sections: Evaluation scores (score lines you can hide, low-scoring
+    sources, test suites that open), User feedback (ratings, reasons that
+    filter the comments) and Errors in responses (by day and by type, with an
+    examples drawer).
+    Every figure is worked out from the range and the range before it. The
+    charts use one hue, the accent; the score lines differ by dash.
+- **SegmentedControl** `tone="inverse"` and **Omnibox** `tone="inverse"` are
+  for controls on the navy band. **PageBand** `footer` is a row along the
+  band's bottom.
+- Stories: Default, Dark, Tablet (1024), Portrait (834, dark), plus Overview's
+  Chat-only tenant, and Insights' Today and no-earlier-data ranges.
+- Tests: e2e tests for the tabs, keys, search, Hide numbers and filters; the
+  range switch, the custom range, the section links, the score toggles,
+  comment filters, the drawer and the suites; and the new tones and footer.
+  There are unit tests for the Insights figures and the PageBand footer.
+
+## 2026-11-27 — App shell: the Finals 2.0 frame
+
+The first step of moving every recipe onto the Finals 2.0 designs.
+
+- **Home's panel lists every area.** Recipes/App shell's Home app now opens
+  the panel from the Finals 2.0 pages, using the SideMenu destinations that
+  landed with the panel rows:
+  - Overview, then Use (Chat), Build (Ingestion, Chat Config), Automate
+    (Workflows Studio), Measure (Insights, Evaluations Manager) and Govern
+    (Audit & Compliance, and Tenant Admin with Tenants, People and roles, and
+    Usage and plans under it);
+  - each row has a line on how it is doing and a status dot.
+    `buildHomePanel(tenant)` in the platform fixtures builds it, listing only the
+    areas the tenant has.
+- **Ingestion, Insights and Tenants are Home's pages.** Opening one keeps the
+  Home panel up with its row marked, rather than leaving you in an app with no
+  panel. Chat, Workflows and Tasks stay apps of their own. All apps still lists
+  Ingestion and Insights.
+- **The top bar matches Finals 2.0.** The tenant switcher moves beside the logo,
+  and the pinned tabs leave the shell. The `PinnedPages` component itself is
+  unchanged.
+- **Tests:** the shell's e2e tests cover the Home panel, Ingestion and Tenants
+  marking their rows, Chat keeping its own panel, and where the switcher sits.
+
+## 2026-11-27 — SideMenu: destinations in the panel, and an overlay below 1200px
+
+- **A panel can list destinations: `SideMenuPanel.sections`** (grouped like the
+  menu's own `sections`). The menu draws each one as a `MenuPanelRow`, marks the
+  page you are on, and puts them above the panel's `content`. A page listed only
+  in a panel (Tenants, under Home) still makes that panel's app the one you are
+  in.
+- **`MenuDestination.description`**: a second line under the label where a
+  panel lists it ("13 of 14 sources syncing").
+- **`MenuDestination.status`** (new type `MenuStatus`): a small dot before the
+  label. The tone names `Alert` takes — `warning` (the attention orange),
+  `error`, `info` (blue, for running work), `success` — plus `idle`, a hollow
+  ring. Drawn with `StatusDot`; the label or description says what it means.
+- **Children** of a listed destination sit indented under it behind one
+  continuous 1px rule, as a group named after the parent. Their pills stand 6px
+  clear of the rule, and a child's label starts 20px right of its parent's. The
+  current child is marked; its parent is not. Any depth works.
+- **Below 1200px the panel slides over the page** (absolute, beside the rail,
+  with a shadow) instead of pushing it, and starts closed whatever
+  `defaultPanelOpen` says. The active rail icon (now with `aria-expanded`) and
+  the collapse button open and shut it; Escape shuts it and returns focus to the
+  rail, and picking another page shuts it. Crossing 1200px either way starts
+  over: open beside the page, shut over it. `onPanelOpenChange` hears each
+  change, so a host that controls `panelOpen` can follow.
+- `flattenMenu`, `matchDestination` and `parentOf` now reach grandchildren.
+- **`MenuPanelRow`** is one 8px-radius pill for hover, current and keyboard
+  focus (it was 7px), at the top level and in a sub-list. Its focus ring is
+  drawn inside the row, so a panel's scroll area never cuts it off; the All
+  apps tiles do the same. Its `dot` is drawn with `StatusDot` and looks the
+  same as before.
+- **Stories:** Home Panel, Home Panel Dark, Tablet. The older stories' sample
+  rows use neutral names.
+
+## 2026-11-27 — Settings: one dialog for profile, look and answer features
+
+- **New `SettingsDialog`** (Components/Settings → Dialog): a centred dialog,
+  about 980×640, built on `Modal`.
+  - On the left is a list of sections. Below 900px the list becomes a row of
+    tabs above the pane, and the arrow keys move between sections either way.
+  - The pane shows the open section's title, a line under it, and its content.
+  - The footer has the section's own reset button, a "Saved" note and a
+    primary Done button.
+  - Sections are data: `sections` takes `id`, `label`, `icon`, `description`,
+    `content` and `reset`. The open section can be left to the dialog
+    (`defaultSection`) or controlled (`section`, `onSectionChange`).
+  - Focus opens on the pane, so the close button no longer opens with a focus
+    ring.
+- **New pieces for the dialog**, all in `components/settings`:
+  - `ProfileCard`: avatar, name, a plan pill, the email and a "Manage
+    account" link.
+  - `ThemeModePicker`: Light / Dark / Match system on the `SegmentedControl`.
+  - `AnswerPreview`: a small sample answer that shows or hides reasoning, tool
+    calls, citations and the source strip, message actions, turn details and
+    follow-ups (on the follow-up circle rail), driven by `show`.
+- **New `useThemeMode`** (`lib/settings`) returns `mode`, `setMode` and `dark`.
+  It stores `light`, `dark`, or an empty value for "match system", which is
+  the shape `brand/head.html` already reads. It applies the `dark` / `light`
+  class when the choice changes, but not on mount.
+- **`PalettePicker`** now draws cards with a check on the chosen one, and a
+  one-line note about it under them. Its default title is "Dark palette". The
+  shipped palette notes are rewritten.
+- **`HighlightPicker`** now draws named swatch chips, plus a preview line
+  whose `<mark>` takes the chosen highlight (`preview`; `null` hides it).
+- **`FeatureToggles`** rows now use the `Switch` primitive, with the label on
+  the left and the switch on the right. Sections are divided by hairlines.
+- **Demo recipes:** the two side panels (User settings, Feature toggles) are
+  replaced by one Settings dialog (Chat/Recipes/Settings dialog). The account
+  menu's two entries open it on "Profile and look" or "Answer features". The
+  demo state gains `themeMode`, `setThemeMode` and `dark`, and the top bars'
+  theme buttons now follow the same setting. "Reset appearance" also returns
+  the theme to Match system.
+- **Stories:** Components/Settings gains Theme mode, Profile, Preview and
+  Dialog. Chat/Recipes/Settings dialog has Profile And Look, Answer Features,
+  Dark, Dark Profile And Look and Narrow.
+
+## 2026-11-27 — StatTile: the Insights tile
+
+- **`StatTile` takes `size`: `'large'` or `'small'`.** With it, the tile is a
+  card with the label above the value, as at the top of an Insights page. Leave
+  it out and the tile is the bare figure it was before (value above label,
+  styled with the class props), so existing uses don't change.
+- **`unit`**: set after the value, smaller and in soft ink ("92.4 %",
+  "371 of 500", "1.4 s").
+- **`change`** (`StatTileChange`: `text`, `direction`, `upIsGood`): the line
+  under the value. The tile draws the arrow and colours the line by whether the
+  move is good news, never by its sign: `upIsGood: false` makes "↑ 14%" red for
+  an error count and "↓ 0.1 s" green for a wait time. Without a `direction` the
+  line is muted and has no arrow ("No change", "24 people"). Screen readers hear
+  "Up" or "Down" in words.
+- **`sparkline`**: an array of numbers, oldest first, drawn as a 2px accent line
+  over a soft fill of the same hue, with no axes. It is decorative (hidden from
+  assistive tech) and takes the dark accent in dark mode. Fewer than two
+  numbers draw nothing.
+- **`footer`**: the tile's last line, usually a `Link` to the section behind
+  the figure ("Evaluation scores ↓").
+- **Stories:** Large, Small, Changes, Large Without Sparkline, Playground,
+  Dark. The Compact story's label is now "Median response".
+
+## 2026-11-27 — PageBand: the navy title band
+
+- **New `PageBand`** (Components/Page band), exported next to `PageHeader`. It
+  is the band at the top of every Finals 2.0 page:
+  - an optional trail (`breadcrumbs`, drawn in Breadcrumbs' `inverse` tone);
+  - the title as the page's one `h1`, and a `description` line under it;
+  - the page's `actions` on the right, wrapping under the title on narrow
+    screens;
+  - `details`: a "Show details" link at the end of the description, with an
+    optional `summary` before it in an attention colour ("5 need a look"). It
+    opens a strip of up to four figures (`stats`: label, value, note); a figure
+    with `onSelect` is a button, say to filter the list below. Open state can be
+    left to the band (`defaultOpen`) or controlled (`open`, `onOpenChange`).
+  - `children`: the page body, whose top edge lifts 44px over the band so the
+    first card overlaps it.
+    In dark mode the band is a dark panel with a hairline under it, like the top
+    bar. Inside the band `--on-brand-solid` is pinned to white, so Button's
+    `inverse` stays legible in dark mode too. `PageBandProps`, `PageBandDetails`
+    and `PageBandStat` are the types.
+- **`Button` gains `variant="inverse-solid"`**: a white fill with brand ink, the
+  one primary action on a brand band. It stays white in dark mode. Secondary
+  actions on the band use the existing `inverse`.
+- **New brand token `--on-brand-attention`** (`text-on-brand-attention`): a light
+  amber that reads on the navy band and on the dark panel. Only for counts set
+  on a brand band.
+- **Stories:** Default, Details Open, Nothing Needs Anyone, Title Only, Dark.
+
+## 2026-11-27 — Alert: a square status-bar look
+
+- **`Alert` takes `variant`: `'panel'` (default) or `'bar'`.** Leave it out and
+  the alert looks as it did before: a rounded card with the glyph in a tile.
+  `bar` is the look for a live status strip docked to a page or a composer:
+  - square corners;
+  - a 3px edge down the left in the tone colour, drawn as an inset shadow so
+    nothing shifts;
+  - the glyph plain and inline in the tone colour, with no tile behind it;
+  - a hairline border and a faint shadow instead of the lifted card shadow.
+
+  The bold lead, the copy, the tone-coloured actions and the dismiss × are the
+  same in both looks. It works with every tone. In dark mode the edge and glyph
+  take the dark tone values (warning is a lighter amber). No new tokens: the
+  edge uses `--brand-fg`, `--success-fg`, `--caution` and `--danger-fg`.
+  `AlertVariant` is the type. The rule of thumb: live status bars are square,
+  content cards stay rounded.
+
+- **Stories:** Primitives/Alert gains a Variant control, Looks and Looks Dark
+  (every tone in both looks), and Docked Above Composer (light and dark), the
+  "Acme can make mistakes" notice on a bar above the chat composer.
+
+## 2026-11-25 — Markdown: blockquote options
+
+- **`Markdown` takes four blockquote options.** Each one works alone, and with
+  none set the quote looks as it did before.
+  - `quoteRail`: `'subtle'` (the 2px turn rail) or `'accent'` (3px, in the new
+    `--rail-accent`).
+  - `quoteFont`: `'italic'` (soft ink) or `'regular'` (upright, full ink).
+  - `quoteSpacing`: `'snug'` (16px left) or `'roomy'` (12px above and below,
+    14px either side).
+  - `quoteTint`: a light `--quote-tint` wash behind the quote.
+- **`ChatMessage` gains `quote`**, which passes those four options to the
+  answer's `Markdown`. `MarkdownQuoteStyle` is the type for that group.
+- **New brand tokens:** `--rail-accent` (`brand-200`) and `--quote-tint`
+  (`brand-600` at 3% in light, `brand-200` at 6% in dark), with
+  `border-rail-accent` and `bg-quote-tint` utilities. `.turn-rail-accent` is the
+  3px modifier for `.turn-rail`. The plain `.turn-rail` that reasoning, tool
+  payloads and the trace use is unchanged. The accent rail is decorative: on a
+  light panel it is under 3:1, so pair it with the tint or with italic when a
+  quote has to stand out by itself.
+- **Stories:** Chat/Components/Markdown: Quote Looks and Quote Looks Dark, with
+  Controls for each option. Chat/Components/ChatMessage: With Quote and With
+  Accent Quote.
+
 ## 2026-11-14 — DataGrid: the table, its filters and export in one
 
 - **New `DataGrid`** (Components/DataGrid). It takes everything `DataTable` takes,
@@ -13,7 +585,7 @@ entry names the modules it touches so the sidebar entry is easy to find.
   `title` becomes `panelTitle`), drop `filterStyle`, and move the `DataTable` props
   onto it. `FilterTerm` and `FilterTermField` now come from `components/data-grid`.
 - **One search box, no styles.** Click it while empty for the quick picks. Type
-  for values from the data first ("bay" offers Bayshore Financial in Name), then
+  for values from the data first ("bay" offers Bayshore Foods in Name), then
   the filters and dates that match, then search every field or narrow to one.
   Enter picks the top one and the menu closes; click again for the quick picks.
   A value picked from the data is an exact term (`exact: true`, chip "name is");
@@ -31,8 +603,8 @@ entry names the modules it touches so the sidebar entry is easy to find.
 - **`DataTable` gains `maxSelections`.** `1` draws radio buttons, and a new pick
   (or a click on the row) replaces the old one. Above 1, a pick past the limit
   drops the oldest. Select-all only shows when the page fits under the limit.
-  `rowLabel` names rows for the checkboxes and the bulk bar ("Crestview Bank
-  selected").
+  `rowLabel` names rows for the checkboxes and the bulk bar ("Crestview
+  Builders selected").
 - **Empty, error and loading keep one height.** The rows area is never shorter
   than `minBodyHeight` (`22rem`, about seven rows; `none` turns it off). The
   empty state has an icon and an `emptyAction`; `error` with `onRetry` draws a
@@ -113,8 +685,8 @@ entry names the modules it touches so the sidebar entry is easy to find.
   `appearance="definition"`: numbered lanes, one pale fill, dashed for a step
   that only sometimes runs.
 - **New contract: `WorkflowSpec`** (`WorkflowStageSpec`, `WorkflowStepSpec`,
-  `WorkflowRunRow`, …) with `shapeOf` and `shapeLine`. The `COMMERCIAL_LOAN_SPEC`
-  fixture reuses the loan run's own step ids and typed inputs and outputs.
+  `WorkflowRunRow`, …) with `shapeOf` and `shapeLine`. Its sample spec reuses the
+  sample run's own step ids and typed inputs and outputs.
 - **New recipe: Run detail** (Workflows/Recipes/Run detail). One run's trace: a
   row of stage tiles, the steps of the chosen stage, and one step opened up with
   its calls against the clock, the agent's reasoning, its input and output, and
@@ -125,9 +697,8 @@ entry names the modules it touches so the sidebar entry is easy to find.
   a status shape as well as a colour.
 - **New contract: `RunTrace`** with `summarizeStages`, `currentStageId`,
   `currentStepId`, `formatDuration` and `spanRecord`. Nothing in it is on the run
-  wire protocol yet. `COMMERCIAL_LOAN_TRACE` is the Harbor Street Bakery run
-  waiting on its analyst; `COMMERCIAL_LOAN_TRACE_BUREAU_FAILED` is the same run
-  with a credit pull that timed out and was carried on past.
+  wire protocol yet. Its sample trace is a run waiting on its reviewer, with a
+  second copy in which one lookup timed out and was carried on past.
 - **Shared pieces, not repeats.** New **Breadcrumb trail** and **Section card**
   components (Components/) replace markup the workflow pages each wrote by hand,
   and the pages now use `pageColumn`, `DescriptionList` and the `STEP_KIND_LABEL`
@@ -136,9 +707,9 @@ entry names the modules it touches so the sidebar entry is easy to find.
   says **Approval** and **System call** like the canvas does, not Person and Tool
   call.
 - **The RFP response example is gone**, from the table's summaries and the stories
-  and tests that used it, in favour of more of the commercial loan review: the
-  table's tenth workflow is now **Commercial loan origination**, a ten-stage run
-  waiting on a credit committee. The wire protocol's `rfp-response` variant id
+  and tests that used it, in favour of more of the one review example: the
+  table's tenth workflow became a second ten-stage run, waiting on a
+  committee. The wire protocol's `rfp-response` variant id
   stays, since a server may still send it.
 - **The Runs list is the workflows table, in one place.** The Workflows table
   and Runs list recipes are merged into **Workflows/Recipes/Runs list**
@@ -151,18 +722,18 @@ entry names the modules it touches so the sidebar entry is easy to find.
   `renderSpace`; the app shell's **Runs** story is removed. The Workflows
   menu's first view and its pinned label read **All workflows**.
 
-## 2026-10-23 — Workflows: one worked example, the commercial loan review
+## 2026-10-23 — Workflows: one worked example, a review run
 
 - **The incident triage, employee onboarding and RFP response examples are
   gone:** their stories, e2e tests and scripted runs (`incidentTriage`,
   `onboarding`, `rfpResponse` in `fixtures/`), and the fixture-run harness only
-  they used (`FixtureWorkflow`, `createFixtureRunSource`, `RunScript`). The loan
+  they used (`FixtureWorkflow`, `createFixtureRunSource`, `RunScript`). The
   review is the one run the stories, tests and `npm run test:static-workflows`
   walk through; that script now checks its approve, decline and request-changes
   paths.
 - **Kept as data, not examples:** the table's twenty workflow summaries, and the
   wire protocol's variant ids, which a server may still send. `RUN_CONTRACTS`
-  now holds the loan review's contract only. The step-node "With content" story
+  now holds that review's contract only. The step-node "With content" story
   carries a few steps of its own, since the RFP run was where its content came
   from.
 
@@ -241,7 +812,7 @@ entry names the modules it touches so the sidebar entry is easy to find.
   `VariantInfo.inputs`/`outputs`, `run.start` `inputs`, and the `IoType`,
   `StepInput`, `StepOutput`, `RunInputSpec` and `RunOutputSpec` types. All
   optional on read.
-- **Fixtures.** Every step of the loan, RFP, onboarding and incident runs has
+- **Fixtures.** Every step of the review, RFP, onboarding and incident runs has
   I/O, written one line each way through the new `io()` helper; each run
   declares its start inputs and outputs. The fixture source holds output values
   back until a step finishes.
@@ -765,7 +1336,7 @@ entry names the modules it touches so the sidebar entry is easy to find.
   search field, segmented control, description list, stat tile, keyboard hint,
   stepper, page header, record list, side dialog, and slide-over modules.
 - Added three platform recipes, the workflow canvas/panels/run engine and static
-  loan fixture, and controlled conversation/chat-menu/greeting components.
+  review fixture, and controlled conversation/chat-menu/greeting components.
 - Added full chat, embedded chat/workflow, widget, settings, loading, unavailable,
   and runs-list recipes. Stories use static responders without a server.
 - The demo app now consumes this package locally. React runtime and React types
@@ -944,7 +1515,7 @@ story renders.
   plus a live **Conversation** on `useChat` + a canned responder, the
   **ChatWidget** rendered in-page, the **Widget on a host page** (shadow root),
   and the **Full chat app**.
-- **Recipes / Workflows**: the loan review run on React Flow, its skeleton,
+- **Recipes / Workflows**: the review run on React Flow, its skeleton,
   and the top bar and run log in each phase.
 
 ### Added — fixtures

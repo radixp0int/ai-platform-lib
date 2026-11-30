@@ -78,13 +78,13 @@ function start(prompt = 'hello') {
 
 describe('createWsResponder', () => {
   it('connects to its URL and sends the prompt once the socket opens', async () => {
-    const { server, urls, finished } = start('What is our liquidity floor?')
+    const { server, urls, finished } = start('What is our reply target?')
     expect(urls).toEqual(['wss://example.test/chat'])
     expect(server.sent).toEqual([])
 
     server.open()
     expect(server.sent.map((frame) => JSON.parse(frame))).toEqual([
-      { type: 'chat', prompt: 'What is our liquidity floor?' },
+      { type: 'chat', prompt: 'What is our reply target?' },
     ])
     server.hangUp()
     await finished
@@ -113,7 +113,7 @@ describe('createWsResponder', () => {
   it('unpacks the summary: sources first, then done, then follow-ups', async () => {
     const { server, finished } = start()
     server.open()
-    const sources = [{ id: 1, title: 'Liquidity policy', markdown: '# Policy' }]
+    const sources = [{ id: 1, title: 'Response policy', markdown: '# Policy' }]
     const highlights = [{ referenceNumber: 1, sections: [{ idx: 0, start: 2, end: 8 }] }]
     server.say({
       type: 'summary',
@@ -139,14 +139,14 @@ describe('createWsResponder', () => {
     server.open()
     server.say({
       type: 'tool',
-      name: 'live_quote',
+      name: 'live_price',
       toolCallId: 't1',
       status: 'started',
-      input: { symbol: 'AGG' },
+      input: { sku: 'CTN-40' },
     })
     server.say({
       type: 'tool',
-      name: 'live_quote',
+      name: 'live_price',
       toolCallId: 't1',
       status: 'failed',
       error: 'Timed out',
@@ -157,10 +157,10 @@ describe('createWsResponder', () => {
     expect(started).toEqual({
       type: 'tool',
       toolCall: {
-        name: 'live_quote',
+        name: 'live_price',
         toolCallId: 't1',
         status: 'started',
-        input: { symbol: 'AGG' },
+        input: { sku: 'CTN-40' },
       },
     })
     expect(failed).toMatchObject({ toolCall: { status: 'failed', error: 'Timed out' } })

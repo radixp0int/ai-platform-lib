@@ -29,7 +29,7 @@ export const FACET_OPTION_BYTES = 56
  * Where Load all starts warning rather than just reporting.
  *
  * Measured in bytes, not options, because the payload is what the viewer
- * actually pays. A count threshold cried wolf at 1,490 loan numbers — 81 KB,
+ * actually pays. A count threshold cried wolf at 1,490 order numbers — 81 KB,
  * which nobody needs advice about — and would have stayed silent for a group
  * of long labels a fifth the length.
  */
@@ -133,7 +133,7 @@ export function singularOf(label: string): string {
   return word.replace(/s$/, '')
 }
 
-export function nullRowValue(group: FacetGroup): string {
+function nullRowValue(group: FacetGroup): string {
   return group.nullValue ?? FACET_NULL_VALUE
 }
 

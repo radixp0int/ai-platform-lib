@@ -11,14 +11,14 @@ const columns: ExportColumn<Row>[] = [
 
 describe('toCsv', () => {
   it('writes a header line, then one line per row', () => {
-    expect(toCsv([{ name: 'Crestview Bank', seats: 412 }], columns)).toBe(
-      'Name,Seats,Note\r\nCrestview Bank,412,',
+    expect(toCsv([{ name: 'Crestview Builders', seats: 412 }], columns)).toBe(
+      'Name,Seats,Note\r\nCrestview Builders,412,',
     )
   })
 
   it('quotes cells with commas, quotes or line breaks', () => {
-    const csv = toCsv([{ name: 'Liberty, Savings', seats: 1, note: 'say "hi"\nthen go' }], columns)
-    expect(csv.split('\r\n')[1]).toBe('"Liberty, Savings",1,"say ""hi""\nthen go"')
+    const csv = toCsv([{ name: 'Liberty, Print', seats: 1, note: 'say "hi"\nthen go' }], columns)
+    expect(csv.split('\r\n')[1]).toBe('"Liberty, Print",1,"say ""hi""\nthen go"')
   })
 
   it('keeps text that looks like a formula from running, but leaves numbers alone', () => {

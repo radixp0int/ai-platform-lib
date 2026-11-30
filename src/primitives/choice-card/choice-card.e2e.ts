@@ -3,16 +3,16 @@ import { expect, test } from '../../../tests/story'
 test.describe('ChoiceCard', () => {
   test('radio cards let one choice stand at a time', async ({ story, page }) => {
     await story.open('primitives-choicecard--radio-group')
-    const group = page.getByRole('group', { name: 'Financing product' })
+    const group = page.getByRole('group', { name: 'Support plan' })
     // The whole card is the control: its input covers it, so a click anywhere lands.
-    await group.getByRole('radio', { name: 'Line of credit' }).click()
-    await expect(group.getByRole('radio', { name: 'Line of credit' })).toBeChecked()
-    await expect(group.getByRole('radio', { name: 'Home equity' })).not.toBeChecked()
+    await group.getByRole('radio', { name: 'Remote support' }).click()
+    await expect(group.getByRole('radio', { name: 'Remote support' })).toBeChecked()
+    await expect(group.getByRole('radio', { name: 'On-site support' })).not.toBeChecked()
   })
 
   test('a disabled card cannot be chosen', async ({ story, page }) => {
     await story.open('primitives-choicecard--radio-group')
-    await expect(page.getByRole('radio', { name: 'Refinance' })).toBeDisabled()
+    await expect(page.getByRole('radio', { name: 'Weekend cover' })).toBeDisabled()
   })
 
   test('the arrow keys move between radio cards', async ({ story, page }) => {

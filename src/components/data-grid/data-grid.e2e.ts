@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
-import { findCutOff } from '../../../tests/layout'
+import { findCutOff, findTruncated } from '../../../tests/layout'
 
 const id = (name: string) => `components-datagrid--${name}`
 const search = (page: Page) => page.getByRole('combobox', { name: 'Search and filter tenants' })
@@ -38,13 +38,13 @@ test.describe('DataGrid, the search box', () => {
     await search(page).fill('bay')
     const list = suggestions(page)
     const first = list.getByRole('option').first()
-    await expect(first).toContainText('Bayshore Financial')
+    await expect(first).toContainText('Bayshore Foods')
     await expect(first).toContainText('in Name')
     await expect(list.getByRole('option', { name: /Search for/ })).toBeVisible()
     await search(page).press('Enter')
-    await expect(page.getByTitle('name is Bayshore Financial', { exact: true })).toBeVisible()
+    await expect(page.getByTitle('name is Bayshore Foods', { exact: true })).toBeVisible()
     await expect(bodyRows(page)).toHaveCount(1)
-    await expect(bodyRows(page).first()).toContainText('Bayshore Financial')
+    await expect(bodyRows(page).first()).toContainText('Bayshore Foods')
   })
 
   test('after a pick, clicking the box again brings the quick picks back', async ({
@@ -64,7 +64,7 @@ test.describe('DataGrid, the search box', () => {
     await search(page).fill('bay')
     await search(page).press('Enter')
     await search(page).press('Backspace')
-    await expect(page.getByTitle('name is Bayshore Financial', { exact: true })).toHaveCount(0)
+    await expect(page.getByTitle('name is Bayshore Foods', { exact: true })).toHaveCount(0)
   })
 })
 
@@ -101,9 +101,37 @@ test.describe('DataGrid, the docked panel', () => {
     })
   }
 
-  test('nothing in the grid is cut off', async ({ story, page }) => {
+  for (const width of [1280, 1024, 820, 390]) {
+    test(`with the panel docked, nothing is cut off at ${width}px`, async ({ story, page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await story.open(id('everything'))
+      await expect(page.getByRole('region', { name: 'Filters' })).toBeVisible()
+      expect(await findCutOff(page)).toEqual([])
+      // A column header that loses its words to an ellipsis cannot be read.
+      const truncated = await findTruncated(page)
+      expect(
+        truncated.filter((line) => line.startsWith('header')),
+        'column headers',
+      ).toEqual([])
+      expect(
+        truncated.filter((line) => line.startsWith('panel')),
+        'text in the panel',
+      ).toEqual([])
+    })
+  }
+
+  test('the pin survives closing the panel, and unpinning floats it over the table', async ({
+    story,
+    page,
+  }) => {
     await story.open(id('everything'))
-    expect(await findCutOff(page)).toEqual([])
+    const panel = page.getByRole('region', { name: 'Filters' })
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await expect(panel).toHaveCount(0)
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await expect(page.getByRole('button', { name: /^Unpin filters/ })).toBeVisible()
+    await page.getByRole('button', { name: /^Unpin filters/ }).click()
+    await expect(page.getByRole('button', { name: 'Close filters' })).toBeVisible()
   })
 })
 
@@ -114,16 +142,13 @@ test.describe('DataGrid, selection limits', () => {
   }) => {
     await story.open(id('pick-one'))
     await expect(table(page).getByRole('checkbox')).toHaveCount(0)
-    await page.getByRole('radio', { name: 'Select Crestview Bank' }).check()
-    await expect(page.getByTestId('picked')).toContainText('Crestview Bank')
+    await page.getByRole('radio', { name: 'Select Crestview Builders' }).check()
+    await expect(page.getByTestId('picked')).toContainText('Crestview Builders')
     // A click anywhere on the row picks it.
-    await bodyRows(page)
-      .filter({ hasText: 'Capital Trust Bank' })
-      .getByText('Capital Trust Bank')
-      .click()
-    await expect(page.getByRole('radio', { name: 'Select Capital Trust Bank' })).toBeChecked()
-    await expect(page.getByRole('radio', { name: 'Select Crestview Bank' })).not.toBeChecked()
-    await expect(page.getByText('Capital Trust Bank selected')).toBeVisible()
+    await bodyRows(page).filter({ hasText: 'Capstone Travel' }).getByText('Capstone Travel').click()
+    await expect(page.getByRole('radio', { name: 'Select Capstone Travel' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Select Crestview Builders' })).not.toBeChecked()
+    await expect(page.getByText('Capstone Travel selected')).toBeVisible()
   })
 })
 

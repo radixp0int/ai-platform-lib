@@ -8,7 +8,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 export const Default: Story = {
-  args: { title: 'Runs', description: 'Workflows in Alderfinch Treasury.' },
+  args: { title: 'Runs', description: 'Workflows in Alderfinch Group.' },
 }
 
 /** A title alone, when the page needs no explaining. */
@@ -40,7 +40,7 @@ export const BesideAnAction: Story = {
       </button>
     </div>
   ),
-  args: { title: 'Ingestion', description: 'Documents and API sources for Alderfinch Treasury.' },
+  args: { title: 'Ingestion', description: 'Documents and API sources for Alderfinch Group.' },
 }
 
 /** A welcome line uses the same header with a longer, friendlier description. */
