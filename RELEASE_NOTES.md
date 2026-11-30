@@ -3,6 +3,61 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-29 — Components: the recipes’ smaller pieces are exported
+
+What the recipes drew for themselves is now components, each with stories and
+browser tests, so an app can take a piece without the screen. The recipes use
+them and look as they did.
+
+- **`ai-platform-lib`:** `LineChart` and `LineKey`, `BarList`, `ColumnChart`,
+  `RangePicker` (the Insights and Chat history date ranges, as one),
+  `GridCard`, `PageSection`, `LoadError`, `Meter`, `SplitBar` and `InfoLabel`.
+- **`ai-platform-lib/chat`:** `ConversationPanel`, `ConversationPreview`,
+  `ThreadHeader` and `ResumeList`.
+- **`ai-platform-lib/workflows`:** `WorkflowsPanel` and `WorkflowsFlyout`,
+  `RunBand` and `RunBandButton`, `LiveRunStrip`, `StepPreview` and
+  `CancelRunDialog`.
+- Data comes in as props: none of them knows the sample tenants, chats or runs.
+- Every module in the four component areas is exported, and
+  `tests/exports.test.ts` fails when one is not. README lists each new piece
+  with its folder and what it builds on.
+
+## 2026-11-29 — Show code: the whole example
+
+- **Every component story shows the code that draws it**, on its Docs page and
+  in a new **Code** panel: imports from the package, the host component with its
+  state, and the sample data, where it used to show a line such as
+  `<TenantsGrid />`. It is generated from the story files and type-checked
+  against the package (`.storybook/usage-code`, `tests/usage-code.test.ts`).
+  Recipes are not covered.
+- **New public exports** that those examples need: `SectionCard` (and
+  `SectionCardProps`) and `useInfinitePages` (with `FetchPage`) in
+  `ai-platform-lib`; `WireStep`, `WireStage`, `WireStepContent`, `WireStepKind`
+  and `WireStageStatus` in `ai-platform-lib/workflows`.
+
+## 2026-11-29 — Docs: READMEs and handbook brought up to date
+
+No library code changes. The pages below now describe the library as it is after
+the move to Finals 2.0.
+
+- **Handbook tables now draw.** On the MDX pages (Introduction, Structure,
+  Contracts, Configuration, Designs, Brand and Paging model) they showed as
+  lines of `|`. Storybook now reads them, and `tests/handbook.e2e.ts` checks
+  every MDX page.
+- **README:** the ten recipes with their routes and folders, a pointer to these
+  notes, and the `serve-storybook` script.
+- **Docs / Structure, Contracts, Configuration and Brand:** the recipe stories
+  and layout checks; `PageBand`, the side menu's panels, `SettingsDialog` and
+  `Toast`; the DataTable's row settings; the new colour tokens, and amber for
+  the edge of anything waiting on a person.
+- **Docs / Workflows:** the runs list and `RunGlance`, and which behaviour is a
+  host's rather than the run recipe's.
+- **DataTable README:** the Actions header, action visibility, rows that open
+  and row tones.
+- **Designs:** Mercury direction 2.0 is marked superseded, the DataGrid and
+  DataTable folders are listed, and the responsive guidance points at the checks
+  this repository has.
+
 ## 2026-11-29 — QueuedComposer: the composer and its queue in one piece
 
 - **New component:** `QueuedComposer` (and `QueuedComposerProps`) in

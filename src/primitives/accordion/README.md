@@ -37,4 +37,4 @@ Accessibility: each trigger is a native button inside a heading (`headingLevel`,
 
 Styling lives in `accordion.css` (imported by `src/styles.css`), inside `@layer components` so `className` utilities on any part still win. The motion is ThinkingBlock's (chat): a grid-row transition to the content's natural height. Reduced motion is honoured by the global rule in `brand/tokens.css`.
 
-Storybook: _Primitives / Core / Accordion_ — Basic, Rail, Disabled, Controlled, Customized, AlwaysOneOpen, Multiple, StatefulContent, Wizard. The design exploration that led here (three directions, a wizard in each) is the "Accordion directions" canvas.
+Storybook: _Primitives / Accordion_ — Basic, Rail, Disabled, Controlled, Customized, AlwaysOneOpen, Multiple, StatefulContent, Wizard. The design exploration that led here (three directions, a wizard in each) is the "Accordion directions" canvas.

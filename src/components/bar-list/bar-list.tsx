@@ -1,0 +1,53 @@
+import type { BarListProps, BarRow } from './types'
+
+/**
+ * Names, bars and values in rows: a ranking. With `onSelect` each row is a
+ * toggle button, pressed for `selected`.
+ */
+export function BarList({
+  label,
+  rows,
+  format = (n) => n.toLocaleString('en-US'),
+  selected,
+  onSelect,
+  nameWidth = '150px',
+}: BarListProps) {
+  const top = Math.max(1, ...rows.filter((r) => !r.rest).map((r) => r.value))
+  const grid = { gridTemplateColumns: `${nameWidth} minmax(0,1fr) 56px` }
+  const body = (row: BarRow) => (
+    <>
+      <span className="truncate text-ink">{row.name}</span>
+      <span
+        aria-hidden="true"
+        className={`h-3.5 rounded-r-[4px] ${row.rest ? 'bg-line' : 'bg-accent'}`}
+        style={{ width: `${Math.min(100, (row.value / top) * 100).toFixed(1)}%` }}
+      />
+      <span className="text-right font-bold text-ink-strong tabular-nums">{format(row.value)}</span>
+    </>
+  )
+  return (
+    <ul aria-label={label} className="flex flex-col" data-chart="bars">
+      {rows.map((row) => (
+        <li key={row.name}>
+          {onSelect ? (
+            <button
+              type="button"
+              aria-pressed={selected === row.name}
+              onClick={() => onSelect(row.name)}
+              className={`-mx-1.5 grid w-[calc(100%+12px)] items-center gap-3 rounded-control px-1.5 py-1.5 text-left text-[13px] transition hover:bg-tint/6 ${
+                selected === row.name ? 'bg-tint/8 font-bold' : ''
+              }`}
+              style={grid}
+            >
+              {body(row)}
+            </button>
+          ) : (
+            <div className="grid items-center gap-3 py-1.5 text-[13px]" style={grid}>
+              {body(row)}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

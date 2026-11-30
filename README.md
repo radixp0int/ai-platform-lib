@@ -1,7 +1,8 @@
 # ai-platform-lib
 
 The AI platform's component library, its brand and its designs. One package,
-one Storybook.
+one Storybook. What has changed, newest first, is in
+[RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ```sh
 npm install
@@ -13,7 +14,8 @@ npm run storybook        # http://localhost:6006
 ```
 brand/         the palettes, the Tailwind bridge, fonts — and stories that show them
 designs/       saved design canvases the library is built from
-docs/          the Storybook handbook: introduction, structure, contracts, release notes
+docs/          the Storybook handbook: introduction, structure, contracts, configuration,
+               workflows, designs, release notes
 public/        files Storybook serves as they are — `public/docs/` holds the sample documents
 src/
   primitives/  one control or one visual atom each
@@ -28,6 +30,28 @@ Every module is one folder: `index.ts`, `types.ts`, `<name>.tsx`,
 `<name>.stories.tsx`, `<name>.e2e.ts`, and optionally `<name>.test.tsx`. A module made of several components nests each secondary
 one in its own folder of the same shape. The rules for what goes in which tier
 are in Storybook under **Docs / Structure** (`docs/Structure.mdx`).
+
+## Recipes
+
+Whole screens on sample data, one Storybook entry each under **Recipes**, built
+from the Finals 2.0 designs. Each is drawn inside the shared app shell
+(`src/recipes/app-shell`), and none is exported from the package.
+
+| Recipe          | Where it is in the shell                               | Folder under `src/recipes/` |
+| --------------- | ------------------------------------------------------ | --------------------------- |
+| Overview        | `/t/<tenant>/home`                                     | `overview`                  |
+| Chat            | `/t/<tenant>/chat`                                     | `chat`                      |
+| Chat history    | `/t/<tenant>/chat/history`                             | `chat-history`              |
+| Ingestion       | `/t/<tenant>/ingestion`                                | `ingestion`                 |
+| Insights        | `/t/<tenant>/insights`                                 | `insights`                  |
+| Workflows       | `/t/<tenant>/workflows`                                | `workflows/runs-list`       |
+| Workflow detail | `/t/<tenant>/workflows/<id>`                           | `workflows/workflow-detail` |
+| Workflow run    | `/t/<tenant>/workflows/<id>/runs/<run>`                | `workflows/workflow-run`    |
+| Tenants         | `/tenants`                                             | `tenants`                   |
+| Settings        | a dialog, from the rail's Settings or the account menu | `settings`                  |
+
+Each has Default, Dark, Tablet (1024 wide) and Portrait (834 wide, dark)
+stories, plus its own states. The demo tenant is Alderfinch Group.
 
 ## Using it in an app
 
@@ -50,6 +74,39 @@ import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 
 React 19 is a peer dependency.
 
+Every module under `primitives`, `components`, `chat/components` and
+`workflows/components` is exported by one of the three entry points
+(`tests/exports.test.ts` holds that). Each one's Storybook page shows the code
+that draws it.
+
+### The recipes' pieces
+
+Recipes are not exported; the pieces they are built from are. These came out of
+the recipes in v1.0.0. To copy one into another repository, take its folder, the
+folders it builds on and theirs in turn, with `brand/` for the tokens.
+
+| Component                           | Import from                 | Folder under `src/`                      | Builds on                                                            |
+| ----------------------------------- | --------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| `LineChart`, `LineKey`              | `ai-platform-lib`           | `components/line-chart`                  | nothing else                                                         |
+| `BarList`                           | `ai-platform-lib`           | `components/bar-list`                    | nothing else                                                         |
+| `ColumnChart`                       | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                         |
+| `RangePicker`                       | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                       |
+| `GridCard`                          | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                         |
+| `PageSection`                       | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                            |
+| `LoadError`                         | `ai-platform-lib`           | `components/load-error`                  | button, empty-state                                                  |
+| `Meter`                             | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                         |
+| `SplitBar`                          | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                         |
+| `InfoLabel`                         | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                       |
+| `ConversationPanel`                 | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                            |
+| `ConversationPreview`               | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown |
+| `ThreadHeader`                      | `ai-platform-lib/chat`      | `chat/components/thread-header`          | nothing else                                                         |
+| `ResumeList`                        | `ai-platform-lib/chat`      | `chat/components/resume-list`            | link, section-label, chat assistant-avatar                           |
+| `WorkflowsPanel`, `WorkflowsFlyout` | `ai-platform-lib/workflows` | `workflows/components/workflows-panel`   | link, side-menu                                                      |
+| `RunBand`, `RunBandButton`          | `ai-platform-lib/workflows` | `workflows/components/run-band`          | breadcrumbs, segmented-control, workflow stage-progress              |
+| `LiveRunStrip`                      | `ai-platform-lib/workflows` | `workflows/components/live-run-strip`    | alert, button, icons, workflow stage-progress                        |
+| `StepPreview`                       | `ai-platform-lib/workflows` | `workflows/components/step-preview`      | button                                                               |
+| `CancelRunDialog`                   | `ai-platform-lib/workflows` | `workflows/components/cancel-run-dialog` | button, modal                                                        |
+
 ## Scripts
 
 | Command                       | What it does                                                              |
@@ -58,16 +115,17 @@ React 19 is a peer dependency.
 | `npm run build-storybook`     | Static Storybook in `storybook-static/`                                   |
 | `npm run typecheck`           | The library alone, then everything including stories                      |
 | `npm run lint`                | oxlint                                                                    |
-| `npm test`                    | The unit tests (`src/**/*.test.{ts,tsx}`), with Vitest in jsdom           |
+| `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`        |
 | `npm run test:watch`          | The unit tests again on every save                                        |
 | `npm run test:e2e`            | Every Playwright test, against the built Storybook                        |
 | `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)              |
-| `npm run test:e2e:stories`    | Every story renders, and every component has at least three               |
+| `npm run test:e2e:stories`    | Stories render, three per component, and handbook tables draw             |
 | `npm run test:e2e:ui`         | Playwright's UI, for watching and debugging a test                        |
 | `npm run format:check`        | Check formatting                                                          |
 | `npm run format`              | oxfmt                                                                     |
 | `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current` |
 | `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`            |
+| `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass              |
 
 ## Sample documents
 
@@ -109,9 +167,6 @@ React DOM; TypeScript resolves one React type identity across the linked source.
 The old library packages and Storybook setup have been removed from that repo.
 Its catalog commands forward here. The local dependency remains the selected
 setup; remote consumption and package publishing are deferred.
-
-Complete platform, workflow, and chat screens live in Storybook under
-**Recipes**. Recipes are excluded from the public entry points.
 
 For visual comparisons, capture a baseline from the base revision, then capture
 the candidate with `npm run screenshots` and run `npm run screenshots:compare`.

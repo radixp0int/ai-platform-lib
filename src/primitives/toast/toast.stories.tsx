@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { Button } from '../button'
 import { Toast } from './toast'
+import type { ToastProps } from './types'
 import { useToast } from './use-toast'
 
 const meta = {
@@ -39,17 +40,20 @@ export const CornerWithAction: Story = {
   args: { children: 'Source removed', action: { label: 'Undo', onClick: fn() } },
 }
 
-function Sender() {
+function Sender({ placement }: Pick<ToastProps, 'placement'>) {
   const { message, show } = useToast(1500)
   return (
     <>
       <Button size="sm" onClick={() => show('Downloaded sources.csv · 14 rows')}>
         Download
       </Button>
-      <Toast>{message}</Toast>
+      <Toast placement={placement}>{message}</Toast>
     </>
   )
 }
 
 /** `useToast` shows a message, then takes it away. */
 export const FromAButton: Story = { render: () => <Sender /> }
+
+/** The bottom live region is also present before the first message. */
+export const FromABottomButton: Story = { render: () => <Sender placement="bottom" /> }

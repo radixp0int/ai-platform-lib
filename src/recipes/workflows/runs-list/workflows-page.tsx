@@ -41,7 +41,7 @@ import { Pill, type PillTone } from '../../../primitives/pill'
 import { RunGlance } from '../../../workflows/components/run-glance'
 import { StageProgress } from '../../../workflows/components/stage-progress'
 import type { StageStatus } from '../../../workflows/components/types'
-import { GridCard } from '../../grid-card'
+import { GridCard } from '../../../components/grid-card'
 import { Toast, useToast } from '../../../primitives/toast'
 import {
   STATUS_LABEL,
@@ -58,7 +58,7 @@ import {
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
 import { plural } from '../../../lib/plural'
-import { CancelRunDialog } from '../cancel-run-dialog'
+import { CancelRunDialog } from '../../../workflows/components/cancel-run-dialog'
 
 export type WorkflowsPageProps = {
   /** The rows to list. Defaults to the ten authored workflows; `[]` is the empty state. */

@@ -1,6 +1,7 @@
 # Removed: the old side-menu boards
 
-A handoff note. Read **What to do** first.
+A handoff note from the time of the removal, kept for the record. The gist it
+links no longer opens (checked 29 November 2026); the boards are in git history.
 
 ## Why
 

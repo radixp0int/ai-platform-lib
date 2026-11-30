@@ -25,4 +25,14 @@ test.describe('Toast', () => {
     await expect(toast).toHaveText('Downloaded sources.csv · 14 rows')
     await expect(toast).toHaveText('', { timeout: 4000 })
   })
+
+  test('the bottom status is exposed before its first message', async ({ story }) => {
+    const root = await story.open('primitives-toast--from-a-bottom-button')
+    const toast = root.getByRole('status')
+    await expect(toast).toHaveText('')
+    await expect(toast).toHaveCSS('opacity', '0')
+    await root.getByRole('button', { name: 'Download' }).click()
+    await expect(toast).toHaveText('Downloaded sources.csv · 14 rows')
+    await expect(toast).toHaveText('', { timeout: 4000 })
+  })
 })

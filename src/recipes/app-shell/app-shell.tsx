@@ -47,7 +47,7 @@ import { ChatSpace } from '../chat/chat-space'
 import { SpaceUnavailablePage } from './pages/SpaceUnavailablePage'
 import { WORKFLOWS } from '../workflows/fixtures/workflows'
 import { WorkflowsRoute } from '../workflows/workflows-route'
-import { WorkflowsFlyout, WorkflowsPanel } from './menu-panels'
+import { WorkflowsFlyout, WorkflowsPanel } from '../../workflows/components/workflows-panel'
 import { PlatformContext, type PlatformValue } from './platform-context'
 
 /** How many tenants the switcher lists before "Load more". */
@@ -197,16 +197,19 @@ export function AppShell({
             workflows: {
               content: (
                 <WorkflowsPanel
-                  base={base}
                   workflows={runs.length ? WORKFLOWS : []}
-                  path={rest.split('?')[0]}
+                  hrefFor={(id) => `${base}/workflows/${id}`}
+                  allHref={`${base}/workflows`}
+                  currentId={/^\/workflows\/([^/?]+)/.exec(rest)?.[1]}
+                  allCurrent={rest.split('?')[0] === '/workflows'}
                   onNavigate={onNavigate}
                 />
               ),
               flyout: (
                 <WorkflowsFlyout
-                  base={base}
                   workflows={runs.length ? WORKFLOWS : []}
+                  hrefFor={(id) => `${base}/workflows/${id}`}
+                  allHref={`${base}/workflows`}
                   onNavigate={onNavigate}
                 />
               ),
