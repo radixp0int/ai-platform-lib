@@ -78,8 +78,9 @@ export function Conversation({
         <div ref={containerRef} className="h-full overflow-y-auto">
           {!inChat && landing ? (
             // The host lays the empty page out edge to edge; it still sits in
-            // the scroller, so a short window can reach all of it.
-            <div ref={contentRef} className="min-h-full">
+            // the scroller, so a short window can reach all of it. A column, so
+            // the host's page can take the full height with `flex-1`.
+            <div ref={contentRef} className="flex min-h-full flex-col">
               {landing(openingComposer)}
             </div>
           ) : (

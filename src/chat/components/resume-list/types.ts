@@ -16,4 +16,10 @@ export type ResumeListProps = {
   heading?: string
   /** The glyph before each row. Default the assistant's avatar. */
   icon?: (item: ResumeItem) => ReactNode
+  /**
+   * Fills the room it is given in a column, and shows only the first rows that
+   * fit whole — none, and no heading, when not even one does. For a page that
+   * should not scroll, such as a new chat. It keeps its own space above.
+   */
+  fit?: boolean
 }

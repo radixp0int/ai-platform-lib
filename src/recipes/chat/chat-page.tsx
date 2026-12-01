@@ -240,13 +240,20 @@ export function ChatPage({
               ) : undefined
             }
             landing={(composer) => (
-              <div className="relative">
+              <div className="relative flex flex-1 flex-col">
                 {settingsButton && (
-                  <div className="absolute top-3.5 right-3.5 z-10">{settingsButton}</div>
+                  // It sits on the navy band, so like the band's own buttons
+                  // it stays white in dark mode.
+                  <div className="absolute top-3.5 right-3.5 z-10 [--on-brand-solid:#ffffff]">
+                    {settingsButton}
+                  </div>
                 )}
                 <PageBand
                   align="center"
                   placement="middle"
+                  // A phone has no room for the trail over the greeting, and
+                  // the menu already leads Home.
+                  className="max-sm:[&_header_nav]:hidden"
                   breadcrumbs={[{ label: 'Overview', href: `${base}/home` }, { label: 'Use' }]}
                   title={`What should we work on, ${firstName}?`}
                   description={
@@ -255,24 +262,29 @@ export function ChatPage({
                       : 'It reads everything this tenant has connected: 14 sources, 1,171 documents.'
                   }
                 >
-                  <div className="mx-auto flex w-full max-w-[760px] flex-col gap-7">
-                    {/* Lifted over the band, the glass would show the navy
+                  <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col">
+                    <div className="flex flex-col gap-7 [@media(max-height:760px)]:gap-4">
+                      {/* Lifted over the band, the glass would show the navy
                       through; here it is the solid panel. */}
-                    <div className="[&_.glass]:bg-panel-solid">{composer}</div>
-                    {demo.flags.suggestions && (
-                      <div
-                        role="group"
-                        aria-label="Suggestions"
-                        className="flex flex-wrap justify-center gap-1.5"
-                      >
-                        {CHAT_SUGGESTIONS.map((text) => (
-                          <Button key={text} size="sm" onClick={() => chat.send(text)}>
-                            {text}
-                          </Button>
-                        ))}
-                      </div>
-                    )}
+                      <div className="[&_.glass]:bg-panel-solid">{composer}</div>
+                      {demo.flags.suggestions && (
+                        <div
+                          role="group"
+                          aria-label="Suggestions"
+                          // On a short phone the first three, which leaves room
+                          // for a chat to pick up.
+                          className="flex flex-wrap justify-center gap-1.5 max-sm:[@media(max-height:700px)]:[&>*:nth-child(n+4)]:hidden"
+                        >
+                          {CHAT_SUGGESTIONS.map((text) => (
+                            <Button key={text} size="sm" onClick={() => chat.send(text)}>
+                              {text}
+                            </Button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     <ResumeList
+                      fit
                       items={PICK_UP.map((c) => ({
                         id: c.id,
                         title: c.title,

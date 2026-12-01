@@ -46,11 +46,62 @@ test.describe('Recipes/Chat', () => {
     })
   }
 
+  for (const [width, height] of [
+    [1512, 860],
+    [1440, 800],
+    [1366, 650],
+    [1280, 600],
+    [1024, 768],
+    [834, 1112],
+    [390, 745],
+    [375, 667],
+  ]) {
+    test(`a new chat fits a ${width} × ${height} window without scrolling`, async ({
+      story,
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await story.open('recipes-chat--default')
+      const heading = page.getByRole('heading', { level: 1, name: /What should we work on/ })
+      const scroller = heading.locator('xpath=ancestor::div[contains(@class,"overflow-y-auto")][1]')
+      await expect.poll(() => scroller.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0)
+      const suggestions = page.getByRole('group', { name: 'Suggestions' }).getByRole('button')
+      await expect(suggestions.last()).toBeInViewport({ ratio: 1 })
+      // Whatever is offered to pick up is whole.
+      for (const row of await page
+        .getByRole('region', { name: 'Pick up where you left off' })
+        .getByRole('link')
+        .all()) {
+        await expect(row).toBeInViewport({ ratio: 1 })
+      }
+    })
+  }
+
+  for (const [width, height] of [
+    [360, 640],
+    [375, 667],
+    [390, 745],
+  ]) {
+    test(`on a ${width} × ${height} phone a new chat still offers a chat to pick up`, async ({
+      story,
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await story.open('recipes-chat--default')
+      const pickUp = page.getByRole('region', { name: 'Pick up where you left off' })
+      await expect(pickUp.getByRole('link').first()).toBeInViewport({ ratio: 1 })
+      // The trail gives its room to the page.
+      await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeHidden()
+    })
+  }
+
   test('a new chat opens at its top; a question takes the thread to its foot', async ({
     story,
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 640 })
+    // Too short a window for the page, so it scrolls. Wide enough that the
+    // Chat panel sits beside the page rather than over it.
+    await page.setViewportSize({ width: 1280, height: 420 })
     await story.open('recipes-chat--default')
     const heading = page.getByRole('heading', { level: 1, name: /What should we work on, John\?/ })
     await expect(heading).toBeInViewport()
@@ -300,5 +351,11 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog(page)).toHaveCount(0)
+  })
+
+  test('in dark mode ⋯ on a new chat is white on the navy band', async ({ story, page }) => {
+    await page.setViewportSize({ width: 390, height: 745 })
+    await story.open('recipes-chat--default', { mode: 'dark' })
+    await expect(more(page)).toHaveCSS('color', 'rgb(255, 255, 255)')
   })
 })

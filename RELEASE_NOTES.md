@@ -3,6 +3,24 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-30 — A new chat fits its window
+
+- **Recipes/Chat:** a new chat no longer scrolls on common desktop, tablet and
+  upright phone sizes. On a short window the navy band gives up the space under
+  its words, the gaps close up, and “Pick up where you left off” shows only the
+  chats that fit whole. A phone on its side still scrolls.
+- **Recipes/Chat** on a phone: the trail over the greeting is left out, and a
+  short phone offers three suggestions, so a chat to pick up shows under them.
+- **Recipes/Chat** in dark mode: the ⋯ button on a new chat was dark on the navy
+  band. It is white.
+- **`ResumeList`** (Chat/Components/ResumeList): new **`fit`**. The list fills
+  the room left in a column and shows only the first rows that fit whole, and
+  nothing when not even one does. New story: **Fit**.
+- **`PageBand`** (Components/Page band): with `placement="middle"` the band is
+  shorter on a short window, and the page body takes the height left over, so a
+  child can fill it.
+- **`Conversation`:** an `emptyState` can fill the height of the thread.
+
 ## 2026-11-30 — New chat is a pen
 
 - **Icons** (Primitives/Icons): new **`ComposeIcon`**, a pen on a line.

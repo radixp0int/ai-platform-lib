@@ -60,7 +60,8 @@ export type PageBandProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
    * Where what is lifted over the band sits. `top` keeps the band as short as its
    * words. `middle` grows the band with the window, so the first thing lifted
    * over it sits in the middle of the screen: for a page that starts on one box,
-   * such as a new chat. Defaults to `top`.
+   * such as a new chat. There the page body also takes the height left over, so
+   * a child can fill it. Defaults to `top`.
    */
   placement?: 'top' | 'middle'
   /**

@@ -8,12 +8,15 @@ const column = 'mx-auto w-full max-w-[1180px] px-8 max-md:px-4'
 // app's top bar), and never closer to the top than the words need. The words keep
 // their distance from the foot, so they move down with what is lifted over it.
 const PLACE = {
-  top: { band: 'pb-16', column: '', words: '', body: '-mt-11' },
+  top: { root: '', band: 'pb-16', column: '', words: '', body: '-mt-11 pb-12' },
+  // On a short window the band gives up the space under its words first, so
+  // what is lifted over it stays near the middle and the page can still fit.
   middle: {
-    band: 'flex min-h-[max(21.25rem,calc(40.5svh-1.5rem))] flex-col pb-[12.5rem] max-md:pb-32',
+    root: 'flex-1',
+    band: 'flex min-h-[max(15rem,calc(40.5svh-1.5rem))] flex-col pb-[clamp(5.5rem,calc(50svh-15.625rem),12.5rem)] max-md:pb-[clamp(5.5rem,calc(50svh-15.625rem),8rem)]',
     column: 'flex flex-1 flex-col',
     words: 'mt-auto',
-    body: '-mt-16',
+    body: '-mt-16 flex flex-1 flex-col pb-4',
   },
 }
 
@@ -100,7 +103,7 @@ export function PageBand({
   // where dark mode turns --on-brand-solid into a deep ink. That keeps
   // Button's `inverse` legible here.
   return (
-    <div className={`flex flex-col ${className}`}>
+    <div className={`flex flex-col ${place.root} ${className}`}>
       <header
         className={`bg-brand-900 pt-6 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line dark:bg-panel-solid ${place.band}`}
         {...rest}
@@ -192,7 +195,7 @@ export function PageBand({
           )}
         </div>
       </header>
-      {children && <div className={`relative pb-12 ${place.body} ${column}`}>{children}</div>}
+      {children && <div className={`relative ${place.body} ${column}`}>{children}</div>}
     </div>
   )
 }
