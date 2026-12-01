@@ -19,10 +19,18 @@ async function fromAccountMenu({ canvasElement }: { canvasElement: HTMLElement }
   await page.findByRole('dialog', { name: 'Settings' })
 }
 
+/** Opens Settings from ⋯ in the Chat panel's heading, on Answer features. */
+async function fromChat({ canvasElement }: { canvasElement: HTMLElement }) {
+  const page = within(canvasElement.ownerDocument.body)
+  await userEvent.click(await page.findByRole('button', { name: 'Chat settings' }))
+  await page.findByRole('dialog', { name: 'Settings' })
+}
+
 /**
- * The one Settings dialog, over the chat page: Profile and look, and Answer
- * features with its live preview. The rail's Settings item opens it on the
- * first; the account menu opens it on either.
+ * The one Settings dialog. On the chat page it holds Profile and look, and
+ * Answer features with its live preview: the Chat panel's ⋯ opens it on the
+ * second, the rail's Settings item on the first, the account menu on either.
+ * Away from the chat page it is Profile and look alone.
  */
 const meta = {
   title: 'Recipes/Settings',
@@ -38,6 +46,12 @@ export const Default: Story = {}
 
 /** Answer features, opened from the account menu. */
 export const Features: Story = { play: fromAccountMenu }
+
+/** Answer features, opened from the chat panel's ⋯. */
+export const FromChat: Story = { play: fromChat }
+
+/** On Home: no Answer features, from the rail or the account menu. */
+export const AwayFromChat: Story = { args: { initialPath: `/t/${DEFAULT_TENANT_ID}/home` } }
 
 export const Dark: Story = { globals: { mode: 'dark' } }
 

@@ -44,8 +44,6 @@ metadata. `onSearchGroup` receives a debounced query; the host answers with
 replacement values. The component does not filter those results again, because
 the endpoint may match fields that are not shown in the label. Paging metadata
 also selects lookup mode when `mode` is omitted, for existing consumers.
-`FACET_LOOKUP_THRESHOLD` remains exported for compatibility but no longer picks
-loading strategy.
 
 The host must cancel or discard stale search responses and deduplicate page
 requests. Keep lookup callbacks stable. `loaded` counts fetched matches, not

@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 type UseStickToBottomOptions = {
   /** How close to the bottom (in px) still counts as "at the bottom". */
   threshold?: number
+  /**
+   * False while there is nothing to follow, such as an empty chat's opening
+   * page: the region is read from its top, and growth leaves it there. Turning
+   * it on goes to the bottom and follows from then. Defaults to true.
+   */
+  follow?: boolean
 }
 
 /**
@@ -42,7 +48,7 @@ function jumpToBottom(el: HTMLElement) {
 /** How long a smooth jump gets before following resumes — see scrollToBottom. */
 const SMOOTH_SETTLE_MS = 600
 
-export function useStickToBottom({ threshold = 120 }: UseStickToBottomOptions = {}) {
+export function useStickToBottom({ threshold = 120, follow = true }: UseStickToBottomOptions = {}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const [atBottom, setAtBottom] = useState(true)
@@ -92,6 +98,18 @@ export function useStickToBottom({ threshold = 120 }: UseStickToBottomOptions = 
     }, SMOOTH_SETTLE_MS)
   }, [])
 
+  // Read by the observer below. A layout effect, so it is current before the
+  // observer hears about the growth that came with the change.
+  const followRef = useRef(follow)
+  useLayoutEffect(() => {
+    followRef.current = follow
+    if (follow) return scrollToBottom()
+    const el = containerRef.current
+    if (!el) return
+    el.scrollTop = 0
+    lastTopRef.current = 0
+  }, [follow, scrollToBottom])
+
   // Track the reader's own scrolling — this is what lets a manual scroll up
   // opt out of the auto-follow below, and back in by returning to the bottom.
   //
@@ -132,7 +150,7 @@ export function useStickToBottom({ threshold = 120 }: UseStickToBottomOptions = 
     const el = containerRef.current
     if (!content || !el) return
     const ro = new ResizeObserver(() => {
-      if (!atBottomRef.current || settlingRef.current) return
+      if (!followRef.current || !atBottomRef.current || settlingRef.current) return
       jumpToBottom(el)
       lastTopRef.current = el.scrollTop
     })

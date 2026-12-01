@@ -5,14 +5,9 @@ export type TabsActivationMode = 'automatic' | 'manual'
 /**
  * `line` (default) underlines the selected tab with a rounded brand bar;
  * `segmented` raises it out of a tinted track, for switching views of one
- * thing. `contained` is the old name for `segmented`.
+ * thing.
  */
-export type TabsListVariant =
-  | 'line'
-  | 'segmented'
-  | 'unstyled'
-  /** @deprecated Use `segmented`. */
-  | 'contained'
+export type TabsListVariant = 'line' | 'segmented' | 'unstyled'
 
 export type TabsProps = Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> & {
   value?: string | null

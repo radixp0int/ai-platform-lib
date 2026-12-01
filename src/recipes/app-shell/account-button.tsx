@@ -7,7 +7,8 @@ export function AccountButton({
   onOpenFeatureToggles,
 }: {
   onOpenUserSettings: () => void
-  onOpenFeatureToggles: () => void
+  /** Given on the chat page only. Left out, the menu has no Feature toggles. */
+  onOpenFeatureToggles?: () => void
 }) {
   return (
     <AccountMenu
@@ -21,13 +22,17 @@ export function AccountButton({
           icon: <UserIcon width={16} height={16} />,
           onSelect: onOpenUserSettings,
         },
-        {
-          id: 'features',
-          label: 'Feature toggles',
-          hint: 'What a chat response shows',
-          icon: <SlidersIcon width={16} height={16} />,
-          onSelect: onOpenFeatureToggles,
-        },
+        ...(onOpenFeatureToggles
+          ? [
+              {
+                id: 'features',
+                label: 'Feature toggles',
+                hint: 'What a chat response shows',
+                icon: <SlidersIcon width={16} height={16} />,
+                onSelect: onOpenFeatureToggles,
+              },
+            ]
+          : []),
       ]}
       footer={
         <>

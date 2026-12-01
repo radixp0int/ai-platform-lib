@@ -27,6 +27,7 @@ export function AskedOverStrip({
   scope,
   current,
   onRestore,
+  unit = 'items',
   density = 'comfortable',
   className = '',
 }: AskedOverStripProps) {
@@ -39,7 +40,7 @@ export function AskedOverStrip({
 
   const preview = scope.chips.slice(0, PREVIEW[density]).map(chipText)
   const rest = scope.chips.length - preview.length
-  const items = `${scope.total.toLocaleString()} ${scope.total === 1 ? 'item' : 'items'}`
+  const counted = `${scope.total.toLocaleString()} ${scope.total === 1 ? unit.slice(0, -1) : unit}`
 
   if (!open) {
     return (
@@ -47,7 +48,7 @@ export function AskedOverStrip({
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={false}
-        aria-label={`Filters used: ${items}${changed ? ', changed since' : ''}`}
+        aria-label={`Filters used: ${counted}${changed ? ', changed since' : ''}`}
         className={`flex max-w-[82%] items-center gap-1.5 rounded-control border px-2.5 py-0.5 transition ${
           changed
             ? 'border-caution-line bg-caution-surface hover:bg-caution-surface/70'
@@ -58,7 +59,7 @@ export function AskedOverStrip({
         {/* The count and the overflow never truncate: they are the half that
             says whether the answer above is worth anything. Only the labels
             in the middle give way. */}
-        <span className="shrink-0 text-[11px] font-semibold text-ink tabular-nums">{items}</span>
+        <span className="shrink-0 text-[11px] font-semibold text-ink tabular-nums">{counted}</span>
         {preview.length > 0 && (
           <span className="min-w-0 truncate text-[11px] text-ink-soft">
             · {preview.join(' · ')}
@@ -82,7 +83,7 @@ export function AskedOverStrip({
       <div className="mb-2 flex items-center gap-1.5">
         <FunnelIcon width={12} height={12} className="shrink-0 text-accent-fg" />
         <span className="flex-1 text-[11.5px] font-semibold text-ink-strong">
-          Searched over <span className="tabular-nums">{items}</span>
+          Searched over <span className="tabular-nums">{counted}</span>
         </span>
         {changed && (
           <span className="rounded-control border border-caution-line bg-caution-surface px-1.5 py-px text-[9.5px] font-bold tracking-wide text-caution uppercase">

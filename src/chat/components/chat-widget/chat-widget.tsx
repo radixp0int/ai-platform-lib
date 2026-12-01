@@ -14,6 +14,7 @@ import type {
   ComposerFeatures,
   SidePanel,
   Source,
+  ScopeUnit,
 } from '../../engine/types'
 import {
   AssistantAvatar,
@@ -94,6 +95,8 @@ export type WidgetScope = {
   /** In force now, for the "changed since" badge. */
   chips?: AskedOverChip[]
   onRestore?: (scope: AskedOverScope) => void
+  /** What a recorded scope’s count is of. Defaults to `items`. */
+  unit?: ScopeUnit
 }
 
 const ALL_FEATURES: ComposerFeatures = {}
@@ -292,6 +295,7 @@ export function ChatWidget({
                 <WidgetPanel
                   scopeChips={scope.chips}
                   onRestoreScope={scope.onRestore}
+                  scopeUnit={scope.unit}
                   messages={messages}
                   busy={busy}
                   expanded={expanded}

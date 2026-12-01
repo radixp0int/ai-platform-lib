@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Tenant } from '../../fixtures/platform/tenants'
 import type { Run, Task } from '../../fixtures/platform/work'
+import type { DemoSettingsSection } from '../settings/settings-dialog'
 
 /** What the shell hands the pages it hosts. */
 export type PlatformValue = {
@@ -14,6 +15,8 @@ export type PlatformValue = {
   tasks: Task[]
   /** Client-side navigation, for buttons that are not anchors. */
   go: (href: string) => void
+  /** Opens Settings on a section. `features` exists on the chat page only. */
+  openSettings: (section: DemoSettingsSection) => void
 }
 
 export const PlatformContext = createContext<PlatformValue | null>(null)

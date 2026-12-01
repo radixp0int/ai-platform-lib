@@ -401,6 +401,7 @@ export function PanelAction({
       type="button"
       onClick={action.onSelect}
       aria-label={action.label}
+      aria-haspopup={action.hasPopup}
       title={action.label}
       className={quiet}
     >

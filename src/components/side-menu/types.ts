@@ -43,6 +43,8 @@ export type SideMenuAction = {
   icon?: ReactNode
   href?: string
   onSelect?: () => void
+  /** The button opens a dialog, and says so to assistive technology. */
+  hasPopup?: 'dialog'
 }
 
 /** What the panel beside the rail holds while one app is the one you are in. */

@@ -7,8 +7,6 @@ import type { FacetGroup, FacetValue } from './types'
 
 /** Below this many values a filter field costs more than it saves. */
 export const FACET_SEARCH_THRESHOLD = 8
-/** @deprecated Cardinality no longer chooses loading strategy. Retained for hosts. */
-export const FACET_LOOKUP_THRESHOLD = 2000
 /** Select-all past this many values offers a query chip instead. */
 export const FACET_SELECT_ALL_CAP = 500
 /** Past this many rendered rows the group switches to a virtual window. */

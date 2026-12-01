@@ -1,5 +1,10 @@
 import { type ReactNode } from 'react'
-import { type AskedOverChip, type AskedOverScope, type Message } from '../../engine/types'
+import {
+  type AskedOverChip,
+  type AskedOverScope,
+  type Message,
+  type ScopeUnit,
+} from '../../engine/types'
 import type { QueueControls } from '../queued-composer'
 import type { MarkdownQuoteStyle } from '../markdown'
 
@@ -8,10 +13,15 @@ export type ConversationProps = QueueControls &
   Required<Pick<QueueControls, 'suggestions'>> & {
     disclaimer?: string
     greeting?: ReactNode
+    /** Controls of your own in the composer's row, before and after the first
+     *  message: a `SourcePicker`, say. */
+    composerTools?: ReactNode
     messages: Message[]
     /** Filters in force now — a question recorded under different ones says so. */
     scopeChips?: AskedOverChip[]
     onRestoreScope?: (scope: AskedOverScope) => void
+    /** What a recorded scope’s count is of. Defaults to `items`. */
+    scopeUnit?: ScopeUnit
     onRetry: (id: number) => void
     /** Demo toggle: the copy / regenerate / vote row under a finished answer. */
     showActions?: boolean

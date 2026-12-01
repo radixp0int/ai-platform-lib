@@ -1,0 +1,182 @@
+# Upgrading a copy of the library
+
+For a repository that forked `ai-platform-lib`, or copied components out of it,
+at an earlier point. This page says **what you have to change** to take the
+current code. What was added, and how it looks, is in the release notes
+(`RELEASE_NOTES.md`; **Docs / Release notes** in Storybook).
+
+The lists of removed exports and props were checked by comparing the public API
+of the three entry points at every merge to `main`.
+
+## Find your starting point
+
+Take the first row that is true of your copy.
+
+| Your copy                          | Taken           | Do these sections                   |
+| ---------------------------------- | --------------- | ----------------------------------- |
+| `Select` takes `<option>` children | before 22 Oct   | all of them, from **Before 22 Oct** |
+| `SideMenu` takes `mode`            | before 23 Oct   | from **Before 23 Oct**              |
+| `src/components/filter-bar` exists | before 14 Nov   | from **Before 27 Oct**              |
+| `package.json` says `0.0.0`        | before v1.0.0   | from **14 to 29 Nov**               |
+| `package.json` says `1.0.0`        | before v1.1.0   | from **v1.0.0 to v1.1.0**           |
+| `package.json` says `1.1.0`        | v1.1.0 or later | **Since v1.1.0**                    |
+
+Dates are 2026. Work through the sections in order; each assumes the ones above
+it are done.
+
+## How to bring code over
+
+Add the library as a remote, so you can read exactly what changed.
+
+```sh
+git remote add library https://github.com/radixp0int/ai-platform-lib.git
+git fetch library --tags
+```
+
+- **A fork:** merge or rebase onto `library/main`, then fix what the sections
+  below list. `npm run typecheck` finds almost all of it.
+- **Copied folders:** copy a component's whole folder again, with the folders it
+  builds on (the table in `README.md`, "The recipes' pieces", lists them for
+  the larger pieces). To see what changed in one since you took it:
+
+  ```sh
+  git diff v1.0.0 library/main -- src/chat/components/composer
+  ```
+
+  If you edited your copy, apply that diff by hand. Use the commit you copied
+  from in place of `v1.0.0` if yours is older.
+
+- **Styles:** if you keep your own copy of `brand/`, `src/styles.css`,
+  `src/chat/chat.css` or `src/workflows/workflows.css`, take the new versions
+  with the components. See the tokens under **14 to 29 Nov**.
+
+The three entry points, the stylesheet paths and the package's dependencies are
+the same as in the first commit. You have nothing new to install.
+
+## Before 22 Oct
+
+- **`Select`** is the library's own listbox, not a native `<select>`.
+  - Pass `options` (`{ value, label, disabled?, group?, textValue? }`) in place
+    of `<option>` children. `options` is required; use `group` where you used
+    `<optgroup>`.
+  - `onChange` receives the chosen **value**, not a change event.
+  - Native `<select>` attributes are gone. Check any you passed against
+    `src/primitives/select/types.ts`.
+- **`RunGraph`** has two new required fields: `io` (each step's inputs and
+  outputs, by step id) and `inputs` (the values the run started with). If you
+  build a `RunGraph` yourself, add `io: {}` and `inputs: {}` at least.
+
+## Before 23 Oct
+
+The side menu became a rail of apps beside a panel.
+
+- **`SideMenu`:** `rail` is required. `mode`, `openIds`, `onOpenIdsChange` and
+  the `SideMenuMode` type are gone. `sections` and `activeId` are unchanged.
+- **`ChatMenu`:** `embedded` is gone. To put the chat list in a panel of your
+  own, use `ChatMenuBody`.
+- **`RunSidebar`:** `appName` is gone.
+- Copied on 22 Oct only: `MenuBadge`, `RunOutline` and `RunOutlineRail` no
+  longer exist. Use `SideMenu` and `RunSidebar`.
+
+## Before 27 Oct
+
+- **`BreadcrumbLink`** is a `Link`: `href` is required, and a client-side router
+  hears the click through `NavigateProvider`.
+- The `BreadcrumbTrail` component is gone (it could only be imported by path).
+  Use `<Breadcrumbs items={…} />`, with `aria-label` in place of `label`.
+- A step without an `href` is plain text; only the last step is marked current.
+
+## 14 to 29 Nov
+
+Required changes:
+
+- **`FilterBar` is replaced by `DataGrid`** (14 Nov). `FilterBar`,
+  `FilterBarProps`, `FilterBarLabels`, `FilterStyle` and `filterStyle` are
+  gone. Put the old `FilterBar` props on `DataGrid`, rename `label` to
+  `searchLabel`, `showHeader` to `showSearch` and `title` to `panelTitle`, drop
+  `filterStyle`, and move your `DataTable` props onto the same element. Import
+  `FilterTerm` and `FilterTermField` from `components/data-grid`.
+- **Whole label sets only:** `DataTableLabels` gained `selectedOf`,
+  `selectedOne`, `errorTitle`, `retry`, `rowAction` and `moreActions`
+  (`DataGridLabels` the last two). The `labels` prop takes a part of the set, so
+  you only need these if your code builds all of it.
+- **Tokens**, if you keep your own `brand/`: `--color-rail-accent`,
+  `--color-quote-tint`, `--color-on-brand-attention` and, from 21 Oct,
+  `--animate-orb-talk`, with the variables behind them in `brand/brand.css`.
+
+Behaviour to check:
+
+- Below 1200px the side menu's panel slides over the page, and starts shut.
+- `PalettePicker`, `HighlightPicker` and `FeatureToggles` were redrawn.
+- The old recipe stories were replaced by one recipe per screen under
+  `src/recipes/`. Recipes were never exported. The sample data changed to vendor
+  and supplier examples, so story ids and sample ids changed: this matters if
+  your tests use the fixtures. The scripts `test:tablet-workflow` and
+  `test:static-workflows` are gone.
+- v1.0.0 (29 Nov) made the recipes' smaller pieces into exported components,
+  such as `LineChart`, `ConversationPanel`, `ThreadHeader` and `RunBand`.
+
+## v1.0.0 to v1.1.0
+
+### Required changes
+
+Old names that had been marked deprecated are removed. v1.1.0 is numbered as a
+minor release, so check this table before taking it.
+
+| If you have                           | Change it to                                                       |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `<CodeEditor lineNumbers={false}>`    | `options={{ lineNumbers: 'off' }}`                                 |
+| `<CodeEditor statusBar={false}>`      | `options={{ statusBar: false }}`                                   |
+| `<TabsList variant="contained">`      | `variant="segmented"`                                              |
+| `<Alert bordered>`                    | delete `bordered`; it drew nothing                                 |
+| an import of `FACET_LOOKUP_THRESHOLD` | delete it; for remote search give the facet group `mode: 'lookup'` |
+
+`lineNumbers={true}` and `statusBar={true}` were the defaults: delete them.
+
+### Behaviour to check
+
+- **`ChatMessage`** with `showActions={false}` still shows the time of a message
+  that has a `trace`. To hide it, delete `trace` from the message.
+- **`Conversation`:** an empty chat opens at its top, where it used to scroll to
+  the bottom. `useStickToBottom` and `useFollowedThread` take `follow: false`.
+- **Icons:** every New chat control draws the pen, `ComposeIcon`, including
+  `ChatMenu` and the widget's header. The composer's attach button is a
+  paperclip.
+- **`SideTabRail`:** its edge runs the rail's full height.
+
+### Folders to copy again
+
+Under `src/`:
+
+| Area       | Folders                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chat       | `chat/components/` `asked-over`, `chat-menu`, `chat-message`, `chat-widget`, `composer`, `conversation`, `queued-composer`, `resume-list`; `chat/engine`; `chat/index.ts` |
+| New        | `chat/components/source-picker`                                                                                                                                           |
+| Components | `components/` `code-editor`, `facet-filters`, `page-header`, `side-menu`, `side-tabs`                                                                                     |
+| Primitives | `primitives/` `alert`, `icons`, `tabs`                                                                                                                                    |
+| Hooks      | `hooks/useStickToBottom.ts`                                                                                                                                               |
+
+`chat/engine` goes with `source-picker`, `asked-over`, `conversation` and
+`chat-message`: they share its `ScopeUnit` type.
+
+### Worth taking
+
+All optional, and nothing breaks without them.
+
+- `SourcePicker`: choose what a question reads, from the composer.
+- `tools` on `Composer` and `QueuedComposer`, and `composerTools` on
+  `Conversation`, for controls of your own.
+- `placement="middle"` on `PageBand`, for a page that starts on one box.
+- `fit` on `ResumeList`: only the rows that fit whole.
+- `InSideMenu`'s `action` can be a list of buttons, and
+  `useSideMenuHeadingShown` says whether they are on screen.
+
+## Since v1.1.0
+
+Nothing to change yet.
+
+## Keeping this page current
+
+When a change removes or renames an export or a prop, or changes what existing
+code does, add it under **Since v1.1.0**. At a release, give that section the
+version it led to and start a new one.
