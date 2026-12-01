@@ -9,9 +9,7 @@ Click an image to open it full size.
   left to scroll. The canvas view fits one window.
 - These are the designs, not the built library. Storybook’s **Recipes** are the
   built pages.
-- Two images differ from the canvas as drawn: Settings shows its dialog at full
-  height, and on Insights the two error panels are stacked (side by side, the
-  chart ran over the table).
+- Settings differs from the canvas as drawn: its dialog is shown at full height.
 - The data is sample data.
 
 ## Landing
