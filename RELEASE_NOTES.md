@@ -3,6 +3,20 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-11-30 — An upgrade guide, design screenshots and old names removed
+
+- **Docs / Upgrading** (`UPGRADING.md`, new): what a fork, or a repository that
+  copied components, has to change to take the current code, from each earlier
+  starting point.
+- **`designs/pages/`** (new): full-length screenshots of the Finals 2.0 designs,
+  light and dark, for reading and sharing.
+- **Breaking:** names marked deprecated are removed. **`CodeEditor`**:
+  `lineNumbers` and `statusBar` (use `options`). **`TabsList`**: the
+  `contained` variant (use `segmented`). **`Alert`**: `bordered`, which drew
+  nothing. **`FacetFilters`**: `FACET_LOOKUP_THRESHOLD`.
+- The old side menu screenshots in `docs/screenshots/`, which nothing showed,
+  are deleted.
+
 ## 2026-11-30 — A new chat fits its window
 
 - **Recipes/Chat:** a new chat no longer scrolls on common desktop, tablet and

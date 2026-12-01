@@ -2,7 +2,8 @@
 
 The AI platform's component library, its brand and its designs. One package,
 one Storybook. What has changed, newest first, is in
-[RELEASE_NOTES.md](RELEASE_NOTES.md).
+[RELEASE_NOTES.md](RELEASE_NOTES.md). If you forked the library or copied from
+it earlier, [UPGRADING.md](UPGRADING.md) says what to change.
 
 ```sh
 npm install
@@ -15,7 +16,7 @@ npm run storybook        # http://localhost:6006
 brand/         the palettes, the Tailwind bridge, fonts — and stories that show them
 designs/       saved design canvases the library is built from
 docs/          the Storybook handbook: introduction, structure, contracts, configuration,
-               workflows, designs, release notes
+               workflows, designs, release notes, upgrading
 public/        files Storybook serves as they are — `public/docs/` holds the sample documents
 src/
   primitives/  one control or one visual atom each
