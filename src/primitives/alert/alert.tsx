@@ -69,7 +69,6 @@ export function Alert({
   tone = 'info',
   variant = 'panel',
   title,
-  bordered: _bordered,
   layout = 'stack',
   children,
   items,
