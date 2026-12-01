@@ -18,7 +18,8 @@ Take the first row that is true of your copy.
 | `SideMenu` takes `mode`            | before 23 Oct   | from **Before 23 Oct**              |
 | `src/components/filter-bar` exists | before 14 Nov   | from **Before 27 Oct**              |
 | `package.json` says `0.0.0`        | before v1.0.0   | from **14 to 29 Nov**               |
-| `package.json` says `1.0.0`        | v1.0.0 or later | **Since v1.0.0**                    |
+| `package.json` says `1.0.0`        | before v1.1.0   | from **v1.0.0 to v1.1.0**           |
+| `package.json` says `1.1.0`        | v1.1.0 or later | **Since v1.1.0**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -115,11 +116,12 @@ Behaviour to check:
 - v1.0.0 (29 Nov) made the recipes' smaller pieces into exported components,
   such as `LineChart`, `ConversationPanel`, `ThreadHeader` and `RunBand`.
 
-## Since v1.0.0
+## v1.0.0 to v1.1.0
 
 ### Required changes
 
-Old names that had been marked deprecated are removed.
+Old names that had been marked deprecated are removed. v1.1.0 is numbered as a
+minor release, so check this table before taking it.
 
 | If you have                           | Change it to                                                       |
 | ------------------------------------- | ------------------------------------------------------------------ |
@@ -169,8 +171,12 @@ All optional, and nothing breaks without them.
 - `InSideMenu`'s `action` can be a list of buttons, and
   `useSideMenuHeadingShown` says whether they are on screen.
 
+## Since v1.1.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.0.0**. At a release, give that section the
+code does, add it under **Since v1.1.0**. At a release, give that section the
 version it led to and start a new one.

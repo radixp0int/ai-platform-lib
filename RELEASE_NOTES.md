@@ -3,6 +3,20 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.1.0 — 2026-12-01
+
+The second tagged release (`v1.1.0` on `main`). Everything in the entries below,
+down to v1.0.0, is in it.
+
+- **Chat:** a new chat’s box is in the middle of the screen and the page fits its
+  window. The new **`SourcePicker`** chooses what a question reads, chat settings
+  open from ⋯ in the Chat panel, and every New chat control draws the pen.
+- **`SideTabRail`:** the rail’s edge runs its full height.
+- **For forks:** **Docs / Upgrading** says what to change, and `designs/pages/`
+  holds screenshots of the designs.
+- **Breaking, in a minor release:** names that had been marked deprecated are
+  removed. Read **Docs / Upgrading** before taking this version.
+
 ## 2026-11-30 — An upgrade guide, design screenshots and old names removed
 
 - **Docs / Upgrading** (`UPGRADING.md`, new): what a fork, or a repository that
