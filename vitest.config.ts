@@ -30,10 +30,10 @@ export default defineConfig({
       // it, so commit the change this file picks up after you add tests. Keep
       // the thresholds literal numbers, or it cannot find them to rewrite.
       thresholds: {
-        lines: 53,
-        statements: 52,
-        functions: 48,
-        branches: 52,
+        lines: 83,
+        statements: 82,
+        functions: 74,
+        branches: 75,
         autoUpdate: (reached) => Math.floor(reached),
       },
       provider: 'v8',
@@ -45,7 +45,12 @@ export default defineConfig({
         'src/**/*.d.ts',
         // Story-only parents that show how a component is used; not shipped code.
         'src/**/*.example.tsx',
-        'src/fixtures/**',
+        // Sample data for stories and the demo.
+        'src/**/fixtures/**',
+        'src/**/*.fixtures.{ts,tsx}',
+        // The Finals 2.0 pages. They are compositions of the pieces tested here,
+        // checked by their stories and the browser tests, not by unit tests.
+        'src/recipes/**',
       ],
       reporter: ['text-summary', 'json-summary', 'lcov', 'html'],
       reportsDirectory: 'coverage',
