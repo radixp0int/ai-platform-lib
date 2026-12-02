@@ -3,6 +3,23 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.2.0 — 2026-12-02
+
+The third tagged release (`v1.2.0` on `main`). Everything in the entries below,
+down to v1.1.0, is in it.
+
+- **`ColumnChart`:** stacks each column into its types with the new `series`
+  prop, with a key above the plot and a tooltip that gives the total and each
+  type. The plot takes the arrow keys, and its tooltip stays inside the chart.
+- **Changed:** the chart is a `group` named by its `label`, not an `img`.
+  **Docs / Upgrading** says what a test that looks it up by role has to ask for.
+- **Tests and CI:** every push runs the unit tests with coverage
+  (`.github/workflows/ci.yml`). The primitives and the chat components are unit
+  tested to 85% and over, 1,831 tests in all, and `npm run test:coverage` fails
+  when a total falls under its floor.
+- **For forks:** nothing to change beyond the chart's role. The workflow and the
+  tests are the repository's own, not part of what a copy takes.
+
 ## 2026-12-01 — ColumnChart stacks its types
 
 - **`ColumnChart`:** the new `series` prop stacks each column into its types,

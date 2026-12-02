@@ -1,12 +1,18 @@
 // Runs before every unit test file (vitest.config.ts).
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
 // Testing Library unmounts between tests on its own only when the runner's
 // globals are on. They are off here — every test imports what it uses — so
 // the cleanup is registered by hand.
 afterEach(cleanup)
+
+// `findBy…` and `waitFor` give up after a second. That is plenty on a laptop
+// and not on a busy CI runner, where a lazily loaded chunk (the date field's
+// calendar) took 1.1 s once and failed a run for nothing. A passing test never
+// waits this long, so only a test that is going to fail pays for the allowance.
+configure({ asyncUtilTimeout: 5000 })
 
 // A test that asks for the `node` environment has no document to fill in.
 const inBrowser = typeof window !== 'undefined'
