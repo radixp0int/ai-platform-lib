@@ -125,6 +125,7 @@ turn, with `brand/` for the tokens.
 | `npm run typecheck`           | The library alone, then everything including stories                      |
 | `npm run lint`                | oxlint                                                                    |
 | `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`        |
+| `npm run test:coverage`       | The same unit tests, with a coverage report in `coverage/`                |
 | `npm run test:watch`          | The unit tests again on every save                                        |
 | `npm run test:e2e`            | Every Playwright test, against the built Storybook                        |
 | `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)              |
@@ -135,6 +136,12 @@ turn, with `brand/` for the tokens.
 | `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current` |
 | `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`            |
 | `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass              |
+
+CI runs the unit tests with coverage on every push (`.github/workflows/ci.yml`).
+The target is 85% of lines, statements, functions and branches. Until the tests
+reach it, `vitest.config.ts` holds a floor for each, and a run fails when a total
+drops under its floor. A local `npm run test:coverage` raises a floor when
+coverage passes it: commit the change it makes to that file.
 
 ## Sample documents
 
