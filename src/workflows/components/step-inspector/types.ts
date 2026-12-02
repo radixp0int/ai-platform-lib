@@ -15,4 +15,6 @@ export type StepInspectorProps = {
   /** Opens the same step as a full-width page. Omitted when there is no step. */
   onExpand: () => void
   onDecide: (decision: Decision, note?: string) => void
+  /** Answers that need a note before they are taken: `['changes']`, say. */
+  noteRequiredFor?: Decision[]
 }

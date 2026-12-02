@@ -30,6 +30,7 @@ export function StepInspector({
   onClose,
   onExpand,
   onDecide,
+  noteRequiredFor,
 }: StepInspectorProps) {
   if (!step) {
     return (
@@ -87,6 +88,7 @@ export function StepInspector({
             decisions={decisions}
             busy={busy}
             onDecide={onDecide}
+            noteRequiredFor={noteRequiredFor}
           />
         </div>
       )}

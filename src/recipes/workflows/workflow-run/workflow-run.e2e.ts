@@ -81,15 +81,19 @@ test.describe('Recipes/Workflow run, icons', () => {
     })
 
   for (const width of [1440, 834]) {
-    test(`the band’s icon-only buttons draw their icons full size at ${width}`, async ({
+    test(`the icon-only buttons draw their icons full size at ${width}`, async ({
       story,
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 })
       await story.open(id('canvas'))
       expect(await sizeOf(page.getByRole('button', { name: 'Run log', exact: true }))).toEqual([
-        14, 14,
+        16, 16,
       ])
+      expect(await sizeOf(page.getByRole('button', { name: 'Show step details' }))).toEqual([
+        16, 16,
+      ])
+      await story.open(id('default'))
       expect(await sizeOf(page.getByRole('button', { name: 'More actions' }))).toEqual([15, 15])
     })
   }
@@ -189,16 +193,101 @@ test.describe('Recipes/Workflow run, Details', () => {
 })
 
 test.describe('Recipes/Workflow run, Canvas', () => {
-  test('draws every step, and a picked step hands over to Details', async ({ story, page }) => {
+  test('one slim row names the run and its controls; no title block or stage bar', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('canvas'))
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vendor contract review')
+    await expect(page.getByText('Waiting on 1 approval')).toBeVisible()
+    await expect(view(page, 'Details')).toHaveAccessibleName(/^Details ?, 2 to look at$/)
+    for (const name of ['Run log', 'Pause run', 'Restart run', 'Show step details'])
+      await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+    await expect(page.getByText('Started 9:02 AM by you', { exact: false })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'More actions' })).toHaveCount(0)
+  })
+
+  test('lanes say how long they took or who they wait on, and fold', async ({ story, page }) => {
+    await story.open(id('canvas'))
+    await expect(page.getByRole('button', { name: /^Intake.*2 steps · 0:48$/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Gather.*3 steps · 1:12$/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Approve.*Waiting on you$/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Fold the Intake stage' }).click()
+    await expect(page.locator('.react-flow__node-step[data-id="intake-agent"]')).toHaveCount(0)
+    // The lane's header; the folded node under it has a longer name.
+    await page.getByRole('button', { name: 'Show the Intake stage', exact: true }).click()
+    // The canvas re-frames on the stage it opened, and draws only what is in view.
+    await expect(page.locator('.react-flow__node-step[data-id="intake-agent"]')).toHaveCount(1)
+  })
+
+  test('steps that follow one another in a stage are joined', async ({ story, page }) => {
+    await story.open(id('canvas'))
+    const edge = (from: string, to: string) =>
+      page.locator(`.react-flow__edge[aria-label="Edge from ${from} to ${to}"]`)
+    await expect(edge('request-received', 'intake-agent')).toHaveCount(1)
+    await expect(edge('draft-decision-letter', 'portal-notify')).toHaveCount(1)
+    await expect(edge('request-received', 'vendor-registry-pull')).toHaveCount(0)
+  })
+
+  test('a picked step opens beside the graph, and expands into Details', async ({
+    story,
+    page,
+  }) => {
     await story.open(id('canvas'))
     await expect(page.locator('.react-flow__node-step')).toHaveCount(12)
-    await expect(page.getByRole('button', { name: 'Run log', exact: true })).toBeVisible()
     await page.locator('.react-flow__node[data-id="risk-scoring"]').click()
-    const preview = page.getByRole('region', { name: 'Step preview' })
-    await expect(preview).toContainText('Risk scoring')
-    await preview.getByRole('button', { name: 'Open in details' }).click()
+    const side = page.getByRole('complementary').filter({ hasText: 'Step details' })
+    await expect(side.getByRole('heading', { name: 'Risk scoring' })).toBeVisible()
+    await expect(side.getByRole('list', { name: 'Outputs' })).toContainText('4 of 10')
+    await side.getByRole('button', { name: 'Open full view' }).click()
     await expect(view(page, 'Details')).toHaveAttribute('aria-pressed', 'true')
     await expect(stepButton(page, 'Risk scoring')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('the header button and Escape open and close the side panel', async ({ story, page }) => {
+    await story.open(id('canvas'))
+    const side = page.getByRole('complementary').filter({ hasText: 'Step details' })
+    await page.getByRole('button', { name: 'Show step details' }).click()
+    await expect(side.getByRole('heading', { name: 'Approve review memo' })).toBeVisible()
+    await expect(side.getByText('Approve with conditions')).toBeVisible()
+    await side.getByRole('textbox').focus()
+    await page.keyboard.press('Escape')
+    await expect(side).toHaveCount(0)
+  })
+
+  test('the dock says where the run is, stage by stage', async ({ story, page }) => {
+    await story.open(id('canvas'))
+    await page.getByRole('button', { name: 'Approve · stage 4 of 5' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Run 4821 · Vendor contract review' })
+    await expect(sheet.getByRole('listitem').last()).toContainText('2 steps · 1 error')
+    await expect(sheet).toContainText('Draft decision letter')
+  })
+
+  test('Review in the dock opens the step; approving there moves the run on', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('canvas'))
+    await page.getByRole('button', { name: /1 Needs approval 1 Error/ }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Review' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const side = page.getByRole('complementary').filter({ hasText: 'Step details' })
+    await side.getByRole('button', { name: 'Request changes' }).click()
+    await expect(side.getByRole('alert')).toHaveText(
+      'Add a note so the agent knows what to change.',
+    )
+    await side.getByRole('button', { name: 'Approve', exact: true }).click()
+    await expect(toast(page)).toContainText('Approved')
+    await expect(page.getByText('Waiting on 1 approval')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /1 Error/ })).toHaveAccessibleName('1 Error')
+  })
+
+  test('Open the log in the dock opens the run log', async ({ story, page }) => {
+    await story.open(id('canvas'))
+    await page.getByRole('button', { name: /1 Needs approval 1 Error/ }).click()
+    await page.getByRole('button', { name: 'Open the log' }).click()
+    await expect(page.locator('#wf-run-log')).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 
   test('the toggle switches views', async ({ story, page }) => {

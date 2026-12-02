@@ -3,6 +3,27 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-12-02 — Recipes: the run canvas has the whole height
+
+- **Recipes/Workflow run, Canvas:** matches the board “Workflow run 2.0 ·
+  Canvas”. One slim navy row holds the trail, “Waiting on 1 approval”, the
+  Canvas | Details toggle with a count, and run log, pause, restart and side
+  panel. The title block and stage bar are gone from this view: a floating dock
+  at the foot says where the run is and what needs a look. Lanes say how long
+  they took or who they wait on, and fold. A picked step opens in a side panel,
+  where you can answer it.
+- **Recipes/Workflow run, Canvas:** steps that follow one another inside a stage
+  are now joined. **Cancel run…**, **Copy run link** and the rest of the menu are
+  on Details; the preview card is replaced by the side panel.
+- **`RunDock`** with `RunDockStages` and `RunDockAttention` (Workflows/
+  Components/Run dock, new, `ai-platform-lib/workflows`): the dock and its two
+  sheets.
+- **`RunTopBar`:** `variant="band"` for the slim navy row, `viewSwitch`,
+  `status`, `titleHref`, `parentHref` and `restartLabel`. `runPanelOpen` and
+  `onShowRunPanel` are now optional.
+- **`StepInspector`:** `noteRequiredFor`, as `DecisionForm` has it. **`RunBand`:**
+  a view’s label may carry an icon. **Icons:** `ListIcon`.
+
 ## v1.2.0 — 2026-12-02
 
 The third tagged release (`v1.2.0` on `main`). Everything in the entries below,

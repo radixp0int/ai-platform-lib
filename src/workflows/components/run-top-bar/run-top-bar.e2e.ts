@@ -32,6 +32,22 @@ test.describe('RunTopBar', () => {
     await expect(page.getByRole('button', { name: 'Restart run' })).toBeEnabled()
   })
 
+  test('as a band it links home, centres its view toggle and folds no panel button in', async ({
+    story,
+    page,
+  }) => {
+    await story.open('workflows-components-run-top-bar--top-bar-band')
+    await expect(page.getByRole('link', { name: 'Workflows' })).toHaveAttribute(
+      'href',
+      '#workflows',
+    )
+    await expect(page.getByRole('button', { name: 'Show run panel' })).toHaveCount(0)
+    const toggle = (await page.getByRole('group', { name: 'View' }).boundingBox())!
+    const bar = (await page.getByRole('heading', { level: 1 }).locator('../..').boundingBox())!
+    expect(bar.height).toBe(52)
+    expect(Math.abs(toggle.x + toggle.width / 2 - (bar.x + bar.width / 2))).toBeLessThan(2)
+  })
+
   test('in a narrow column it sheds controls but never the details toggle', async ({
     story,
     page,

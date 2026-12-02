@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { fn } from 'storybook/test'
+import { SegmentedControl } from '../../../primitives/segmented-control'
 import type { RunPhase } from '../../engine'
 import { RunTopBar } from './run-top-bar'
 
@@ -57,3 +58,41 @@ export const TopBarNarrow: Story = {
     </div>
   ),
 }
+
+/** The slim navy row over a run that has the whole width, with a view toggle in the middle. */
+function Band({ waitingCount = 1 }: { waitingCount?: number }) {
+  const [view, setView] = useState('canvas')
+  const [details, setDetails] = useState(false)
+  const [log, setLog] = useState(false)
+  return (
+    <div className="@container overflow-hidden rounded-surface">
+      <RunTopBar
+        variant="band"
+        title="Vendor contract review"
+        titleHref="#workflow"
+        parentHref="#workflows"
+        waitingCount={waitingCount}
+        phase="awaiting"
+        onControl={fn()}
+        viewSwitch={
+          <SegmentedControl
+            label="View"
+            tone="inverse"
+            value={view}
+            onValueChange={setView}
+            options={[
+              { value: 'canvas', label: 'Canvas' },
+              { value: 'details', label: 'Details' },
+            ]}
+          />
+        }
+        detailsOpen={details}
+        onToggleDetails={() => setDetails((d) => !d)}
+        logOpen={log}
+        onToggleLog={() => setLog((l) => !l)}
+      />
+    </div>
+  )
+}
+
+export const TopBarBand: Story = { render: () => <Band /> }
