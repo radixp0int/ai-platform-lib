@@ -33,7 +33,7 @@ export default defineConfig({
         lines: 93,
         statements: 92,
         functions: 89,
-        branches: 87,
+        branches: 86,
         autoUpdate: (reached) => Math.floor(reached),
       },
       provider: 'v8',

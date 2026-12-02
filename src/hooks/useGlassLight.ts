@@ -1,22 +1,18 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react'
-import { SWEEP_REST, aim, createLight, place, step, sweep } from './glassLight'
+import { aim, createLight, place, step } from './glassLight'
 import { useMediaQuery } from './useMediaQuery'
 
 /** A frame at most every 20 ms: the pool glides, it does not need 120 repaints a second. */
 const FRAME = 20
 
-export type GlassLightMode = 'follow' | 'sweep'
-
 /**
- * Drives the pool of light on a glass band (`GlassDots` with `reveal="pool"`).
- * With `follow` it follows the pointer while the pointer is on the band or just
- * under it, and drifts on its own otherwise. With `sweep`, for a page that is
- * loading, it crosses the band left to right every 3.2 s and ignores the
- * pointer. `false` does nothing. It writes the pool's centre as `--glass-x`
- * and `--glass-y` on the root, so the dots in the band and any small glass
- * inside the root read it.
+ * Drives the pool of light on a glass band (`GlassDots` with `reveal="pool"`):
+ * it follows the pointer while the pointer is on the band or just under it, and
+ * drifts on its own otherwise. It writes the pool's centre as `--glass-x` and
+ * `--glass-y` on the root, so the dots in the band and any small glass inside
+ * the root read it.
  *
- *     const { rootRef, bandRef, onPointerMove, onPointerLeave } = useGlassLight('follow')
+ *     const { rootRef, bandRef, onPointerMove, onPointerLeave } = useGlassLight(true)
  *     <div ref={rootRef} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
  *       <header ref={bandRef}>…<GlassDots reveal="pool" /></header>
  *       …the page, which the pointer also steers…
@@ -29,39 +25,35 @@ export type GlassLightMode = 'follow' | 'sweep'
 export function useGlassLight<
   Root extends HTMLElement = HTMLElement,
   Band extends HTMLElement = HTMLElement,
->(mode: GlassLightMode | false = 'follow') {
+>(enabled = true) {
   const rootRef = useRef<Root>(null)
   const bandRef = useRef<Band>(null)
   const light = useRef(createLight())
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const live = mode !== false && !calm
+  const live = enabled && !calm
 
   useEffect(() => {
     const root = rootRef.current
-    if (!mode || !root) return
-    const sweeping = mode === 'sweep'
+    if (!enabled || !root) return
     const write = () => {
       const at = place(light.current)
       root.style.setProperty('--glass-x', at.x)
       root.style.setProperty('--glass-y', at.y)
     }
     if (calm) {
-      light.current = createLight(sweeping ? SWEEP_REST : undefined)
+      light.current = createLight()
       write()
       return
     }
 
     let frame = 0
-    // The sweep starts at the left edge when the band mounts.
-    const began = performance.now()
-    let last = began
+    let last = performance.now()
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
       const elapsed = now - last
       if (elapsed < FRAME) return
       last = now
-      if (sweeping) Object.assign(light.current, sweep(now - began))
-      else step(light.current, now, elapsed)
+      step(light.current, now, elapsed)
       write()
     }
     const start = () => {
@@ -86,16 +78,15 @@ export function useGlassLight<
       stop()
       watcher?.disconnect()
     }
-  }, [mode, calm])
+  }, [enabled, calm])
 
   const onPointerMove = useCallback(
     (event: PointerEvent) => {
       const band = bandRef.current
-      // A sweep has its own way across; the pointer does not steer it.
-      if (!live || mode !== 'follow' || !band) return
+      if (!live || !band) return
       aim(light.current, { x: event.clientX, y: event.clientY }, band.getBoundingClientRect())
     },
-    [live, mode],
+    [live],
   )
   const onPointerLeave = useCallback(() => {
     light.current.hover = false

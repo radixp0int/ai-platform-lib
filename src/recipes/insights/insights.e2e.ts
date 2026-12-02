@@ -124,39 +124,4 @@ test.describe('Recipes/Insights', () => {
     })
     expect(wide).toBe(false)
   })
-
-  test('while the section loads the shell stays, and the band keeps its trail and title', async ({
-    story,
-    page,
-  }) => {
-    await story.open('recipes-insights--loading')
-    // It draws 200 ms after the route starts to load.
-    await expect(page.getByRole('status')).toHaveText('Loading Insights…')
-    await expect(page.getByRole('link', { name: /go to Home/ })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Overview')
-    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Measure')
-    await expect(page.getByRole('heading', { level: 1, name: 'Insights' })).toBeVisible()
-    // The page's own layout, not the page: no figures yet.
-    await expect(page.getByRole('group', { name: /^Overview, last/ })).toHaveCount(0)
-  })
-
-  test('the loading band is as tall as the page’s own, so nothing jumps when it arrives', async ({
-    story,
-    page,
-  }) => {
-    // At a desktop width, where the band's footer row stays on one line.
-    await page.setViewportSize({ width: 1440, height: 800 })
-    const bandHeight = async () => (await page.locator('header').nth(1).boundingBox())!.height
-    await story.open('recipes-insights--default')
-    const settled = await bandHeight()
-    await story.open('recipes-insights--loading')
-    await expect(page.getByRole('status')).toBeVisible()
-    expect(Math.abs((await bandHeight()) - settled)).toBeLessThanOrEqual(1)
-  })
-
-  test('the loading band is the same in dark', async ({ story, page }) => {
-    await story.open('recipes-insights--loading-dark', { mode: 'dark' })
-    await expect(page.getByRole('status')).toHaveText('Loading Insights…')
-    await expect(page.locator('header [data-glass-dots]')).toHaveAttribute('data-pace', 'busy')
-  })
 })

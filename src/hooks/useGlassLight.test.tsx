@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useGlassLight, type GlassLightMode } from './useGlassLight'
+import { useGlassLight } from './useGlassLight'
 
 /** The frames the test hands out by hand: each is a callback asked for and not yet run. */
 let frames: Map<number, FrameRequestCallback>
@@ -52,8 +52,8 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-function Band({ mode = 'follow' }: { mode?: GlassLightMode | false }) {
-  const light = useGlassLight<HTMLDivElement, HTMLElement>(mode)
+function Band({ enabled = true }: { enabled?: boolean }) {
+  const light = useGlassLight<HTMLDivElement, HTMLElement>(enabled)
   return (
     <div
       ref={light.rootRef}
@@ -141,7 +141,7 @@ describe('useGlassLight', () => {
   })
 
   it('does nothing at all when it is not enabled', () => {
-    const { getByTestId } = render(<Band mode={false} />)
+    const { getByTestId } = render(<Band enabled={false} />)
     const root = getByTestId('root')
     place(getByTestId('band'))
     fireEvent.pointerMove(root, { clientX: 20, clientY: 100 })
@@ -181,54 +181,5 @@ describe('useGlassLight', () => {
     const { getByTestId } = render(<Band />)
     advance(20)
     expect(getByTestId('root').style.getPropertyValue('--glass-x')).not.toBe('')
-  })
-
-  describe('sweeping, for a page that is loading', () => {
-    it('crosses the band from off its left edge to off its right in 3.2 s, then starts again', () => {
-      const { getByTestId } = render(<Band mode="sweep" />)
-      const root = getByTestId('root')
-      const seen: number[] = []
-      for (let i = 0; i < 170; i++) {
-        advance(20)
-        seen.push(at(root).x)
-      }
-      // From left of the band, rising, to right of it, and then round again.
-      expect(seen[0]).toBeLessThan(0)
-      const top = seen.indexOf(Math.max(...seen))
-      expect(Math.max(...seen)).toBeGreaterThan(100)
-      for (let i = 1; i <= top; i++) expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1])
-      expect(top * 20).toBeGreaterThan(3000)
-      expect(top * 20).toBeLessThan(3300)
-      expect(seen[top + 1]).toBeLessThan(0)
-    })
-
-    it('rocks a little up and down as it goes, and the pointer does not steer it', () => {
-      const { getByTestId } = render(<Band mode="sweep" />)
-      const root = getByTestId('root')
-      place(getByTestId('band'))
-      for (let i = 0; i < 50; i++) advance(20)
-      const before = at(root)
-      fireEvent.pointerMove(root, { clientX: 20, clientY: 100 })
-      advance(20)
-      // Still on its way right, not pulled to the pointer at the left.
-      expect(at(root).x).toBeGreaterThan(before.x)
-      const ys = new Set<number>()
-      for (let i = 0; i < 200; i++) {
-        advance(20)
-        ys.add(at(root).y)
-      }
-      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(2)
-      expect(Math.max(...ys)).toBeLessThanOrEqual(66.2)
-      expect(Math.min(...ys)).toBeGreaterThanOrEqual(33.8)
-    })
-
-    it('stands still under reduced motion, 60% of the way across, with no frames', () => {
-      reducedMotion(true)
-      const { getByTestId } = render(<Band mode="sweep" />)
-      const root = getByTestId('root')
-      expect(root.style.getPropertyValue('--glass-x')).toBe('62.4%')
-      expect(root.style.getPropertyValue('--glass-y')).toBe('47.7%')
-      expect(frames.size).toBe(0)
-    })
   })
 })

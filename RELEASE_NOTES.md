@@ -26,21 +26,6 @@ where the light is. It is meant to be quiet, and it stands still under
   Animations API, so it also works inside the chat widget’s shadow root.
   `glassBand` and `glassBlue` are the fills it sits on, and `useGlassLight`
   drives the pool.
-- **Loading:** **`PageLoading`** is the fallback of a page, route or section that
-  loads lazily (a `Suspense` fallback). The shell stays; the band keeps the
-  route’s trail and title and says “Loading Insights…” (`role="status"`, and it
-  marks itself and the nearest `main` `aria-busy`). `PageBand` takes
-  `glass="loading"` for it: the pool sweeps left to right every 3.2 s and wraps
-  off the edge, so there is no spinner, and the dots pulse twice as fast as on a
-  settled page (about 4, 6 and 8 s: `GlassDots` takes `pace="busy"`).
-  Below the band sit still skeleton cards in the page’s own layout (four stat
-  cards, a chart beside a list, a wide card), `aria-hidden`, or your own as
-  children. It draws nothing for the first 200 ms (`delay`), so a quick load
-  never flashes it; `useAfterDelay` is that wait as a hook. Under
-  `prefers-reduced-motion` the sweep and the pulses stop, a still pool stays at
-  60% across, and the words are the same. `useGlassLight` takes a mode,
-  `'follow'` or `'sweep'`. Recipes/App shell shows it as the fallback for every
-  route, and Recipes/Insights has the Loading stories.
 - **Small blue rectangles** wear the same dots at half scale, on a gradient on
   brand-600: a `primary` `Button` and `ButtonLink`, the Composer’s send buttons
   (not Stop), and the Overview’s selected section tab. In dark mode the brand’s
@@ -57,8 +42,7 @@ where the light is. It is meant to be quiet, and it stands still under
   palette.
 - **For forks:** `GlassDots` and its two fills are one folder,
   `primitives/glass-dots`, and need only `hooks/useMediaQuery`. `PageBand` also
-  takes `hooks/useGlassLight` and `hooks/glassLight`, and `PageLoading` takes
-  `PageBand` and `hooks/useAfterDelay`. Nothing to import: no
+  takes `hooks/useGlassLight` and `hooks/glassLight`. Nothing to import: no
   stylesheet, only Tailwind utilities and the brand tokens. See `README.md`,
   “The recipes’ pieces”, and `UPGRADING.md` for what changes in what you have.
 
