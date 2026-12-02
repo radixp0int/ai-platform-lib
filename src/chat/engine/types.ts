@@ -269,6 +269,9 @@ export type AskedOverChip = {
   ref?: { group: string; value: string }
 }
 
+/** The noun a scope’s `total` is counted in. */
+export type ScopeUnit = 'items' | 'documents'
+
 /**
  * The scope a question was asked under — a snapshot, never a view.
  *

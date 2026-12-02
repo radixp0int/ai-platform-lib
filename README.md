@@ -2,7 +2,8 @@
 
 The AI platform's component library, its brand and its designs. One package,
 one Storybook. What has changed, newest first, is in
-[RELEASE_NOTES.md](RELEASE_NOTES.md).
+[RELEASE_NOTES.md](RELEASE_NOTES.md). If you forked the library or copied from
+it earlier, [UPGRADING.md](UPGRADING.md) says what to change.
 
 ```sh
 npm install
@@ -15,7 +16,7 @@ npm run storybook        # http://localhost:6006
 brand/         the palettes, the Tailwind bridge, fonts — and stories that show them
 designs/       saved design canvases the library is built from
 docs/          the Storybook handbook: introduction, structure, contracts, configuration,
-               workflows, designs, release notes
+               workflows, designs, release notes, upgrading
 public/        files Storybook serves as they are — `public/docs/` holds the sample documents
 src/
   primitives/  one control or one visual atom each
@@ -37,21 +38,26 @@ Whole screens on sample data, one Storybook entry each under **Recipes**, built
 from the Finals 2.0 designs. Each is drawn inside the shared app shell
 (`src/recipes/app-shell`), and none is exported from the package.
 
-| Recipe          | Where it is in the shell                               | Folder under `src/recipes/` |
-| --------------- | ------------------------------------------------------ | --------------------------- |
-| Overview        | `/t/<tenant>/home`                                     | `overview`                  |
-| Chat            | `/t/<tenant>/chat`                                     | `chat`                      |
-| Chat history    | `/t/<tenant>/chat/history`                             | `chat-history`              |
-| Ingestion       | `/t/<tenant>/ingestion`                                | `ingestion`                 |
-| Insights        | `/t/<tenant>/insights`                                 | `insights`                  |
-| Workflows       | `/t/<tenant>/workflows`                                | `workflows/runs-list`       |
-| Workflow detail | `/t/<tenant>/workflows/<id>`                           | `workflows/workflow-detail` |
-| Workflow run    | `/t/<tenant>/workflows/<id>/runs/<run>`                | `workflows/workflow-run`    |
-| Tenants         | `/tenants`                                             | `tenants`                   |
-| Settings        | a dialog, from the rail's Settings or the account menu | `settings`                  |
+| Recipe          | Where it is in the shell                          | Folder under `src/recipes/` |
+| --------------- | ------------------------------------------------- | --------------------------- |
+| Overview        | `/t/<tenant>/home`                                | `overview`                  |
+| Chat            | `/t/<tenant>/chat`                                | `chat`                      |
+| Chat history    | `/t/<tenant>/chat/history`                        | `chat-history`              |
+| Ingestion       | `/t/<tenant>/ingestion`                           | `ingestion`                 |
+| Insights        | `/t/<tenant>/insights`                            | `insights`                  |
+| Workflows       | `/t/<tenant>/workflows`                           | `workflows/runs-list`       |
+| Workflow detail | `/t/<tenant>/workflows/<id>`                      | `workflows/workflow-detail` |
+| Workflow run    | `/t/<tenant>/workflows/<id>/runs/<run>`           | `workflows/workflow-run`    |
+| Tenants         | `/tenants`                                        | `tenants`                   |
+| Settings        | a dialog, from the rail, account menu or chat’s ⋯ | `settings`                  |
 
 Each has Default, Dark, Tablet (1024 wide) and Portrait (834 wide, dark)
 stories, plus its own states. The demo tenant is Alderfinch Group.
+
+Settings holds **Answer features**, the switches for what a chat shows, on the
+chat page only. There the ⋯ in the Chat panel’s heading opens it, and moves to
+the page’s header while that panel is shut (`useSideMenuHeadingShown`).
+Everywhere else the dialog is Profile and look.
 
 ## Using it in an app
 
@@ -83,30 +89,42 @@ that draws it.
 ### The recipes' pieces
 
 Recipes are not exported; the pieces they are built from are. These came out of
-the recipes in v1.0.0. To copy one into another repository, take its folder, the
-folders it builds on and theirs in turn, with `brand/` for the tokens.
+the recipes in v1.0.0, and `SourcePicker` and `RunDock` were built since. To
+copy one into another repository, take its folder, the folders it builds on and
+theirs in turn, with `brand/` for the tokens.
 
-| Component                           | Import from                 | Folder under `src/`                      | Builds on                                                            |
-| ----------------------------------- | --------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| `LineChart`, `LineKey`              | `ai-platform-lib`           | `components/line-chart`                  | nothing else                                                         |
-| `BarList`                           | `ai-platform-lib`           | `components/bar-list`                    | nothing else                                                         |
-| `ColumnChart`                       | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                         |
-| `RangePicker`                       | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                       |
-| `GridCard`                          | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                         |
-| `PageSection`                       | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                            |
-| `LoadError`                         | `ai-platform-lib`           | `components/load-error`                  | button, empty-state                                                  |
-| `Meter`                             | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                         |
-| `SplitBar`                          | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                         |
-| `InfoLabel`                         | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                       |
-| `ConversationPanel`                 | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                            |
-| `ConversationPreview`               | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown |
-| `ThreadHeader`                      | `ai-platform-lib/chat`      | `chat/components/thread-header`          | nothing else                                                         |
-| `ResumeList`                        | `ai-platform-lib/chat`      | `chat/components/resume-list`            | link, section-label, chat assistant-avatar                           |
-| `WorkflowsPanel`, `WorkflowsFlyout` | `ai-platform-lib/workflows` | `workflows/components/workflows-panel`   | link, side-menu                                                      |
-| `RunBand`, `RunBandButton`          | `ai-platform-lib/workflows` | `workflows/components/run-band`          | breadcrumbs, segmented-control, workflow stage-progress              |
-| `LiveRunStrip`                      | `ai-platform-lib/workflows` | `workflows/components/live-run-strip`    | alert, button, icons, workflow stage-progress                        |
-| `StepPreview`                       | `ai-platform-lib/workflows` | `workflows/components/step-preview`      | button                                                               |
-| `CancelRunDialog`                   | `ai-platform-lib/workflows` | `workflows/components/cancel-run-dialog` | button, modal                                                        |
+| Component                             | Import from                 | Folder under `src/`                      | Builds on                                                             |
+| ------------------------------------- | --------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
+| `LineChart`, `LineKey`                | `ai-platform-lib`           | `components/line-chart`                  | nothing else                                                          |
+| `BarList`                             | `ai-platform-lib`           | `components/bar-list`                    | nothing else                                                          |
+| `GlassDots`, `glassBand`, `glassBlue` | `ai-platform-lib`           | `primitives/glass-dots`                  | hooks/useMediaQuery                                                   |
+| `PageBand` with `glass`               | `ai-platform-lib`           | `components/page-header`                 | breadcrumbs, glass-dots, hooks/useGlassLight and hooks/glassLight     |
+| `ColumnChart`                         | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                          |
+| `RangePicker`                         | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
+| `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
+| `PageSection`                         | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                             |
+| `LoadError`                           | `ai-platform-lib`           | `components/load-error`                  | button, empty-state                                                   |
+| `Meter`                               | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                          |
+| `SplitBar`                            | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                          |
+| `InfoLabel`                           | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                        |
+| `ConversationPanel`                   | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                             |
+| `ConversationPreview`                 | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown  |
+| `ThreadHeader`                        | `ai-platform-lib/chat`      | `chat/components/thread-header`          | nothing else                                                          |
+| `ResumeList`                          | `ai-platform-lib/chat`      | `chat/components/resume-list`            | link, section-label, chat assistant-avatar                            |
+| `SourcePicker`                        | `ai-platform-lib/chat`      | `chat/components/source-picker`          | button, checkbox, filter-chip, popover, segmented-control, text-input |
+| `WorkflowsPanel`, `WorkflowsFlyout`   | `ai-platform-lib/workflows` | `workflows/components/workflows-panel`   | link, side-menu                                                       |
+| `RunBand`, `RunBandButton`            | `ai-platform-lib/workflows` | `workflows/components/run-band`          | breadcrumbs, segmented-control, workflow stage-progress               |
+| `RunDock` and its two sheets          | `ai-platform-lib/workflows` | `workflows/components/run-dock`          | button, icon-button, icons                                            |
+| `LiveRunStrip`                        | `ai-platform-lib/workflows` | `workflows/components/live-run-strip`    | alert, button, icons, workflow stage-progress                         |
+| `StepPreview`                         | `ai-platform-lib/workflows` | `workflows/components/step-preview`      | button                                                                |
+| `CancelRunDialog`                     | `ai-platform-lib/workflows` | `workflows/components/cancel-run-dialog` | button, modal                                                         |
+
+`GlassDots`, `glassBand` and `glassBlue` need no stylesheet of their own: the
+colours are the brand tokens (`--brand-400` to `--brand-900`, `--panel-solid`) and
+the pulse is the Web Animations API, so they also work inside the chat widget’s
+shadow root. A copy that takes only the primitive draws it as the first child of
+a surface that is `relative isolate`; **Primitives / GlassDots** in Storybook shows
+the code for each use, and `PageBand`’s `glass` shows it on a whole band.
 
 ## Scripts
 
@@ -117,6 +135,7 @@ folders it builds on and theirs in turn, with `brand/` for the tokens.
 | `npm run typecheck`           | The library alone, then everything including stories                      |
 | `npm run lint`                | oxlint                                                                    |
 | `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`        |
+| `npm run test:coverage`       | The same unit tests, with a coverage report in `coverage/`                |
 | `npm run test:watch`          | The unit tests again on every save                                        |
 | `npm run test:e2e`            | Every Playwright test, against the built Storybook                        |
 | `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)              |
@@ -127,6 +146,15 @@ folders it builds on and theirs in turn, with `brand/` for the tokens.
 | `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current` |
 | `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`            |
 | `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass              |
+
+CI runs two jobs on every push (`.github/workflows/ci.yml`): the type-check, lint
+and formatting check, and the unit tests with coverage. The browser tests are not
+in it, since they need a built Storybook.
+
+The coverage target is 85% of lines, statements, functions and branches, and the
+library is past it. `vitest.config.ts` holds a floor for each, and a run fails
+when a total drops under its floor. A local `npm run test:coverage` raises a floor
+when coverage passes it: commit the change it makes to that file.
 
 ## Sample documents
 

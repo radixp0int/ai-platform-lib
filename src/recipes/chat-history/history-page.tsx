@@ -15,7 +15,7 @@ import {
 } from '../../fixtures/platform/conversations'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Button, ButtonLink } from '../../primitives/button'
-import { ArrowRightIcon, ChatIcon, PlusIcon, TriangleAlertIcon } from '../../primitives/icons'
+import { ArrowRightIcon, ChatIcon, ComposeIcon, TriangleAlertIcon } from '../../primitives/icons'
 import { Pill } from '../../primitives/pill'
 import { SearchField } from '../../primitives/search-field'
 import { Skeleton } from '../../primitives/skeleton'
@@ -162,7 +162,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
       <InSideMenu
         action={{
           label: 'New chat',
-          icon: <PlusIcon width={16} height={16} />,
+          icon: <ComposeIcon width={16} height={16} />,
           href: `${base}/chat`,
         }}
       >
@@ -180,7 +180,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
           <ButtonLink
             variant="inverse-solid"
             href={`${base}/chat`}
-            icon={<PlusIcon width={15} height={15} />}
+            icon={<ComposeIcon width={15} height={15} />}
           >
             New chat
           </ButtonLink>
@@ -473,7 +473,7 @@ function EmptyHistory({ base }: { base: string }) {
       <ButtonLink
         variant="primary"
         href={`${base}/chat`}
-        icon={<PlusIcon width={15} height={15} />}
+        icon={<ComposeIcon width={15} height={15} />}
       >
         Start a chat
       </ButtonLink>

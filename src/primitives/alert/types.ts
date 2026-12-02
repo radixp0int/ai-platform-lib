@@ -24,8 +24,6 @@ export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   /** `panel` (default): rounded card with an icon tile. `bar`: square status strip with a tone edge. */
   variant?: AlertVariant
   title: ReactNode
-  /** @deprecated No longer drawn: the tone lives in the icon tile and the action. */
-  bordered?: boolean
   /**
    * `stack` (default) puts the actions under the copy. `inline` keeps title,
    * copy and actions on one line — a page-level banner — and wraps when it

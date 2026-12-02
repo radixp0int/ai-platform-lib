@@ -17,7 +17,7 @@ export type ChatSpaceProps = {
  * conversation, or asked a question on arrival) and its history.
  */
 export function ChatSpace({ path, base, responder, historyLoad }: ChatSpaceProps) {
-  const { go } = usePlatform()
+  const { go, openSettings } = usePlatform()
   const [route, search = ''] = path.split('?')
   if (route === '/chat/history') {
     return <ChatHistoryPage base={base} initialLoad={historyLoad} />
@@ -33,6 +33,7 @@ export function ChatSpace({ path, base, responder, historyLoad }: ChatSpaceProps
       initialQuestion={question ?? undefined}
       responder={responder}
       onNewChat={() => go(`${base}/chat`)}
+      onOpenSettings={() => openSettings('features')}
     />
   )
 }

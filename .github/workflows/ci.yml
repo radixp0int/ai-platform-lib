@@ -1,0 +1,83 @@
+# Every push runs two jobs, side by side:
+#
+#   - all the unit tests with coverage (`npm run test:coverage`);
+#   - the type-check, lint and formatting check: what the git hooks run, so a
+#     commit made with `--no-verify` or a push from a clone without the hooks
+#     still has to pass.
+#
+# The browser tests are not here: they need a built Storybook.
+name: CI
+
+on:
+  push:
+    # Branches only. A tag is a commit that has already run.
+    branches: ['**']
+  # A pull request from this repository's own branch has run on `push` already.
+  # One from a fork never does, so those are run here.
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Type-check, lint and format
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # The three run even when one fails, so a push shows every problem at once.
+      - name: Type-check
+        run: npm run typecheck
+
+      # Warnings fail the run, as they do in the pre-commit and pre-push hooks.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npx oxlint --max-warnings=0
+
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: npm run format:check
+
+  unit-tests:
+    name: Unit tests and coverage
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests with coverage
+        run: npm run test:coverage
+
+      # After a failure too: the coverage of a run that failed is still worth reading.
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage
+          retention-days: 14
+          if-no-files-found: ignore

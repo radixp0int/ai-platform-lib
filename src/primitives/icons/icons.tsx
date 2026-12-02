@@ -344,6 +344,13 @@ export const PencilIcon = (p: IconProps) => (
   </svg>
 )
 
+/** New chat: a pen on the line it is about to write. */
+export const ComposeIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+  </svg>
+)
+
 export const TrashIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M4.5 6.5h15M10 6.5V3.5h4v3M6.5 6.5 7.5 20.5h9l1-14" />
@@ -459,6 +466,13 @@ export const WorkflowIcon = (p: IconProps) => (
     <rect x="3" y="4" width="7" height="6" rx="1.5" />
     <rect x="14" y="14" width="7" height="6" rx="1.5" />
     <path d="M10 7h4a3 3 0 0 1 3 3v4" />
+  </svg>
+)
+
+/** A list with its marks: the written view of something drawn. */
+export const ListIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
   </svg>
 )
 

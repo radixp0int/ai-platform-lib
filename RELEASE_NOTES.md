@@ -3,6 +3,244 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.4.0 — 2026-12-02
+
+This release includes the glass band changes described below, since v1.3.0.
+
+- **`PageBand`:** the glass gradient and pulsing dots are the default;
+  `glass="pool"` follows the pointer, and `glass={false}` keeps the flat band.
+- **New exports:** `GlassDots`, `glassBand`, `glassBlue` and `useGlassLight`.
+  Primary buttons and the Composer’s send controls use the same treatment in
+  light mode; `TopBar` has a white divider in both modes.
+- **CI:** every push now checks types, lint and formatting alongside unit tests
+  and coverage.
+- **For forks:** no exports or props were removed. See **v1.3.0 to v1.4.0** in
+  `UPGRADING.md` for the visual defaults and folders to copy.
+
+## 2026-12-02 — PageBand: the glass band
+
+The navy band under the top bar is glass now, as decided on the board “Glass
+diamond surfaces”: a gradient, and on it a lattice of tiny dots that pulse
+where the light is. It is meant to be quiet, and it stands still under
+`prefers-reduced-motion`.
+
+- **`PageBand`** takes `glass`: `"corner"` (the default), `"pool"` or `false`.
+  The band is a gradient that starts at exactly the top bar’s colour and lifts a
+  little toward the brand blue. `corner` fixes the light to the bottom-right
+  corner and leaves the top left flat; `pool` is a soft pool of light that
+  follows the pointer over the band, or over the page lifted over it, and
+  drifts on its own when the pointer is elsewhere. `false` is the flat band as
+  before. It is one prop rather than two components because the two differ only
+  in where the same dots show.
+- **`GlassDots`**, **`glassBand`**, **`glassBlue`** and **`useGlassLight`**: new,
+  from `ai-platform-lib`. `GlassDots` is the dots: three layers on tiles of 30 by
+  60 px (15 by 30 with `scale="small"`), each pulsing on its own beat (about
+  5, 7 and 10 s for the corner, 8, 11 and 16 s for the pool), masked so that they
+  show in one place only. It needs no stylesheet: the pulse is the Web
+  Animations API, so it also works inside the chat widget’s shadow root.
+  `glassBand` and `glassBlue` are the fills it sits on, and `useGlassLight`
+  drives the pool.
+- **Small blue rectangles** wear the same dots at half scale, on a gradient on
+  brand-600: a `primary` `Button` and `ButtonLink`, the Composer’s send buttons
+  (not Stop), and the Overview’s selected section tab. In dark mode the brand’s
+  solid fills are not blue (a primary is near white, send is ember: `brand.css`
+  §2), so they stay as they were there.
+- **`TopBar`** is flat, with a one pixel `rgb(255 255 255 / 10%)` line under it
+  in both modes, where it had the `--line` colour in dark only.
+- **Recipes/Overview:** the hero is drawn with the same glass, fixed to the corner.
+- **Not copied from the board:** the faint glow that follows the pool (4% at its
+  strongest; the decided treatment is “only a gradient at rest”), and the board’s
+  drawn sizes (73 px rail, 40 px title), which are not the real ones. The
+  gradient is built from the palette’s own steps, so it is within 5 of 255 on a
+  channel of the board’s hex values in the default palette and follows another
+  palette.
+- **For forks:** `GlassDots` and its two fills are one folder,
+  `primitives/glass-dots`, and need only `hooks/useMediaQuery`. `PageBand` also
+  takes `hooks/useGlassLight` and `hooks/glassLight`. Nothing to import: no
+  stylesheet, only Tailwind utilities and the brand tokens. See `README.md`,
+  “The recipes’ pieces”, and `UPGRADING.md` for what changes in what you have.
+
+## v1.3.0 — 2026-12-02
+
+The fourth tagged release (`v1.3.0` on `main`). Everything in the entry below,
+down to v1.2.0, is in it.
+
+- **`RunDock`** with `RunDockStages` and `RunDockAttention`: new, from
+  `ai-platform-lib/workflows`. The Recipes/Workflow run canvas is rebuilt on it
+  and on a slim `RunTopBar` row, to match the board “Workflow run 2.0 · Canvas”.
+- **Also new:** `RunTopBar` takes `variant="band"`, `viewSwitch`, `status`,
+  `titleHref`, `parentHref` and `restartLabel`; `StepInspector` takes
+  `noteRequiredFor`; a `RunBand` view’s label may carry an icon; `ListIcon`.
+  Every one is optional, and `runPanelOpen` and `onShowRunPanel` on `RunTopBar`
+  now are too.
+- **Tests:** every part of the library that is measured is unit tested to 85%
+  and over: 93.7% of lines, 92.7% of statements, 89.2% of functions and 86.9%
+  of branches, with 2,411 tests in 188 files. The recipes and the sample data
+  stay out of the total. The floors in `vitest.config.ts` are now 93, 92, 89 and
+  86, and CI fails when a total falls under one.
+- **For forks:** nothing to change; all of it is additive. A copy that wants the
+  dock takes `workflows/components/run-dock` with the folders it builds on.
+
+## 2026-12-02 — Recipes: the run canvas has the whole height
+
+- **Recipes/Workflow run, Canvas:** matches the board “Workflow run 2.0 ·
+  Canvas”. One slim navy row holds the trail, “Waiting on 1 approval”, the
+  Canvas | Details toggle with a count, and run log, pause, restart and side
+  panel. The title block and stage bar are gone from this view: a floating dock
+  at the foot says where the run is and what needs a look. Lanes say how long
+  they took or who they wait on, and fold. A picked step opens in a side panel,
+  where you can answer it.
+- **Recipes/Workflow run, Canvas:** steps that follow one another inside a stage
+  are now joined. **Cancel run…**, **Copy run link** and the rest of the menu are
+  on Details; the preview card is replaced by the side panel.
+- **`RunDock`** with `RunDockStages` and `RunDockAttention` (Workflows/
+  Components/Run dock, new, `ai-platform-lib/workflows`): the dock and its two
+  sheets.
+- **`RunTopBar`:** `variant="band"` for the slim navy row, `viewSwitch`,
+  `status`, `titleHref`, `parentHref` and `restartLabel`. `runPanelOpen` and
+  `onShowRunPanel` are now optional.
+- **`StepInspector`:** `noteRequiredFor`, as `DecisionForm` has it. **`RunBand`:**
+  a view’s label may carry an icon. **Icons:** `ListIcon`.
+
+## v1.2.0 — 2026-12-02
+
+The third tagged release (`v1.2.0` on `main`). Everything in the entries below,
+down to v1.1.0, is in it.
+
+- **`ColumnChart`:** stacks each column into its types with the new `series`
+  prop, with a key above the plot and a tooltip that gives the total and each
+  type. The plot takes the arrow keys, and its tooltip stays inside the chart.
+- **Changed:** the chart is a `group` named by its `label`, not an `img`.
+  **Docs / Upgrading** says what a test that looks it up by role has to ask for.
+- **Tests and CI:** every push runs the unit tests with coverage
+  (`.github/workflows/ci.yml`). The primitives and the chat components are unit
+  tested to 85% and over, 1,831 tests in all, and `npm run test:coverage` fails
+  when a total falls under its floor.
+- **For forks:** nothing to change beyond the chart's role. The workflow and the
+  tests are the repository's own, not part of what a copy takes.
+
+## 2026-12-01 — ColumnChart stacks its types
+
+- **`ColumnChart`:** the new `series` prop stacks each column into its types,
+  the first at the foot, each in a colour you pass. A key for them sits above the
+  plot and the tooltip gives the column's total, then each type from the top of
+  the stack. `legend={false}` drops the key, and `describe` still writes the
+  tooltip. The library has no palette for these, so pick hues that read apart in
+  light and in dark.
+- **`ColumnChart` keys:** the plot takes focus. ← → step through the columns,
+  Home and End jump to the ends, Esc puts the tooltip away, and a screen reader
+  hears each column as it is reached.
+- **`ColumnChart` tooltip:** it slides back inside the chart for the columns at
+  either end, where it used to run past the card.
+- **Changed:** the plot is now a `group` named by `label`, not an `img`, because
+  it takes keys. A test that looks it up by role has to ask for `group`.
+
+## v1.1.0 — 2026-12-01
+
+The second tagged release (`v1.1.0` on `main`). Everything in the entries below,
+down to v1.0.0, is in it.
+
+- **Chat:** a new chat’s box is in the middle of the screen and the page fits its
+  window. The new **`SourcePicker`** chooses what a question reads, chat settings
+  open from ⋯ in the Chat panel, and every New chat control draws the pen.
+- **`SideTabRail`:** the rail’s edge runs its full height.
+- **For forks:** **Docs / Upgrading** says what to change, and `designs/pages/`
+  holds screenshots of the designs.
+- **Breaking, in a minor release:** names that had been marked deprecated are
+  removed. Read **Docs / Upgrading** before taking this version.
+
+## 2026-11-30 — An upgrade guide, design screenshots and old names removed
+
+- **Docs / Upgrading** (`UPGRADING.md`, new): what a fork, or a repository that
+  copied components, has to change to take the current code, from each earlier
+  starting point.
+- **`designs/pages/`** (new): full-length screenshots of the Finals 2.0 designs,
+  light and dark, for reading and sharing.
+- **Breaking:** names marked deprecated are removed. **`CodeEditor`**:
+  `lineNumbers` and `statusBar` (use `options`). **`TabsList`**: the
+  `contained` variant (use `segmented`). **`Alert`**: `bordered`, which drew
+  nothing. **`FacetFilters`**: `FACET_LOOKUP_THRESHOLD`.
+- The old side menu screenshots in `docs/screenshots/`, which nothing showed,
+  are deleted.
+
+## 2026-11-30 — A new chat fits its window
+
+- **Recipes/Chat:** a new chat no longer scrolls on common desktop, tablet and
+  upright phone sizes. On a short window the navy band gives up the space under
+  its words, the gaps close up, and “Pick up where you left off” shows only the
+  chats that fit whole. A phone on its side still scrolls.
+- **Recipes/Chat** on a phone: the trail over the greeting is left out, and a
+  short phone offers three suggestions, so a chat to pick up shows under them.
+- **Recipes/Chat** in dark mode: the ⋯ button on a new chat was dark on the navy
+  band. It is white.
+- **`ResumeList`** (Chat/Components/ResumeList): new **`fit`**. The list fills
+  the room left in a column and shows only the first rows that fit whole, and
+  nothing when not even one does. New story: **Fit**.
+- **`PageBand`** (Components/Page band): with `placement="middle"` the band is
+  shorter on a short window, and the page body takes the height left over, so a
+  child can fill it.
+- **`Conversation`:** an `emptyState` can fill the height of the thread.
+
+## 2026-11-30 — New chat is a pen
+
+- **Icons** (Primitives/Icons): new **`ComposeIcon`**, a pen on a line.
+- Every **New chat** button draws it: the Chat panel’s heading, the thread’s
+  header and Chat history (with its **Start a chat**), which showed a plus; the
+  chat widget’s header, which showed a refresh arrow; and **`ChatMenu`**, which
+  showed a speech bubble.
+
+## 2026-11-30 — Chat settings open from ⋯ in the Chat panel
+
+- **Recipes/Chat:** a ⋯ button between **New chat** and **Collapse panel** opens
+  Settings on **Answer features**. While the panel is shut it sits at the top
+  right of the page. Switching **Suggested questions** off now takes the
+  suggestions off the new chat too. The sample answers call tools, so the **Tool
+  calls** switch has something to hide. On a phone **New chat** in the thread’s
+  header is its icon.
+- **Recipes/Settings:** **Answer features** and the account menu’s **Feature
+  toggles** are on the chat page only. Elsewhere, and on the chat’s History, the
+  dialog is Profile and look. New stories: **From chat**, **Away from chat**.
+- **`InSideMenu`** (Components/SideMenu): `action` takes one button or several,
+  in order, and a button can say `hasPopup: 'dialog'`. New
+  **`useSideMenuHeadingShown`** says whether they are on screen.
+- **`ChatMessage`:** `showActions={false}` no longer takes the turn’s details
+  with it: a message with a `trace` still shows its time. Delete the field, as
+  `applyFeatureGate` does, to hide it.
+- **`createCannedResponder`:** a turn can list `tools` to call before it answers.
+
+## 2026-11-30 — Chat: a new chat’s box is in the middle of the screen
+
+- **`PageBand`** (Components/Page band): `placement="middle"` grows the band with
+  the window, so the first thing lifted over it sits in the middle of the screen.
+  New story: **Middle**.
+- **`Composer`** (chat and widget): the attach button is a paperclip. It was a
+  plus, which reads as a menu and is also **New chat** in the panel.
+- **Recipes/Chat:** the composer of a new chat was near the top of the page. It
+  now sits in the middle at any window height, as the boards “Chat 2.0” draw it.
+- **`Conversation`:** the empty chat opens at its top. On a short window it
+  scrolled itself to the bottom, past the greeting. **`useStickToBottom`** and
+  **`useFollowedThread`** take `follow: false` for a region with nothing to
+  follow yet.
+
+## 2026-11-30 — Chat: choose what a question reads, where you ask it
+
+- **`SourcePicker`** (Chat/Components/SourcePicker, new): a button in the
+  composer that says what the next question reads, over a short list with a
+  date range. For a long list the app answers searches, and a search can be
+  used as one filter. `onAllFilters` adds an optional button to the app’s full
+  filters. `sourceScopeChips` records the scope on a question and
+  `sourceScopeFromChips` puts it back.
+- **`Composer`**, **`QueuedComposer`:** `tools` for controls of your own beside
+  the paperclip. **`Conversation`:** `composerTools`.
+- **Recipes/Chat:** the composer picks from the tenant’s sources; the greeting,
+  the thread’s band and each question say what was read.
+
+## 2026-11-30 — Chat: the filters summary counts items or documents
+
+- **`AskedOverStrip`:** `unit` words the count as `items` (the default) or
+  `documents`. New story: **Documents**. `Conversation` and `ChatMessage` take
+  it as `scopeUnit`; the chat widget reads `unit` from `useScope`.
+
 ## 2026-11-30 — SideTabRail: the rail’s edge runs its full height
 
 - **`SideTabRail`** (Components/Side tabs, and the chat widget’s panel): the

@@ -62,3 +62,31 @@ export const TitlesOnly: Story = {
     ],
   },
 }
+
+/**
+ * `fit`: in a column with only so much room, the rows that fit whole and no
+ * more. Drag the box’s corner to give it more or less.
+ */
+export const Fit: Story = {
+  args: {
+    fit: true,
+    items: [
+      {
+        id: 'refunds',
+        title: 'Refund rules for large orders',
+        sub: 'Draft ready',
+        href: '#refunds',
+      },
+      { id: 'shipping', title: 'Late shipments this week', sub: 'Insights', href: '#shipping' },
+      { id: 'warranty', title: 'Warranty on bulk orders', sub: 'Chat', href: '#warranty' },
+      { id: 'invoices', title: 'Invoice disputes in October', sub: 'Audit', href: '#invoices' },
+    ],
+  },
+  decorators: [
+    (Story) => (
+      <div data-testid="room" className="flex h-44 resize-y flex-col overflow-hidden">
+        <Story />
+      </div>
+    ),
+  ],
+}

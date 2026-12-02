@@ -98,7 +98,7 @@ const preview: Preview = {
       storySort: {
         order: [
           'Docs',
-          ['Introduction', 'Structure', 'Contracts', 'Designs', 'Release notes'],
+          ['Introduction', 'Structure', 'Contracts', 'Designs', 'Release notes', 'Upgrading'],
           'Brand',
           ['Overview', 'Colour', 'Typography', 'Shape and motion'],
           'Primitives',

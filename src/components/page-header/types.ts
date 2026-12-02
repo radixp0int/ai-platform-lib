@@ -57,6 +57,26 @@ export type PageBandProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
    */
   align?: 'start' | 'center'
   /**
+   * Where what is lifted over the band sits. `top` keeps the band as short as its
+   * words. `middle` grows the band with the window, so the first thing lifted
+   * over it sits in the middle of the screen: for a page that starts on one box,
+   * such as a new chat. There the page body also takes the height left over, so
+   * a child can fill it. Defaults to `top`.
+   */
+  placement?: 'top' | 'middle'
+  /**
+   * The glass on the band: a gradient from the top bar's colour, and dots that
+   * pulse on a lattice, shown only where the light is. `corner` fixes the
+   * light to the bottom-right corner, so the dots show there and the rest of
+   * the band is flat. `pool` is a soft pool of light that follows the pointer
+   * over the band, and drifts on its own when the pointer is elsewhere.
+   * `false` is the flat band. Defaults to `corner`, which needs no script and
+   * is the quieter of the two.
+   *
+   * Both stand still under `prefers-reduced-motion`.
+   */
+  glass?: 'corner' | 'pool' | false
+  /**
    * A row along the bottom of the band, under a hairline: the heading of the
    * first section and links that jump down the page, as on Insights. The page
    * body still lifts over the band below it.

@@ -1,8 +1,26 @@
 import { useId, useState } from 'react'
+import { useGlassLight } from '../../hooks/useGlassLight'
 import { Breadcrumbs } from '../../primitives/breadcrumbs'
+import { GlassDots, glassBand } from '../../primitives/glass-dots'
 import type { PageBandProps, PageBandStat } from './types'
 
 const column = 'mx-auto w-full max-w-[1180px] px-8 max-md:px-4'
+
+// The band's foot sits two fifths of the way down the page (the window, less the
+// app's top bar), and never closer to the top than the words need. The words keep
+// their distance from the foot, so they move down with what is lifted over it.
+const PLACE = {
+  top: { root: '', band: 'pb-16', column: '', words: '', body: '-mt-11 pb-12' },
+  // On a short window the band gives up the space under its words first, so
+  // what is lifted over it stays near the middle and the page can still fit.
+  middle: {
+    root: 'flex-1',
+    band: 'flex min-h-[max(15rem,calc(40.5svh-1.5rem))] flex-col pb-[clamp(5.5rem,calc(50svh-15.625rem),12.5rem)] max-md:pb-[clamp(5.5rem,calc(50svh-15.625rem),8rem)]',
+    column: 'flex flex-1 flex-col',
+    words: 'mt-auto',
+    body: '-mt-16 flex flex-1 flex-col pb-4',
+  },
+}
 
 function Chevron({ open }: { open: boolean }) {
   return (
@@ -54,6 +72,10 @@ function Stat({ stat, first }: { stat: PageBandStat; first: boolean }) {
  * line about the page, the page's actions on the right, and an optional
  * "Show details" link that opens a strip of figures. The page body passed as
  * children lifts over the bottom of the band, so the first card overlaps it.
+ *
+ * The band is a gradient that starts at the top bar's own colour, with a lattice
+ * of tiny dots that pulse where the light is (`glass`). It stays quiet on
+ * purpose, and stands still under `prefers-reduced-motion`.
  */
 export function PageBand({
   title,
@@ -63,15 +85,19 @@ export function PageBand({
   facts,
   details,
   align = 'start',
+  placement = 'top',
+  glass = 'corner',
   footer,
   children,
   className = '',
   ...rest
 }: PageBandProps) {
   const centred = align === 'center'
+  const place = PLACE[placement]
   const trail = breadcrumbs && breadcrumbs.length > 0 && (
     <Breadcrumbs tone="inverse" items={breadcrumbs} />
   )
+  const light = useGlassLight<HTMLDivElement, HTMLElement>(glass === 'pool')
   const stripId = useId()
   const [ownOpen, setOwnOpen] = useState(details?.defaultOpen ?? false)
   const open = details?.open ?? ownOpen
@@ -85,19 +111,27 @@ export function PageBand({
   // where dark mode turns --on-brand-solid into a deep ink. That keeps
   // Button's `inverse` legible here.
   return (
-    <div className={`flex flex-col ${className}`}>
+    <div
+      ref={light.rootRef}
+      // The pointer steers the pool from anywhere on the band or the page lifted over it.
+      onPointerMove={glass === 'pool' ? light.onPointerMove : undefined}
+      onPointerLeave={glass === 'pool' ? light.onPointerLeave : undefined}
+      className={`flex flex-col ${place.root} ${className}`}
+    >
       <header
-        className="bg-brand-900 pt-6 pb-16 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line dark:bg-panel-solid"
+        ref={light.bandRef}
+        className={`relative isolate pt-6 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line ${glass ? glassBand : 'bg-brand-900 dark:bg-panel-solid'} ${place.band}`}
         {...rest}
       >
-        <div className={column}>
+        {glass && <GlassDots reveal={glass} />}
+        <div className={`${column} ${place.column}`}>
           {centred && trail}
           <div
-            className={
+            className={`${
               centred
                 ? 'flex flex-col items-center gap-3.5 pt-6 text-center'
                 : 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5'
-            }
+            } ${place.words}`}
           >
             {/* With facts the line is long, so the column takes the room and wraps in it. */}
             <div
@@ -177,7 +211,7 @@ export function PageBand({
           )}
         </div>
       </header>
-      {children && <div className={`relative -mt-11 pb-12 ${column}`}>{children}</div>}
+      {children && <div className={`relative ${place.body} ${column}`}>{children}</div>}
     </div>
   )
 }

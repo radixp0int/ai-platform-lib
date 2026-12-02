@@ -12,7 +12,7 @@ import {
 import type { KeyboardEvent, SyntheticEvent } from 'react'
 import { CheckIcon, SearchIcon } from '../../primitives/icons'
 import { IconButton } from '../../primitives/icon-button'
-import { EditorOptionsMenu } from './editor-options'
+import { EditorOptionsMenu, type EditorOptions } from './editor-options'
 import { FindReplaceBar } from './find-replace'
 import { SearchMark } from './find-replace/search-mark'
 import { useFindReplace } from './find-replace/use-find-replace'
@@ -52,6 +52,11 @@ function insertText(ta: HTMLTextAreaElement, text: string) {
   }
 }
 
+/** The status row shows unless the options turn it off. */
+function statusBarShown(option: EditorOptions['statusBar']) {
+  return option === undefined || option === true || option === 'on'
+}
+
 /**
  * A code editor for JSON, YAML, CSV, HTML and plain text — no editor library.
  *
@@ -87,8 +92,6 @@ export function CodeEditor({
   title,
   actions,
   options,
-  lineNumbers = true,
-  statusBar = true,
   className = '',
   id,
   ref,
@@ -115,31 +118,19 @@ export function CodeEditor({
   const highlightedRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const [wordWrap, setWordWrap] = useState(options?.wordWrap === 'on')
-  const [showLineNumbers, setShowLineNumbers] = useState(
-    options?.lineNumbers === undefined ? lineNumbers : options.lineNumbers === 'on',
-  )
-  const [showStatusBar, setShowStatusBar] = useState(
-    options?.statusBar === undefined
-      ? statusBar
-      : options.statusBar === true || options.statusBar === 'on',
-  )
+  const [showLineNumbers, setShowLineNumbers] = useState(options?.lineNumbers !== 'off')
+  const [showStatusBar, setShowStatusBar] = useState(statusBarShown(options?.statusBar))
   const [lineHeights, setLineHeights] = useState<number[]>([])
 
   useEffect(() => {
     if (options?.wordWrap !== undefined) setWordWrap(options.wordWrap === 'on')
   }, [options?.wordWrap])
   useEffect(() => {
-    setShowLineNumbers(
-      options?.lineNumbers === undefined ? lineNumbers : options.lineNumbers === 'on',
-    )
-  }, [lineNumbers, options?.lineNumbers])
+    setShowLineNumbers(options?.lineNumbers !== 'off')
+  }, [options?.lineNumbers])
   useEffect(() => {
-    setShowStatusBar(
-      options?.statusBar === undefined
-        ? statusBar
-        : options.statusBar === true || options.statusBar === 'on',
-    )
-  }, [statusBar, options?.statusBar])
+    setShowStatusBar(statusBarShown(options?.statusBar))
+  }, [options?.statusBar])
 
   const diagnostic = useMemo(() => {
     if (validate === false) return null

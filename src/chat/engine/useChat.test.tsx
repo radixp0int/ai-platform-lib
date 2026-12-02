@@ -1,0 +1,663 @@
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import type { ChatEvent, Responder } from './chatEngine'
+import type { AskedOverScope, ToolCall, TurnFault } from './types'
+import { useChat } from './useChat'
+
+type Plan = {
+  events?: ChatEvent[]
+  /** Keeps the turn open until released — or until the turn is aborted. */
+  hold?: Promise<void>
+  throws?: unknown
+}
+
+/** A responder that plays whatever it is told to for each prompt, and records the prompts. */
+function scripted(plan: (prompt: string) => Plan = () => ({})) {
+  const calls: string[] = []
+  const respond: Responder = async function* (prompt, signal) {
+    calls.push(prompt)
+    const p = plan(prompt)
+    for (const event of p.events ?? []) yield event
+    if (p.hold) {
+      await new Promise<void>((resolve, reject) => {
+        void p.hold!.then(resolve)
+        signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+      })
+    }
+    if (p.throws !== undefined) throw p.throws
+  }
+  return Object.assign(respond, { calls })
+}
+
+function gate() {
+  let release!: () => void
+  const promise = new Promise<void>((resolve) => (release = resolve))
+  return { promise, release }
+}
+
+const answer = (text: string): ChatEvent[] => [{ type: 'content', delta: text }, { type: 'done' }]
+
+const setup = (responder: Responder, options?: Parameters<typeof useChat>[1]) =>
+  renderHook(() => useChat(responder, options))
+
+const idle = (result: { current: ReturnType<typeof useChat> }) =>
+  waitFor(() => expect(result.current.busy).toBe(false))
+
+const fault = (extra: Partial<TurnFault> = {}): TurnFault => ({ message: 'It broke', ...extra })
+
+describe('useChat', () => {
+  describe('one turn', () => {
+    it('appends the question and streams the answer into one assistant message', async () => {
+      const respond = scripted(() => ({
+        events: [
+          { type: 'thinking', delta: 'Let me ' },
+          { type: 'thinking', delta: 'look.' },
+          { type: 'thinking-done' },
+          { type: 'content', delta: 'Hello' },
+          { type: 'content', delta: ' world' },
+          { type: 'done', model: 'test-model', tokens: 42 },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('  hi  '))
+      await idle(result)
+
+      const [user, assistant] = result.current.messages
+      expect(user).toMatchObject({ role: 'user', content: 'hi' })
+      expect(assistant).toMatchObject({
+        role: 'assistant',
+        content: 'Hello world',
+        thinking: 'Let me look.',
+        thinkingActive: false,
+        streaming: false,
+      })
+      expect(assistant.thinkingSec).toBeGreaterThanOrEqual(2)
+      expect(respond.calls).toEqual(['hi'])
+    })
+
+    it('times each phase on the turn’s trace and closes them all', async () => {
+      const respond = scripted(() => ({
+        events: [
+          { type: 'thinking', delta: 'a' },
+          { type: 'thinking', delta: 'b' },
+          { type: 'thinking-done' },
+          { type: 'content', delta: 'x' },
+          { type: 'done', model: 'm', tokens: 7 },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+
+      const trace = result.current.messages[1].trace!
+      expect(trace).toMatchObject({ status: 'ok', model: 'm', tokens: 7 })
+      // The repeated thinking delta opened its step only once.
+      expect(trace.steps.map((s) => s.id)).toEqual(['thinking', 'content'])
+      expect(trace.steps.every((s) => typeof s.ms === 'number')).toBe(true)
+      expect(typeof trace.ms).toBe('number')
+    })
+
+    it('lets the server’s own text replace what was streamed', async () => {
+      const respond = scripted(() => ({
+        events: [
+          { type: 'thinking', delta: 'draft' },
+          { type: 'thinking-done', fullText: 'final thought' },
+          { type: 'content', delta: 'draft answer' },
+          { type: 'done', fullText: 'final answer' },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+      expect(result.current.messages[1]).toMatchObject({
+        thinking: 'final thought',
+        content: 'final answer',
+      })
+    })
+
+    it('ignores empty text', () => {
+      const respond = scripted()
+      const { result } = setup(respond)
+      act(() => result.current.send('   '))
+      act(() => result.current.sendNow(''))
+      act(() => result.current.chain.add(''))
+      expect(result.current.messages).toEqual([])
+      expect(respond.calls).toEqual([])
+    })
+
+    it('keeps tool calls, merging the later events into the first', async () => {
+      const call: ToolCall = {
+        toolCallId: 't1',
+        name: 'log.read',
+        status: 'started',
+        input: { week: 48 },
+      }
+      const respond = scripted(() => ({
+        events: [
+          { type: 'tool', toolCall: call },
+          {
+            type: 'tool',
+            toolCall: { ...call, status: 'completed', input: undefined, output: 'ok' },
+          },
+          { type: 'tool', toolCall: { toolCallId: 't2', name: 'other', status: 'started' } },
+          { type: 'done' },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+
+      const { tools, trace } = result.current.messages[1]
+      expect(tools).toEqual([
+        { ...call, status: 'completed', input: { week: 48 }, output: 'ok', error: undefined },
+        { toolCallId: 't2', name: 'other', status: 'started' },
+      ])
+      expect(trace!.steps.find((s) => s.id === 't1')).toMatchObject({
+        kind: 'tool',
+        label: 'log.read',
+      })
+      expect(typeof trace!.steps.find((s) => s.id === 't1')!.ms).toBe('number')
+      expect(trace!.status).toBe('ok')
+    })
+
+    it('calls a turn recovered when a tool failed but the answer arrived', async () => {
+      const respond = scripted(() => ({
+        events: [
+          { type: 'tool', toolCall: { toolCallId: 't', name: 'x', status: 'started' } },
+          {
+            type: 'tool',
+            toolCall: { toolCallId: 't', name: 'x', status: 'failed', error: 'boom' },
+          },
+          ...answer('fine'),
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+      expect(result.current.messages[1].trace!.status).toBe('recovered')
+      expect(result.current.messages[1].tools![0].error).toBe('boom')
+    })
+
+    it('keeps sources, highlights and follow-ups', async () => {
+      const sources = [{ id: 1, title: 'Doc', markdown: '# Doc' }]
+      const highlights = [{ referenceNumber: 1, passages: ['x'] }] as never
+      const respond = scripted(() => ({
+        events: [
+          { type: 'sources', sources, highlights },
+          { type: 'followups', items: ['And then?'] },
+          { type: 'done' },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+      expect(result.current.messages[1]).toMatchObject({
+        sources,
+        highlights,
+        followups: ['And then?'],
+      })
+    })
+
+    it('records what the question was asked over, at the moment the turn starts', async () => {
+      const scope: AskedOverScope = { total: 12, chips: [], capturedAt: '2026-12-01T00:00:00Z' }
+      const captureScope = vi.fn(() => scope)
+      const { result } = setup(scripted(), { captureScope })
+      act(() => result.current.send('q'))
+      await idle(result)
+      expect(captureScope).toHaveBeenCalledTimes(1)
+      expect(result.current.messages[0].askedOver).toBe(scope)
+    })
+  })
+
+  describe('faults', () => {
+    it('notes a recoverable fault on the trace and carries on answering', async () => {
+      const respond = scripted(() => ({
+        events: [
+          { type: 'content', delta: 'a' },
+          { type: 'error', recoverable: true, fault: fault({ code: 'RETRIEVAL' }) },
+          { type: 'content', delta: 'b' },
+          { type: 'done' },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+
+      const message = result.current.messages[1]
+      expect(message.content).toBe('ab')
+      expect(message.error).toBeUndefined()
+      expect(message.trace!.status).toBe('recovered')
+      expect(message.trace!.steps.filter((s) => s.kind === 'fault')).toHaveLength(1)
+    })
+
+    it('fails the turn on a fatal error, keeping what was streamed', async () => {
+      const respond = scripted(() => ({
+        events: [
+          { type: 'content', delta: 'partial' },
+          { type: 'error', recoverable: false, fault: fault({ code: 'DOWN' }) },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+
+      const message = result.current.messages[1]
+      expect(message.content).toBe('partial')
+      expect(message.error).toMatchObject({ code: 'DOWN' })
+      expect(message.streaming).toBe(false)
+      expect(message.trace!.status).toBe('failed')
+    })
+
+    it('adds the faults reported with the answer, once each by code, without inventing a time', async () => {
+      const respond = scripted(() => ({
+        events: [
+          { type: 'error', recoverable: true, fault: fault({ code: 'A' }) },
+          {
+            type: 'done',
+            errors: [fault({ code: 'A' }), fault({ code: 'B' }), fault({ code: 'B' }), fault()],
+          },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+
+      const faults = result.current.messages[1].trace!.steps.filter((s) => s.kind === 'fault')
+      expect(faults.map((s) => s.fault?.code)).toEqual(['A', 'B', undefined])
+      // The streamed one has a time; the reported ones do not.
+      expect(faults[0].at).toBeDefined()
+      expect(faults[1].at).toBeUndefined()
+    })
+
+    it('does not downgrade a failed turn to recovered', async () => {
+      const respond = scripted(() => ({
+        events: [
+          { type: 'error', recoverable: false, fault: fault() },
+          { type: 'done', errors: [fault({ code: 'LATE' })] },
+        ],
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('q'))
+      await idle(result)
+      expect(result.current.messages[1].trace!.status).toBe('failed')
+    })
+
+    it('shows a responder that throws as an error in the conversation', async () => {
+      const { result } = setup(scripted(() => ({ throws: new Error('kaput') })))
+      act(() => result.current.send('q'))
+      await idle(result)
+      expect(result.current.messages[1].error).toMatchObject({
+        message: 'kaput',
+        code: 'RESPONDER_THREW',
+        source: 'responder',
+      })
+      expect(result.current.messages[1].trace!.status).toBe('failed')
+    })
+
+    it('does the same for a thrown value that is not an Error', async () => {
+      const { result } = setup(scripted(() => ({ throws: 'plain string' })))
+      act(() => result.current.send('q'))
+      await idle(result)
+      expect(result.current.messages[1].error?.message).toBe('plain string')
+    })
+
+    it('treats a thrown abort as the reader stopping', async () => {
+      const abort = new DOMException('Aborted', 'AbortError')
+      const { result } = setup(scripted(() => ({ throws: abort })))
+      act(() => result.current.send('q'))
+      await idle(result)
+      expect(result.current.messages[1]).toMatchObject({ stopped: true, streaming: false })
+      expect(result.current.messages[1].trace!.status).toBe('stopped')
+    })
+  })
+
+  describe('the queue', () => {
+    it('holds a message written mid-answer and runs it afterwards, in order', async () => {
+      const first = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one'
+          ? { events: answer('1'), hold: first.promise }
+          : { events: answer(`A:${prompt}`) },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      act(() => result.current.send('three'))
+
+      expect(result.current.queue.map((q) => q.text)).toEqual(['two', 'three'])
+      // Queued text is not in the transcript yet, so nothing in it can move.
+      expect(result.current.messages.map((m) => m.content)).toEqual(['one', '1'])
+
+      first.release()
+      await idle(result)
+      expect(respond.calls).toEqual(['one', 'two', 'three'])
+      expect(result.current.queue).toEqual([])
+      expect(result.current.messages.map((m) => m.content)).toEqual([
+        'one',
+        '1',
+        'two',
+        'A:two',
+        'three',
+        'A:three',
+      ])
+    })
+
+    it('edits a queued message, and removes it when the text is cleared', async () => {
+      const hold = gate()
+      const { result } = setup(scripted(() => ({ hold: hold.promise })))
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      act(() => result.current.send('three'))
+      const [two, three] = result.current.queue
+
+      act(() => result.current.editQueued(two.id, '  second  '))
+      expect(result.current.queue.map((q) => q.text)).toEqual(['second', 'three'])
+      act(() => result.current.editQueued(three.id, ''))
+      expect(result.current.queue.map((q) => q.text)).toEqual(['second'])
+      hold.release()
+      await idle(result)
+    })
+
+    it('moves a queued message up, down, to the front or to an index, and ignores moves that go nowhere', async () => {
+      const hold = gate()
+      const { result } = setup(scripted(() => ({ hold: hold.promise })))
+      act(() => result.current.send('run'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      for (const t of ['a', 'b', 'c', 'd']) act(() => result.current.send(t))
+      const ids = Object.fromEntries(result.current.queue.map((q) => [q.text, q.id]))
+      const order = () => result.current.queue.map((q) => q.text).join('')
+
+      act(() => result.current.moveQueued(ids.c, 'up'))
+      expect(order()).toBe('acbd')
+      act(() => result.current.moveQueued(ids.c, 'down'))
+      expect(order()).toBe('abcd')
+      act(() => result.current.moveQueued(ids.d, 'front'))
+      expect(order()).toBe('dabc')
+      act(() => result.current.moveQueued(ids.d, 2.7))
+      expect(order()).toBe('abdc')
+
+      act(() => result.current.moveQueued(ids.a, 'up'))
+      act(() => result.current.moveQueued(ids.c, 'down'))
+      act(() => result.current.moveQueued(ids.a, 9))
+      act(() => result.current.moveQueued(ids.a, -1))
+      act(() => result.current.moveQueued(ids.a, 0))
+      act(() => result.current.moveQueued(99999, 'front'))
+      expect(order()).toBe('abdc')
+      hold.release()
+      await idle(result)
+    })
+
+    it('removes one message, or clears them all', async () => {
+      const hold = gate()
+      const { result } = setup(scripted(() => ({ hold: hold.promise })))
+      act(() => result.current.send('run'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('a'))
+      act(() => result.current.send('b'))
+      act(() => result.current.removeQueued(result.current.queue[0].id))
+      expect(result.current.queue.map((q) => q.text)).toEqual(['b'])
+      act(() => result.current.clearQueue())
+      expect(result.current.queue).toEqual([])
+      hold.release()
+      await idle(result)
+    })
+  })
+
+  describe('stopping, holding and interrupting', () => {
+    it('stops the answer in progress, keeps what was said, and holds the queue', async () => {
+      const hold = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one'
+          ? { events: [{ type: 'content', delta: 'half an ans' }], hold: hold.promise }
+          : { events: answer('2') },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.messages[1]?.content).toBe('half an ans'))
+      act(() => result.current.send('two'))
+      act(() => result.current.stop())
+      await idle(result)
+
+      expect(result.current.held).toBe(true)
+      expect(result.current.messages[1]).toMatchObject({
+        content: 'half an ans',
+        stopped: true,
+        streaming: false,
+      })
+      expect(result.current.messages[1].trace!.status).toBe('stopped')
+      expect(result.current.queue.map((q) => q.text)).toEqual(['two'])
+      expect(respond.calls).toEqual(['one'])
+
+      act(() => result.current.resume())
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'two']))
+      await idle(result)
+      expect(result.current.held).toBe(false)
+    })
+
+    it('holds the queue without touching the answer in progress', async () => {
+      const hold = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one' ? { events: answer('1'), hold: hold.promise } : { events: answer('2') },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      act(() => result.current.hold())
+      hold.release()
+      await idle(result)
+
+      expect(result.current.messages[1].stopped).toBeUndefined()
+      expect(respond.calls).toEqual(['one'])
+      expect(result.current.queue).toHaveLength(1)
+      act(() => result.current.resume())
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'two']))
+      await idle(result)
+    })
+
+    it('answers a message now by interrupting the one running, ahead of the queue', async () => {
+      const hold = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one' ? { events: answer('1'), hold: hold.promise } : { events: answer(prompt) },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('queued'))
+      act(() => result.current.sendNow('urgent'))
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'urgent', 'queued']))
+      await idle(result)
+      expect(result.current.messages[1].stopped).toBe(true)
+    })
+
+    it('lets sendNow release a hold', async () => {
+      const respond = scripted(() => ({ events: answer('ok') }))
+      const { result } = setup(respond)
+      act(() => result.current.hold())
+      act(() => result.current.send('waits'))
+      expect(respond.calls).toEqual([])
+      act(() => result.current.sendNow('now'))
+      await waitFor(() => expect(respond.calls).toEqual(['now', 'waits']))
+      await idle(result)
+      expect(result.current.held).toBe(false)
+    })
+
+    it('promotes a queued message and runs it now', async () => {
+      const hold = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one' ? { events: answer('1'), hold: hold.promise } : { events: answer(prompt) },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('a'))
+      act(() => result.current.send('b'))
+      act(() => result.current.sendQueuedNow(result.current.queue[1].id))
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'b', 'a']))
+      await idle(result)
+
+      act(() => result.current.sendQueuedNow(123456))
+      expect(respond.calls).toEqual(['one', 'b', 'a'])
+    })
+  })
+
+  describe('chains', () => {
+    it('collects steps while planning, then runs them in order and finishes', async () => {
+      const respond = scripted(() => ({ events: answer('ok') }))
+      const { result } = setup(respond)
+      expect(result.current.chain.state).toBeNull()
+
+      act(() => result.current.chain.start())
+      act(() => result.current.chain.start())
+      act(() => result.current.chain.add('step 1'))
+      act(() => result.current.chain.add('step 2'))
+      expect(result.current.chain.state).toEqual({ phase: 'planning' })
+      expect(result.current.held).toBe(true)
+      expect(result.current.queue.map((q) => q.text)).toEqual(['step 1', 'step 2'])
+      expect(respond.calls).toEqual([])
+
+      act(() => result.current.chain.run())
+      expect(result.current.chain.state).toEqual({ phase: 'running', total: 2 })
+      await waitFor(() => expect(result.current.chain.state).toBeNull())
+      expect(respond.calls).toEqual(['step 1', 'step 2'])
+      expect(result.current.held).toBe(false)
+    })
+
+    it('starts a chain when a step is added to none', () => {
+      const { result } = setup(scripted())
+      act(() => result.current.chain.add('first'))
+      expect(result.current.chain.state).toEqual({ phase: 'planning' })
+    })
+
+    it('has nothing to run until there is a step', () => {
+      const respond = scripted()
+      const { result } = setup(respond)
+      act(() => result.current.chain.run())
+      expect(result.current.chain.state).toBeNull()
+      act(() => result.current.chain.start())
+      act(() => result.current.chain.run())
+      expect(result.current.chain.state).toEqual({ phase: 'planning' })
+    })
+
+    it('counts a message added mid-run into the total', async () => {
+      const hold = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'step 1' ? { events: answer('1'), hold: hold.promise } : { events: answer('x') },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.chain.add('step 1'))
+      act(() => result.current.chain.add('step 2'))
+      act(() => result.current.chain.run())
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('extra'))
+      expect(result.current.chain.state).toEqual({ phase: 'running', total: 3 })
+      hold.release()
+      await waitFor(() => expect(result.current.chain.state).toBeNull())
+      expect(respond.calls).toEqual(['step 1', 'step 2', 'extra'])
+    })
+
+    it('keeps the steps, held, when building is cancelled', async () => {
+      const respond = scripted(() => ({ events: answer('ok') }))
+      const { result } = setup(respond)
+      act(() => result.current.chain.add('step'))
+      act(() => result.current.chain.cancel())
+      expect(result.current.chain.state).toBeNull()
+      expect(result.current.held).toBe(true)
+      expect(result.current.queue).toHaveLength(1)
+      act(() => result.current.resume())
+      await waitFor(() => expect(respond.calls).toEqual(['step']))
+      await idle(result)
+    })
+
+    it('releases the hold when an empty chain is cancelled, and ignores a cancel with no chain', () => {
+      const { result } = setup(scripted())
+      act(() => result.current.chain.cancel())
+      act(() => result.current.chain.start())
+      expect(result.current.held).toBe(true)
+      act(() => result.current.chain.cancel())
+      expect(result.current.held).toBe(false)
+      expect(result.current.chain.state).toBeNull()
+    })
+
+    it('runs the rest when one step of a chain being built is run now', async () => {
+      const respond = scripted(() => ({ events: answer('ok') }))
+      const { result } = setup(respond)
+      act(() => result.current.chain.add('a'))
+      act(() => result.current.chain.add('b'))
+      act(() => result.current.sendQueuedNow(result.current.queue[1].id))
+      expect(result.current.chain.state).toEqual({ phase: 'running', total: 2 })
+      await waitFor(() => expect(result.current.chain.state).toBeNull())
+      expect(respond.calls).toEqual(['b', 'a'])
+    })
+
+    it('runs them on resume too', async () => {
+      const respond = scripted(() => ({ events: answer('ok') }))
+      const { result } = setup(respond)
+      act(() => result.current.chain.add('a'))
+      act(() => result.current.resume())
+      expect(result.current.chain.state).toEqual({ phase: 'running', total: 1 })
+      await waitFor(() => expect(result.current.chain.state).toBeNull())
+      expect(respond.calls).toEqual(['a'])
+    })
+  })
+
+  describe('retry and reset', () => {
+    it('drops an answer and the question before it, and asks again', async () => {
+      let n = 0
+      const respond = scripted(() => ({ events: answer(`answer ${++n}`) }))
+      const { result } = setup(respond)
+      act(() => result.current.send('question'))
+      await idle(result)
+      const [user, assistant] = result.current.messages
+      const askedId = user.id
+
+      act(() => result.current.retry(assistant.id))
+      await waitFor(() => expect(result.current.messages[1]?.content).toBe('answer 2'))
+      await idle(result)
+      expect(respond.calls).toEqual(['question', 'question'])
+      expect(result.current.messages).toHaveLength(2)
+      expect(result.current.messages[0].id).toBe(askedId)
+      expect(result.current.messages[1].id).not.toBe(assistant.id)
+    })
+
+    it('does nothing for an answer it does not have, or one with no question before it', () => {
+      const respond = scripted()
+      const { result } = setup(respond)
+      act(() => result.current.retry(424242))
+      expect(respond.calls).toEqual([])
+    })
+
+    it('clears the conversation, the queue and the chain', async () => {
+      const hold = gate()
+      const { result } = setup(scripted(() => ({ events: answer('x'), hold: hold.promise })))
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.chain.add('later'))
+      act(() => result.current.reset())
+      await idle(result)
+
+      expect(result.current.messages).toEqual([])
+      expect(result.current.queue).toEqual([])
+      expect(result.current.chain.state).toBeNull()
+      expect(result.current.held).toBe(false)
+    })
+
+    it('stops what is running when it is unmounted', async () => {
+      const hold = gate()
+      const signals: AbortSignal[] = []
+      const respond: Responder = async function* (_prompt, signal) {
+        signals.push(signal)
+        yield { type: 'content', delta: 'x' }
+        await hold.promise
+      }
+      const { result, unmount } = setup(respond)
+      act(() => result.current.send('q'))
+      await waitFor(() => expect(signals).toHaveLength(1))
+      unmount()
+      expect(signals[0].aborted).toBe(true)
+      hold.release()
+    })
+  })
+})

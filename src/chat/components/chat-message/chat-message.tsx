@@ -33,6 +33,7 @@ export function ChatMessage({
   showActions = true,
   scopeChips,
   onRestoreScope,
+  scopeUnit,
   showSourceTip = false,
   quote,
 }: ChatMessageProps) {
@@ -83,6 +84,7 @@ export function ChatMessage({
           <AskedOverStrip
             scope={askedOver}
             current={scopeChips}
+            unit={scopeUnit}
             onRestore={onRestoreScope ? () => onRestoreScope(askedOver) : undefined}
             density={compact ? 'compact' : 'comfortable'}
           />
@@ -216,11 +218,13 @@ export function ChatMessage({
             recovery action, and a Regenerate button sitting under a Retry makes
             two controls compete for the same job. Recovered turns are unaffected
             — a hiccup no longer sets `error`, so they keep their actions. */}
-        {showActions &&
+        {(showActions || message.trace) &&
           !message.streaming &&
           !message.thinkingActive &&
           !message.error &&
-          message.content && <ActionRow content={message.content} trace={message.trace} />}
+          message.content && (
+            <ActionRow content={message.content} trace={message.trace} buttons={showActions} />
+          )}
 
         {onFollowup && !message.streaming && message.followups && message.followups.length > 0 && (
           <FollowupChips items={message.followups} onPick={onFollowup} disabled={busy} />
@@ -230,7 +234,16 @@ export function ChatMessage({
   )
 }
 
-function ActionRow({ content, trace }: { content: string; trace?: Trace }) {
+function ActionRow({
+  content,
+  trace,
+  buttons,
+}: {
+  content: string
+  trace?: Trace
+  /** Copy, regenerate and the vote. The turn's details show either way. */
+  buttons: boolean
+}) {
   const compact = useUiSize() === 'compact'
   const [vote, setVote] = useState<'up' | 'down' | null>(null)
   // Held here rather than inside TurnTrace so the handle can sit at the row's
@@ -245,37 +258,46 @@ function ActionRow({ content, trace }: { content: string; trace?: Trace }) {
       {/* gap-1 rather than gap-0.5: the targets are 36px now, and abutting hit
           areas make a mis-tap land on the neighbouring action. */}
       <div className="flex items-center gap-1">
-        <CopyButton text={content} label="Copy response" size={actionSize} iconSize={iconSize} />
-        <IconButton
-          shape="rounded"
-          size={actionSize}
-          aria-label="Regenerate response"
-          title="Regenerate"
-        >
-          <RefreshIcon width={iconSize} height={iconSize} />
-        </IconButton>
-        <IconButton
-          shape="rounded"
-          size={actionSize}
-          active={vote === 'up'}
-          onClick={() => setVote(vote === 'up' ? null : 'up')}
-          aria-label="Good response"
-          aria-pressed={vote === 'up'}
-          title="Good response"
-        >
-          <ThumbUpIcon width={iconSize} height={iconSize} />
-        </IconButton>
-        <IconButton
-          shape="rounded"
-          size={actionSize}
-          active={vote === 'down'}
-          onClick={() => setVote(vote === 'down' ? null : 'down')}
-          aria-label="Poor response"
-          aria-pressed={vote === 'down'}
-          title="Poor response"
-        >
-          <ThumbDownIcon width={iconSize} height={iconSize} />
-        </IconButton>
+        {buttons && (
+          <>
+            <CopyButton
+              text={content}
+              label="Copy response"
+              size={actionSize}
+              iconSize={iconSize}
+            />
+            <IconButton
+              shape="rounded"
+              size={actionSize}
+              aria-label="Regenerate response"
+              title="Regenerate"
+            >
+              <RefreshIcon width={iconSize} height={iconSize} />
+            </IconButton>
+            <IconButton
+              shape="rounded"
+              size={actionSize}
+              active={vote === 'up'}
+              onClick={() => setVote(vote === 'up' ? null : 'up')}
+              aria-label="Good response"
+              aria-pressed={vote === 'up'}
+              title="Good response"
+            >
+              <ThumbUpIcon width={iconSize} height={iconSize} />
+            </IconButton>
+            <IconButton
+              shape="rounded"
+              size={actionSize}
+              active={vote === 'down'}
+              onClick={() => setVote(vote === 'down' ? null : 'down')}
+              aria-label="Poor response"
+              aria-pressed={vote === 'down'}
+              title="Poor response"
+            >
+              <ThumbDownIcon width={iconSize} height={iconSize} />
+            </IconButton>
+          </>
+        )}
 
         {trace && (
           <div className="ml-auto">

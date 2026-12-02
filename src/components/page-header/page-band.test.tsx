@@ -119,3 +119,43 @@ describe('PageBand', () => {
     expect(screen.getByRole('banner')).toContainElement(footer as HTMLElement)
   })
 })
+
+describe('PageBand glass', () => {
+  it('draws the dots fixed to the corner by default, hidden from assistive technology', () => {
+    const { container } = render(<PageBand title="Tenants" />)
+    const dots = container.querySelector('header [data-glass-dots]')
+    expect(dots).toHaveAttribute('data-glass-dots', 'corner')
+    expect(dots).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('draws a pool of light with glass="pool"', () => {
+    const { container } = render(<PageBand title="Tenants" glass="pool" />)
+    expect(container.querySelector('header [data-glass-dots]')).toHaveAttribute(
+      'data-glass-dots',
+      'pool',
+    )
+  })
+
+  it('keeps the flat band, with no dots, with glass={false}', () => {
+    const { container } = render(<PageBand title="Tenants" glass={false} />)
+    expect(container.querySelector('[data-glass-dots]')).toBeNull()
+    expect(screen.getByRole('banner')).toHaveClass('bg-brand-900')
+  })
+
+  it('draws the band as a gradient, framing the dots', () => {
+    render(<PageBand title="Tenants" />)
+    expect(screen.getByRole('banner')).toHaveClass('relative', 'isolate')
+    expect(screen.getByRole('banner').className).toContain('linear-gradient(112deg')
+  })
+
+  it('moves the pool only for the pool: the corner is fixed and needs no pointer', () => {
+    const pool = render(<PageBand title="Tenants" glass="pool" />)
+    expect(
+      (pool.container.firstElementChild as HTMLElement).style.getPropertyValue('--glass-x'),
+    ).toBe('63.8%')
+    const corner = render(<PageBand title="Tenants" glass="corner" />)
+    expect(
+      (corner.container.firstElementChild as HTMLElement).style.getPropertyValue('--glass-x'),
+    ).toBe('')
+  })
+})

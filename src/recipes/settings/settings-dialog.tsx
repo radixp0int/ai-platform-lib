@@ -12,7 +12,7 @@ import { SHIPPED_HIGHLIGHTS, SHIPPED_PALETTES } from '../../lib/settings/appeara
 import { SlidersIcon, UserIcon } from '../../primitives/icons'
 import { DEMO_APPEARANCE, DEMO_CATALOGUE, useDemoFeatures } from './settings-state'
 
-/** The dialog's two sections. The account menu opens it on either one. */
+/** The dialog's sections. `features` is there on the chat page only. */
 export type DemoSettingsSection = 'look' | 'features'
 
 /**
@@ -23,18 +23,24 @@ export type DemoSettingsSection = 'look' | 'features'
  * Centred rather than docked to an edge: the Answer features pane carries its
  * own preview answer, so the conversation behind the dialog no longer has to
  * stay in view for a switch to make sense.
+ *
+ * What an answer shows is the chat's business, so away from the chat page the
+ * app leaves that section out and the dialog is Profile and look alone.
  */
 export function DemoSettingsDialog({
   open,
   onClose,
   section,
   onSectionChange,
+  features = true,
 }: {
   open: boolean
   onClose: () => void
   /** Controlled. Leave it out to let the dialog keep its own. */
   section?: DemoSettingsSection
   onSectionChange?: (section: DemoSettingsSection) => void
+  /** Whether it has the Answer features section. Defaults to true. */
+  features?: boolean
 }) {
   const demo = useDemoFeatures()
 
@@ -44,7 +50,11 @@ export function DemoSettingsDialog({
       onOpenChange={(next) => !next && onClose()}
       section={section}
       onSectionChange={(id) => onSectionChange?.(id as DemoSettingsSection)}
-      footnote="Saved on this device. Your admin can turn some features off for everyone."
+      footnote={
+        features
+          ? 'Saved on this device. Your admin can turn some features off for everyone.'
+          : 'Saved on this device.'
+      }
       sections={[
         {
           id: 'look',
@@ -81,35 +91,39 @@ export function DemoSettingsDialog({
             </div>
           ),
         },
-        {
-          id: 'features',
-          label: 'Answer features',
-          icon: <SlidersIcon />,
-          description: 'Choose what an answer shows. The preview updates as you go.',
-          reset: { label: 'Reset to defaults', onReset: demo.reset },
-          content: (
-            // Beside each other once the pane is wide enough for both; the
-            // preview stays in view while the switches scroll.
-            <div className="grid gap-6 @min-[600px]:grid-cols-[minmax(0,1fr)_280px]">
-              <FeatureToggles
-                catalogue={DEMO_CATALOGUE}
-                flags={demo.flags}
-                onChange={demo.setFlag}
-              />
-              <AnswerPreview
-                className="self-start @min-[600px]:sticky @min-[600px]:top-0"
-                show={{
-                  reasoning: demo.flags.thinking,
-                  tools: demo.flags.tools,
-                  citations: demo.flags.sources,
-                  actions: demo.flags.actions,
-                  turnDetails: demo.flags.trace,
-                  followups: demo.flags.followups,
-                }}
-              />
-            </div>
-          ),
-        },
+        ...(features
+          ? [
+              {
+                id: 'features',
+                label: 'Answer features',
+                icon: <SlidersIcon />,
+                description: 'Choose what an answer shows. The preview updates as you go.',
+                reset: { label: 'Reset to defaults', onReset: demo.reset },
+                content: (
+                  // Beside each other once the pane is wide enough for both; the
+                  // preview stays in view while the switches scroll.
+                  <div className="grid gap-6 @min-[600px]:grid-cols-[minmax(0,1fr)_280px]">
+                    <FeatureToggles
+                      catalogue={DEMO_CATALOGUE}
+                      flags={demo.flags}
+                      onChange={demo.setFlag}
+                    />
+                    <AnswerPreview
+                      className="self-start @min-[600px]:sticky @min-[600px]:top-0"
+                      show={{
+                        reasoning: demo.flags.thinking,
+                        tools: demo.flags.tools,
+                        citations: demo.flags.sources,
+                        actions: demo.flags.actions,
+                        turnDetails: demo.flags.trace,
+                        followups: demo.flags.followups,
+                      }}
+                    />
+                  </div>
+                ),
+              },
+            ]
+          : []),
       ]}
     />
   )

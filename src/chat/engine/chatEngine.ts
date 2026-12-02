@@ -49,6 +49,8 @@ export type Responder = (
 
 export type CannedTurn = {
   thinking: string
+  /** Tools the turn calls before it answers, each shown running, then done. */
+  tools?: Pick<ToolCall, 'name' | 'input' | 'output'>[]
   content: string
   sources?: Source[]
   /** Passages to highlight in this turn's cited source docs (by referenceNumber). */
@@ -80,6 +82,7 @@ export type CannedTurn = {
 const PACING = {
   beforeFirstToken: 450,
   perThinkingWord: 28,
+  perTool: 320,
   thinkingToContent: 500,
   perContentWord: 32,
   faultStall: 900,
@@ -130,6 +133,13 @@ export function createCannedResponder(turns: CannedTurn[]): Responder {
 
     await sleep(PACING.thinkingToContent, signal)
     yield { type: 'thinking-done' }
+
+    for (const [i, { name, input, output }] of (turn.tools ?? []).entries()) {
+      const call = { toolCallId: `${name}-${i}`, name, input }
+      yield { type: 'tool', toolCall: { ...call, status: 'started' } }
+      await sleep(PACING.perTool, signal)
+      yield { type: 'tool', toolCall: { ...call, status: 'completed', output } }
+    }
 
     // Sources land before the content streams so [n] citation markers are
     // resolvable (and clickable) the moment they appear. Their highlights ride

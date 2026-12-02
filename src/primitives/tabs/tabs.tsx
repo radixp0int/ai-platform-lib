@@ -28,7 +28,7 @@ type TabsContextValue = {
 
 const TabsContext = createContext<TabsContextValue | null>(null)
 type TabsListContextValue = {
-  variant: Exclude<TabsListVariant, 'contained'>
+  variant: TabsListVariant
   firstValue?: string
 }
 
@@ -82,7 +82,6 @@ export function Tabs({
 /** The tab rail: `line` by default, `segmented` for switching views of one thing. */
 export function TabsList({ variant = 'line', className = '', children, ...rest }: TabsListProps) {
   const { orientation } = useTabs('TabsList')
-  const skinName = variant === 'contained' ? 'segmented' : variant
   const firstTrigger = Children.toArray(children).find(
     (child) => isValidElement<TabsTriggerProps>(child) && child.type === TabsTrigger,
   )
@@ -97,10 +96,10 @@ export function TabsList({ variant = 'line', className = '', children, ...rest }
     orientation === 'horizontal'
       ? 'inline-flex items-center gap-0.5 rounded-surface border border-line bg-chip p-1'
       : 'inline-flex shrink-0 flex-col gap-0.5 rounded-surface border border-line bg-chip p-1'
-  const skin = skinName === 'line' ? line : skinName === 'segmented' ? segmented : ''
+  const skin = variant === 'line' ? line : variant === 'segmented' ? segmented : ''
 
   return (
-    <TabsListContext.Provider value={{ variant: skinName, firstValue }}>
+    <TabsListContext.Provider value={{ variant, firstValue }}>
       <div
         {...rest}
         role="tablist"
