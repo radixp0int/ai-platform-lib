@@ -97,7 +97,10 @@ export function PageBand({
   const trail = breadcrumbs && breadcrumbs.length > 0 && (
     <Breadcrumbs tone="inverse" items={breadcrumbs} />
   )
-  const light = useGlassLight<HTMLDivElement, HTMLElement>(glass === 'pool')
+  // `loading` is the pool, sweeping across and pulsing twice as fast.
+  const light = useGlassLight<HTMLDivElement, HTMLElement>(
+    glass === 'pool' ? 'follow' : glass === 'loading' ? 'sweep' : false,
+  )
   const stripId = useId()
   const [ownOpen, setOwnOpen] = useState(details?.defaultOpen ?? false)
   const open = details?.open ?? ownOpen
@@ -123,7 +126,12 @@ export function PageBand({
         className={`relative isolate pt-6 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line ${glass ? glassBand : 'bg-brand-900 dark:bg-panel-solid'} ${place.band}`}
         {...rest}
       >
-        {glass && <GlassDots reveal={glass} />}
+        {glass && (
+          <GlassDots
+            reveal={glass === 'loading' ? 'pool' : glass}
+            pace={glass === 'loading' ? 'busy' : 'calm'}
+          />
+        )}
         <div className={`${column} ${place.column}`}>
           {centred && trail}
           <div
