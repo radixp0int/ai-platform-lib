@@ -14,7 +14,7 @@ const hosted = hostedPage(WorkflowRunPage, (path) =>
 )
 
 // One run's page inside the app shell, on the shell's own
-// `/workflows/<id>/runs/<run>` route: Canvas | Details in a slim navy band.
+// `/workflows/<id>/runs/<run>` route: Canvas | Details.
 const meta = {
   title: 'Recipes/Workflow run',
   component: AppShell,
@@ -25,7 +25,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The Finals 2.0 run page (boards FinalRun2, RunA1 to RunA3). A slim navy band holds the trail, the Canvas | Details toggle, the title and status, a line of facts and the stage bar with its counters. Details groups the steps by stage (`RunStepGroups`) beside the selected step (`TraceInspector`) with an approval or failed bar on top; Canvas is the React Flow map of the run. A run that needs you opens on Details with that step selected, a failed step opens on Trace, a finished run offers Run again.',
+          'The Finals 2.0 run page. Details (boards FinalRun2, RunA1 to RunA3) has a navy band with the trail, the Canvas | Details toggle, the title and status, a line of facts and the stage bar with its counters, and groups the steps by stage (`RunStepGroups`) beside the selected step (`TraceInspector`) with an approval or failed bar on top. Canvas (board “Workflow run 2.0 · Canvas”) gives the React Flow map the height: one slim row (`RunTopBar`), a floating dock for the stages and what needs a look (`RunDock`), and a side panel for the picked step (`StepInspector`). A run that needs you opens on Details with that step selected, a failed step opens on Trace, a finished run offers Run again.',
       },
     },
   },
@@ -53,7 +53,7 @@ export const FailedStep: Story = {
   args: { initialPath: `${run}?view=details&step=portal-notify` },
 }
 
-/** The Canvas view of the same run. */
+/** The Canvas view of the same run: the slim row, the graph and the dock. */
 export const Canvas: Story = { args: { initialPath: `${run}?view=canvas` } }
 
 /** Canvas with the run log open, as "Open run log" links to it. */

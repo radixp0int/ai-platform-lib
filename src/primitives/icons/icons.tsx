@@ -462,6 +462,13 @@ export const WorkflowIcon = (p: IconProps) => (
   </svg>
 )
 
+/** A list with its marks: the written view of something drawn. */
+export const ListIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+  </svg>
+)
+
 export const InsightsIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M5 20V10M12 20V4M19 20v-7" />

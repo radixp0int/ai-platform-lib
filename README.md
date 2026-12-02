@@ -83,8 +83,9 @@ that draws it.
 ### The recipes' pieces
 
 Recipes are not exported; the pieces they are built from are. These came out of
-the recipes in v1.0.0. To copy one into another repository, take its folder, the
-folders it builds on and theirs in turn, with `brand/` for the tokens.
+the recipes in v1.0.0, and `RunDock` since. To copy one into another repository,
+take its folder, the folders it builds on and theirs in turn, with `brand/` for
+the tokens.
 
 | Component                           | Import from                 | Folder under `src/`                      | Builds on                                                            |
 | ----------------------------------- | --------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
@@ -104,6 +105,7 @@ folders it builds on and theirs in turn, with `brand/` for the tokens.
 | `ResumeList`                        | `ai-platform-lib/chat`      | `chat/components/resume-list`            | link, section-label, chat assistant-avatar                           |
 | `WorkflowsPanel`, `WorkflowsFlyout` | `ai-platform-lib/workflows` | `workflows/components/workflows-panel`   | link, side-menu                                                      |
 | `RunBand`, `RunBandButton`          | `ai-platform-lib/workflows` | `workflows/components/run-band`          | breadcrumbs, segmented-control, workflow stage-progress              |
+| `RunDock` and its two sheets        | `ai-platform-lib/workflows` | `workflows/components/run-dock`          | button, icon-button, icons                                           |
 | `LiveRunStrip`                      | `ai-platform-lib/workflows` | `workflows/components/live-run-strip`    | alert, button, icons, workflow stage-progress                        |
 | `StepPreview`                       | `ai-platform-lib/workflows` | `workflows/components/step-preview`      | button                                                               |
 | `CancelRunDialog`                   | `ai-platform-lib/workflows` | `workflows/components/cancel-run-dialog` | button, modal                                                        |

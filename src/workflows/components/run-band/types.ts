@@ -21,7 +21,7 @@ export type RunBandProps = {
   crumbs: { label: string; href: string }[]
   /** The picked view, such as `canvas` or `details`. */
   view: string
-  views: { value: string; label: string }[]
+  views: { value: string; label: ReactNode }[]
   onViewChange: (view: string) => void
   /** Buttons at the end of the top row: `RunBandButton`s. */
   actions?: ReactNode

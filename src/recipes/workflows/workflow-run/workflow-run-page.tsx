@@ -1,12 +1,16 @@
-// One run of a workflow, as a page with two views (boards RunA1 to RunA3):
-// Canvas, the React Flow map of the run, and Details, the full run details.
+// One run of a workflow, as a page with two views: Canvas, the React Flow map
+// of the run, and Details, the full run details.
 //
-// A slim navy band holds the trail, the Canvas | Details toggle, the run's
-// title and status, a line of facts and the stage bar, with counters for what
-// needs you and what failed. Details lists every step grouped by stage
-// (RunStepGroups) beside the selected step (TraceInspector): an approval bar or
-// a failed step's bar on top, its facts, then Summary, Trace, Input and output
-// and Raw span.
+// Canvas (board "Workflow run 2.0 · Canvas") gives the graph the height: one
+// slim navy row with the trail, status, view toggle and run controls
+// (RunTopBar), and a floating dock for the stages and what needs a look
+// (RunDock). A picked step opens in a side panel (StepInspector).
+//
+// Details (boards RunA1 to RunA3) has the taller band: trail, toggle, title and
+// status, a line of facts and the stage bar with its counters. It lists every
+// step grouped by stage (RunStepGroups) beside the selected step
+// (TraceInspector): an approval bar or a failed step's bar on top, its facts,
+// then Summary, Trace, Input and output and Raw span.
 //
 // A run that needs you opens on Details with that step selected; a failed step
 // opens on Trace; a running run with nothing pending opens on Canvas; a
@@ -22,7 +26,7 @@ import {
   ChevronLeftIcon,
   CopyIcon,
   DotsIcon,
-  HistoryIcon,
+  ListIcon,
   PauseIcon,
   PencilIcon,
   PlayIcon,
@@ -32,6 +36,7 @@ import {
 } from '../../../primitives/icons'
 import { Menu, MenuItem, MenuSeparator } from '../../../primitives/menu'
 import { Popover } from '../../../primitives/popover'
+import { SegmentedControl } from '../../../primitives/segmented-control'
 import { Skeleton } from '../../../primitives/skeleton'
 import { DecisionForm } from '../../../workflows/components/decision-form'
 import { RunLog } from '../../../workflows/components/run-log'
@@ -42,15 +47,24 @@ import {
   type TraceInspectorTab,
 } from '../../../workflows/components/trace-inspector'
 import { EDGE_TOKENS, WorkflowCanvas } from '../../../workflows/components/workflow-canvas'
-import type { Decision } from '../../../workflows/engine'
+import { resolveStepIO, type Decision } from '../../../workflows/engine'
 import { Toast, useToast } from '../../../primitives/toast'
 import { VENDOR_RUN, type RunRecord } from '../fixtures/runs'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
-import { graphOf, logOf, stageStates } from './run-graph'
+import { graphOf, logOf, stageNotes, stageStates } from './run-graph'
 import { CancelRunDialog } from '../../../workflows/components/cancel-run-dialog'
 import { RunBand, RunBandButton } from '../../../workflows/components/run-band'
-import { StepPreview } from '../../../workflows/components/step-preview'
+import {
+  RunDock,
+  RunDockAttention,
+  RunDockStages,
+  type RunDockPanel,
+  type RunDockSegment,
+} from '../../../workflows/components/run-dock'
+import { RunTopBar } from '../../../workflows/components/run-top-bar'
+import { StepInspector } from '../../../workflows/components/step-inspector'
+import { plural } from '../../../lib/plural'
 import { LoadError } from '../../../components/load-error'
 
 export type RunView = 'canvas' | 'details'
@@ -74,6 +88,17 @@ export type WorkflowRunPageProps = {
 
 /** Past this many stages the band's bar drops the names and says where the run is. */
 const NAMED_STAGES = 6
+
+/** "Dana Whitfield" → "DW". The viewer is John Ozzo, whom a run calls "You". */
+const initialsOf = (name: string) =>
+  name === 'You'
+    ? 'JO'
+    : name
+        .split(' ')
+        .map((part) => part.charAt(0))
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
 
 /** "Due today 2:00 PM · 3h 40m left". */
 const dueLine = (step: TraceStep) =>
@@ -134,7 +159,13 @@ export function WorkflowRunPage({
   const [filter, setFilter] = useState<StepFilter>('all')
   const [paused, setPaused] = useState(false)
   const [logOpen, setLogOpen] = useState(initialLog)
-  const [preview, setPreview] = useState(false)
+  // Canvas: the side panel, the dock's open sheet, folded stages, and a stage
+  // picked by its header.
+  const [inspect, setInspect] = useState(false)
+  const [dock, setDock] = useState<RunDockPanel | null>(null)
+  const [folded, setFolded] = useState<string[]>([])
+  const [foldFocus, setFoldFocus] = useState({ stageId: null as string | null, seq: 0 })
+  const [stageFocus, setStageFocus] = useState({ id: null as string | null, seq: 0 })
   // On a narrow screen the list and the step panel take turns. A link that names a
   // step, or a run that needs someone, opens on the panel.
   const [pushed, setPushed] = useState(
@@ -392,6 +423,11 @@ export function WorkflowRunPage({
     />
   )
 
+  const togglePause = () => {
+    setPaused(!paused)
+    say(`Run ${trace.id} ${paused ? 'resumed' : 'paused'}`)
+  }
+
   const mainAction =
     trace.state === 'done' ? (
       <RunBandButton onClick={() => say(`The start form for ${trace.workflow} would open here`)}>
@@ -404,13 +440,7 @@ export function WorkflowRunPage({
         Retry step
       </RunBandButton>
     ) : (
-      <RunBandButton
-        aria-pressed={paused}
-        onClick={() => {
-          setPaused(!paused)
-          say(`Run ${trace.id} ${paused ? 'resumed' : 'paused'}`)
-        }}
-      >
+      <RunBandButton aria-pressed={paused} onClick={togglePause}>
         {paused ? <PlayIcon width={13} height={13} /> : <PauseIcon width={13} height={13} />}
         {paused ? 'Resume run' : 'Pause run'}
       </RunBandButton>
@@ -421,146 +451,431 @@ export function WorkflowRunPage({
     fn()
   }
 
+  const waitingSteps = trace.steps.filter((s) => s.status === 'waiting')
+  const stageName = (step: TraceStep) => trace.stages.find((s) => s.id === step.stageId)?.name ?? ''
+  const toLook = waitingSteps.length + failed.length
+  const viewOptions = [
+    {
+      value: 'canvas',
+      label: (
+        <span className="inline-flex items-center gap-1.5">
+          <WorkflowIcon width={13} height={13} />
+          Canvas
+        </span>
+      ),
+    },
+    {
+      value: 'details',
+      label: (
+        <span className="inline-flex items-center gap-1.5">
+          <ListIcon width={13} height={13} />
+          Details
+          {/* Over the canvas the toggle says how much waits in the other view. */}
+          {view === 'canvas' && toLook > 0 && (
+            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-notify px-1 text-[10px] text-white">
+              <span aria-hidden>{toLook}</span>
+              <span className="sr-only">, {toLook} to look at</span>
+            </span>
+          )}
+        </span>
+      ),
+    },
+  ]
+
+  const canvasBar = () => (
+    <div className="@container shrink-0">
+      <RunTopBar
+        variant="band"
+        title={trace.workflow}
+        titleHref={links.workflow(row)}
+        parentHref={links.list}
+        waitingCount={waitingSteps.length}
+        status={
+          paused
+            ? { label: 'Paused', tone: 'done' }
+            : trace.state === 'waiting' && waitingSteps.length > 0
+              ? undefined
+              : status
+        }
+        phase={
+          paused
+            ? 'paused'
+            : trace.state === 'done'
+              ? 'finished'
+              : trace.state === 'failed'
+                ? 'failed'
+                : trace.state === 'waiting'
+                  ? 'awaiting'
+                  : 'running'
+        }
+        onControl={(action) => {
+          if (action !== 'restart') return togglePause()
+          say(
+            ended
+              ? `The start form for ${trace.workflow} would open here`
+              : `Run ${trace.id} restarted`,
+          )
+        }}
+        restartLabel={ended ? 'Run again' : undefined}
+        viewSwitch={
+          <SegmentedControl
+            label="View"
+            tone="inverse"
+            value={view}
+            onValueChange={(next) => setView(next as RunView)}
+            options={viewOptions}
+            className="[&_button]:!h-[26px] [&_button]:!px-2.5 [&_button]:!text-[12.5px]"
+          />
+        }
+        detailsOpen={inspect}
+        onToggleDetails={() => setInspect(!inspect)}
+        logOpen={logOpen}
+        onToggleLog={() => setLogOpen(!logOpen)}
+      />
+    </div>
+  )
+
+  /** The graph, the dock over its foot, the picked step beside it and the log under it. */
+  const canvas = () => {
+    const notes = stageNotes(run)
+    const broken = failed.map((s) => s.stageId)
+    const failedAt =
+      trace.state === 'failed' ? trace.stages.findIndex((s) => s.id === broken[0]) : -1
+    const here = current ? at : failedAt
+    const segments: RunDockSegment[] = stageStatus.map((s, i) =>
+      i === failedAt ? 'failed' : s === 'current' ? 'current' : s === 'done' ? 'done' : 'upcoming',
+    )
+    const next = trace.steps.find((s) => s.status === 'queued')
+    const about = run.overview ?? [
+      ['Subject', run.subject],
+      ['Started by', trace.startedBy],
+    ]
+    const facts: [string, string][] = [
+      ...about.slice(0, 2),
+      ['Run', `${trace.id} · started ${trace.startedLabel}`],
+      ...about.slice(2),
+      ...(next ? [[waiting ? 'Next if approved' : 'Next', next.title] as [string, string]] : []),
+    ]
+    const review = (id: string) => {
+      setSelectedId(id)
+      setStageFocus((s) => ({ ...s, id: null }))
+      setInspect(true)
+      setDock(null)
+    }
+    const picked = selected ? graph.stepById.get(selected.id) : undefined
+    const mine = selected?.status === 'waiting' && (selected.assignee ?? 'You') === 'You'
+
+    return (
+      <div
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && !event.defaultPrevented) setInspect(false)
+        }}
+        // On a phone the legend gives its corner to the dock, which stops short of
+        // the zoom controls.
+        className={`relative flex min-h-0 flex-1 flex-col bg-panel-solid dark:bg-canvas max-sm:[&_.react-flow__panel.bottom.left]:hidden ${EDGE_TOKENS}`}
+      >
+        <div className="relative min-h-0 flex-1">
+          <ReactFlowProvider>
+            <WorkflowCanvas
+              graph={graph}
+              statuses={statuses}
+              selectedId={selectedId ?? null}
+              onSelect={(id) => {
+                setDock(null)
+                if (!id) return setInspect(false)
+                setSelectedId(id)
+                setStageFocus((s) => ({ ...s, id: null }))
+                setInspect(true)
+              }}
+              selectedStageId={stageFocus.id ?? selected?.stageId ?? null}
+              onSelectStage={(id) => setStageFocus((s) => ({ id, seq: s.seq + 1 }))}
+              stageFocusSeq={stageFocus.seq}
+              foldedStageIds={folded}
+              onToggleFold={(id) => {
+                setFolded((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+                setFoldFocus((f) => ({ stageId: id, seq: f.seq + 1 }))
+              }}
+              foldFocus={foldFocus}
+            />
+          </ReactFlowProvider>
+          <RunDock
+            className="absolute inset-x-3 bottom-4 z-10 max-sm:right-[4.5rem]"
+            open={dock}
+            onOpenChange={setDock}
+            run={{
+              label:
+                here >= 0
+                  ? `${trace.stages[here].name} · stage ${here + 1} of ${trace.stages.length}`
+                  : stageLine,
+              segments,
+              title: `Run ${trace.id} · ${trace.workflow}`,
+              aside: here >= 0 ? `Stage ${here + 1} of ${trace.stages.length}` : undefined,
+              content: (
+                <RunDockStages
+                  stages={trace.stages.map((s, i) => {
+                    const errors = broken.filter((id) => id === s.id).length
+                    const on = segments[i] === 'current'
+                    return {
+                      name: s.name,
+                      note:
+                        errors > 0 && !on
+                          ? `${plural(
+                              trace.steps.filter((step) => step.stageId === s.id).length,
+                              'step',
+                            )} · ${plural(errors, 'error')}`
+                          : notes[i],
+                      state: errors > 0 && !on ? 'failed' : segments[i],
+                    }
+                  })}
+                  facts={facts}
+                />
+              ),
+            }}
+            attention={{
+              counts: [
+                { count: waitingSteps.length, label: 'Needs approval', tone: 'needs' },
+                {
+                  count: failed.length,
+                  label: failed.length === 1 ? 'Error' : 'Errors',
+                  tone: 'error',
+                },
+              ],
+              aside: [
+                waitingSteps.length > 0 && plural(waitingSteps.length, 'approval'),
+                failed.length > 0 && plural(failed.length, 'error'),
+              ]
+                .filter(Boolean)
+                .join(' · '),
+              content: (
+                <RunDockAttention
+                  groups={[
+                    {
+                      title: 'Needs approval',
+                      tone: 'needs',
+                      items: waitingSteps.map((s) => ({
+                        id: s.id,
+                        title: s.title,
+                        meta: [
+                          `${stageName(s)} stage`,
+                          s.assignee === 'You' ? 'you' : s.assignee,
+                          s.timeLeft && `due in ${s.timeLeft.replace(' left', '')}`,
+                        ]
+                          .filter(Boolean)
+                          .join(' · '),
+                        note: (
+                          s.notes?.find((n) => n.heading === 'Policy exception') ?? s.notes?.[0]
+                        )?.body,
+                        actions: [
+                          { label: 'Review', primary: true, onClick: () => review(s.id) },
+                          ...(s.assignee && s.assignee !== 'You'
+                            ? [
+                                {
+                                  label: `Remind ${run.waitingOn ?? s.assignee}`,
+                                  onClick: () => say(`Reminder sent to ${s.assignee}`),
+                                },
+                              ]
+                            : []),
+                        ],
+                      })),
+                    },
+                    {
+                      title: 'Errors',
+                      tone: 'error',
+                      items: failed.map((s) => ({
+                        id: s.id,
+                        title: `${s.title} failed`,
+                        meta: `${stageName(s)} · ${s.summary}`,
+                        note: s.failure,
+                        actions: [
+                          { label: 'Retry step', onClick: () => say(`Retrying ${s.title}`) },
+                          {
+                            label: 'Open the log',
+                            onClick: () => {
+                              setLogOpen(true)
+                              setDock(null)
+                            },
+                          },
+                        ],
+                      })),
+                    },
+                  ]}
+                />
+              ),
+            }}
+          />
+          {inspect && (
+            <div className="absolute inset-y-0 right-0 z-20 flex w-[min(25rem,100%)] bg-panel-solid shadow-[-18px_0_40px_-28px_rgba(0,25,50,0.4)]">
+              <StepInspector
+                step={
+                  picked
+                    ? {
+                        ...picked,
+                        initials: picked.assignee ? initialsOf(picked.assignee) : undefined,
+                      }
+                    : null
+                }
+                status={selected?.status}
+                io={selected ? resolveStepIO(graph, statuses, selected.id) : null}
+                decisions={mine ? ['approved', 'changes', 'declined'] : []}
+                noteRequiredFor={['changes']}
+                busy={false}
+                onClose={() => setInspect(false)}
+                onExpand={() => {
+                  setInspect(false)
+                  setView('details')
+                  setPushed(true)
+                }}
+                onDecide={decide}
+              />
+            </div>
+          )}
+        </div>
+        <RunLog
+          entries={logEntries}
+          trimmed={0}
+          open={logOpen}
+          stepTitles={stepTitles}
+          onSelectStep={(id) => {
+            setSelectedId(id)
+            setInspect(true)
+          }}
+          onClose={() => setLogOpen(false)}
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-canvas">
-      <RunBand
-        crumbs={[
-          { label: 'Workflows', href: links.list },
-          { label: trace.workflow, href: links.workflow(row) },
-        ]}
-        view={view}
-        views={[
-          { value: 'canvas', label: 'Canvas' },
-          { value: 'details', label: 'Details' },
-        ]}
-        onViewChange={(next) => setView(next as RunView)}
-        actions={
-          <>
-            {view === 'canvas' && (
+      {view === 'canvas' ? (
+        canvasBar()
+      ) : (
+        <RunBand
+          crumbs={[
+            { label: 'Workflows', href: links.list },
+            { label: trace.workflow, href: links.workflow(row) },
+          ]}
+          view={view}
+          views={viewOptions}
+          onViewChange={(next) => setView(next as RunView)}
+          actions={
+            <>
+              {mainAction}
               <RunBandButton
                 iconOnly
-                aria-label="Run log"
-                title="Run log"
-                aria-pressed={logOpen}
-                aria-controls="wf-run-log"
-                onClick={() => setLogOpen(!logOpen)}
+                ref={setMenuAnchor}
+                aria-label="More actions"
+                title="More actions"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(!menuOpen)}
               >
-                <HistoryIcon width={14} height={14} />
+                <DotsIcon width={15} height={15} />
               </RunBandButton>
-            )}
-            {mainAction}
-            <RunBandButton
-              iconOnly
-              ref={setMenuAnchor}
-              aria-label="More actions"
-              title="More actions"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              <DotsIcon width={15} height={15} />
-            </RunBandButton>
-            <Popover
-              anchor={menuAnchor}
-              open={menuOpen}
-              onClose={() => setMenuOpen(false)}
-              label={`Actions for run ${trace.id}`}
-              width={232}
-              align="end"
-            >
-              <Menu aria-label={`Actions for run ${trace.id}`}>
-                <MenuItem
-                  icon={<WorkflowIcon width={15} height={15} />}
-                  label="View workflow"
-                  onSelect={choose(() => links.go(links.workflow(row)))}
-                />
-                <MenuItem
-                  icon={<PencilIcon width={15} height={15} />}
-                  label="Edit workflow"
-                  onSelect={choose(() => say(`The editor for ${trace.workflow} would open here`))}
-                />
-                <MenuItem
-                  icon={<PlayIcon width={15} height={15} />}
-                  label="Start a run"
-                  onSelect={choose(() =>
-                    say(`The start form for ${trace.workflow} would open here`),
-                  )}
-                />
-                <MenuItem
-                  icon={<RefreshIcon width={15} height={15} />}
-                  label="Restart run"
-                  hint={ended ? 'The run has ended' : undefined}
-                  disabled={ended}
-                  onSelect={choose(() => say(`Run ${trace.id} restarted`))}
-                />
-                <MenuItem
-                  icon={<CopyIcon width={15} height={15} />}
-                  label="Copy run link"
-                  onSelect={choose(() => {
-                    const url = new URL(links.run(row), window.location.href).toString()
-                    void navigator.clipboard?.writeText(url).catch(() => undefined)
-                    say(`Copied the link to run ${trace.id}`)
-                  })}
-                />
-                <MenuSeparator />
-                <MenuItem
-                  icon={<XIcon width={15} height={15} />}
-                  label="Cancel run…"
-                  tone="danger"
-                  hint={ended ? 'The run has ended' : undefined}
-                  disabled={ended}
-                  onSelect={choose(() => setCanceling(true))}
-                />
-              </Menu>
-            </Popover>
-          </>
-        }
-        title={`Run ${trace.id} · ${run.subject}`}
-        status={{ label: paused ? 'Paused' : status.label, tone: status.tone }}
-        facts={run.facts}
-        progress={
-          trace.stages.length > 0
-            ? {
-                label: stageLine,
-                names:
-                  trace.stages.length <= NAMED_STAGES ? trace.stages.map((s) => s.name) : undefined,
-                segments: stageStatus.map((s) =>
-                  s === 'current' ? 'current' : s === 'done' ? 'done' : 'upcoming',
-                ),
-                failed: trace.stages.flatMap((s, i) =>
-                  failed.some((f) => f.stageId === s.id) ? [i] : [],
-                ),
-                current:
-                  trace.state === 'waiting'
-                    ? 'waiting'
-                    : trace.state === 'failed'
-                      ? 'failed'
-                      : 'running',
-                caption: trace.stages.length > NAMED_STAGES || !current ? stageLine : undefined,
-              }
-            : undefined
-        }
-        counters={[
-          ...(waiting
-            ? [
-                {
-                  label: waitingLabel(waiting) === 'Needs you' ? '1 needs you' : '1 waiting',
-                  tone: 'needs' as const,
-                  onClick: () => show('needs'),
-                },
-              ]
-            : []),
-          ...(failed.length > 0 && trace.state !== 'failed'
-            ? [
-                {
-                  label: `${failed.length} failed step${failed.length === 1 ? '' : 's'}`,
-                  tone: 'failed' as const,
-                  onClick: () => show('failed'),
-                },
-              ]
-            : []),
-        ]}
-      />
+              <Popover
+                anchor={menuAnchor}
+                open={menuOpen}
+                onClose={() => setMenuOpen(false)}
+                label={`Actions for run ${trace.id}`}
+                width={232}
+                align="end"
+              >
+                <Menu aria-label={`Actions for run ${trace.id}`}>
+                  <MenuItem
+                    icon={<WorkflowIcon width={15} height={15} />}
+                    label="View workflow"
+                    onSelect={choose(() => links.go(links.workflow(row)))}
+                  />
+                  <MenuItem
+                    icon={<PencilIcon width={15} height={15} />}
+                    label="Edit workflow"
+                    onSelect={choose(() => say(`The editor for ${trace.workflow} would open here`))}
+                  />
+                  <MenuItem
+                    icon={<PlayIcon width={15} height={15} />}
+                    label="Start a run"
+                    onSelect={choose(() =>
+                      say(`The start form for ${trace.workflow} would open here`),
+                    )}
+                  />
+                  <MenuItem
+                    icon={<RefreshIcon width={15} height={15} />}
+                    label="Restart run"
+                    hint={ended ? 'The run has ended' : undefined}
+                    disabled={ended}
+                    onSelect={choose(() => say(`Run ${trace.id} restarted`))}
+                  />
+                  <MenuItem
+                    icon={<CopyIcon width={15} height={15} />}
+                    label="Copy run link"
+                    onSelect={choose(() => {
+                      const url = new URL(links.run(row), window.location.href).toString()
+                      void navigator.clipboard?.writeText(url).catch(() => undefined)
+                      say(`Copied the link to run ${trace.id}`)
+                    })}
+                  />
+                  <MenuSeparator />
+                  <MenuItem
+                    icon={<XIcon width={15} height={15} />}
+                    label="Cancel run…"
+                    tone="danger"
+                    hint={ended ? 'The run has ended' : undefined}
+                    disabled={ended}
+                    onSelect={choose(() => setCanceling(true))}
+                  />
+                </Menu>
+              </Popover>
+            </>
+          }
+          title={`Run ${trace.id} · ${run.subject}`}
+          status={{ label: paused ? 'Paused' : status.label, tone: status.tone }}
+          facts={run.facts}
+          progress={
+            trace.stages.length > 0
+              ? {
+                  label: stageLine,
+                  names:
+                    trace.stages.length <= NAMED_STAGES
+                      ? trace.stages.map((s) => s.name)
+                      : undefined,
+                  segments: stageStatus.map((s) =>
+                    s === 'current' ? 'current' : s === 'done' ? 'done' : 'upcoming',
+                  ),
+                  failed: trace.stages.flatMap((s, i) =>
+                    failed.some((f) => f.stageId === s.id) ? [i] : [],
+                  ),
+                  current:
+                    trace.state === 'waiting'
+                      ? 'waiting'
+                      : trace.state === 'failed'
+                        ? 'failed'
+                        : 'running',
+                  caption: trace.stages.length > NAMED_STAGES || !current ? stageLine : undefined,
+                }
+              : undefined
+          }
+          counters={[
+            ...(waiting
+              ? [
+                  {
+                    label: waitingLabel(waiting) === 'Needs you' ? '1 needs you' : '1 waiting',
+                    tone: 'needs' as const,
+                    onClick: () => show('needs'),
+                  },
+                ]
+              : []),
+            ...(failed.length > 0 && trace.state !== 'failed'
+              ? [
+                  {
+                    label: `${failed.length} failed step${failed.length === 1 ? '' : 's'}`,
+                    tone: 'failed' as const,
+                    onClick: () => show('failed'),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
 
       {trace.steps.length === 0 ? (
         <div className="grid flex-1 place-items-center p-6">
@@ -572,50 +887,7 @@ export function WorkflowRunPage({
           </EmptyState>
         </div>
       ) : view === 'canvas' ? (
-        <div className={`relative flex min-h-0 flex-1 flex-col ${EDGE_TOKENS}`}>
-          <div className="relative min-h-0 flex-1">
-            <ReactFlowProvider>
-              <WorkflowCanvas
-                graph={graph}
-                statuses={statuses}
-                selectedId={selectedId ?? null}
-                onSelect={(id) => {
-                  if (!id) return setPreview(false)
-                  setSelectedId(id)
-                  setPreview(true)
-                }}
-                selectedStageId={selected?.stageId ?? null}
-                onSelectStage={() => undefined}
-                stageFocusSeq={0}
-              />
-            </ReactFlowProvider>
-            {preview && selected && (
-              <StepPreview
-                className="absolute right-4 bottom-4 z-10 w-[min(22rem,calc(100%-2rem))]"
-                stage={selectedStage?.name}
-                title={selected.title}
-                mono={selected.mono}
-                summary={selected.summary}
-                onOpen={() => {
-                  setView('details')
-                  setPushed(true)
-                }}
-                onClose={() => setPreview(false)}
-              />
-            )}
-          </div>
-          <RunLog
-            entries={logEntries}
-            trimmed={0}
-            open={logOpen}
-            stepTitles={stepTitles}
-            onSelectStep={(id) => {
-              setSelectedId(id)
-              setPreview(true)
-            }}
-            onClose={() => setLogOpen(false)}
-          />
-        </div>
+        canvas()
       ) : narrow ? (
         <div className="min-h-0 flex-1 overflow-y-auto bg-panel-solid">
           {pushed && selected ? (

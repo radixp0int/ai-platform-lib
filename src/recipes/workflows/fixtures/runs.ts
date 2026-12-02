@@ -4,7 +4,8 @@
 // a `RunTrace`, the record the Details view reads, plus where each step sits on
 // the canvas.
 import type { RunTrace, TraceStep } from '../../../workflows/components/run-trace'
-import type { WorkflowRunRow } from '../../../workflows/components/workflow-spec'
+import type { WorkflowRunRow, WorkflowSpec } from '../../../workflows/components/workflow-spec'
+import type { RunDetail } from '../../../workflows/engine/wireProtocol'
 import { VENDOR_CONTRACT_SPEC } from './vendor-contract-review'
 import { WORKFLOWS, stageIndex, type WorkflowRow } from './workflows'
 
@@ -23,6 +24,16 @@ export type RunRecord = {
   outcome?: string
   /** Each step's place on the canvas: column, then row within it. */
   layout: Record<string, [column: number, row: number]>
+  /** Steps that follow another one in the same column of the canvas. */
+  follows?: [from: string, to: string][]
+  /** The workflow's definition, which names each step's inputs and outputs. */
+  spec?: WorkflowSpec
+  /** What outputs came to, as `step.output`, and the run's own inputs, as `run.name`. */
+  values?: Record<string, string>
+  /** What a step found, for the side panel on the canvas. */
+  findings?: Record<string, Pick<RunDetail, 'recommendation' | 'exception'>>
+  /** The facts under the stages on the canvas's run sheet. */
+  overview?: [label: string, value: string][]
 }
 
 type Step = Omit<TraceStep, 'input' | 'output' | 'description'> &
@@ -305,12 +316,54 @@ const VENDOR_LAYOUT: RunRecord['layout'] = {
   'portal-notify': [5, 1],
 }
 
+const VENDOR_VALUES: Record<string, string> = {
+  'run.amount': '$450,000',
+  'request-received.request': '6 documents',
+  'intake-agent.fields': '14 fields',
+  'vendor-registry-pull.rating': '742',
+  'review-financials.financials': '1.38× cover',
+  'owners-verify.owners': '2 of 2',
+  'risk-scoring.risk_grade': '4 of 10',
+  'draft-review-memo.review_memo': '4 pages',
+  'policy-check.route': 'Buyer only',
+  'policy-check.exceptions': '1 exception',
+}
+
 export const VENDOR_RUN: RunRecord = {
   workflowId: 'vendor-contract-review',
   subject: 'Harbor Street Supply Co.',
   facts: 'Started 9:02 AM by you · 3m 29s working · 2h 10m waiting · 21.4k tokens · v12',
   version: 'v12',
   layout: VENDOR_LAYOUT,
+  follows: [
+    ['request-received', 'intake-agent'],
+    ['draft-decision-letter', 'portal-notify'],
+  ],
+  spec: VENDOR_CONTRACT_SPEC,
+  values: VENDOR_VALUES,
+  findings: {
+    'approve-review-memo': {
+      recommendation: {
+        from: 'Draft review memo',
+        verdict: 'Approve with conditions',
+        figures: [
+          ['Contract', '$450,000'],
+          ['Risk grade', '4 of 10'],
+          ['Margin cover', '1.38×'],
+        ],
+      },
+      exception: {
+        text: 'Parent company rating is 672. Policy asks for 680.',
+        mitigant: 'In the memo: a 60-day payment window and a quarterly review.',
+      },
+    },
+  },
+  overview: [
+    ['Vendor', 'Harbor Street Supply Co.'],
+    ['Contract', 'Three-year supply · $450,000'],
+    ['Elapsed', '3:29 working · 2h 10m waiting'],
+    ['Owner', 'Dana Whitfield'],
+  ],
   trace: {
     id: '4821',
     workflow: 'Vendor contract review',
@@ -329,6 +382,19 @@ export const VENDOR_RUN_DONE: RunRecord = {
   ...VENDOR_RUN,
   subject: 'Copperleaf Farms',
   facts: 'Started Nov 24 by Marcus Lee · took 3h 12m · 19.8k tokens · v12',
+  values: {
+    ...VENDOR_VALUES,
+    'approve-review-memo.decision': 'Approved',
+    'approve-review-memo.conditions': 'None',
+    'draft-decision-letter.decision_letter': 'Approval letter',
+  },
+  findings: undefined,
+  overview: [
+    ['Vendor', 'Copperleaf Farms'],
+    ['Contract', 'Three-year supply · $450,000'],
+    ['Elapsed', 'Took 3h 12m'],
+    ['Owner', 'Dana Whitfield'],
+  ],
   trace: {
     ...VENDOR_RUN.trace,
     id: '4819',
@@ -626,6 +692,7 @@ function pastVendorRun(row: WorkflowRunRow): RunRecord {
     subject: row.name,
     facts: `Started ${row.started} by ${row.startedBy} · took ${row.took} · v12`,
     outcome: stopped ? row.result : undefined,
+    overview: undefined,
     trace: {
       ...VENDOR_RUN_DONE.trace,
       id: row.id,
