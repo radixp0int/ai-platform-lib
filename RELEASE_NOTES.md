@@ -3,6 +3,27 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.3.0 — 2026-12-02
+
+The fourth tagged release (`v1.3.0` on `main`). Everything in the entry below,
+down to v1.2.0, is in it.
+
+- **`RunDock`** with `RunDockStages` and `RunDockAttention`: new, from
+  `ai-platform-lib/workflows`. The Recipes/Workflow run canvas is rebuilt on it
+  and on a slim `RunTopBar` row, to match the board “Workflow run 2.0 · Canvas”.
+- **Also new:** `RunTopBar` takes `variant="band"`, `viewSwitch`, `status`,
+  `titleHref`, `parentHref` and `restartLabel`; `StepInspector` takes
+  `noteRequiredFor`; a `RunBand` view’s label may carry an icon; `ListIcon`.
+  Every one is optional, and `runPanelOpen` and `onShowRunPanel` on `RunTopBar`
+  now are too.
+- **Tests:** every part of the library that is measured is unit tested to 85%
+  and over: 93.7% of lines, 92.7% of statements, 89.2% of functions and 86.9%
+  of branches, with 2,411 tests in 188 files. The recipes and the sample data
+  stay out of the total. The floors in `vitest.config.ts` are now 93, 92, 89 and
+  86, and CI fails when a total falls under one.
+- **For forks:** nothing to change; all of it is additive. A copy that wants the
+  dock takes `workflows/components/run-dock` with the folders it builds on.
+
 ## 2026-12-02 — Recipes: the run canvas has the whole height
 
 - **Recipes/Workflow run, Canvas:** matches the board “Workflow run 2.0 ·
