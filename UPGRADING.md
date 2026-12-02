@@ -173,7 +173,14 @@ All optional, and nothing breaks without them.
 
 ## Since v1.1.0
 
-Nothing to change yet.
+### Behaviour to check
+
+- **`ColumnChart`** is a `group` named by its `label`, no longer an `img`,
+  because the plot takes focus and the arrow keys. A test that finds it with
+  `getByRole('img', { name })` has to ask for `group`.
+
+Taking the new `series` prop needs nothing else: the colours are the ones you
+pass.
 
 ## Keeping this page current
 
