@@ -3,6 +3,22 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-12-01 — ColumnChart stacks its types
+
+- **`ColumnChart`:** the new `series` prop stacks each column into its types,
+  the first at the foot, each in a colour you pass. A key for them sits above the
+  plot and the tooltip gives the column's total, then each type from the top of
+  the stack. `legend={false}` drops the key, and `describe` still writes the
+  tooltip. The library has no palette for these, so pick hues that read apart in
+  light and in dark.
+- **`ColumnChart` keys:** the plot takes focus. ← → step through the columns,
+  Home and End jump to the ends, Esc puts the tooltip away, and a screen reader
+  hears each column as it is reached.
+- **`ColumnChart` tooltip:** it slides back inside the chart for the columns at
+  either end, where it used to run past the card.
+- **Changed:** the plot is now a `group` named by `label`, not an `img`, because
+  it takes keys. A test that looks it up by role has to ask for `group`.
+
 ## v1.1.0 — 2026-12-01
 
 The second tagged release (`v1.1.0` on `main`). Everything in the entries below,
