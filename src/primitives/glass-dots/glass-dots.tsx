@@ -79,7 +79,12 @@ const MASK: Record<GlassDotsReveal, string> = {
  *
  * It pulses on the compositor, and stands still under `prefers-reduced-motion`.
  */
-export function GlassDots({ scale = 'band', reveal = 'corner', className = '' }: GlassDotsProps) {
+export function GlassDots({
+  scale = 'band',
+  reveal = 'corner',
+  pace = 'calm',
+  className = '',
+}: GlassDotsProps) {
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
   const layers = useRef<(HTMLSpanElement | null)[]>([])
 
@@ -87,19 +92,21 @@ export function GlassDots({ scale = 'band', reveal = 'corner', className = '' }:
     if (calm) return
     const running = layers.current.flatMap((el, i) => {
       if (!el || typeof el.animate !== 'function') return []
-      const duration = BEAT[reveal][i]
+      // Busy is twice as fast: 640, 910 and 1270 ms a radian for the pool, where calm is double that.
+      const duration = Math.round(BEAT[reveal][i] / (pace === 'busy' ? 2 : 1))
       // A negative delay starts the layer part way through its beat. The
       // pulse begins at its dimmest, where the design's sine is a quarter turn on.
       const turns = (OFFSET[i] + Math.PI / 2) / (2 * Math.PI)
       return [el.animate(PULSE, { duration, iterations: Infinity, delay: -duration * turns })]
     })
     return () => running.forEach((animation) => animation.cancel())
-  }, [calm, reveal])
+  }, [calm, reveal, pace])
 
   return (
     <span
       aria-hidden="true"
       data-glass-dots={reveal}
+      data-pace={pace}
       className={`pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] ${className}`}
     >
       <span
