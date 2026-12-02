@@ -15,7 +15,7 @@ import { WizardPage } from './pages/WizardPage'
 // fixtures meet them.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SideMenu, SideMenuSlotProvider, matchDestination } from '../../components/side-menu'
-import { PageLoading } from '../../components/page-loading'
+import { LoadingScreen } from '../../components/loading-screen'
 import { TenantSwitcher } from '../../components/tenant-switcher'
 import { TopBar, TopBarButton } from '../../components/top-bar'
 import { buildHomePanel, buildMenu } from '../../fixtures/platform/menu'
@@ -79,8 +79,8 @@ function RouteLoading({
   const area = space ? Object.values(AREAS).find((a) => a.space === space) : undefined
   const group = area && GROUPS.find((g) => g.ids.includes(area.id))
   return (
-    <PageLoading
-      title={label ?? area?.name ?? 'the page'}
+    <LoadingScreen
+      name={label ?? area?.name}
       breadcrumbs={
         group ? [{ label: 'Overview', href: `${base}/home` }, { label: group.label }] : undefined
       }

@@ -68,11 +68,11 @@ function StillLoading(): ReactNode {
 }
 
 /**
- * While the section loads lazily: the shell and its bar stay, and the band keeps
- * the route's trail and title with "Loading Insights…" under it. The pool of
- * light sweeps across it and the dots pulse twice as fast as on a settled page;
- * quiet skeleton cards sit in the page's own layout. It draws 200 ms after the
- * route starts to load, so a quick one never flashes it.
+ * While the section loads lazily: the shell and its bar stay, and the shell's
+ * `Suspense` fallback, a `LoadingScreen`, takes the content area: a band with the
+ * route's trail and title and "Loading Insights…", the pool of light sweeping
+ * across it, and a plain skeleton under it. It draws 300 ms after the route
+ * starts to load, so a quick one never flashes it.
  */
 export const Loading: Story = {
   args: {

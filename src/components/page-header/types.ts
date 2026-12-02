@@ -72,7 +72,7 @@ export type PageBandProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
    * over the band, and drifts on its own when the pointer is elsewhere.
    * `loading` is for the fallback of a page that is still loading: the pool
    * sweeps across the band from left to right every 3.2 s, and the dots pulse
-   * twice as fast, so the band is alive without a spinner (`PageLoading` is
+   * twice as fast, so the band is alive without a spinner (`LoadingScreen` is
    * the whole fallback). `false` is the flat band. Defaults to `corner`, which
    * needs no script and is the quieter of the two.
    *
