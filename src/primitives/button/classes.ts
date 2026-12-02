@@ -1,3 +1,4 @@
+import { glassBlue } from '../glass-dots/glass-blue'
 import type { ButtonSize, ButtonVariant } from './types'
 
 /**
@@ -23,6 +24,11 @@ const sizes: Record<ButtonSize, string> = {
  * else (see brand.css §1), and spreading it across every table and dialog
  * button is exactly the "one saturated control per field" rule being broken.
  *
+ * In light mode `primary` is a small blue rectangle with the glass treatment: a
+ * gradient on brand-600 and, drawn by `Button` and `ButtonLink`, `GlassDots`
+ * at half scale. In dark mode the fill is near white (brand.css §2), so it is
+ * the plain fill there.
+ *
  * `inverse` is for buttons sitting ON a brand fill — the bulk bar, a banner.
  * It exists as a variant rather than a className override because Tailwind
  * resolves conflicting utilities by stylesheet order, not by the order they
@@ -39,7 +45,7 @@ const sizes: Record<ButtonSize, string> = {
  * belongs at the confirmation boundary, after intent has already been stated.
  */
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-solid text-on-brand-solid hover:bg-brand-fg-hover',
+  primary: `bg-brand-solid text-on-brand-solid hover:bg-brand-fg-hover ${glassBlue}`,
   secondary: 'border border-line bg-panel-solid text-ink hover:bg-tint/6',
   ghost: 'text-ink-soft hover:bg-tint/8 hover:text-ink-strong',
   danger: 'border border-line bg-panel-solid text-danger-fg hover:bg-danger/10',
@@ -62,8 +68,12 @@ export function buttonClass({
   block?: boolean
   className?: string
 }): string {
+  // The dots sit in the button, so it has to be their frame — unless the caller
+  // has already placed it, and `relative` would undo that.
+  const frame = variant === 'primary' && !/(^|\s)(absolute|fixed|sticky)(\s|$)/.test(className)
   return [
     'inline-flex shrink-0 items-center justify-center rounded-control font-bold whitespace-nowrap transition',
+    frame ? 'relative' : '',
     'disabled:pointer-events-none disabled:opacity-40',
     sizes[size],
     variants[variant],

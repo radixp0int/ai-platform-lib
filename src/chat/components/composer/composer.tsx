@@ -12,6 +12,7 @@ import {
   SendToQueueIcon,
   StopIcon,
 } from '../../../primitives/icons'
+import { GlassDots, glassBlue } from '../../../primitives/glass-dots'
 import { IconButton } from '../../../primitives/icon-button'
 import { Kbd } from '../../../primitives/kbd'
 import { useUiSize, type UiSize } from '../../../lib/uiSize'
@@ -448,10 +449,11 @@ export function Composer({
               disabled={!canSend}
               aria-label="Add this question to the queue"
               title={`Add to the queue (${keyLabels.enter})`}
-              className={`flex items-center justify-center rounded-full bg-action text-on-action shadow-md shadow-(color:--shadow-raised) transition hover:brightness-95 disabled:bg-tint/15 disabled:text-ink-soft disabled:shadow-none ${
+              className={`group relative flex items-center justify-center rounded-full bg-action ${glassBlue} text-on-action shadow-md shadow-(color:--shadow-raised) transition hover:brightness-95 disabled:bg-tint/15 disabled:bg-none disabled:text-ink-soft disabled:shadow-none ${
                 compact ? 'size-8' : 'size-9'
               }`}
             >
+              <GlassDots scale="small" className="dark:hidden group-disabled:hidden" />
               <PlusIcon width={compact ? 16 : 18} height={compact ? 16 : 18} />
             </button>
           ) : streaming && (!hasDraft || !queueing) ? (
@@ -483,10 +485,11 @@ export function Composer({
               // at 35% opacity over a navy panel does not read as a dimmed
               // button — it composites to brown, which looks like a different
               // control rather than an unavailable one.
-              className={`flex items-center justify-center rounded-full bg-action text-on-action shadow-md shadow-(color:--shadow-raised) transition hover:brightness-95 disabled:bg-tint/15 disabled:text-ink-soft disabled:shadow-none ${
+              className={`group relative flex items-center justify-center rounded-full bg-action ${glassBlue} text-on-action shadow-md shadow-(color:--shadow-raised) transition hover:brightness-95 disabled:bg-tint/15 disabled:bg-none disabled:text-ink-soft disabled:shadow-none ${
                 compact ? 'size-8' : 'size-9'
               }`}
             >
+              <GlassDots scale="small" className="dark:hidden group-disabled:hidden" />
               <SendIcon width={compact ? 16 : 18} height={compact ? 16 : 18} />
             </button>
           )}
@@ -588,10 +591,11 @@ function SendControl({
         aria-expanded={open}
         aria-label="Queue this message"
         title={`Queue (${keyLabels.enter}) · Send now (${keyLabels.mod}${keyLabels.enter})`}
-        className={`flex items-center justify-center rounded-full bg-action text-on-action shadow-md shadow-(color:--shadow-raised) transition hover:brightness-95 ${
+        className={`group relative flex items-center justify-center rounded-full bg-action ${glassBlue} text-on-action shadow-md shadow-(color:--shadow-raised) transition hover:brightness-95 ${
           compact ? 'size-8' : 'size-9'
         }`}
       >
+        <GlassDots scale="small" className="dark:hidden group-disabled:hidden" />
         <SendToQueueIcon width={compact ? 16 : 18} height={compact ? 16 : 18} />
       </button>
       {open && (

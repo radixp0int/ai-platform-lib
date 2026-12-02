@@ -51,4 +51,20 @@ test.describe('TopBar', () => {
     await story.open('components-top-bar--default', { mode: 'dark' })
     expect(await colour()).not.toBe(light)
   })
+
+  test('the bar is flat, with a one pixel white line under it, in light and dark', async ({
+    story,
+    page,
+  }) => {
+    for (const mode of ['light', 'dark'] as const) {
+      await story.open('components-top-bar--default', { mode })
+      const look = await page.getByRole('banner').evaluate((node) => {
+        const style = getComputedStyle(node)
+        return [style.backgroundImage, style.borderBottomWidth, style.borderBottomColor]
+      })
+      // Tailwind writes white/10 as a mix in oklab, which the browser reports as white at 0.1.
+      expect(look.slice(0, 2)).toEqual(['none', '1px'])
+      expect(look[2]).toMatch(/^(rgba\(255, 255, 255, 0\.1\)|oklab\(0\.99\d* [^/]+ \/ 0\.1\))$/)
+    }
+  })
 })

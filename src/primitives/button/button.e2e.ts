@@ -57,4 +57,36 @@ test.describe('Button', () => {
     await expect.poll(async () => (await button.boundingBox())!.width).toBeLessThan(wide)
     await expect(button).toHaveAccessibleName('Format view')
   })
+
+  test('a primary button is a gradient with the glass dots in light mode, and plain in dark', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-button--variants')
+    const primary = page.getByRole('button', { name: 'Primary' })
+    await expect(primary.locator('[data-glass-dots]')).toBeVisible()
+    expect(await primary.evaluate((node) => getComputedStyle(node).backgroundImage)).toMatch(
+      /^linear-gradient\(118deg, rgb\(0, 63, 126\), rgb\(0, 76, 151\) 55%/,
+    )
+    await expect(
+      page.getByRole('button', { name: 'Secondary' }).locator('[data-glass-dots]'),
+    ).toHaveCount(0)
+    await story.open('primitives-button--variants', { mode: 'dark' })
+    await expect(
+      page.getByRole('button', { name: 'Primary' }).locator('[data-glass-dots]'),
+    ).toBeHidden()
+    expect(
+      await page
+        .getByRole('button', { name: 'Primary' })
+        .evaluate((node) => getComputedStyle(node).backgroundImage),
+    ).toBe('none')
+  })
+
+  test('the dots do not change the button’s size or take its click', async ({ story, page }) => {
+    await story.open('primitives-button--variants')
+    const primary = page.getByRole('button', { name: 'Primary' })
+    const secondary = page.getByRole('button', { name: 'Secondary' })
+    expect((await primary.boundingBox())!.height).toBe((await secondary.boundingBox())!.height)
+    await primary.click()
+  })
 })

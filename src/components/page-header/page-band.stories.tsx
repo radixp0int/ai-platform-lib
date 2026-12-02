@@ -94,6 +94,31 @@ export const Dark: Story = {
   globals: { mode: 'dark' },
 }
 
+/**
+ * The glass on the band, by default `glass="corner"`: a gradient that starts at
+ * the top bar's colour, and dots that pulse toward the bottom-right corner. The
+ * rest of the band is flat.
+ */
+export const Corner: Story = {
+  args: { glass: 'corner' },
+}
+
+/** `glass="pool"`: a soft pool of light follows the pointer, and drifts when it is elsewhere. */
+export const Pool: Story = {
+  args: { glass: 'pool' },
+}
+
+/** Both in dark mode: the same dots on the dark panel's gradient. */
+export const PoolDark: Story = {
+  args: { glass: 'pool' },
+  globals: { mode: 'dark' },
+}
+
+/** `glass={false}` keeps the flat band, for a page that wants none of it. */
+export const Flat: Story = {
+  args: { glass: false },
+}
+
 /** `align="center"`: a greeting over one centred column, the trail kept at the start. */
 export const Centred: Story = {
   args: {

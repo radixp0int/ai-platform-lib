@@ -4,6 +4,7 @@ import { RecordList } from '../../components/record-list'
 import { SectionCard } from '../../components/section-card'
 import { APP_NAME, DEMO_USER } from '../../fixtures/platform/user'
 import { Button, ButtonLink } from '../../primitives/button'
+import { GlassDots, glassBand, glassBlue } from '../../primitives/glass-dots'
 import { EyeIcon, EyeOffIcon, HomeIcon } from '../../primitives/icons'
 import { Link } from '../../primitives/link'
 import { Pill } from '../../primitives/pill'
@@ -162,7 +163,10 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
 
   return (
     <div className="@container min-h-full bg-canvas">
-      <section className="bg-brand-900 px-6 pt-11 pb-[76px] text-white dark:border-b dark:border-line dark:bg-panel-solid">
+      <section
+        className={`relative px-6 pt-11 pb-[76px] text-white dark:border-b dark:border-line ${glassBand}`}
+      >
+        <GlassDots reveal="corner" />
         <div className="mx-auto flex max-w-[720px] flex-col items-center gap-[18px] text-center">
           <SectionLabel size="sm" tone="inherit" className="text-brand-200">
             Home
@@ -247,10 +251,11 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     }
                     className={`relative flex min-w-[84px] flex-col items-center gap-1.5 rounded-[10px] px-2.5 pt-[11px] pb-[9px] text-[12.5px] font-extrabold transition-colors @max-[1000px]:min-w-[62px] @max-[1000px]:px-1 @max-[1000px]:text-[11.5px] ${
                       current === id
-                        ? 'bg-brand-solid text-on-brand-solid'
+                        ? `bg-brand-solid text-on-brand-solid ${glassBlue}`
                         : 'text-ink-soft hover:bg-tint/6 hover:text-ink-strong'
                     }`}
                   >
+                    {current === id && <GlassDots scale="small" className="dark:hidden" />}
                     <span aria-hidden="true">
                       {id === 'overview' ? <HomeIcon width={20} height={20} /> : AREAS[id].icon(20)}
                     </span>
