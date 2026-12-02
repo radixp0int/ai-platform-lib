@@ -3,6 +3,20 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.4.0 — 2026-12-02
+
+This release includes the glass band changes described below, since v1.3.0.
+
+- **`PageBand`:** the glass gradient and pulsing dots are the default;
+  `glass="pool"` follows the pointer, and `glass={false}` keeps the flat band.
+- **New exports:** `GlassDots`, `glassBand`, `glassBlue` and `useGlassLight`.
+  Primary buttons and the Composer’s send controls use the same treatment in
+  light mode; `TopBar` has a white divider in both modes.
+- **CI:** every push now checks types, lint and formatting alongside unit tests
+  and coverage.
+- **For forks:** no exports or props were removed. See **v1.3.0 to v1.4.0** in
+  `UPGRADING.md` for the visual defaults and folders to copy.
+
 ## 2026-12-02 — PageBand: the glass band
 
 The navy band under the top bar is glass now, as decided on the board “Glass

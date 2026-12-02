@@ -21,7 +21,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.0.0`        | before v1.1.0   | from **v1.0.0 to v1.1.0**           |
 | `package.json` says `1.1.0`        | before v1.2.0   | from **v1.1.0 to v1.2.0**           |
 | `package.json` says `1.2.0`        | before v1.3.0   | from **v1.2.0 to v1.3.0**           |
-| `package.json` says `1.3.0`        | v1.3.0 or later | **Since v1.3.0**                    |
+| `package.json` says `1.3.0`        | before v1.4.0   | from **v1.3.0 to v1.4.0**           |
+| `package.json` says `1.4.0`        | v1.4.0 or later | **Since v1.4.0**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -190,7 +191,7 @@ Nothing to change. `RunDock`, `ListIcon` and the new props on `RunTopBar` and
 `StepInspector` are additions, and a `RunBand` view’s `label` is now a
 `ReactNode`, which still takes a string.
 
-## Since v1.3.0
+## v1.3.0 to v1.4.0
 
 ### Behaviour to check
 
@@ -214,8 +215,12 @@ Taking all of it needs `primitives/glass-dots`, `hooks/useGlassLight` and
 `hooks/glassLight`, and `export * from './primitives/glass-dots'` and
 `export * from './hooks/useGlassLight'` in your barrel.
 
+## Since v1.4.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.3.0**. At a release, give that section the
+code does, add it under **Since v1.4.0**. At a release, give that section the
 version it led to and start a new one.
