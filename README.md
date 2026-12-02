@@ -138,11 +138,14 @@ theirs in turn, with `brand/` for the tokens.
 | `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`            |
 | `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass              |
 
-CI runs the unit tests with coverage on every push (`.github/workflows/ci.yml`).
-The target is 85% of lines, statements, functions and branches, and the library
-is past it. `vitest.config.ts` holds a floor for each, and a run fails when a
-total drops under its floor. A local `npm run test:coverage` raises a floor when
-coverage passes it: commit the change it makes to that file.
+CI runs two jobs on every push (`.github/workflows/ci.yml`): the type-check, lint
+and formatting check, and the unit tests with coverage. The browser tests are not
+in it, since they need a built Storybook.
+
+The coverage target is 85% of lines, statements, functions and branches, and the
+library is past it. `vitest.config.ts` holds a floor for each, and a run fails
+when a total drops under its floor. A local `npm run test:coverage` raises a floor
+when coverage passes it: commit the change it makes to that file.
 
 ## Sample documents
 
