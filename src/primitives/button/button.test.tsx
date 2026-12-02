@@ -82,4 +82,24 @@ describe('buttonClass', () => {
     expect(classes).toContain('w-full')
     expect(classes.at(-1)).toBe('mt-4')
   })
+
+  it('draws the glass dots on a primary button only, hidden in dark mode', () => {
+    const { container, rerender } = render(<Button variant="primary">Save</Button>)
+    const dots = container.querySelector('[data-glass-dots]')
+    expect(dots).toHaveAttribute('aria-hidden', 'true')
+    expect(dots).toHaveClass('dark:hidden')
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAccessibleName('Save')
+    for (const variant of ['secondary', 'ghost', 'danger', 'destructive', 'inverse'] as const) {
+      rerender(<Button variant={variant}>Save</Button>)
+      expect(container.querySelector('[data-glass-dots]')).toBeNull()
+    }
+  })
+
+  it('frames the dots with relative, unless the caller has placed the button', () => {
+    expect(buttonClass({ variant: 'primary' }).split(' ')).toContain('relative')
+    expect(buttonClass({ variant: 'secondary' }).split(' ')).not.toContain('relative')
+    const placed = buttonClass({ variant: 'primary', className: 'absolute top-2 right-2' })
+    expect(placed.split(' ')).not.toContain('relative')
+    expect(placed.split(' ')).toContain('isolate')
+  })
 })

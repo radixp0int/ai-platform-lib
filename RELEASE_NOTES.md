@@ -3,6 +3,49 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-12-02 — PageBand: the glass band
+
+The navy band under the top bar is glass now, as decided on the board “Glass
+diamond surfaces”: a gradient, and on it a lattice of tiny dots that pulse
+where the light is. It is meant to be quiet, and it stands still under
+`prefers-reduced-motion`.
+
+- **`PageBand`** takes `glass`: `"corner"` (the default), `"pool"` or `false`.
+  The band is a gradient that starts at exactly the top bar’s colour and lifts a
+  little toward the brand blue. `corner` fixes the light to the bottom-right
+  corner and leaves the top left flat; `pool` is a soft pool of light that
+  follows the pointer over the band, or over the page lifted over it, and
+  drifts on its own when the pointer is elsewhere. `false` is the flat band as
+  before. It is one prop rather than two components because the two differ only
+  in where the same dots show.
+- **`GlassDots`**, **`glassBand`**, **`glassBlue`** and **`useGlassLight`**: new,
+  from `ai-platform-lib`. `GlassDots` is the dots: three layers on tiles of 30 by
+  60 px (15 by 30 with `scale="small"`), each pulsing on its own beat (about
+  5, 7 and 10 s for the corner, 8, 11 and 16 s for the pool), masked so that they
+  show in one place only. It needs no stylesheet: the pulse is the Web
+  Animations API, so it also works inside the chat widget’s shadow root.
+  `glassBand` and `glassBlue` are the fills it sits on, and `useGlassLight`
+  drives the pool.
+- **Small blue rectangles** wear the same dots at half scale, on a gradient on
+  brand-600: a `primary` `Button` and `ButtonLink`, the Composer’s send buttons
+  (not Stop), and the Overview’s selected section tab. In dark mode the brand’s
+  solid fills are not blue (a primary is near white, send is ember: `brand.css`
+  §2), so they stay as they were there.
+- **`TopBar`** is flat, with a one pixel `rgb(255 255 255 / 10%)` line under it
+  in both modes, where it had the `--line` colour in dark only.
+- **Recipes/Overview:** the hero is drawn with the same glass, fixed to the corner.
+- **Not copied from the board:** the faint glow that follows the pool (4% at its
+  strongest; the decided treatment is “only a gradient at rest”), and the board’s
+  drawn sizes (73 px rail, 40 px title), which are not the real ones. The
+  gradient is built from the palette’s own steps, so it is within 5 of 255 on a
+  channel of the board’s hex values in the default palette and follows another
+  palette.
+- **For forks:** `GlassDots` and its two fills are one folder,
+  `primitives/glass-dots`, and need only `hooks/useMediaQuery`. `PageBand` also
+  takes `hooks/useGlassLight` and `hooks/glassLight`. Nothing to import: no
+  stylesheet, only Tailwind utilities and the brand tokens. See `README.md`,
+  “The recipes’ pieces”, and `UPGRADING.md` for what changes in what you have.
+
 ## v1.3.0 — 2026-12-02
 
 The fourth tagged release (`v1.3.0` on `main`). Everything in the entry below,

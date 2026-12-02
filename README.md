@@ -93,29 +93,38 @@ the recipes in v1.0.0, and `SourcePicker` and `RunDock` were built since. To
 copy one into another repository, take its folder, the folders it builds on and
 theirs in turn, with `brand/` for the tokens.
 
-| Component                           | Import from                 | Folder under `src/`                      | Builds on                                                             |
-| ----------------------------------- | --------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
-| `LineChart`, `LineKey`              | `ai-platform-lib`           | `components/line-chart`                  | nothing else                                                          |
-| `BarList`                           | `ai-platform-lib`           | `components/bar-list`                    | nothing else                                                          |
-| `ColumnChart`                       | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                          |
-| `RangePicker`                       | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
-| `GridCard`                          | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
-| `PageSection`                       | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                             |
-| `LoadError`                         | `ai-platform-lib`           | `components/load-error`                  | button, empty-state                                                   |
-| `Meter`                             | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                          |
-| `SplitBar`                          | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                          |
-| `InfoLabel`                         | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                        |
-| `ConversationPanel`                 | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                             |
-| `ConversationPreview`               | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown  |
-| `ThreadHeader`                      | `ai-platform-lib/chat`      | `chat/components/thread-header`          | nothing else                                                          |
-| `ResumeList`                        | `ai-platform-lib/chat`      | `chat/components/resume-list`            | link, section-label, chat assistant-avatar                            |
-| `SourcePicker`                      | `ai-platform-lib/chat`      | `chat/components/source-picker`          | button, checkbox, filter-chip, popover, segmented-control, text-input |
-| `WorkflowsPanel`, `WorkflowsFlyout` | `ai-platform-lib/workflows` | `workflows/components/workflows-panel`   | link, side-menu                                                       |
-| `RunBand`, `RunBandButton`          | `ai-platform-lib/workflows` | `workflows/components/run-band`          | breadcrumbs, segmented-control, workflow stage-progress               |
-| `RunDock` and its two sheets        | `ai-platform-lib/workflows` | `workflows/components/run-dock`          | button, icon-button, icons                                            |
-| `LiveRunStrip`                      | `ai-platform-lib/workflows` | `workflows/components/live-run-strip`    | alert, button, icons, workflow stage-progress                         |
-| `StepPreview`                       | `ai-platform-lib/workflows` | `workflows/components/step-preview`      | button                                                                |
-| `CancelRunDialog`                   | `ai-platform-lib/workflows` | `workflows/components/cancel-run-dialog` | button, modal                                                         |
+| Component                             | Import from                 | Folder under `src/`                      | Builds on                                                             |
+| ------------------------------------- | --------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
+| `LineChart`, `LineKey`                | `ai-platform-lib`           | `components/line-chart`                  | nothing else                                                          |
+| `BarList`                             | `ai-platform-lib`           | `components/bar-list`                    | nothing else                                                          |
+| `GlassDots`, `glassBand`, `glassBlue` | `ai-platform-lib`           | `primitives/glass-dots`                  | hooks/useMediaQuery                                                   |
+| `PageBand` with `glass`               | `ai-platform-lib`           | `components/page-header`                 | breadcrumbs, glass-dots, hooks/useGlassLight and hooks/glassLight     |
+| `ColumnChart`                         | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                          |
+| `RangePicker`                         | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
+| `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
+| `PageSection`                         | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                             |
+| `LoadError`                           | `ai-platform-lib`           | `components/load-error`                  | button, empty-state                                                   |
+| `Meter`                               | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                          |
+| `SplitBar`                            | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                          |
+| `InfoLabel`                           | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                        |
+| `ConversationPanel`                   | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                             |
+| `ConversationPreview`                 | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown  |
+| `ThreadHeader`                        | `ai-platform-lib/chat`      | `chat/components/thread-header`          | nothing else                                                          |
+| `ResumeList`                          | `ai-platform-lib/chat`      | `chat/components/resume-list`            | link, section-label, chat assistant-avatar                            |
+| `SourcePicker`                        | `ai-platform-lib/chat`      | `chat/components/source-picker`          | button, checkbox, filter-chip, popover, segmented-control, text-input |
+| `WorkflowsPanel`, `WorkflowsFlyout`   | `ai-platform-lib/workflows` | `workflows/components/workflows-panel`   | link, side-menu                                                       |
+| `RunBand`, `RunBandButton`            | `ai-platform-lib/workflows` | `workflows/components/run-band`          | breadcrumbs, segmented-control, workflow stage-progress               |
+| `RunDock` and its two sheets          | `ai-platform-lib/workflows` | `workflows/components/run-dock`          | button, icon-button, icons                                            |
+| `LiveRunStrip`                        | `ai-platform-lib/workflows` | `workflows/components/live-run-strip`    | alert, button, icons, workflow stage-progress                         |
+| `StepPreview`                         | `ai-platform-lib/workflows` | `workflows/components/step-preview`      | button                                                                |
+| `CancelRunDialog`                     | `ai-platform-lib/workflows` | `workflows/components/cancel-run-dialog` | button, modal                                                         |
+
+`GlassDots`, `glassBand` and `glassBlue` need no stylesheet of their own: the
+colours are the brand tokens (`--brand-400` to `--brand-900`, `--panel-solid`) and
+the pulse is the Web Animations API, so they also work inside the chat widget’s
+shadow root. A copy that takes only the primitive draws it as the first child of
+a surface that is `relative isolate`; **Primitives / GlassDots** in Storybook shows
+the code for each use, and `PageBand`’s `glass` shows it on a whole band.
 
 ## Scripts
 

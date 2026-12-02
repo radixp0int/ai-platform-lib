@@ -23,7 +23,7 @@ export function TopBar({
   trailing,
 }: TopBarProps) {
   return (
-    <header className="flex h-15 shrink-0 items-center bg-brand-900 pr-3 pl-2.5 text-white dark:border-b dark:border-line dark:bg-panel-solid">
+    <header className="flex h-15 shrink-0 items-center border-b border-white/10 bg-brand-900 pr-3 pl-2.5 text-white dark:bg-panel-solid">
       {leading}
       <Link
         variant="plain"

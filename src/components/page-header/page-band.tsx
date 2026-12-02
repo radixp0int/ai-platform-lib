@@ -1,5 +1,7 @@
 import { useId, useState } from 'react'
+import { useGlassLight } from '../../hooks/useGlassLight'
 import { Breadcrumbs } from '../../primitives/breadcrumbs'
+import { GlassDots, glassBand } from '../../primitives/glass-dots'
 import type { PageBandProps, PageBandStat } from './types'
 
 const column = 'mx-auto w-full max-w-[1180px] px-8 max-md:px-4'
@@ -70,6 +72,10 @@ function Stat({ stat, first }: { stat: PageBandStat; first: boolean }) {
  * line about the page, the page's actions on the right, and an optional
  * "Show details" link that opens a strip of figures. The page body passed as
  * children lifts over the bottom of the band, so the first card overlaps it.
+ *
+ * The band is a gradient that starts at the top bar's own colour, with a lattice
+ * of tiny dots that pulse where the light is (`glass`). It stays quiet on
+ * purpose, and stands still under `prefers-reduced-motion`.
  */
 export function PageBand({
   title,
@@ -80,6 +86,7 @@ export function PageBand({
   details,
   align = 'start',
   placement = 'top',
+  glass = 'corner',
   footer,
   children,
   className = '',
@@ -90,6 +97,7 @@ export function PageBand({
   const trail = breadcrumbs && breadcrumbs.length > 0 && (
     <Breadcrumbs tone="inverse" items={breadcrumbs} />
   )
+  const light = useGlassLight<HTMLDivElement, HTMLElement>(glass === 'pool')
   const stripId = useId()
   const [ownOpen, setOwnOpen] = useState(details?.defaultOpen ?? false)
   const open = details?.open ?? ownOpen
@@ -103,11 +111,19 @@ export function PageBand({
   // where dark mode turns --on-brand-solid into a deep ink. That keeps
   // Button's `inverse` legible here.
   return (
-    <div className={`flex flex-col ${place.root} ${className}`}>
+    <div
+      ref={light.rootRef}
+      // The pointer steers the pool from anywhere on the band or the page lifted over it.
+      onPointerMove={glass === 'pool' ? light.onPointerMove : undefined}
+      onPointerLeave={glass === 'pool' ? light.onPointerLeave : undefined}
+      className={`flex flex-col ${place.root} ${className}`}
+    >
       <header
-        className={`bg-brand-900 pt-6 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line dark:bg-panel-solid ${place.band}`}
+        ref={light.bandRef}
+        className={`relative isolate pt-6 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line ${glass ? glassBand : 'bg-brand-900 dark:bg-panel-solid'} ${place.band}`}
         {...rest}
       >
+        {glass && <GlassDots reveal={glass} />}
         <div className={`${column} ${place.column}`}>
           {centred && trail}
           <div

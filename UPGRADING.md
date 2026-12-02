@@ -192,7 +192,27 @@ Nothing to change. `RunDock`, `ListIcon` and the new props on `RunTopBar` and
 
 ## Since v1.3.0
 
-Nothing to change yet.
+### Behaviour to check
+
+- **`PageBand` is glass by default.** It draws a gradient and a layer of dots
+  where it drew a flat `brand-900` (`panel-solid` in dark). Pass
+  `glass={false}` for the flat band. The `header` is now `relative isolate`, and
+  has an extra child first, a `span` with `aria-hidden`, which a test that
+  counts the band’s children will notice.
+- **A `primary` `Button` and `ButtonLink` draw an extra first child** in light
+  mode, the dots (`aria-hidden`, hidden in dark), and are `relative isolate`
+  with a gradient fill. `buttonClass({ variant: 'primary' })` adds `relative`
+  and `isolate`, unless the class you pass places it (`absolute`, `fixed`,
+  `sticky`). A test that finds a button by its text is not affected.
+- **The Composer’s send buttons** (Send, Add to the queue, Queue and the send
+  menu’s button) are `group relative`, with the same gradient and dots. Stop is
+  as it was.
+- **`TopBar`** has a one pixel white line under it in both modes. The dark-only
+  `border-line` is gone.
+
+Taking all of it needs `primitives/glass-dots`, `hooks/useGlassLight` and
+`hooks/glassLight`, and `export * from './primitives/glass-dots'` and
+`export * from './hooks/useGlassLight'` in your barrel.
 
 ## Keeping this page current
 

@@ -132,6 +132,25 @@ describe('Composer writing and sending', () => {
   })
 })
 
+describe('Composer send button glass', () => {
+  it('wears the glass dots on the send button, out of the way of assistive technology', () => {
+    setup()
+    const send = screen.getByRole('button', { name: 'Send message' })
+    const dots = send.querySelector('[data-glass-dots]')
+    expect(dots).toHaveAttribute('aria-hidden', 'true')
+    // Not drawn while the button is disabled, nor in dark mode, where it is ember.
+    expect(dots).toHaveClass('group-disabled:hidden', 'dark:hidden')
+    expect(send).toHaveClass('group', 'relative')
+  })
+
+  it('leaves the stop button plain', () => {
+    setup({ streaming: true, onStop: () => {} })
+    expect(
+      screen.getByRole('button', { name: 'Stop response' }).querySelector('[data-glass-dots]'),
+    ).toBeNull()
+  })
+})
+
 describe('Composer expanding', () => {
   it('offers to expand only once the draft is long, 200 characters or 120 compact', async () => {
     const { rerender } = setup()

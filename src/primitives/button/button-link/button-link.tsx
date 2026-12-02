@@ -1,3 +1,4 @@
+import { GlassDots } from '../../glass-dots'
 import { Link } from '../../link'
 import { buttonClass } from '../classes'
 import type { ButtonLinkProps } from '../types'
@@ -22,6 +23,7 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   return (
     <Link variant="plain" className={buttonClass({ variant, size, block, className })} {...rest}>
+      {variant === 'primary' && <GlassDots scale="small" className="dark:hidden" />}
       {icon && <span className="inline-grid shrink-0 place-items-center">{icon}</span>}
       {children}
       {trailingIcon && (

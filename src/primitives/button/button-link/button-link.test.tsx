@@ -39,4 +39,15 @@ describe('ButtonLink', () => {
     const link = screen.getByRole('link')
     expect(link).toHaveClass('bg-brand-solid', 'h-11', 'mine')
   })
+
+  it('draws the glass dots when it is a primary, and not otherwise', () => {
+    const { container, rerender } = render(
+      <ButtonLink href="/x" variant="primary">
+        Go
+      </ButtonLink>,
+    )
+    expect(container.querySelector('a [data-glass-dots]')).not.toBeNull()
+    rerender(<ButtonLink href="/x">Go</ButtonLink>)
+    expect(container.querySelector('[data-glass-dots]')).toBeNull()
+  })
 })

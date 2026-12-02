@@ -85,4 +85,32 @@ test.describe('Composer', () => {
     await expect(ghost).toBeVisible()
     await expect(ghost).toHaveText('What changed in the support queue since Friday?')
   })
+
+  test('the send button wears the glass dots when it can send, in light mode only', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-composer--docked')
+    const send = page.getByRole('button', { name: 'Send message' })
+    const dots = send.locator('[data-glass-dots]')
+    // Disabled: the neutral wash, no dots.
+    await expect(dots).toBeHidden()
+    await page.getByRole('textbox', { name: 'Message Acme' }).fill('Hello')
+    await expect(dots).toBeVisible()
+    expect(await send.evaluate((node) => getComputedStyle(node).backgroundImage)).toMatch(
+      /^linear-gradient\(118deg/,
+    )
+    // The dots stay inside the round button.
+    const button = (await send.boundingBox())!
+    const inside = (await dots.boundingBox())!
+    expect([inside.width, inside.height]).toEqual([button.width, button.height])
+  })
+
+  test('in dark mode the send button is the ember fill, with no dots', async ({ story, page }) => {
+    await story.open('chat-components-composer--docked', { mode: 'dark' })
+    await page.getByRole('textbox', { name: 'Message Acme' }).fill('Hello')
+    const send = page.getByRole('button', { name: 'Send message' })
+    await expect(send.locator('[data-glass-dots]')).toBeHidden()
+    expect(await send.evaluate((node) => getComputedStyle(node).backgroundImage)).toBe('none')
+  })
 })
