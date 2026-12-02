@@ -92,7 +92,7 @@ describe('document renderers', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Load PDF' }))
       await screen.findByText('PDF page 1 at 400')
       expect(p.onLoad).toHaveBeenCalledWith({ pageCount: 3 })
-      expect(p.onPageChange).toHaveBeenCalledWith(1)
+      await waitFor(() => expect(p.onPageChange).toHaveBeenCalledWith(1))
       rerender(<PdfDocument {...p} zoom={2} />)
       expect(screen.getByText('PDF page 1 at 800')).toBeInTheDocument()
     },
