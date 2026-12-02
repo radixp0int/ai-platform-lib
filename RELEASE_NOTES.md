@@ -3,6 +3,44 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## 2026-12-02 — LoadingScreen: one loading screen for anything that is on its way
+
+A generic screen for what is still arriving in the host’s content area: a
+micro-frontend the host loads at run time, or a lazily loaded route or section.
+It knows nothing about what it stands in for, so any host can use it as the
+`fallback` of a `Suspense`. It is built on the glass band (the pull request
+before it).
+
+- **`LoadingScreen`** (new, from `ai-platform-lib`). The shell around it is
+  already there, so nothing changes outside the content area. The band says what
+  is loading (`name`: “Loading Insights…” as a `role="status"`; without a `name`
+  it says “Loading” and “Getting things ready…”), and takes a trail if the host
+  has one. Under it sits a plain skeleton of cards that fits any page, still and
+  `aria-hidden`; pass your own as `children`, or `null` for the band alone. It
+  marks itself and the nearest `main` `aria-busy`.
+- **Motion:** `PageBand` takes `glass="loading"`: the pool sweeps from left to
+  right every 3.2 s and wraps off the edge, so there is no spinner, and the dots
+  pulse twice as fast as on a settled page (about 4, 6 and 8 s: `GlassDots` takes
+  `pace="busy"`). `useGlassLight` takes a mode, `'follow'` or `'sweep'`. Under
+  `prefers-reduced-motion` the sweep and the pulses stop, a still pool stays at
+  60% across, and the words are the same.
+- **Delay:** it draws nothing for the first 300 ms (`delay`), so a load that is
+  quicker never flashes it. 300 because React holds a `Suspense` boundary back
+  for 300 ms after its fallback has appeared before it reveals the content; a
+  shorter delay would show the screen for the tail of a quick load (measured: a
+  remote that arrives after 60 ms is revealed at about 300 ms).
+  `useAfterDelay` is that wait as a hook.
+- **A host that knows more** can pass `bandHeight` (the height of the real band,
+  so nothing jumps when it arrives) and `withActions` (a ghost where the actions
+  will be).
+- **Recipes/App shell** uses it as the fallback for every route, with the trail
+  and title read from the route; Recipes/Insights has Loading stories.
+  **Components / Loading screen** shows it around a micro-frontend that takes
+  three seconds to arrive, and one that arrives too quickly to be seen.
+- **For forks:** `components/loading-screen`, with `components/page-header`,
+  `primitives/glass-dots` and the hooks `useAfterDelay`, `useGlassLight` and
+  `glassLight` that the band already takes. No stylesheet.
+
 ## 2026-12-02 — PageBand: the glass band
 
 The navy band under the top bar is glass now, as decided on the board “Glass

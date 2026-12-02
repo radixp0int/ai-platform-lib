@@ -158,4 +158,22 @@ describe('PageBand glass', () => {
       (corner.container.firstElementChild as HTMLElement).style.getPropertyValue('--glass-x'),
     ).toBe('')
   })
+
+  it('draws the pool at the loading pace with glass="loading": swept, and twice as fast', () => {
+    const { container } = render(<PageBand title="Insights" glass="loading" />)
+    const dots = container.querySelector('header [data-glass-dots]')
+    expect(dots).toHaveAttribute('data-glass-dots', 'pool')
+    expect(dots).toHaveAttribute('data-pace', 'busy')
+    // The sweep starts where it is written at once.
+    expect(
+      (container.firstElementChild as HTMLElement).style.getPropertyValue('--glass-x'),
+    ).toMatch(/%$/)
+  })
+
+  it('keeps the calm pace for the corner and the pool', () => {
+    const { container, rerender } = render(<PageBand title="Insights" />)
+    expect(container.querySelector('[data-glass-dots]')).toHaveAttribute('data-pace', 'calm')
+    rerender(<PageBand title="Insights" glass="pool" />)
+    expect(container.querySelector('[data-glass-dots]')).toHaveAttribute('data-pace', 'calm')
+  })
 })

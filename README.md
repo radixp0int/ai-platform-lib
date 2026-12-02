@@ -99,6 +99,7 @@ theirs in turn, with `brand/` for the tokens.
 | `BarList`                             | `ai-platform-lib`           | `components/bar-list`                    | nothing else                                                          |
 | `GlassDots`, `glassBand`, `glassBlue` | `ai-platform-lib`           | `primitives/glass-dots`                  | hooks/useMediaQuery                                                   |
 | `PageBand` with `glass`               | `ai-platform-lib`           | `components/page-header`                 | breadcrumbs, glass-dots, hooks/useGlassLight and hooks/glassLight     |
+| `LoadingScreen`                       | `ai-platform-lib`           | `components/loading-screen`              | page-header and its pieces, hooks/useAfterDelay                       |
 | `ColumnChart`                         | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                          |
 | `RangePicker`                         | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
 | `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |

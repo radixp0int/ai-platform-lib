@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { use, type ReactNode } from 'react'
 import { AppShell } from '../app-shell'
 import { InsightsPage } from './insights-page'
 import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../story-viewports'
@@ -58,4 +59,28 @@ export const NoEarlierData: Story = {
         />
       ) : undefined,
   },
+}
+
+/** A page that never arrives, so the shell's `Suspense` fallback stays up. */
+const never = new Promise<ReactNode>(() => {})
+function StillLoading(): ReactNode {
+  return use(never)
+}
+
+/**
+ * While the section loads lazily: the shell and its bar stay, and the shell's
+ * `Suspense` fallback, a `LoadingScreen`, takes the content area: a band with the
+ * route's trail and title and "Loading Insights…", the pool of light sweeping
+ * across it, and a plain skeleton under it. It draws 300 ms after the route
+ * starts to load, so a quick one never flashes it.
+ */
+export const Loading: Story = {
+  args: {
+    renderSpace: ({ space }) => (space === 'insights' ? <StillLoading /> : undefined),
+  },
+}
+
+export const LoadingDark: Story = {
+  ...Loading,
+  globals: { mode: 'dark' },
 }

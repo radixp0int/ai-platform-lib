@@ -2,6 +2,8 @@ export type GlassDotsScale = 'band' | 'small'
 
 export type GlassDotsReveal = 'pool' | 'corner'
 
+export type GlassDotsPace = 'calm' | 'busy'
+
 export type GlassDotsProps = {
   /**
    * The size of the lattice. `band` is for a wide surface such as a page's
@@ -22,5 +24,11 @@ export type GlassDotsProps = {
    *   default, and what a small rectangle uses: it has no pointer to follow.
    */
   reveal?: GlassDotsReveal
+  /**
+   * How fast the layers pulse. `calm` is the pace above. `busy` is twice as
+   * fast (about 4, 6 and 8 s for the pool), so a page that is loading feels
+   * alive sooner. Defaults to `calm`.
+   */
+  pace?: GlassDotsPace
   className?: string
 }

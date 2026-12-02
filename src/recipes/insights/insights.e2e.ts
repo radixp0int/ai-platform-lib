@@ -124,4 +124,25 @@ test.describe('Recipes/Insights', () => {
     })
     expect(wide).toBe(false)
   })
+
+  test('while the section loads the shell stays, and the band keeps its trail and title', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-insights--loading')
+    // It draws 300 ms after the route starts to load.
+    await expect(page.getByRole('status')).toHaveText('Loading Insights…')
+    await expect(page.getByRole('link', { name: /go to Home/ })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Overview')
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Measure')
+    await expect(page.getByRole('heading', { level: 1, name: 'Insights' })).toBeVisible()
+    // A plain skeleton, not the page: no figures yet.
+    await expect(page.getByRole('group', { name: /^Overview, last/ })).toHaveCount(0)
+  })
+
+  test('the loading band is the same in dark', async ({ story, page }) => {
+    await story.open('recipes-insights--loading-dark', { mode: 'dark' })
+    await expect(page.getByRole('status')).toHaveText('Loading Insights…')
+    await expect(page.locator('header [data-glass-dots]')).toHaveAttribute('data-pace', 'busy')
+  })
 })

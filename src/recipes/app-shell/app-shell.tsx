@@ -15,6 +15,7 @@ import { WizardPage } from './pages/WizardPage'
 // fixtures meet them.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SideMenu, SideMenuSlotProvider, matchDestination } from '../../components/side-menu'
+import { LoadingScreen } from '../../components/loading-screen'
 import { TenantSwitcher } from '../../components/tenant-switcher'
 import { TopBar, TopBarButton } from '../../components/top-bar'
 import { buildHomePanel, buildMenu } from '../../fixtures/platform/menu'
@@ -42,6 +43,7 @@ import { ThemeToggle } from '../../primitives/theme-toggle'
 import { IngestionPage } from '../ingestion'
 import { DemoFeaturesProvider, useDemoFeatureState } from '../settings/settings-state'
 import { DemoSettingsDialog, type DemoSettingsSection } from '../settings/settings-dialog'
+import { AREAS, GROUPS } from '../overview/overview-data'
 import { TenantsPage } from '../tenants'
 import { ChatSpace } from '../chat/chat-space'
 import { SpaceUnavailablePage } from './pages/SpaceUnavailablePage'
@@ -59,6 +61,32 @@ const RAIL = ['home', 'chat', 'workflows', 'tasks']
 const RUN_PAGE = /\/workflows\/[^/]+\/runs\//
 /** A wizard: no menu at all, a close button, and the tenant shown as a label. */
 const WIZARD = /^\/ingestion\/new(\/|$)/
+
+/**
+ * What a page that loads lazily shows in its place: its own band, with the trail
+ * and the title it will have, read from the route. The shell around it stays as
+ * it is.
+ */
+function RouteLoading({
+  base,
+  space,
+  label,
+}: {
+  base: string
+  space: SpaceId | undefined
+  label: string | undefined
+}) {
+  const area = space ? Object.values(AREAS).find((a) => a.space === space) : undefined
+  const group = area && GROUPS.find((g) => g.ids.includes(area.id))
+  return (
+    <LoadingScreen
+      name={label ?? area?.name}
+      breadcrumbs={
+        group ? [{ label: 'Overview', href: `${base}/home` }, { label: group.label }] : undefined
+      }
+    />
+  )
+}
 
 export type SpacePageProps = {
   space: SpaceId
@@ -369,14 +397,7 @@ export function AppShell({
                     <SpaceUnavailablePage space={unavailable} />
                   ) : (
                     <Suspense
-                      fallback={
-                        <div
-                          role="status"
-                          className="grid h-full place-items-center text-sm text-ink-soft"
-                        >
-                          Loading…
-                        </div>
-                      }
+                      fallback={<RouteLoading base={base} space={space} label={active?.label} />}
                     >
                       {pathname.split('?')[0] === '/tenants' ? (
                         // `/tenants?q=…` starts with a search, `?details` with the strip open.
