@@ -1,6 +1,11 @@
-# Every push runs all the unit tests with coverage (`npm run test:coverage`).
-# The browser tests, lint and the type-check are not here: the first need a
-# built Storybook, and the other two run in the pre-push hook.
+# Every push runs two jobs, side by side:
+#
+#   - all the unit tests with coverage (`npm run test:coverage`);
+#   - the type-check, lint and formatting check: what the git hooks run, so a
+#     commit made with `--no-verify` or a push from a clone without the hooks
+#     still has to pass.
+#
+# The browser tests are not here: they need a built Storybook.
 name: CI
 
 on:
@@ -15,6 +20,35 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    name: Type-check, lint and format
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # The three run even when one fails, so a push shows every problem at once.
+      - name: Type-check
+        run: npm run typecheck
+
+      # Warnings fail the run, as they do in the pre-commit and pre-push hooks.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npx oxlint --max-warnings=0
+
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: npm run format:check
+
   unit-tests:
     name: Unit tests and coverage
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
