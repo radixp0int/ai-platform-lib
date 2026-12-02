@@ -30,10 +30,10 @@ export default defineConfig({
       // it, so commit the change this file picks up after you add tests. Keep
       // the thresholds literal numbers, or it cannot find them to rewrite.
       thresholds: {
-        lines: 36,
-        statements: 35,
-        functions: 30,
-        branches: 32,
+        lines: 53,
+        statements: 52,
+        functions: 48,
+        branches: 52,
         autoUpdate: (reached) => Math.floor(reached),
       },
       provider: 'v8',
@@ -43,6 +43,8 @@ export default defineConfig({
         'src/**/*.e2e.ts',
         'src/**/*.test.{ts,tsx}',
         'src/**/*.d.ts',
+        // Story-only parents that show how a component is used; not shipped code.
+        'src/**/*.example.tsx',
         'src/fixtures/**',
       ],
       reporter: ['text-summary', 'json-summary', 'lcov', 'html'],

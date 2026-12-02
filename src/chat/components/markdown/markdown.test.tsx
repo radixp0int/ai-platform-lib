@@ -1,0 +1,203 @@
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { UiSizeProvider } from '../../../lib/uiSize'
+import type { Highlight, Source } from '../../engine/types'
+import { Markdown } from './markdown'
+
+// The diagram renderer is its own component, with its own tests and a heavy
+// dependency; here it only has to be handed the right fence.
+vi.mock('../../../components/mermaid-block', () => ({
+  MermaidBlock: ({ code, streaming }: { code: string; streaming: boolean }) => (
+    <div data-testid="mermaid" data-streaming={String(streaming)}>
+      {code}
+    </div>
+  ),
+}))
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+const SOURCES: Source[] = [
+  { id: 1, title: 'Policy', markdown: 'The policy says renewals need two approvals.' },
+  { id: 2, title: 'Pricing', markdown: 'Prices rise 3% each year.' },
+]
+
+describe('Markdown blocks', () => {
+  it('draws paragraphs, headings, emphasis and inline code', () => {
+    render(<Markdown text={'# One\n\n## Two\n\n### Three\n\nSome **bold** and `code` here.'} />)
+    expect(screen.getByRole('heading', { level: 1, name: 'One' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Two' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Three' })).toBeInTheDocument()
+    expect(screen.getByText('bold').tagName).toBe('STRONG')
+    expect(screen.getByText('code').tagName).toBe('CODE')
+  })
+
+  it('draws bulleted and numbered lists', () => {
+    render(<Markdown text={'- a\n- b\n\n1. x\n2. y'} />)
+    expect(screen.getAllByRole('list')).toHaveLength(2)
+    expect(screen.getAllByRole('listitem')).toHaveLength(4)
+  })
+
+  it('draws a table, with the alignment its columns ask for', () => {
+    render(<Markdown text={'| Name | Qty |\n| :--- | ---: |\n| Apple | 3 |'} />)
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Qty' })).toHaveStyle({ textAlign: 'right' })
+    expect(screen.getByRole('cell', { name: '3' })).toHaveStyle({ textAlign: 'right' })
+  })
+
+  it('draws a rule and a plain code block', () => {
+    const { container } = render(<Markdown text={'Before\n\n---\n\n```js\nconst a = 1\n```'} />)
+    expect(container.querySelector('hr')).toBeInTheDocument()
+    expect(container.querySelector('pre')).toHaveTextContent('const a = 1')
+  })
+
+  it('sizes a code block down in the compact size', () => {
+    const { container } = render(
+      <UiSizeProvider value="compact">
+        <Markdown text={'```\nx\n```\n\n| a |\n| - |\n| 1 |'} />
+      </UiSizeProvider>,
+    )
+    expect(container.querySelector('pre')).toHaveClass('text-xs')
+    expect(container.querySelector('table')).toHaveClass('text-[13px]')
+  })
+
+  it('opens an ordinary link in a new tab', () => {
+    render(<Markdown text="See [the docs](https://example.com/docs)." />)
+    const link = screen.getByRole('link', { name: 'the docs' })
+    expect(link).toHaveAttribute('href', 'https://example.com/docs')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noreferrer')
+  })
+
+  it('shows a caret while streaming, and not after', () => {
+    const { rerender } = render(<Markdown text="Hello" streaming />)
+    expect(screen.getByText('▍')).toBeInTheDocument()
+    rerender(<Markdown text="Hello" />)
+    expect(screen.queryByText('▍')).not.toBeInTheDocument()
+  })
+})
+
+describe('Markdown quotes', () => {
+  const quote = (props = {}) => {
+    const { container } = render(<Markdown text="> A quotation" {...props} />)
+    return container.querySelector('blockquote')!
+  }
+
+  it('is the library’s quote by default', () => {
+    expect(quote()).toHaveClass('turn-rail', 'pl-4', 'text-ink-soft', 'italic')
+  })
+
+  it('takes each part of the other look on its own', () => {
+    expect(quote({ quoteRail: 'accent' })).toHaveClass('turn-rail-accent')
+    expect(quote({ quoteFont: 'regular' })).toHaveClass('text-ink')
+    expect(quote({ quoteSpacing: 'roomy' })).toHaveClass('px-3.5', 'py-3')
+    expect(quote({ quoteTint: true })).toHaveClass('bg-quote-tint')
+  })
+})
+
+describe('Markdown citations', () => {
+  it('turns a marker that matches a source into a chip, and opens it', async () => {
+    const onCite = vi.fn()
+    render(
+      <Markdown
+        text="Renewals need approval [1] and pricing rises [2]."
+        sources={SOURCES}
+        onCite={onCite}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Open reference 2' }))
+    expect(onCite).toHaveBeenCalledWith(2)
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+  })
+
+  it('works without an onCite', async () => {
+    render(<Markdown text="Yes [1]." sources={SOURCES} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Open reference 1' }))
+    expect(screen.getByRole('button', { name: 'Open reference 1' })).toBeInTheDocument()
+  })
+
+  it('leaves a bracketed number that is no source as plain text', () => {
+    render(<Markdown text="A footnote [9] and [sic]." sources={SOURCES} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByText(/footnote \[9\] and \[sic\]/)).toBeInTheDocument()
+  })
+
+  it('rewrites nothing without sources', () => {
+    render(<Markdown text="Yes [1]." />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('hides a half-received marker at the end while streaming', () => {
+    const { rerender } = render(<Markdown text="Yes [" sources={SOURCES} streaming />)
+    expect(document.body).not.toHaveTextContent('[')
+    rerender(<Markdown text="Yes [1" sources={SOURCES} streaming />)
+    expect(document.body).not.toHaveTextContent('[1')
+    rerender(<Markdown text="Yes [1" sources={SOURCES} />)
+    expect(document.body).toHaveTextContent('[1')
+  })
+
+  it('leaves what is inside a fenced block alone', () => {
+    const { container } = render(<Markdown text={'```\nA[1] --> B\n```'} sources={SOURCES} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(container.querySelector('pre')).toHaveTextContent('A[1] --> B')
+  })
+
+  it('shows the cited passage in a card, looked up when the pointer rests on the chip', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    render(<Markdown text="Yes [1]." sources={SOURCES} />)
+    fireEvent.pointerEnter(screen.getByRole('button'), { pointerType: 'mouse' })
+    act(() => {
+      vi.advanceTimersByTime(180)
+    })
+    expect(screen.getByText('Open reference')).toBeInTheDocument()
+    expect(screen.getByText('Policy', { selector: 'span.truncate' })).toBeInTheDocument()
+  })
+})
+
+describe('Markdown highlights', () => {
+  const HIGHLIGHTS: Highlight[] = [
+    { referenceNumber: 3, sections: [{ idx: 0, start: 6, end: 11 }] },
+  ]
+
+  it('marks the passages of the reference being read, and flags them for scrolling', () => {
+    const { container } = render(
+      <Markdown text="Hello world again" highlights={HIGHLIGHTS} activeRef={3} />,
+    )
+    const mark = container.querySelector('mark')!
+    expect(mark).toHaveTextContent('world')
+    expect(mark).toHaveAttribute('data-hl')
+  })
+
+  it('marks nothing for another reference, or without one', () => {
+    const { container, rerender } = render(
+      <Markdown text="Hello world again" highlights={HIGHLIGHTS} activeRef={4} />,
+    )
+    expect(container.querySelector('mark')).toBeNull()
+    rerender(<Markdown text="Hello world again" highlights={HIGHLIGHTS} />)
+    expect(container.querySelector('mark')).toBeNull()
+  })
+})
+
+describe('Markdown diagrams', () => {
+  const fence = (body: string) => '```mermaid\n' + body
+
+  it('hands a diagram fence to the diagram renderer, without its closing line', () => {
+    render(<Markdown text={fence('graph TD\nA-->B\n```')} />)
+    expect(screen.getByTestId('mermaid')).toHaveTextContent(/graph TD\s*A-->B/)
+    expect(screen.getByTestId('mermaid')).toHaveAttribute('data-streaming', 'false')
+  })
+
+  it('says a diagram is still arriving while it streams unclosed', () => {
+    render(<Markdown text={fence('graph TD\nA-->B')} streaming />)
+    expect(screen.getByTestId('mermaid')).toHaveAttribute('data-streaming', 'true')
+  })
+
+  it('says it is done once the closing line arrives, even while the answer streams on', () => {
+    render(<Markdown text={fence('graph TD\nA-->B\n```\n\nMore text')} streaming />)
+    expect(screen.getByTestId('mermaid')).toHaveAttribute('data-streaming', 'false')
+  })
+})
