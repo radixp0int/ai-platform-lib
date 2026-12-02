@@ -3,6 +3,28 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.3.1 — 2026-12-02
+
+The fifth tagged release (`v1.3.1` on `main`). Everything in the entry below,
+down to v1.3.0, is in it.
+
+- **The glass band:** the navy page band is a gradient from the top bar’s colour
+  with tiny dots that pulse where the light is, and it stands still under
+  `prefers-reduced-motion`. `PageBand` takes `glass`: `"corner"` (the default),
+  `"pool"` or `false`. `GlassDots`, `glassBand`, `glassBlue` and `useGlassLight`
+  are new. The design is the Finals 2.5 page of the Finals canvas: the Finals
+  2.0 boards with the band, the small blue rectangles and the top bar’s line.
+- **Behaviour to check:** four things draw differently without a prop. `PageBand`
+  is glass by default (`glass={false}` is the flat band), a `primary` `Button`
+  and `ButtonLink` draw the dots in light mode, the Composer’s send buttons do
+  too, and `TopBar` has a one pixel white line in both modes. `UPGRADING.md`
+  lists them.
+- **Tests:** 93.8% of lines, 92.8% of statements, 89.3% of functions and 87.0%
+  of branches, with 2,449 tests in 191 files. The floors in `vitest.config.ts`
+  stay at 93, 92, 89 and 86.
+- **For forks:** `primitives/glass-dots` and the hooks `useGlassLight` and
+  `glassLight` come with it; see the entry below.
+
 ## 2026-12-02 — PageBand: the glass band
 
 The navy band under the top bar is glass now, as decided on the board “Glass
