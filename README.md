@@ -139,9 +139,9 @@ theirs in turn, with `brand/` for the tokens.
 | `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass              |
 
 CI runs the unit tests with coverage on every push (`.github/workflows/ci.yml`).
-The target is 85% of lines, statements, functions and branches. Until the tests
-reach it, `vitest.config.ts` holds a floor for each, and a run fails when a total
-drops under its floor. A local `npm run test:coverage` raises a floor when
+The target is 85% of lines, statements, functions and branches, and the library
+is past it. `vitest.config.ts` holds a floor for each, and a run fails when a
+total drops under its floor. A local `npm run test:coverage` raises a floor when
 coverage passes it: commit the change it makes to that file.
 
 ## Sample documents
