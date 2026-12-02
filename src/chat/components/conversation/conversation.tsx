@@ -20,9 +20,11 @@ const EMPTY_SUGGESTIONS = 4
 export function Conversation({
   disclaimer,
   greeting,
+  composerTools,
   messages,
   scopeChips,
   onRestoreScope,
+  scopeUnit,
   onRetry,
   showActions = true,
   landing,
@@ -30,9 +32,15 @@ export function Conversation({
   quote,
   ...given
 }: ConversationProps) {
-  const { containerRef, contentRef, atBottom, scrollToBottom, controls } = useFollowedThread(given)
-  const { busy, suggestions, onSubmit: submit } = controls
   const inChat = messages.length > 0
+  // The opening page is read from its top; only a thread is followed down.
+  const { containerRef, contentRef, atBottom, scrollToBottom, controls } = useFollowedThread(
+    given,
+    {
+      follow: inChat,
+    },
+  )
+  const { busy, suggestions, onSubmit: submit } = controls
   // Only the newest turn offers follow-ups, so branches don't stack up the thread.
   const lastId = messages[messages.length - 1]?.id
   // The discoverability tip belongs on the first answer that actually has
@@ -48,7 +56,11 @@ export function Conversation({
   )
   const ghost = useGhostPrompt({ items: ghostItems, enabled: !inChat && emptyDraft === '' })
 
-  const composerProps = { ...controls, typeaheadStorageKey: 'composer-typeahead:conversation' }
+  const composerProps = {
+    ...controls,
+    typeaheadStorageKey: 'composer-typeahead:conversation',
+    tools: composerTools,
+  }
   const openingComposer = (
     <QueuedComposer
       {...composerProps}
@@ -66,8 +78,9 @@ export function Conversation({
         <div ref={containerRef} className="h-full overflow-y-auto">
           {!inChat && landing ? (
             // The host lays the empty page out edge to edge; it still sits in
-            // the scroller, so a short window can reach all of it.
-            <div ref={contentRef} className="min-h-full">
+            // the scroller, so a short window can reach all of it. A column, so
+            // the host's page can take the full height with `flex-1`.
+            <div ref={contentRef} className="flex min-h-full flex-col">
               {landing(openingComposer)}
             </div>
           ) : (
@@ -89,6 +102,7 @@ export function Conversation({
                       showActions={showActions}
                       scopeChips={scopeChips}
                       onRestoreScope={onRestoreScope}
+                      scopeUnit={scopeUnit}
                       showSourceTip={m.id === firstCitedId}
                       quote={quote}
                     />

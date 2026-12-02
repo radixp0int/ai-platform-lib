@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../../../primitives/button'
-import { PlusIcon } from '../../../primitives/icons'
+import { ComposeIcon } from '../../../primitives/icons'
 import { ThreadHeader } from './thread-header'
 
 const meta = {
@@ -21,7 +21,7 @@ const meta = {
     meta: 'Started today at 09:14 · asking over 14 sources',
     actions: (
       <>
-        <Button variant="inverse" size="sm" icon={<PlusIcon width={14} height={14} />}>
+        <Button variant="inverse" size="sm" icon={<ComposeIcon width={14} height={14} />}>
           New chat
         </Button>
         <Button variant="inverse" size="sm">

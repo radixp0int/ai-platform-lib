@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { buildMenu } from '../../fixtures/platform/menu'
 import { INITIAL_TENANTS } from '../../fixtures/platform/tenants'
-import { PlusIcon, SlidersIcon, WorkflowIcon } from '../../primitives/icons'
+import { ComposeIcon, DotsIcon, SlidersIcon, WorkflowIcon } from '../../primitives/icons'
 import { MenuPanelLabel, MenuPanelRow, MenuPanelSearch } from './panel-parts'
 import { SideMenu } from './side-menu'
 import { InSideMenu, SideMenuSlotProvider } from './slot'
@@ -73,8 +73,10 @@ export const NoPanel: Story = { args: { activeId: 'home' } }
 
 /**
  * A page adds to the panel with `InSideMenu` when what it holds depends on the
- * page's own state. The section keeps that state. Its `action` puts a button
- * at the end of the panel's heading for something only the page can do.
+ * page's own state. The section keeps that state. Its `action` puts a button,
+ * or several, at the end of the panel's heading for what only the page can do.
+ * `useSideMenuHeadingShown` says whether they are on screen, for a page that
+ * draws its own while the panel is shut.
  */
 export const WithPageSection: Story = {
   args: { activeId: 'chat', panels: { chat: { title: 'Chat' } } },
@@ -91,20 +93,28 @@ export const WithPageSection: Story = {
 }
 
 function PageSection() {
-  const [cleared, setCleared] = useState(false)
+  const [said, setSaid] = useState('')
   return (
     <InSideMenu
-      action={{
-        label: 'New chat',
-        icon: <PlusIcon width={16} height={16} />,
-        onSelect: () => setCleared(true),
-      }}
+      action={[
+        {
+          label: 'New chat',
+          icon: <ComposeIcon width={16} height={16} />,
+          onSelect: () => setSaid('Started a new chat.'),
+        },
+        {
+          label: 'Chat settings',
+          icon: <DotsIcon width={16} height={16} />,
+          onSelect: () => setSaid('The page opens its settings here.'),
+          hasPopup: 'dialog',
+        },
+      ]}
     >
       <section aria-label="This page" className="flex flex-col">
         <MenuPanelLabel>Recent chats</MenuPanelLabel>
         <MenuPanelRow name="Supplier onboarding checklist" sub="2 days ago" />
         <MenuPanelRow name="Holiday rota questions" sub="3 days ago" />
-        {cleared && <p className="px-2 pt-3 text-sm text-ink-soft">Started a new chat.</p>}
+        {said && <p className="px-2 pt-3 text-sm text-ink-soft">{said}</p>}
       </section>
     </InSideMenu>
   )

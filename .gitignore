@@ -21,3 +21,6 @@ playwright-report
 .idea
 .DS_Store
 *.sw?
+
+# Unit test coverage report
+coverage

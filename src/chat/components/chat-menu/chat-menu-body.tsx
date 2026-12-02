@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { FacetFilters } from '../../../components/facet-filters'
-import { ChatIcon, ChevronDownIcon, ChevronRightIcon, SearchIcon } from '../../../primitives/icons'
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ComposeIcon,
+  SearchIcon,
+} from '../../../primitives/icons'
 import { MenuAction } from './menu-action'
 import type { ChatMenuProps } from './types'
 
@@ -56,7 +61,7 @@ export function ChatMenuBody({
             collapsed ? 'lg:justify-center lg:px-0' : ''
           }`}
         >
-          <ChatIcon className="shrink-0 text-accent" />
+          <ComposeIcon className="shrink-0 text-accent" />
           <span className={collapsed ? 'lg:hidden' : ''}>New chat</span>
         </button>
       </div>

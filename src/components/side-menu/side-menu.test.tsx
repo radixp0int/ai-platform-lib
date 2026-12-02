@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { flattenMenu, matchDestination, parentOf } from './menu'
 import { SideMenu } from './side-menu'
 import { InSideMenu, SideMenuSlotProvider } from './slot'
+import { useSideMenuHeadingShown } from './slot-context'
 import type { MenuSection, SideMenuPanel, SideMenuProps } from './types'
 
 const sections: MenuSection[] = [
@@ -194,6 +195,55 @@ describe('InSideMenu', () => {
     const heading = within(panel).getByRole('heading', { name: 'Chat' }).parentElement!
     await userEvent.click(within(heading).getByRole('button', { name: 'New chat' }))
     expect(onNew).toHaveBeenCalledOnce()
+  })
+
+  it('takes several heading buttons in order, and one can say it opens a dialog', () => {
+    viewport(false)
+    render(
+      <SideMenuSlotProvider>
+        <SideMenu
+          sections={sections}
+          rail={['home', 'chat']}
+          activeId="chat"
+          panels={{ chat: { title: 'Chat' } }}
+        />
+        <InSideMenu
+          action={[
+            { label: 'New chat', onSelect: () => {} },
+            { label: 'Chat settings', onSelect: () => {}, hasPopup: 'dialog' },
+          ]}
+        />
+      </SideMenuSlotProvider>,
+    )
+    const heading = screen.getByRole('heading', { name: 'Chat' }).parentElement!
+    const names = within(heading)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'))
+    expect(names).toEqual(['New chat', 'Chat settings', 'Collapse panel'])
+    expect(
+      within(heading).getByRole('button', { name: 'Chat settings' }).getAttribute('aria-haspopup'),
+    ).toBe('dialog')
+  })
+
+  it('tells the page whether the panel’s heading is there to hold its button', async () => {
+    viewport(false)
+    function Page() {
+      return <p>{useSideMenuHeadingShown() ? 'In the panel' : 'On the page'}</p>
+    }
+    render(
+      <SideMenuSlotProvider>
+        <SideMenu
+          sections={sections}
+          rail={['home', 'chat']}
+          activeId="chat"
+          panels={{ chat: { title: 'Chat' } }}
+        />
+        <Page />
+      </SideMenuSlotProvider>,
+    )
+    expect(screen.getByText('In the panel')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse panel' }))
+    expect(screen.getByText('On the page')).toBeTruthy()
   })
 
   it('draws nothing where there is no panel', () => {

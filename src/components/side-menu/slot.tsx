@@ -23,10 +23,11 @@ export type InSideMenuProps = {
   children?: ReactNode
   /**
    * A button at the end of the panel's heading, for an action only the page
-   * can carry out — a chat's "New chat" clears the chat the page holds.
-   * Drawn beside the panel's own `action`, if it has one.
+   * can carry out — a chat's "New chat" clears the chat the page holds. Or
+   * several, in order: "New chat", then "Chat settings". Drawn after the
+   * panel's own `action`, if it has one.
    */
-  action?: SideMenuAction
+  action?: SideMenuAction | SideMenuAction[]
 }
 
 /**
@@ -35,10 +36,16 @@ export type InSideMenuProps = {
  */
 export function InSideMenu({ children, action }: InSideMenuProps) {
   const slots = useContext(SlotsContext)
+  const actions = action ? [action].flat() : []
   return (
     <>
       {slots?.panel && children ? createPortal(children, slots.panel) : null}
-      {slots?.action && action ? createPortal(<PanelAction action={action} />, slots.action) : null}
+      {slots?.action && actions.length > 0
+        ? createPortal(
+            actions.map((item) => <PanelAction key={item.label} action={item} />),
+            slots.action,
+          )
+        : null}
     </>
   )
 }

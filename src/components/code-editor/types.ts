@@ -68,10 +68,6 @@ export type CodeEditorProps = {
   actions?: ReactNode
   /** Monaco-style display options. Each setting can also be changed from the built-in menu. */
   options?: EditorOptions
-  /** @deprecated Prefer `options.lineNumbers`. */
-  lineNumbers?: boolean
-  /** @deprecated Prefer `options.statusBar`. */
-  statusBar?: boolean
   /** On the outer box. Give it a height; the code scrolls inside it. */
   className?: string
   id?: string

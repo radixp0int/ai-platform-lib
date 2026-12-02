@@ -1,0 +1,49 @@
+# Every push runs all the unit tests with coverage (`npm run test:coverage`).
+# The browser tests, lint and the type-check are not here: the first need a
+# built Storybook, and the other two run in the pre-push hook.
+name: CI
+
+on:
+  push:
+    # Branches only. A tag is a commit that has already run.
+    branches: ['**']
+  # A pull request from this repository's own branch has run on `push` already.
+  # One from a fork never does, so those are run here.
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests and coverage
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests with coverage
+        run: npm run test:coverage
+
+      # After a failure too: the coverage of a run that failed is still worth reading.
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage
+          retention-days: 14
+          if-no-files-found: ignore

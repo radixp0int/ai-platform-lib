@@ -42,12 +42,34 @@ Owner: Dana Whitfield. Key renewed every 90 days in Ingestion.
   },
 ]
 
+const SYNC_TOOLS: NonNullable<CannedTurn['tools']> = [
+  {
+    name: 'sync_status.check',
+    input: { since: '2026-11-17' },
+    output: { sources: 14, failing: 1, syncing: 2 },
+  },
+  {
+    name: 'sync_log.read',
+    input: { source: 'Pricing sheets API' },
+    output: { lastRun: 'Nov 24, 04:10', result: '401 authentication error' },
+  },
+]
+
+const OWNER_TOOLS: NonNullable<CannedTurn['tools']> = [
+  {
+    name: 'source.owner',
+    input: { source: 'Pricing sheets API' },
+    output: { owner: 'Dana Whitfield' },
+  },
+]
+
 /** What the chat page's assistant says. The two in the design play on cue; the rest cycle. */
 export const CHAT_TURNS: CannedTurn[] = [
   {
     match: /fail|sync/i,
     thinking:
       'I need this week’s sync runs from the Ingestion log, then the state of each source that did not finish.',
+    tools: SYNC_TOOLS,
     content: SYNC_ANSWER,
     sources: SYNC_SOURCES,
     followups: [
@@ -60,6 +82,7 @@ export const CHAT_TURNS: CannedTurn[] = [
     match: /who owns|draft a short note|reconnect/i,
     thinking:
       'The source record names its owner. A short, specific note will get the key renewed fastest.',
+    tools: OWNER_TOOLS,
     content: OWNER_ANSWER,
     followups: [
       'Check the sync log tomorrow at 09:00 and tell me if it’s still failing',
@@ -83,6 +106,49 @@ export const CHAT_TURNS: CannedTurn[] = [
   },
 ]
 
+/** What an answer already given did on the way, as its thread keeps it. */
+function worked(
+  tools: NonNullable<CannedTurn['tools']>,
+  thinking: string,
+  seconds: number,
+): Pick<Message, 'thinking' | 'thinkingSec' | 'tools' | 'trace'> {
+  const ms = seconds * 1_000
+  const calls = tools.map((tool, i) => ({
+    ...tool,
+    toolCallId: `${tool.name}-${i}`,
+    status: 'completed' as const,
+  }))
+  // Reasoning takes the first half; the tools and the answer share the rest.
+  const each = Math.round(ms / 2 / (calls.length + 1))
+  return {
+    thinking,
+    thinkingSec: Math.round(seconds / 2),
+    tools: calls,
+    trace: {
+      status: 'ok',
+      startedAt: Date.parse('2026-11-24T09:12:00'),
+      ms,
+      steps: [
+        { id: 'think', label: 'Reasoning', kind: 'thinking', at: 0, ms: ms / 2 },
+        ...calls.map((call, i) => ({
+          id: call.toolCallId,
+          label: call.name,
+          kind: 'tool' as const,
+          at: ms / 2 + i * each,
+          ms: each,
+        })),
+        { id: 'answer', label: 'Answering', kind: 'content', at: ms - each, ms: each },
+      ],
+    },
+  }
+}
+
+/** The saved work behind the two answers of the chat that has turns. */
+const PAST_WORK = [
+  worked(SYNC_TOOLS, CHAT_TURNS[0].thinking, 8),
+  worked(OWNER_TOOLS, CHAT_TURNS[1].thinking, 4),
+]
+
 /** A past conversation as the transcript the chat page shows when it is opened. */
 export function transcriptOf(conversation: PastConversation): Message[] {
   const turns = conversation.turns ?? [
@@ -95,6 +161,7 @@ export function transcriptOf(conversation: PastConversation): Message[] {
       id: -(i * 2 + 1),
       role: 'assistant',
       content: turn.answer,
+      ...(conversation.turns ? PAST_WORK[i] : undefined),
       sources: conversation.turns && i === 0 ? SYNC_SOURCES : undefined,
       followups: i === last ? conversation.followups : undefined,
     },

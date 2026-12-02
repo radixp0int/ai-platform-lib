@@ -24,7 +24,6 @@ const meta = {
     details: { control: false },
     action: { control: false },
     secondaryAction: { control: false },
-    bordered: { table: { disable: true } },
   },
   decorators: [(Story) => <div className="max-w-[42rem]">{Story()}</div>],
   parameters: {

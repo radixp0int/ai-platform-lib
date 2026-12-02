@@ -107,6 +107,28 @@ export const Centred: Story = {
 }
 
 /**
+ * `placement="middle"`: the band grows with the window, so the box lifted over it
+ * sits in the middle of the screen. A new chat starts like this.
+ */
+export const Middle: Story = {
+  args: {
+    ...Centred.args,
+    placement: 'middle',
+    children: (
+      <div className="mx-auto max-w-[760px] rounded-surface border border-line bg-panel-solid p-4 shadow-lg">
+        <textarea
+          aria-label="Message"
+          placeholder="Ask anything"
+          rows={4}
+          className="w-full resize-none bg-transparent text-ink-strong outline-none"
+        />
+      </div>
+    ),
+  },
+  parameters: { layout: 'fullscreen' },
+}
+
+/**
  * `footer` is a row along the bottom of the band: here the Insights page's
  * "Overview" heading with the links that jump down the page.
  */
