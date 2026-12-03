@@ -7,6 +7,7 @@ test.describe('Recipes/Overview', () => {
   }) => {
     await story.open('recipes-overview--default')
     const tabs = page.getByRole('tablist', { name: 'Sections' })
+    await expect(tabs.getByRole('tab', { name: /^Workflows/ })).toHaveText(/^Flows\d*$/)
     await expect(tabs.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
       'aria-selected',
       'true',

@@ -44,7 +44,7 @@ function layerStyle(index: number, scale: GlassDotsScale): CSSProperties {
  * and 2540 for the pool, and 800, 1138 and 1588 for the corner: the periods of
  * the sines the design drew them with.
  */
-const BEAT: Record<GlassDotsReveal, readonly number[]> = {
+const BEAT: Record<Exclude<GlassDotsReveal, 'waves'>, readonly number[]> = {
   pool: [8042, 11435, 15959],
   corner: [5027, 7150, 9978],
 }
@@ -59,7 +59,7 @@ const PULSE: Keyframe[] = [
   { opacity: 0 },
 ]
 
-const MASK: Record<GlassDotsReveal, string> = {
+const MASK: Record<Exclude<GlassDotsReveal, 'waves'>, string> = {
   pool: 'radial-gradient(ellipse 24% 120% at var(--glass-x, 64%) var(--glass-y, 45%), #000 0%, rgb(0 0 0 / 0.5) 40%, transparent 100%)',
   corner:
     'radial-gradient(ellipse 88% 200% at 100% 100%, #000 0%, rgb(0 0 0 / 0.6) 22%, rgb(0 0 0 / 0.26) 52%, rgb(0 0 0 / 0.07) 80%, transparent 100%)',
@@ -72,14 +72,85 @@ const MASK: Record<GlassDotsReveal, string> = {
  * the surface, sits behind what else is in it, and takes the surface's corners.
  * It is decoration: hidden from assistive tech and out of the pointer's way.
  *
- * The surface brings the gradient. A navy band is
- * `linear-gradient(112deg, #002a52, #002d57 46%, #03336a)`, and a small blue
- * rectangle (a primary button, a selected tab) is a gradient on `brand-600`
- * with `scale="small"`.
+ * The surface brings the gradient. `waves` draws slowly expanding light from
+ * both bottom corners, leaving the center quiet. The default `corner` and
+ * `pool` treatments also work on small rectangles with `scale="small"`.
  *
- * It pulses on the compositor, and stands still under `prefers-reduced-motion`.
+ * The decoration stands still under `prefers-reduced-motion`.
  */
-export function GlassDots({ scale = 'band', reveal = 'corner', className = '' }: GlassDotsProps) {
+function WaveDots({ className = '' }: { className?: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const context = canvas.getContext('2d')
+    if (!context) return
+    let width = 0,
+      height = 0,
+      frame = 0,
+      previous = 0,
+      elapsed = 0
+    const draw = () => {
+      context.clearRect(0, 0, width, height)
+      const spread = Math.min(width * 0.37, 340)
+      const phase = (elapsed / 12000) * Math.PI * 2
+      for (let row = 0, y = 15; y < height; row++, y += 30) {
+        for (let x = 15 + (row % 2) * 15; x < width; x += 30) {
+          const edge = Math.min(x, width - x)
+          if (edge >= spread) continue
+          const dx = edge / spread
+          const up = (height - y) / height
+          const distance = Math.hypot(dx * 0.9, up * 1.15)
+          const fade = (1 - dx) ** 1.45 * Math.max(0, 1 - up * 0.68)
+          const wave = 0.24 + 0.76 * ((1 + Math.cos(distance * 10 - phase)) / 2) ** 2
+          context.fillStyle = `rgba(225, 236, 248, ${0.51 * fade * wave})`
+          context.beginPath()
+          context.arc(x, y, 1.15, 0, Math.PI * 2)
+          context.fill()
+        }
+      }
+    }
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      width = rect.width
+      height = rect.height
+      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.round(width * ratio)
+      canvas.height = Math.round(height * ratio)
+      context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      draw()
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+    resize()
+    const tick = (time: number) => {
+      if (previous) elapsed += Math.min(time - previous, 50)
+      previous = time
+      draw()
+      frame = requestAnimationFrame(tick)
+    }
+    if (!calm) frame = requestAnimationFrame(tick)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [calm])
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      data-glass-dots="waves"
+      className={`pointer-events-none absolute inset-0 -z-10 size-full rounded-[inherit] ${className}`}
+    />
+  )
+}
+
+function PulsingDots({
+  scale = 'band',
+  reveal = 'corner',
+  className = '',
+}: Omit<GlassDotsProps, 'reveal'> & { reveal?: Exclude<GlassDotsReveal, 'waves'> }) {
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
   const layers = useRef<(HTMLSpanElement | null)[]>([])
 
@@ -119,5 +190,13 @@ export function GlassDots({ scale = 'band', reveal = 'corner', className = '' }:
         ))}
       </span>
     </span>
+  )
+}
+
+export function GlassDots({ reveal = 'corner', ...props }: GlassDotsProps) {
+  return reveal === 'waves' ? (
+    <WaveDots className={props.className} />
+  ) : (
+    <PulsingDots reveal={reveal} {...props} />
   )
 }

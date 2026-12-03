@@ -3,6 +3,20 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.5.1 — 2026-12-03
+
+- **Glass bands:** the gradient starts in the top bar's colour and lifts gently
+  toward the bottom. Dark palettes use a more restrained lift. The amounts can
+  be changed with `--glass-band-lift-light` and `--glass-band-lift-dark`.
+- **`PageBand`:** slow waves of dots rise from both bottom corners by default,
+  leaving the center quiet; they stand still when reduced motion is requested.
+  `glass="corner"` and `glass="pool"` retain the earlier effects. Overview and
+  workflow run bands use the waves as well.
+- **Overview:** the visible Workflows tab is shortened to “Flows”; its
+  accessible name, destination and underlying value remain Workflows.
+- **For forks:** see **v1.5.0 to v1.5.1** in `UPGRADING.md` for the changed
+  default, tokens and folders to copy.
+
 ## v1.5.0 — 2026-12-02
 
 - **Recipes / Overview:** full-width search suggestions stay above the content.

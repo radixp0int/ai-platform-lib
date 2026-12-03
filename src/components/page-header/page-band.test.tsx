@@ -121,10 +121,10 @@ describe('PageBand', () => {
 })
 
 describe('PageBand glass', () => {
-  it('draws the dots fixed to the corner by default, hidden from assistive technology', () => {
+  it('draws decorative waves by default, hidden from assistive technology', () => {
     const { container } = render(<PageBand title="Tenants" />)
     const dots = container.querySelector('header [data-glass-dots]')
-    expect(dots).toHaveAttribute('data-glass-dots', 'corner')
+    expect(dots).toHaveAttribute('data-glass-dots', 'waves')
     expect(dots).toHaveAttribute('aria-hidden', 'true')
   })
 
@@ -145,7 +145,7 @@ describe('PageBand glass', () => {
   it('draws the band as a gradient, framing the dots', () => {
     render(<PageBand title="Tenants" />)
     expect(screen.getByRole('banner')).toHaveClass('relative', 'isolate')
-    expect(screen.getByRole('banner').className).toContain('linear-gradient(112deg')
+    expect(screen.getByRole('banner').className).toContain('linear-gradient(to_bottom')
   })
 
   it('moves the pool only for the pool: the corner is fixed and needs no pointer', () => {

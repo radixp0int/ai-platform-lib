@@ -124,7 +124,7 @@ export const AREAS: Record<AreaId, Area> = {
   },
   workflows: {
     id: 'workflows',
-    short: 'Workflows',
+    short: 'Flows',
     name: 'Workflows Studio',
     space: 'workflows',
     icon: (s) => <WorkflowIcon width={s} height={s} />,

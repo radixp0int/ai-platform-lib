@@ -23,7 +23,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.2.0`        | before v1.3.0   | from **v1.2.0 to v1.3.0**           |
 | `package.json` says `1.3.0`        | before v1.4.0   | from **v1.3.0 to v1.4.0**           |
 | `package.json` says `1.4.0`        | before v1.5.0   | from **v1.4.0 to v1.5.0**           |
-| `package.json` says `1.5.0`        | v1.5.0 or later | **Since v1.5.0**                    |
+| `package.json` says `1.5.0`        | before v1.5.1   | from **v1.5.0 to v1.5.1**           |
+| `package.json` says `1.5.1`        | v1.5.1 or later | **Since v1.5.1**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -254,12 +255,31 @@ No exports or props were removed. Existing component calls keep working.
   loading view use the shared glass gradient and dots.
 - **Development:** run `npm ci` to take jsdom 31.0.1 from the updated lockfile.
 
-## Since v1.5.0
+## v1.5.0 to v1.5.1
+
+No exports or props were removed. To upgrade a fork, fetch the tags and merge
+`v1.5.1`; for an app pinned to a Git tag, update the reference and lockfile.
+For copied components, take `brand/brand.css`, `primitives/glass-dots` and
+`components/page-header` together with the updated Overview or workflow bands
+if you use those recipes.
+
+- `PageBand` now defaults to `glass="waves"`. Set `glass="corner"` to retain
+  the previous corner pulse, or `glass={false}` for a flat band. Waves use a
+  canvas and respect reduced-motion settings.
+- Override `--glass-band-lift-light` (default `18%`) and
+  `--glass-band-lift-dark` (default `4%`) after the brand stylesheet to adjust
+  the gradient. It starts at the top bar colour in both modes.
+- The Overview tab reads “Flows” but remains named “Workflows” for assistive
+  technology, and its route and value do not change.
+- Run `npm ci`, `npm run typecheck` and `npm run test:coverage`, then check the
+  band in your palettes and in reduced-motion mode.
+
+## Since v1.5.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.5.0**. At a release, give that section the
+code does, add it under **Since v1.5.1**. At a release, give that section the
 version it led to and start a new one.

@@ -88,12 +88,12 @@ test.describe('PageBand', () => {
         .first()
         .evaluate((node) => getComputedStyle(node).backgroundImage)
     await story.open('components-page-band--default')
-    expect(await fill()).toMatch(/^linear-gradient\(112deg, rgb\(0, 42, 82\)/)
+    expect(await fill()).toMatch(/^linear-gradient\(rgb\(0, 42, 82\)/)
     await story.open('components-page-band--dark', { mode: 'dark' })
-    expect(await fill()).toMatch(/^linear-gradient\(112deg, rgb\(10, 36, 64\)/)
+    expect(await fill()).toMatch(/^linear-gradient\(rgb\(10, 36, 64\)/)
   })
 
-  test('the glass is fixed to the corner by default, a pool with glass="pool", and absent when flat', async ({
+  test('the glass has waves by default, a pool with glass="pool", and is absent when flat', async ({
     story,
     page,
   }) => {
@@ -102,7 +102,7 @@ test.describe('PageBand', () => {
         .locator('header [data-glass-dots]')
         .evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.glassDots))
     await story.open('components-page-band--default')
-    expect(await kind()).toEqual(['corner'])
+    expect(await kind()).toEqual(['waves'])
     await story.open('components-page-band--pool')
     expect(await kind()).toEqual(['pool'])
     await story.open('components-page-band--flat')
@@ -112,6 +112,42 @@ test.describe('PageBand', () => {
       .first()
       .evaluate((node) => getComputedStyle(node).backgroundColor)
     expect(flat).toBe('rgb(0, 42, 82)')
+  })
+
+  test('the waves light both sides, leave the center quiet, and respect reduced motion', async ({
+    story,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await story.open('components-page-band--default', { mode: 'dark', palette: 'graphite' })
+    const canvas = page.locator('header canvas[data-glass-dots="waves"]')
+    const pixels = () =>
+      canvas.evaluate((element: HTMLCanvasElement) => {
+        const { width, height } = element
+        const data = element.getContext('2d')!.getImageData(0, 0, width, height).data
+        const sums = [0, 0, 0]
+        for (let y = 0; y < height; y++)
+          for (let x = 0; x < width; x++)
+            sums[Math.min(2, Math.floor((x * 3) / width))] += data[(y * width + x) * 4 + 3]
+        return sums
+      })
+    await expect.poll(async () => (await pixels())[0]).toBeGreaterThan(0)
+    const initial = await pixels()
+    expect(initial[2]).toBeGreaterThan(0)
+    expect(initial[1]).toBeLessThan(initial[0] / 10)
+    await page.waitForTimeout(500)
+    expect(await pixels()).toEqual(initial)
+    for (const palette of ['default', 'classic', 'deep', 'graphite'] as const) {
+      await story.open('components-page-band--default', { mode: 'dark', palette })
+      expect(
+        await page
+          .locator('header')
+          .first()
+          .evaluate((element) =>
+            getComputedStyle(element).getPropertyValue('--glass-band-lift-dark').trim(),
+          ),
+      ).toBe('4%')
+    }
   })
 
   test('the glass does not take a click, and the actions stay pressable', async ({

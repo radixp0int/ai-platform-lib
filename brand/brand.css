@@ -47,6 +47,9 @@
   --font-display: var(--font-display-family, var(--font-brand-family));
 
   /* surfaces */
+  /* Amount of brand colour at the foot of a glass band, by appearance. */
+  --glass-band-lift-light: 18%;
+  --glass-band-lift-dark: 4%;
   --canvas: var(--canvas-light);
   --panel: var(--panel-light);
   --panel-solid: var(--panel-solid-light);
