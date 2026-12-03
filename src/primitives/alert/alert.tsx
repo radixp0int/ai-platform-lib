@@ -87,8 +87,8 @@ export function Alert({
   const treatment = tones[tone]
   const inline = layout === 'inline'
   const bar = variant === 'bar'
-  const titleSize = compact ? 'text-[13px]' : 'text-[14px]'
-  const text = compact ? 'text-[12.5px]' : 'text-[13.5px]'
+  const titleSize = 'text-control-heading'
+  const text = 'text-ui'
 
   // The × centres on the title line: the tile's padded title in a panel, the
   // bare first line in a bar. Inline, only once it wraps.
@@ -105,7 +105,7 @@ export function Alert({
           onClick={action.onClick}
           aria-label={action.ariaLabel}
           disabled={action.disabled}
-          className={`inline-flex h-7.5 items-center rounded-control px-3 text-[12.5px] font-extrabold whitespace-nowrap transition disabled:pointer-events-none disabled:opacity-40 ${treatment.solid}`}
+          className={`inline-flex h-7.5 items-center rounded-control px-3 text-ui-compact font-extrabold whitespace-nowrap transition disabled:pointer-events-none disabled:opacity-40 ${treatment.solid}`}
         >
           {action.label}
         </button>
@@ -116,7 +116,7 @@ export function Alert({
           onClick={secondaryAction.onClick}
           aria-label={secondaryAction.ariaLabel}
           disabled={secondaryAction.disabled}
-          className={`text-[12.5px] font-extrabold whitespace-nowrap underline-offset-3 hover:underline disabled:pointer-events-none disabled:opacity-40 ${treatment.link}`}
+          className={`text-ui-compact font-extrabold whitespace-nowrap underline-offset-3 hover:underline disabled:pointer-events-none disabled:opacity-40 ${treatment.link}`}
         >
           {secondaryAction.label}
         </button>
@@ -131,6 +131,8 @@ export function Alert({
       data-variant={variant}
       className={[
         'flex min-w-0 border border-line bg-panel-solid',
+        compact &&
+          '[--font-control:var(--font-control-compact)] [--font-control-heading:var(--font-control-heading-compact)]',
         // The bar's edge is an inset shadow, so it takes no layout.
         bar
           ? `gap-2.5 ${treatment.accent} shadow-[inset_3px_0_0_var(--alert-accent),0_1px_2px_var(--shadow-soft)]`
@@ -187,7 +189,7 @@ export function Alert({
         )}
         {details && (
           <details className="group mt-2">
-            <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-[12.5px] font-extrabold text-brand-fg hover:text-brand-fg-hover [&::-webkit-details-marker]:hidden">
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-ui-compact font-extrabold text-brand-fg hover:text-brand-fg-hover [&::-webkit-details-marker]:hidden">
               <ChevronRightIcon
                 width={13}
                 height={13}

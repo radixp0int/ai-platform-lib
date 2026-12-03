@@ -75,10 +75,16 @@ import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 size from `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl` and `3xl`. The page,
 section, control and body sizes are brand CSS variables in `brand/brand.css`;
 override them after the brand stylesheet to fit a host application. The
-`text-2xs`, `text-control` and `text-body` utilities use a line-height ratio of
-1.5 by default. The default control size is `0.84375rem` to preserve the
-library's existing 13.5px appearance at a 16px root; a fork using `0.8125rem`
-can override `--font-control`. Typography scales with the root font size.
+`text-ui` is for interface text across controls, cards, panels and table rows;
+`text-ui-compact` is the smaller fixed size for compact interface text.
+`text-control` and `text-control-compact` remain compatible legacy aliases;
+new code should use the UI names. Plan to deprecate the control aliases after
+callers have migrated; no removal is scheduled. The
+`text-2xs`, `text-ui` and `text-body` utilities use a line-height ratio of 1.5
+by default. At a 16px root, UI text is 13.5px and compact UI text is 12.5px;
+both scale with the root font size. A fork using `0.8125rem` for normal UI text
+can override `--font-control`. Density-aware components can override this
+variable with `--font-control-compact` inside their compact container.
 
 ```css
 @import 'tailwindcss';
