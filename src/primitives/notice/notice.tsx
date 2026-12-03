@@ -56,6 +56,7 @@ export function Notice({
       className={[
         'flex min-w-0 items-start gap-2.5 rounded-surface border',
         treatment.band,
+        compact && '[--font-control:var(--font-control-compact)]',
         compact ? 'px-3 py-2' : 'px-3.5 py-2.5',
         className,
       ]
@@ -72,14 +73,12 @@ export function Notice({
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-        <span
-          className={`min-w-0 leading-5 font-bold [overflow-wrap:anywhere] text-ink-strong ${compact ? 'text-[12.5px]' : 'text-[13.5px]'}`}
-        >
+        <span className="min-w-0 text-control leading-5 font-bold [overflow-wrap:anywhere] text-ink-strong">
           {children}
         </span>
         {label != null && (
           <span
-            className={`h-5 max-w-full min-w-0 truncate rounded-[5px] bg-panel-solid px-1.5 leading-5 text-[10.5px] font-black tracking-[0.07em] uppercase ${treatment.ink}`}
+            className={`h-5 max-w-full min-w-0 truncate rounded-[5px] bg-panel-solid px-1.5 text-label-small leading-5 font-black tracking-[0.07em] uppercase ${treatment.ink}`}
           >
             {label}
           </span>
@@ -89,7 +88,7 @@ export function Notice({
             type="button"
             onClick={action.onClick}
             aria-label={action.ariaLabel}
-            className={`ml-auto text-[12.5px] leading-5 font-extrabold whitespace-nowrap underline-offset-3 hover:underline ${treatment.ink}`}
+            className={`ml-auto text-control-compact leading-5 font-extrabold whitespace-nowrap underline-offset-3 hover:underline ${treatment.ink}`}
           >
             {action.label}
           </button>

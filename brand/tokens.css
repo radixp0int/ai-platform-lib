@@ -20,6 +20,8 @@
   --text-2xs--line-height: 1.5;
   --text-control: var(--font-control);
   --text-control--line-height: 1.5;
+  --text-control-compact: var(--font-control-compact);
+  --text-label-small: 0.65625rem;
   --text-body: var(--font-body);
   --text-body--line-height: 1.5;
   --text-control-heading: var(--font-control-heading);
