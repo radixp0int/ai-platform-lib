@@ -62,7 +62,9 @@ export function usageCode(root: string): Plugin {
           '  }',
           '}',
         ]
-        return { code: [source, ...helper, ...lines].join('\n'), map: null }
+        // React's development refresh plugin appends imports directly to this
+        // module. End the last statement before that footer is attached.
+        return { code: [source, ...helper, ...lines, ''].join('\n'), map: null }
       },
     },
   }
