@@ -88,7 +88,7 @@ export function Alert({
   const inline = layout === 'inline'
   const bar = variant === 'bar'
   const titleSize = 'text-control-heading'
-  const text = 'text-control'
+  const text = 'text-ui'
 
   // The × centres on the title line: the tile's padded title in a panel, the
   // bare first line in a bar. Inline, only once it wraps.
@@ -105,7 +105,7 @@ export function Alert({
           onClick={action.onClick}
           aria-label={action.ariaLabel}
           disabled={action.disabled}
-          className={`inline-flex h-7.5 items-center rounded-control px-3 text-control-compact font-extrabold whitespace-nowrap transition disabled:pointer-events-none disabled:opacity-40 ${treatment.solid}`}
+          className={`inline-flex h-7.5 items-center rounded-control px-3 text-ui-compact font-extrabold whitespace-nowrap transition disabled:pointer-events-none disabled:opacity-40 ${treatment.solid}`}
         >
           {action.label}
         </button>
@@ -116,7 +116,7 @@ export function Alert({
           onClick={secondaryAction.onClick}
           aria-label={secondaryAction.ariaLabel}
           disabled={secondaryAction.disabled}
-          className={`text-control-compact font-extrabold whitespace-nowrap underline-offset-3 hover:underline disabled:pointer-events-none disabled:opacity-40 ${treatment.link}`}
+          className={`text-ui-compact font-extrabold whitespace-nowrap underline-offset-3 hover:underline disabled:pointer-events-none disabled:opacity-40 ${treatment.link}`}
         >
           {secondaryAction.label}
         </button>
@@ -189,7 +189,7 @@ export function Alert({
         )}
         {details && (
           <details className="group mt-2">
-            <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-control-compact font-extrabold text-brand-fg hover:text-brand-fg-hover [&::-webkit-details-marker]:hidden">
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-ui-compact font-extrabold text-brand-fg hover:text-brand-fg-hover [&::-webkit-details-marker]:hidden">
               <ChevronRightIcon
                 width={13}
                 height={13}

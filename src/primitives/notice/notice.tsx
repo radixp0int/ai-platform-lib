@@ -73,7 +73,7 @@ export function Notice({
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-        <span className="min-w-0 text-control leading-5 font-bold [overflow-wrap:anywhere] text-ink-strong">
+        <span className="min-w-0 text-ui leading-5 font-bold [overflow-wrap:anywhere] text-ink-strong">
           {children}
         </span>
         {label != null && (
@@ -88,7 +88,7 @@ export function Notice({
             type="button"
             onClick={action.onClick}
             aria-label={action.ariaLabel}
-            className={`ml-auto text-control-compact leading-5 font-extrabold whitespace-nowrap underline-offset-3 hover:underline ${treatment.ink}`}
+            className={`ml-auto text-ui-compact leading-5 font-extrabold whitespace-nowrap underline-offset-3 hover:underline ${treatment.ink}`}
           >
             {action.label}
           </button>

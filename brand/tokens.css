@@ -18,6 +18,11 @@
   /* Tailwind provides xs and up; add the missing extra-extra-small size. */
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 1.5;
+  /* UI text is shared by controls, cards, panels and table rows. */
+  --text-ui: var(--font-control);
+  --text-ui--line-height: 1.5;
+  --text-ui-compact: var(--font-control-compact);
+  /* Legacy aliases; deprecate only after callers migrate to the UI names. */
   --text-control: var(--font-control);
   --text-control--line-height: 1.5;
   --text-control-compact: var(--font-control-compact);

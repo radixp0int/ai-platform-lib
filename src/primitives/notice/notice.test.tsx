@@ -86,7 +86,7 @@ describe('Notice', () => {
       </UiSizeProvider>,
     )
     expect(screen.getByRole('status')).toHaveClass('px-3')
-    expect(screen.getByText('Hi')).toHaveClass('text-control')
+    expect(screen.getByText('Hi')).toHaveClass('text-ui')
     expect(screen.getByRole('status')).toHaveClass('[--font-control:var(--font-control-compact)]')
   })
 
