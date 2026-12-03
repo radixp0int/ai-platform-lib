@@ -85,6 +85,9 @@ by default. At a 16px root, UI text is 13.5px and compact UI text is 12.5px;
 both scale with the root font size. A fork using `0.8125rem` for normal UI text
 can override `--font-control`. Density-aware components can override this
 variable with `--font-control-compact` inside their compact container.
+Controls that need the existing 13px intermediate size can use `text-ui-small`
+(`--font-ui-small`); `text-label` (`--font-label`) is for the existing 11px
+small-label size. Both are rem-based and follow the root font size.
 
 ```css
 @import 'tailwindcss';

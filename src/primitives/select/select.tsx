@@ -7,15 +7,15 @@ import { CheckIcon, ChevronDownIcon, PlusIcon } from '../icons'
 import type { SelectAction, SelectOption, SelectProps, SelectSize, SelectValue } from './types'
 
 const insides: Record<SelectSize, string> = {
-  sm: 'gap-1.5 pr-2 pl-2.5 text-[12.5px]',
-  md: 'gap-2 pr-2.5 pl-3 text-[13px]',
+  sm: 'gap-1.5 pr-2 pl-2.5 text-ui-compact',
+  md: 'gap-2 pr-2.5 pl-3 text-ui-small',
 }
 
 const heights: Record<SelectSize, string> = { sm: 'h-8', md: 'h-9' }
 
 const rows: Record<SelectSize, string> = {
-  sm: 'min-h-7 gap-2 px-2 py-1 text-[12.5px]',
-  md: 'min-h-8 gap-2.5 px-2.5 py-1.5 text-[13px]',
+  sm: 'min-h-7 gap-2 px-2 py-1 text-ui-compact',
+  md: 'min-h-8 gap-2.5 px-2.5 py-1.5 text-ui-small',
 }
 
 const GAP = 4
@@ -393,7 +393,7 @@ export function Select({
             >
               <div
                 id={headingId}
-                className="px-2.5 pt-2 pb-1 text-[11px] font-bold tracking-wide text-ink-soft uppercase"
+                className="px-2.5 pt-2 pb-1 text-label font-bold tracking-wide text-ink-soft uppercase"
               >
                 {group.name}
               </div>
@@ -515,7 +515,7 @@ export function Select({
             disabled={disabled || action.disabled}
             onClick={action.onSelect}
             className={[
-              'inline-flex shrink-0 items-center gap-1 rounded-sm text-[12.5px] font-semibold text-ink-strong',
+              'inline-flex shrink-0 items-center gap-1 rounded-sm text-ui-compact font-semibold text-ink-strong',
               'underline decoration-ink-strong/30 decoration-[1.5px] underline-offset-4 transition',
               'hover:decoration-ink-strong disabled:cursor-not-allowed disabled:no-underline disabled:opacity-40',
             ].join(' ')}
