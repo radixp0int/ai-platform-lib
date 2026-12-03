@@ -220,6 +220,24 @@ Taking all of it needs `primitives/glass-dots`, `hooks/useGlassLight` and
 
 No exports or props were removed. Existing component calls keep working.
 
+### Upgrade checklist
+
+1. **A fork:** fetch the release and merge it: `git fetch library --tags`, then
+   `git merge v1.5.0`. **An app pinned to a Git tag:** change its library
+   reference from `v1.4.0` to `v1.5.0`, reinstall dependencies and commit the
+   app's updated lockfile. **Copied components:** copy the folders listed below
+   together with their imports; the top-bar features live in the recipes rather
+   than the package's public exports.
+2. In this library's checkout, run `npm ci`, `npm run typecheck` and
+   `npm run test:coverage`. To preview the changes, run `npm run storybook` and
+   open **Recipes / Overview** or **Recipes / App shell**.
+3. In your app, check search navigation, notification destinations, switching
+   between two favorites, tenant switching and the workflow retry view. Hosts
+   that supply `onNavigate` should prevent the link's default browser navigation
+   before handing the destination to their router.
+
+### What to copy or enable
+
 - **`Omnibox`:** `autoFocus` focuses a newly opened search, and
   `menuPlacement="inline"` keeps suggestions inside a host popover's scrollable
   panel. The default overlay spans the search field's full width.
