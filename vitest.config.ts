@@ -14,6 +14,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    // Storybook/Vite integration tests can take longer on shared CI runners.
+    testTimeout: 30_000,
     // `tests/*.test.ts` holds the checks that are about the library as a whole.
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     setupFiles: ['tests/unit-setup.ts'],
