@@ -22,7 +22,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.1.0`        | before v1.2.0   | from **v1.1.0 to v1.2.0**           |
 | `package.json` says `1.2.0`        | before v1.3.0   | from **v1.2.0 to v1.3.0**           |
 | `package.json` says `1.3.0`        | before v1.4.0   | from **v1.3.0 to v1.4.0**           |
-| `package.json` says `1.4.0`        | v1.4.0 or later | **Since v1.4.0**                    |
+| `package.json` says `1.4.0`        | before v1.5.0   | from **v1.4.0 to v1.5.0**           |
+| `package.json` says `1.5.0`        | v1.5.0 or later | **Since v1.5.0**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -215,12 +216,32 @@ Taking all of it needs `primitives/glass-dots`, `hooks/useGlassLight` and
 `hooks/glassLight`, and `export * from './primitives/glass-dots'` and
 `export * from './hooks/useGlassLight'` in your barrel.
 
-## Since v1.4.0
+## v1.4.0 to v1.5.0
+
+No exports or props were removed. Existing component calls keep working.
+
+- **`Omnibox`:** `autoFocus` focuses a newly opened search, and
+  `menuPlacement="inline"` keeps suggestions inside a host popover's scrollable
+  panel. The default overlay spans the search field's full width.
+- **`TenantSwitcher`:** `compactOnMobile` keeps the initials as its trigger on
+  narrow screens. It is opt-in.
+- **`TopBar`:** `onNavigate` lets the host handle its home link, overriding a
+  surrounding `NavigateProvider`.
+- **Recipes:** copy `recipes/app-shell` and `recipes/overview` with their
+  dependencies to take the search, notifications, tenant favorites and updated
+  overview sections. These remain demo compositions; queued evaluations do not
+  execute a model or fabricate scores. Workflow drafts use session storage and
+  favorites use local storage, scoped by tenant.
+- **Workflow headers:** `RunBand`, `RunTopBar` in band mode and the workflow
+  loading view use the shared glass gradient and dots.
+- **Development:** run `npm ci` to take jsdom 31.0.1 from the updated lockfile.
+
+## Since v1.5.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.4.0**. At a release, give that section the
+code does, add it under **Since v1.5.0**. At a release, give that section the
 version it led to and start a new one.

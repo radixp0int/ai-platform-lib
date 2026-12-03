@@ -3,6 +3,24 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.5.0 — 2026-12-02
+
+- **Recipes / Overview:** full-width search suggestions stay above the content.
+  Chat starts with recent conversations; Ingestion shows document uploads and
+  data tables; Chat Config manages RAG settings and prompt templates; Workflows
+  supports creating, inspecting and editing definitions; Evals connects test
+  cases, suites and runs with draft generation and review.
+- **Recipes / App shell:** working page search, paged notifications and two
+  favorites per tenant, remembered across visits. The account label is Tenant
+  User.
+- **Workflow run:** retry and loading views use the shared glass band.
+- **Component additions:** `Omnibox` takes `autoFocus` and `menuPlacement`;
+  `TenantSwitcher` takes `compactOnMobile`; `TopBar` takes `onNavigate`.
+- **Development:** jsdom is updated to 31.0.1, with 67 new unit tests covering
+  navigation, persistence, configuration, evaluations and workflow controls.
+- **For forks:** no exports or props were removed. See **v1.4.0 to v1.5.0** in
+  `UPGRADING.md` for the new options and recipe behavior.
+
 ## v1.4.0 — 2026-12-02
 
 This release includes the glass band changes described below, since v1.3.0.
