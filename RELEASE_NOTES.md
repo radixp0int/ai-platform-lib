@@ -3,6 +3,11 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.5.2 — 2026-12-03
+
+- **Tests:** the default Vitest timeout is 30 seconds, allowing the Storybook
+  development-refresh integration check to finish on shared CI runners.
+
 ## v1.5.1 — 2026-12-03
 
 - **Glass bands:** the gradient starts in the top bar's colour and lifts gently
