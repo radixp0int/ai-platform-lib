@@ -70,6 +70,16 @@ import { Composer, useChat } from 'ai-platform-lib/chat'
 import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 ```
 
+`Heading` keeps its semantic level separate from its appearance. Use
+`<Heading level={2} size="section">` for a section, or choose a standard
+size from `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl` and `3xl`. The page,
+section, control and body sizes are brand CSS variables in `brand/brand.css`;
+override them after the brand stylesheet to fit a host application. The
+`text-2xs`, `text-control` and `text-body` utilities use a line-height ratio of
+1.5 by default. The default control size is `0.84375rem` to preserve the
+library's existing 13.5px appearance at a 16px root; a fork using `0.8125rem`
+can override `--font-control`. Typography scales with the root font size.
+
 ```css
 @import 'tailwindcss';
 @import 'ai-platform-lib/brand/tokens.css';

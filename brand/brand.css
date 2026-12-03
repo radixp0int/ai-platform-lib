@@ -45,6 +45,13 @@
   /* typography */
   --font-brand: var(--font-brand-family);
   --font-display: var(--font-display-family, var(--font-brand-family));
+  --font-control: 0.84375rem;
+  --font-control-compact: 0.78125rem;
+  --font-control-heading: 0.875rem;
+  --font-control-heading-compact: 0.8125rem;
+  --font-body: 0.9375rem;
+  --font-page-heading: 1.75rem;
+  --font-section-heading: 1.125rem;
 
   /* surfaces */
   /* Amount of brand colour at the foot of a glass band, by appearance. */
