@@ -6,6 +6,7 @@ import {
   Breadcrumbs,
 } from '../../../primitives/breadcrumbs'
 import { SegmentedControl } from '../../../primitives/segmented-control'
+import { GlassDots, glassBand } from '../../../primitives/glass-dots'
 import { StageProgress } from '../stage-progress'
 import type { RunBandProps } from './types'
 
@@ -39,7 +40,10 @@ export function RunBand({
   counters = [],
 }: RunBandProps) {
   return (
-    <header className="shrink-0 bg-brand-900 px-7 pt-3 pb-3.5 text-white max-md:px-4 dark:border-b dark:border-line dark:bg-panel-solid">
+    <header
+      className={`relative shrink-0 px-7 pt-3 pb-3.5 text-white max-md:px-4 dark:border-b dark:border-line ${glassBand}`}
+    >
+      <GlassDots reveal="corner" />
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 max-md:grid-cols-[1fr_auto]">
         {/* Every step is a link: the page you are on is the run, named by the heading. */}
         <Breadcrumbs tone="inverse" className="min-w-0">

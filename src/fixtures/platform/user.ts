@@ -12,5 +12,5 @@ export const DEMO_USER = {
   /** Drawn in the avatar; a real app derives or uploads this. */
   initials: 'JO',
   email: 'john.ozzo@alderfinch.example',
-  plan: 'Performance plan',
+  plan: 'Tenant User',
 }

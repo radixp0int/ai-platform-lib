@@ -30,6 +30,7 @@ export function TenantSwitcher({
   readOnly = false,
   labels: overrides,
   popoverWidth = 400,
+  compactOnMobile = false,
   className = '',
 }: TenantSwitcherProps) {
   const labels = withDefaults(
@@ -75,7 +76,9 @@ export function TenantSwitcher({
         aria-hidden
         className={tile}
       ></Avatar>
-      <span className="min-w-0 flex-1 truncate text-left text-sm font-bold">
+      <span
+        className={`min-w-0 flex-1 truncate text-left text-sm font-bold ${compactOnMobile ? 'max-sm:hidden' : ''}`}
+      >
         {current?.name ?? labels.choose}
       </span>
     </>
@@ -101,7 +104,7 @@ export function TenantSwitcher({
         aria-expanded={open}
         aria-label={labels.trigger(current?.name)}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`mx-1 flex h-11 w-64 min-w-0 shrink items-center gap-2.5 rounded-control border pr-2.5 pl-2 text-white transition max-md:w-auto ${
+        className={`mx-1 flex h-11 w-64 min-w-0 shrink items-center gap-2.5 rounded-control border pr-2.5 pl-2 text-white transition max-md:w-auto ${compactOnMobile ? 'max-sm:w-11 max-sm:shrink-0 max-sm:justify-center max-sm:p-0' : ''} ${
           open ? 'border-white/70 bg-white/20' : 'border-white/20 bg-white/10 hover:bg-white/15'
         } ${className}`}
       >
@@ -109,7 +112,7 @@ export function TenantSwitcher({
         <ChevronDownIcon
           width={16}
           height={16}
-          className={`shrink-0 text-brand-100 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-brand-100 transition-transform ${open ? 'rotate-180' : ''} ${compactOnMobile ? 'max-sm:hidden' : ''}`}
         />
       </button>
 

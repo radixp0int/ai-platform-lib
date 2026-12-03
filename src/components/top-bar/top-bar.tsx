@@ -21,9 +21,12 @@ export function TopBar({
   leading,
   children,
   trailing,
+  className = '',
 }: TopBarProps) {
   return (
-    <header className="flex h-15 shrink-0 items-center border-b border-white/10 bg-brand-900 pr-3 pl-2.5 text-white dark:bg-panel-solid">
+    <header
+      className={`flex h-15 shrink-0 items-center border-b border-white/10 bg-brand-900 pr-3 pl-2.5 text-white dark:bg-panel-solid ${className}`}
+    >
       {leading}
       <Link
         variant="plain"

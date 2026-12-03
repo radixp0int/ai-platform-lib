@@ -205,31 +205,31 @@ describe('Tooltip placement', () => {
 
   it('sits above its trigger, centred on it, when there is room', () => {
     const bubble = place(rect(100, 400, 40, 20))
-    expect(bubble.style.transform).toBe('translate3d(70px, 363px, 0)')
+    expect(bubble.style.transform).toBe('translate3d(70px, 363px, 0px)')
     expect(bubble.style.visibility).toBe('visible')
   })
 
   it('goes below when it asked for the top and there is no room above', () => {
     const bubble = place(rect(100, 10, 40, 20))
-    expect(bubble.style.transform).toBe('translate3d(70px, 37px, 0)')
+    expect(bubble.style.transform).toBe('translate3d(70px, 37px, 0px)')
   })
 
   it('sits below when asked to, if there is room', () => {
     const bubble = place(rect(100, 400, 40, 20), { placement: 'bottom' })
-    expect(bubble.style.transform).toBe('translate3d(70px, 427px, 0)')
+    expect(bubble.style.transform).toBe('translate3d(70px, 427px, 0px)')
   })
 
   it('goes above when it asked for the bottom and there is no room below', () => {
     const bubble = place(rect(100, 730, 40, 20), { placement: 'bottom' })
-    expect(bubble.style.transform).toBe('translate3d(70px, 693px, 0)')
+    expect(bubble.style.transform).toBe('translate3d(70px, 693px, 0px)')
   })
 
   it('stays inside the window at either side', () => {
-    expect(place(rect(0, 400, 20, 20)).style.transform).toBe('translate3d(8px, 363px, 0)')
+    expect(place(rect(0, 400, 20, 20)).style.transform).toBe('translate3d(8px, 363px, 0px)')
   })
 
   it('stays inside the window at the right', () => {
-    expect(place(rect(1000, 400, 20, 20)).style.transform).toBe('translate3d(916px, 363px, 0)')
+    expect(place(rect(1000, 400, 20, 20)).style.transform).toBe('translate3d(916px, 363px, 0px)')
   })
 
   it('keeps its width inside the window', () => {

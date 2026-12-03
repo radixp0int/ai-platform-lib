@@ -12,6 +12,7 @@ import { SegmentedControl } from '../../primitives/segmented-control'
 import { StatTile } from '../../primitives/stat-tile'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../primitives/tabs'
 import { usePlatform } from '../app-shell/platform-context'
+import { buildPlatformSearchGroups } from '../app-shell/platform-search'
 import { LineChart } from '../../components/line-chart'
 import { FIRST_DAY, LAST_DAY, insightsFor } from '../insights/insights-data'
 import {
@@ -27,6 +28,20 @@ import {
   type Need,
 } from './overview-data'
 import { SectionLabel } from '../../primitives/section-label'
+import { RecentConversations } from './recent-conversations'
+import { OverviewIngestion } from './overview-ingestion'
+import { OverviewChatConfig } from './overview-chat-config'
+import { DEFAULT_CHAT_SETUP, type ChatSetup } from './chat-config.fixtures'
+import { OverviewWorkflows } from './overview-workflows'
+import {
+  definitionsFor,
+  readWorkflowDrafts,
+  saveWorkflowDrafts,
+  type WorkflowDefinition,
+} from './overview-workflow-data'
+import { WORKFLOWS } from '../workflows/fixtures/workflows'
+import { OverviewEvaluations } from './overview-evaluations'
+import { DEFAULT_EVALUATIONS, type EvaluationSetup } from './evaluation-data'
 
 type Tab = 'overview' | AreaId
 
@@ -78,7 +93,7 @@ export type OverviewPageProps = {
  * open. Each tab narrows the page to one section.
  */
 export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
-  const { tenant, base, tasks, go } = usePlatform()
+  const { tenant, base, tasks, runs, go } = usePlatform()
   const areas = useMemo(() => areasFor(tenant), [tenant])
   const has = (id: AreaId) => areas.some((a) => a.id === id)
   const [tab, setTab] = useState<Tab>(initialTab)
@@ -86,6 +101,19 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
   const [hide, setHide] = useState(false)
   const [filter, setFilter] = useState<'all' | Kind>('all')
   const [query, setQuery] = useState('')
+  // Keep edits when switching Overview tabs, separately for each tenant.
+  const [chatSetups, setChatSetups] = useState<Record<string, ChatSetup>>({})
+  const chatSetup = chatSetups[tenant.id] ?? DEFAULT_CHAT_SETUP
+  const [workflowEdits, setWorkflowEdits] = useState<Record<string, WorkflowDefinition[]>>({})
+  const workflowRows = runs.length ? WORKFLOWS : []
+  const savedWorkflowDefinitions = useMemo(() => readWorkflowDrafts(tenant.id), [tenant.id])
+  const workflowDefinitions =
+    workflowEdits[tenant.id] ?? savedWorkflowDefinitions ?? definitionsFor(workflowRows)
+  const [evaluationSetups, setEvaluationSetups] = useState<Record<string, EvaluationSetup>>({})
+  const evaluationSetup = evaluationSetups[tenant.id] ?? DEFAULT_EVALUATIONS
+  const showSummary = !['chat', 'ingestion', 'chatconfig', 'workflows', 'evaluations'].includes(
+    current,
+  )
   const first = DEMO_USER.name.split(' ')[0]
   const masked = (value: string) => (hide ? HIDDEN : value)
 
@@ -127,20 +155,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
     .filter((r) => current === 'overview' || r.area === current)
     .filter((r) => filter === 'all' || r.kind === filter)
 
-  // The search: "Ask Acme" first, then any action whose words all match.
-  const q = query.trim().toLowerCase()
-  const matches = q
-    ? areas
-        .flatMap((a) => a.actions.map((action) => ({ area: a, action })))
-        .filter(({ area, action }) =>
-          q
-            .split(/\s+/)
-            .every((word) =>
-              `${action.label} ${area.name} ${area.short}`.toLowerCase().includes(word),
-            ),
-        )
-        .slice(0, 5)
-    : []
+  const searchGroups = buildPlatformSearchGroups({ tenant, base, query, go })
 
   const quality = useMemo(() => insightsFor({ id: 'custom', from: FIRST_DAY, to: LAST_DAY }), [])
   const lowest = Math.min(...quality.feedback.helpful)
@@ -163,11 +178,12 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
 
   return (
     <div className="@container min-h-full bg-canvas">
-      <section
-        className={`relative px-6 pt-11 pb-[76px] text-white dark:border-b dark:border-line ${glassBand}`}
-      >
-        <GlassDots reveal="corner" />
-        <div className="mx-auto flex max-w-[720px] flex-col items-center gap-[18px] text-center">
+      <section className="relative px-6 pt-11 pb-[76px] text-white dark:border-b dark:border-line">
+        {/* Isolate the decoration so the search menu can stack above the section tabs. */}
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${glassBand}`}>
+          <GlassDots reveal="corner" />
+        </div>
+        <div className="relative mx-auto flex max-w-[720px] flex-col items-center gap-[18px] text-center">
           <SectionLabel size="sm" tone="inherit" className="text-brand-200">
             Home
           </SectionLabel>
@@ -178,7 +194,6 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
             placeholder={`Ask ${APP_NAME}, or jump: “upload”, “audit”, “new workflow”`}
             value={query}
             onValueChange={setQuery}
-            shortcut="k"
             suffix={
               <span className="max-sm:hidden">
                 <Key inverse>⌘K</Key>
@@ -186,37 +201,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
             }
             hints={null}
             className="w-full text-left"
-            groups={
-              q
-                ? [
-                    {
-                      id: 'ask',
-                      label: 'Ask',
-                      items: [
-                        {
-                          id: 'ask',
-                          label: `Ask ${APP_NAME}: “${query.trim()}”`,
-                          onSelect: () => go(`${base}/chat`),
-                        },
-                      ],
-                    },
-                    ...(matches.length
-                      ? [
-                          {
-                            id: 'go',
-                            label: 'Go to',
-                            items: matches.map(({ area: a, action }) => ({
-                              id: `${a.id}-${action.label}`,
-                              label: action.label,
-                              hint: a.name,
-                              onSelect: () => go(hrefFor(base, action.path)),
-                            })),
-                          },
-                        ]
-                      : []),
-                  ]
-                : []
-            }
+            groups={searchGroups}
           />
         </div>
       </section>
@@ -286,20 +271,56 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
           className="!mt-0 outline-none"
         >
           <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 pt-7 pb-18 max-md:px-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {actions.map((a, i) => (
-                <ButtonLink key={a.label} href={a.href} variant={i === 0 ? 'primary' : 'secondary'}>
-                  {a.label}
-                </ButtonLink>
-              ))}
-              <span className="flex-1" />
-              <Button variant="ghost" aria-pressed={hide} onClick={() => setHide(!hide)}>
-                {hide ? <EyeIcon width={14} height={14} /> : <EyeOffIcon width={14} height={14} />}
-                {hide ? 'Show numbers' : 'Hide numbers'}
-              </Button>
-            </div>
+            {showSummary && (
+              <div className="flex flex-wrap items-center gap-2">
+                {actions.map((a, i) => (
+                  <ButtonLink
+                    key={a.label}
+                    href={a.href}
+                    variant={i === 0 ? 'primary' : 'secondary'}
+                  >
+                    {a.label}
+                  </ButtonLink>
+                ))}
+                <span className="flex-1" />
+                <Button variant="ghost" aria-pressed={hide} onClick={() => setHide(!hide)}>
+                  {hide ? (
+                    <EyeIcon width={14} height={14} />
+                  ) : (
+                    <EyeOffIcon width={14} height={14} />
+                  )}
+                  {hide ? 'Show numbers' : 'Hide numbers'}
+                </Button>
+              </div>
+            )}
 
-            {area && group ? (
+            {current === 'chat' ? (
+              <RecentConversations base={base} />
+            ) : current === 'ingestion' ? (
+              <OverviewIngestion base={base} />
+            ) : current === 'chatconfig' ? (
+              <OverviewChatConfig
+                setup={chatSetup}
+                onChange={(next) => setChatSetups((all) => ({ ...all, [tenant.id]: next }))}
+              />
+            ) : current === 'workflows' ? (
+              <OverviewWorkflows
+                base={base}
+                go={go}
+                rows={workflowRows}
+                definitions={workflowDefinitions}
+                onChange={(next) => {
+                  setWorkflowEdits((all) => ({ ...all, [tenant.id]: next }))
+                  saveWorkflowDrafts(tenant.id, next)
+                }}
+              />
+            ) : current === 'evaluations' ? (
+              <OverviewEvaluations
+                setup={evaluationSetup}
+                configurations={chatSetup.configurations}
+                onChange={(next) => setEvaluationSetups((all) => ({ ...all, [tenant.id]: next }))}
+              />
+            ) : area && group ? (
               <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start gap-5 @max-[1000px]:grid-cols-1">
                 <SectionCard
                   title={
@@ -471,7 +492,15 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                                   )}
                                 </span>
                                 <span className="text-[13.5px] font-bold whitespace-nowrap text-ink-strong tabular-nums">
-                                  {masked(a.value)}
+                                  {masked(
+                                    id === 'chatconfig'
+                                      ? String(chatSetup.configurations.length)
+                                      : id === 'workflows'
+                                        ? String(workflowDefinitions.length)
+                                        : id === 'evaluations'
+                                          ? String(evaluationSetup.cases.length)
+                                          : a.value,
+                                  )}
                                   {!hide && (
                                     <small className="ml-1 text-[11.5px] font-semibold text-ink-soft">
                                       {a.unit}
@@ -511,50 +540,52 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
               </>
             )}
 
-            <section aria-labelledby="overview-recent" className="mt-2 flex flex-col gap-2.5">
-              <h2 id="overview-recent" className="text-lg font-bold text-ink-strong">
-                Pick up where you left off
-              </h2>
-              <SegmentedControl
-                label="Filter recent items"
-                value={filter}
-                onValueChange={(v) => setFilter(v as typeof filter)}
-                className="self-start"
-                options={[
-                  { value: 'all', label: 'Recent' },
-                  { value: 'chat', label: 'Conversations' },
-                  { value: 'runs', label: 'Runs' },
-                  { value: 'drafts', label: 'Drafts' },
-                ]}
-              />
-              <RecordList
-                items={rows}
-                columns={['Date', 'Item', 'Section', 'Status']}
-                className="flex flex-col"
-                headerClassName="grid grid-cols-[100px_minmax(0,2.4fr)_minmax(0,1.2fr)_130px] items-center gap-4 border-b border-line py-2 text-xs font-bold text-ink-soft @max-[700px]:hidden"
-                getKey={(r) => r.name}
-                renderRow={(r) => (
-                  <Link
-                    variant="plain"
-                    key={r.name}
-                    href={hrefFor(base, AREAS[r.area].path)}
-                    className="grid min-h-12 grid-cols-[100px_minmax(0,2.4fr)_minmax(0,1.2fr)_130px] items-center gap-4 border-b border-line/60 text-[13.5px] text-ink transition hover:bg-tint/4 @max-[700px]:grid-cols-[minmax(0,1fr)_auto] @max-[700px]:py-2"
-                  >
-                    <span className="text-ink-soft @max-[700px]:hidden">{r.when}</span>
-                    <span className="truncate font-bold text-ink-strong">{r.name}</span>
-                    <span className="@max-[700px]:hidden">{AREAS[r.area].name}</span>
-                    <span className="flex">
-                      <Pill tone={r.tone}>{r.status}</Pill>
-                    </span>
-                  </Link>
-                )}
-                empty={
-                  rows.length === 0 && (
-                    <p className="py-4 text-[13px] text-ink-soft">Nothing recent here.</p>
-                  )
-                }
-              />
-            </section>
+            {showSummary && (
+              <section aria-labelledby="overview-recent" className="mt-2 flex flex-col gap-2.5">
+                <h2 id="overview-recent" className="text-lg font-bold text-ink-strong">
+                  Pick up where you left off
+                </h2>
+                <SegmentedControl
+                  label="Filter recent items"
+                  value={filter}
+                  onValueChange={(v) => setFilter(v as typeof filter)}
+                  className="self-start"
+                  options={[
+                    { value: 'all', label: 'Recent' },
+                    { value: 'chat', label: 'Conversations' },
+                    { value: 'runs', label: 'Runs' },
+                    { value: 'drafts', label: 'Drafts' },
+                  ]}
+                />
+                <RecordList
+                  items={rows}
+                  columns={['Date', 'Item', 'Section', 'Status']}
+                  className="flex flex-col"
+                  headerClassName="grid grid-cols-[100px_minmax(0,2.4fr)_minmax(0,1.2fr)_130px] items-center gap-4 border-b border-line py-2 text-xs font-bold text-ink-soft @max-[700px]:hidden"
+                  getKey={(r) => r.name}
+                  renderRow={(r) => (
+                    <Link
+                      variant="plain"
+                      key={r.name}
+                      href={hrefFor(base, AREAS[r.area].path)}
+                      className="grid min-h-12 grid-cols-[100px_minmax(0,2.4fr)_minmax(0,1.2fr)_130px] items-center gap-4 border-b border-line/60 text-[13.5px] text-ink transition hover:bg-tint/4 @max-[700px]:grid-cols-[minmax(0,1fr)_auto] @max-[700px]:py-2"
+                    >
+                      <span className="text-ink-soft @max-[700px]:hidden">{r.when}</span>
+                      <span className="truncate font-bold text-ink-strong">{r.name}</span>
+                      <span className="@max-[700px]:hidden">{AREAS[r.area].name}</span>
+                      <span className="flex">
+                        <Pill tone={r.tone}>{r.status}</Pill>
+                      </span>
+                    </Link>
+                  )}
+                  empty={
+                    rows.length === 0 && (
+                      <p className="py-4 text-[13px] text-ink-soft">Nothing recent here.</p>
+                    )
+                  }
+                />
+              </section>
+            )}
           </div>
         </TabsContent>
       </Tabs>

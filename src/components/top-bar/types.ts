@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import type { NavigateHandler } from '../../primitives/link'
 
 export type TopBarProps = {
+  className?: string
   appName: string
   /** Where the logo goes. */
   homeHref: string

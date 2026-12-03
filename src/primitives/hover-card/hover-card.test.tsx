@@ -85,7 +85,7 @@ describe('HoverCard', () => {
   it('sits above its anchor, centred on it, when there is room', () => {
     measure()
     render(<Host at={rect(400, 300, 40, 20)} />)
-    expect(card().style.transform).toBe('translate3d(240px, 192px, 0)')
+    expect(card().style.transform).toBe('translate3d(240px, 192px, 0px)')
     expect(card().style.visibility).toBe('visible')
     expect(card().style.width).toBe('360px')
   })
@@ -93,16 +93,16 @@ describe('HoverCard', () => {
   it('goes below when there is no room above', () => {
     measure()
     render(<Host at={rect(400, 20, 40, 20)} />)
-    expect(card().style.transform).toBe('translate3d(240px, 48px, 0)')
+    expect(card().style.transform).toBe('translate3d(240px, 48px, 0px)')
   })
 
   it('stays inside the window at either side', () => {
     measure()
     const left = render(<Host at={rect(0, 300, 20, 20)} />)
-    expect(card().style.transform).toBe('translate3d(8px, 192px, 0)')
+    expect(card().style.transform).toBe('translate3d(8px, 192px, 0px)')
     left.unmount()
     render(<Host at={rect(1000, 300, 20, 20)} />)
-    expect(card().style.transform).toBe('translate3d(656px, 192px, 0)')
+    expect(card().style.transform).toBe('translate3d(656px, 192px, 0px)')
   })
 
   it('is no wider than it is told to be, nor than the window leaves room for', () => {

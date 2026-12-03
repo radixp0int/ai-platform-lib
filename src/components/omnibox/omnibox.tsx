@@ -62,6 +62,8 @@ export function Omnibox({
   value,
   onValueChange,
   placeholder,
+  autoFocus,
+  menuPlacement = 'overlay',
   chips = [],
   groups = [],
   onRemoveLast,
@@ -87,6 +89,16 @@ export function Omnibox({
   const flat: OmniboxSuggestion[] = groups.flatMap((g) => g.items)
   const showQuick = open && quick != null && value === '' && flat.length === 0
   const showMenu = open && (flat.length > 0 || showQuick)
+  const menuPosition =
+    menuPlacement === 'inline' ? 'mt-1.5' : 'absolute top-[calc(100%+6px)] left-0 z-30'
+
+  useEffect(() => {
+    if (!autoFocus) return
+    // A popover can mount hidden while it measures its anchor. Focus after
+    // that layout pass, when the field is visible and can accept focus.
+    const frame = requestAnimationFrame(() => inputRef.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [autoFocus])
 
   // Clamp rather than reset: the list reflows on every keystroke, and snapping
   // the highlight back to the top each time makes arrowing down impossible.
@@ -230,6 +242,7 @@ export function Omnibox({
           aria-activedescendant={showMenu && !showQuick ? `${baseId}-opt-${active}` : undefined}
           aria-autocomplete="list"
           autoComplete="off"
+          autoFocus={autoFocus}
           value={value}
           placeholder={placeholder}
           onChange={(e) => {
@@ -262,7 +275,7 @@ export function Omnibox({
           onKeyDown={onQuickKeyDown}
           // Clicking a pick must not take focus from the field, or the menu closes under it.
           onPointerDown={(e) => e.preventDefault()}
-          className="absolute top-[calc(100%+6px)] left-0 z-30 w-full max-w-[40rem] rounded-surface border border-line bg-panel-solid p-2 shadow-[0_12px_32px_var(--shadow-raised)]"
+          className={`${menuPosition} w-full rounded-surface border border-line bg-panel-solid p-2 shadow-[0_12px_32px_var(--shadow-raised)]`}
         >
           {typeof quick === 'function' ? quick({ close: () => setOpen(false) }) : quick}
         </div>
@@ -273,7 +286,7 @@ export function Omnibox({
           id={`${baseId}-list`}
           role="listbox"
           aria-label={label}
-          className="absolute top-[calc(100%+6px)] left-0 z-30 w-full max-w-[34rem] overflow-hidden rounded-surface border border-line bg-panel-solid p-2 shadow-[0_12px_32px_var(--shadow-raised)]"
+          className={`${menuPosition} w-full overflow-hidden rounded-surface border border-line bg-panel-solid p-2 shadow-[0_12px_32px_var(--shadow-raised)]`}
         >
           {groups.map((g, gi) => (
             <div key={g.id} className="flex flex-col">

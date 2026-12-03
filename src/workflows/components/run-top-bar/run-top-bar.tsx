@@ -1,4 +1,5 @@
 import { StatusDot } from '../../../primitives/status-dot'
+import { GlassDots, glassBand } from '../../../primitives/glass-dots'
 import type { RunTopBarProps, RunTopBarStatus } from './types'
 // The bar above the canvas: what this run is, and the controls over it.
 //
@@ -50,7 +51,7 @@ const LOOK = {
     pressed: '',
   },
   band: {
-    root: 'grid h-[52px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 border-y border-white/8 bg-brand-900 pr-3 text-white @max-[1040px]:grid-cols-[minmax(0,1fr)_auto_auto] dark:bg-panel-solid',
+    root: `relative grid h-[52px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 border-y border-white/8 pr-3 text-white @max-[1040px]:grid-cols-[minmax(0,1fr)_auto_auto] ${glassBand}`,
     soft: 'text-brand-300',
     title: 'text-[14.5px] text-white',
     pill: 'ml-1.5 h-6 px-2.5 text-[11.5px] text-white',
@@ -144,6 +145,7 @@ export function RunTopBar({
         runPanelOpen ? (band ? 'pl-3.5' : 'pl-6') : 'pl-3'
       }`}
     >
+      {band && <GlassDots scale="small" reveal="corner" />}
       {/* With the run panel collapsed this is the app's top-left corner, which is
           where people reach for the menu. */}
       {!runPanelOpen && !band && (

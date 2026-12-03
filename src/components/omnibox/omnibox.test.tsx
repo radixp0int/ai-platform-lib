@@ -53,6 +53,27 @@ describe('Omnibox', () => {
       expect(field()).toHaveValue('cre')
     })
 
+    it('focuses search after an opening dialog settles and cancels pending focus when removed', () => {
+      const frames: FrameRequestCallback[] = []
+      const request = vi
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((callback) => frames.push(callback))
+      const cancel = vi.spyOn(window, 'cancelAnimationFrame')
+      const { unmount } = render(<Host autoFocus groups={groups()} />)
+      // A dialog can move focus after React mounts its children.
+      field().blur()
+      frames[0](0)
+      expect(field()).toHaveFocus()
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
+      unmount()
+      expect(cancel).toHaveBeenCalledWith(request.mock.results[0].value)
+
+      const pending = render(<Host autoFocus />)
+      pending.unmount()
+      expect(cancel).toHaveBeenCalledWith(request.mock.results[1].value)
+      expect(() => frames[1](0)).not.toThrow()
+    })
+
     it('has a suffix at its right edge, and takes a class', () => {
       const { container } = render(<Host suffix={<kbd>⌘K</kbd>} className="mine" />)
       expect(screen.getByText('⌘K')).toBeInTheDocument()
