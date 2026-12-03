@@ -13,8 +13,8 @@ import type { ButtonSize, ButtonVariant } from './types'
  * a half-pixel step.
  */
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-[12.5px] gap-1.5',
-  md: 'h-9 px-4 text-[13px] gap-2',
+  sm: 'h-8 px-3 text-ui-compact gap-1.5',
+  md: 'h-9 px-4 text-ui-small gap-2',
   lg: 'h-11 px-5 text-sm gap-2',
 }
 

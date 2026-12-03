@@ -47,6 +47,8 @@
   --font-display: var(--font-display-family, var(--font-brand-family));
   --font-control: 0.84375rem;
   --font-control-compact: 0.78125rem;
+  --font-ui-small: 0.8125rem;
+  --font-label: 0.6875rem;
   --font-control-heading: 0.875rem;
   --font-control-heading-compact: 0.8125rem;
   --font-body: 0.9375rem;

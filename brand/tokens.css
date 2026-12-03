@@ -22,6 +22,8 @@
   --text-ui: var(--font-control);
   --text-ui--line-height: 1.5;
   --text-ui-compact: var(--font-control-compact);
+  --text-ui-small: var(--font-ui-small);
+  --text-label: var(--font-label);
   /* Legacy aliases; deprecate only after callers migrate to the UI names. */
   --text-control: var(--font-control);
   --text-control--line-height: 1.5;
