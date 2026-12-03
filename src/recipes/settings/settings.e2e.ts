@@ -75,6 +75,7 @@ test.describe('Recipes/Settings, Profile and look', () => {
   }) => {
     await story.open('recipes-settings--default')
     const dialog = settings(page)
+    await expect(dialog.getByText('Tenant User', { exact: true })).toBeVisible()
     await expect(dialog.getByRole('link', { name: /Manage account/ })).toBeVisible()
     await expect(dialog.getByRole('group', { name: 'Theme' })).toBeVisible()
     await expect(dialog.getByRole('radiogroup', { name: 'Dark palette' })).toBeVisible()

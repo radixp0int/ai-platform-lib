@@ -30,7 +30,7 @@ test.describe('AccountMenu', () => {
   test('as a row at the foot of a panel it opens upward', async ({ story, page }) => {
     await story.open('components-account-menu--row')
     const trigger = page.getByRole('button', { name: 'Account: John Ozzo' })
-    await expect(trigger).toContainText('Performance plan')
+    await expect(trigger).toContainText('Tenant User')
     await trigger.click()
     const [row, panel] = [
       (await trigger.boundingBox())!,
@@ -42,6 +42,6 @@ test.describe('AccountMenu', () => {
   test('collapsed, the row shows only the avatar but keeps its name', async ({ story, page }) => {
     await story.open('components-account-menu--collapsed-row')
     const trigger = page.getByRole('button', { name: 'Account: John Ozzo' })
-    await expect(trigger.getByText('Performance plan')).toBeHidden()
+    await expect(trigger.getByText('Tenant User')).toBeHidden()
   })
 })

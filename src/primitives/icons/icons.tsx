@@ -47,6 +47,12 @@ export const SearchIcon = (p: IconProps) => (
   </svg>
 )
 
+export const StarIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2-4.5-4.4 6.3-.9Z" />
+  </svg>
+)
+
 export const LibraryIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M4 19.5V5a1 1 0 0 1 1-1h3v16.5M12 4h3a1 1 0 0 1 1 1v14.5" />

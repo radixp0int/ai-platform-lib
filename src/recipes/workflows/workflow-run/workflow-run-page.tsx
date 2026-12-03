@@ -20,6 +20,7 @@ import { useMemo, useState } from 'react'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { Alert } from '../../../primitives/alert'
 import { Breadcrumbs } from '../../../primitives/breadcrumbs'
+import { GlassDots, glassBand } from '../../../primitives/glass-dots'
 import { Button } from '../../../primitives/button'
 import { EmptyState } from '../../../primitives/empty-state'
 import {
@@ -190,7 +191,10 @@ export function WorkflowRunPage({
   if (state !== 'ready') {
     return (
       <div className="flex h-full min-h-0 flex-col bg-canvas">
-        <header className="bg-brand-900 px-7 py-4 text-white max-md:px-4">
+        <header
+          className={`relative px-7 py-4 text-white max-md:px-4 dark:border-b dark:border-line ${glassBand}`}
+        >
+          <GlassDots reveal="corner" />
           <Breadcrumbs
             tone="inverse"
             items={[{ label: 'Workflows', href: links.list }, { label: 'Run' }]}

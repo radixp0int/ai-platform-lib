@@ -51,7 +51,7 @@ test.describe('App shell — the Finals 2.0 frame', () => {
     )
   })
 
-  test('the tenant switcher sits beside the logo and there are no pinned tabs', async ({
+  test('the tenant switcher sits beside the logo before any favorites are saved', async ({
     story,
     page,
   }) => {
@@ -61,6 +61,6 @@ test.describe('App shell — the Finals 2.0 frame', () => {
     const switcher = (await bar.getByRole('button', { name: /Alderfinch Group/ }).boundingBox())!
     expect(switcher.x).toBeGreaterThan(logo.x + logo.width)
     expect(switcher.x).toBeLessThan(logo.x + logo.width + 60)
-    await expect(bar.getByRole('navigation', { name: /pinned/i })).toHaveCount(0)
+    await expect(bar.getByRole('navigation', { name: 'Favorite pages' })).toHaveCount(0)
   })
 })

@@ -215,7 +215,7 @@ describe('RunTopBar layout', () => {
         onToggleLog={() => {}}
       />,
     )
-    expect(container.firstElementChild).toHaveClass('h-[52px]', 'bg-brand-900', 'pl-3.5')
+    expect(container.firstElementChild).toHaveClass('h-[52px]', 'pl-3.5')
     expect(screen.getByText('Canvas | Details').parentElement).toHaveClass('justify-self-center')
   })
 

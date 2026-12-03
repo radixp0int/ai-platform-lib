@@ -31,6 +31,13 @@ export const STATUS_LABEL: Record<SourceStatus, string> = {
   queued: 'Queued',
 }
 
+export const STATUS_TONE = {
+  indexed: 'success',
+  syncing: 'brand',
+  failing: 'danger',
+  queued: 'warning',
+} as const
+
 export const KINDS: SourceKind[] = ['upload', 'api', 'drive', 'web']
 export const STATUSES: SourceStatus[] = ['indexed', 'syncing', 'failing', 'queued']
 

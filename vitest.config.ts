@@ -33,7 +33,7 @@ export default defineConfig({
         lines: 93,
         statements: 92,
         functions: 89,
-        branches: 86,
+        branches: 87,
         autoUpdate: (reached) => Math.floor(reached),
       },
       provider: 'v8',
@@ -48,8 +48,8 @@ export default defineConfig({
         // Sample data for stories and the demo.
         'src/**/fixtures/**',
         'src/**/*.fixtures.{ts,tsx}',
-        // The Finals 2.0 pages. They are compositions of the pieces tested here,
-        // checked by their stories and the browser tests, not by unit tests.
+        // Demo recipes have targeted unit and browser tests, but are not shipped
+        // library code and do not contribute to these coverage thresholds.
         'src/recipes/**',
       ],
       reporter: ['text-summary', 'json-summary', 'lcov', 'html'],

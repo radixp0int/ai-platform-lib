@@ -44,6 +44,10 @@ export type OmniboxProps = {
   value: string
   onValueChange: (value: string) => void
   placeholder?: string
+  /** Focus the field when it mounts, for a search opened from another control. */
+  autoFocus?: boolean
+  /** Inline menus stay inside a host popover's scrollable panel. */
+  menuPlacement?: 'overlay' | 'inline'
   chips?: OmniboxChip[]
   groups?: OmniboxGroup[]
   /**
