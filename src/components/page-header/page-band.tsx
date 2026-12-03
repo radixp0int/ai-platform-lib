@@ -86,7 +86,7 @@ export function PageBand({
   details,
   align = 'start',
   placement = 'top',
-  glass = 'corner',
+  glass = 'waves',
   footer,
   children,
   className = '',

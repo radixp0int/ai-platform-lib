@@ -181,7 +181,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
       <section className="relative px-6 pt-11 pb-[76px] text-white dark:border-b dark:border-line">
         {/* Isolate the decoration so the search menu can stack above the section tabs. */}
         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${glassBand}`}>
-          <GlassDots reveal="corner" />
+          <GlassDots reveal="waves" />
         </div>
         <div className="relative mx-auto flex max-w-[720px] flex-col items-center gap-[18px] text-center">
           <SectionLabel size="sm" tone="inherit" className="text-brand-200">
@@ -222,6 +222,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     GROUPS.find((g) => g.ids.includes(id as AreaId)))
               const waiting = id === 'overview' ? 0 : needs.filter((n) => n.area === id).length
               const label = id === 'overview' ? 'Overview' : AREAS[id].short
+              const accessibleLabel = id === 'workflows' ? 'Workflows' : label
               return (
                 <Fragment key={id}>
                   {newGroup && (
@@ -232,7 +233,11 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     controls={false}
                     title={id === 'overview' ? 'Overview' : AREAS[id].name}
                     aria-label={
-                      waiting && current !== id ? `${label}, ${waiting} waiting` : undefined
+                      waiting && current !== id
+                        ? `${accessibleLabel}, ${waiting} waiting`
+                        : id === 'workflows'
+                          ? accessibleLabel
+                          : undefined
                     }
                     className={`relative flex min-w-[84px] flex-col items-center gap-1.5 rounded-[10px] px-2.5 pt-[11px] pb-[9px] text-[12.5px] font-extrabold transition-colors @max-[1000px]:min-w-[62px] @max-[1000px]:px-1 @max-[1000px]:text-[11.5px] ${
                       current === id

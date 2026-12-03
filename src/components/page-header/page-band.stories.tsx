@@ -95,7 +95,7 @@ export const Dark: Story = {
 }
 
 /**
- * The glass on the band, by default `glass="corner"`: a gradient that starts at
+ * `glass="corner"`: a gradient that starts at
  * the top bar's colour, and dots that pulse toward the bottom-right corner. The
  * rest of the band is flat.
  */

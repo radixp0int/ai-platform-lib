@@ -1,12 +1,9 @@
 /**
- * The fill of a navy band that wears `<GlassDots />`: a gradient at 112° that
- * starts at exactly the top bar's colour (`brand-900`, or `panel-solid` in dark
- * mode) and lifts a little toward the brand blue. In the default palette that is
- * `#002a52` → `#002d57` at 46% → `#03336a` in light, and `#0a2440` → `#0b2744` →
- * `#0d3156` in dark. Built from the palette's own steps, so another palette gets
- * its own band, still starting at its own bar.
+ * The fill of a band wearing `<GlassDots />`. Its top matches the top bar and
+ * the gradient gently lifts toward the bottom. The light and dark lift amounts
+ * are theme tokens (`--glass-band-lift-light` and `--glass-band-lift-dark`).
  *
  * Put it on the band with `relative`, and `<GlassDots />` as its first child.
  */
 export const glassBand =
-  'isolate bg-[linear-gradient(112deg,var(--brand-900),color-mix(in_srgb,var(--brand-900)_92%,var(--brand-600))_46%,color-mix(in_srgb,var(--brand-900)_70%,var(--brand-600)))] dark:bg-[linear-gradient(112deg,var(--panel-solid),color-mix(in_srgb,var(--panel-solid)_95%,var(--brand-500))_46%,color-mix(in_srgb,var(--panel-solid)_80%,var(--brand-500)))]'
+  'isolate bg-[linear-gradient(to_bottom,var(--brand-900)_0%,var(--brand-900)_8%,color-mix(in_srgb,var(--brand-600)_calc(var(--glass-band-lift-light,18%)*0.5),var(--brand-900))_65%,color-mix(in_srgb,var(--brand-600)_var(--glass-band-lift-light,18%),var(--brand-900))_100%)] dark:bg-[linear-gradient(to_bottom,var(--panel-solid)_0%,var(--panel-solid)_8%,color-mix(in_srgb,var(--brand-500)_calc(var(--glass-band-lift-dark,4%)*0.5),var(--panel-solid))_65%,color-mix(in_srgb,var(--brand-500)_var(--glass-band-lift-dark,4%),var(--panel-solid))_100%)]'
