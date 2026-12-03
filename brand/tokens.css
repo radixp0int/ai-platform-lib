@@ -15,6 +15,16 @@
    a `:root`-pinned `var(--color-accent)`, which is what lets a `chat-theme-*`
    class re-theme any subtree — including the widget's shadow root. */
 @theme inline {
+  /* Tailwind provides xs and up; add the missing extra-extra-small size. */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 1.5;
+  --text-control: var(--font-control);
+  --text-control--line-height: 1.5;
+  --text-body: var(--font-body);
+  --text-body--line-height: 1.5;
+  --text-control-heading: var(--font-control-heading);
+  --text-page-heading: var(--font-page-heading);
+  --text-section-heading: var(--font-section-heading);
   /* surfaces */
   --color-canvas: var(--canvas);
   --color-panel: var(--panel);
