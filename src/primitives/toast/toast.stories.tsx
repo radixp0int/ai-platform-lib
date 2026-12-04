@@ -4,6 +4,7 @@ import { Button } from '../button'
 import { Toast } from './toast'
 import type { ToastProps } from './types'
 import { useToast } from './use-toast'
+import { toast, Toaster } from './index'
 
 const meta = {
   title: 'Primitives/Toast',
@@ -57,3 +58,58 @@ export const FromAButton: Story = { render: () => <Sender /> }
 
 /** The bottom live region is also present before the first message. */
 export const FromABottomButton: Story = { render: () => <Sender placement="bottom" /> }
+
+function NotificationExample({ density = 'normal' }: { density?: 'normal' | 'compact' }) {
+  function upload(succeeds: boolean) {
+    toast.promise(
+      () =>
+        new Promise<string>((resolve, reject) => {
+          setTimeout(
+            () => (succeeds ? resolve('Pricing sheets.pdf') : reject(new Error('Try again.'))),
+            1800,
+          )
+        }),
+      {
+        loading: 'Uploading document…',
+        success: (name) => `${name} uploaded`,
+        error: () => ({
+          message: 'Upload failed',
+          description: 'Check your connection and try again.',
+          action: { label: 'Retry', onClick: () => upload(true) },
+        }),
+      },
+    )
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => upload(true)}>
+          Upload document
+        </Button>
+        <Button size="sm" onClick={() => upload(false)}>
+          Simulate failure
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            toast('Chat deleted', {
+              action: { label: 'Undo', onClick: () => toast.success('Chat restored') },
+            })
+          }
+        >
+          Delete chat
+        </Button>
+      </div>
+      <Toaster density={density} />
+    </>
+  )
+}
+
+/** Stacked notifications can follow an asynchronous operation or offer an action. */
+export const Notifications: Story = { render: () => <NotificationExample /> }
+
+/** The same notification behavior with tighter spacing for compact interfaces. */
+export const CompactNotifications: Story = {
+  render: () => <NotificationExample density="compact" />,
+}

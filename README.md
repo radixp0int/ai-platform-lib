@@ -89,6 +89,23 @@ Controls that need the existing 13px intermediate size can use `text-ui-small`
 (`--font-ui-small`); `text-label` (`--font-label`) is for the existing 11px
 small-label size. Both are rem-based and follow the root font size.
 
+For stacked notifications, mount `<Toaster />` once inside the themed app and
+call `toast` from event handlers. Set `density="compact"` for tighter layouts.
+The existing `Toast` and `useToast` APIs remain available.
+
+```tsx
+import { toast, Toaster } from 'ai-platform-lib'
+
+// Render <Toaster /> inside the app's theme.
+toast.promise(() => saveDocument(), {
+  loading: 'Saving…',
+  success: 'Document saved',
+  error: 'Could not save document',
+})
+// Actions are available on all notification types.
+toast('Chat deleted', { action: { label: 'Undo', onClick: restoreChat } })
+```
+
 ```css
 @import 'tailwindcss';
 @import 'ai-platform-lib/brand/tokens.css';

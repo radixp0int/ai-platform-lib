@@ -56,8 +56,16 @@ git fetch library --tags
   `src/chat/chat.css` or `src/workflows/workflows.css`, take the new versions
   with the components. See the tokens under **14 to 29 Nov**.
 
-The three entry points, the stylesheet paths and the package's dependencies are
-the same as in the first commit. You have nothing new to install.
+The three entry points and stylesheet paths remain unchanged. Install the
+updated dependencies after merging; the notification stack uses Sonner.
+
+### Notification stack
+
+Run `npm install` after merging to install Sonner. Copy `src/styles.css` and
+the toast folder when bringing the component into a copied library. Mount one
+`Toaster` inside the app's theme and use the exported `toast` for stacked and
+promise-based notifications; set `density="compact"` where needed. The
+existing `Toast` and `useToast` do not need to change.
 
 ## Before 22 Oct
 

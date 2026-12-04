@@ -35,4 +35,15 @@ test.describe('Toast', () => {
     await expect(toast).toHaveText('Downloaded sources.csv · 14 rows')
     await expect(toast).toHaveText('', { timeout: 4000 })
   })
+
+  test('a compact notification can retry a failed operation', async ({ story }) => {
+    const root = await story.open('primitives-toast--compact-notifications')
+    await root.getByRole('button', { name: 'Simulate failure' }).click()
+    await expect(root.getByText('Uploading document…')).toBeVisible()
+    await expect(root.getByText('Upload failed')).toBeVisible()
+    const toaster = root.locator('.ui-toaster--compact')
+    await expect(toaster).toHaveCount(1)
+    await toaster.getByRole('button', { name: 'Retry' }).click()
+    await expect(root.getByText('Pricing sheets.pdf uploaded')).toBeVisible()
+  })
 })

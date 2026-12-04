@@ -1,0 +1,18 @@
+/* Sonner supplies the stack and transitions; these values follow our theme. */
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  --normal-bg: var(--panel-solid);
+  --normal-border: var(--line);
+  --normal-text: var(--ink-strong);
+  padding: 1rem;
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--ink-muted, var(--ink-strong));
+}
+
+.ui-toaster--compact[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  padding: 0.625rem 0.75rem;
+  font-size: var(--text-ui-compact);
+}
