@@ -46,4 +46,35 @@ test.describe('Toast', () => {
     await toaster.getByRole('button', { name: 'Retry' }).click()
     await expect(root.getByText('Pricing sheets.pdf uploaded')).toBeVisible()
   })
+
+  test('a persistent notification has a title, description, and a close button', async ({
+    story,
+    page,
+  }) => {
+    const root = await story.open('primitives-toast--notification-settings')
+    await root.getByRole('button', { name: 'Show persistent notification' }).click()
+    const notification = root.locator('[data-sonner-toast]').filter({ hasText: 'Upload failed' })
+    await expect(
+      notification.getByText('The document could not be uploaded. Check your connection.'),
+    ).toBeVisible()
+    await page.waitForTimeout(4500)
+    await expect(notification).toBeVisible()
+    const close = notification.getByRole('button', { name: 'Close toast' })
+    await expect(close).toBeVisible()
+    await close.click()
+    await expect(notification).not.toBeVisible()
+  })
+
+  test('error details expand within the notification', async ({ story }) => {
+    const root = await story.open('primitives-toast--error-with-details')
+    await root.getByRole('button', { name: 'Show error with details' }).click()
+    const details = root.getByText(
+      'The connection timed out. Your document is still available to retry.',
+    )
+    await expect(details).not.toBeVisible()
+    await root.getByText('Show details', { exact: true }).click()
+    await expect(details).toBeVisible()
+    await root.getByRole('button', { name: 'Retry' }).click()
+    await expect(root.getByText('Upload started again')).toBeVisible()
+  })
 })

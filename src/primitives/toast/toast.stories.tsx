@@ -113,3 +113,80 @@ export const Notifications: Story = { render: () => <NotificationExample /> }
 export const CompactNotifications: Story = {
   render: () => <NotificationExample density="compact" />,
 }
+
+function NotificationOptions() {
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          onClick={() => toast.success('Success', { description: 'Your document is ready.' })}
+        >
+          Show timed notification
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            toast.error('Upload failed', {
+              description: 'The document could not be uploaded. Check your connection.',
+              duration: Infinity,
+              closeButton: true,
+            })
+          }
+        >
+          Show persistent notification
+        </Button>
+      </div>
+      <Toaster duration={4000} visibleToasts={5} gap={12} expand swipeDirections={[]} />
+    </>
+  )
+}
+
+/** Timed and persistent notifications with titles, descriptions, and a five-item visible stack. */
+export const NotificationSettings: Story = { render: () => <NotificationOptions /> }
+
+/** A single message is enough for a simple notification. */
+export const BasicNotification: Story = {
+  render: () => (
+    <>
+      <Button size="sm" onClick={() => toast('Changes saved')}>
+        Show notification
+      </Button>
+      <Toaster />
+    </>
+  ),
+}
+
+function DetailedErrorExample() {
+  return (
+    <>
+      <Button
+        size="sm"
+        onClick={() =>
+          toast.error('Upload failed', {
+            description: (
+              <div>
+                <p>We could not upload your document.</p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer font-bold">Show details</summary>
+                  <p className="mt-1">
+                    The connection timed out. Your document is still available to retry.
+                  </p>
+                </details>
+              </div>
+            ),
+            duration: Infinity,
+            closeButton: true,
+            action: { label: 'Retry', onClick: () => toast.success('Upload started again') },
+          })
+        }
+      >
+        Show error with details
+      </Button>
+      <Toaster expand swipeDirections={[]} />
+    </>
+  )
+}
+
+/** A persistent error can contain expandable details and a Retry action. */
+export const ErrorWithDetails: Story = { render: () => <DetailedErrorExample /> }

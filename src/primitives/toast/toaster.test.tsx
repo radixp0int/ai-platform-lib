@@ -67,4 +67,23 @@ describe('Toaster', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(undo).toHaveBeenCalledOnce()
   })
+
+  it('renders a persistent toast with a title, description, and close button', async () => {
+    render(<Toaster duration={4000} visibleToasts={5} gap={12} />)
+    act(() => {
+      toast.error('Upload failed', {
+        description: 'Check your connection.',
+        duration: Infinity,
+        closeButton: true,
+      })
+    })
+    expect(await screen.findByText('Upload failed')).toBeInTheDocument()
+    expect(screen.getByText('Check your connection.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close toast' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close toast' }))
+    expect(screen.getByText('Upload failed').closest('[data-sonner-toast]')).toHaveAttribute(
+      'data-removed',
+      'true',
+    )
+  })
 })

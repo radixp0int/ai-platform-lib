@@ -16,3 +16,14 @@
   padding: 0.625rem 0.75rem;
   font-size: var(--text-ui-compact);
 }
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-close-button]) {
+  padding-inline-end: 2.5rem;
+}
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button] {
+  inset-inline-start: auto;
+  inset-inline-end: 0.5rem;
+  top: 0.5rem;
+  transform: none;
+}

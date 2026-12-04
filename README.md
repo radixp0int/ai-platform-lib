@@ -106,6 +106,27 @@ toast.promise(() => saveDocument(), {
 toast('Chat deleted', { action: { label: 'Undo', onClick: restoreChat } })
 ```
 
+`Toaster` accepts Sonner's options: for example,
+`<Toaster duration={4000} position="bottom-right" visibleToasts={5} gap={12} />`
+sets a four-second default, placement, visible stack size, and gap in pixels.
+Additional notifications may remain queued or stacked beyond the visible limit.
+Set `toastOptions={{ style: { padding: '1rem' } }}` to change toast padding.
+Per-toast options override the default duration. For a persistent message with
+a title and description, use:
+
+```tsx
+toast.error('Upload failed', {
+  description: 'Check your connection and try again.',
+  duration: Infinity,
+  closeButton: true,
+})
+```
+
+The close button dismisses it. Infinite duration prevents automatic dismissal;
+Sonner also permits swipe or programmatic dismissal. To disable swiping for a
+toaster, set `swipeDirections={[]}`. See **Toast / Notification Settings** in
+Storybook for these options in action.
+
 ```css
 @import 'tailwindcss';
 @import 'ai-platform-lib/brand/tokens.css';
