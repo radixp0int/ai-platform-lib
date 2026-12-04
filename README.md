@@ -94,6 +94,8 @@ call `toast` from event handlers. Set `density="compact"` for tighter layouts.
 The existing `Toast` and `useToast` APIs remain available.
 Success, warning, error and info notifications use Alert's semantic icon colors
 on the same neutral theme-aware panel surface.
+Icons align to the top by default; set `iconAlign="center"` on `Toaster` to
+center them vertically within the toast.
 
 ```tsx
 import { toast, Toaster } from 'ai-platform-lib'

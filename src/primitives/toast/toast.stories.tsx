@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import { useState } from 'react'
 import { Button } from '../button'
 import { Toast } from './toast'
 import type { ToastProps } from './types'
@@ -227,3 +228,36 @@ export const StatusColors: Story = {
     </>
   ),
 }
+
+function IconAlignmentExample() {
+  const [iconAlign, setIconAlign] = useState<'start' | 'center'>('start')
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => setIconAlign('start')}>
+          Align icon to top
+        </Button>
+        <Button size="sm" onClick={() => setIconAlign('center')}>
+          Center icon vertically
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            toast.error('Upload failed', {
+              description:
+                'The connection timed out. Check your connection and try uploading the document again.',
+              duration: Infinity,
+              closeButton: true,
+            })
+          }
+        >
+          Show notification
+        </Button>
+      </div>
+      <Toaster iconAlign={iconAlign} />
+    </>
+  )
+}
+
+/** Compare top-aligned and vertically centered status tiles. */
+export const IconAlignment: Story = { render: () => <IconAlignmentExample /> }

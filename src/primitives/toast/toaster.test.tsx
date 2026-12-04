@@ -13,7 +13,17 @@ describe('Toaster', () => {
     await screen.findByText('Hello')
     const region = container.querySelector('[data-sonner-toaster]')
     expect(region).toHaveClass('ui-toaster--compact')
+    expect(region).toHaveClass('ui-toaster--icon-start')
     expect(region).toHaveAttribute('data-y-position', 'top')
+  })
+
+  it('accepts a centered icon alignment', async () => {
+    const { container } = render(<Toaster iconAlign="center" />)
+    act(() => {
+      toast('Hello')
+    })
+    await screen.findByText('Hello')
+    expect(container.querySelector('[data-sonner-toaster]')).toHaveClass('ui-toaster--icon-center')
   })
 
   it('tracks a callback from loading to success', async () => {

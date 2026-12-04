@@ -106,4 +106,15 @@ test.describe('Toast', () => {
       for (const offset of offsets) expect(offset).toBeLessThanOrEqual(1)
     }
   })
+
+  test('icon alignment switches between the top and the vertical center', async ({ story }) => {
+    const root = await story.open('primitives-toast--icon-alignment')
+    await root.getByRole('button', { name: 'Show notification' }).click()
+    const tile = root.locator('[data-sonner-toast][data-styled="true"] [data-icon]')
+    await expect(tile).toHaveCSS('align-self', 'flex-start')
+    await root.getByRole('button', { name: 'Center icon vertically' }).click()
+    await expect(tile).toHaveCSS('align-self', 'center')
+    await root.getByRole('button', { name: 'Align icon to top' }).click()
+    await expect(tile).toHaveCSS('align-self', 'flex-start')
+  })
 })

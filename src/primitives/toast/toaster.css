@@ -12,6 +12,14 @@
   color: var(--ink-soft);
 }
 
+.ui-toaster--icon-start[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] {
+  align-self: flex-start;
+}
+
+.ui-toaster--icon-center[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] {
+  align-self: center;
+}
+
 /* Match Alert's neutral surface and semantic icon tiles. */
 .ui-toaster[data-sonner-toaster] [data-sonner-toast][data-type='success'] {
   --toast-tone: var(--success-fg);
