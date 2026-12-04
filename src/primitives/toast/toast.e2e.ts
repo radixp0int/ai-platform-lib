@@ -96,6 +96,14 @@ test.describe('Toast', () => {
         .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).color))
       expect(new Set(backgrounds).size).toBe(1)
       expect(new Set(icons).size).toBe(4)
+      const offsets = await toasts.locator('[data-icon]').evaluateAll((elements) =>
+        elements.map((element) => {
+          const tile = element.getBoundingClientRect()
+          const icon = element.querySelector('svg')!.getBoundingClientRect()
+          return Math.abs(tile.x + tile.width / 2 - (icon.x + icon.width / 2))
+        }),
+      )
+      for (const offset of offsets) expect(offset).toBeLessThanOrEqual(1)
     }
   })
 })
