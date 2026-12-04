@@ -3,6 +3,14 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.6.0 — 2026-12-04
+
+- **Toast notifications:** Sonner powers the `Toaster` and `toast` API, with
+  async states, actions, status colors, density and icon-alignment options.
+- **Breaking change:** `Toast`, `ToastProps` and `useToast` have been removed.
+  Existing callers must migrate to `Toaster` and `toast`; see **v1.5.2 to
+  v1.6.0** in `UPGRADING.md` for setup, positioning and replacement examples.
+
 ## v1.5.2 — 2026-12-03
 
 - **Tests:** the default Vitest timeout is 30 seconds, allowing the Storybook

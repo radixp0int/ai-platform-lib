@@ -20,7 +20,7 @@ import { DotsIcon, PencilIcon, PlusIcon, RefreshIcon } from '../../primitives/ic
 import { Pill } from '../../primitives/pill'
 import { PlatformContext } from '../app-shell/platform-context'
 import { GridCard } from '../../components/grid-card'
-import { Toast, useToast } from '../../primitives/toast'
+import { toast, Toaster } from '../../primitives/toast'
 import {
   ADDED_THIS_WEEK,
   KIND_LABEL,
@@ -124,7 +124,9 @@ export function IngestionPage({
   initialQuery,
 }: IngestionPageProps) {
   const platform = useContext(PlatformContext)
-  const { message: toast, show: say } = useToast()
+  const say = (message: string) => {
+    toast(message, { id: 'page-feedback' })
+  }
   const [sources, setSources] = useState(initial)
   const [terms, setTerms] = useState<FilterTerm[]>(
     initialQuery ? [{ id: 'search:initial', field: null, value: initialQuery }] : [],
@@ -390,7 +392,7 @@ export function IngestionPage({
           }}
         />
       </GridCard>
-      <Toast>{toast}</Toast>
+      <Toaster duration={3200} />
     </PageBand>
   )
 }

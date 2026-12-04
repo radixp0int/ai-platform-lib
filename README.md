@@ -89,6 +89,48 @@ Controls that need the existing 13px intermediate size can use `text-ui-small`
 (`--font-ui-small`); `text-label` (`--font-label`) is for the existing 11px
 small-label size. Both are rem-based and follow the root font size.
 
+For stacked notifications, mount `<Toaster />` once inside the themed app and
+call `toast` from event handlers. Set `density="compact"` for tighter layouts.
+This replaces the previous `Toast` and `useToast` APIs; see the upgrade notes.
+Success, warning, error and info notifications use Alert's semantic icon colors
+on the same neutral theme-aware panel surface.
+Icons align to the top by default; set `iconAlign="center"` on `Toaster` to
+center them vertically within the toast.
+
+```tsx
+import { toast, Toaster } from 'ai-platform-lib'
+
+// Render <Toaster /> inside the app's theme.
+toast.promise(() => saveDocument(), {
+  loading: 'Saving…',
+  success: 'Document saved',
+  error: 'Could not save document',
+})
+// Actions are available on all notification types.
+toast('Chat deleted', { action: { label: 'Undo', onClick: restoreChat } })
+```
+
+`Toaster` accepts Sonner's options: for example,
+`<Toaster duration={4000} position="bottom-right" visibleToasts={5} gap={12} />`
+sets a four-second default, placement, visible stack size, and gap in pixels.
+Additional notifications may remain queued or stacked beyond the visible limit.
+Set `toastOptions={{ style: { padding: '1rem' } }}` to change toast padding.
+Per-toast options override the default duration. For a persistent message with
+a title and description, use:
+
+```tsx
+toast.error('Upload failed', {
+  description: 'Check your connection and try again.',
+  duration: Infinity,
+  closeButton: true,
+})
+```
+
+The close button dismisses it. Infinite duration prevents automatic dismissal;
+Sonner also permits swipe or programmatic dismissal. To disable swiping for a
+toaster, set `swipeDirections={[]}`. See **Toast / Notification Settings** in
+Storybook for these options in action.
+
 ```css
 @import 'tailwindcss';
 @import 'ai-platform-lib/brand/tokens.css';

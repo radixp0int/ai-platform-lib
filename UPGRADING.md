@@ -25,7 +25,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.4.0`        | before v1.5.0   | from **v1.4.0 to v1.5.0**           |
 | `package.json` says `1.5.0`        | before v1.5.1   | from **v1.5.0 to v1.5.1**           |
 | `package.json` says `1.5.1`        | before v1.5.2   | from **v1.5.1 to v1.5.2**           |
-| `package.json` says `1.5.2`        | v1.5.2 or later | **Since v1.5.2**                    |
+| `package.json` says `1.5.2`        | before v1.6.0   | from **v1.5.2 to v1.6.0**           |
+| `package.json` says `1.6.0`        | v1.6.0 or later | **Since v1.6.0**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -56,8 +57,8 @@ git fetch library --tags
   `src/chat/chat.css` or `src/workflows/workflows.css`, take the new versions
   with the components. See the tokens under **14 to 29 Nov**.
 
-The three entry points, the stylesheet paths and the package's dependencies are
-the same as in the first commit. You have nothing new to install.
+The three entry points and stylesheet paths remain unchanged. Install the
+updated dependencies after merging; the notification stack uses Sonner.
 
 ## Before 22 Oct
 
@@ -280,12 +281,26 @@ if you use those recipes.
 No application changes are needed. The default Vitest timeout is now 30 seconds
 for slower CI runners; individual tests can still specify their own timeout.
 
-## Since v1.5.2
+## v1.5.2 to v1.6.0
+
+Run `npm install` after merging to install Sonner. Copy `src/styles.css` and
+the toast folder when bringing the component into a copied library. Mount one
+`Toaster` inside the app's theme and use the exported `toast` for stacked and
+promise-based notifications; set `density="compact"` where needed. The
+old `Toast`, `ToastProps`, and `useToast` exports have been removed. Replace
+`<Toast>{message}</Toast>` and `useToast().show(message)` with one mounted
+`<Toaster />` and `toast(message)`. Set `duration` on `Toaster` or individual
+calls, and pass an `action` to `toast` for Undo. Use `position="bottom-center"`
+for the old bottom placement; Sonner positions it relative to the viewport,
+not a containing panel. For a one-at-a-time message that replaces the previous
+one, pass the same `id` to each `toast` call.
+
+## Since v1.6.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.5.2**. At a release, give that section the
+code does, add it under **Since v1.6.0**. At a release, give that section the
 version it led to and start a new one.
