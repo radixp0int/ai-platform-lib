@@ -37,7 +37,7 @@ import {
 import { WorkflowStepCard } from '../../../workflows/components/workflow-step-card'
 import { WorkflowVersions } from '../../../workflows/components/workflow-versions'
 import { LiveRunStrip } from '../../../workflows/components/live-run-strip'
-import { Toast, useToast } from '../../../primitives/toast'
+import { toast, Toaster } from '../../../primitives/toast'
 import { VENDOR_CONTRACT_LIVE, VENDOR_CONTRACT_SPEC } from '../fixtures/vendor-contract-review'
 import { DEFAULT_LINKS, type WorkflowLinks } from '../links'
 import type { RecipeState } from '../types'
@@ -126,7 +126,9 @@ export function WorkflowPage({
   const [picked, setPicked] = useState(initialStep ?? live?.progress.current ?? steps[0]?.step.id)
   const [starting, setStarting] = useState(false)
   const [started, setStarted] = useState(false)
-  const { message: toast, show: say } = useToast()
+  const say = (message: string) => {
+    toast(message, { id: 'page-feedback' })
+  }
 
   if (state === 'loading') {
     return (
@@ -364,7 +366,7 @@ export function WorkflowPage({
           }}
         />
       )}
-      <Toast>{toast}</Toast>
+      <Toaster duration={3200} />
     </PageBand>
   )
 }

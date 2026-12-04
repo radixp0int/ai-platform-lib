@@ -1,6 +1,3 @@
-export { Toast } from './toast'
-export { useToast } from './use-toast'
-export type { ToastProps } from './types'
 export { Toaster } from './toaster'
 export type { ToasterProps } from './toaster'
 export { toast } from 'sonner'

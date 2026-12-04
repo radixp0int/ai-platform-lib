@@ -34,7 +34,9 @@ test.describe('Recipes/Ingestion, the band', () => {
     await story.open(id('default'))
     await expect(page.getByRole('button', { name: 'Schedule a sync' })).toBeVisible()
     await page.getByRole('button', { name: 'Connect an API' }).click()
-    await expect(page.getByRole('status')).toHaveText('Connect an API would open here')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Connect an API would open here',
+    )
     await page.getByRole('button', { name: 'Upload documents' }).click()
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Add a source')
   })
@@ -104,7 +106,9 @@ test.describe('Recipes/Ingestion, the grid', () => {
     await page.getByRole('checkbox', { name: 'Select Release notes' }).check()
     await expect(page.getByText('2 selected')).toBeVisible()
     await page.getByRole('button', { name: 'Sync now', exact: true }).click()
-    await expect(page.getByRole('status')).toHaveText('Sync started for 2 sources')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Sync started for 2 sources',
+    )
     await expect(row(page, 'Pricing sheets API')).toContainText('Syncing')
     await expect(details(page)).toHaveText(/^Show details/)
 
@@ -117,10 +121,14 @@ test.describe('Recipes/Ingestion, the grid', () => {
   test('each row has Sync now, Edit and More', async ({ story, page }) => {
     await story.open(id('default'))
     await page.getByRole('button', { name: 'Sync Pricing sheets API now' }).click()
-    await expect(page.getByRole('status')).toHaveText('Sync started for Pricing sheets API')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Sync started for Pricing sheets API',
+    )
     await expect(row(page, 'Pricing sheets API')).toContainText('Syncing')
     await page.getByRole('button', { name: 'Edit Vendor contracts' }).click()
-    await expect(page.getByRole('status')).toHaveText('Editing Vendor contracts would open here')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Editing Vendor contracts would open here',
+    )
     await expect(page.getByRole('button', { name: 'More for Vendor contracts' })).toBeVisible()
   })
 

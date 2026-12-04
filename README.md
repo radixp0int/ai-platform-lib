@@ -91,7 +91,7 @@ small-label size. Both are rem-based and follow the root font size.
 
 For stacked notifications, mount `<Toaster />` once inside the themed app and
 call `toast` from event handlers. Set `density="compact"` for tighter layouts.
-The existing `Toast` and `useToast` APIs remain available.
+This replaces the previous `Toast` and `useToast` APIs; see the upgrade notes.
 Success, warning, error and info notifications use Alert's semantic icon colors
 on the same neutral theme-aware panel surface.
 Icons align to the top by default; set `iconAlign="center"` on `Toaster` to
