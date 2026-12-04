@@ -190,3 +190,40 @@ function DetailedErrorExample() {
 
 /** A persistent error can contain expandable details and a Retry action. */
 export const ErrorWithDetails: Story = { render: () => <DetailedErrorExample /> }
+
+/** Status icons use the same semantic colors and neutral surface as Alert. */
+export const StatusColors: Story = {
+  render: () => (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          onClick={() => toast.success('Success', { description: 'The document is ready.' })}
+        >
+          Success
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            toast.warning('Attention needed', { description: 'A source needs review.' })
+          }
+        >
+          Warning
+        </Button>
+        <Button
+          size="sm"
+          onClick={() => toast.error('Upload failed', { description: 'Check your connection.' })}
+        >
+          Error
+        </Button>
+        <Button
+          size="sm"
+          onClick={() => toast.info('Update available', { description: 'A new version is ready.' })}
+        >
+          Information
+        </Button>
+      </div>
+      <Toaster visibleToasts={5} expand duration={Infinity} closeButton />
+    </>
+  ),
+}

@@ -77,4 +77,25 @@ test.describe('Toast', () => {
     await root.getByRole('button', { name: 'Retry' }).click()
     await expect(root.getByText('Upload started again')).toBeVisible()
   })
+
+  test('status toasts share an Alert surface and use distinct icon colors in both themes', async ({
+    story,
+  }) => {
+    for (const mode of ['light', 'dark'] as const) {
+      const root = await story.open('primitives-toast--status-colors', { mode })
+      for (const name of ['Success', 'Warning', 'Error', 'Information']) {
+        await root.getByRole('button', { name, exact: true }).click()
+      }
+      const toasts = root.locator('[data-sonner-toast][data-styled="true"]')
+      await expect(toasts).toHaveCount(4)
+      const backgrounds = await toasts.evaluateAll((elements) =>
+        elements.map((element) => getComputedStyle(element).backgroundColor),
+      )
+      const icons = await toasts
+        .locator('[data-icon]')
+        .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).color))
+      expect(new Set(backgrounds).size).toBe(1)
+      expect(new Set(icons).size).toBe(4)
+    }
+  })
 })

@@ -92,6 +92,8 @@ small-label size. Both are rem-based and follow the root font size.
 For stacked notifications, mount `<Toaster />` once inside the themed app and
 call `toast` from event handlers. Set `density="compact"` for tighter layouts.
 The existing `Toast` and `useToast` APIs remain available.
+Success, warning, error and info notifications use Alert's semantic icon colors
+on the same neutral theme-aware panel surface.
 
 ```tsx
 import { toast, Toaster } from 'ai-platform-lib'
