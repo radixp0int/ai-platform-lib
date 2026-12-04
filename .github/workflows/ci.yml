@@ -1,11 +1,5 @@
-# Every push runs two jobs, side by side:
-#
-#   - all the unit tests with coverage (`npm run test:coverage`);
-#   - the type-check, lint and formatting check: what the git hooks run, so a
-#     commit made with `--no-verify` or a push from a clone without the hooks
-#     still has to pass.
-#
-# The browser tests are not here: they need a built Storybook.
+# Typechecking, lint/format checks and unit tests run as independent jobs.
+# Browser tests need a built Storybook and are not part of this workflow.
 name: CI
 
 on:
@@ -20,8 +14,9 @@ permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Type-check, lint and format
+  typecheck:
+    name: Typecheck
+    # Same-repository branches already run on push; also check fork PRs.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -36,13 +31,27 @@ jobs:
       - name: Install
         run: npm ci
 
-      # The three run even when one fails, so a push shows every problem at once.
-      - name: Type-check
+      - name: Typecheck
         run: npm run typecheck
+
+  checks:
+    name: Lint and format
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
 
       # Warnings fail the run, as they do in the pre-commit and pre-push hooks.
       - name: Lint
-        if: ${{ !cancelled() }}
         run: npx oxlint --max-warnings=0
 
       - name: Check formatting
@@ -51,6 +60,7 @@ jobs:
 
   unit-tests:
     name: Unit tests and coverage
+    # Same-repository branches already run on push; also check fork PRs.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -68,7 +78,7 @@ jobs:
       - name: Unit tests with coverage
         run: npm run test:coverage
 
-      # After a failure too: the coverage of a run that failed is still worth reading.
+      # Keep reports after a test failure too.
       - name: Coverage summary
         if: ${{ !cancelled() }}
         run: node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
