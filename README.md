@@ -208,9 +208,10 @@ the code for each use, and `PageBand`’s `glass` shows it on a whole band.
 | `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`            |
 | `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass              |
 
-CI runs two jobs on every push (`.github/workflows/ci.yml`): the type-check, lint
-and formatting check, and the unit tests with coverage. The browser tests are not
-in it, since they need a built Storybook.
+CI runs three independent jobs on every branch push (`.github/workflows/ci.yml`):
+typechecking, linting and formatting, and unit tests with coverage. Fork pull
+requests also run these checks. The browser tests are not in CI, since they need
+a built Storybook.
 
 The coverage target is 85% of lines, statements, functions and branches, and the
 library is past it. `vitest.config.ts` holds a floor for each, and a run fails
