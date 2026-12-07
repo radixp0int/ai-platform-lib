@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { matchesShortcut, parseShortcut, shortcutAria } from '../../lib/keyLabels'
 import { SearchIcon, XIcon } from '../../primitives/icons'
 import type { OmniboxProps, OmniboxSuggestion } from './types'
 import { SectionLabel } from '../../primitives/section-label'
@@ -122,9 +123,10 @@ export function Omnibox({
   }, [showMenu, onMenuChange])
 
   useEffect(() => {
-    if (!shortcut) return
+    const keys = shortcut ? parseShortcut(shortcut) : null
+    if (!keys) return
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === shortcut.toLowerCase()) {
+      if (matchesShortcut(e, keys)) {
         e.preventDefault()
         inputRef.current?.focus()
       }
@@ -241,6 +243,7 @@ export function Omnibox({
           aria-controls={`${baseId}-list`}
           aria-activedescendant={showMenu && !showQuick ? `${baseId}-opt-${active}` : undefined}
           aria-autocomplete="list"
+          aria-keyshortcuts={(shortcut && shortcutAria(shortcut)) || undefined}
           autoComplete="off"
           autoFocus={autoFocus}
           value={value}

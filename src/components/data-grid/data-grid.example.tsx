@@ -39,6 +39,7 @@ export type TenantsGridProps = {
   onSelected?: (ids: string[]) => void
   initialStatuses?: Status[]
   initialTerms?: FilterTerm[]
+  searchShortcut?: DataGridProps<Tenant>['searchShortcut']
 }
 
 /** The tenants list, wired end to end. */
@@ -59,6 +60,7 @@ export function TenantsGrid({
   onSelected,
   initialStatuses = [],
   initialTerms = [],
+  searchShortcut,
 }: TenantsGridProps) {
   const [terms, setTerms] = useState<FilterTerm[]>(initialTerms)
   const [statuses, setStatuses] = useState<Status[]>(initialStatuses)
@@ -142,6 +144,7 @@ export function TenantsGrid({
   return (
     <DataGrid
       searchLabel="Search and filter tenants"
+      searchShortcut={searchShortcut}
       caption="Tenants"
       columns={COLUMNS}
       // Sized so every header and date fits beside a docked panel; a narrower

@@ -276,3 +276,42 @@ test.describe('DataGrid, states', () => {
     await expect(page.getByText('Try again pressed 1×')).toBeVisible()
   })
 })
+
+test.describe('DataGrid, the search shortcut', () => {
+  const platforms = [
+    ['Win32', 'Ctrl+K', 'Control+k'],
+    ['MacIntel', '⌘K', 'Meta+k'],
+  ] as const
+
+  for (const [platform, label, keys] of platforms) {
+    test(`on ${platform} the badge says ${label}, and that key jumps to the search box`, async ({
+      story,
+      page,
+    }) => {
+      await page.addInitScript((name) => {
+        Object.defineProperty(Navigator.prototype, 'platform', { get: () => name })
+      }, platform)
+      await story.open(id('everything'))
+      await expect(page.getByText(label, { exact: true })).toBeVisible()
+      // The listener is attached just after the first paint, so keep pressing until it is there.
+      await expect(async () => {
+        await page.keyboard.press(keys)
+        await expect(search(page)).toBeFocused({ timeout: 300 })
+      }).toPass()
+    })
+  }
+
+  test('searchShortcut="/" jumps on a slash, and a slash typed in the box stays text', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('search-shortcut'))
+    await expect(page.getByText('/', { exact: true })).toBeVisible()
+    await expect(async () => {
+      await page.keyboard.press('/')
+      await expect(search(page)).toBeFocused({ timeout: 300 })
+    }).toPass()
+    await page.keyboard.type('a/b')
+    await expect(search(page)).toHaveValue('a/b')
+  })
+})

@@ -368,6 +368,29 @@ describe('Omnibox', () => {
       expect(field()).toHaveFocus()
     })
 
+    it('takes a slash on its own, but leaves it to another field being typed in', () => {
+      render(
+        <>
+          <input aria-label="Notes" />
+          <Host shortcut="/" />
+        </>,
+      )
+      fireEvent.keyDown(document.body, { key: '/' })
+      expect(field()).toHaveFocus()
+      const notes = screen.getByRole('textbox', { name: 'Notes' })
+      notes.focus()
+      fireEvent.keyDown(notes, { key: '/' })
+      expect(notes).toHaveFocus()
+    })
+
+    it('announces the shortcut on the field, and nothing without one', () => {
+      const { unmount } = render(<Host shortcut="mod+k" />)
+      expect(field()).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K')
+      unmount()
+      render(<Host />)
+      expect(field()).not.toHaveAttribute('aria-keyshortcuts')
+    })
+
     it('ignores the letter alone, and does nothing without one', () => {
       const { unmount } = render(<Host shortcut="k" />)
       fireEvent.keyDown(document, { key: 'k' })

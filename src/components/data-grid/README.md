@@ -42,6 +42,22 @@ A value picked from the data is a term with `exact: true` (its chip says "name
 is"). Filter it as an exact match. Matches come from `rows` by default; pass
 `findMatches` to look through every row, or ask a server, or `false` for none.
 
+### The shortcut to the search box
+
+`searchShortcut` sets the key that jumps to the search box from anywhere on the
+page, and the badge at its right edge says it for the platform in use:
+
+| `searchShortcut`    | Mac      | Windows and Linux | Notes                                                    |
+| ------------------- | -------- | ----------------- | -------------------------------------------------------- |
+| `'mod+k'` (default) | ⌘K       | Ctrl+K            | ⌘ or Ctrl both work, on either.                          |
+| `'/'`               | /        | /                 | Pressed on its own; ignored while typing in a field.     |
+| `'ctrl+shift+f'`    | ⌃⇧F      | Ctrl+Shift+F      | `ctrl`, `alt` (or `option`) and `shift` are spelled out. |
+| `false`             | no badge | no badge          | No shortcut.                                             |
+
+The field also announces it to screen readers with `aria-keyshortcuts`. The same
+syntax works on `Omnibox`'s `shortcut`, and `shortcutLabel` gives the badge text
+for any shortcut.
+
 ## The panel
 
 Unpinned, it floats under the toolbar. Pinned, it is the grid's first column, in
