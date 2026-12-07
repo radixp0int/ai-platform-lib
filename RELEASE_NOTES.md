@@ -3,6 +3,25 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.7.0 — 2026-12-06
+
+- **DataTable and DataGrid loading:** `loading` with rows already on screen is now a refresh.
+  The rows stay as they are, unblurred and in place, while two orange lines run left to right:
+  one under the header, one under the last row. The footer dims and the table is `aria-busy`.
+  With no rows yet (the first load, or a retry after an error) skeleton rows still stand in.
+  Pass `rows={[]}` while the first page loads. The lines sit on the table's own borders, so
+  nothing shifts, and with reduced motion they are lit evenly instead of travelling.
+- **Query libraries and React 19:** `rows={data?.rows ?? []}` with `loading={isFetching}` and
+  TanStack Query's `placeholderData: keepPreviousData` gives placeholders on the first load and
+  the lines between pages; `loading={isPending}` from `useTransition` does the same. Both are in
+  the DataTable README.
+- **Stories:** DataTable has `Refreshing` and `RefreshingDark`, and `Loading` is the first load.
+  The DataGrid States story gains a Refreshing state.
+- **Tokens:** `--loading-line` and `--loading-line-hi` (light and dark), the Tailwind colours
+  `loading-line` and `loading-line-hi`, and the `comet` keyframes behind `animate-comet`.
+- **For forks:** see **v1.6.0 to v1.7.0** in `UPGRADING.md` for the changed `loading` behaviour
+  and the tokens to copy.
+
 ## v1.6.0 — 2026-12-04
 
 - **Toast notifications:** Sonner powers the `Toaster` and `toast` API, with

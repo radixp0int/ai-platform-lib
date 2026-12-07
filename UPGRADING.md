@@ -26,7 +26,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.5.0`        | before v1.5.1   | from **v1.5.0 to v1.5.1**           |
 | `package.json` says `1.5.1`        | before v1.5.2   | from **v1.5.1 to v1.5.2**           |
 | `package.json` says `1.5.2`        | before v1.6.0   | from **v1.5.2 to v1.6.0**           |
-| `package.json` says `1.6.0`        | v1.6.0 or later | **Since v1.6.0**                    |
+| `package.json` says `1.6.0`        | before v1.7.0   | from **v1.6.0 to v1.7.0**           |
+| `package.json` says `1.7.0`        | v1.7.0 or later | **Since v1.7.0**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -295,12 +296,36 @@ for the old bottom placement; Sonner positions it relative to the viewport,
 not a containing panel. For a one-at-a-time message that replaces the previous
 one, pass the same `id` to each `toast` call.
 
-## Since v1.6.0
+## v1.6.0 to v1.7.0
+
+`DataTable` and `DataGrid` no longer replace the rows with skeleton rows when
+`loading` is true and there are rows to show. They keep the rows and run two
+orange lines, one under the header and one under the last row. Skeleton rows are
+now only for a load with no rows: pass `rows={[]}` while the first page loads. A
+host that passed `loading` together with the previous page's rows, and wants
+skeletons there, passes `rows={[]}` too. A host that already passed no rows
+while it loaded changes nothing.
+
+A loading table is also `aria-busy`, and while it refreshes it holds two extra
+`aria-hidden` rows (the lines), one at the end of `thead` and one at the end of
+`tbody`. Tests that find rows by role are unaffected; a test that counts `tr`
+elements during a refresh sees two more.
+
+Copy the new tokens with the components. In `brand/brand.css`, add
+`--loading-line` and `--loading-line-hi` next to `--pill-orange-line`, once in
+the light block and once in the dark one. In `brand/tokens.css`, add
+`--color-loading-line` and `--color-loading-line-hi` to the colours, and
+`--animate-comet` with its `comet` keyframes beside `--animate-shimmer`. A fork
+with its own brand files adds the same two colours and the animation there. The
+component is `src/components/data-table/states/states.tsx` and
+`data-table.tsx`; `DataGrid` needs no change of its own.
+
+## Since v1.7.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.6.0**. At a release, give that section the
+code does, add it under **Since v1.7.0**. At a release, give that section the
 version it led to and start a new one.
