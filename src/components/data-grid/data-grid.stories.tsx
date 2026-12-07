@@ -146,3 +146,10 @@ function StatesHost() {
  * the page never jumps between them.
  */
 export const States: Story = render(<StatesHost />)
+
+/**
+ * `searchShortcut` is the key that jumps to the search box, and the badge says it for the
+ * platform. The default, `mod+k`, reads ⌘K on a Mac and Ctrl+K on Windows. This one is `/`, a
+ * slash on its own, which is ignored while someone is typing in a field. `false` turns it off.
+ */
+export const SearchShortcut: Story = render(<TenantsGrid searchShortcut="/" />)

@@ -79,6 +79,15 @@ export type DataGridLabels = DataTableLabels & {
 export type DataGridProps<T> = Omit<DataTableProps<T>, 'toolbar' | 'labels'> & {
   /** The search box's accessible name. Nothing draws it. */
   searchLabel: string
+  /**
+   * The key that jumps to the search box from anywhere on the page, and the
+   * badge at its right edge. `mod+k` (the default) is ⌘K on a Mac and Ctrl+K on
+   * Windows and Linux, and the badge says which. `/` is a slash on its own, as
+   * many sites use; it is ignored while someone is typing in a field. Modifiers
+   * can be spelled out (`ctrl+shift+f`). `false` turns the shortcut and its
+   * badge off.
+   */
+  searchShortcut?: string | false
 
   /**
    * Everything that can be filtered, as data. The panel draws it, and so do the

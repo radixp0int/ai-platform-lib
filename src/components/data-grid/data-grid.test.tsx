@@ -220,3 +220,32 @@ describe('DataGrid loading', () => {
     expect(screen.getByRole('button', { name: 'Export CSV' })).toBeEnabled()
   })
 })
+
+describe('DataGrid search shortcut', () => {
+  const box = () => screen.getByRole('combobox', { name: 'Search tenants' })
+
+  it('is ⌘K or Ctrl+K by default, and the badge says it for the platform', () => {
+    render(<Host />)
+    // jsdom reports no platform, which reads as Windows or Linux.
+    expect(screen.getByText('Ctrl+K')).toBeInTheDocument()
+    expect(box()).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K')
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    expect(box()).toHaveFocus()
+  })
+
+  it('takes another key from searchShortcut, and draws that in the badge', () => {
+    render(<Host searchShortcut="/" />)
+    expect(screen.getByText('/')).toBeInTheDocument()
+    expect(screen.queryByText('Ctrl+K')).not.toBeInTheDocument()
+    fireEvent.keyDown(document.body, { key: '/' })
+    expect(box()).toHaveFocus()
+  })
+
+  it('turns the shortcut and its badge off with false', () => {
+    render(<Host searchShortcut={false} />)
+    expect(screen.queryByText('Ctrl+K')).not.toBeInTheDocument()
+    expect(box()).not.toHaveAttribute('aria-keyshortcuts')
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    expect(box()).not.toHaveFocus()
+  })
+})

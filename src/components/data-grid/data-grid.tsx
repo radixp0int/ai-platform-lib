@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { shortcutLabel } from '../../lib/keyLabels'
 import { withDefaults } from '../../lib/withDefaults'
 import { Button } from '../../primitives/button'
 import { FilterChip } from '../../primitives/filter-chip'
@@ -52,6 +53,7 @@ const kbd =
  */
 export function DataGrid<T>({
   searchLabel,
+  searchShortcut = 'mod+k',
   fields = [],
   terms = [],
   onTermsChange,
@@ -290,8 +292,15 @@ export function DataGrid<T>({
             onValueChange={setDraft}
             chips={chips}
             groups={groups}
-            shortcut="k"
-            suffix={<kbd className={kbd}>⌘K</kbd>}
+            shortcut={searchShortcut || undefined}
+            // The field announces the shortcut itself (aria-keyshortcuts), so the badge is for the eye.
+            suffix={
+              searchShortcut ? (
+                <kbd aria-hidden="true" className={kbd}>
+                  {shortcutLabel(searchShortcut)}
+                </kbd>
+              ) : undefined
+            }
             onRemoveLast={() => chipSpecs[chipSpecs.length - 1]?.remove()}
             onMenuChange={(shown) => {
               if (shown && !pinned) setOpen(false)
