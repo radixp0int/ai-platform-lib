@@ -452,8 +452,20 @@ export const RowActionMenuOpenDark: Story = {
   play: openFirstMenu,
 }
 
-/** Skeleton rows keep the header and frame; match `skeletonRows` to the page size. */
-export const Loading: Story = { args: { loading: true, skeletonRows: 6 } }
+/**
+ * The first load: nothing to show yet, so skeleton rows keep the header and frame. Match
+ * `skeletonRows` to the page size.
+ */
+export const Loading: Story = { args: { rows: [], loading: true, skeletonRows: 6 } }
+
+/**
+ * A refresh: the rows are already on screen, so they stay, unblurred and in place, while two
+ * orange lines run left to right, one under the header and one under the last row. The footer
+ * dims, and the table is `aria-busy`.
+ */
+export const Refreshing: Story = { args: { loading: true } }
+
+export const RefreshingDark: Story = { ...Refreshing, globals: { mode: 'dark' } }
 
 /** Nothing yet: it says so at full height, and offers the next step with `emptyAction`. */
 export const Empty: Story = {

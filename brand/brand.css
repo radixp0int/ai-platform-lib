@@ -227,6 +227,11 @@
   --pill-orange-fg: oklch(48% 0.15 55);
   --pill-orange-surface: oklch(92% 0.07 65);
   --pill-orange-line: oklch(65% 0.16 55);
+  /* The two lines that run along a table which is loading with its rows still on
+     screen. A notch deeper than the orange pill's line, so a 2px stroke holds 3:1
+     on a white panel. The brighter one is the head of the light. */
+  --loading-line: oklch(62% 0.17 52);
+  --loading-line-hi: oklch(72% 0.18 58);
   --pill-yellow-fg: oklch(43% 0.11 90);
   --pill-yellow-surface: oklch(94% 0.09 95);
   --pill-yellow-line: oklch(72% 0.15 90);
@@ -387,6 +392,8 @@
   --pill-orange-fg: oklch(82% 0.12 65);
   --pill-orange-surface: color-mix(in oklab, oklch(72% 0.15 55) 18%, var(--panel-solid));
   --pill-orange-line: oklch(69% 0.14 55);
+  --loading-line: oklch(76% 0.165 58);
+  --loading-line-hi: oklch(86% 0.13 72);
   --pill-yellow-fg: oklch(86% 0.12 95);
   --pill-yellow-surface: color-mix(in oklab, oklch(80% 0.14 95) 18%, var(--panel-solid));
   --pill-yellow-line: oklch(76% 0.13 90);

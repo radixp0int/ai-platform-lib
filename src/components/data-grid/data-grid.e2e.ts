@@ -218,7 +218,7 @@ test.describe('DataGrid, export', () => {
 })
 
 test.describe('DataGrid, states', () => {
-  const states = ['Loading', 'Nothing yet', 'No match', 'Error'] as const
+  const states = ['Loading', 'Refreshing', 'Nothing yet', 'No match', 'Error'] as const
 
   for (const name of states) {
     test(`${name} keeps the rows area at least 22rem tall`, async ({ story, page }) => {
@@ -229,6 +229,27 @@ test.describe('DataGrid, states', () => {
       expect(body.height - head.height).toBeGreaterThanOrEqual(22 * 16 - 1)
     })
   }
+
+  test('loading is placeholders, and refreshing keeps the rows and runs two lines', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('states'))
+    const lines = page.locator('[data-loading-line]')
+    await page.getByRole('button', { name: 'Loading', exact: true }).click()
+    await expect(table(page)).toHaveAttribute('aria-busy', 'true')
+    await expect(lines).toHaveCount(0)
+    await expect(table(page).getByText('Bayshore Foods')).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Refreshing', exact: true }).click()
+    await expect(table(page)).toHaveAttribute('aria-busy', 'true')
+    await expect(lines).toHaveCount(2)
+    await expect(table(page).getByText('Bayshore Foods')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Nothing yet', exact: true }).click()
+    await expect(lines).toHaveCount(0)
+    await expect(table(page)).not.toHaveAttribute('aria-busy')
+  })
 
   test('nothing yet offers the host’s action', async ({ story, page }) => {
     await story.open(id('states'))

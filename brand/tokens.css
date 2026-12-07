@@ -109,6 +109,8 @@
   --color-pill-red-fg: var(--pill-red-fg);
   --color-pill-red-surface: var(--pill-red-surface);
   --color-pill-red-line: var(--pill-red-line);
+  --color-loading-line: var(--loading-line);
+  --color-loading-line-hi: var(--loading-line-hi);
 
   /* raw ramps — escape hatch; components should prefer the names above */
   --color-brand-50: var(--brand-50);
@@ -144,6 +146,7 @@
   --animate-orb-talk: orb-talk 0.9s ease-in-out infinite;
   --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-comet: comet 1.6s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
 
   @keyframes orb-drift {
     0%,
@@ -181,6 +184,17 @@
     }
     to {
       background-position: -200% center;
+    }
+  }
+  /* A light that crosses a 2px line. It is 36% as long as the line, so it starts wholly off
+     the left edge (-100% of its own width) and ends wholly off the right: 100% / 36% is 278%
+     to reach the right edge, 290% to clear it. The table's loading lines use it. */
+  @keyframes comet {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(290%);
     }
   }
 }

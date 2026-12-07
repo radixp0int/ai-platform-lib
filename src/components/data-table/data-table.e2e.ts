@@ -116,7 +116,7 @@ test.describe('DataTable', () => {
     expect((await pill.boundingBox())!.height).toBeLessThanOrEqual(24)
   })
 
-  test('loading keeps the columns and swaps only the rows for placeholders', async ({
+  test('the first load keeps the columns and swaps only the rows for placeholders', async ({
     story,
     page,
   }) => {
@@ -124,6 +124,84 @@ test.describe('DataTable', () => {
     const table = page.getByRole('table')
     await expect(table.getByRole('columnheader')).toHaveCount(6)
     await expect(table.getByRole('cell').first()).toBeEmpty()
+    await expect(table).toHaveAttribute('aria-busy', 'true')
+    await expect(page.locator('[data-loading-line]')).toHaveCount(0)
+  })
+
+  test.describe('a refresh', () => {
+    const lines = (page: Page) => ({
+      top: page.locator('[data-loading-line="top"]'),
+      bottom: page.locator('[data-loading-line="bottom"]'),
+    })
+
+    test('keeps the rows, unblurred, with a line under the header and one under the last row', async ({
+      story,
+      page,
+    }) => {
+      await story.open('components-datatable--refreshing')
+      const table = page.getByRole('table')
+      await expect(table).toHaveAttribute('aria-busy', 'true')
+      await expect(table.getByRole('row')).toHaveCount(7) // header and six tenants, not the lines
+      await expect(table.getByText('Crestview Builders')).toBeVisible()
+      const look = (locator: Locator) =>
+        locator.evaluate((el) => {
+          const s = getComputedStyle(el)
+          return { filter: s.filter, opacity: s.opacity }
+        })
+      for (const part of [table, table.locator('tbody')]) {
+        expect(await look(part)).toEqual({ filter: 'none', opacity: '1' })
+      }
+
+      const header = (await table.locator('thead tr').first().boundingBox())!
+      const rows = await table.locator('tbody tr[data-open]').all()
+      const last = (await rows.at(-1)!.boundingBox())!
+      const frame = (await table.boundingBox())!
+      const { top, bottom } = lines(page)
+      const [topBox, bottomBox] = [(await top.boundingBox())!, (await bottom.boundingBox())!]
+      // Two pixels each, ending where the header and the last row end, as wide as the table.
+      expect(topBox.height).toBe(2)
+      expect(Math.abs(topBox.y + topBox.height - (header.y + header.height))).toBeLessThanOrEqual(2)
+      expect(Math.abs(bottomBox.y + bottomBox.height - (last.y + last.height))).toBeLessThanOrEqual(
+        2,
+      )
+      for (const line of [topBox, bottomBox]) expect(line.width).toBeCloseTo(frame.width, 0)
+    })
+
+    test('the light crosses the line, and stands still with reduced motion', async ({
+      story,
+      page,
+    }) => {
+      await story.open('components-datatable--refreshing')
+      const light = lines(page).top.locator('span')
+      const read = () =>
+        light.evaluate((el) => {
+          const s = getComputedStyle(el)
+          return { animation: s.animationName, width: el.getBoundingClientRect().width }
+        })
+      const line = (await lines(page).top.boundingBox())!
+
+      // The tests run with reduced motion: no travel, the whole line lit.
+      const still = await read()
+      expect(still.animation).toBe('none')
+      expect(still.width).toBeCloseTo(line.width, 0)
+
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await expect.poll(async () => (await read()).animation).toBe('comet')
+      // A short light, about the length of a third of the line.
+      expect((await read()).width).toBeCloseTo(line.width * 0.36, 0)
+    })
+
+    test('is brighter in dark mode, and the rows are as readable', async ({ story, page }) => {
+      const gradient = () =>
+        lines(page)
+          .top.locator('span')
+          .evaluate((el) => getComputedStyle(el).backgroundImage)
+      await story.open('components-datatable--refreshing', { mode: 'light' })
+      const light = await gradient()
+      await story.open('components-datatable--refreshing', { mode: 'dark' })
+      expect(await gradient()).not.toBe(light)
+      await expect(page.getByRole('table').getByText('Crestview Builders')).toBeVisible()
+    })
   })
 
   test('empty says so inside the table', async ({ story, page }) => {

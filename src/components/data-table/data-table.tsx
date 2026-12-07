@@ -23,7 +23,7 @@ import {
   toggleAll as toggleAllOnPage,
   toggleSelection,
 } from './selection'
-import { SkeletonRows, StateRow } from './states'
+import { LoadingLine, SkeletonRows, StateRow } from './states'
 import { DEFAULT_TABLE_LABELS, HEADER_HEIGHT, MIN_BODY_HEIGHT, selectionLabel } from './labels'
 import { ROW_TONE_EDGE } from './row-tone'
 import type { Column, DataTableLabels, DataTableProps } from './types'
@@ -233,6 +233,12 @@ export function DataTableView<T>({
 
   const floor = minBodyHeight === 'none' ? undefined : minBodyHeight
 
+  // Loading with rows on screen is a refresh: they stay exactly as they are, and two lines
+  // run (`LoadingLine`). With nothing to keep, or after an error, there is nothing to leave
+  // standing, so placeholders hold the frame. Either way the table says it is busy.
+  const placeholders = loading && (Boolean(error) || rows.length === 0)
+  const refreshing = loading && !placeholders
+
   const message = () => {
     if (error) {
       return (
@@ -301,6 +307,7 @@ export function DataTableView<T>({
       >
         <table
           ref={tableRef}
+          aria-busy={loading || undefined}
           className="w-full table-fixed border-collapse text-left"
           style={minWidth === 'none' ? undefined : { minWidth }}
         >
@@ -393,10 +400,11 @@ export function DataTableView<T>({
                   </th>
                 ))}
             </tr>
+            {refreshing && <LoadingLine edge="top" colSpan={visibleCols} />}
           </thead>
 
           <tbody>
-            {loading && (
+            {placeholders && (
               <SkeletonRows
                 rows={skeletonRows}
                 columns={totalCols}
@@ -410,7 +418,7 @@ export function DataTableView<T>({
 
             {!loading && (error || rows.length === 0) && message()}
 
-            {!loading &&
+            {!placeholders &&
               !error &&
               rows.map((row) => {
                 const id = rowId(row)
@@ -580,6 +588,8 @@ export function DataTableView<T>({
                   </Fragment>
                 )
               })}
+
+            {refreshing && <LoadingLine edge="bottom" colSpan={visibleCols} />}
           </tbody>
         </table>
       </div>

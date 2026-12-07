@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { StrictMode, useState, useTransition } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { DataTable } from './data-table'
 import { ROW_TONE_EDGE, type RowTone } from './row-tone'
@@ -397,5 +398,171 @@ describe('DataTable rowTone', () => {
     expect(rowOf('Plain run').className).toContain('shadow-[inset_3px_0_0_var(--brand-solid)]')
     const panel = screen.getByText('Detail for Plain run').closest('tr')!
     expect(panel.className).toContain('shadow-[inset_3px_0_0_var(--brand-solid)]')
+  })
+})
+
+describe('DataTable loading', () => {
+  const lines = (container: HTMLElement) => container.querySelectorAll('[data-loading-line]')
+
+  it('keeps its rows while it refreshes, with a line under the header and one under the last row', () => {
+    const { container } = table({ loading: true })
+    for (const run of ROWS) expect(screen.getByText(run.name)).toBeInTheDocument()
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+    expect(lines(container)).toHaveLength(2)
+    expect(container.querySelector('thead [data-loading-line="top"]')).not.toBeNull()
+    expect(
+      container.querySelector('tbody > tr:last-child [data-loading-line="bottom"]'),
+    ).not.toBeNull()
+  })
+
+  it('keeps the lines out of the accessibility tree, so the rows count as they did', () => {
+    const { container } = table({ loading: true })
+    // The header and the three runs, and nothing for the two lines.
+    expect(screen.getAllByRole('row')).toHaveLength(1 + ROWS.length)
+    const hidden = container.querySelectorAll('tr[aria-hidden="true"]')
+    expect(hidden).toHaveLength(2)
+    for (const row of hidden) expect(row.querySelector('[data-loading-line]')).not.toBeNull()
+  })
+
+  it('does not blur, fade or cover the rows it keeps', () => {
+    table({ loading: true })
+    for (const run of ROWS) {
+      const row = rowOf(run.name)
+      expect(row.className).not.toMatch(/blur|opacity|pointer-events-none/)
+    }
+  })
+
+  it('draws placeholders instead when there are no rows yet', () => {
+    const { container } = table({ rows: [], loading: true, skeletonRows: 3 })
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+    expect(lines(container)).toHaveLength(0)
+    // The header and three placeholder rows.
+    expect(screen.getAllByRole('row')).toHaveLength(1 + 3)
+    expect(screen.queryByText('Nothing here yet')).not.toBeInTheDocument()
+  })
+
+  it('draws placeholders rather than the old rows when a load follows an error', () => {
+    const { container } = table({ loading: true, error: true, skeletonRows: 2 })
+    expect(screen.queryByText('Plain run')).not.toBeInTheDocument()
+    expect(lines(container)).toHaveLength(0)
+    expect(screen.getAllByRole('row')).toHaveLength(1 + 2)
+  })
+
+  it('shows neither lines nor a busy table once it has loaded', () => {
+    const { container } = table()
+    expect(lines(container)).toHaveLength(0)
+    expect(screen.getByRole('table')).not.toHaveAttribute('aria-busy')
+  })
+
+  it('spans the lines across the columns that are showing', () => {
+    const { container } = table({ loading: true })
+    for (const cell of container.querySelectorAll('tr[aria-hidden="true"] td')) {
+      expect(cell).toHaveAttribute('colspan', '1')
+    }
+  })
+})
+
+describe('DataTable loading, driven by a query or a transition', () => {
+  const lines = (container: HTMLElement) => container.querySelectorAll('[data-loading-line]')
+  const pageOne: Row[] = [
+    { id: 'a', name: 'First run' },
+    { id: 'b', name: 'Second run' },
+  ]
+  const pageTwo: Row[] = [{ id: 'c', name: 'Third run' }]
+  const view = (rows: Row[], loading: boolean) => (
+    <DataTable caption="Runs" columns={COLUMNS} rows={rows} rowId={(r) => r.id} loading={loading} />
+  )
+
+  it('follows a query that keeps its previous data: placeholders, rows, lines, rows', () => {
+    // The first load: `rows={data?.rows ?? []}` and `loading={isFetching}`.
+    const { container, rerender } = render(view([], true))
+    expect(lines(container)).toHaveLength(0)
+    expect(screen.queryByText('First run')).not.toBeInTheDocument()
+
+    // The result lands.
+    rerender(view(pageOne, false))
+    const first = screen.getByText('First run')
+    expect(lines(container)).toHaveLength(0)
+
+    // The next page is requested. `keepPreviousData` leaves page one in `data`, and
+    // `isFetching` is true again.
+    rerender(view(pageOne, true))
+    expect(lines(container)).toHaveLength(2)
+    // The same rows, not redrawn, so there is no flash between the two states.
+    expect(screen.getByText('First run')).toBe(first)
+
+    // Page two lands.
+    rerender(view(pageTwo, false))
+    expect(screen.getByText('Third run')).toBeInTheDocument()
+    expect(screen.queryByText('First run')).not.toBeInTheDocument()
+    expect(lines(container)).toHaveLength(0)
+  })
+
+  it('keeps the rows readable and the controls working while the lines run', async () => {
+    const user = userEvent.setup()
+    const onSortChange = vi.fn()
+    const { container } = render(
+      <DataTable
+        caption="Runs"
+        columns={[{ id: 'name', header: 'Run', cell: (r: Row) => r.name, sortKey: 'name' }]}
+        rows={pageOne}
+        rowId={(r) => r.id}
+        loading
+        onSortChange={onSortChange}
+      />,
+    )
+    expect(lines(container)).toHaveLength(2)
+    // Nothing covers the table: it can still be sorted, so a second request replaces the first.
+    await user.click(within(screen.getByRole('columnheader', { name: /Run/ })).getByRole('button'))
+    expect(onSortChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('draws the lines once under StrictMode', () => {
+    const { container } = render(<StrictMode>{view(pageOne, true)}</StrictMode>)
+    expect(lines(container)).toHaveLength(2)
+  })
+
+  it('works with a React 19 async transition: the old rows stay while it is pending', async () => {
+    function TransitionHost({ load }: { load: () => Promise<Row[]> }) {
+      const [rows, setRows] = useState(pageOne)
+      const [pending, startTransition] = useTransition()
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() =>
+              startTransition(async () => {
+                const next = await load()
+                // An update after an `await` needs a transition of its own.
+                startTransition(() => setRows(next))
+              })
+            }
+          >
+            Next page
+          </button>
+          {view(rows, pending)}
+        </>
+      )
+    }
+
+    const user = userEvent.setup()
+    let land!: (rows: Row[]) => void
+    const load = vi.fn(
+      () =>
+        new Promise<Row[]>((resolve) => {
+          land = resolve
+        }),
+    )
+    const { container } = render(<TransitionHost load={load} />)
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+
+    await waitFor(() => expect(lines(container)).toHaveLength(2))
+    expect(screen.getByText('First run')).toBeInTheDocument()
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+
+    await act(async () => land(pageTwo))
+    await waitFor(() => expect(screen.getByText('Third run')).toBeInTheDocument())
+    expect(lines(container)).toHaveLength(0)
+    expect(screen.getByRole('table')).not.toHaveAttribute('aria-busy')
   })
 })
