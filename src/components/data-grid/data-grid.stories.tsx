@@ -103,6 +103,7 @@ export const PickOne: Story = render(<PickOneHost />)
 const STATES = [
   { value: 'rows', label: 'Rows' },
   { value: 'loading', label: 'Loading' },
+  { value: 'refreshing', label: 'Refreshing' },
   { value: 'empty', label: 'Nothing yet' },
   { value: 'nomatch', label: 'No match' },
   { value: 'error', label: 'Error' },
@@ -123,8 +124,9 @@ function StatesHost() {
       <TenantsGrid
         // A fresh host for each state, so "No match" starts from its filter.
         key={state}
-        rows={state === 'empty' ? [] : undefined}
-        loading={state === 'loading'}
+        // Loading is the first load, with no rows yet; Refreshing keeps the rows it has.
+        rows={state === 'empty' || state === 'loading' ? [] : undefined}
+        loading={state === 'loading' || state === 'refreshing'}
         error={state === 'error'}
         onRetry={() => setRetries((n) => n + 1)}
         emptyAction={<AddTenant />}
@@ -139,7 +141,8 @@ function StatesHost() {
 }
 
 /**
- * Loading, nothing yet, no match and an error, in one frame at one height
- * (`minBodyHeight`, 22rem), so the page never jumps between them.
+ * Loading (the first load, as skeleton rows), refreshing (rows kept, two orange lines running),
+ * nothing yet, no match and an error, in one frame at one height (`minBodyHeight`, 22rem), so
+ * the page never jumps between them.
  */
 export const States: Story = render(<StatesHost />)

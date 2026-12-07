@@ -74,3 +74,10 @@ left out; leave out `onSizeChange` to hide rows per page. It dims while
 The rows area is never shorter than `minBodyHeight` (`22rem`), so loading,
 nothing yet (`emptyAction`), no match (filters on, listed as chips with Clear
 all) and an error (`error`, `onRetry`) all keep the same frame.
+
+`loading` with no rows yet (the first load) draws skeleton rows. With rows on screen
+(a refresh after a filter, sort or page change) they stay as they are, unblurred, and two
+orange lines run left to right, one under the header and one under the last row.
+With TanStack Query, `rows={data?.rows ?? []}` and `loading={isFetching}` give both, and
+`placeholderData: keepPreviousData` keeps the old rows up between pages. The DataTable README has
+that and the React 19 `useTransition` version.

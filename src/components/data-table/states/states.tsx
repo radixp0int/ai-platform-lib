@@ -2,6 +2,36 @@ import type { ReactNode } from 'react'
 import { IconTile } from '../../../primitives/icon-tile'
 
 /**
+ * One of the two lines for a table that is loading with its rows still on screen: one
+ * under the header, one under the last row, each carrying a short orange light from left
+ * to right. The rows stay as they were, readable and in place; the lines say they are
+ * being refreshed without dimming, blurring or moving any of them. With no rows to keep,
+ * `SkeletonRows` stand in instead.
+ *
+ * Drawn as a row with no height, hidden from assistive tech, that the line hangs above:
+ * put the first at the end of `thead` and the second at the end of `tbody`, and each
+ * sits on the border above it, wherever that is, and as wide as the table. Nothing
+ * shifts when they appear. The table says it is busy with `aria-busy`; this is
+ * decoration.
+ *
+ * With reduced motion the light does not travel: the line is lit evenly and softly.
+ */
+export function LoadingLine({ edge, colSpan }: { edge: 'top' | 'bottom'; colSpan: number }) {
+  return (
+    <tr aria-hidden="true" className="h-0">
+      <td colSpan={colSpan} className="relative h-0 p-0">
+        <span
+          data-loading-line={edge}
+          className="pointer-events-none absolute inset-x-0 bottom-full h-0.5 overflow-hidden bg-loading-line/18 transition-opacity duration-200 starting:opacity-0"
+        >
+          <span className="absolute inset-y-0 left-0 w-[36%] animate-comet bg-linear-to-r from-transparent via-loading-line via-78% to-loading-line-hi motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-60" />
+        </span>
+      </td>
+    </tr>
+  )
+}
+
+/**
  * Loading keeps the frame and the column widths — only the cell contents go
  * grey. Swapping the whole table for a spinner throws away the one thing the
  * reader already knows (where the columns are) and makes every load feel like

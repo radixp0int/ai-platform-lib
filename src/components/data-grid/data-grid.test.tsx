@@ -183,3 +183,40 @@ describe('DataGrid rowTone', () => {
     expect(screen.getByText('Marcus Webb').closest('tr')).not.toHaveAttribute('data-tone')
   })
 })
+
+describe('DataGrid loading', () => {
+  const lines = (container: HTMLElement) => container.querySelectorAll('[data-loading-line]')
+
+  it('keeps the rows it has while it refreshes, and runs the two lines', () => {
+    const { container } = render(<Host loading />)
+    for (const row of ROWS) expect(screen.getByText(row.name)).toBeInTheDocument()
+    expect(lines(container)).toHaveLength(2)
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('draws placeholders on a first load: no rows and no lines', () => {
+    const { container } = render(<Host rows={[]} loading skeletonRows={3} />)
+    expect(lines(container)).toHaveLength(0)
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+    // The header and three placeholder rows.
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 3)
+  })
+
+  it('does not say nothing matches while the answer is still on its way', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Host />)
+    await user.type(screen.getByRole('combobox'), 'zebra{Enter}')
+    expect(screen.getByText('Nothing matches')).toBeInTheDocument()
+    // The filter is on and no row has come back yet: that is a load, not an answer.
+    rerender(<Host loading />)
+    expect(screen.queryByText('Nothing matches')).not.toBeInTheDocument()
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('keeps export off while it loads, and turns it back on after', () => {
+    const { rerender } = render(<Host exportFormats={['csv']} onExport={vi.fn()} loading />)
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeDisabled()
+    rerender(<Host exportFormats={['csv']} onExport={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeEnabled()
+  })
+})
