@@ -3,6 +3,126 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.8.0 — 2026-12-08
+
+- **Charts in chat, without a UI protocol:** charts are plain fences in an answer's Markdown,
+  so any model that writes Markdown can send one. A new ` ```chart ` fence holds one JSON
+  object with a `type`, drawn by the library's own charts: `"heatmap"` (`rows`, `columns`,
+  `values[row][column]`), `"column"` or `"bar"` (`labels`, then `values`, or up to six
+  `series` that stack; an optional `line` over the bars on the same axis; or
+  `"horizontal": true` for one series on its side), `"line"` (`labels`, then `values` or
+  up to three `series`, and an optional `domain`), `"area"` (like a line: one shaded, or
+  up to six that stack), `"pie"` or `"donut"` (`labels` and `values`) and `"scatter"`
+  (`points` of `x`, `y` and an optional `label`, or up to three `series` of them, with an
+  optional `title` and `unit` for each axis). Each takes an optional `title`, and all but
+  the scatter plot a `unit`. A ` ```mermaid ` XY chart still draws, as a plain picture.
+  **Chat/Charts** shows each one as it sits in an answer.
+- **JSON in chat:** a ` ```json ` fence in an answer shows in a read-only `CodeEditor`:
+  keys, strings and numbers coloured, line numbers, Find, and a copy button in its header.
+  It isn't checked for errors, since an answer may show an excerpt, and a long one scrolls
+  inside the block. Other languages stay a plain code block.
+- **`ChartBlock`:** draws a ` ```chart ` fence in the diagram block's frame, with
+  Table and Source views and a copy button. It holds a placeholder until the fence closes.
+  Bars and lines get tidy gridlines, a tooltip with the unit, and a key once there are two
+  series: stacked bars and areas in the series colours, lines by their dash. Source that
+  would draw a wrong chart — a row shorter than its labels, a bar or area below zero, a line
+  outside its `domain`, a pie part named twice, a point missing a number, more series than
+  the chart tells apart (three lines or scatter series, six layers of a stack) — is shown
+  as source, with one plain sentence. Source with nothing to draw keeps its frame and says
+  so, in the chart's place and the table's. New labels: `other` names a pie's folded parts,
+  `empty` the empty state.
+- **`PieChart`:** one whole split into its parts, as a pie or a donut with the total in the
+  middle. Largest first, clockwise from the top, each in the next series colour with a
+  hairline gap between slices; past six, the smallest fold into a grey
+  "Other". A key gives each part's amount and share, each slice has a tooltip, and the
+  arrow keys step through them.
+- **`ScatterChart`:** two measures of the same things, one dot a thing, on two numeric axes
+  with optional titles. Up to three series, each in its own series colour and shape
+  (circle, square, diamond), keyed once there are two. Each dot is a 24px target with a
+  tooltip naming it and giving both values; the arrow keys step through the points from
+  left to right.
+- **`LineChart` stacked:** optional `stacked` piles the series into bands from zero, each
+  in its own `color` or the next series colour, with a hairline gap between them. The
+  read-out lists them top down and adds their total (`totalLabel`).
+- **Series colours:** ten categorical colours, `--color-series-1` to `-10`, each stepped
+  for light and for dark, in a fixed order checked for colour-blind readers (every
+  adjacent pair, on white, navy and graphite), and `--color-series-other`, a grey for what
+  is left over. A brand sets `--series-1` to `-10` and `--series-other` to change them.
+  `ColumnChart` stacks and `LineChart` stacks take them by default. `BarList`'s and
+  `SplitBar`'s rest rows use the Other grey, which, unlike the line colour they used
+  before, is still visible in dark mode.
+- **`ChartKit`:** the pieces every chart is built from, so they look and behave alike:
+  `SERIES_COLORS` and `seriesColor(k)`, `OTHER_COLOR`, `Swatch` (a block, dot, diamond or
+  dashed line), `ChartKey`, `TipTitle` and `TipRow` for tooltips, `ChartEmpty`, `ChartLive`
+  (the spoken tooltip), `GapMask` (a real gap between touching slices or bands, which
+  shows whatever the chart sits on), and `stepThrough` for arrow keys. Gaps and rings that
+  must be painted use `--color-chart-surface`, which a frame with its own background can
+  set; the chart block's figure does. Also `useBox` (an element's measured size),
+  `useLabelStep` with `LabelProbe` (labels thinned to fit, once the heatmap's own), and
+  `drawnHeight`.
+- **Charts that fill their parent:** `ColumnChart`, `LineChart` and `ScatterChart` take
+  `height="fill"`, and `PieChart` `size="fill"`. The plot grows into whatever the parent's
+  height leaves after the key and the labels, and is drawn to it, so a dashboard tile or a
+  grid row sets a chart's height instead of a number. The parent needs a height of its
+  own; a filled plot is never shorter than 96px. A filled pie is the biggest its box
+  holds beside its key, and puts the key underneath in a box narrower than 28rem.
+  ChartKit's Fill story is a dashboard with sliders for its tiles' height and width.
+- **Charts on tablets:** a tap shows a mark's tooltip and leaves it up when the finger
+  lifts, since a tablet has no hover; the next tap moves it, and a tap outside the chart
+  puts it away. A finger drawn sideways along a `LineChart` reads along it, while up and
+  down still scroll the page. Every chart is tested at 1024×768, 768×1024 and a small
+  tablet's 600×960, for labels that run together or past the chart, and by touch.
+- **Compact charts:** a chart narrower than 24rem (a small tablet's column, a split view, a
+  narrow tile) or inside a compact UI (`UiSizeProvider value="compact"`, as the chat widget
+  sets) draws compact: shorter when it is given no height (`ColumnChart` 128px,
+  `LineChart` 140, `ScatterChart` 176, a pie 136, heatmap cells 20), with its columns, key
+  and pie closer together and the chart block's padding tighter. No text gets smaller than
+  11px. Given a height, a chart keeps it.
+- **Chart labels thinned to fit:** `ColumnChart` and `LineChart` measure their labels as
+  the heatmap does and leave some out, keeping the last, when they would run together in
+  a narrow chart. Before, seven or fewer were all written however narrow the chart. A
+  column chart's last label, if wider than its column, now ends at the chart's edge
+  rather than past it.
+- **Empty states:** every chart — `ColumnChart`, `LineChart`, `Heatmap`, `PieChart`,
+  `ScatterChart`, `BarList`, `SplitBar` — shows an empty state when it has nothing to draw:
+  the chart's height kept, its name kept for a screen reader, and one sentence, `No data to
+show` unless given its own `empty`.
+- **`Heatmap`:** a grid shaded in one hue, darker for more in light mode and brighter in
+  dark. A scale names its two ends; `domain` pins them. A missing cell is an empty outline,
+  each cell has a tooltip that stays inside the chart, and the arrow keys move between
+  cells.
+- **`SourceFigure`:** the figure `MermaidBlock` and `ChartBlock` now share — caption, copy
+  button, Source and other views, a fixed-size placeholder while pending, and one plain
+  sentence with the source when it fails. A host can put its own fence in one.
+- **Charts share their tooltip:** `ColumnChart` and `Heatmap` take hover, keyboard stepping
+  and the in-bounds tooltip from one hook, and `LineChart` draws the same tooltip box.
+  Nothing a reader sees changes.
+- **`ColumnChart` axis:** optional `ticks` (gridlines from zero; the last is the top) and
+  `format` (how the axis writes them). A stacked tooltip groups its digits.
+- **`ColumnChart` line:** optional `line` (a `LineSeries`) draws a line over the columns on
+  the same axis, a point over the middle of each, in `--color-ink-strong` unless it has a
+  `color`, with a ring of the surface where it crosses a column. It joins the key, the axis
+  and the default stacked tooltip, and a marker shows its point for the column in focus.
+  Single columns take a `name` for the key. ChartKit's `DASH` holds the dash patterns.
+- **`LineChart` read-out:** optional `readout`, for a tooltip that says more than the axis,
+  such as the unit.
+- **`LineChart` line colours:** a series takes an optional `color` (any CSS colour; the
+  accent by default) for its line, markers and key, and `LineKey` takes one too. In a
+  ` ```chart ` fence a line can ask for `"color": "green"` (a target) or `"red"` (a limit),
+  drawn in the theme's success or danger colour; it keeps its dash, so colour is never the
+  only difference.
+- **`MermaidBlock` stories:** class, state and entity relationship diagrams, the four XY
+  chart forms, and a pie chart, which it can't draw, shown as source.
+- **Simulated chat:** asking for a chart, graph or heatmap plays an answer with a heatmap
+  and two lines, both ` ```chart ` fences.
+- **`DataGrid` search shortcut:** `searchShortcut` (default `mod+k`) sets the key that jumps
+  to the search box, and its badge says it for the platform in use: ⌘K on a Mac, Ctrl+K on
+  Windows and Linux. `/` is a slash on its own, ignored while someone types in a field, and
+  `false` turns the shortcut and badge off. `Omnibox`'s `shortcut` reads the same syntax (a
+  lone letter still means ⌘/Ctrl with it) and announces itself with `aria-keyshortcuts`.
+  `parseShortcut`, `matchesShortcut`, `shortcutLabel` and `shortcutAria` are public, for a
+  host drawing its own badge.
+
 ## v1.7.0 — 2026-12-06
 
 - **DataTable and DataGrid loading:** `loading` with rows already on screen is now a refresh.

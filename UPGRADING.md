@@ -27,7 +27,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.5.1`        | before v1.5.2   | from **v1.5.1 to v1.5.2**           |
 | `package.json` says `1.5.2`        | before v1.6.0   | from **v1.5.2 to v1.6.0**           |
 | `package.json` says `1.6.0`        | before v1.7.0   | from **v1.6.0 to v1.7.0**           |
-| `package.json` says `1.7.0`        | v1.7.0 or later | **Since v1.7.0**                    |
+| `package.json` says `1.7.0`        | before v1.8.0   | from **v1.7.0 to v1.8.0**           |
+| `package.json` says `1.8.0`        | v1.8.0 or later | **Since v1.8.0**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -320,12 +321,47 @@ with its own brand files adds the same two colours and the animation there. The
 component is `src/components/data-table/states/states.tsx` and
 `data-table.tsx`; `DataGrid` needs no change of its own.
 
-## Since v1.7.0
+## v1.7.0 to v1.8.0
+
+No export or prop was removed or renamed. These change what existing code does:
+
+- **Chart sizes.** `ColumnChart` and `LineChart` given no height now draw
+  shorter when they are narrower than 24rem, or inside
+  `UiSizeProvider value="compact"` (the chat widget): 128px and 140px instead of
+  160 and 180. Pass `height` to keep a size.
+- **Chart labels.** `ColumnChart` and `LineChart` measure their labels and leave
+  some out when they would run together, keeping the last; before, seven or
+  fewer were all written. A test that reads every label of a narrow chart may
+  see fewer. `LineChart`'s labels are now placed under their points rather than
+  spread with `justify-between`.
+- **Empty charts.** With nothing to draw, `ColumnChart`, `LineChart`,
+  `BarList` and `SplitBar` show an empty state (`empty`, default "No data to
+  show") instead of an empty plot. `LineChart`'s is a `group` named by `label`,
+  not an `img`. A `SplitBar` whose parts are all zero is an empty dashed track.
+- **Touch.** A chart's tooltip opened by a tap stays when the finger lifts, until
+  a tap outside the chart.
+- **Grey for the rest.** `BarList` and `SplitBar` draw their rest in
+  `bg-series-other` instead of `bg-line`.
+- **Search shortcut.** `DataGrid`'s badge says Ctrl+K off a Mac and is
+  `aria-hidden`; the shortcut is announced by the field's `aria-keyshortcuts`.
+  `Omnibox`'s `shortcut="k"` behaves as before.
+- **`MermaidBlock`** is drawn in `SourceFigure`; its own `frame` folder is gone.
+  A copy of `mermaid-block` takes `src/components/source-figure` with it.
+
+Copy the new tokens with the charts. In `brand/brand.css`, add `--series-1` to
+`--series-10`, `--series-other`, `--chart-surface` and `--code-block-solid`,
+once in the light block and once in the dark one; in `brand/tokens.css`, add
+`--color-series-1` to `--color-series-10`, `--color-series-other` and
+`--color-chart-surface`. The charts share `src/components/chart-kit`,
+`src/hooks/useChartTooltip.ts` and `src/lib/numbers.ts`; copy those with any
+of them.
+
+## Since v1.8.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.7.0**. At a release, give that section the
+code does, add it under **Since v1.8.0**. At a release, give that section the
 version it led to and start a new one.
