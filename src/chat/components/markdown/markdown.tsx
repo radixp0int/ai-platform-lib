@@ -7,7 +7,10 @@ import { citationPreview, markRanges, type CitationPreview } from '../../engine/
 import { useHighlightRanges } from '../../engine/useHighlights'
 import { CitationChip } from '../citation-chip'
 import type { CitationPreviewLookup } from '../citation-chip'
+import { ChartBlock } from '../../../components/chart-block'
+import { CodeEditor, languageLabels } from '../../../components/code-editor'
 import { MermaidBlock } from '../../../components/mermaid-block'
+import { CopyButton } from '../../../primitives/copy-button'
 import { useUiSize } from '../../../lib/uiSize'
 import { isClosedFence, mapProse } from './fences'
 import type { MarkdownProps, MarkdownQuoteStyle } from './types'
@@ -84,8 +87,21 @@ function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
       ? code.properties.className
       : []
 
-  if (code?.type === 'element' && lang.includes('language-mermaid')) {
-    const text = code.children.map((c) => (c.type === 'text' ? c.value : '')).join('')
+  const drawn = lang.includes('language-mermaid')
+    ? 'mermaid'
+    : lang.includes('language-chart')
+      ? 'chart'
+      : null
+  const text =
+    code?.type === 'element'
+      ? code.children.map((c) => (c.type === 'text' ? c.value : '')).join('')
+      : ''
+
+  if (code?.type === 'element' && lang.includes('language-json')) {
+    return <JsonBlock code={text.replace(/\n$/, '')} />
+  }
+
+  if (code?.type === 'element' && drawn) {
     const { start, end } = node?.position ?? {}
     // Positions index the markdown actually rendered, so slicing it gives the
     // fence as written — closing line included, once it has arrived.
@@ -93,7 +109,13 @@ function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
       start?.offset != null &&
       end?.offset != null &&
       isClosedFence(source.slice(start.offset, end.offset))
-    return <MermaidBlock code={text.replace(/\n$/, '')} streaming={streaming && !closed} />
+    const body = text.replace(/\n$/, '')
+    const open = streaming && !closed
+    return drawn === 'mermaid' ? (
+      <MermaidBlock code={body} streaming={open} />
+    ) : (
+      <ChartBlock code={body} streaming={open} />
+    )
   }
 
   return (
@@ -102,6 +124,33 @@ function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
     >
       {children}
     </pre>
+  )
+}
+
+/**
+ * A ```json fence, in the library's code editor, read only: keys, strings and
+ * numbers coloured, Find for a long payload, and a copy button in the header.
+ * It isn't checked — an answer's JSON may be an excerpt — and a long one
+ * scrolls inside the block rather than stretching the answer.
+ */
+function JsonBlock({ code }: { code: string }) {
+  const name = languageLabels.json
+  return (
+    <CodeEditor
+      label={`${name} code`}
+      title={
+        <span className="text-[11px] font-semibold tracking-wide text-ink-soft uppercase">
+          {name}
+        </span>
+      }
+      actions={<CopyButton text={code} label={`Copy ${name}`} size="sm" shape="rounded" />}
+      language="json"
+      value={code}
+      readOnly
+      validate={false}
+      options={{ statusBar: false }}
+      className="my-3 max-h-96"
+    />
   )
 }
 

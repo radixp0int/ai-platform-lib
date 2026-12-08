@@ -67,6 +67,7 @@ chip limits, keyboard navigation, and verification.
 | TenantSwitcher / AccountMenu / PinnedPages   | Labels, count/name formatters, and popover widths. Items and callbacks remain host supplied. PinnedPages already accepts its maximum.                                                                                                                                                                                                                                                                                                                                                  |
 | SideMenu / Panel / SideTabPanel / SideDialog | Navigation and dismissal names; panel classes; SideDialog preferred width capped to the viewport.                                                                                                                                                                                                                                                                                                                                                                                      |
 | CodeEditor / DiffViewer                      | Labels for controls, results, status, diagnostics and keyboard instructions. CodeEditor can hide Find and Options. Existing editor options, validation callbacks, layout and diff control visibility remain available.                                                                                                                                                                                                                                                                 |
+| ChartBlock / Heatmap / SourceFigure          | Caption, control, loading and error labels (with `crowded`, the table's `total`, a pie's `other` and `empty`); Heatmap `unit`, `format`, `domain`, `color`, `describe`, `legend`, `cellHeight`; SourceFigure `views`, `backdrop` and its labels.                                                                                                                                                                                                                                       |
 | DocumentPreview / MermaidBlock               | Loading/error/control labels, loading renderer for documents, diagram label and preview interval. Renderer geometry and sanitization stay internal.                                                                                                                                                                                                                                                                                                                                    |
 | ArticlePreview (experimental)                | Labels for the region, heading facts, yes/no and unset values; `formatDate`; `showEmpty`; `zoom`. Field layout and rich text sanitization stay internal.                                                                                                                                                                                                                                                                                                                               |
 | Pagination / DataTable                       | Label formatters, page sizes/windows and table selection (`maxSelections`), loading, empty and error states (`emptyAction`, `error`, `onRetry`, `minBodyHeight`). Sorting is per column (`sortKey`, `sortable`, `sortType`, `sortValue`) and per table (`sortable`); `toSortParam` builds the request from enabled columns only. Row actions (`rowActions`, `showVisible`, `rowActionsVisible`, `actionsHeader`), how a row opens (`expandToggle`) and a row's state edge (`rowTone`). |
@@ -84,8 +85,15 @@ StatusDot are visual atoms with their existing visual APIs.
 
 The other components remain data/content driven: BarList, CollapsiblePanel,
 ColumnChart, GridCard, LineChart, LoadError, LoadMore, Omnibox, PageHeader,
-PageSection, Paging, RangePicker, RecordList, ResizableColumn, Settings,
-SlideOver, and TopBar.
+PageSection, Paging, RangePicker, RecordList, ResizableColumn, ScatterChart,
+Settings, SlideOver, and TopBar. PieChart takes `labels` for its folded
+`other` part and a donut's `total`; LineChart takes `totalLabel` for a stack.
+Every chart (BarList, ColumnChart, Heatmap, LineChart, PieChart, ScatterChart,
+SplitBar) takes `empty`, what it says when it has nothing to draw. ColumnChart,
+LineChart and ScatterChart take `height` in pixels or `'fill'` for their parent's
+height; PieChart takes `size` the same way. A filled chart needs a parent with a
+height of its own. Without a height, a chart narrower than 24rem, or inside
+`UiSizeProvider value="compact"`, draws at its compact default instead.
 Their current contracts expose content, visibility, bounds, persistence,
 headings, catalogue/options, or placement as appropriate. Omnibox's default
 keyboard legend can already be replaced or hidden with `hints={null}`.

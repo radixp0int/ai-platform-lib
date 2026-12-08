@@ -1,69 +1,136 @@
-import { useState, type PointerEvent } from 'react'
-import { DASH } from './dash'
-import { LineKey } from './line-key'
+import { useRef, useState, type PointerEvent } from 'react'
+import { byPointer, chartTooltipClass, useTapAway } from '../../hooks/useChartTooltip'
+import {
+  ChartEmpty,
+  DASH,
+  DEFAULT_SIZE,
+  drawnHeight,
+  GapMask,
+  LabelProbe,
+  labelled,
+  seriesColor,
+  TipRow,
+  TipTitle,
+  useBox,
+  useCompact,
+  useGapId,
+  useLabelStep,
+} from '../chart-kit'
 import type { LineChartProps } from './types'
 
 const W = 600
 
-/** Five x labels at most, the first and last always among them. */
-function xTicks(labels: readonly string[]) {
-  const n = labels.length
-  if (n <= 7) return labels.map((_, i) => i)
-  return [0, Math.round((n - 1) / 4), Math.round((n - 1) / 2), Math.round(((n - 1) * 3) / 4), n - 1]
-}
-
 /**
  * A line chart over a run of labels: thin accent lines, a recessive grid, the
  * y ticks on the left and five x labels under it. Hovering shows a crosshair,
- * a marker on each line and the values. `area` shades under a single line.
+ * a marker on each line and the values. `area` shades under a single line;
+ * `stacked` piles the series into bands. `height="fill"` takes the parent's
+ * height, less the labels under the plot.
  */
 export function LineChart({
   label,
-  series,
   labels,
   min,
   max,
   ticks,
   format,
-  height = 180,
+  readout = format,
+  height: given,
   area = false,
+  stacked = false,
+  totalLabel = 'Total',
   endMarker = false,
+  empty,
+  ...props
 }: LineChartProps) {
   const [hover, setHover] = useState<number | null>(null)
+  // A finger's read-out stays when it lifts, until a tap outside the plot.
+  const [touched, setTouched] = useState(false)
+  const reader = useRef<HTMLDivElement>(null)
+  useTapAway(reader, hover != null && touched, () => setHover(null))
+  const gaps = useGapId()
   const n = labels.length
-  const y = (v: number) => height - ((v - min) / (max - min)) * (height - 8)
+  const fill = given === 'fill'
+  // The plot is measured: a filled one is drawn at the height it was laid out
+  // at, so its top keeps an 8px margin, and a narrow one draws compact.
+  const [plotBox, box] = useBox<HTMLDivElement>()
+  const usual = DEFAULT_SIZE.line[useCompact(box.width) ? 'compact' : 'full']
+  const height = given ?? usual
+  const h = drawnHeight(height, box.height, usual)
+  // The labels along the foot, thinned to fit. The end labels sit flush with
+  // the plot's edges, so the two at each end are closer than their pitch:
+  // count a pitch as two thirds of itself.
+  const foot = useRef<HTMLDivElement>(null)
+  const probe = useRef<HTMLSpanElement>(null)
+  const step = useLabelStep(
+    foot,
+    probe,
+    n,
+    (el) => ((el.getBoundingClientRect().width / Math.max(1, n - 1)) * 2) / 3,
+    n <= 7 ? 1 : Math.ceil((n - 1) / 4),
+  )
+  // A stack's bands take the series colours in order, unless given their own.
+  const series = stacked
+    ? props.series.map((s, k) => ({ ...s, color: s.color ?? seriesColor(k) }))
+    : props.series
+  const y = (v: number) => h - ((v - min) / (max - min)) * (h - 8)
   const x = (k: number) => (n === 1 ? W / 2 : (k / (n - 1)) * W)
   const path = (values: readonly number[]) =>
     values.map((v, k) => `${k ? 'L' : 'M'}${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
+  // Where each series' line sits: its own values, or, stacked, the top of its band.
+  const tops = stacked
+    ? series.map((_, k) =>
+        labels.map((_, i) => series.slice(0, k + 1).reduce((sum, s) => sum + s.values[i], 0)),
+      )
+    : series.map((s) => s.values)
+  const band = (k: number) => {
+    const foot = k ? tops[k - 1] : labels.map(() => Math.max(min, 0))
+    const back = foot.map((v, i) => `L${x(i).toFixed(1)},${y(v).toFixed(1)}`).reverse()
+    return `${path(tops[k])} ${back.join(' ')} Z`
+  }
   const pct = (px: number, of: number) => `${((px / of) * 100).toFixed(2)}%`
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     const k = Math.round(((event.clientX - box.left) / box.width) * (n - 1))
     setHover(Math.max(0, Math.min(n - 1, k)))
+    setTouched(byPointer(event) === 'touch')
+  }
+  if (!n || !series.length) {
+    return (
+      <ChartEmpty label={label} height={height}>
+        {empty}
+      </ChartEmpty>
+    )
   }
   const tipX = hover == null ? 0 : (x(hover) / W) * 100
-  const tipTop = hover == null ? 0 : Math.min(...series.map((s) => y(s.values[hover])))
+  const tipTop = hover == null ? 0 : Math.min(...tops.map((values) => y(values[hover])))
 
   return (
-    <div className="flex flex-col gap-2" data-chart="line">
-      <div className="relative" style={{ height }}>
+    <div className={`flex flex-col gap-2 ${fill ? 'h-full' : ''}`} data-chart="line">
+      <div
+        ref={plotBox}
+        className={`relative ${fill ? 'min-h-24 flex-1' : ''}`}
+        style={fill ? undefined : { height }}
+      >
         {ticks.map((t) => (
           <span
             key={t}
             aria-hidden="true"
             className="absolute left-0 w-[34px] -translate-y-1/2 text-right text-[11px] text-ink-soft tabular-nums"
-            style={{ top: pct(y(t), height) }}
+            style={{ top: pct(y(t), h) }}
           >
             {format(t)}
           </span>
         ))}
         <div
-          className="absolute inset-y-0 right-0 left-10"
+          className="absolute inset-y-0 right-0 left-10 touch-pan-y"
+          ref={reader}
           onPointerMove={onMove}
-          onPointerLeave={() => setHover(null)}
+          onPointerDown={onMove}
+          onPointerLeave={(e) => byPointer(e) === 'pointer' && setHover(null)}
         >
           <svg
-            viewBox={`0 0 ${W} ${height}`}
+            viewBox={`0 0 ${W} ${h}`}
             preserveAspectRatio="none"
             className="block h-full w-full overflow-visible text-accent"
             role="img"
@@ -78,30 +145,46 @@ export function LineChart({
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-            {area && series[0] && (
+            {/* A gap along the top of each band but the last, so neighbours read as two. */}
+            {stacked && (
+              <>
+                <GapMask
+                  id={gaps}
+                  box={[0, -h, W, h * 3]}
+                  cuts={tops.slice(0, -1).map((values) => path(values))}
+                />
+                <g mask={`url(#${gaps})`}>
+                  {series.map((s, k) => (
+                    <path key={s.name} d={band(k)} fill={s.color} data-series={s.name} />
+                  ))}
+                </g>
+              </>
+            )}
+            {area && !stacked && series[0] && (
               <path
-                d={`${path(series[0].values)} L${x(n - 1)},${height} L${x(0)},${height} Z`}
-                fill="currentColor"
+                d={`${path(series[0].values)} L${x(n - 1)},${h} L${x(0)},${h} Z`}
+                fill={series[0].color ?? 'currentColor'}
                 fillOpacity={0.1}
               />
             )}
-            {series.map((s) => (
-              <path
-                key={s.name}
-                d={path(s.values)}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                strokeDasharray={DASH[s.dash ?? 'solid']}
-                vectorEffect="non-scaling-stroke"
-                data-series={s.name}
-              />
-            ))}
+            {!stacked &&
+              series.map((s) => (
+                <path
+                  key={s.name}
+                  d={path(s.values)}
+                  fill="none"
+                  stroke={s.color ?? 'currentColor'}
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  strokeDasharray={DASH[s.dash ?? 'solid']}
+                  vectorEffect="non-scaling-stroke"
+                  data-series={s.name}
+                />
+              ))}
             {hover != null && (
               <path
-                d={`M${x(hover).toFixed(1)},0 V${height}`}
+                d={`M${x(hover).toFixed(1)},0 V${h}`}
                 stroke="var(--ink-soft)"
                 strokeWidth={1}
                 strokeDasharray="3 3"
@@ -110,57 +193,89 @@ export function LineChart({
             )}
           </svg>
           {endMarker && series[0] && hover == null && (
-            <Marker left={(x(n - 1) / W) * 100} top={(y(series[0].values[n - 1]) / height) * 100} />
+            <Marker
+              left={(x(n - 1) / W) * 100}
+              top={(y(series[0].values[n - 1]) / h) * 100}
+              color={series[0].color}
+            />
           )}
           {hover != null && (
             <>
-              {series.map((s) => (
-                <Marker key={s.name} left={tipX} top={(y(s.values[hover]) / height) * 100} />
+              {series.map((s, k) => (
+                <Marker
+                  key={s.name}
+                  left={tipX}
+                  top={(y(tops[k][hover]) / h) * 100}
+                  color={s.color}
+                />
               ))}
               <div
                 role="status"
-                className="pointer-events-none absolute z-10 min-w-36 rounded-control border border-line bg-panel-solid px-2.5 py-1.5 text-xs leading-relaxed whitespace-nowrap text-ink shadow-lg shadow-(color:--shadow-menu)"
+                className={`${chartTooltipClass} leading-relaxed`}
                 style={{
                   left: `${tipX}%`,
-                  top: `${(tipTop / height) * 100}%`,
+                  top: `${(tipTop / h) * 100}%`,
                   transform: `translate(${tipX < 14 ? '-10%' : tipX > 86 ? '-90%' : '-50%'}, calc(-100% - 12px))`,
                 }}
               >
-                <div className="font-bold text-ink-strong">{labels[hover]}</div>
-                {series.map((s) => (
-                  <div key={s.name} className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-1.5 text-ink-soft">
-                      {series.length > 1 && <LineKey dash={s.dash} />}
-                      {s.name}
-                    </span>
-                    <b className="font-bold text-ink-strong tabular-nums">
-                      {format(s.values[hover])}
-                    </b>
-                  </div>
+                <TipTitle>{labels[hover]}</TipTitle>
+                {/* A stack reads top down, as it is drawn. */}
+                {(stacked ? [...series].reverse() : series).map((s) => (
+                  <TipRow
+                    key={s.name}
+                    name={s.name}
+                    value={readout(s.values[hover])}
+                    swatch={
+                      stacked
+                        ? { color: s.color }
+                        : series.length > 1
+                          ? { shape: 'line', dash: s.dash, color: s.color }
+                          : undefined
+                    }
+                  />
                 ))}
+                {stacked && (
+                  <div className="mt-0.5 border-t border-line pt-0.5">
+                    <TipRow name={totalLabel} value={readout(tops.at(-1)![hover])} />
+                  </div>
+                )}
               </div>
             </>
           )}
         </div>
       </div>
       <div
+        ref={foot}
         aria-hidden="true"
-        className="flex justify-between pl-10 text-[11px] text-ink-soft tabular-nums"
+        className="relative ml-10 h-4 text-[11px] text-ink-soft tabular-nums"
       >
-        {xTicks(labels).map((k) => (
-          <span key={k}>{labels[k]}</span>
-        ))}
+        {labels.map((l, k) =>
+          labelled(k, n, step) ? (
+            <span
+              key={k}
+              className="absolute top-0 whitespace-nowrap"
+              style={{
+                left: `${(x(k) / W) * 100}%`,
+                // The first and last sit flush with the plot's edges; the rest centre on their point.
+                transform: `translateX(${n === 1 ? -50 : k === 0 ? 0 : k === n - 1 ? -100 : -50}%)`,
+              }}
+            >
+              {l}
+            </span>
+          ) : null,
+        )}
+        <LabelProbe ref={probe} labels={labels} />
       </div>
     </div>
   )
 }
 
-function Marker({ left, top }: { left: number; top: number }) {
+function Marker({ left, top, color }: { left: number; top: number; color?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute size-2.5 -translate-1/2 rounded-full bg-accent ring-2 ring-panel-solid"
-      style={{ left: `${left}%`, top: `${top}%` }}
+      className="pointer-events-none absolute size-2.5 -translate-1/2 rounded-full bg-accent ring-2 ring-chart-surface"
+      style={{ left: `${left}%`, top: `${top}%`, background: color }}
     />
   )
 }

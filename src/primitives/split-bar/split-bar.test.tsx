@@ -38,21 +38,24 @@ describe('SplitBar', () => {
     expect(part(container, 'Tiny')).toHaveStyle({ width: '4%' })
   })
 
-  it('has no whole to divide when every part is zero', () => {
-    const { container } = render(<SplitBar parts={[{ label: 'None', value: 0 }]} />)
-    expect(part(container, 'None')).toHaveStyle({ width: '0%' })
+  it('shows an empty track and says so when every part is zero, or there are none', () => {
+    const { container, rerender } = render(<SplitBar parts={[{ label: 'None', value: 0 }]} />)
+    expect(part(container, 'None')).toBeNull()
+    expect(container.querySelector('[data-empty]')).toHaveTextContent('No data to show')
+    rerender(<SplitBar parts={[]} empty="Nothing rated yet" />)
+    expect(container.querySelector('[data-empty]')).toHaveTextContent('Nothing rated yet')
   })
 
   it('tones the bar and its key alike', () => {
     const { container } = render(<SplitBar parts={PARTS} />)
     expect(part(container, 'Helpful')).toHaveClass('bg-accent')
     expect(part(container, 'Not helpful')).toHaveClass('bg-accent/45')
-    expect(part(container, 'Unrated')).toHaveClass('bg-line')
+    expect(part(container, 'Unrated')).toHaveClass('bg-series-other')
     const keys = [...container.querySelectorAll('li > span')]
     expect(keys.map((k) => k.className)).toEqual([
       expect.stringContaining('bg-accent'),
       expect.stringContaining('bg-accent/45'),
-      expect.stringContaining('bg-line'),
+      expect.stringContaining('bg-series-other'),
     ])
   })
 

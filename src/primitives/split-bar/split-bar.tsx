@@ -1,16 +1,30 @@
 import type { SplitBarProps } from './types'
 
-const fills = { accent: 'bg-accent', soft: 'bg-accent/45', rest: 'bg-line' }
+const fills = { accent: 'bg-accent', soft: 'bg-accent/45', rest: 'bg-series-other' }
 
 /**
  * A whole split into its parts, as one bar with a legend that gives each
- * figure. The bar is a picture named by those figures.
+ * figure. The bar is a picture named by those figures. With nothing to split
+ * — no parts, or none above zero — the bar is an empty track and `empty`
+ * stands in for the legend.
  */
 export function SplitBar({
   parts,
   format = (n) => n.toLocaleString('en-US'),
+  empty = 'No data to show',
   className = '',
 }: SplitBarProps) {
+  if (!parts.some((p) => p.value > 0)) {
+    return (
+      <div className={`flex flex-col gap-3 ${className}`} data-empty>
+        <span
+          aria-hidden="true"
+          className="block h-3.5 rounded-[4px] border border-dashed border-ink-soft/35"
+        />
+        <p className="text-[12.5px] text-ink-soft">{empty}</p>
+      </div>
+    )
+  }
   const total = Math.max(
     1,
     parts.reduce((sum, p) => sum + p.value, 0),

@@ -14,6 +14,13 @@ vi.mock('../../../components/mermaid-block', () => ({
     </div>
   ),
 }))
+vi.mock('../../../components/chart-block', () => ({
+  ChartBlock: ({ code, streaming }: { code: string; streaming: boolean }) => (
+    <div data-testid="chart" data-streaming={String(streaming)}>
+      {code}
+    </div>
+  ),
+}))
 
 afterEach(() => {
   vi.useRealTimers()
@@ -199,5 +206,71 @@ describe('Markdown diagrams', () => {
   it('says it is done once the closing line arrives, even while the answer streams on', () => {
     render(<Markdown text={fence('graph TD\nA-->B\n```\n\nMore text')} streaming />)
     expect(screen.getByTestId('mermaid')).toHaveAttribute('data-streaming', 'false')
+  })
+})
+
+describe('Markdown charts', () => {
+  const fence = (body: string) => '```chart\n' + body
+
+  it('hands a chart fence to the chart block, without its closing line', () => {
+    render(<Markdown text={fence('{"type": "heatmap"}\n```')} />)
+    expect(screen.getByTestId('chart')).toHaveTextContent('{"type": "heatmap"}')
+    expect(screen.getByTestId('chart')).toHaveAttribute('data-streaming', 'false')
+    expect(screen.queryByTestId('mermaid')).not.toBeInTheDocument()
+  })
+
+  it('says a chart is still arriving while it streams unclosed', () => {
+    render(<Markdown text={fence('{"type": "heatmap",')} streaming />)
+    expect(screen.getByTestId('chart')).toHaveAttribute('data-streaming', 'true')
+  })
+
+  it('says it is done once the closing line arrives, even while the answer streams on', () => {
+    render(<Markdown text={fence('{"type": "heatmap"}\n```\n\nMore text')} streaming />)
+    expect(screen.getByTestId('chart')).toHaveAttribute('data-streaming', 'false')
+  })
+
+  it('never draws a json fence, even one shaped like a chart', () => {
+    render(<Markdown text={'```json\n{"type": "heatmap"}\n```'} />)
+    expect(screen.queryByTestId('chart')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'JSON code' })).toHaveValue('{"type": "heatmap"}')
+  })
+})
+
+describe('Markdown JSON', () => {
+  it('shows a json fence in the code editor, read only, without its closing line', () => {
+    render(<Markdown text={'```json\n{ "open": 128 }\n```'} />)
+    const code = screen.getByRole('textbox', { name: 'JSON code' })
+    expect(code).toHaveValue('{ "open": 128 }')
+    expect(code).toHaveAttribute('readonly')
+    expect(screen.getByText('JSON', { selector: 'span' })).toBeInTheDocument()
+  })
+
+  it('copies exactly the JSON', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
+    render(<Markdown text={'```json\n{ "open": 128 }\n```'} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Copy JSON' }))
+    expect(writeText).toHaveBeenCalledWith('{ "open": 128 }')
+    vi.unstubAllGlobals()
+  })
+
+  it('does not flag JSON that does not parse: an answer may show an excerpt', () => {
+    render(<Markdown text={'```json\n{ "open": 128, … }\n```'} />)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('textbox', { name: 'JSON code' })).not.toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+  })
+
+  it('shows its text as it streams in', () => {
+    render(<Markdown text={'```json\n{ "open": 12'} streaming />)
+    expect(screen.getByRole('textbox', { name: 'JSON code' })).toHaveValue('{ "open": 12')
+  })
+
+  it('leaves code in other languages as a plain block', () => {
+    render(<Markdown text={'```ts\nconst open = 128\n```'} />)
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.getByText('const open = 128').closest('pre')).toBeInTheDocument()
   })
 })

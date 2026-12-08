@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { MermaidPending } from './frame'
+import { SourceFigure } from '../source-figure'
+import { figureLabels, mermaidLabels } from './labels'
 import { describeDiagram } from './source'
 import type { MermaidBlockProps } from './types'
 
@@ -17,9 +18,11 @@ export function MermaidBlock(props: MermaidBlockProps) {
   return (
     <Suspense
       fallback={
-        <MermaidPending
+        <SourceFigure
+          status="pending"
           label={props.label ?? describeDiagram(props.code).label}
-          message={props.labels?.drawing}
+          source={props.code}
+          labels={figureLabels(mermaidLabels(props.labels))}
         />
       }
     >

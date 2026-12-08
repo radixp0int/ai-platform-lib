@@ -41,6 +41,13 @@ const roomForTooltip: Decorator = (Story) => (
   </div>
 )
 
+// A tile with a height of its own, for a chart that fills it.
+const fillTile: Decorator = (Story) => (
+  <div className="h-72 rounded-surface border border-line bg-panel-solid p-4" data-tile>
+    <Story />
+  </div>
+)
+
 export const Default: Story = {
   args: {
     label: 'Errors per day, 72 in all',
@@ -87,22 +94,18 @@ export const Stacked: Story = {
       {
         name: 'Unsupported claim',
         values: [3, 2, 2, 1, 1, 2, 2, 2, 2, 2, 1, 1, 2, 2],
-        color: 'var(--color-accent)',
       },
       {
         name: 'Wrong citation',
         values: [1, 2, 1, 1, 1, 1, 2, 1, 2, 2, 0, 1, 1, 2],
-        color: 'var(--color-success)',
       },
       {
         name: 'Out-of-date source',
         values: [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 9, 1],
-        color: 'var(--color-caution)',
       },
       {
         name: 'Timeout',
         values: [1, 3, 3, 1, 1, 3, 4, 2, 3, 2, 2, 1, 3, 3],
-        color: 'var(--color-danger)',
       },
     ],
   },
@@ -120,5 +123,28 @@ export const StackedOwnTooltip: Story = {
       { name: 'No answer', values: NO_ANSWER, color: 'var(--color-caution)' },
     ],
     describe: (i) => `${DAYS[i]}: ${ANSWERED[i]} answered, ${NO_ANSWER[i]} not`,
+  },
+}
+
+/** No columns: the plot's place keeps its height and says so. */
+export const Empty: Story = {
+  args: { label: 'Errors per day', labels: [], values: [], describe: () => null },
+}
+
+/**
+ * `height="fill"`: the chart takes its parent's height, here a 288px tile. The
+ * plot gets whatever the key and the labels leave, and the columns are drawn
+ * to it. The parent needs a height of its own.
+ */
+export const Fill: Story = {
+  decorators: [fillTile, roomForTooltip],
+  args: {
+    label: 'Questions per day by outcome',
+    labels: DAYS,
+    height: 'fill',
+    series: [
+      { name: 'Answered', values: ANSWERED },
+      { name: 'No answer', values: NO_ANSWER },
+    ],
   },
 }

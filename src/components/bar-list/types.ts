@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
+
 export type BarRow = {
   name: string
   value: number
-  /** Drawn in the neutral line colour: "Everything else", "Something else". */
+  /** Drawn in the grey of what is left over: "Everything else", "Something else". */
   rest?: boolean
 }
 
@@ -17,4 +19,6 @@ export type BarListProps = {
   onSelect?: (name: string) => void
   /** The names' column width. Default `150px`. */
   nameWidth?: string
+  /** Shown in the list's place when there are no rows. Default `No data to show`. */
+  empty?: ReactNode
 }
