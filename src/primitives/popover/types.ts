@@ -6,7 +6,10 @@ export type PopoverProps = {
   /** The control the panel hangs from. Nothing renders until it is mounted. */
   anchor: HTMLElement | null
   open: boolean
-  /** Asked for on Escape and on a press outside both the panel and the anchor. */
+  /**
+   * Asked for on Escape, on a press outside both the panel and the anchor, and
+   * when Tab or Shift+Tab leaves the panel past its last or first control.
+   */
   onClose: () => void
   /** Accessible name for the panel. */
   label: string

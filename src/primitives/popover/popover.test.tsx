@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Popover } from './popover'
@@ -133,11 +133,155 @@ describe('Popover dismissal', () => {
     expect(screen.getByRole('button', { name: 'Anchor' })).toHaveFocus()
   })
 
+  it('gives focus back to the first control inside an anchor that is only a wrapper', () => {
+    function Wrapped() {
+      const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+      return (
+        <>
+          <div ref={setAnchor}>
+            <button type="button">Custom</button>
+          </div>
+          <Popover anchor={anchor} open onClose={() => {}} label="Dates" width={200}>
+            <button type="button">Apply</button>
+          </Popover>
+        </>
+      )
+    }
+    render(<Wrapped />)
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(screen.getByRole('button', { name: 'Custom' })).toHaveFocus()
+  })
+
   it('listens for nothing while closed', () => {
     const onClose = vi.fn()
     render(<Host open={false} onClose={onClose} />)
     fireEvent.mouseDown(document.body)
     fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(onClose).not.toHaveBeenCalled()
+  })
+})
+
+describe('Popover focus', () => {
+  // A host that opens and closes the panel the way a real one does, with
+  // controls before and after the anchor so Tab has somewhere to go.
+  function Toggle({ children }: { children?: ReactNode }) {
+    const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <button type="button">Before</button>
+        <button type="button" ref={setAnchor} onClick={() => setOpen((was) => !was)}>
+          Anchor
+        </button>
+        <button type="button">After</button>
+        <Popover
+          anchor={anchor}
+          open={open}
+          onClose={() => setOpen(false)}
+          label="Tenants"
+          width={200}
+        >
+          {children ?? (
+            <>
+              <button type="button">First</button>
+              <button type="button" tabIndex={-1}>
+                Skipped
+              </button>
+              <button type="button" disabled>
+                Disabled
+              </button>
+              <button type="button" onClick={() => setOpen(false)}>
+                Last
+              </button>
+            </>
+          )}
+        </Popover>
+      </>
+    )
+  }
+
+  const button = (name: string) => screen.getByRole('button', { name })
+  const openIt = () => {
+    button('Anchor').focus()
+    fireEvent.click(button('Anchor'))
+  }
+
+  it('moves focus to the first control when it opens', () => {
+    render(<Toggle />)
+    openIt()
+    expect(button('First')).toHaveFocus()
+  })
+
+  it('leaves focus on a control that took it itself', () => {
+    render(
+      <Toggle>
+        <button type="button">First</button>
+        <input aria-label="Find a tenant" autoFocus />
+      </Toggle>,
+    )
+    openIt()
+    expect(screen.getByRole('textbox', { name: 'Find a tenant' })).toHaveFocus()
+  })
+
+  it('focuses the panel itself when it holds no control', () => {
+    render(<Toggle>Nothing to press</Toggle>)
+    openIt()
+    expect(panel()).toHaveFocus()
+  })
+
+  it('closes on Tab past the last control and hands focus to the anchor', () => {
+    render(<Toggle />)
+    openIt()
+    button('Last').focus()
+    const tab = fireEvent.keyDown(button('Last'), { key: 'Tab' })
+    // Not prevented: the browser goes on from the anchor to its next neighbour.
+    expect(tab).toBe(true)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(button('Anchor')).toHaveFocus()
+  })
+
+  it('closes on Tab from a panel that holds no control', () => {
+    render(<Toggle>Nothing to press</Toggle>)
+    openIt()
+    fireEvent.keyDown(panel(), { key: 'Tab' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(button('Anchor')).toHaveFocus()
+  })
+
+  it('closes on Shift+Tab from the first control and stops on the anchor', () => {
+    render(<Toggle />)
+    openIt()
+    const tab = fireEvent.keyDown(button('First'), { key: 'Tab', shiftKey: true })
+    expect(tab).toBe(false)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(button('Anchor')).toHaveFocus()
+  })
+
+  it('stays open while Tab moves between its own controls', () => {
+    render(<Toggle />)
+    openIt()
+    fireEvent.keyDown(button('First'), { key: 'Tab' })
+    button('Last').focus()
+    fireEvent.keyDown(button('Last'), { key: 'Tab', shiftKey: true })
+    fireEvent.keyDown(button('Last'), { key: 'a' })
+    expect(panel()).toBeInTheDocument()
+  })
+
+  it('gives focus back to the anchor when a choice inside closes it', () => {
+    render(<Toggle />)
+    openIt()
+    button('Last').focus()
+    fireEvent.click(button('Last'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(button('Anchor')).toHaveFocus()
+  })
+
+  it('leaves focus where a press outside put it', () => {
+    render(<Toggle />)
+    openIt()
+    fireEvent.mouseDown(button('After'))
+    button('After').focus()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(button('After')).toHaveFocus()
   })
 })
