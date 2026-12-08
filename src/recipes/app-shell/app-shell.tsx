@@ -294,8 +294,10 @@ export function AppShell({
                   <>
                     {!wizard && (
                       <>
+                        {/* Keyed by tenant so each starts afresh on a switch; named apart,
+                        as siblings may not share a key. */}
                         <PlatformSearchButton
-                          key={tenant.id}
+                          key={`search-${tenant.id}`}
                           tenant={tenant}
                           base={base}
                           go={navigate}
@@ -311,7 +313,7 @@ export function AppShell({
                           className="!size-11 shrink-0 !rounded-control !border-0 !bg-transparent !text-brand-100 !backdrop-filter-none hover:!bg-white/10 hover:!text-white max-sm:hidden"
                         />
                         <NotificationsButton
-                          key={tenant.id}
+                          key={`notifications-${tenant.id}`}
                           items={notifications}
                           onRead={markNotificationsRead}
                           go={navigate}
