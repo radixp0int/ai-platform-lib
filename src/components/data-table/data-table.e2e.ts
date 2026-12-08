@@ -99,8 +99,10 @@ test.describe('DataTable', () => {
     const arrows = header.locator('svg')
     await expect(arrows).toHaveCount(2)
     const colour = (i: number) => arrows.nth(i).evaluate((el) => getComputedStyle(el).color)
-    // Ascending: the up arrow is the dark one.
-    expect(await colour(0)).not.toBe(await colour(1))
+    // Ascending: the up arrow is the dark one. Polled like the swap below: the
+    // colour still runs through a transition, cut to 0.01ms under reduced
+    // motion, and a read in the same frame as the click gets the old one.
+    await expect.poll(async () => (await colour(0)) !== (await colour(1))).toBe(true)
     const [upBefore, downBefore] = [await colour(0), await colour(1)]
     await header.getByRole('button').click()
     await expect(header).toHaveAttribute('aria-sort', 'descending')
