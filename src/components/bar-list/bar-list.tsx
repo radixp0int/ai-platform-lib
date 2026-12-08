@@ -1,8 +1,9 @@
+import { ChartEmpty } from '../chart-kit'
 import type { BarListProps, BarRow } from './types'
 
 /**
  * Names, bars and values in rows: a ranking. With `onSelect` each row is a
- * toggle button, pressed for `selected`.
+ * toggle button, pressed for `selected`. With no rows it shows `empty`.
  */
 export function BarList({
   label,
@@ -11,7 +12,15 @@ export function BarList({
   selected,
   onSelect,
   nameWidth = '150px',
+  empty,
 }: BarListProps) {
+  if (!rows.length) {
+    return (
+      <ChartEmpty label={label} height={96}>
+        {empty}
+      </ChartEmpty>
+    )
+  }
   const top = Math.max(1, ...rows.filter((r) => !r.rest).map((r) => r.value))
   const grid = { gridTemplateColumns: `${nameWidth} minmax(0,1fr) 56px` }
   const body = (row: BarRow) => (
@@ -19,7 +28,7 @@ export function BarList({
       <span className="truncate text-ink">{row.name}</span>
       <span
         aria-hidden="true"
-        className={`h-3.5 rounded-r-[4px] ${row.rest ? 'bg-line' : 'bg-accent'}`}
+        className={`h-3.5 rounded-r-[4px] ${row.rest ? 'bg-series-other' : 'bg-accent'}`}
         style={{ width: `${Math.min(100, (row.value / top) * 100).toFixed(1)}%` }}
       />
       <span className="text-right font-bold text-ink-strong tabular-nums">{format(row.value)}</span>

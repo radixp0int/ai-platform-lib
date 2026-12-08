@@ -1,0 +1,196 @@
+import { Fragment, useRef, type ReactNode } from 'react'
+import { chartTooltipClass, useChartTooltip } from '../../hooks/useChartTooltip'
+import { formatNumber, withUnit } from '../../lib/numbers'
+import { withDefaults } from '../../lib/withDefaults'
+import {
+  ChartEmpty,
+  ChartLive,
+  DEFAULT_SIZE,
+  LabelProbe,
+  labelled,
+  useBox,
+  useCompact,
+  useLabelStep,
+} from '../chart-kit'
+import { extent, FLOOR, shade, strength } from './scale'
+import type { HeatmapProps } from './types'
+
+type Cell = { row: number; column: number }
+
+/**
+ * A grid of cells, each shaded by its value: one hue, more is stronger. The
+ * scale above it says what the lightest and darkest shades stand for. A cell
+ * with no value is an empty outline, so missing never reads as low.
+ *
+ * The plot takes focus: the arrow keys move between cells, Home and End jump
+ * to the ends of the row, Esc puts the tooltip away. A cell's tooltip opens
+ * below it in the top half of the grid and above it in the bottom half, and
+ * slides back in from either side, so it stays inside the chart. With no
+ * rows, no columns or no value in any cell it shows `empty` in its place.
+ */
+export function Heatmap(props: HeatmapProps) {
+  const {
+    label,
+    rows,
+    columns,
+    values,
+    unit,
+    color = 'var(--color-accent)',
+    legend = true,
+    cellHeight: givenCell,
+  } = props
+  const format = props.format ?? formatNumber
+  const labels = withDefaults({ noData: 'No data' }, props.labels)
+  const domain = props.domain ?? extent(values)
+  const n = columns.length
+  const lastRow = rows.length - 1
+  const lastColumn = n - 1
+
+  // The arrows move a cell at a time; Home and End go to the ends of the row.
+  // From no cell, forward keys start at the first and back keys at the last.
+  const { cursor, shift, bounds, tip, hover, plot } = useChartTooltip<Cell>((key, at) => {
+    if (lastRow < 0 || lastColumn < 0) return null
+    const row = at?.row ?? (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'End' ? lastRow : 0)
+    const column = at?.column ?? (key === 'ArrowLeft' || key === 'ArrowUp' ? lastColumn : 0)
+    if (!at && /^Arrow/.test(key)) return { row, column }
+    if (key === 'ArrowRight') return { row, column: Math.min(lastColumn, column + 1) }
+    if (key === 'ArrowLeft') return { row, column: Math.max(0, column - 1) }
+    if (key === 'ArrowDown') return { row: Math.min(lastRow, row + 1), column }
+    if (key === 'ArrowUp') return { row: Math.max(0, row - 1), column }
+    if (key === 'Home') return { row, column: 0 }
+    if (key === 'End') return { row, column: lastColumn }
+    return null
+  })
+  const active = cursor?.at
+
+  // The foot's labels, thinned to fit: measured against the widest of them.
+  const probe = useRef<HTMLSpanElement>(null)
+  const step = useLabelStep(
+    bounds,
+    probe,
+    n,
+    // A cell's width and the 2px gap after it.
+    (el) => {
+      const cell = el.querySelector<HTMLElement>('[data-column]')?.getBoundingClientRect().width
+      return cell ? cell + 2 : undefined
+    },
+    n <= 12 ? 1 : Math.ceil(n / 8),
+  )
+  // Measured, so a narrow grid draws compact: shorter cells, unless given a height.
+  const [, grid] = useBox(true, bounds)
+  const compact = useCompact(grid.width)
+  const cellHeight = givenCell ?? DEFAULT_SIZE.cell[compact ? 'compact' : 'full']
+
+  // No cells, or not one with a value: nothing to shade.
+  const blank = !values.some((row) => row.some((v) => typeof v === 'number' && Number.isFinite(v)))
+  if (!rows.length || !n || blank) {
+    return (
+      <ChartEmpty label={label} height={Math.max(120, rows.length * (cellHeight + 2))}>
+        {props.empty}
+      </ChartEmpty>
+    )
+  }
+
+  const value = (r: number, c: number): number | null => {
+    const v = values[r]?.[c]
+    return typeof v === 'number' && Number.isFinite(v) ? v : null
+  }
+
+  const tooltip = (r: number, c: number): ReactNode => {
+    if (props.describe) return props.describe(r, c)
+    const v = value(r, c)
+    return (
+      <>
+        <div className="font-bold text-ink-strong">
+          {rows[r]} · {columns[c]}
+        </div>
+        <div className="text-ink-soft tabular-nums">
+          {v == null ? labels.noData : withUnit(format(v), unit)}
+        </div>
+      </>
+    )
+  }
+
+  return (
+    <div className="relative flex flex-col gap-3" data-chart="heatmap">
+      {legend && (
+        <div className="flex items-center gap-2 text-[12px] text-ink-soft" data-scale>
+          <span className="tabular-nums">{format(domain[0])}</span>
+          <span
+            aria-hidden="true"
+            className="h-2 w-24 rounded-full"
+            style={{
+              background: `linear-gradient(to right, ${shade(color, FLOOR)}, ${shade(color, 1)})`,
+            }}
+          />
+          <span className="tabular-nums">{withUnit(format(domain[1]), unit)}</span>
+        </div>
+      )}
+      <div
+        ref={bounds}
+        className="grid items-center gap-[2px] rounded-control"
+        style={{ gridTemplateColumns: `max-content repeat(${n}, minmax(0, 1fr))` }}
+        role="group"
+        aria-roledescription="chart"
+        aria-label={label}
+        tabIndex={0}
+        {...plot}
+      >
+        {rows.map((rowLabel, r) => (
+          <Fragment key={r}>
+            <span
+              aria-hidden="true"
+              className="pr-2 text-right text-[11px] whitespace-nowrap text-ink-soft"
+            >
+              {rowLabel}
+            </span>
+            {columns.map((columnLabel, c) => {
+              const v = value(r, c)
+              const on = active?.row === r && active.column === c
+              return (
+                <div
+                  key={c}
+                  data-row={rowLabel}
+                  data-column={columnLabel}
+                  data-value={v ?? undefined}
+                  className={`relative rounded-[3px] ${v == null ? 'border border-dashed border-line' : ''} ${on ? 'z-10 outline-2 outline-offset-1 outline-ink-strong' : ''}`}
+                  style={{
+                    height: cellHeight,
+                    background: v == null ? undefined : shade(color, strength(v, domain)),
+                  }}
+                  {...hover({ row: r, column: c })}
+                >
+                  {on && (
+                    <div
+                      ref={tip}
+                      data-tooltip
+                      aria-hidden="true"
+                      className={`${chartTooltipClass} left-1/2 -translate-x-1/2 transition-none ${
+                        r < rows.length / 2 ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
+                      }`}
+                      style={{ transform: `translateX(${shift}px)` }}
+                    >
+                      {tooltip(r, c)}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </Fragment>
+        ))}
+        <span aria-hidden="true" />
+        {columns.map((columnLabel, c) => (
+          <span
+            key={c}
+            aria-hidden="true"
+            className="flex justify-center pt-1 text-[11px] whitespace-nowrap text-ink-soft"
+          >
+            {labelled(c, n, step) ? columnLabel : ''}
+          </span>
+        ))}
+      </div>
+      <ChartLive>{cursor?.by === 'key' && tooltip(cursor.at.row, cursor.at.column)}</ChartLive>
+      <LabelProbe ref={probe} labels={columns} />
+    </div>
+  )
+}

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LineChart } from './line-chart'
 
 describe('LineChart', () => {
@@ -38,7 +38,7 @@ describe('LineChart', () => {
     expect(svg.querySelectorAll('[data-series]')).toHaveLength(2)
     expect(screen.queryByText('Day 2')).not.toBeInTheDocument()
   })
-  it('centers a single data point and handles empty series', () => {
+  it('centers a single data point, and shows an empty state with no data', () => {
     const { rerender } = render(
       <LineChart
         label="One day"
@@ -67,6 +67,241 @@ describe('LineChart', () => {
         endMarker
       />,
     )
-    expect(screen.getByRole('img', { name: 'Empty' }).children).toHaveLength(0)
+    expect(screen.getByRole('group', { name: 'Empty' })).toHaveTextContent('No data to show')
+    expect(screen.queryByRole('img')).toBeNull()
+    rerender(
+      <LineChart
+        label="Empty"
+        labels={['Mon']}
+        series={[]}
+        min={0}
+        max={1}
+        ticks={[]}
+        format={String}
+        empty="Nothing yet"
+        height={120}
+      />,
+    )
+    expect(screen.getByRole('group', { name: 'Empty' })).toHaveTextContent('Nothing yet')
+    expect(screen.getByRole('group')).toHaveStyle({ minHeight: '120px' })
+  })
+
+  it('writes the read-out its own way when told, and the axis as before', () => {
+    render(
+      <LineChart
+        label="Hours"
+        labels={['Jan', 'Feb']}
+        series={[{ name: 'Median', values: [5.2, 4.6] }]}
+        min={0}
+        max={6}
+        ticks={[0, 3, 6]}
+        format={String}
+        readout={(v) => `${v} hours`}
+      />,
+    )
+    const plot = screen.getByRole('img', { name: 'Hours' }).parentElement!
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
+    fireEvent.pointerMove(plot, { clientX: 0 })
+    expect(within(screen.getByRole('status')).getByText('5.2 hours')).toBeInTheDocument()
+    expect(screen.getByText('6')).toBeInTheDocument()
+  })
+
+  it('draws a line, its markers and its key in the colour it is given', () => {
+    render(
+      <LineChart
+        label="Hours"
+        labels={['Jan', 'Feb']}
+        series={[
+          { name: 'Median', values: [5, 4] },
+          { name: 'Target', values: [4, 4], dash: 'dotted', color: 'var(--color-success)' },
+        ]}
+        min={0}
+        max={6}
+        ticks={[0, 3, 6]}
+        format={String}
+      />,
+    )
+    const svg = screen.getByRole('img', { name: 'Hours' })
+    expect(svg.querySelector('[data-series="Median"]')).toHaveAttribute('stroke', 'currentColor')
+    expect(svg.querySelector('[data-series="Target"]')).toHaveAttribute(
+      'stroke',
+      'var(--color-success)',
+    )
+    const plot = svg.parentElement!
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
+    fireEvent.pointerMove(plot, { clientX: 0 })
+    const keys = [...screen.getByRole('status').querySelectorAll('svg')]
+    expect(keys.map((k) => k.style.color)).toEqual(['', 'var(--color-success)'])
+    const markers = [...plot.querySelectorAll<HTMLElement>('span.rounded-full')]
+    expect(markers.map((m) => m.style.background)).toEqual(['', 'var(--color-success)'])
+  })
+})
+
+describe('LineChart stacked', () => {
+  const series = [
+    { name: 'Chat', values: [4, 6], color: 'red' },
+    { name: 'Email', values: [2, 3], color: 'blue' },
+  ]
+
+  it('piles each series on the one before, from zero, with a gap between bands', () => {
+    const { container } = render(
+      <LineChart
+        label="Questions"
+        labels={['Mon', 'Tue']}
+        series={series}
+        min={0}
+        max={10}
+        ticks={[0, 10]}
+        format={String}
+        height={108}
+        stacked
+      />,
+    )
+    // y(v) = 108 - v / 10 * 100: Chat runs 0→4 and 0→6, Email 4→6 and 6→9.
+    expect(container.querySelector('[data-series="Chat"]')).toHaveAttribute(
+      'd',
+      'M0.0,68.0 L600.0,48.0 L600.0,108.0 L0.0,108.0 Z',
+    )
+    expect(container.querySelector('[data-series="Email"]')).toHaveAttribute(
+      'd',
+      'M0.0,48.0 L600.0,18.0 L600.0,48.0 L0.0,68.0 Z',
+    )
+    expect(container.querySelector('[data-series="Email"]')).toHaveAttribute('fill', 'blue')
+    // A gap is cut along the top of every band but the last.
+    const cuts = [...container.querySelectorAll('mask path')].map((p) => p.getAttribute('d'))
+    expect(cuts).toEqual(['M0.0,68.0 L600.0,48.0'])
+    const id = container.querySelector('mask')!.id
+    expect(container.querySelector('[data-series="Chat"]')!.parentElement).toHaveAttribute(
+      'mask',
+      `url(#${id})`,
+    )
+  })
+
+  it('reads each band top down, then their total, with a marker at the top of each', () => {
+    const { container } = render(
+      <LineChart
+        label="Questions"
+        labels={['Mon', 'Tue']}
+        series={series}
+        min={0}
+        max={10}
+        ticks={[0, 10]}
+        format={(v) => `${v} asked`}
+        height={108}
+        totalLabel="All"
+        stacked
+      />,
+    )
+    const plot = screen.getByRole('img').parentElement!
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
+    fireEvent.pointerMove(plot, { clientX: 590 })
+    const rows = [...screen.getByRole('status').children].map((row) => row.textContent)
+    expect(rows).toEqual(['Tue', 'Email3 asked', 'Chat6 asked', 'All9 asked'])
+    const tops = [...container.querySelectorAll<HTMLElement>('.rounded-full')].map(
+      (m) => m.style.top,
+    )
+    expect(tops).toEqual(['44.4444%', '16.6667%'])
+  })
+})
+/** A laid-out box, `width` by `height`, for a mocked `getBoundingClientRect`. */
+const rect = (width: number, height: number) =>
+  ({
+    width,
+    height,
+    top: 0,
+    left: 0,
+    right: width,
+    bottom: height,
+    x: 0,
+    y: 0,
+    toJSON() {},
+  }) as DOMRect
+
+describe('LineChart filling its parent', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+  const draw = () =>
+    render(
+      <LineChart
+        label="Questions"
+        labels={DAYS}
+        series={[{ name: 'Questions', values: [1, 2, 3, 4, 3, 2, 1] }]}
+        min={0}
+        max={4}
+        ticks={[0, 2, 4]}
+        format={String}
+        height="fill"
+      />,
+    )
+
+  it('grows its plot into the parent and draws at the height it was laid out at', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.classList.contains('flex-1') ? rect(500, 240) : rect(0, 0)
+    })
+    const { container } = draw()
+    const svg = screen.getByRole('img', { name: 'Questions' })
+    expect(svg).toHaveAttribute('viewBox', '0 0 600 240')
+    const plot = svg.closest('.relative')!
+    expect(plot).toHaveClass('flex-1', 'min-h-24')
+    expect(plot).not.toHaveAttribute('style')
+    expect(container.querySelector('[data-chart]')).toHaveClass('h-full')
+  })
+
+  it('draws at its usual height until it has been laid out', () => {
+    draw()
+    expect(screen.getByRole('img', { name: 'Questions' })).toHaveAttribute('viewBox', '0 0 600 180')
+  })
+
+  it('thins the labels along its foot when they would run together', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.classList.contains('ml-10')) return rect(120, 16)
+      return this.classList.contains('invisible') ? rect(40, 11) : rect(0, 0)
+    })
+    const { container } = draw()
+    const foot = [...container.querySelectorAll('.ml-10 > span')]
+      .map((s) => s.textContent)
+      .filter(Boolean)
+    expect(foot).toEqual(['Mon', 'Sun'])
+  })
+})
+
+describe('LineChart by touch, and compact', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const draw = () =>
+    render(
+      <div>
+        <LineChart
+          label="Questions"
+          labels={['Mon', 'Tue', 'Wed']}
+          series={[{ name: 'Questions', values: [1, 2, 3] }]}
+          min={0}
+          max={4}
+          ticks={[0, 2, 4]}
+          format={String}
+        />
+        <p>Elsewhere</p>
+      </div>,
+    )
+
+  it('keeps a tap’s read-out when the finger lifts, until a tap outside', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(400, 180))
+    draw()
+    const reader = screen.getByRole('img', { name: 'Questions' }).parentElement!
+    expect(reader).toHaveClass('touch-pan-y')
+    fireEvent.pointerDown(reader, { pointerType: 'touch', clientX: 200 })
+    fireEvent.pointerLeave(reader, { pointerType: 'touch' })
+    expect(screen.getByRole('status')).toHaveTextContent('Tue')
+    fireEvent.pointerDown(screen.getByText('Elsewhere'), { pointerType: 'touch' })
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('is shorter under 24rem', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(300, 0))
+    draw()
+    expect(screen.getByRole('img', { name: 'Questions' })).toHaveAttribute('viewBox', '0 0 600 140')
   })
 })

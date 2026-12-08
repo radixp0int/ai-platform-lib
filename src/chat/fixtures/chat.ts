@@ -16,6 +16,7 @@ import type {
   ToolCall,
   TurnTrace,
 } from '../engine/types'
+import { heatmapChartSource } from './charts'
 
 // ---------------------------------------------------------------------------
 // Sources and highlights
@@ -406,6 +407,12 @@ export const cannedTurns: CannedTurn[] = [
     followups: answer.followups,
     model: 'claude-sonnet-5',
     tokens: 812,
+  },
+  {
+    match: /chart|graph|heatmap|busiest|plot/i,
+    thinking: 'When the load arrives is a grid question: weekday by hour, shaded by volume.',
+    content: `Tickets arrive in a weekday-morning wave:\n\n\`\`\`chart\n${heatmapChartSource}\n\`\`\`\n\nTuesday from 10:00 to 12:00 is the busiest block of the week.`,
+    followups: ['Which team takes the Tuesday morning peak?'],
   },
   {
     match: /diagram|flow/i,

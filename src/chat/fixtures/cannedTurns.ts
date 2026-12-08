@@ -4,6 +4,7 @@
 import { type CannedTurn } from '../engine/chatEngine'
 import { sourceHighlights } from '../engine/highlights'
 import { type Source } from '../engine/types'
+import { heatmapChartSource, lineChartSource } from './charts'
 
 // Stress-test corpus: many small generated docs to exercise the reference
 // rail at scale (x-scroll, auto-scroll-into-view, prev/next across 50).
@@ -384,6 +385,33 @@ Delivery windows, notice periods and service levels are set by default. A single
     content:
       'A turn can also stop for good. This sentence is as far as this one gets before the connection goes',
     fault: { at: 0.72, message: 'Connection lost. The model stopped responding.', fatal: true },
+  },
+  // Played on demand: two charts, each a ```chart fence of JSON — a heatmap,
+  // then two lines. Ahead of the diagram turn, so "draw a chart" plays this one.
+  {
+    match: /chart|graph|heatmap|busiest|plot/i,
+    thinking:
+      'Two questions hide in this one: when the load arrives, and whether we are keeping up with it. A heatmap of weekday by hour answers the first at a glance; lines of the time to first reply answer the second.',
+    content: `Tickets arrive in a weekday-morning wave. Here is the last four weeks, by weekday and two-hour block:
+
+\`\`\`chart
+${heatmapChartSource}
+\`\`\`
+
+Tuesday from 10:00 to 12:00 is the busiest block of the week, and Monday to Thursday look alike. Friday tails off after lunch, and weekends stay under ten tickets a block, so a weekend rota can be thin.
+
+Replies have kept up with that load. Time to first reply over the same half-year, the median and the slowest tenth, against the four-hour target:
+
+\`\`\`chart
+${lineChartSource}
+\`\`\`
+
+Both have halved since January, and the steepest drop came in April, when the morning shift started an hour earlier. That is also when the median first came in under target.`,
+    followups: [
+      'Which team takes the Tuesday morning peak?',
+      'What changed in April?',
+      'Is it the same for escalations?',
+    ],
   },
   // Played on demand: two diagrams streamed as ```mermaid fences, so the
   // drawing-while-arriving path gets exercised — a flowchart that grows node

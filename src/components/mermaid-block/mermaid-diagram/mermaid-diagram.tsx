@@ -1,10 +1,8 @@
-import { withDefaults } from '../../../lib/withDefaults'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { renderMermaidSVG } from 'beautiful-mermaid'
-import { CopyButton } from '../../../primitives/copy-button'
-import { useUiSize } from '../../../lib/uiSize'
-import { DrawingBox, MermaidFrame, MermaidPending } from '../frame'
+import { SourceFigure } from '../../source-figure'
+import { figureLabels, mermaidLabels } from '../labels'
 import { completeLines, describeDiagram, hasBody } from '../source'
 import type { MermaidBlockProps } from '../types'
 
@@ -93,23 +91,7 @@ export default function MermaidDiagram({
 }: MermaidBlockProps) {
   const { label: inferredLabel, drawable } = describeDiagram(code)
   const label = customLabel ?? inferredLabel
-  const labels = withDefaults(
-    {
-      drawing: 'Drawing diagram…',
-      copy: 'Copy diagram source',
-      copied: 'Copied',
-      showDiagram: 'Show diagram',
-      showSource: 'Show diagram source',
-      diagram: 'Diagram',
-      source: 'Source',
-      error: 'This diagram has an error, so here is its source.',
-      unsupported: (label: string) =>
-        `This ${label.toLowerCase()} can’t be drawn here yet, so here is its source.`,
-    },
-    overrides,
-  )
-  const compact = useUiSize() === 'compact'
-  const [showSource, setShowSource] = useState(false)
+  const labels = mermaidLabels(overrides)
 
   // Mid-stream, only finished lines, and only as often as the preview moves.
   // Once the fence closes the whole source draws at once, unpaced.
@@ -124,82 +106,40 @@ export default function MermaidDiagram({
   const [held, setHeld] = useState<string | null>(null)
   if (svg && svg !== held) setHeld(svg)
 
+  const figure = { label, source: code, labels: figureLabels(labels) }
+
   if (streaming) {
     const shown = svg ?? held
-    if (!shown) return <MermaidPending label={label} message={labels.drawing} />
-    return (
-      <MermaidFrame label={label} busy>
-        <DrawingBox message={labels.drawing}>
-          <Preview svg={shown} />
-        </DrawingBox>
-      </MermaidFrame>
-    )
+    return <SourceFigure {...figure} status="pending" backdrop={shown && <Preview svg={shown} />} />
   }
-
-  const copy = (
-    <CopyButton
-      text={code}
-      label={labels.copy}
-      copiedLabel={labels.copied}
-      size="sm"
-      iconSize={14}
-    />
-  )
 
   // Finished but not drawable — an unsupported type, or a real error. Either
   // way the reader gets the source and one plain sentence, never the parser's
   // message: beautiful-mermaid's names only flowcharts, whatever the type.
   if (!svg) {
     return (
-      <MermaidFrame label={label} actions={copy}>
-        <p className="border-b border-line px-3.5 py-2 text-xs text-ink-soft">
-          {drawable ? labels.error : labels.unsupported(label)}
-        </p>
-        <Source code={code} compact={compact} />
-      </MermaidFrame>
+      <SourceFigure
+        {...figure}
+        status="failed"
+        note={drawable ? labels.error : labels.unsupported(label)}
+      />
     )
   }
 
   return (
-    <MermaidFrame
-      label={label}
-      actions={
-        <>
-          <button
-            type="button"
-            onClick={() => setShowSource((s) => !s)}
-            aria-label={showSource ? labels.showDiagram : labels.showSource}
-            className="rounded-control px-2 py-1 text-[11px] font-semibold tracking-wide text-ink-soft uppercase transition hover:bg-tint/8 hover:text-ink-strong"
-          >
-            {showSource ? labels.diagram : labels.source}
-          </button>
-          {copy}
-        </>
-      }
-    >
-      {showSource ? <Source code={code} compact={compact} /> : <Drawing svg={svg} label={label} />}
-    </MermaidFrame>
+    <SourceFigure {...figure} status="drawn">
+      <div
+        role="img"
+        aria-label={label}
+        className="overflow-x-auto p-4 [&>svg]:mx-auto [&>svg]:h-auto [&>svg]:max-w-full"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    </SourceFigure>
   )
 }
 
 /**
- * The finished diagram, at its natural size. It fades in over the box it
- * replaces — opacity only, nothing that moves — and the global reduced-motion
- * rule makes even that instant.
- */
-function Drawing({ svg, label }: { svg: string; label: string }) {
-  return (
-    <div
-      role="img"
-      aria-label={label}
-      className="overflow-x-auto p-4 transition-opacity duration-500 starting:opacity-0 [&>svg]:mx-auto [&>svg]:h-auto [&>svg]:max-w-full"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
-  )
-}
-
-/**
- * The work so far, blurred and dimmed inside the fixed DrawingBox: enough to
+ * The work so far, blurred and dimmed behind the figure's fixed placeholder: enough to
  * see the shape growing, not enough to read into a half-drawn diagram. Each
  * snapshot is scaled to fit the box, so a growing diagram never changes the
  * box's size, and crossfades in over the last one — the outgoing snapshot
@@ -228,14 +168,4 @@ function Preview({ svg }: { svg: string }) {
       dangerouslySetInnerHTML={{ __html: frame.svg }}
     />
   ))
-}
-
-function Source({ code, compact }: { code: string; compact: boolean }) {
-  return (
-    <pre
-      className={`overflow-x-auto p-3.5 font-mono leading-relaxed text-ink-strong ${compact ? 'text-xs' : 'text-[13px]'}`}
-    >
-      <code>{code}</code>
-    </pre>
-  )
 }

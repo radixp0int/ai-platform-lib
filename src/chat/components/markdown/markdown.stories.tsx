@@ -69,7 +69,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The GFM renderer. `[n]` markers become `CitationChip`s only when `n` matches a real source id, so `[sic]` survives; a half-received trailing `[12` is hidden mid-stream so it never flickers as text. ` ```mermaid ` fences render as diagrams. Blockquotes take four independent options — `quoteRail`, `quoteFont`, `quoteSpacing` and `quoteTint` — whose defaults are the library quote.',
+          'The GFM renderer. `[n]` markers become `CitationChip`s only when `n` matches a real source id, so `[sic]` survives; a half-received trailing `[12` is hidden mid-stream so it never flickers as text. ` ```mermaid ` fences render as diagrams, ` ```chart ` fences as charts (see Chat/Charts), and ` ```json ` fences in a read-only `CodeEditor` with a copy button. Blockquotes take four independent options — `quoteRail`, `quoteFont`, `quoteSpacing` and `quoteTint` — whose defaults are the library quote.',
       },
     },
   },
@@ -121,6 +121,41 @@ export const StreamingReplay: Story = {
         <Markdown text={words.slice(0, n).join('')} streaming={!done} sources={sources} />
       </div>
     )
+  },
+}
+
+/** A ```json fence: the code editor, read only, with Find and a copy button. A long one scrolls inside. */
+export const Json: Story = {
+  name: 'JSON',
+  args: {
+    text: `The lookup returned this record for the order:
+
+\`\`\`json
+{
+  "order": "SO-10442",
+  "status": "in_transit",
+  "carrier": { "name": "Northwind Freight", "tracking": "NWF-88213-04" },
+  "placed": "2026-11-28T14:02:00Z",
+  "promised": "2026-12-09",
+  "lines": [
+    { "sku": "DSK-220", "description": "Standing desk frame", "quantity": 4, "unitPrice": 389.0 },
+    { "sku": "DSK-221", "description": "Desk top, oak, 160 cm", "quantity": 4, "unitPrice": 214.5 },
+    { "sku": "CBL-010", "description": "Cable tray", "quantity": 8, "unitPrice": 18.75 }
+  ],
+  "subtotal": 2564.0,
+  "expedited": false,
+  "notes": null,
+  "history": [
+    { "at": "2026-11-28T14:02:00Z", "event": "placed" },
+    { "at": "2026-11-29T09:40:00Z", "event": "picked" },
+    { "at": "2026-12-01T16:15:00Z", "event": "shipped" },
+    { "at": "2026-12-04T07:55:00Z", "event": "arrived_at_hub", "location": "Reno, NV" },
+    { "at": "2026-12-06T11:20:00Z", "event": "departed_hub", "location": "Reno, NV" }
+  ]
+}
+\`\`\`
+
+It left the Reno hub on Saturday, so it is on track for Tuesday.`,
   },
 }
 

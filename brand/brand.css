@@ -199,6 +199,33 @@
      brand note instead of inheriting semantic warning whenever that hue moves. */
   --syntax-string: var(--ember-600, var(--accent-600));
 
+  /* Chart series: one hue per category, for charts whose parts are things,
+     not amounts — a stack's layers, a pie's slices, a scatter's groups. Ten
+     slots in a fixed order, and the order is what keeps neighbours apart for
+     colour-blind readers (every adjacent pair checked, light on white and
+     dark on navy and graphite: CVD ΔE ≥ 10.1, normal vision ≥ 20.5). Never
+     cycle them or make up an eleventh: fold extra parts into "Other". Stacks
+     and pies use up to six; a scatter the first three, the most that stay
+     apart when every pair can meet. Four light steps sit under 3:1 on white,
+     so a chart using them shows each value in words too (a key or a table). */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --series-9: #0f9fc2;
+  --series-10: #a8692c;
+  /* What is left over: "Other", "Everything else". A grey, not an eleventh hue. */
+  --series-other: color-mix(in oklab, var(--ink-soft) 45%, var(--panel-solid));
+  /* What a chart's gaps and rings are painted in, so marks that touch stay
+     apart. The panel by default; a frame with its own background sets it. */
+  --chart-surface: var(--panel-solid);
+  /* A code block's tint over the panel, opaque: the surface its charts sit on. */
+  --code-block-solid: color-mix(in oklab, var(--brand-950) 4%, var(--panel-solid));
+
   /* status */
   /* Success is deliberately semantic rather than part of the brand or chip
      palettes. The rail/icon step clears 4.5:1 against every shipped light
@@ -371,6 +398,21 @@
   --caution-line: color-mix(in oklab, var(--caution) 34%, transparent);
 
   --syntax-string: var(--ember-300, var(--accent-300));
+
+  /* The same ten hues, stepped for a dark panel (all ≥ 3:1 on navy). */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  --series-9: #1ba5c8;
+  --series-10: #c0844a;
+  --series-other: color-mix(in oklab, var(--ink-soft) 45%, var(--panel-solid));
+  --chart-surface: var(--panel-solid);
+  --code-block-solid: color-mix(in oklab, #ffffff 5%, var(--panel-solid));
 
   /* Bright green lifts cleanly from all navy and graphite panels (8.9:1+);
      the deep glyph colour inverts for a future solid success control. */

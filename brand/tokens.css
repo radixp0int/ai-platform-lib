@@ -86,6 +86,18 @@
   --color-caution-surface: var(--caution-surface);
   --color-caution-line: var(--caution-line);
   --color-syntax-string: var(--syntax-string);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-series-8: var(--series-8);
+  --color-series-9: var(--series-9);
+  --color-series-10: var(--series-10);
+  --color-series-other: var(--series-other);
+  --color-chart-surface: var(--chart-surface);
   --color-success: var(--success);
   --color-success-fg: var(--success-fg);
   --color-success-surface: var(--success-surface);
