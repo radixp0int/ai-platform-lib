@@ -1,10 +1,30 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useOverlayLayer } from '../../hooks/useOverlayLayer'
 import type { PopoverProps } from './types'
 
 const GAP = 6
 const EDGE = 8
+
+const TABBABLE =
+  'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]'
+
+/**
+ * The controls Tab stops on inside `root`, in order. `checkVisibility` drops
+ * any that CSS hides; jsdom has no such method, so there every one counts.
+ */
+function tabbables(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (el) => el.tabIndex >= 0 && (el.checkVisibility?.({ checkVisibilityCSS: true }) ?? true),
+  )
+}
+
+/** The anchor, or the first control inside it when it is only a wrapper. */
+function focusAnchor(anchor: HTMLElement | null) {
+  if (!anchor) return
+  const target = anchor.matches(TABBABLE) ? anchor : tabbables(anchor)[0]
+  target?.focus()
+}
 
 /**
  * A panel anchored to a control: the tenant list, the pinned-pages manager,
@@ -15,6 +35,14 @@ const EDGE = 8
  * falls outside that ancestor's box — and placed with fixed coordinates
  * measured from the anchor, re-measured on resize. Closes on Escape and on a
  * press anywhere outside both the panel and its anchor.
+ *
+ * Being portalled, the panel sits at the end of the page, where Tab from the
+ * anchor would never reach it. So opening moves focus in: to a child marked
+ * `autoFocus`, else the first control, else the panel itself. Tab past the
+ * last control closes it and goes on to whatever follows the anchor;
+ * Shift+Tab from the first closes it and goes back to the anchor. If the panel
+ * closes while it holds focus, as when a choice is made in it, focus goes back
+ * to the anchor rather than being dropped on the page.
  */
 export function Popover({
   anchor,
@@ -57,6 +85,11 @@ export function Popover({
     return () => window.removeEventListener('resize', place)
   }, [open, anchor, width, align])
 
+  // Whether focus was last inside the panel. Kept from `focusin`, which does
+  // not fire when the focused control is removed with the panel, so a close
+  // that takes focus with it still reads as "had focus".
+  const hadFocus = useRef(false)
+
   useEffect(() => {
     if (!open) return
     const onDown = (event: MouseEvent) => {
@@ -65,18 +98,58 @@ export function Popover({
       if (panelRef.current && path.includes(panelRef.current)) return
       onClose()
     }
-    const onKey = (event: KeyboardEvent) => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape') return
       onClose()
-      anchor?.focus()
+      focusAnchor(anchor)
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      hadFocus.current = !!panelRef.current?.contains(event.target as Node)
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
+    document.addEventListener('focusin', onFocusIn)
     return () => {
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
+      document.removeEventListener('focusin', onFocusIn)
     }
   }, [open, anchor, onClose])
+
+  // In on open, once the panel is placed: a hidden panel cannot take focus.
+  const placed = pos !== null
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!open || !layer || !placed || !panel) return
+    if (panel.contains(document.activeElement)) return
+    ;(tabbables(panel)[0] ?? panel).focus()
+    hadFocus.current = panel.contains(document.activeElement)
+  }, [open, layer, placed])
+
+  // Back out on close, but only from nowhere: a press on another control
+  // has already put focus where it belongs.
+  useEffect(() => {
+    if (open || !hadFocus.current) return
+    hadFocus.current = false
+    const active = document.activeElement
+    if (!active || active === document.body) focusAnchor(anchor)
+  }, [open, anchor])
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab' || event.defaultPrevented) return
+    const panel = event.currentTarget
+    const items = tabbables(panel)
+    const active = document.activeElement
+    const leaving = event.shiftKey
+      ? active === panel || active === items[0]
+      : items.length === 0 || active === items[items.length - 1]
+    if (!leaving) return
+    // Forward, the browser finishes the Tab from the anchor, landing on its
+    // next neighbour. Back, the anchor itself is the stop.
+    if (event.shiftKey) event.preventDefault()
+    focusAnchor(anchor)
+    onClose()
+  }
 
   if (!open || !layer) return null
 
@@ -85,6 +158,8 @@ export function Popover({
       ref={panelRef}
       role={role}
       aria-label={label}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
       style={{
         position: 'fixed',
         left: pos?.left ?? 0,
@@ -95,7 +170,7 @@ export function Popover({
         // Nothing to show until the first measurement lands.
         visibility: pos ? 'visible' : 'hidden',
       }}
-      className={`flex max-h-[calc(100dvh-5rem)] flex-col overflow-y-auto rounded-surface border border-line bg-panel-solid p-2 text-ink shadow-xl shadow-(color:--shadow-menu) ${className}`}
+      className={`flex max-h-[calc(100dvh-5rem)] flex-col overflow-y-auto rounded-surface border border-line bg-panel-solid p-2 text-ink shadow-xl shadow-(color:--shadow-menu) focus:outline-none ${className}`}
     >
       {children}
     </div>,

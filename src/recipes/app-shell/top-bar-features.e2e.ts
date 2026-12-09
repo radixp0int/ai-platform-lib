@@ -120,6 +120,77 @@ test.describe('Top bar features', () => {
     await expect(menu.getByText('No favorites yet.')).toBeVisible()
   })
 
+  test('the top bar works from the keyboard alone, before and after a tenant switch', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-overview--default')
+    const bar = page.getByRole('banner').first()
+    const control = (name: string | RegExp) =>
+      bar.getByRole('button', { name, exact: typeof name === 'string' })
+    const switcher = control(/^Switch tenant/)
+    const search = control('Search pages')
+    const bell = control(/^Notifications/)
+    const account = control(/^Account/)
+
+    // Tab walks the bar in the order it reads.
+    await page.keyboard.press('Tab')
+    await expect(bar.getByRole('link', { name: 'Acme, go to Home' })).toBeFocused()
+    for (const next of [switcher, control('Favorite pages'), search]) {
+      await page.keyboard.press('Tab')
+      await expect(next).toBeFocused()
+    }
+    await page.keyboard.press('Tab')
+    await expect(control(/^Switch to (dark|light) mode$/)).toBeFocused()
+    for (const next of [bell, account]) {
+      await page.keyboard.press('Tab')
+      await expect(next).toBeFocused()
+    }
+
+    // The tenant list takes focus when it opens, so it can be searched and
+    // chosen from without the mouse. Choosing hands focus back to the button.
+    await switcher.focus()
+    await page.keyboard.press('Enter')
+    const tenants = page.getByRole('dialog', { name: /^Switch tenant/ })
+    await expect(tenants.getByRole('textbox')).toBeFocused()
+    await page.keyboard.type('Harbor')
+    await page.keyboard.press('Tab')
+    await expect(tenants.getByRole('button', { name: /^Harbor Street Supply/ })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(tenants).toHaveCount(0)
+    await expect(switcher).toHaveAccessibleName(/Harbor Street Supply/)
+    await expect(switcher).toBeFocused()
+
+    // Search and notifications start fresh for the new tenant, and still
+    // answer the keyboard.
+    await search.focus()
+    await page.keyboard.press('Enter')
+    const finder = page.getByRole('dialog', { name: 'Search pages', exact: true })
+    await expect(finder.getByRole('combobox')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(finder).toHaveCount(0)
+    await expect(search).toBeFocused()
+
+    await bell.focus()
+    await page.keyboard.press('Enter')
+    const inbox = page.getByRole('dialog', { name: 'Notifications', exact: true })
+    await expect(inbox).toBeVisible()
+    await expect(inbox.locator(':focus')).toHaveCount(1)
+    // Tab past its last control closes it and goes on to the next one in the bar.
+    await inbox.getByRole('button').last().focus()
+    await page.keyboard.press('Tab')
+    await expect(inbox).toHaveCount(0)
+    await expect(account).toBeFocused()
+
+    // Shift+Tab from the first control closes it and lands on its button.
+    await page.keyboard.press('Enter')
+    const menu = page.getByRole('dialog', { name: /^Account/ })
+    await expect(menu.locator(':focus')).toHaveCount(1)
+    await page.keyboard.press('Shift+Tab')
+    await expect(menu).toHaveCount(0)
+    await expect(account).toBeFocused()
+  })
+
   for (const width of [375, 834]) {
     test(`top bar controls and popovers fit at ${width}px`, async ({ story, page }) => {
       await page.setViewportSize({ width, height: 900 })

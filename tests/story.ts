@@ -25,11 +25,22 @@ async function waitForStory(page: Page) {
   // Storybook marks <body> once it has decided what to show: the story, or
   // its own error screen. Waiting on the mark, not on a timer, keeps this
   // honest for lazy stories that fetch a chunk first.
-  await page.waitForFunction(() =>
-    ['sb-show-main', 'sb-show-errordisplay', 'sb-show-nopreview'].some((name) =>
-      document.body.classList.contains(name),
-    ),
-  )
+  //
+  // `sb-show-main` alone comes too early: Storybook adds it as the render
+  // starts, so a play function can see the canvas, before React has drawn
+  // the story. On the dev server that gap is long enough for a test that
+  // counts rows or presses Tab to find an empty root. The story is drawn once
+  // `sb-show-preparing-story` has gone as well: the React renderer clears it
+  // when the story's root component mounts, which also happens for a story
+  // that draws nothing or only into a portal, so those don't wait on a timeout.
+  await page.waitForFunction(() => {
+    const { classList } = document.body
+    return (
+      (classList.contains('sb-show-main') && !classList.contains('sb-show-preparing-story')) ||
+      classList.contains('sb-show-errordisplay') ||
+      classList.contains('sb-show-nopreview')
+    )
+  })
   await expect(page.locator('body'), 'Storybook showed its error screen').not.toHaveClass(
     /sb-show-errordisplay|sb-show-nopreview/,
   )
