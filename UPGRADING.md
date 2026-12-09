@@ -28,7 +28,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.5.2`        | before v1.6.0   | from **v1.5.2 to v1.6.0**           |
 | `package.json` says `1.6.0`        | before v1.7.0   | from **v1.6.0 to v1.7.0**           |
 | `package.json` says `1.7.0`        | before v1.8.0   | from **v1.7.0 to v1.8.0**           |
-| `package.json` says `1.8.0`        | v1.8.0 or later | **Since v1.8.0**                    |
+| `package.json` says `1.8.0`        | before v1.8.1   | from **v1.8.0 to v1.8.1**           |
+| `package.json` says `1.8.1`        | v1.8.1 or later | **Since v1.8.1**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -356,12 +357,31 @@ once in the light block and once in the dark one; in `brand/tokens.css`, add
 `src/hooks/useChartTooltip.ts` and `src/lib/numbers.ts`; copy those with any
 of them.
 
-## Since v1.8.0
+## v1.8.0 to v1.8.1
+
+No export or prop was removed or renamed. One thing changes what existing code
+does:
+
+- **Popover focus.** `Popover` now moves focus into its panel when it opens: to
+  a child marked `autoFocus`, else the first control, else the panel itself. It
+  used to leave focus on the anchor. Tab past the last control closes the panel
+  and carries on to whatever follows the anchor, Shift+Tab from the first
+  control closes it and stops on the anchor, and a panel that closes while it
+  holds focus gives it back to the anchor. Every component that opens a
+  `Popover` behaves this way: `TenantSwitcher`, `AccountMenu`, `PinnedPages`,
+  `RangePicker`, `SourcePicker`, the `DataGrid` export menu and the `DataTable`
+  row menu. A test that opens one and then expects focus to still be on its
+  button, or presses Tab to reach the next control on the page, now finds focus
+  inside the panel.
+
+A copy of any of those takes `src/primitives/popover` with it.
+
+## Since v1.8.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.8.0**. At a release, give that section the
+code does, add it under **Since v1.8.1**. At a release, give that section the
 version it led to and start a new one.

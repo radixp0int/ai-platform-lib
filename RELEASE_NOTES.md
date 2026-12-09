@@ -3,6 +3,24 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.8.1 — 2026-12-08
+
+- **Popover:** a panel takes focus when it opens, so the tenant switcher, account menu,
+  notifications, favorites, pinned pages, range picker, source picker and the DataGrid and
+  DataTable menus can be used from the keyboard alone. Focus goes to a child marked
+  `autoFocus`, else the first control, else the panel. Tab past the last control closes the
+  panel and carries on past its button; Shift+Tab from the first control closes it and stops
+  on the button; a panel that closes while it holds focus (a choice made in it) gives focus
+  back to its button. Before, Enter opened the panel but Tab went on through the page and
+  only reached the panel after everything else. Escape and Tab-out now also return focus into
+  an anchor that is only a wrapper, such as the range picker's.
+- **Tests:** `story.open` waits until the story has drawn, not only until Storybook marks the
+  page, so the e2e tests that count elements or press Tab pass against the Storybook dev
+  server as they do against the build. A DataTable sort-arrow test no longer reads a colour
+  mid-transition. A new top bar test walks the bar by Tab and switches tenant from the
+  keyboard.
+- **For forks:** see **v1.8.0 to v1.8.1** in `UPGRADING.md` for the changed `Popover` focus.
+
 ## v1.8.0 — 2026-12-08
 
 - **Charts in chat, without a UI protocol:** charts are plain fences in an answer's Markdown,
