@@ -3,6 +3,57 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.9.0 — 2026-12-09
+
+- **Citations label:** an optional line above the sources under an answer. `SourceStrip`
+  takes it as `label`, off unless you ask: left out, the strip is the bare row of pills it
+  was, in the same markup. Pass an object to show one, every field optional. `text` is shown
+  exactly as passed (`Sources:`, `References`, a translation, or any node; the punctuation is
+  yours) and reads "Citations:" when left out, so `{}` is enough. `icon` adds one before it:
+  `true` for the library's `DocumentIcon`, which scales with `size`, or an icon of your own,
+  drawn at the size you give it. `bold` sets 700 in place of 600, and `size` is `'sm'`,
+  `'md'` or `'lg'` (`md` is 12px, 11px in the compact density). A label also names the group
+  for a screen reader. `null`, `false` or empty `text` leaves the row out. `ChatMessage` and
+  `Conversation` take it as `sourcesLabel`. New `DocumentIcon`. **Chat/Components/SourceStrip**
+  and **ChatMessage** show it.
+- **Thinking wording:** the reasoning toggle's words are `thinkingLabels` on `ChatMessage` and
+  `Conversation` (`labels` on `ThinkingBlock`): `thinking`, `thought` (words, or a function of
+  the seconds it took) and `paused`. One left out, or empty, keeps the library wording.
+- **A reply that is waiting says so:** the first start or thinking event of a turn can take
+  ten seconds, and the orb alone does not say anything. A new `PendingLine` shows a
+  shimmering line under the orb after 200 ms: "Working on it…", then "Still working on
+  it…" at 5 s and "This is taking longer than usual…" at 10 s. `pendingLabel` on
+  `ChatMessage` and `Conversation` is a string (the same words throughout), a list of
+  `{ after, text }` steps (`after` in seconds, `text` any node, in any order), or `null` /
+  `false` to show nothing. The line holds its space from the first moment and is set as the
+  reasoning toggle is, so when reasoning starts the toggle takes over where the words stood
+  and nothing moves. `ChatMessage` shows it while `awaiting` is true (left out, while the
+  message's `thinkingActive` is); `Conversation` and the chat widget set `awaiting` from
+  `busy` and the last message, since a feature gate that turns reasoning off also removes
+  `thinkingActive`. **Chat/Components/PendingLine** shows it.
+- **Wording around the thread:** more of the English text in a conversation can be replaced,
+  each a `labels`-style object where a field left out keeps the library wording. On
+  `ChatMessage` and `Conversation`: `messageLabels` (the "Stopped" note; the names and
+  tooltips of copy, regenerate and the thumbs; the citation tip, a function of the first
+  source's number), `toolLabels` (`running(name)`, `input`, `output`) and `traceLabels` (the
+  headlines for an answered, stopped and failed turn, the recovered tag and its note, the
+  token count, the failure verdict and Retry; those with a time are handed it written, as
+  `4.2s`). On `Conversation`: `composerLabels` (the empty box's `placeholder`,
+  `queuePlaceholder` and `listeningPlaceholder`; `labels` on `Composer` and `QueuedComposer`)
+  and `suggestionsLabels` (one `heading` for the empty page, the sparkle menu and
+  suggest-as-you-type, then the menu's `menuName`, `menuHint` and `menuEmpty`;
+  `suggestionsLabels` on `Composer`, `labels` on `SuggestionsMenu` and `SuggestedQuestions`,
+  `heading` on `useTypeahead`). `createWsResponder` takes `{ unreachableMessage }`, a string
+  or a function of the address, for the line shown when the socket cannot be reached.
+  **Chat/Components/Conversation** shows them together.
+- **Placeholder on the opening page:** `Conversation` hands the empty composer its typing
+  suggestion only when there is one to type. A suggestion typed into the box takes the
+  placeholder's place, so with none the box used to show no words at all.
+- **Tests:** unit, story and e2e tests for each of these; coverage floor for functions up
+  from 91 to 92.
+- **For forks:** see **v1.8.1 to v1.9.0** in `UPGRADING.md` for the waiting line and the
+  opening page's placeholder.
+
 ## v1.8.1 — 2026-12-08
 
 - **Popover:** a panel takes focus when it opens, so the tenant switcher, account menu,

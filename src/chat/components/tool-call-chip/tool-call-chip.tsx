@@ -1,14 +1,21 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CheckIcon, ChevronRightIcon, XIcon } from '../../../primitives/icons'
 import { useUiSize } from '../../../lib/uiSize'
-import type { ToolCallChipProps } from './types'
+import type { ToolCallChipLabels, ToolCallChipProps } from './types'
+
+const LABELS: ToolCallChipLabels = {
+  running: (name) => `Running ${name}…`,
+  input: 'Input',
+  output: 'Output',
+}
 
 /**
  * One tool call as a status chip: pulsing while running, check when done,
  * red with the failure reason when it fails. Finished calls expand to show
  * their input/output JSON.
  */
-export function ToolCallChip({ tool }: ToolCallChipProps) {
+export function ToolCallChip({ tool, labels }: ToolCallChipProps) {
+  const text = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
   const [open, setOpen] = useState(false)
 
@@ -37,7 +44,7 @@ export function ToolCallChip({ tool }: ToolCallChipProps) {
         )}
 
         {running ? (
-          <span className="shimmer-text">Running {tool.name}…</span>
+          <span className="shimmer-text">{text.running(tool.name)}</span>
         ) : (
           <span className="font-mono">{tool.name}</span>
         )}
@@ -60,15 +67,15 @@ export function ToolCallChip({ tool }: ToolCallChipProps) {
 
       {expandable && open && (
         <div className={`turn-rail mt-1.5 space-y-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
-          {tool.input !== undefined && <ToolPayload label="Input" value={tool.input} />}
-          {tool.output !== undefined && <ToolPayload label="Output" value={tool.output} />}
+          {tool.input !== undefined && <ToolPayload label={text.input} value={tool.input} />}
+          {tool.output !== undefined && <ToolPayload label={text.output} value={tool.output} />}
         </div>
       )}
     </div>
   )
 }
 
-function ToolPayload({ label, value }: { label: string; value: unknown }) {
+function ToolPayload({ label, value }: { label: ReactNode; value: unknown }) {
   const compact = useUiSize() === 'compact'
   return (
     <div>

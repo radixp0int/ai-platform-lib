@@ -53,3 +53,24 @@ describe('SuggestedQuestions', () => {
     expect(screen.getAllByRole('button')[0]).toHaveClass('py-2.5')
   })
 })
+
+describe('SuggestedQuestions, your own words', () => {
+  it('heads the list with your heading', () => {
+    render(
+      <SuggestedQuestions
+        suggestions={SUGGESTIONS}
+        onPick={() => {}}
+        labels={{ heading: 'Try asking' }}
+      />,
+    )
+    expect(screen.getByRole('heading', { name: 'Try asking' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Suggested for today' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the library heading when the labels leave it out', () => {
+    render(
+      <SuggestedQuestions suggestions={SUGGESTIONS} onPick={() => {}} labels={{ menuHint: 'x' }} />,
+    )
+    expect(screen.getByRole('heading', { name: 'Suggested for today' })).toBeInTheDocument()
+  })
+})

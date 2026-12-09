@@ -30,6 +30,14 @@ export function Conversation({
   landing,
   notice,
   quote,
+  sourcesLabel,
+  thinkingLabels,
+  pendingLabel,
+  messageLabels,
+  toolLabels,
+  traceLabels,
+  composerLabels,
+  suggestionsLabels,
   ...given
 }: ConversationProps) {
   const inChat = messages.length > 0
@@ -60,13 +68,17 @@ export function Conversation({
     ...controls,
     typeaheadStorageKey: 'composer-typeahead:conversation',
     tools: composerTools,
+    labels: composerLabels,
+    suggestionsLabels,
   }
   const openingComposer = (
     <QueuedComposer
       {...composerProps}
       opening={{
         onDraftChange: setEmptyDraft,
-        ghostPrompt: ghost,
+        // Only with something to type: a ghost prompt blanks the placeholder, and
+        // with no suggestions it would leave the box with nothing to say.
+        ghostPrompt: ghostItems.length > 0 ? ghost : undefined,
         leading: <AssistantAvatar size={28} state={ghost.speaking ? 'talking' : 'idle'} />,
       }}
     />
@@ -105,6 +117,13 @@ export function Conversation({
                       scopeUnit={scopeUnit}
                       showSourceTip={m.id === firstCitedId}
                       quote={quote}
+                      sourcesLabel={sourcesLabel}
+                      thinkingLabels={thinkingLabels}
+                      awaiting={busy && m.id === lastId}
+                      pendingLabel={pendingLabel}
+                      messageLabels={messageLabels}
+                      toolLabels={toolLabels}
+                      traceLabels={traceLabels}
                     />
                   ))}
                 </div>
@@ -119,6 +138,7 @@ export function Conversation({
                       onPick={submit}
                       limit={EMPTY_SUGGESTIONS}
                       activeIndex={ghost.index}
+                      labels={suggestionsLabels}
                     />
                   </div>
                 </div>

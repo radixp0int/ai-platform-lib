@@ -26,4 +26,15 @@ test.describe('ToolCallChip', () => {
     await story.open('chat-components-toolcallchip--all-states')
     await expect(page.getByRole('button')).toHaveCount(3)
   })
+
+  test('the wording on a running call and its opened payloads can be changed', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-toolcallchip--custom-wording')
+    await expect(page.getByText('Looking in tickets.stats…')).toBeVisible()
+    await page.getByRole('button', { name: 'tickets.stats', exact: true }).click()
+    await expect(page.getByText('What was asked')).toBeVisible()
+    await expect(page.getByText('What came back')).toBeVisible()
+  })
 })

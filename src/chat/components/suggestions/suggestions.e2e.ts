@@ -64,4 +64,18 @@ test.describe('Suggestions', () => {
     await expect(region.getByRole('listitem')).toHaveCount(3)
     await expect(region.getByText('Monday check-in')).toHaveCount(0)
   })
+
+  test('the menu’s heading, name and hint can be changed', async ({ story, page }) => {
+    await story.open('chat-components-suggestions--menu-custom-wording')
+    await page.getByRole('button', { name: /^Suggested questions/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'Popular questions' })
+    await expect(dialog).toContainText('Popular right now')
+    await expect(dialog).toContainText('What people in your team ask most')
+  })
+
+  test('the empty state’s heading can be changed', async ({ story, page }) => {
+    await story.open('chat-components-suggestions--empty-state-custom-heading')
+    await expect(page.getByRole('region', { name: 'Popular right now' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Suggested for today' })).toHaveCount(0)
+  })
 })

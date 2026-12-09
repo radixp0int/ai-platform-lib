@@ -29,6 +29,8 @@ export function QueuedComposer({
   typeaheadPool,
   typeaheadStorageKey,
   tools,
+  labels,
+  suggestionsLabels,
   opening,
 }: QueuedComposerProps) {
   const dockRef = useRef<QueueDockHandle>(null)
@@ -47,6 +49,8 @@ export function QueuedComposer({
     typeaheadPool,
     typeaheadStorageKey,
     tools,
+    labels,
+    suggestionsLabels,
     queueing: queueOn,
   } satisfies Partial<ComposerProps>
 

@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UiSizeProvider } from '../../../lib/uiSize'
 import { CitationsProvider } from '../../engine/citations'
 import type { AskedOverScope, Message, Source } from '../../engine/types'
@@ -247,6 +247,32 @@ describe('ChatMessage failure', () => {
   })
 })
 
+describe('ChatMessage reasoning wording', () => {
+  const thought: Message = { ...answer, thinking: 'Weighing it', thinkingSec: 3 }
+
+  it('says "Thought for 3s" unless told otherwise', () => {
+    render(<ChatMessage message={thought} />)
+    expect(screen.getByRole('button', { name: 'Thought for 3s' })).toBeInTheDocument()
+  })
+
+  it('hands its thinkingLabels to the reasoning block', () => {
+    const { rerender } = render(
+      <ChatMessage
+        message={thought}
+        thinkingLabels={{ thought: (seconds) => `Reasoned for ${seconds}s` }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Reasoned for 3s' })).toBeInTheDocument()
+    rerender(
+      <ChatMessage
+        message={{ ...thought, thinkingActive: true, thinkingSec: undefined }}
+        thinkingLabels={{ thinking: 'Working on it…' }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Working on it…' })).toBeInTheDocument()
+  })
+})
+
 describe('ChatMessage citations', () => {
   const cited: Message = {
     ...answer,
@@ -266,6 +292,42 @@ describe('ChatMessage citations', () => {
     expect(onCite).toHaveBeenLastCalledWith(SOURCES, 1, cited.highlights)
     await userEvent.click(screen.getByRole('button', { name: /Pricing/ }))
     expect(onCite).toHaveBeenLastCalledWith(SOURCES, 2, cited.highlights)
+  })
+
+  it('puts no label over the sources unless one is asked for', () => {
+    render(<ChatMessage message={cited} />)
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
+    expect(screen.queryByText('Citations:')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Pricing/ })).toBeInTheDocument()
+  })
+
+  it('labels the sources "Citations:" for an empty sourcesLabel', () => {
+    render(<ChatMessage message={cited} sourcesLabel={{}} />)
+    expect(screen.getByRole('group', { name: 'Citations:' })).toBeInTheDocument()
+  })
+
+  it('passes its own label to the sources: text, icon, weight and size', () => {
+    render(
+      <ChatMessage
+        message={cited}
+        sourcesLabel={{
+          text: 'References',
+          icon: <svg data-testid="mine" />,
+          bold: true,
+          size: 'lg',
+        }}
+      />,
+    )
+    const group = screen.getByRole('group', { name: 'References' })
+    expect(within(group).getByTestId('mine')).toBeInTheDocument()
+    const label = screen.getByText('References').parentElement
+    expect(label).toHaveClass('font-bold', 'text-sm')
+  })
+
+  it('leaves the label row out for null, with the sources still there', () => {
+    render(<ChatMessage message={cited} sourcesLabel={null} />)
+    expect(screen.queryByRole('group', { name: /Citations/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Pricing/ })).toBeInTheDocument()
   })
 
   it('shows the sources only once the answer has finished', () => {
@@ -333,5 +395,221 @@ describe('ChatMessage follow-ups', () => {
     expect(screen.queryByRole('list', { name: 'Suggested follow-ups' })).not.toBeInTheDocument()
     rerender(<ChatMessage message={{ ...followed, followups: [] }} onFollowup={() => {}} />)
     expect(screen.queryByRole('list', { name: 'Suggested follow-ups' })).not.toBeInTheDocument()
+  })
+})
+
+describe('ChatMessage, while the turn waits for its first event', () => {
+  // What useChat adds the moment a question is sent.
+  const opening: Message = {
+    id: 3,
+    role: 'assistant',
+    content: '',
+    thinking: '',
+    thinkingActive: true,
+  }
+  // The copy button has a status region of its own; the line is the paragraph.
+  const pending = () => screen.queryAllByRole('status').find((el) => el.tagName === 'P') ?? null
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('says it is working on it, once the turn has been quiet for a moment', () => {
+    render(<ChatMessage message={opening} />)
+    expect(pending()).toBeEmptyDOMElement()
+    wait(200)
+    expect(pending()).toHaveTextContent('Working on it…')
+  })
+
+  it('waits on `awaiting` when the host sets it, even with reasoning switched off', () => {
+    // The feature gate strips thinkingActive when reasoning is off.
+    const gated: Message = { id: 3, role: 'assistant', content: '' }
+    render(<ChatMessage message={gated} awaiting />)
+    wait(200)
+    expect(pending()).toHaveTextContent('Working on it…')
+  })
+
+  it('does not wait when `awaiting` says not, whatever the message looks like', () => {
+    render(<ChatMessage message={opening} awaiting={false} />)
+    expect(pending()).not.toBeInTheDocument()
+  })
+
+  it('does not wait for a message that is simply empty', () => {
+    render(<ChatMessage message={{ id: 3, role: 'assistant', content: '' }} />)
+    expect(pending()).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['words', { content: 'Hello' }],
+    ['reasoning', { thinking: 'Weighing it' }],
+    ['a tool call', { tools: [{ toolCallId: 't1', name: 'search', status: 'started' as const }] }],
+    ['an error', { error: { message: 'Down' } }],
+    ['a stop', { stopped: true }],
+  ])('is over once %s has come back', (_name, arrived) => {
+    const { rerender } = render(<ChatMessage message={opening} />)
+    wait(200)
+    expect(pending()).toBeInTheDocument()
+    rerender(<ChatMessage message={{ ...opening, ...arrived }} awaiting />)
+    expect(pending()).not.toBeInTheDocument()
+  })
+
+  it('hands over to the reasoning toggle when the first thinking arrives', () => {
+    const { rerender } = render(<ChatMessage message={opening} />)
+    wait(5_000)
+    expect(pending()).toHaveTextContent('Still working on it…')
+    rerender(<ChatMessage message={{ ...opening, thinking: 'Reading the policy' }} />)
+    expect(pending()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thinking…' })).toBeInTheDocument()
+  })
+
+  it('says your own words, and your own steps', () => {
+    render(
+      <ChatMessage
+        message={opening}
+        pendingLabel={[{ text: 'Looking…' }, { after: 2, text: 'Still looking…' }]}
+      />,
+    )
+    wait(200)
+    expect(pending()).toHaveTextContent('Looking…')
+    wait(1_800)
+    expect(pending()).toHaveTextContent('Still looking…')
+  })
+
+  it('says nothing for a null pendingLabel', () => {
+    render(<ChatMessage message={opening} pendingLabel={null} />)
+    wait(60_000)
+    expect(pending()).not.toBeInTheDocument()
+  })
+
+  it('is never on a question', () => {
+    render(<ChatMessage message={user()} awaiting />)
+    expect(pending()).not.toBeInTheDocument()
+  })
+})
+
+describe('ChatMessage, your own words', () => {
+  const cited: Message = { ...answer, sources: SOURCES }
+
+  it('says the note under a stopped reply in your words', () => {
+    const { rerender } = render(<ChatMessage message={{ ...answer, stopped: true }} />)
+    expect(screen.getByText('Stopped')).toBeInTheDocument()
+    rerender(
+      <ChatMessage
+        message={{ ...answer, stopped: true }}
+        messageLabels={{ stopped: 'You stopped this reply' }}
+      />,
+    )
+    expect(screen.getByText('You stopped this reply')).toBeInTheDocument()
+    expect(screen.queryByText('Stopped')).not.toBeInTheDocument()
+  })
+
+  it('names the copy action under a question in your words', () => {
+    render(<ChatMessage message={user()} messageLabels={{ copyQuestion: 'Copy what I asked' }} />)
+    expect(screen.getByRole('button', { name: 'Copy what I asked' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copy question' })).not.toBeInTheDocument()
+  })
+
+  it('names and explains each action under a reply in your words', () => {
+    render(
+      <ChatMessage
+        message={answer}
+        messageLabels={{
+          copyResponse: 'Copy answer',
+          regenerate: 'Ask again',
+          regenerateTip: 'Try again',
+          goodResponse: 'Helpful',
+          poorResponse: 'Not helpful',
+        }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Copy answer' })).toBeInTheDocument()
+    const again = screen.getByRole('button', { name: 'Ask again' })
+    expect(again).toHaveAttribute('title', 'Try again')
+    const good = screen.getByRole('button', { name: 'Helpful' })
+    expect(good).toHaveAttribute('title', 'Helpful')
+    const poor = screen.getByRole('button', { name: 'Not helpful' })
+    expect(poor).toHaveAttribute('title', 'Not helpful')
+    expect(screen.queryByRole('button', { name: 'Regenerate response' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Good response' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the library wording for whatever is left out', () => {
+    render(<ChatMessage message={answer} messageLabels={{ goodResponse: 'Helpful' }} />)
+    expect(screen.getByRole('button', { name: 'Helpful' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy response' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Regenerate response' })).toHaveAttribute(
+      'title',
+      'Regenerate',
+    )
+    expect(screen.getByRole('button', { name: 'Poor response' })).toBeInTheDocument()
+  })
+
+  it('says the citation tip in your words, given the first source’s number', () => {
+    render(
+      <ChatMessage
+        message={cited}
+        showSourceTip
+        messageLabels={{ sourceTip: (id) => `Tap [${id}] to read the source.` }}
+      />,
+    )
+    expect(screen.getByRole('note')).toHaveTextContent('Tap [1] to read the source.')
+    expect(screen.queryByText(/Numbered citations/)).not.toBeInTheDocument()
+  })
+
+  it('says a running tool call in your words', () => {
+    const calling: Message = {
+      id: 3,
+      role: 'assistant',
+      content: '',
+      tools: [{ toolCallId: 't1', name: 'search_docs', status: 'started' }],
+    }
+    render(
+      <ChatMessage message={calling} toolLabels={{ running: (name) => `Searching ${name}…` }} />,
+    )
+    expect(screen.getByText('Searching search_docs…')).toBeInTheDocument()
+  })
+
+  it('says a failed turn’s verdict and its retry button in your words', async () => {
+    const onRetry = vi.fn()
+    const failed: Message = {
+      id: 3,
+      role: 'assistant',
+      content: '',
+      error: { message: 'The server is down.' },
+      trace: { status: 'failed', startedAt: 0, ms: 900, steps: [] },
+    }
+    render(
+      <ChatMessage
+        message={failed}
+        onRetry={onRetry}
+        traceLabels={{ couldNotAnswer: 'No answer this time.', retry: 'Try again' }}
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('No answer this time.')
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledWith(3)
+  })
+
+  it('says the trace under an answer in your words, on the handle and in the panel', async () => {
+    const recovered: Message = {
+      ...answer,
+      trace: { status: 'recovered', startedAt: 0, ms: 6_200, steps: [] },
+    }
+    render(
+      <ChatMessage
+        message={recovered}
+        traceLabels={{
+          recovered: (time) => `${time}, after a hiccup`,
+          answered: (time) => `Done in ${time}`,
+        }}
+      />,
+    )
+    const handle = screen.getByRole('button', { name: '6.2s, after a hiccup' })
+    await userEvent.click(handle)
+    expect(screen.getByText('Done in 6.2s')).toBeInTheDocument()
   })
 })

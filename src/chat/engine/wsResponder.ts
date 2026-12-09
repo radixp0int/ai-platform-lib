@@ -62,6 +62,16 @@ export type ChatSocket = Pick<
   'readyState' | 'send' | 'close' | 'onopen' | 'onmessage' | 'onerror' | 'onclose'
 >
 
+export type WsResponderOptions = {
+  /**
+   * What the turn says when the server cannot be reached, as a string or from
+   * the URL tried. The default is a note for whoever runs the demo server
+   * (it names `npm run dev` in `chat-ws-server`), which a product should
+   * replace with words for its own readers.
+   */
+  unreachableMessage?: string | ((url: string) => string)
+}
+
 /**
  * @param connect Opens the socket. Defaults to the browser's `WebSocket`;
  *   pass your own to add auth to the handshake, or to stand in for the server.
@@ -69,6 +79,7 @@ export type ChatSocket = Pick<
 export function createWsResponder(
   url: string,
   connect: (url: string) => ChatSocket = (to) => new WebSocket(to),
+  { unreachableMessage }: WsResponderOptions = {},
 ): Responder {
   return async function* respond(prompt, signal) {
     const socket = connect(url)
@@ -102,7 +113,11 @@ export function createWsResponder(
         push({
           type: 'error',
           fault: {
-            message: `Demo server not reachable at ${url}. Start it with \`npm run dev\` in chat-ws-server.`,
+            message:
+              typeof unreachableMessage === 'function'
+                ? unreachableMessage(url)
+                : (unreachableMessage ??
+                  `Demo server not reachable at ${url}. Start it with \`npm run dev\` in chat-ws-server.`),
             code: 'SOCKET_UNREACHABLE',
             source: 'transport',
           },

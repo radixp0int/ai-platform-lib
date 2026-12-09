@@ -86,8 +86,18 @@ function Static({
   busy?: boolean
   queued?: QueuedMessage[]
   held?: boolean
-  /** The optional layout props: `landing`, `notice`, `quote`. */
-  extra?: Pick<ConversationProps, 'landing' | 'notice' | 'quote'>
+  /** The optional layout and wording props. */
+  extra?: Pick<
+    ConversationProps,
+    | 'landing'
+    | 'notice'
+    | 'quote'
+    | 'messageLabels'
+    | 'toolLabels'
+    | 'traceLabels'
+    | 'composerLabels'
+    | 'suggestionsLabels'
+  >
 }) {
   return (
     <CitationsProvider value={fn()}>
@@ -232,3 +242,21 @@ export const RetrySucceeds: NetworkStory = { ...overTheWire, args: { network: 'f
  * stays on screen as though it were whole.
  */
 export const ConnectionDrops: NetworkStory = { ...overTheWire, args: { network: 'drops' } }
+
+/**
+ * The wording around the thread, all handed down from here: `messageLabels` (the note under a
+ * stopped reply and the action row), `composerLabels` (the box's placeholder),
+ * `suggestionsLabels` (the sparkle menu) and, not shown, `toolLabels` and `traceLabels`.
+ */
+export const CustomWording: Story = {
+  render: () => (
+    <Static
+      transcript={[messages.question, messages.stopped]}
+      extra={{
+        messageLabels: { stopped: 'You stopped this reply', copyResponse: 'Copy answer' },
+        composerLabels: { placeholder: 'Ask about your contracts…' },
+        suggestionsLabels: { heading: 'Popular right now', menuName: 'Popular questions' },
+      }}
+    />
+  ),
+}

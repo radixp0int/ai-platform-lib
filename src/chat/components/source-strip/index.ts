@@ -1,2 +1,2 @@
 export { SourceStrip } from './source-strip'
-export type { SourceStripProps } from './types'
+export type { SourceStripLabel, SourceStripLabelSize, SourceStripProps } from './types'

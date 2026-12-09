@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { QueueIcon, SparkleIcon } from '../../../../primitives/icons'
 import { IconButton } from '../../../../primitives/icon-button'
+import { SUGGESTIONS_LABELS } from '../labels'
 import type { SuggestionsMenuProps } from '../types'
 
 /**
@@ -20,7 +21,9 @@ export function SuggestionsMenu({
   onTypeaheadChange,
   compact,
   placement = 'up',
+  labels,
 }: SuggestionsMenuProps) {
+  const text = { ...SUGGESTIONS_LABELS, ...labels }
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -87,23 +90,19 @@ export function SuggestionsMenu({
         <div
           id={panelId}
           role="dialog"
-          aria-label="Suggested questions for today"
+          aria-label={text.menuName}
           className={`absolute left-0 z-30 overflow-hidden ${placement === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} rounded-control border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu) ${
             compact ? 'w-72' : 'w-96'
           }`}
         >
           <div className="flex items-baseline gap-2 px-2.5 pt-1.5">
-            <span className="text-[13px] font-bold text-ink-strong">Suggested for today</span>
+            <span className="text-[13px] font-bold text-ink-strong">{text.heading}</span>
             <span className="ml-auto text-[11px] font-semibold text-ink-soft">{today}</span>
           </div>
-          {!compact && (
-            <p className="px-2.5 pb-1 text-xs text-ink-soft">
-              Top questions for your organization, refreshed each morning
-            </p>
-          )}
+          {!compact && <p className="px-2.5 pb-1 text-xs text-ink-soft">{text.menuHint}</p>}
 
           {suggestions.length === 0 ? (
-            <p className="px-2.5 py-3 text-xs text-ink-soft">No suggestions yet today.</p>
+            <p className="px-2.5 py-3 text-xs text-ink-soft">{text.menuEmpty}</p>
           ) : (
             <ul className="mt-1 flex flex-col gap-px">
               {suggestions.map((s, i) => (

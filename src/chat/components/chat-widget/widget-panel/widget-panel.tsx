@@ -168,6 +168,7 @@ export function WidgetPanel({
                         onRetry={onRetry}
                         onFollowup={m.id === lastId ? submit : undefined}
                         busy={busy}
+                        awaiting={busy && m.id === lastId}
                         scopeChips={scopeChips}
                         onRestoreScope={onRestoreScope}
                         scopeUnit={scopeUnit}

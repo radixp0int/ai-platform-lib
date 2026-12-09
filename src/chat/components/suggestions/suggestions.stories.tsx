@@ -70,3 +70,24 @@ export const EmptyStateCompact: Story = {
     </div>
   ),
 }
+
+const labels = {
+  heading: 'Popular right now',
+  menuName: 'Popular questions',
+  menuHint: 'What people in your team ask most',
+  menuEmpty: 'Nothing popular yet.',
+}
+
+/**
+ * `labels`: one `heading` for the empty page's list, the menu and suggest-as-you-type, then the
+ * menu's accessible name, its line under the heading and its empty state.
+ */
+export const MenuCustomWording: Story = { args: { labels } }
+
+export const EmptyStateCustomHeading: Story = {
+  render: () => (
+    <div className="max-w-3xl">
+      <SuggestedQuestions suggestions={suggestions} onPick={fn()} labels={labels} />
+    </div>
+  ),
+}

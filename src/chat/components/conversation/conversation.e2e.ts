@@ -255,4 +255,19 @@ test.describe('Conversation over a simulated network', () => {
     await expect(page.getByRole('list', { name: 'Suggested follow-ups' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Stop response' })).toHaveCount(0)
   })
+
+  test('the wording around the thread is handed down from the Conversation', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--custom-wording')
+    await expect(page.getByText('You stopped this reply')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy answer' })).toBeAttached()
+    await expect(page.getByRole('textbox', { name: 'Message Acme' })).toHaveAttribute(
+      'placeholder',
+      'Ask about your contracts…',
+    )
+    await page.getByRole('button', { name: /^Suggested questions/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Popular questions' })).toBeVisible()
+  })
 })

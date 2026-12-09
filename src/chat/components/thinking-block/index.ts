@@ -1,2 +1,2 @@
 export { ThinkingBlock } from './thinking-block'
-export type { ThinkingBlockProps } from './types'
+export type { ThinkingBlockLabels, ThinkingBlockProps } from './types'
