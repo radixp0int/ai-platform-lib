@@ -634,3 +634,73 @@ describe('Composer dictation', () => {
     expect(heard.stop).toHaveBeenCalled()
   })
 })
+
+describe('Composer, your own words', () => {
+  const SUGGESTIONS = [{ text: 'What changed this week?' }, { text: 'Which contracts renew soon?' }]
+
+  it('asks in your words when the box is at rest', () => {
+    setup({ labels: { placeholder: 'Ask about your contracts…' } })
+    expect(box()).toHaveAttribute('placeholder', 'Ask about your contracts…')
+  })
+
+  it('says its queue wording while a queue is being built', () => {
+    setup({
+      chain: chain({ phase: 'planning' }),
+      labels: { queuePlaceholder: 'Add another question…' },
+    })
+    expect(box()).toHaveAttribute('placeholder', 'Add another question…')
+  })
+
+  it('keeps the library wording for whatever is left out', () => {
+    setup({
+      chain: chain({ phase: 'planning' }),
+      labels: { placeholder: 'Ask about your contracts…' },
+    })
+    expect(box()).toHaveAttribute('placeholder', 'Add a question to the queue…')
+  })
+
+  it('still leaves the box bare for the suggestion being typed into it', () => {
+    setup({
+      labels: { placeholder: 'Ask about your contracts…' },
+      ghostPrompt: { text: 'Which contracts renew soon?', full: true, accept: vi.fn() },
+    })
+    expect(box()).toHaveAttribute('placeholder', '')
+  })
+
+  it('heads the suggestions it offers in your words, in the menu and as you type', async () => {
+    setup({
+      suggestions: SUGGESTIONS,
+      suggestionsLabels: { heading: 'Try asking', menuName: 'Things to try' },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Suggested questions' }))
+    expect(screen.getByRole('dialog', { name: 'Things to try' })).toBeInTheDocument()
+    expect(screen.getByText('Try asking')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('switch'))
+    await userEvent.click(box())
+    expect(screen.getByRole('listbox', { name: 'Try asking' })).toBeInTheDocument()
+  })
+})
+
+describe('Composer dictation, your own words', () => {
+  class Recognition {
+    lang = ''
+    interimResults = false
+    continuous = false
+    onresult = null
+    onend = null
+    onerror = null
+    start = vi.fn()
+    stop = vi.fn()
+  }
+
+  it('says what it is doing while the microphone is held', () => {
+    vi.stubGlobal('SpeechRecognition', Recognition)
+    setup({ labels: { listeningPlaceholder: 'Go ahead, I’m listening…' } })
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Hold to speak' }), {
+      pointerType: 'mouse',
+      button: 0,
+      pointerId: 1,
+    })
+    expect(box()).toHaveAttribute('placeholder', 'Go ahead, I’m listening…')
+  })
+})

@@ -51,7 +51,7 @@ export type QueueControls = {
 }
 
 export type QueuedComposerProps = QueueControls &
-  Pick<ComposerProps, 'typeaheadStorageKey' | 'tools'> & {
+  Pick<ComposerProps, 'typeaheadStorageKey' | 'tools' | 'labels' | 'suggestionsLabels'> & {
     /**
      * Given, the composer stands alone on the page before the first message:
      * undocked, with these, and without the queue, chains or the sparkle menu,

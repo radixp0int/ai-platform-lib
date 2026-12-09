@@ -1,9 +1,15 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ChevronRightIcon } from '../../../primitives/icons'
 import { useUiSize } from '../../../lib/uiSize'
-import type { ThinkingBlockProps } from './types'
+import type { ThinkingBlockLabels, ThinkingBlockProps } from './types'
 
-export function ThinkingBlock({ text, active, durationSec }: ThinkingBlockProps) {
+/** The wording for a finished block. A function gets the seconds; words stand alone. */
+function thoughtWording(thought: ThinkingBlockLabels['thought'], seconds: number): ReactNode {
+  if (typeof thought === 'function') return thought(seconds)
+  return thought || `Thought for ${seconds}s`
+}
+
+export function ThinkingBlock({ text, active, durationSec, labels }: ThinkingBlockProps) {
   const compact = useUiSize() === 'compact'
   const [open, setOpen] = useState(false)
 
@@ -21,16 +27,16 @@ export function ThinkingBlock({ text, active, durationSec }: ThinkingBlockProps)
           className={`text-ink-soft transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
         />
         {active ? (
-          <span className="shimmer-text">Thinking…</span>
+          <span className="shimmer-text">{labels?.thinking || 'Thinking…'}</span>
         ) : durationSec !== undefined ? (
-          <span className="text-ink-soft">Thought for {durationSec}s</span>
+          <span className="text-ink-soft">{thoughtWording(labels?.thought, durationSec)}</span>
         ) : (
           // Inactive but no duration yet means reasoning stepped aside for a
           // tool call, not that it finished — a turn can cycle through this
           // several times before the real "Thought for Ns" lands. Claiming a
           // fabricated duration here (the old `?? 4` fallback) read as done
           // when the model was about to think some more.
-          <span className="text-ink-soft">Reasoning paused</span>
+          <span className="text-ink-soft">{labels?.paused || 'Reasoning paused'}</span>
         )}
       </button>
 

@@ -36,4 +36,19 @@ test.describe('TurnTrace', () => {
     const root = await story.open('chat-components-turntrace--stopped')
     await expect(root).toContainText('Stopped after 2.0s')
   })
+
+  test('the handle, headline and notes can say it in your words', async ({ story, page }) => {
+    const root = await story.open('chat-components-turntrace--custom-wording')
+    await expect(page.getByRole('button', { name: '6.9s, after a hiccup' })).toBeVisible()
+    await expect(root).toContainText('Done in 6.9s')
+    await expect(root).toContainText('764 tokens used')
+    await expect(root).toContainText('It got there in the end.')
+  })
+
+  test('a failed turn’s verdict and retry button can be changed', async ({ story, page }) => {
+    await story.open('chat-components-turntrace--failure-custom-wording')
+    await expect(page.getByRole('alert')).toContainText('No answer this time.')
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0)
+  })
 })

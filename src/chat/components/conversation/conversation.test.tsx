@@ -1,0 +1,327 @@
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { suggestions } from '../../fixtures/chat'
+import type { Message, Source } from '../../engine/types'
+import { Conversation } from './conversation'
+import type { ConversationProps } from './types'
+
+afterEach(() => {
+  window.localStorage.clear()
+  window.sessionStorage.clear()
+})
+
+const SOURCES: Source[] = [
+  { id: 1, title: 'Policy', markdown: 'Renewals need two approvals.' },
+  { id: 2, title: 'Pricing', markdown: 'Prices rise 3%.' },
+]
+const question: Message = { id: 1, role: 'user', content: 'What renews soon?' }
+const answer: Message = {
+  id: 2,
+  role: 'assistant',
+  content: 'Renewals need two approvals [1].',
+  sources: SOURCES,
+}
+
+function props(over: Partial<ConversationProps> = {}): ConversationProps {
+  return {
+    busy: false,
+    queue: [],
+    held: false,
+    onSubmit: vi.fn(),
+    onStop: vi.fn(),
+    onSendNow: vi.fn(),
+    onSendQueuedNow: vi.fn(),
+    onEditQueued: vi.fn(),
+    onMoveQueued: vi.fn(),
+    onRemoveQueued: vi.fn(),
+    onHold: vi.fn(),
+    onResume: vi.fn(),
+    onClearQueue: vi.fn(),
+    chain: { state: null, start: vi.fn(), add: vi.fn(), run: vi.fn(), cancel: vi.fn() },
+    suggestions,
+    typeaheadStorageKey: 'composer-typeahead:test',
+    messages: [],
+    onRetry: vi.fn(),
+    ...over,
+  } as ConversationProps
+}
+
+describe('Conversation, before the first message', () => {
+  it('lays out the greeting, the composer and today’s suggestions', () => {
+    render(<Conversation {...props({ greeting: <h1>Good morning</h1> })} />)
+    expect(screen.getByRole('heading', { name: 'Good morning' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toBeInTheDocument()
+    // No disclaimer line or notice yet: those belong to a chat that has begun.
+    expect(screen.queryByText('Check the sources.')).not.toBeInTheDocument()
+  })
+
+  it('hands the composer to a landing page the host lays out', () => {
+    render(
+      <Conversation
+        {...props({
+          landing: (composer) => (
+            <section aria-label="Landing">
+              <p>Welcome</p>
+              {composer}
+            </section>
+          ),
+        })}
+      />,
+    )
+    const landing = screen.getByRole('region', { name: 'Landing' })
+    expect(within(landing).getByText('Welcome')).toBeInTheDocument()
+    expect(within(landing).getByRole('textbox')).toBeInTheDocument()
+  })
+})
+
+describe('Conversation, once the chat has begun', () => {
+  it('shows each message, with the composer and the disclaimer under them', () => {
+    render(
+      <Conversation
+        {...props({ messages: [question, answer], disclaimer: 'Check the sources.' })}
+      />,
+    )
+    expect(screen.getByText('What renews soon?')).toBeInTheDocument()
+    expect(screen.getByText(/Renewals need two approvals/)).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toBeInTheDocument()
+    expect(screen.getByText('Check the sources.')).toBeInTheDocument()
+  })
+
+  it('swaps the disclaimer for a standing notice while one shows', () => {
+    render(
+      <Conversation
+        {...props({
+          messages: [question, answer],
+          disclaimer: 'Check the sources.',
+          notice: <p>Scheduled maintenance tonight.</p>,
+        })}
+      />,
+    )
+    expect(screen.getByText('Scheduled maintenance tonight.')).toBeInTheDocument()
+    expect(screen.queryByText('Check the sources.')).not.toBeInTheDocument()
+  })
+
+  it('puts no label over the sources of a cited answer unless one is asked for', () => {
+    render(<Conversation {...props({ messages: [question, answer] })} />)
+    expect(screen.queryByRole('group', { name: /Citations/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Pricing/ })).toBeInTheDocument()
+  })
+
+  it('labels them "Citations:" for an empty sourcesLabel', () => {
+    render(<Conversation {...props({ messages: [question, answer], sourcesLabel: {} })} />)
+    const group = screen.getByRole('group', { name: 'Citations:' })
+    expect(within(group).getByRole('button', { name: /Pricing/ })).toBeInTheDocument()
+  })
+
+  it('hands its sourcesLabel to every answer’s sources', () => {
+    const second: Message = { ...answer, id: 3, content: 'Prices rise 3% [2].' }
+    render(
+      <Conversation
+        {...props({
+          messages: [question, answer, { id: 4, role: 'user', content: 'And prices?' }, second],
+          sourcesLabel: { text: 'References', icon: <svg data-testid="mine" />, bold: true },
+        })}
+      />,
+    )
+    const groups = screen.getAllByRole('group', { name: 'References' })
+    expect(groups).toHaveLength(2)
+    expect(screen.getAllByTestId('mine')).toHaveLength(2)
+    expect(screen.queryByText('Citations:')).not.toBeInTheDocument()
+    expect(screen.getAllByText('References')[0].parentElement).toHaveClass('font-bold')
+  })
+
+  it('leaves the label row out of every answer for a null sourcesLabel', () => {
+    render(<Conversation {...props({ messages: [question, answer], sourcesLabel: null })} />)
+    expect(screen.queryByRole('group', { name: /Citations/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Pricing/ })).toBeInTheDocument()
+  })
+
+  it('hands its thinkingLabels to every answer’s reasoning block', () => {
+    const reasoned: Message = { ...answer, id: 3, thinking: 'Weighing it', thinkingSec: 4 }
+    render(
+      <Conversation
+        {...props({
+          messages: [question, reasoned],
+          thinkingLabels: { thought: (seconds) => `Reasoned for ${seconds}s` },
+        })}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Reasoned for 4s' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Thought for/ })).not.toBeInTheDocument()
+  })
+
+  it('keeps the library reasoning wording when it is given none', () => {
+    const reasoned: Message = { ...answer, id: 3, thinking: 'Weighing it', thinkingSec: 4 }
+    render(<Conversation {...props({ messages: [question, reasoned] })} />)
+    expect(screen.getByRole('button', { name: 'Thought for 4s' })).toBeInTheDocument()
+  })
+})
+
+describe('Conversation, while a turn waits for its first event', () => {
+  const asked: Message = { id: 4, role: 'user', content: 'And prices?' }
+  // What useChat adds the moment a question is sent.
+  const opening: Message = {
+    id: 5,
+    role: 'assistant',
+    content: '',
+    thinking: '',
+    thinkingActive: true,
+  }
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+  // The composer and copy buttons have status regions of their own; the line
+  // is the paragraph.
+  const lines = () => screen.queryAllByRole('status').filter((el) => el.tagName === 'P')
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('says it is working on it under the turn that has started', () => {
+    render(
+      <Conversation {...props({ busy: true, messages: [question, answer, asked, opening] })} />,
+    )
+    wait(200)
+    expect(lines()).toHaveLength(1)
+    expect(lines()[0]).toHaveTextContent('Working on it…')
+  })
+
+  it('does so even with reasoning switched off, from the turn being busy', () => {
+    const gated: Message = { id: 5, role: 'assistant', content: '' }
+    render(<Conversation {...props({ busy: true, messages: [question, answer, asked, gated] })} />)
+    wait(200)
+    expect(lines()).toHaveLength(1)
+    expect(lines()[0]).toHaveTextContent('Working on it…')
+  })
+
+  it('speaks for the newest turn only, not an older empty one', () => {
+    // A past turn that finished with nothing to show must not wait again
+    // because a later turn is running.
+    const quiet: Message = { id: 2, role: 'assistant', content: '', thinkingActive: true }
+    render(<Conversation {...props({ busy: true, messages: [question, quiet, asked, opening] })} />)
+    wait(200)
+    expect(lines()).toHaveLength(1)
+  })
+
+  it('says nothing once the turn is over', () => {
+    render(<Conversation {...props({ busy: false, messages: [question, opening] })} />)
+    wait(60_000)
+    expect(lines()).toHaveLength(0)
+  })
+
+  it('hands its pendingLabel to the turn’s line', () => {
+    render(
+      <Conversation
+        {...props({
+          busy: true,
+          messages: [question, opening],
+          pendingLabel: [{ text: 'Checking your sources…' }],
+        })}
+      />,
+    )
+    wait(200)
+    expect(lines()[0]).toHaveTextContent('Checking your sources…')
+    expect(screen.queryByText('Working on it…')).not.toBeInTheDocument()
+  })
+
+  it('says nothing for a null pendingLabel', () => {
+    render(
+      <Conversation
+        {...props({ busy: true, messages: [question, opening], pendingLabel: null })}
+      />,
+    )
+    wait(60_000)
+    expect(lines()).toHaveLength(0)
+  })
+})
+
+describe('Conversation, your own words', () => {
+  const stopped: Message = { ...answer, stopped: true }
+
+  it('hands its messageLabels to every message', () => {
+    render(
+      <Conversation
+        {...props({
+          messages: [question, stopped],
+          messageLabels: { stopped: 'You stopped this reply', copyQuestion: 'Copy what I asked' },
+        })}
+      />,
+    )
+    expect(screen.getByText('You stopped this reply')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy what I asked' })).toBeInTheDocument()
+  })
+
+  it('hands its toolLabels and traceLabels to every message', () => {
+    const calling: Message = {
+      id: 3,
+      role: 'assistant',
+      content: '',
+      tools: [{ toolCallId: 't1', name: 'search_docs', status: 'started' }],
+    }
+    const failed: Message = {
+      id: 4,
+      role: 'assistant',
+      content: '',
+      error: { message: 'Down' },
+      trace: { status: 'failed', startedAt: 0, ms: 900, steps: [] },
+    }
+    render(
+      <Conversation
+        {...props({
+          messages: [question, calling, failed],
+          toolLabels: { running: (name) => `Searching ${name}…` },
+          traceLabels: { couldNotAnswer: 'No answer this time.' },
+        })}
+      />,
+    )
+    expect(screen.getByText('Searching search_docs…')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('No answer this time.')
+  })
+
+  it('hands its composerLabels to the box, before the first message and after', () => {
+    const composerLabels = { placeholder: 'Ask about your contracts…' }
+    const { rerender } = render(<Conversation {...props({ composerLabels, suggestions: [] })} />)
+    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Ask about your contracts…')
+    rerender(<Conversation {...props({ composerLabels, messages: [question, answer] })} />)
+    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Ask about your contracts…')
+  })
+
+  it('shows the placeholder on the empty page when there is no suggestion to type there instead', () => {
+    render(<Conversation {...props({ suggestions: [] })} />)
+    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Ask anything…')
+  })
+
+  it('leaves the box bare for the suggestion it types there', () => {
+    render(<Conversation {...props()} />)
+    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', '')
+  })
+
+  it('heads the suggestions on the empty page with your heading', () => {
+    render(<Conversation {...props({ suggestionsLabels: { heading: 'Try asking' } })} />)
+    expect(screen.getByRole('heading', { name: 'Try asking' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Suggested for today' })).not.toBeInTheDocument()
+  })
+
+  it('hands the same wording to the sparkle menu once the chat has begun', async () => {
+    render(
+      <Conversation
+        {...props({
+          messages: [question, answer],
+          suggestionsLabels: { menuName: 'Things to try', heading: 'Try asking' },
+        })}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /suggested questions/i }))
+    expect(screen.getByRole('dialog', { name: 'Things to try' })).toBeInTheDocument()
+    expect(screen.getByText('Try asking')).toBeInTheDocument()
+  })
+
+  it('keeps the library wording when it is given none', () => {
+    render(<Conversation {...props({ messages: [question, stopped] })} />)
+    expect(screen.getByText('Stopped')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Ask anything…')
+  })
+})

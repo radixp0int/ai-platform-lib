@@ -192,3 +192,13 @@ describe('useTypeahead', () => {
     expect(setup({ storageKey: 'ta:test' }, false).result.current.enabled).toBe(false)
   })
 })
+
+describe('useTypeahead, your own heading', () => {
+  it('heads today’s suggestions with it, and still says Matches once something is typed', () => {
+    const { result, rerender } = setup({ heading: 'Try asking' })
+    focus(result)
+    expect(result.current.list?.label).toBe('Try asking')
+    rerender({ heading: 'Try asking', value: 'Which con' })
+    expect(result.current.list?.label).toBe('Matches')
+  })
+})

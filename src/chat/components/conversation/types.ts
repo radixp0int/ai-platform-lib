@@ -6,7 +6,13 @@ import {
   type ScopeUnit,
 } from '../../engine/types'
 import type { QueueControls } from '../queued-composer'
+import type { ChatMessageProps } from '../chat-message'
+import type { ComposerProps } from '../composer'
 import type { MarkdownQuoteStyle } from '../markdown'
+import type { PendingLineProps } from '../pending-line'
+import type { SourceStripProps } from '../source-strip'
+import type { SuggestionsLabels } from '../suggestions'
+import type { ThinkingBlockProps } from '../thinking-block'
 
 export type ConversationProps = QueueControls &
   // Required here: the page before the first message lays today's suggestions out.
@@ -39,4 +45,34 @@ export type ConversationProps = QueueControls &
     notice?: ReactNode
     /** How quotes in the answers look, passed to each message's `Markdown`. */
     quote?: MarkdownQuoteStyle
+    /** The label above each answer's source pills. Left out, or `null` or
+     *  `false`, there is none. Pass `{ text, icon, bold, size }`, all optional,
+     *  to show one: `{}` reads `Citations:`, and `icon: true` adds the
+     *  library's document icon. */
+    sourcesLabel?: SourceStripProps['label']
+    /** The words on each answer's reasoning toggle: `{ thinking, thought,
+     *  paused }`, all optional. Left out, the library wording. */
+    thinkingLabels?: ThinkingBlockProps['labels']
+    /** What the line under the orb says while a turn waits for its first event:
+     *  a string, or a list of `{ after, text }` steps that say something new
+     *  once `after` seconds have passed. Left out, `Working on it…`, then
+     *  `Still working on it…` at 5 s and `This is taking longer than usual…` at
+     *  10 s. `null` or `false` shows nothing. */
+    pendingLabel?: PendingLineProps['label']
+    /** The note under a stopped reply, the action row's names and tooltips, and
+     *  the citation tip. Any you leave out keep the library wording. See
+     *  `ChatMessageLabels`. */
+    messageLabels?: ChatMessageProps['messageLabels']
+    /** The words on each tool call's chip: `{ running, input, output }`. */
+    toolLabels?: ChatMessageProps['toolLabels']
+    /** The words in each turn's trace, and on a failed turn, including the
+     *  verdict and the Retry button. See `TurnTraceLabels`. */
+    traceLabels?: ChatMessageProps['traceLabels']
+    /** What the empty box says: `{ placeholder, queuePlaceholder,
+     *  listeningPlaceholder }`. Left out, `Ask anything…` and the others. */
+    composerLabels?: ComposerProps['labels']
+    /** The words around the suggested questions, on the empty page and in the
+     *  composer: `{ heading, menuName, menuHint, menuEmpty }`. One `heading`
+     *  covers the list, the sparkle menu and suggest-as-you-type. */
+    suggestionsLabels?: Partial<SuggestionsLabels>
   }

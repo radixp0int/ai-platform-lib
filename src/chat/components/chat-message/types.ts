@@ -1,5 +1,38 @@
+import type { ReactNode } from 'react'
 import type { AskedOverChip, AskedOverScope, Message, ScopeUnit } from '../../engine/types'
 import type { MarkdownQuoteStyle } from '../markdown'
+import type { PendingLineProps } from '../pending-line'
+import type { SourceStripProps } from '../source-strip'
+import type { ThinkingBlockProps } from '../thinking-block'
+import type { ToolCallChipProps } from '../tool-call-chip'
+import type { TurnTraceLabels } from '../turn-trace'
+
+/**
+ * The words a message carries that no other component owns: the note under a
+ * stopped reply, the action row's names and tooltips, and the one-time citation
+ * tip. The reasoning toggle, the source pills, the pending line, tool calls and
+ * the trace have their own (`thinkingLabels`, `sourcesLabel`, `pendingLabel`,
+ * `toolLabels`, `traceLabels`).
+ */
+export type ChatMessageLabels = {
+  /** Under a reply the reader stopped. */
+  stopped: ReactNode
+  /** The copy action under a question: its accessible name and tooltip. */
+  copyQuestion: string
+  /** The copy action under a reply. */
+  copyResponse: string
+  /** Regenerate: the accessible name… */
+  regenerate: string
+  /** …and the tooltip. */
+  regenerateTip: string
+  /** The thumbs up: its accessible name and tooltip. */
+  goodResponse: string
+  /** The thumbs down. */
+  poorResponse: string
+  /** The tip over the first cited answer, given that answer's first source
+   *  number so it can point at `[1]`. */
+  sourceTip: (firstSourceId: number) => ReactNode
+}
 
 export type ChatMessageProps = {
   message: Message
@@ -39,4 +72,47 @@ export type ChatMessageProps = {
    * quoteTint }`, passed straight to `Markdown`. Omit for the library quote.
    */
   quote?: MarkdownQuoteStyle
+  /**
+   * The label above the source pills, passed to `SourceStrip`. Left out, or
+   * `null` or `false`, there is none. Pass `{ text, icon, bold, size }`, all
+   * optional, to show one: `{}` reads `Citations:`, and `icon: true` adds the
+   * library's document icon.
+   */
+  sourcesLabel?: SourceStripProps['label']
+  /**
+   * The words on the reasoning toggle, passed to `ThinkingBlock`: `{ thinking,
+   * thought, paused }`, one per state, all optional. Left out, the library
+   * wording: `Thinking…`, `Thought for 4s` and `Reasoning paused`.
+   */
+  thinkingLabels?: ThinkingBlockProps['labels']
+  /**
+   * True from the moment this turn starts until the first thing comes back,
+   * which is when the pending line is shown (see `pendingLabel`). `Conversation`
+   * sets it for the turn in flight. Left out, a message is waiting while its
+   * reasoning is active and nothing has arrived, which is how `useChat` opens a
+   * turn. Either way a message that already has words, reasoning, a tool call,
+   * an error or a stop is never waiting.
+   */
+  awaiting?: boolean
+  /**
+   * What the line under the orb says while the turn waits for its first event,
+   * passed to `PendingLine`: a string, or a list of `{ after, text }` steps
+   * that say something new once `after` seconds have passed. Left out,
+   * `Working on it…`, then `Still working on it…` at 5 s and `This is taking
+   * longer than usual…` at 10 s. `null` or `false` shows nothing.
+   */
+  pendingLabel?: PendingLineProps['label']
+  /**
+   * The note under a stopped reply, the action row's names and tooltips, and
+   * the citation tip: `{ stopped, copyQuestion, copyResponse, regenerate,
+   * regenerateTip, goodResponse, poorResponse, sourceTip }`. Any you leave out
+   * keep the library wording.
+   */
+  messageLabels?: Partial<ChatMessageLabels>
+  /** The words on each tool call's chip: `{ running, input, output }`. */
+  toolLabels?: ToolCallChipProps['labels']
+  /** The words in the turn's trace, and on a failed turn: `{ answered,
+   *  stoppedAfter, failedAfter, recovered, recoveredNote, tokens,
+   *  couldNotAnswer, retry }`. */
+  traceLabels?: Partial<TurnTraceLabels>
 }

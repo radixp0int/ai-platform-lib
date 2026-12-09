@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { readString, resolveStorage, write } from '../../../lib/settings'
 import type { Suggestion } from '../../engine/types'
+import { SUGGESTIONS_LABELS } from './labels'
 import { completionFor, matchSuggestions } from './match'
 import type { SuggestionListProps } from './types'
 
@@ -17,6 +18,8 @@ export type UseTypeaheadOptions = {
   storageKey?: string
   /** How many matches to show at most. */
   limit?: number
+  /** The list's heading while nothing is typed. Default: `Suggested for today`. */
+  heading?: string
 }
 
 export type TypeaheadValue = {
@@ -58,6 +61,7 @@ export function useTypeahead({
   pool = [],
   storageKey,
   limit = 4,
+  heading = SUGGESTIONS_LABELS.heading,
 }: UseTypeaheadOptions): TypeaheadValue {
   const [enabled, setEnabled] = useState(
     () => readString(resolveStorage(), storageKey ?? null) === '1',
@@ -95,7 +99,7 @@ export function useTypeahead({
     list: open
       ? {
           id,
-          label: typed ? 'Matches' : 'Suggested for today',
+          label: typed ? 'Matches' : heading,
           items,
           query: value,
           active: at,

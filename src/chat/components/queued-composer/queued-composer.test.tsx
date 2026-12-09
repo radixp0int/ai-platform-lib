@@ -98,3 +98,19 @@ describe('useFollowedThread', () => {
     expect(order).toEqual([name, 'scroll'])
   })
 })
+
+describe('QueuedComposer, your own words', () => {
+  it('hands its labels to the composer, on the opening page and docked', () => {
+    const labels = { placeholder: 'Ask about your contracts…' }
+    const { rerender } = render(<QueuedComposer {...props({ labels })} opening={{}} />)
+    expect(box()).toHaveAttribute('placeholder', 'Ask about your contracts…')
+    rerender(<QueuedComposer {...props({ labels })} />)
+    expect(box()).toHaveAttribute('placeholder', 'Ask about your contracts…')
+  })
+
+  it('hands its suggestion wording to the sparkle menu', async () => {
+    render(<QueuedComposer {...props({ suggestionsLabels: { menuName: 'Things to try' } })} />)
+    await userEvent.click(screen.getByRole('button', { name: /suggested questions/i }))
+    expect(screen.getByRole('dialog', { name: 'Things to try' })).toBeInTheDocument()
+  })
+})

@@ -29,7 +29,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.6.0`        | before v1.7.0   | from **v1.6.0 to v1.7.0**           |
 | `package.json` says `1.7.0`        | before v1.8.0   | from **v1.7.0 to v1.8.0**           |
 | `package.json` says `1.8.0`        | before v1.8.1   | from **v1.8.0 to v1.8.1**           |
-| `package.json` says `1.8.1`        | v1.8.1 or later | **Since v1.8.1**                    |
+| `package.json` says `1.8.1`        | before v1.9.0   | from **v1.8.1 to v1.9.0**           |
+| `package.json` says `1.9.0`        | v1.9.0 or later | **Since v1.9.0**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -376,12 +377,44 @@ does:
 
 A copy of any of those takes `src/primitives/popover` with it.
 
-## Since v1.8.1
+## v1.8.1 to v1.9.0
+
+No export or prop was removed or renamed. Two things change what existing code
+does:
+
+- **A line while a reply waits.** From a turn's start until its first reasoning,
+  tool or text arrives, `ChatMessage` (and so `Conversation` and the chat widget)
+  shows "Working on it…" under the orb, after 200 ms, then "Still working on
+  it…" at 5 s and "This is taking longer than usual…" at 10 s. It is a
+  `<p role="status">`, and it is gone once anything arrives. Pass
+  `pendingLabel={null}` to show nothing, or your own words. If you render
+  `ChatMessage` yourself for a reply that has not started, pass `awaiting` (left
+  out, the line shows while the message's `thinkingActive` is true). A test that
+  sends a message and asserts the reply is empty, or counts `role="status"`
+  regions, now finds the line.
+- **Placeholder with no suggestions.** `Conversation`'s opening composer is given
+  its typing suggestion only when `suggestions` has one to type, and that
+  suggestion takes the placeholder's place. With none, the box now shows its
+  placeholder ("Ask anything…", or `composerLabels.placeholder`); it used to be
+  blank.
+
+Everything else is new and off, or unchanged, until you use it. The label above
+the sources (`sourcesLabel`, `SourceStrip`'s `label`) shows only when you pass
+one, and the strip's markup is as it was without it; the wording props,
+`messageLabels`, `toolLabels`, `traceLabels`, `thinkingLabels`, `composerLabels`
+and `suggestionsLabels`, keep the English they had.
+
+A copy of `chat-message` takes `src/chat/components/pending-line` with it. To use
+the label, take `src/chat/components/source-strip` and `DocumentIcon` from
+`src/primitives/icons/icons.tsx`; a copy of `suggestions` also takes its new
+`labels.ts`.
+
+## Since v1.9.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.8.1**. At a release, give that section the
+code does, add it under **Since v1.9.0**. At a release, give that section the
 version it led to and start a new one.

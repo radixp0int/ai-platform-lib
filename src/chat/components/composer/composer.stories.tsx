@@ -116,3 +116,12 @@ export const GhostPrompt: Story = {
     )
   },
 }
+
+/**
+ * `labels`: what the empty box says — `placeholder` at rest, `queuePlaceholder` while a queue
+ * is built, `listeningPlaceholder` while the microphone is held. Any you leave out keep the
+ * library wording.
+ */
+export const CustomPlaceholder: Story = {
+  args: { labels: { placeholder: 'Ask about your contracts…' } },
+}

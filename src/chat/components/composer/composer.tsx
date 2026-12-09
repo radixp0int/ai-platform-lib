@@ -21,7 +21,7 @@ import { Pill } from '../../../primitives/pill'
 import { useSpeechRecognition } from '../../../hooks/useSpeechRecognition'
 import { QueueToggle } from '../queue-dock'
 import { SuggestionList, SuggestionsMenu, useTypeahead } from '../suggestions'
-import type { ComposerProps } from './types'
+import type { ComposerLabels, ComposerProps } from './types'
 
 // Textarea growth behavior per density. `expandThreshold` is the draft length
 // at which the expand button appears; `expandedCap` is the max height while
@@ -42,6 +42,12 @@ const SIZING: Record<
   },
 }
 
+const LABELS: ComposerLabels = {
+  placeholder: 'Ask anything…',
+  queuePlaceholder: 'Add a question to the queue…',
+  listeningPlaceholder: 'Listening… release to stop',
+}
+
 export function Composer({
   docked,
   disabled = false,
@@ -58,8 +64,11 @@ export function Composer({
   ghostPrompt,
   leading,
   tools,
+  labels,
+  suggestionsLabels,
 }: ComposerProps) {
   const { appName } = useBranding()
+  const words = { ...LABELS, ...labels }
   const size = useUiSize()
   const compact = size === 'compact'
   const sizing = SIZING[size]
@@ -95,6 +104,7 @@ export function Composer({
     pool: typeaheadPool,
     storageKey: typeaheadStorageKey,
     limit: compact ? 3 : 4,
+    heading: suggestionsLabels?.heading,
   })
 
   // What the draft held when the microphone opened. Dictation writes over
@@ -285,12 +295,12 @@ export function Composer({
           rows={compact || docked ? 1 : 2}
           placeholder={
             speech.listening
-              ? 'Listening… release to stop'
+              ? words.listeningPlaceholder
               : planning
-                ? 'Add a question to the queue…'
+                ? words.queuePlaceholder
                 : ghostOn
                   ? ''
-                  : 'Ask anything…'
+                  : words.placeholder
           }
           aria-label={`Message ${appName}`}
           className={`w-full resize-none bg-transparent pb-1 leading-relaxed text-ink-strong outline-none placeholder:text-ink-soft ${padTop} ${padStart} ${padEnd}`}
@@ -406,6 +416,7 @@ export function Composer({
             onTypeaheadChange={typeahead.setEnabled}
             compact={compact}
             placement={docked ? 'up' : 'down'}
+            labels={suggestionsLabels}
           />
         )}
 

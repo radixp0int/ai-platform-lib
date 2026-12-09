@@ -265,3 +265,39 @@ describe('createWsResponder', () => {
     expect(server.closedByClient).toBe(true)
   })
 })
+
+describe('createWsResponder, the unreachable message', () => {
+  async function refused(options?: Parameters<typeof createWsResponder>[2]) {
+    const server = fakeSocket()
+    const responder = createWsResponder('wss://example.test/chat', () => server.socket, options)
+    const events: ChatEvent[] = []
+    const run = (async () => {
+      for await (const event of responder('hello', new AbortController().signal)) events.push(event)
+    })()
+    server.refuse()
+    await run
+    return events[0]
+  }
+
+  it('is a note naming the demo server unless you say otherwise', async () => {
+    expect(await refused()).toMatchObject({
+      fault: {
+        message: expect.stringContaining('Demo server not reachable at wss://example.test/chat'),
+      },
+    })
+  })
+
+  it('says your own words', async () => {
+    expect(
+      await refused({ unreachableMessage: 'We can’t reach the assistant right now.' }),
+    ).toMatchObject({
+      fault: { message: 'We can’t reach the assistant right now.', code: 'SOCKET_UNREACHABLE' },
+    })
+  })
+
+  it('says your words from the address it tried', async () => {
+    expect(await refused({ unreachableMessage: (url) => `No answer from ${url}.` })).toMatchObject({
+      fault: { message: 'No answer from wss://example.test/chat.' },
+    })
+  })
+})
