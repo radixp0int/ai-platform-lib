@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState, type ReactNode } from 'react'
 import { Slider } from '../../primitives/slider'
 import { ColumnChart } from '../column-chart'
+import { Heatmap } from '../heatmap'
 import { LineChart } from '../line-chart'
 import { PieChart } from '../pie-chart'
 import { ScatterChart } from '../scatter-chart'
@@ -256,4 +257,92 @@ function Dashboard() {
 export const Fill: Story = {
   parameters: { fullWidth: true },
   render: () => <Dashboard />,
+}
+
+/** A frame that clips, as a card with `overflow-hidden` does, so a label past its edge shows. */
+function Frame({ name, width, children }: { name: string; width: number; children: ReactNode }) {
+  return (
+    <div
+      data-frame={`${name} ${width}`}
+      className="overflow-hidden rounded-surface border border-line bg-panel-solid"
+      style={{ width }}
+    >
+      {children}
+    </div>
+  )
+}
+
+const REVENUE = [12400, 9300, 18100, 7200, 11000, 5600, 8800]
+const money = (v: number) => `$${v.toLocaleString('en-US')}`
+const HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`)
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+
+/**
+ * Every chart with axis labels wide enough to test it (`$25,000` against a y axis
+ * built for `25`), and an x and a y title, in frames that clip, from a phone's width
+ * down. No label or title runs into the plot, past the frame or into the next; the
+ * e2e test measures each one.
+ */
+export const WideAxisLabels: Story = {
+  parameters: { fullWidth: true },
+  render: () => (
+    <div className="flex flex-wrap items-start gap-6">
+      {[180, 260, 420].map((width) => (
+        <div key={width} className="flex flex-col gap-6">
+          <Frame name="Column" width={width}>
+            <ColumnChart
+              label="Revenue by day"
+              labels={DAYS}
+              values={REVENUE}
+              ticks={[0, 12500, 25000]}
+              format={money}
+              xTitle="Day"
+              yTitle="Revenue"
+              describe={(i) => `${DAYS[i]}: ${money(REVENUE[i])}`}
+            />
+          </Frame>
+          <Frame name="Line" width={width}>
+            <LineChart
+              label="Revenue by day"
+              labels={DAYS}
+              series={[{ name: 'Revenue', values: REVENUE }]}
+              min={0}
+              max={25000}
+              ticks={[0, 12500, 25000]}
+              format={money}
+              xTitle="Day"
+              yTitle="Revenue"
+            />
+          </Frame>
+          <Frame name="Scatter" width={width}>
+            <ScatterChart
+              label="Revenue against orders"
+              series={[
+                {
+                  name: 'Days',
+                  points: [
+                    { x: 0, y: 0 },
+                    { x: 4000, y: 12000 },
+                    { x: 10000, y: 25000 },
+                  ],
+                },
+              ]}
+              x={{ ticks: [0, 2500, 5000, 7500, 10000], format: money, title: 'Orders' }}
+              y={{ ticks: [0, 12500, 25000], format: money, title: 'Revenue' }}
+            />
+          </Frame>
+          <Frame name="Heatmap" width={width}>
+            <Heatmap
+              label="Questions by hour"
+              rows={WEEKDAYS}
+              columns={HOURS}
+              values={WEEKDAYS.map((_, r) => HOURS.map((_, c) => (r + 1) * (c + 1)))}
+              xTitle="Hour"
+              yTitle="Day"
+            />
+          </Frame>
+        </div>
+      ))}
+    </div>
+  ),
 }

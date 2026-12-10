@@ -35,6 +35,10 @@ export type LineChartProps = {
   ticks: readonly number[]
   /** A value as the y axis and the read-out write it. */
   format: (value: number) => string
+  /** What the y axis measures, up its side and reading bottom to top, such as `Questions`. */
+  yTitle?: string
+  /** What the labels along the foot stand for, centred under them, such as `Day`. */
+  xTitle?: string
   /** A value as the read-out writes it, when it says more than the axis, such as a unit. Default: `format`. */
   readout?: (value: number) => string
   /**

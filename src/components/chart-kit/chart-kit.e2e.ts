@@ -74,3 +74,74 @@ test.describe('Filling a dashboard', () => {
     expect((await pie.boundingBox())!.width).toBeLessThanOrEqual(tile.width)
   })
 })
+
+test.describe('Axis labels', () => {
+  test('stay inside their frame, clear of the plot and of each other, at any width', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-chartkit--wide-axis-labels')
+    const frames = page.locator('[data-frame]')
+    await expect(frames).toHaveCount(12)
+    const report = await frames.evaluateAll((els) =>
+      els.map((el) => {
+        const frame = el as HTMLElement
+        const at = frame.getBoundingClientRect()
+        // What the frame shows: inside its border, where `overflow: hidden` clips.
+        const clip = {
+          left: at.left + frame.clientLeft,
+          top: at.top + frame.clientTop,
+          right: at.left + frame.clientLeft + frame.clientWidth,
+          bottom: at.top + frame.clientTop + frame.clientHeight,
+        }
+        // Each axis label as drawn: its text, not the box it sits in. The probes that
+        // measure the labels are out of sight, and the key and tooltips are not axes.
+        const labels: { text: string; r: DOMRect }[] = []
+        const walker = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.textContent?.trim()
+          const parent = node.parentElement
+          if (!text || !parent?.closest('[aria-hidden="true"], [data-axis-title]')) continue
+          if (parent.closest('.invisible, [data-tooltip], [role="status"], [data-scale]')) continue
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          labels.push({ text, r: range.getBoundingClientRect() })
+        }
+        const plotEl =
+          frame.querySelector('[aria-roledescription="chart"]') ??
+          frame.querySelector('svg')?.parentElement
+        const plot = plotEl?.getBoundingClientRect()
+        const faults: string[] = []
+        for (const { text, r } of labels) {
+          if (r.left < clip.left - 0.5 || r.right > clip.right + 0.5)
+            faults.push(`"${text}" is cut off at a side`)
+          if (r.top < clip.top - 0.5 || r.bottom > clip.bottom + 0.5)
+            faults.push(`"${text}" is cut off at the top or foot`)
+          // A y label ends left of the plot, with the gap the chart keeps (6px; 4 allows for rounding).
+          const middle = (r.top + r.bottom) / 2
+          if (
+            plot &&
+            r.left < plot.left &&
+            middle > plot.top - 8 &&
+            middle < plot.bottom + 8 &&
+            r.right > plot.left - 4
+          )
+            faults.push(`"${text}" runs into the plot`)
+        }
+        for (const [i, a] of labels.entries())
+          for (const b of labels.slice(i + 1)) {
+            const across = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)
+            const down = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
+            if (across > 0.5 && down > 0.5) faults.push(`"${a.text}" overlaps "${b.text}"`)
+          }
+        return { name: frame.dataset.frame, labels: labels.length, faults }
+      }),
+    )
+    // Every frame drew its axes, so a pass is not for want of labels to measure.
+    for (const { name, labels } of report)
+      expect(labels, `${name} drew its labels`).toBeGreaterThan(4)
+    expect(
+      report.flatMap(({ name, faults }) => faults.map((fault) => `${name}: ${fault}`)),
+    ).toEqual([])
+  })
+})

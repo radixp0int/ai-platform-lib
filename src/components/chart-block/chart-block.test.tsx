@@ -268,6 +268,17 @@ describe('ChartBlock', () => {
     expect(screen.getByRole('group', { name: 'Tickets by hour' })).toBeInTheDocument()
   })
 
+  it('centres the title over the chart unless told otherwise', () => {
+    const { rerender } = render(<ChartBlock code={SOURCE} />)
+    const title = () => screen.getByText('Tickets by hour', { selector: 'p' })
+    expect(title()).toHaveClass('text-center')
+    rerender(<ChartBlock code={SOURCE} titleAlign="start" />)
+    expect(title()).toHaveClass('text-start')
+    expect(title()).not.toHaveClass('text-center')
+    rerender(<ChartBlock code={SOURCE} titleAlign="end" />)
+    expect(title()).toHaveClass('text-end')
+  })
+
   it('names the chart by its kind when it has no title', () => {
     render(<ChartBlock code={withSpec({ title: undefined })} />)
     expect(screen.getByRole('group', { name: 'Heatmap' })).toBeInTheDocument()
@@ -883,6 +894,70 @@ describe('ChartBlock areas, pies and scatter plots', () => {
         .slice(1)
         .map((r) => r.textContent),
     ).toEqual(['Q1 (Large)42092', 'Small18074'])
+  })
+})
+
+describe('parseChart axis titles', () => {
+  const titles = { x: { title: 'Week' }, y: { title: 'Tickets closed' } }
+  const CHARTS = [
+    ['a heatmap', SPEC],
+    ['bars', BARS],
+    ['stacked bars', STACK],
+    ['lines', LINES],
+    ['an area', AREA],
+  ] as const
+
+  it.each(CHARTS)('reads the x and y titles of %s', (_, spec) => {
+    expect(parseChart(json(spec, titles))).toMatchObject({ ok: true, spec: titles })
+  })
+
+  it('reads one title without the other, and none from an axis that has none', () => {
+    expect(parseChart(json(BARS, { y: { title: 'Tickets' } }))).toMatchObject({
+      ok: true,
+      spec: { y: { title: 'Tickets' } },
+    })
+    const parsed = parseChart(json(BARS, { x: {}, y: {} }))
+    expect(parsed.ok && parsed.spec).not.toHaveProperty('x')
+    expect(parsed.ok && parsed.spec).not.toHaveProperty('y')
+  })
+
+  it.each(CHARTS)('refuses an axis that is not a title, on %s', (_, spec) => {
+    for (const axis of ['Week', ['Week'], { title: 3 }, null])
+      expect(parseChart(json(spec, { x: axis }))).toEqual({ ok: false, reason: 'shape' })
+    expect(parseChart(json(spec, { y: { title: false } }))).toEqual({ ok: false, reason: 'shape' })
+  })
+
+  it('gives a pie no axes', () => {
+    expect(parseChart(json(PIE, titles))).toMatchObject({ ok: true })
+    const parsed = parseChart(json(PIE, titles))
+    expect(parsed.ok && parsed.spec).not.toHaveProperty('x')
+  })
+})
+
+describe('ChartBlock axis titles', () => {
+  const titles = { x: { title: 'Week' }, y: { title: 'Tickets closed' } }
+
+  it.each([
+    ['a heatmap', SPEC],
+    ['bars', BARS],
+    ['stacked bars', STACK],
+    ['lines', LINES],
+    ['an area', AREA],
+  ])('writes both beside the axes of %s, the y title up the side', (_, spec) => {
+    render(<ChartBlock code={json(spec, titles)} />)
+    expect(screen.getByText('Week')).toHaveClass('text-center')
+    expect(screen.getByText('Tickets closed')).toHaveClass(
+      'rotate-180',
+      '[writing-mode:vertical-rl]',
+    )
+  })
+
+  it('writes none unless it is given, and none for a list of bars on its side', () => {
+    const { rerender } = render(<ChartBlock code={json(BARS)} />)
+    expect(screen.queryByText('Week')).not.toBeInTheDocument()
+    rerender(<ChartBlock code={json(BARS, { ...titles, horizontal: true })} />)
+    expect(screen.queryByText('Week')).not.toBeInTheDocument()
+    expect(screen.queryByText('Tickets closed')).not.toBeInTheDocument()
   })
 })
 

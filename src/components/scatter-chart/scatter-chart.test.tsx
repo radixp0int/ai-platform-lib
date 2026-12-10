@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ScatterChart } from './scatter-chart'
 import type { ScatterChartProps } from './types'
 
@@ -44,11 +44,19 @@ describe('ScatterChart', () => {
     expect(point('Claims')).toHaveClass('size-6', 'rounded-full')
   })
 
-  it('keeps the axis titles clear of the tick labels beside them', () => {
+  it('writes the y title up the left of the plot, reading bottom to top', () => {
     render(<ScatterChart {...props} />)
-    // The top tick's label stands half its height over the plot: the title takes more room.
-    expect(screen.getByText('Satisfaction')).toHaveClass('mb-2')
-    expect(screen.getByText('First reply (hours)')).toHaveClass('mt-1')
+    const title = screen.getByText('Satisfaction')
+    expect(title).toHaveClass('rotate-180', '[writing-mode:vertical-rl]')
+    // Left of the y labels, which keep clear of it, and the plot takes the room.
+    expect(title.parentElement).toHaveClass('left-0', 'w-4')
+    expect(screen.getByText('100%')).toHaveStyle({ left: '20px', width: '34px' })
+    expect(screen.getByRole('group', { name: props.label })).toHaveStyle({ left: '60px' })
+  })
+
+  it('writes the x title under the plot', () => {
+    render(<ScatterChart {...props} />)
+    expect(screen.getByText('First reply (hours)')).toHaveClass('mt-1', 'text-center')
   })
 
   it('names the point under the pointer and gives both values', async () => {
@@ -123,6 +131,94 @@ describe('ScatterChart', () => {
     screen.getByRole('group').focus()
     await userEvent.keyboard('{ArrowRight}')
     expect(tooltip()).toBeNull()
+  })
+})
+
+/** A laid-out box, `width` by `height`, for a mocked `getBoundingClientRect`. */
+const rect = (width: number, height: number) =>
+  ({
+    width,
+    height,
+    top: 0,
+    left: 0,
+    right: width,
+    bottom: height,
+    x: 0,
+    y: 0,
+    toJSON() {},
+  }) as DOMRect
+
+describe('ScatterChart axis labels', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const plot = () => screen.getByRole('group', { name: props.label })
+  const foot = () => document.querySelector<HTMLElement>('[data-chart] > div.h-4')!
+  /** Every label probe laid out `probe` wide, and the x labels' row `row` wide. */
+  const laidOut = (probe: number, row = 0) =>
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.classList.contains('invisible')) return rect(probe, 11)
+      return this.classList.contains('h-4') ? rect(row, 16) : rect(0, 0)
+    })
+
+  /** The chart with no y title, so its labels are the whole of the left. */
+  const untitled = { ...props, y: { ticks: [60, 80, 100], format: (v: number) => `${v}%` } }
+
+  it('insets the plot 40px on the left and 12px on the right for short labels', () => {
+    render(<ScatterChart {...untitled} />)
+    expect(plot()).toHaveStyle({ left: '40px', right: '12px' })
+    expect(foot()).toHaveStyle({ marginLeft: '40px', marginRight: '12px' })
+    expect(screen.getByText('100%')).toHaveStyle({ left: '0px', width: '34px' })
+  })
+
+  it('makes room for a wide y label, and for half the widest x label at each end', () => {
+    laidOut(60)
+    render(<ScatterChart {...untitled} />)
+    // The widest label and the 6px gap before the plot.
+    expect(plot()).toHaveStyle({ left: '66px', right: '30px' })
+    expect(foot()).toHaveStyle({ marginLeft: '66px', marginRight: '30px' })
+    expect(screen.getByText('100%')).toHaveStyle({ width: '60px' })
+    expect(screen.getByText('First reply (hours)')).toHaveStyle({ marginLeft: '66px' })
+  })
+
+  it('moves the y labels and the plot right by the title’s room, and keeps them clear of it', () => {
+    laidOut(60)
+    render(<ScatterChart {...props} />)
+    expect(plot()).toHaveStyle({ left: '86px' })
+    expect(foot()).toHaveStyle({ marginLeft: '86px' })
+    // The labels start where the title ends, and end 6px before the plot.
+    expect(screen.getByText('100%')).toHaveStyle({ left: '20px', width: '60px' })
+  })
+
+  it('keeps room over the plot for the top label when no key stands there', () => {
+    const root = () => document.querySelector('[data-chart]')
+    const { rerender } = render(<ScatterChart {...untitled} />)
+    expect(root()).toHaveClass('pt-2')
+    // The y title stands beside the plot, not over it.
+    rerender(<ScatterChart {...props} />)
+    expect(root()).toHaveClass('pt-2')
+    // A key's gap is room enough.
+    rerender(
+      <ScatterChart
+        {...props}
+        series={[props.series[0], { name: 'Others', points: [{ x: 2, y: 70 }] }]}
+      />,
+    )
+    expect(root()).not.toHaveClass('pt-2')
+  })
+
+  it('thins its x labels when the widest would run into the next', () => {
+    // 40px labels on ticks 30px apart, 8px of room beside each: every other one.
+    laidOut(40, 60)
+    render(<ScatterChart {...props} />)
+    expect(screen.queryByText('4')).toBeNull()
+    expect(screen.getByText('0')).toBeInTheDocument()
+    expect(screen.getByText('8')).toBeInTheDocument()
+  })
+
+  it('writes every x label until it has been laid out', () => {
+    render(<ScatterChart {...props} />)
+    for (const text of ['0', '4', '8']) expect(screen.getByText(text)).toBeInTheDocument()
   })
 })
 

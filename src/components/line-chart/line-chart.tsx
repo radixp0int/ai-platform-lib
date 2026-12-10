@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react'
 import { byPointer, chartTooltipClass, useTapAway } from '../../hooks/useChartTooltip'
 import {
+  AXIS_GAP,
   ChartEmpty,
   DASH,
   DEFAULT_SIZE,
@@ -11,10 +12,14 @@ import {
   seriesColor,
   TipRow,
   TipTitle,
+  useAxisGutter,
   useBox,
   useCompact,
   useGapId,
   useLabelStep,
+  XAxisTitle,
+  Y_TITLE_ROOM,
+  YAxisTitle,
 } from '../chart-kit'
 import type { LineChartProps } from './types'
 
@@ -41,6 +46,8 @@ export function LineChart({
   totalLabel = 'Total',
   endMarker = false,
   empty,
+  xTitle,
+  yTitle,
   ...props
 }: LineChartProps) {
   const [hover, setHover] = useState<number | null>(null)
@@ -57,6 +64,10 @@ export function LineChart({
   const usual = DEFAULT_SIZE.line[useCompact(box.width) ? 'compact' : 'full']
   const height = given ?? usual
   const h = drawnHeight(height, box.height, usual)
+  // The plot sits right of the y labels: 40px, or more for a wide one such as `$25,000`.
+  const [axisProbe, gutter] = useAxisGutter(40)
+  // A y title stands left of them, up the side.
+  const lead = yTitle ? Y_TITLE_ROOM : 0
   // The labels along the foot, thinned to fit. The end labels sit flush with
   // the plot's edges, so the two at each end are closer than their pitch:
   // count a pitch as two thirds of itself.
@@ -112,18 +123,21 @@ export function LineChart({
         className={`relative ${fill ? 'min-h-24 flex-1' : ''}`}
         style={fill ? undefined : { height }}
       >
+        {/* The gridlines start 8px down, so the title is centred along them. */}
+        {yTitle && <YAxisTitle className="pt-2">{yTitle}</YAxisTitle>}
         {ticks.map((t) => (
           <span
             key={t}
             aria-hidden="true"
-            className="absolute left-0 w-[34px] -translate-y-1/2 text-right text-label text-ink-soft tabular-nums"
-            style={{ top: pct(y(t), h) }}
+            className="absolute -translate-y-1/2 text-right text-label whitespace-nowrap text-ink-soft tabular-nums"
+            style={{ top: pct(y(t), h), left: lead, width: gutter - AXIS_GAP }}
           >
             {format(t)}
           </span>
         ))}
         <div
-          className="absolute inset-y-0 right-0 left-10 touch-pan-y"
+          className="absolute inset-y-0 right-0 touch-pan-y"
+          style={{ left: gutter + lead }}
           ref={reader}
           onPointerMove={onMove}
           onPointerDown={onMove}
@@ -247,7 +261,8 @@ export function LineChart({
       <div
         ref={foot}
         aria-hidden="true"
-        className="relative ml-10 h-4 text-label text-ink-soft tabular-nums"
+        className="relative h-4 text-label text-ink-soft tabular-nums"
+        style={{ marginLeft: gutter + lead }}
       >
         {labels.map((l, k) =>
           labelled(k, n, step) ? (
@@ -265,7 +280,9 @@ export function LineChart({
           ) : null,
         )}
         <LabelProbe ref={probe} labels={labels} />
+        <LabelProbe ref={axisProbe} labels={ticks.map((t) => format(t))} className="tabular-nums" />
       </div>
+      {xTitle && <XAxisTitle style={{ marginLeft: gutter + lead }}>{xTitle}</XAxisTitle>}
     </div>
   )
 }

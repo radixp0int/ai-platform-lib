@@ -5,7 +5,7 @@ import { UiSizeProvider } from '../../lib/uiSize'
 import { ChartEmpty, ChartLive } from './chart-empty'
 import { ChartKey } from './chart-key'
 import { LabelProbe } from './label-probe'
-import { labelled, labelStep } from './label-step'
+import { flushPitch, labelled, labelStep } from './label-step'
 import { OTHER_COLOR, SERIES_COLORS, seriesColor } from './palette'
 import { drawnHeight, useCompact } from './size'
 import { Swatch } from './swatch'
@@ -130,6 +130,15 @@ describe('label steps', () => {
     expect(labelStep(30, 48)).toBe(1)
     // 30 and 8 of room needs three 18-pixel marks.
     expect(labelStep(30, 18)).toBe(3)
+  })
+
+  it('count a pitch for less when the last is set flush and hangs back over its marks', () => {
+    // A label that fits its mark hangs back over nothing: the pitch is the pitch.
+    expect(flushPitch(48, 46, 30)).toBe(48)
+    // 40 wide on a 12-pixel mark hangs back 14px: 48 of room becomes 62 against a 14-pixel pitch.
+    expect(flushPitch(14, 12, 40)).toBeCloseTo((14 * 48) / 62)
+    expect(labelStep(40, flushPitch(14, 12, 40))).toBe(5)
+    expect(labelStep(40, 14)).toBe(4)
   })
 
   it('are measured off the longest label, drawn out of sight', () => {

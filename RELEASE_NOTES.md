@@ -3,6 +3,41 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.9.4 — 2026-12-10
+
+- **Axis titles on every chart with axes:** a heatmap, bars, lines and areas can name their axes,
+  as a scatter plot could. In a ```chart fence, `"x": { "title": "Week" }` and
+  `"y": { "title": "Tickets closed" }`; either can be left out. The y title stands up the left
+  side and reads bottom to top, centred along the plot; the x title is centred under the labels.
+  `ColumnChart`, `LineChart` and `Heatmap` take them as `xTitle` and `yTitle`. A list of bars on
+  its side (`"horizontal": true`) and a pie have no axes, so they draw none, and an axis that is
+  not `{ "title": "text" }` shows the fence as source, as any other value of the wrong kind
+  does. The sample charts in **Chat/Charts** and the ChartBlock stories now name theirs.
+  **ChartBlock**, **Components/Column chart**, **Line chart**, **Heatmap**.
+- **The scatter plot's y title is up the side:** it was a line above the plot, away from the
+  axis it names. It now stands up the left side like the others, reading bottom to top, and a
+  title longer than the plot is cut short with an ellipsis. The plot is inset 20px for it.
+  **ScatterChart**.
+- **Titles are centred over the chart:** a `ChartBlock` title sat at the start. It is now
+  centred over the chart, and `titleAlign` (`'start'`, `'center'` or `'end'`) sets where. A chat
+  takes it through `chart={{ titleAlign: 'start' }}` on `Conversation`, `ChatMessage` and
+  `Markdown`. The table view's caption stays where it was. **ChartBlock**,
+  **Chat/Components/Conversation**.
+- **Axis labels fit their room:** a y label was set in a column 30px or 40px wide, so a wide one
+  such as `$25,000` ran into the plot. The plot now stands right of the widest y label, with 6px
+  between (the 30px or 40px is the least), and the label never wraps. The x labels are thinned
+  to fit by their widest, which the scatter plot did not do; and the labels at the ends no longer
+  run past the chart: a scatter plot insets for half its widest x label, a heatmap's last label
+  and a bar's are set flush with the right edge. A chart with no key over it keeps 8px above its
+  plot, so its top y label is not cut off by the frame. Checked from 120px to 420px wide.
+  **Components/Column chart**, **Line chart**, **ScatterChart**, **Heatmap** and **ChartKit**
+  (**Wide axis labels** shows every chart at three widths).
+- **For the kit:** `ChartKit` exports `XAxisTitle`, `YAxisTitle` and `Y_TITLE_ROOM` for a chart
+  that draws its own axes, `useAxisGutter` and `AXIS_GAP` for the room a y axis's labels take,
+  and `flushPitch` for thinning labels whose last one is set flush. `LabelProbe` takes
+  `className`, for labels drawn in `tabular-nums`.
+- **For forks:** see **v1.9.3 to v1.9.4** in `UPGRADING.md` for what a copy needs.
+
 ## v1.9.3 — 2026-12-10
 
 - **Download a chart as a PNG:** a button beside Copy, at the top right of the chart's frame,

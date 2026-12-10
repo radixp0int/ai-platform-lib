@@ -24,6 +24,9 @@ import type {
   ScatterSpec,
 } from './types'
 
+/** Where a title sits, spelled out so Tailwind finds each class. */
+const TITLE_ALIGN = { start: 'text-start', center: 'text-center', end: 'text-end' } as const
+
 /** A line's dash, by its place in the source: the library tells lines apart without a second hue. */
 const DASHES: Dash[] = ['solid', 'dashed', 'dotted']
 
@@ -53,6 +56,7 @@ export function ChartBlock({
   label: customLabel,
   labels: overrides,
   download = true,
+  titleAlign = 'center',
   ...downloading
 }: ChartBlockProps) {
   const labels = withDefaults(
@@ -141,7 +145,11 @@ export function ChartBlock({
       <div className={compact ? 'p-3' : 'p-4 @max-[24rem]:p-3'}>
         {/* 16px, not 12: a chart's top tick label stands 8px above its plot, so this leaves the
             title 8px clear of it. */}
-        {spec.title && <p className="mb-4 text-sm font-semibold text-ink-strong">{spec.title}</p>}
+        {spec.title && (
+          <p className={`mb-4 text-sm font-semibold text-ink-strong ${TITLE_ALIGN[titleAlign]}`}>
+            {spec.title}
+          </p>
+        )}
         {spec.type === 'heatmap' ? (
           <Heatmap
             label={name}
@@ -150,6 +158,8 @@ export function ChartBlock({
             values={spec.values}
             unit={spec.unit}
             domain={spec.domain}
+            xTitle={spec.x?.title}
+            yTitle={spec.y?.title}
             labels={{ noData: labels.noData }}
             empty={labels.empty}
           />
@@ -207,6 +217,8 @@ function Columns({ spec, name, empty }: Drawn<ColumnSpec>) {
     format: axis(unit),
     line,
     empty,
+    xTitle: spec.x?.title,
+    yTitle: spec.y?.title,
   }
   if (series.length !== 1) return <ColumnChart {...shared} series={series} />
   const [{ name: bars, values }] = series
@@ -282,6 +294,8 @@ function Lines({ spec, name, total, empty }: Drawn<LineSpec | AreaSpec> & { tota
         area={spec.type === 'area' && !stacked}
         stacked={stacked}
         totalLabel={total}
+        xTitle={spec.x?.title}
+        yTitle={spec.y?.title}
         empty={empty}
       />
     </div>

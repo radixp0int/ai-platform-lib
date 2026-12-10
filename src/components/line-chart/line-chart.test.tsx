@@ -217,6 +217,87 @@ const rect = (width: number, height: number) =>
     toJSON() {},
   }) as DOMRect
 
+describe('LineChart axis labels', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const draw = () =>
+    render(
+      <LineChart
+        label="Sales"
+        labels={['Mon', 'Tue', 'Wed']}
+        series={[{ name: 'Sales', values: [1000, 2000, 3000] }]}
+        min={0}
+        max={3000}
+        ticks={[0, 1500, 3000]}
+        format={(v) => `$${v}`}
+      />,
+    )
+  const plot = () => screen.getByRole('img', { name: 'Sales' }).parentElement!
+  const foot = () => document.querySelector<HTMLElement>('[data-chart] > div:last-child')!
+
+  it('keeps its 40px for short y labels', () => {
+    draw()
+    expect(plot()).toHaveStyle({ left: '40px' })
+    expect(foot()).toHaveStyle({ marginLeft: '40px' })
+    expect(screen.getByText('$3000')).toHaveStyle({ width: '34px' })
+  })
+
+  it('makes room for a y label wider than that, so it never runs into the plot', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.classList.contains('invisible') ? rect(52, 11) : rect(0, 0)
+    })
+    draw()
+    // The widest label and the 6px gap before the plot.
+    expect(plot()).toHaveStyle({ left: '58px' })
+    expect(foot()).toHaveStyle({ marginLeft: '58px' })
+    expect(screen.getByText('$3000')).toHaveStyle({ width: '52px' })
+    expect(screen.getByText('$3000')).toHaveClass('whitespace-nowrap')
+  })
+})
+
+describe('LineChart axis titles', () => {
+  const draw = (props: Partial<Parameters<typeof LineChart>[0]> = {}) =>
+    render(
+      <LineChart
+        label="Sales"
+        labels={['Mon', 'Tue', 'Wed']}
+        series={[{ name: 'Sales', values: [1000, 2000, 3000] }]}
+        min={0}
+        max={3000}
+        ticks={[0, 1500, 3000]}
+        format={(v) => `$${v}`}
+        {...props}
+      />,
+    )
+  const plot = () => screen.getByRole('img', { name: 'Sales' }).parentElement!
+  const foot = () => document.querySelector<HTMLElement>('[data-chart] > .h-4')!
+
+  it('draws neither unless asked, and keeps the plot where it was', () => {
+    draw()
+    expect(plot()).toHaveStyle({ left: '40px' })
+    expect(foot().nextElementSibling).toBeNull()
+  })
+
+  it('stands the y title up the left edge, reading bottom to top, with the plot over for it', () => {
+    draw({ yTitle: 'Revenue' })
+    const title = screen.getByText('Revenue')
+    expect(title).toHaveClass('rotate-180', '[writing-mode:vertical-rl]')
+    // 20px for the title, then the labels, then the plot.
+    expect(screen.getByText('$3000')).toHaveStyle({ left: '20px', width: '34px' })
+    expect(plot()).toHaveStyle({ left: '60px' })
+    expect(foot()).toHaveStyle({ marginLeft: '60px' })
+  })
+
+  it('centres the x title under the labels, lined up with the plot', () => {
+    draw({ xTitle: 'Day', yTitle: 'Revenue' })
+    const title = screen.getByText('Day')
+    expect(title).toHaveClass('text-center')
+    expect(title).toHaveStyle({ marginLeft: '60px' })
+    expect(foot().nextElementSibling).toBe(title)
+  })
+})
+
 describe('LineChart filling its parent', () => {
   afterEach(() => vi.restoreAllMocks())
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -258,11 +339,11 @@ describe('LineChart filling its parent', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
     ) {
-      if (this.classList.contains('ml-10')) return rect(120, 16)
+      if (this.classList.contains('h-4')) return rect(120, 16)
       return this.classList.contains('invisible') ? rect(40, 11) : rect(0, 0)
     })
     const { container } = draw()
-    const foot = [...container.querySelectorAll('.ml-10 > span')]
+    const foot = [...container.querySelectorAll('.h-4 > span')]
       .map((s) => s.textContent)
       .filter(Boolean)
     expect(foot).toEqual(['Mon', 'Sun'])
