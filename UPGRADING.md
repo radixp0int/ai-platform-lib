@@ -31,7 +31,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.8.0`        | before v1.8.1   | from **v1.8.0 to v1.8.1**           |
 | `package.json` says `1.8.1`        | before v1.9.0   | from **v1.8.1 to v1.9.0**           |
 | `package.json` says `1.9.0`        | before v1.9.1   | from **v1.9.0 to v1.9.1**           |
-| `package.json` says `1.9.1`        | v1.9.1 or later | **Since v1.9.1**                    |
+| `package.json` says `1.9.1`        | before v1.9.2   | from **v1.9.1 to v1.9.2**           |
+| `package.json` says `1.9.2`        | v1.9.2 or later | **Since v1.9.2**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -431,12 +432,30 @@ with it (`ListPaging` is new in its `types.ts`, and `useInfinitePages` returns
 `paging`). A copy of `conversation` takes its new `conversation-skeleton.tsx`,
 and one of `queued-composer` takes the `disabled` prop on both files.
 
-## Since v1.9.1
+## v1.9.1 to v1.9.2
+
+No export or prop was removed or renamed. One thing changes what existing code
+does:
+
+- **Chart text follows the root font size.** The charts' small text was a fixed
+  11px; it is now `text-label` (0.6875rem), which is 11px at a 16px root and
+  scales with the root like the rest of the type scale. A host whose root font
+  size is not 16px sees chart labels change with it. In the Insights recipe the
+  "Last six runs" labels went from 10.5px to 11px. A test that expects the
+  `text-[11px]` class on a chart key now finds `text-label`.
+
+A copy of `chart-kit`, `column-chart`, `line-chart`, `scatter-chart`, `heatmap`
+or `pie-chart` needs the `text-label` utility. `brand/tokens.css` has had it
+since v1.7.0; a copy older than that takes `--text-label` from it and
+`--font-label` from `brand/brand.css`, or its chart text falls back to the size
+around it.
+
+## Since v1.9.2
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.9.1**. At a release, give that section the
+code does, add it under **Since v1.9.2**. At a release, give that section the
 version it led to and start a new one.

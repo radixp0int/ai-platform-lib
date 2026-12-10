@@ -1,6 +1,6 @@
 {
   "name": "ai-platform-lib",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "private": true,
   "description": "The AI platform's component library: brand, primitives, components and recipes, with chat and workflows as their own areas. Source-only; each app's Vite compiles it. One Storybook shows all of it.",
   "type": "module",

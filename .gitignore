@@ -24,3 +24,7 @@ playwright-report
 
 # Unit test coverage report
 coverage
+
+# Agent instruction files, kept out of the repo for now
+/AGENTS.md
+/CLAUDE.md

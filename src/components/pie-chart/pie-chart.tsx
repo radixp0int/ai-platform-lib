@@ -162,7 +162,7 @@ export function PieChart(props: PieChartProps) {
           className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
         >
           <span className="text-lg font-bold text-ink-strong tabular-nums">{format(total)}</span>
-          <span className="text-[11px] text-ink-soft">{labels.total}</span>
+          <span className="text-label text-ink-soft">{labels.total}</span>
         </div>
       )}
       {active != null && (

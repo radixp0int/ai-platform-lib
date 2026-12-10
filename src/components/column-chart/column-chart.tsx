@@ -144,7 +144,7 @@ export function ColumnChart(props: ColumnChartProps) {
           <span key={t} aria-hidden="true">
             <span className="absolute inset-x-0 h-px bg-line" style={{ bottom: (t / peak) * h }} />
             <span
-              className="absolute -left-[30px] w-6 translate-y-1/2 text-right text-[11px] text-ink-soft tabular-nums"
+              className="absolute -left-[30px] w-6 translate-y-1/2 text-right text-label text-ink-soft tabular-nums"
               style={{ bottom: (t / peak) * h }}
             >
               {format(t)}
@@ -244,7 +244,7 @@ export function ColumnChart(props: ColumnChartProps) {
           // back left rather than past the chart's edge.
           <span
             key={j}
-            className={`flex min-w-0 flex-1 text-[11px] whitespace-nowrap text-ink-soft ${j === n - 1 ? 'justify-end' : 'justify-center'}`}
+            className={`flex min-w-0 flex-1 text-label whitespace-nowrap text-ink-soft ${j === n - 1 ? 'justify-end' : 'justify-center'}`}
           >
             {labelled(j, n, step) && <span className="min-w-full shrink-0 text-center">{l}</span>}
           </span>

@@ -140,7 +140,7 @@ export function Heatmap(props: HeatmapProps) {
           <Fragment key={r}>
             <span
               aria-hidden="true"
-              className="pr-2 text-right text-[11px] whitespace-nowrap text-ink-soft"
+              className="pr-2 text-right text-label whitespace-nowrap text-ink-soft"
             >
               {rowLabel}
             </span>
@@ -183,7 +183,7 @@ export function Heatmap(props: HeatmapProps) {
           <span
             key={c}
             aria-hidden="true"
-            className="flex justify-center pt-1 text-[11px] whitespace-nowrap text-ink-soft"
+            className="flex justify-center pt-1 text-label whitespace-nowrap text-ink-soft"
           >
             {labelled(c, n, step) ? columnLabel : ''}
           </span>

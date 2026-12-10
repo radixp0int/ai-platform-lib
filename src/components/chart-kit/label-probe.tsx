@@ -12,7 +12,7 @@ export function LabelProbe({ labels, ref }: LabelProbeProps) {
       ref={ref}
       aria-hidden="true"
       data-label={widest}
-      className="invisible absolute top-0 left-0 text-[11px] whitespace-nowrap after:content-[attr(data-label)]"
+      className="invisible absolute top-0 left-0 text-label whitespace-nowrap after:content-[attr(data-label)]"
     />
   )
 }
