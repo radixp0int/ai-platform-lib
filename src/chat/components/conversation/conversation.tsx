@@ -37,6 +37,7 @@ export function Conversation({
   landing,
   notice,
   quote,
+  chart,
   sourcesLabel,
   thinkingLabels,
   pendingLabel,
@@ -128,6 +129,7 @@ export function Conversation({
                       scopeUnit={scopeUnit}
                       showSourceTip={m.id === firstCitedId}
                       quote={quote}
+                      chart={chart}
                       sourcesLabel={sourcesLabel}
                       thinkingLabels={thinkingLabels}
                       awaiting={busy && m.id === lastId}

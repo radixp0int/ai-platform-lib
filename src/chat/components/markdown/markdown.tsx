@@ -13,7 +13,7 @@ import { MermaidBlock } from '../../../components/mermaid-block'
 import { CopyButton } from '../../../primitives/copy-button'
 import { useUiSize } from '../../../lib/uiSize'
 import { isClosedFence, mapProse } from './fences'
-import type { MarkdownProps, MarkdownQuoteStyle } from './types'
+import type { MarkdownChartOptions, MarkdownProps, MarkdownQuoteStyle } from './types'
 
 /**
  * The blockquote's classes. With every option at its default this is the
@@ -73,13 +73,17 @@ const CITE_PREFIX = '#cite-'
  * remount everything under it. A diagram would lose the frame it is holding,
  * once per token. `Pre` lives at module level and never changes identity.
  */
-const BlockContext = createContext<{ source: string; streaming: boolean }>({
+const BlockContext = createContext<{
+  source: string
+  streaming: boolean
+  chart?: MarkdownChartOptions
+}>({
   source: '',
   streaming: false,
 })
 
 function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
-  const { source, streaming } = useContext(BlockContext)
+  const { source, streaming, chart } = useContext(BlockContext)
   const compact = useUiSize() === 'compact'
   const code = node?.children[0]
   const lang =
@@ -114,7 +118,7 @@ function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
     return drawn === 'mermaid' ? (
       <MermaidBlock code={body} streaming={open} />
     ) : (
-      <ChartBlock code={body} streaming={open} />
+      <ChartBlock code={body} streaming={open} {...chart} />
     )
   }
 
@@ -166,6 +170,7 @@ export function Markdown({
   quoteFont,
   quoteSpacing,
   quoteTint,
+  chart,
 }: MarkdownProps) {
   const compact = useUiSize() === 'compact'
 
@@ -264,7 +269,7 @@ export function Markdown({
   }
 
   return (
-    <BlockContext value={{ source: rendered, streaming: !!streaming }}>
+    <BlockContext value={{ source: rendered, streaming: !!streaming, chart }}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         // rehype-raw only when there are highlights to render, so ordinary

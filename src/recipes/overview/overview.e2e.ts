@@ -1,3 +1,4 @@
+import { lookAtPng } from '../../../tests/png'
 import { expect, test } from '../../../tests/story'
 
 test.describe('Recipes/Overview', () => {
@@ -215,5 +216,22 @@ test.describe('Recipes/Overview', () => {
     const box = (await tabs.boundingBox())!
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(834)
+  })
+
+  test('Answer quality saves itself as a PNG, and offers none while numbers are hidden', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-overview--default')
+    const card = page.getByRole('region', { name: 'Answer quality' })
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      card.getByRole('button', { name: 'Download as PNG' }).click(),
+    ])
+    expect(download.suggestedFilename()).toBe('answer-quality.png')
+    const look = await lookAtPng(page, download)
+    expect(look.colours).toBeGreaterThan(5)
+    await page.getByRole('button', { name: 'Hide numbers' }).click()
+    await expect(card.getByRole('button', { name: 'Download as PNG' })).toHaveCount(0)
   })
 })

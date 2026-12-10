@@ -1,9 +1,18 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { elementToPng } from '../../lib/elementToPng'
+import { saveBlob } from '../../lib/saveBlob'
 import { UiSizeProvider } from '../../lib/uiSize'
 import { ChartBlock } from './chart-block'
 import { describeChart, parseChart } from './spec'
+
+// A picture needs a browser to be drawn in; what is tested here is what the block does with one.
+vi.mock('../../lib/elementToPng', () => ({ elementToPng: vi.fn() }))
+vi.mock('../../lib/saveBlob', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/saveBlob')>()),
+  saveBlob: vi.fn(),
+}))
 
 const SPEC = {
   type: 'heatmap',
@@ -291,6 +300,92 @@ describe('ChartBlock', () => {
     expect(screen.queryByText(/"type": "heatmap"/)).toBeNull()
   })
 
+  it('offers the chart as a PNG, named for its title, beside copy', () => {
+    render(<ChartBlock code={SOURCE} />)
+    const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))
+    expect(names).toEqual([
+      'Show chart as a table',
+      'Show chart source',
+      'Download chart as PNG',
+      'Copy chart source',
+    ])
+  })
+
+  it('takes the download button’s words from the host', () => {
+    render(
+      <ChartBlock
+        code={SOURCE}
+        labels={{ download: 'Save as image', downloaded: 'Saved', downloadFailed: 'Not saved' }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Save as image' })).toBeInTheDocument()
+  })
+
+  describe('download controls', () => {
+    const png = new Blob(['png'], { type: 'image/png' })
+    const button = () => screen.getByRole('button', { name: 'Download chart as PNG' })
+    beforeEach(() => {
+      vi.mocked(elementToPng).mockReset().mockResolvedValue(png)
+      vi.mocked(saveBlob).mockReset()
+    })
+
+    it('leaves the button out when told to', () => {
+      render(<ChartBlock code={SOURCE} download={false} />)
+      expect(screen.queryByRole('button', { name: 'Download chart as PNG' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Copy chart source' })).toBeInTheDocument()
+    })
+
+    it('names the file for the title, or as the host says', async () => {
+      const { unmount } = render(<ChartBlock code={SOURCE} />)
+      await userEvent.click(button())
+      await waitFor(() => expect(saveBlob).toHaveBeenCalledWith('tickets-by-hour.png', png))
+      unmount()
+      render(<ChartBlock code={SOURCE} download="Weekly report" />)
+      await userEvent.click(button())
+      await waitFor(() => expect(saveBlob).toHaveBeenCalledWith('weekly-report.png', png))
+    })
+
+    it('tells the host about the picture, and lets it keep the file', async () => {
+      const onDownload = vi.fn(() => false as const)
+      render(<ChartBlock code={SOURCE} onDownload={onDownload} />)
+      await userEvent.click(button())
+      await waitFor(() => expect(onDownload).toHaveBeenCalled())
+      expect(onDownload).toHaveBeenCalledWith(
+        png,
+        expect.objectContaining({ name: 'Tickets by hour', fileName: 'tickets-by-hour.png' }),
+      )
+      expect(saveBlob).not.toHaveBeenCalled()
+    })
+
+    it('tells the host when the picture fails, and takes its scale, colour and exclusions', async () => {
+      const failure = new Error('no')
+      vi.mocked(elementToPng).mockRejectedValue(failure)
+      const onDownloadError = vi.fn()
+      const downloadExclude = () => false
+      render(
+        <ChartBlock
+          code={SOURCE}
+          onDownloadError={onDownloadError}
+          downloadScale={1}
+          downloadBackground="#fff"
+          downloadExclude={downloadExclude}
+        />,
+      )
+      await userEvent.click(button())
+      await waitFor(() => expect(onDownloadError).toHaveBeenCalledWith(failure))
+      const [, options] = vi.mocked(elementToPng).mock.calls[0]
+      expect(options?.scale).toBe(1)
+      expect(options?.background).toBe('#fff')
+    })
+  })
+
+  it('offers no download for source it cannot draw, or while the fence is open', () => {
+    const { rerender } = render(<ChartBlock code={'{"type": "heatmap", oops}'} />)
+    expect(screen.queryByRole('button', { name: 'Download chart as PNG' })).toBeNull()
+    rerender(<ChartBlock code={SOURCE} streaming />)
+    expect(screen.queryByRole('button', { name: 'Download chart as PNG' })).toBeNull()
+  })
+
   it('shows source it cannot read with one plain sentence', () => {
     render(<ChartBlock code={'{"type": "heatmap", oops}'} />)
     expect(screen.getByText('This chart has an error, so here is its source.')).toBeInTheDocument()
@@ -438,6 +533,34 @@ describe('ChartBlock bars and lines', () => {
         .map((i) => i.textContent),
     ).toEqual(['W192', expect.stringMatching(/^W21.108$/), 'W387'])
     expect(screen.queryByRole('group')).toBeNull()
+  })
+
+  it('writes a percent against the number, beside bars on their side', () => {
+    render(<ChartBlock code={json(BARS, { horizontal: true, unit: '%', values: [92, 18, 87] })} />)
+    const items = within(screen.getByRole('list', { name: 'Closed per week' })).getAllByRole(
+      'listitem',
+    )
+    expect(items.map((i) => i.textContent)).toEqual(['W192%', 'W218%', 'W387%'])
+  })
+
+  it('draws a line that means a status in the theme’s colour for it', () => {
+    // The line is drawn over a measured plot, which jsdom does not lay out.
+    const measure = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: Element) {
+        const width = this.getAttribute('role') === 'group' ? 500 : 0
+        return { width, height: 0, top: 0, left: 0, right: width, bottom: 0 } as DOMRect
+      })
+    render(
+      <ChartBlock
+        code={json(BARS, { line: { name: 'Target', values: [90, 600, 300], color: 'green' } })}
+      />,
+    )
+    expect(document.querySelector('[data-series="Target"]')).toHaveAttribute(
+      'stroke',
+      'var(--color-success)',
+    )
+    measure.mockRestore()
   })
 
   it('draws a line over the bars, named in the key, with both in the tooltip', async () => {
@@ -720,6 +843,17 @@ describe('ChartBlock areas, pies and scatter plots', () => {
     expect(document.querySelector('[data-tooltip]')).toHaveTextContent(
       /Claims\s*First reply\s*3.8 h\s*Satisfaction\s*81%/,
     )
+  })
+
+  it('names a one-series scatter plot’s table rows for their points', async () => {
+    render(<ChartBlock code={json(SCATTER)} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Show chart as a table' }))
+    const rows = within(screen.getByRole('table')).getAllByRole('row')
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringContaining('First reply'),
+      expect.stringMatching(/^Billing/),
+      expect.stringMatching(/^Claims/),
+    ])
   })
 
   it('lists a scatter plot’s points as a table, a row a point', async () => {

@@ -39,6 +39,18 @@ describe('ScatterChart', () => {
       expect(screen.getByText(text)).toBeInTheDocument()
   })
 
+  it('makes each target round, a 24px circle round a 10px dot, so its corners answer nothing', () => {
+    render(<ScatterChart {...props} />)
+    expect(point('Claims')).toHaveClass('size-6', 'rounded-full')
+  })
+
+  it('keeps the axis titles clear of the tick labels beside them', () => {
+    render(<ScatterChart {...props} />)
+    // The top tick's label stands half its height over the plot: the title takes more room.
+    expect(screen.getByText('Satisfaction')).toHaveClass('mb-2')
+    expect(screen.getByText('First reply (hours)')).toHaveClass('mt-1')
+  })
+
   it('names the point under the pointer and gives both values', async () => {
     render(<ScatterChart {...props} />)
     await userEvent.hover(point('Claims'))

@@ -14,12 +14,17 @@ vi.mock('../../../components/mermaid-block', () => ({
     </div>
   ),
 }))
+// What the chart block was handed besides its fence, newest last.
+const chartProps = vi.hoisted(() => [] as Record<string, unknown>[])
 vi.mock('../../../components/chart-block', () => ({
-  ChartBlock: ({ code, streaming }: { code: string; streaming: boolean }) => (
-    <div data-testid="chart" data-streaming={String(streaming)}>
-      {code}
-    </div>
-  ),
+  ChartBlock: ({ code, streaming, ...rest }: { code: string; streaming: boolean }) => {
+    chartProps.push(rest)
+    return (
+      <div data-testid="chart" data-streaming={String(streaming)}>
+        {code}
+      </div>
+    )
+  },
 }))
 
 afterEach(() => {
@@ -227,6 +232,24 @@ describe('Markdown charts', () => {
   it('says it is done once the closing line arrives, even while the answer streams on', () => {
     render(<Markdown text={fence('{"type": "heatmap"}\n```\n\nMore text')} streaming />)
     expect(screen.getByTestId('chart')).toHaveAttribute('data-streaming', 'false')
+  })
+
+  it('hands the chart block the host’s wording and download controls', () => {
+    const onDownload = vi.fn()
+    const chart = {
+      labels: { download: 'Save image' },
+      download: 'my-chart',
+      onDownload,
+      downloadScale: 3,
+    }
+    render(<Markdown text={fence('{"type": "heatmap"}\n```')} chart={chart} />)
+    expect(chartProps.at(-1)).toEqual(chart)
+    expect(chartProps.at(-1)?.onDownload).toBe(onDownload)
+  })
+
+  it('hands it nothing extra when the host gave nothing', () => {
+    render(<Markdown text={fence('{"type": "heatmap"}\n```')} />)
+    expect(chartProps.at(-1)).toEqual({})
   })
 
   it('never draws a json fence, even one shaped like a chart', () => {

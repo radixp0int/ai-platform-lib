@@ -31,7 +31,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The figure a block drawn from source sits in — `MermaidBlock` and `ChartBlock` both use it, and a host can put its own fence in one. `pending` is a fixed-size placeholder with no controls, so nothing moves while the source arrives. `drawn` shows the drawing, a button for each of `views`, one for the source, and a copy button. `failed` shows one plain sentence, then the source.',
+          'The figure a block drawn from source sits in — `MermaidBlock` and `ChartBlock` both use it, and a host can put its own fence in one. `pending` is a fixed-size placeholder with no controls, so nothing moves while the source arrives. `drawn` shows the drawing, a button for each of `views`, one for the source, and a copy button. `download` adds a button beside copy that saves the drawing as a PNG; `onDownload`, `onDownloadError`, `downloadScale`, `downloadBackground` and `downloadExclude` let the host take the picture and change how it is made. `failed` shows one plain sentence, then the source.',
       },
     },
   },
@@ -58,6 +58,15 @@ export const WithViews: Story = {
       },
     ],
   },
+}
+
+/**
+ * `download` is the file's name: it turns on a button beside copy that saves
+ * what is on screen as a PNG, in the current theme and on the figure's own
+ * surface. The button waits while Source or a view is showing.
+ */
+export const Downloadable: Story = {
+  args: { download: 'Tickets opened by weekday and hour' },
 }
 
 export const Pending: Story = { args: { status: 'pending', children: undefined } }

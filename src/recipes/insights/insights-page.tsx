@@ -304,6 +304,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
               className={span2}
               headingLevel={3}
               title={w.hours ? 'Questions per hour' : 'Questions per day'}
+              download={w.hours ? 'Questions per hour' : 'Questions per day'}
               description={
                 w.hours
                   ? `${fmt(questions.total)} so far today`
@@ -312,7 +313,12 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             >
               <QuestionsChart w={w} />
             </Card>
-            <Card headingLevel={3} title="Top topics" description={`Questions, ${w.short}`}>
+            <Card
+              headingLevel={3}
+              title="Top topics"
+              download="Top topics"
+              description={`Questions, ${w.short}`}
+            >
               <BarList label="Questions by topic" rows={w.topics} />
             </Card>
           </div>
@@ -395,7 +401,10 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             className={span2}
             headingLevel={3}
             title="Scores over time"
-            description="Hover for the day · press a score to hide it"
+            download="Scores over time"
+            description={
+              <span data-export-skip="">Hover for the day · press a score to hide it</span>
+            }
           >
             <div role="group" aria-label="Show or hide a score" className="flex flex-wrap gap-2">
               {evaluation.scores.map((score, i) => {
@@ -443,6 +452,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <Card
             headingLevel={3}
             title="Low-scoring answers by source"
+            download="Low-scoring answers by source"
             description="Groundedness under 80%"
             footer={
               <p className="text-[12.5px] text-ink-soft">
@@ -537,6 +547,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             className={span2}
             headingLevel={3}
             title="Rated helpful over time"
+            download="Rated helpful over time"
             description="Share of rated answers"
           >
             <LineChart
@@ -555,6 +566,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <Card
             headingLevel={3}
             title="Ratings"
+            download="Ratings"
             description={`${feedback.ratedPct}% of answers rated`}
           >
             <SplitBar
@@ -573,7 +585,8 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <Card
             headingLevel={3}
             title="Why answers weren’t helpful"
-            description="Press one to read its comments"
+            download="Why answers weren’t helpful"
+            description={<span data-export-skip="">Press one to read its comments</span>}
           >
             <BarList
               label="Reasons picked with a thumbs down"
@@ -752,8 +765,13 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <Card
             headingLevel={3}
             title={`Errors by ${by}`}
+            download={`Errors by ${by}`}
             description={
-              hot ? `${hot.name}, against all errors` : `Hover a ${by}, or a type to see its share`
+              hot ? (
+                `${hot.name}, against all errors`
+              ) : (
+                <span data-export-skip="">Hover a {by}, or a type to see its share</span>
+              )
             }
           >
             <div className="@container">

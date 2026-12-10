@@ -331,8 +331,165 @@ describe('ColumnChart drawn compact', () => {
     const { rerender } = render(<ColumnChart label="Errors" labels={LABELS} series={SERIES} />)
     const plot = () => screen.getByRole('group', { name: 'Errors' })
     expect(plot()).toHaveStyle({ height: '128px' })
-    expect(plot().querySelector('[data-column]')!.parentElement).toHaveStyle({ gap: '8px' })
+    // The column's target sits in a slot, and the slots are what the gap is between.
+    expect(plot().querySelector('[data-column]')!.parentElement!.parentElement).toHaveStyle({
+      gap: '8px',
+    })
     rerender(<ColumnChart label="Errors" labels={LABELS} series={SERIES} height={200} />)
     expect(plot()).toHaveStyle({ height: '200px' })
+  })
+})
+
+describe('ColumnChart hover target', () => {
+  const target = (label: string) => column(label) as HTMLElement
+  const bar = (label: string) => column(label).firstElementChild as HTMLElement
+  const props = {
+    label: 'Errors',
+    labels: LABELS,
+    // Given, or an unmeasured chart draws compact.
+    height: 160,
+    describe: (i: number) => LABELS[i],
+  }
+
+  it('is the column as drawn, not the room above it', () => {
+    render(<ColumnChart {...props} values={[4, 6, 3]} />)
+    // A 160px plot with 6 at the top: Wed's 3 is half of it, so is its target.
+    expect(target('Wed').style.height).toBe('80px')
+    expect(bar('Wed').style.height).toBe('80px')
+    expect(target('Tue').style.height).toBe('160px')
+  })
+
+  it('is no wider than the column, so the gap between two answers nothing', () => {
+    render(<ColumnChart {...props} values={[4, 6, 3]} />)
+    expect(target('Wed')).toHaveClass('w-[72%]', 'max-w-[60px]')
+    // The slot around it, the room a column has, listens to nothing.
+    const slot = target('Wed').parentElement!
+    expect(slot).not.toHaveAttribute('data-column')
+  })
+
+  it('keeps a 24px target at the foot of a column that is nothing, or a sliver', () => {
+    render(<ColumnChart {...props} values={[0, 6, 0.1]} />)
+    expect(parseFloat(bar('Mon').style.height)).toBe(0)
+    expect(target('Mon').style.height).toBe('24px')
+    expect(parseFloat(bar('Wed').style.height)).toBeLessThan(5)
+    expect(target('Wed').style.height).toBe('24px')
+  })
+
+  it('reaches up to the line’s point when that is higher than the column', () => {
+    render(
+      <ColumnChart {...props} values={[1, 6, 3]} line={{ name: 'Average', values: [5, 5, 5] }} />,
+    )
+    // Mon's column is 1 of 6 (27px) and the line's point 5 of 6 (133px): the target takes in both.
+    expect(parseFloat(target('Mon').style.height)).toBeCloseTo(133.33, 1)
+    expect(parseFloat(bar('Mon').style.height)).toBeCloseTo(26.67, 1)
+    // Where the column is the higher, the column sets it.
+    expect(target('Tue').style.height).toBe('160px')
+  })
+
+  it('hangs the tooltip off the target, so it sits over the column and not over the plot’s top', async () => {
+    render(<ColumnChart {...props} values={[4, 6, 3]} />)
+    await userEvent.hover(target('Wed'))
+    const tip = document.querySelector('[data-tooltip]')!
+    expect(tip.parentElement).toBe(target('Wed'))
+    expect(tip).toHaveClass('bottom-full')
+  })
+})
+
+describe('ColumnChart gaps, label steps and missing values', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const tip = (j: number) => `Column ${j}`
+  const named = (n: number) => Array.from({ length: n }, (_, i) => `D${i + 1}`)
+  const measured = (width: number) =>
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.getAttribute('role') === 'group' ? rect(width, 0) : rect(0, 0)
+    })
+  const gap = () =>
+    (document.querySelector('[data-column]')!.parentElement!.parentElement as HTMLElement).style.gap
+
+  it.each([
+    [5, '12px'],
+    [12, '6px'],
+    [25, '3px'],
+  ])('sets %i columns %s apart at full size, closer the more there are', (n, expected) => {
+    measured(500)
+    render(
+      <ColumnChart label="Days" labels={named(n)} values={named(n).map(() => 1)} describe={tip} />,
+    )
+    expect(gap()).toBe(expected)
+  })
+
+  it.each([
+    [5, '8px'],
+    [12, '4px'],
+    [25, '2px'],
+  ])('and %i columns %s apart when drawn compact', (n, expected) => {
+    measured(300)
+    render(
+      <ColumnChart label="Days" labels={named(n)} values={named(n).map(() => 1)} describe={tip} />,
+    )
+    expect(gap()).toBe(expected)
+  })
+
+  it('names every column when there are few, and thins the names when there are many', () => {
+    measured(500)
+    const names = () => document.querySelectorAll('[aria-hidden="true"] > span > span.min-w-full')
+    const { unmount } = render(
+      <ColumnChart label="Days" labels={named(5)} values={named(5).map(() => 1)} describe={tip} />,
+    )
+    expect(names()).toHaveLength(5)
+    unmount()
+    render(
+      <ColumnChart
+        label="Days"
+        labels={named(25)}
+        values={named(25).map(() => 1)}
+        describe={tip}
+      />,
+    )
+    expect(names().length).toBeLessThan(25)
+  })
+
+  it('counts a value a series or the line does not give as nothing', async () => {
+    measured(500)
+    render(
+      <ColumnChart
+        label="Days"
+        labels={['A', 'B', 'C']}
+        height={160}
+        series={[{ name: 'Seen', values: [3] }]}
+        line={{ name: 'Average', values: [2] }}
+      />,
+    )
+    await userEvent.hover(column('C'))
+    const tip = document.querySelector('[data-tooltip]')!
+    expect(tip).toHaveTextContent(/Seen\s*0/)
+    expect(tip).toHaveTextContent(/Average\s*0/)
+    // The marker stands at the foot of the chart, where nothing is.
+    expect(document.querySelector('circle')).toHaveAttribute('cy', '160')
+  })
+
+  it('shades the rest of a column faint, and a column all in the part is rounded and whole', () => {
+    render(
+      <ColumnChart
+        label="Days"
+        labels={['A', 'B', 'C']}
+        height={160}
+        values={[10, 5, 5]}
+        part={[4, 5]}
+        describe={tip}
+      />,
+    )
+    const spans = (label: string) => [...column(label).querySelectorAll<HTMLElement>('span.block')]
+    // A: four of ten, solid, and the rest faint.
+    expect(spans('A').map((s) => s.className.includes('bg-accent/20'))).toEqual([false, true])
+    expect(spans('A')[0]).not.toHaveClass('rounded-t-[4px]')
+    // B: all of it, so one rounded solid bar.
+    expect(spans('B')).toHaveLength(1)
+    expect(spans('B')[0]).toHaveClass('rounded-t-[4px]')
+    // C has no part given: all faint.
+    expect(spans('C').map((s) => s.className.includes('bg-accent/20'))).toEqual([true])
   })
 })

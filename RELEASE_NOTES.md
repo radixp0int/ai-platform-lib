@@ -3,6 +3,61 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.9.3 — 2026-12-10
+
+- **Download a chart as a PNG:** a button beside Copy, at the top right of the chart's frame,
+  saves what the chart shows as a PNG: its title, key and drawing, at twice their size, on the
+  frame's own surface, in the current theme and the page's font. The file is named for the
+  chart's title. `ChartBlock` has it on every drawn chart (heatmap, bar and stacked bar, bar with
+  a line, horizontal bar, line, area and stacked area, pie, donut and scatter); `download={false}`
+  leaves it out and a string names the file. It waits while Table or Source is showing, says
+  "Downloaded" when the file is saved (spoken as well as drawn), and says so if the picture could
+  not be made. `SourceFigure` takes `download` (a file name) too, so a Mermaid diagram can opt
+  in. The picture is drawn in the browser with no new dependency and nothing is sent anywhere. It
+  draws only HTML and SVG, so a `<canvas>`, `<video>` or cross-origin image inside a figure would
+  be missing, and the page's web fonts are embedded when they can be fetched (the system font
+  stands in when not). **Components/ChartBlock** (WithoutDownload, HostTakesThePicture) and
+  **Components/SourceFigure** (Downloadable).
+- **Download on a card:** `Card` takes `download`, a file name that puts the same button in the
+  header and saves the whole card (title, description and content) as a PNG, with the card's rounded
+  corners. The card's own controls (the button, `headerAction`, the actions menu, the drag handle)
+  are left out of the picture, as is anything marked `data-export-skip`. `downloadLabel`,
+  `downloadedLabel` and `downloadFailedLabel` set its words, `downloadDisabled` keeps it visible
+  but off, and `download={false}` is no button. The Insights page's chart cards (Questions per
+  day or hour, Top topics, Scores over time, Low-scoring answers by source, Rated helpful over
+  time, Ratings, Why answers weren't helpful, Errors by day or hour) and the Overview's Answer
+  quality chart have it; the "hover for…" hints on three cards are left out of their pictures.
+  **Primitives/Card** (Downloadable), **Recipes/Insights**, **Recipes/Overview**.
+- **A button of its own:** `DownloadButton` (new, exported from the package root) is the button
+  on its own, for a surface that is not a card or a figure. `target` is a ref, or a function that
+  finds the element from the button, and `name` is the file's name. The picture goes on the first
+  solid background at or above the element, or on `background`. **Primitives/DownloadButton**.
+- **The host controls the download:** the button, `Card`, `SourceFigure` and `ChartBlock` take
+  `onDownload(file, { name, fileName, target })`, called with the PNG once it is made and before it
+  is saved. Return nothing and the browser saves it as usual; return `false` and it does not, so the
+  host can upload it, show it or copy it (the button goes quietly back to rest); return a promise
+  and the button waits for it, and a rejection counts as a failure. `onDownloadError(error)` hears
+  of a failure. `downloadScale` (default 2), `downloadBackground` (a CSS colour or a function that
+  picks one; `'transparent'` keeps it transparent) and `downloadExclude(el)` change how the
+  picture is drawn. `DownloadHooks`, `DownloadControls`, `DownloadDetails` and
+  `DownloadButtonProps` are exported types.
+- **Chart controls in chat:** `Conversation`, `ChatMessage` and `Markdown` take `chart`
+  (`MarkdownChartOptions`): `labels`, `download`, `onDownload` and the rest, passed to each chart
+  an answer draws. Chart wording could not be set from a chat before. **Chat/Components/Conversation**.
+- **Column hover areas match the bars:** a column answered the pointer over its whole slot, down
+  to the top of the plot, so the empty room above a short column and the gap between two showed a
+  tooltip for nothing. The hover target is now the column as drawn, from its foot up to its top (or
+  up to the line's point, when a line is over it higher than the bar), and a column of nothing or a
+  sliver keeps a 24px target at its foot (WCAG 2.5.8). `data-column` sits on that target, and the
+  tooltip hangs off its top. **Components/Column chart**.
+- **Scatter dots:** a dot's hover target is round, as the dot is, where it was its square box.
+  **Components/ScatterChart**.
+- **Room around chart titles:** a scatter's y title stood against its top tick label (0px) and now
+  has 8px; its x title has 12px to the tick labels, from 8px; and a `ChartBlock` title has 16px
+  above the chart, from 12px, so it no longer crowds the top tick label. **ScatterChart** and
+  **ChartBlock**.
+- **For forks:** see **v1.9.2 to v1.9.3** in `UPGRADING.md` for what a copy needs.
+
 ## v1.9.2 — 2026-12-09
 
 - **Chart text on the label size:** the charts' small text (axis labels, the compact key, a

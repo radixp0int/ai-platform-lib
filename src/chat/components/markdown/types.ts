@@ -1,3 +1,4 @@
+import type { ChartBlockProps } from '../../../components/chart-block'
 import type { Highlight, Source } from '../../engine/types'
 
 /**
@@ -18,6 +19,24 @@ export type MarkdownQuoteFont = 'italic' | 'regular'
  */
 export type MarkdownQuoteSpacing = 'snug' | 'roomy'
 
+/**
+ * What a host can set on the charts an answer draws: their wording, whether
+ * each has a download button and what the file is called, and what happens to
+ * the picture (`onDownload`, `onDownloadError`) and how it is made
+ * (`downloadScale`, `downloadBackground`, `downloadExclude`). See
+ * `ChartBlockProps`.
+ */
+export type MarkdownChartOptions = Pick<
+  ChartBlockProps,
+  | 'labels'
+  | 'download'
+  | 'onDownload'
+  | 'onDownloadError'
+  | 'downloadScale'
+  | 'downloadBackground'
+  | 'downloadExclude'
+>
+
 export type MarkdownProps = {
   text: string
   streaming?: boolean
@@ -36,6 +55,8 @@ export type MarkdownProps = {
   quoteSpacing?: MarkdownQuoteSpacing
   /** A light wash behind the blockquote (`--quote-tint`). Defaults to off. */
   quoteTint?: boolean
+  /** The charts in the text: their wording and their download button. Left out, the library's. */
+  chart?: MarkdownChartOptions
 }
 
 /** The four blockquote options together, for a host that passes them through. */

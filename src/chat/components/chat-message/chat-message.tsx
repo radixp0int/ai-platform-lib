@@ -46,6 +46,7 @@ export function ChatMessage({
   scopeUnit,
   showSourceTip = false,
   quote,
+  chart,
   sourcesLabel,
   thinkingLabels,
   awaiting,
@@ -176,6 +177,7 @@ export function ChatMessage({
               // text at source-document offsets.
               highlights={message.highlights}
               {...quote}
+              chart={chart}
             />
           </div>
         )}

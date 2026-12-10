@@ -32,10 +32,10 @@ export default defineConfig({
       // it, so commit the change this file picks up after you add tests. Keep
       // the thresholds literal numbers, or it cannot find them to rewrite.
       thresholds: {
-        lines: 95,
-        statements: 94,
-        functions: 92,
-        branches: 89,
+        lines: 96,
+        statements: 95,
+        functions: 93,
+        branches: 91,
         autoUpdate: (reached) => Math.floor(reached),
       },
       provider: 'v8',
