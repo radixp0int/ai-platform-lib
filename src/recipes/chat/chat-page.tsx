@@ -50,6 +50,8 @@ export type ChatPageProps = {
   base: string
   /** A past conversation to open, by id. Leave out for a new chat. */
   conversationId?: string
+  /** The past conversation is still being fetched: the thread shows placeholders. */
+  loading?: boolean
   /** Where answers come from. Must keep its identity between renders. */
   responder?: Responder
   /** Asked for by New chat on a past conversation: go to the empty chat. */
@@ -75,6 +77,7 @@ export type ChatPageProps = {
 export function ChatPage({
   base,
   conversationId,
+  loading = false,
   responder = cannedResponder,
   onNewChat,
   initialQuestion,
@@ -192,6 +195,7 @@ export function ChatPage({
           )}
           <Conversation
             messages={shown}
+            loading={loading}
             busy={chat.busy}
             queue={chat.queue}
             held={chat.held}

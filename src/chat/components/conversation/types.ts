@@ -23,6 +23,15 @@ export type ConversationProps = QueueControls &
      *  message: a `SourcePicker`, say. */
     composerTools?: ReactNode
     messages: Message[]
+    /**
+     * A past conversation is being fetched. The thread shows placeholders in
+     * place of `messages` — and in place of the greeting, which an empty list
+     * would otherwise bring up and then replace — and the composer holds its
+     * send: the reader can start a draft, but nothing goes until it ends.
+     */
+    loading?: boolean
+    /** What a screen reader hears while `loading`. Defaults to "Loading the conversation…". */
+    loadingLabel?: string
     /** Filters in force now — a question recorded under different ones says so. */
     scopeChips?: AskedOverChip[]
     onRestoreScope?: (scope: AskedOverScope) => void

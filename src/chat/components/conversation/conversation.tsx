@@ -5,6 +5,7 @@ import { ChatMessage } from '../chat-message'
 import { useGhostPrompt } from '../composer'
 import { QueuedComposer, useFollowedThread } from '../queued-composer'
 import { SuggestedQuestions } from '../suggestions'
+import { ConversationSkeleton } from './conversation-skeleton'
 import type { ConversationProps } from './types'
 
 /** How many of today's suggestions the empty state offers, as rows and as ghost text. */
@@ -16,12 +17,18 @@ const EMPTY_SUGGESTIONS = 4
  *
  * Before the first message the assistant types today's suggestions into the
  * empty composer, one at a time, and the matching row below lights up with it.
+ *
+ * `loading` is for a past conversation on its way: the thread is placeholders
+ * and the composer is docked but holds its send, so there is no flash of the
+ * greeting before the messages arrive.
  */
 export function Conversation({
   disclaimer,
   greeting,
   composerTools,
   messages,
+  loading = false,
+  loadingLabel,
   scopeChips,
   onRestoreScope,
   scopeUnit,
@@ -40,7 +47,8 @@ export function Conversation({
   suggestionsLabels,
   ...given
 }: ConversationProps) {
-  const inChat = messages.length > 0
+  // A conversation on its way is a thread already: the greeting is for a new chat.
+  const inChat = loading || messages.length > 0
   // The opening page is read from its top; only a thread is followed down.
   const { containerRef, contentRef, atBottom, scrollToBottom, controls } = useFollowedThread(
     given,
@@ -70,6 +78,7 @@ export function Conversation({
     tools: composerTools,
     labels: composerLabels,
     suggestionsLabels,
+    disabled: loading,
   }
   const openingComposer = (
     <QueuedComposer
@@ -102,7 +111,9 @@ export function Conversation({
                 inChat ? 'py-6' : 'min-h-full'
               }`}
             >
-              {inChat ? (
+              {loading ? (
+                <ConversationSkeleton label={loadingLabel} />
+              ) : inChat ? (
                 <div className="flex flex-col gap-7">
                   {messages.map((m) => (
                     <ChatMessage
