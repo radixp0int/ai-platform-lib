@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { AskedOverChip, AskedOverScope, Message, ScopeUnit } from '../../engine/types'
-import type { MarkdownQuoteStyle } from '../markdown'
+import type { MarkdownChartOptions, MarkdownQuoteStyle } from '../markdown'
 import type { PendingLineProps } from '../pending-line'
 import type { SourceStripProps } from '../source-strip'
 import type { ThinkingBlockProps } from '../thinking-block'
@@ -72,6 +72,12 @@ export type ChatMessageProps = {
    * quoteTint }`, passed straight to `Markdown`. Omit for the library quote.
    */
   quote?: MarkdownQuoteStyle
+  /**
+   * The charts the answer draws: their wording and their download button,
+   * including `onDownload` to take the picture, passed straight to `Markdown`.
+   * Omit for the library's.
+   */
+  chart?: MarkdownChartOptions
   /**
    * The label above the source pills, passed to `SourceStrip`. Left out, or
    * `null` or `false`, there is none. Pass `{ text, icon, bold, size }`, all

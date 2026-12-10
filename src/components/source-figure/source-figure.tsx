@@ -1,8 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useUiSize } from '../../lib/uiSize'
 import { withDefaults } from '../../lib/withDefaults'
 import { CopyButton } from '../../primitives/copy-button'
+import { DownloadButton } from '../../primitives/download-button'
 import type { SourceFigureProps } from './types'
+
+/** The figure's surface, solid: the frame's tint is see-through, and a picture of it must not be. */
+function figureSurface(drawing: HTMLElement): string | undefined {
+  const figure = drawing.closest('figure') ?? drawing
+  return getComputedStyle(figure).getPropertyValue('--code-block-solid').trim() || undefined
+}
 
 /**
  * A figure drawn from source an answer sent — a Mermaid diagram, a chart —
@@ -15,7 +22,8 @@ import type { SourceFigureProps } from './types'
  *   vestibular and attention sensitivities. This box holds one size until the
  *   finished figure replaces it, once.
  * - `drawn`: the figure, with a button for each view, one for the source, and
- *   a copy button.
+ *   a copy button. With `download`, a button beside it saves the drawing as a
+ *   PNG.
  * - `failed`: one plain sentence, then the source, so the reader still gets
  *   what was sent.
  */
@@ -27,6 +35,12 @@ export function SourceFigure({
   note,
   backdrop,
   views = [],
+  download,
+  onDownload,
+  onDownloadError,
+  downloadScale,
+  downloadBackground,
+  downloadExclude,
   labels: overrides,
 }: SourceFigureProps) {
   const labels = withDefaults(
@@ -38,11 +52,16 @@ export function SourceFigure({
       showSource: 'Show source',
       copy: 'Copy source',
       copied: 'Copied',
+      download: 'Download as PNG',
+      downloaded: 'Downloaded',
+      downloadFailed: 'Couldn’t save the image',
     },
     overrides,
   )
   const compact = useUiSize() === 'compact'
   const [shown, setShown] = useState<string | null>(null)
+  // The drawing, as the PNG is taken of it: not the frame, and not the source or a view.
+  const drawing = useRef<HTMLDivElement>(null)
 
   if (status === 'pending') {
     return (
@@ -102,6 +121,22 @@ export function SourceFigure({
               </button>
             )
           })}
+          {typeof download === 'string' && (
+            <DownloadButton
+              target={drawing}
+              name={download}
+              background={downloadBackground ?? figureSurface}
+              scale={downloadScale}
+              exclude={downloadExclude}
+              onDownload={onDownload}
+              onDownloadError={onDownloadError}
+              label={labels.download}
+              doneLabel={labels.downloaded}
+              failedLabel={labels.downloadFailed}
+              // Only the drawing can be saved: not while the table or the source is showing.
+              disabled={!!current}
+            />
+          )}
           {copy}
         </>
       }
@@ -111,7 +146,9 @@ export function SourceFigure({
       ) : (
         // Opacity only, nothing that moves; the global reduced-motion rule
         // makes even that instant.
-        <div className="transition-opacity duration-500 starting:opacity-0">{children}</div>
+        <div ref={drawing} className="transition-opacity duration-500 starting:opacity-0">
+          {children}
+        </div>
       )}
     </Frame>
   )

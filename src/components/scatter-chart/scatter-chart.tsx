@@ -117,7 +117,9 @@ export function ScatterChart({
           items={series.map((s, k) => ({ name: s.name, shape: SHAPES[k], color: seriesColor(k) }))}
         />
       )}
-      {y.title && <div className="text-label text-ink-soft">{y.title}</div>}
+      {/* The top tick's label stands half its height above the plot, so the title needs
+          the extra room to keep clear of it. */}
+      {y.title && <div className="mb-2 text-label text-ink-soft">{y.title}</div>}
       {/* Every mark is placed in shares of the plot, so a filled plot needs no measuring. */}
       <div
         ref={plotBox}
@@ -170,9 +172,10 @@ export function ScatterChart({
           </svg>
           {placed.map((p, i) => (
             // A target bigger than the dot, so a pointer need not land on it dead centre.
+            // Round, as the dot is: a square's corners would answer from 17px out.
             <span
               key={i}
-              className={`absolute grid size-6 -translate-1/2 place-items-center ${active === i ? 'z-20' : ''}`}
+              className={`absolute grid size-6 -translate-1/2 place-items-center rounded-full ${active === i ? 'z-20' : ''}`}
               style={{ left: pct(p.left), top: pct(p.top) }}
               data-point={p.point.label ?? `${p.series.name} ${i}`}
               {...hover(i)}
@@ -206,7 +209,7 @@ export function ScatterChart({
           </span>
         ))}
       </div>
-      {x.title && <div className="ml-10 text-center text-label text-ink-soft">{x.title}</div>}
+      {x.title && <div className="mt-1 ml-10 text-center text-label text-ink-soft">{x.title}</div>}
       <ChartLive>
         {cursor?.by === 'key' && placed[cursor.at] && tooltip(placed[cursor.at])}
       </ChartLive>

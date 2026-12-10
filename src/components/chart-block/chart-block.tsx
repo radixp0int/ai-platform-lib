@@ -52,12 +52,17 @@ export function ChartBlock({
   streaming,
   label: customLabel,
   labels: overrides,
+  download = true,
+  ...downloading
 }: ChartBlockProps) {
   const labels = withDefaults(
     {
       drawing: 'Drawing chart…',
       copy: 'Copy chart source',
       copied: 'Copied',
+      download: 'Download chart as PNG',
+      downloaded: 'Downloaded',
+      downloadFailed: 'Couldn’t save the image',
       showChart: 'Show chart',
       showTable: 'Show chart as a table',
       showSource: 'Show chart source',
@@ -89,6 +94,9 @@ export function ChartBlock({
       showSource: labels.showSource,
       copy: labels.copy,
       copied: labels.copied,
+      download: labels.download,
+      downloaded: labels.downloaded,
+      downloadFailed: labels.downloadFailed,
     },
   }
 
@@ -110,6 +118,8 @@ export function ChartBlock({
     <SourceFigure
       {...figure}
       status="drawn"
+      download={download === false ? undefined : typeof download === 'string' ? download : name}
+      {...downloading}
       views={[
         {
           id: 'table',
@@ -129,7 +139,9 @@ export function ChartBlock({
     >
       {/* Closer to the frame in a compact UI or a figure narrower than 24rem, so the chart keeps the room. */}
       <div className={compact ? 'p-3' : 'p-4 @max-[24rem]:p-3'}>
-        {spec.title && <p className="mb-3 text-sm font-semibold text-ink-strong">{spec.title}</p>}
+        {/* 16px, not 12: a chart's top tick label stands 8px above its plot, so this leaves the
+            title 8px clear of it. */}
+        {spec.title && <p className="mb-4 text-sm font-semibold text-ink-strong">{spec.title}</p>}
         {spec.type === 'heatmap' ? (
           <Heatmap
             label={name}

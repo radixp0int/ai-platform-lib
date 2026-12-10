@@ -32,7 +32,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.8.1`        | before v1.9.0   | from **v1.8.1 to v1.9.0**           |
 | `package.json` says `1.9.0`        | before v1.9.1   | from **v1.9.0 to v1.9.1**           |
 | `package.json` says `1.9.1`        | before v1.9.2   | from **v1.9.1 to v1.9.2**           |
-| `package.json` says `1.9.2`        | v1.9.2 or later | **Since v1.9.2**                    |
+| `package.json` says `1.9.2`        | before v1.9.3   | from **v1.9.2 to v1.9.3**           |
+| `package.json` says `1.9.3`        | v1.9.3 or later | **Since v1.9.3**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -450,12 +451,48 @@ since v1.7.0; a copy older than that takes `--text-label` from it and
 `--font-label` from `brand/brand.css`, or its chart text falls back to the size
 around it.
 
-## Since v1.9.2
+## v1.9.2 to v1.9.3
+
+No export or prop was removed or renamed. Four things change what existing code
+does or what it has to type:
+
+- **Chart blocks have a download button.** `ChartBlock` shows a "Download chart
+  as PNG" button beside Copy on every drawn chart, so a chart in an answer has
+  one more button in its header. Leave it out with `download={false}` on
+  `ChartBlock`, or `chart={{ download: false }}` on `Conversation` or
+  `ChatMessage`. A test that lists the buttons in a chart block's header, or
+  counts them, finds one more.
+- **A column's hover target is the drawn column.** `data-column` moved from the
+  full-height slot to an element as tall as the column (never under 24px, and as
+  tall as the line's point when a line is over it), and the tooltip is now a
+  child of that element. A test that hovers `[data-column]` works as before; one
+  that measures its height, or expects the tooltip next to the slot, does not.
+- **A little more room around chart titles.** The scatter's y title is 8px
+  above its top tick label (was 0), its x title 12px from the tick labels (was
+  8), and a chart block's title 16px above its chart (was 12). A screenshot
+  test of a scatter plot or a chart block is a few pixels different.
+- **Two label types gained keys.** `SourceFigureLabels` and `ChartBlockLabels`
+  have `download`, `downloaded` and `downloadFailed`. A `labels` prop takes a
+  partial object, so passing one is unaffected; a host that builds a whole
+  `SourceFigureLabels` or `ChartBlockLabels` object, typed as the full type,
+  must add the three.
+
+A copy of `chart-block` or `source-figure` takes the new `download*` props with
+`primitives/download-button` and the three files it draws with, `src/lib/elementToPng.ts`,
+`src/lib/embedFonts.ts` and `src/lib/saveBlob.ts`. A copy of `card` takes the
+same, and the `data-export-skip` marks on its header tools and drag handle. A
+copy of `markdown`, `chat-message` or `conversation` takes the `chart` prop
+(`MarkdownChartOptions`, in `markdown/types.ts`) and passes it down to
+`ChartBlock`. A copy of `column-chart` or `scatter-chart` takes the whole file,
+since the hover target changed the markup. A browser test of the download takes
+`tests/png.ts`.
+
+## Since v1.9.3
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.9.2**. At a release, give that section the
+code does, add it under **Since v1.9.3**. At a release, give that section the
 version it led to and start a new one.

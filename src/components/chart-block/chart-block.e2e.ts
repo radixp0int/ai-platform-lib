@@ -1,3 +1,4 @@
+import { lookAtPng } from '../../../tests/png'
 import { expect, test } from '../../../tests/story'
 
 test.describe('ChartBlock', () => {
@@ -26,6 +27,54 @@ test.describe('ChartBlock', () => {
     await expect(page.getByRole('figure').locator('pre')).toContainText('"type": "heatmap"')
     await page.getByRole('button', { name: 'Copy chart source' }).click()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"heatmap"')
+  })
+
+  test('downloads as a PNG named for its title, at twice its size, and drawn', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-chartblock--stacked-bar-chart')
+    // The drawing, under the caption: what the picture is taken of.
+    const drawing = page.locator('figure > div').first()
+    const box = (await drawing.boundingBox())!
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download chart as PNG' }).click(),
+    ])
+    expect(download.suggestedFilename()).toBe('tickets-closed-per-week-by-channel.png')
+    const look = await lookAtPng(page, download)
+    expect(Math.abs(look.width - box.width * 2)).toBeLessThanOrEqual(4)
+    expect(Math.abs(look.height - box.height * 2)).toBeLessThanOrEqual(4)
+    // Not blank: on a solid surface (opaque at the corner), with the bars, key and text in it.
+    expect(look.corner).toBe(255)
+    expect(look.colours).toBeGreaterThan(8)
+    await expect(page.getByRole('status').filter({ hasText: 'Downloaded' })).toBeAttached()
+  })
+
+  test('download={false} leaves the button out, and a host can keep the picture', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-chartblock--without-download')
+    await expect(page.getByRole('button', { name: 'Download chart as PNG' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Copy chart source' })).toBeVisible()
+
+    await story.open('components-chartblock--host-takes-the-picture')
+    let saved = false
+    page.on('download', () => (saved = true))
+    await page.getByRole('button', { name: 'Download chart as PNG' }).click()
+    await expect(page.getByText(/^tickets-closed-per-week\.png, \d+ KB, not saved$/)).toBeVisible()
+    expect(saved).toBe(false)
+  })
+
+  test('the download button waits while the table or the source shows', async ({ story, page }) => {
+    await story.open('components-chartblock--bar-chart')
+    const button = page.getByRole('button', { name: 'Download chart as PNG' })
+    await expect(button).toBeEnabled()
+    await page.getByRole('button', { name: 'Show chart as a table' }).click()
+    await expect(button).toBeDisabled()
+    await page.getByRole('button', { name: 'Show chart', exact: true }).click()
+    await expect(button).toBeEnabled()
   })
 
   test('while the fence is open it holds a placeholder, not an error', async ({ story, page }) => {

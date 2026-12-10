@@ -1,3 +1,4 @@
+import { lookAtPng } from '../../../tests/png'
 import { expect, test } from '../../../tests/story'
 
 test.describe('Recipes/Insights', () => {
@@ -123,5 +124,49 @@ test.describe('Recipes/Insights', () => {
       return main.scrollWidth > main.clientWidth + 1
     })
     expect(wide).toBe(false)
+  })
+
+  test('each chart card saves itself as a PNG named for its title', async ({ story, page }) => {
+    await story.open('recipes-insights--default')
+    const cards = [
+      ['Questions per day', 'questions-per-day.png'],
+      ['Top topics', 'top-topics.png'],
+      ['Scores over time', 'scores-over-time.png'],
+      ['Low-scoring answers by source', 'low-scoring-answers-by-source.png'],
+      ['Rated helpful over time', 'rated-helpful-over-time.png'],
+      ['Ratings', 'ratings.png'],
+      ['Why answers weren’t helpful', 'why-answers-werent-helpful.png'],
+    ]
+    for (const [title, file] of cards) {
+      const card = page.getByRole('region', { name: title, exact: true })
+      await card.scrollIntoViewIfNeeded()
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        card.getByRole('button', { name: 'Download as PNG' }).click(),
+      ])
+      expect(download.suggestedFilename()).toBe(file)
+      const look = await lookAtPng(page, download)
+      expect(look.colours, title).toBeGreaterThan(5)
+    }
+    // The cards that are not charts have no button.
+    await expect(
+      page.getByRole('region', { name: 'Latest comments' }).getByRole('button', {
+        name: 'Download as PNG',
+      }),
+    ).toHaveCount(0)
+  })
+
+  test('the errors card saves its chart and its table together', async ({ story, page }) => {
+    await story.open('recipes-insights--default')
+    const card = page.getByRole('region', { name: /^Errors by / })
+    await card.scrollIntoViewIfNeeded()
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      card.getByRole('button', { name: 'Download as PNG' }).click(),
+    ])
+    expect(download.suggestedFilename()).toBe('errors-by-day.png')
+    const look = await lookAtPng(page, download)
+    const box = (await card.boundingBox())!
+    expect(Math.abs(look.width - Math.ceil(box.width) * 2)).toBeLessThanOrEqual(4)
   })
 })

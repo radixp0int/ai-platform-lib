@@ -8,7 +8,7 @@ import {
 import type { QueueControls } from '../queued-composer'
 import type { ChatMessageProps } from '../chat-message'
 import type { ComposerProps } from '../composer'
-import type { MarkdownQuoteStyle } from '../markdown'
+import type { MarkdownChartOptions, MarkdownQuoteStyle } from '../markdown'
 import type { PendingLineProps } from '../pending-line'
 import type { SourceStripProps } from '../source-strip'
 import type { SuggestionsLabels } from '../suggestions'
@@ -54,6 +54,8 @@ export type ConversationProps = QueueControls &
     notice?: ReactNode
     /** How quotes in the answers look, passed to each message's `Markdown`. */
     quote?: MarkdownQuoteStyle
+    /** The charts in the answers: their wording and their download button, passed to each message. */
+    chart?: MarkdownChartOptions
     /** The label above each answer's source pills. Left out, or `null` or
      *  `false`, there is none. Pass `{ text, icon, bold, size }`, all optional,
      *  to show one: `{}` reads `Citations:`, and `icon: true` adds the

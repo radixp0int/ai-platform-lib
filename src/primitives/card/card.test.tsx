@@ -1,8 +1,16 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { elementToPng } from '../../lib/elementToPng'
+import { saveBlob } from '../../lib/saveBlob'
 import { UiSizeProvider } from '../../lib/uiSize'
 import { Card } from './card'
+
+vi.mock('../../lib/elementToPng', () => ({ elementToPng: vi.fn() }))
+vi.mock('../../lib/saveBlob', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/saveBlob')>()),
+  saveBlob: vi.fn(),
+}))
 
 beforeEach(() => {
   // jsdom has no pointer capture.
@@ -295,5 +303,109 @@ describe('Card dragging', () => {
     expect(onMove).not.toHaveBeenCalled()
     fireEvent.keyDown(grip(), { key: 'Escape' })
     expect(onMoveEnd).toHaveBeenCalledWith(true)
+  })
+})
+
+describe('Card download', () => {
+  const png = new Blob(['png'], { type: 'image/png' })
+
+  beforeEach(() => {
+    vi.mocked(elementToPng).mockReset().mockResolvedValue(png)
+    vi.mocked(saveBlob).mockReset()
+  })
+
+  it('has no download button unless it is given a name for the file', () => {
+    render(<Card title="Questions" />)
+    expect(screen.queryByRole('button', { name: 'Download as PNG' })).toBeNull()
+  })
+
+  it('puts the button in the header, before the header action and the menu', () => {
+    render(
+      <Card
+        title="Questions"
+        download="Questions per day"
+        headerAction={<button type="button">Refresh</button>}
+        actions={[{ id: 'edit', label: 'Edit', onSelect: vi.fn() }]}
+      />,
+    )
+    const names = Array.from(
+      screen.getByRole('banner', { hidden: true }).querySelectorAll('button'),
+    ).map((b) => b.getAttribute('aria-label') ?? b.textContent)
+    expect(names).toEqual(['Refresh', 'Download as PNG', 'More card actions'])
+  })
+
+  it('saves the whole card, named for the file', async () => {
+    render(
+      <Card title="Questions" description="Average 40 a day" download="Questions per day">
+        <p>the chart</p>
+      </Card>,
+    )
+    const tools = screen.getByRole('button', { name: 'Download as PNG' }).parentElement!
+    await userEvent.click(screen.getByRole('button', { name: 'Download as PNG' }))
+    await waitFor(() => expect(saveBlob).toHaveBeenCalledWith('questions-per-day.png', png))
+    const [node, options] = vi.mocked(elementToPng).mock.calls[0]
+    // Title, description and chart: the card, not what is inside it.
+    expect(node).toBe(screen.getByRole('region', { name: 'Questions' }))
+    expect(node).toContainElement(screen.getByText('Average 40 a day'))
+    expect(node).toContainElement(screen.getByText('the chart'))
+    // The card's own controls stay out of the picture.
+    expect(options?.skip?.(tools)).toBe(true)
+  })
+
+  it('leaves out a drag handle too', () => {
+    render(<Card title="T" draggable onMove={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Move card' })).toHaveAttribute('data-export-skip')
+  })
+
+  it('takes the host’s words, and can be kept off', () => {
+    render(<Card title="T" download="x" downloadLabel="Save as image" downloadDisabled />)
+    expect(screen.getByRole('button', { name: 'Save as image' })).toBeDisabled()
+  })
+
+  it('announces the saved file in the host’s words', async () => {
+    render(<Card title="T" download="x" downloadedLabel="Image saved" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Download as PNG' }))
+    expect(await screen.findByRole('button', { name: 'Image saved' })).toBeInTheDocument()
+  })
+
+  it('has no button for `false`, so a card can switch it on a condition', () => {
+    render(<Card title="T" download={false} />)
+    expect(screen.queryByRole('button', { name: 'Download as PNG' })).toBeNull()
+  })
+
+  it('hands the host the picture, and lets it keep the file', async () => {
+    const onDownload = vi.fn(() => false as const)
+    render(<Card title="Questions" download="Questions per day" onDownload={onDownload} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Download as PNG' }))
+    await waitFor(() => expect(onDownload).toHaveBeenCalled())
+    expect(onDownload).toHaveBeenCalledWith(png, {
+      name: 'Questions per day',
+      fileName: 'questions-per-day.png',
+      target: screen.getByRole('region', { name: 'Questions' }),
+    })
+    expect(saveBlob).not.toHaveBeenCalled()
+  })
+
+  it('tells the host when the picture fails, and takes its scale, colour and exclusions', async () => {
+    const failure = new Error('no')
+    vi.mocked(elementToPng).mockRejectedValue(failure)
+    const onDownloadError = vi.fn()
+    render(
+      <Card
+        title="T"
+        download="x"
+        onDownloadError={onDownloadError}
+        downloadScale={4}
+        downloadBackground="#fff"
+        downloadExclude={(el) => el.tagName === 'ASIDE'}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Download as PNG' }))
+    await waitFor(() => expect(onDownloadError).toHaveBeenCalledWith(failure))
+    const [, options] = vi.mocked(elementToPng).mock.calls[0]
+    expect(options?.scale).toBe(4)
+    expect(options?.background).toBe('#fff')
+    expect(options?.skip?.(document.createElement('aside'))).toBe(true)
+    expect(options?.skip?.(document.createElement('div'))).toBe(false)
   })
 })

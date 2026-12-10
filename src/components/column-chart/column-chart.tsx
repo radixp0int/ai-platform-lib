@@ -28,6 +28,12 @@ type Painted = ColumnSeries & { color: string }
 const LINE = 'var(--color-ink-strong)'
 
 /**
+ * The least a column can be to hover, in px: a column of nothing, or a
+ * sliver, keeps a target at its foot of the size a fingertip needs (WCAG 2.5.8).
+ */
+const MIN_TARGET = 24
+
+/**
  * One bar a day (or an hour), accent, rounded at the top. `part` draws a share
  * of each bar solid and the rest faint, for one type out of the total. `series`
  * stacks each bar into its types instead. `line` draws a line over the columns
@@ -36,6 +42,10 @@ const LINE = 'var(--color-ink-strong)'
  * The plot takes focus: ← → step through the columns, Home and End jump to the
  * ends, Esc puts the tooltip away. The tooltip stays inside the chart, however
  * near the edge its column is. With no columns it shows `empty` in their place.
+ *
+ * A column answers the pointer only where it is drawn, and its tooltip hangs
+ * off its top: the empty room above a short column, and the gap between two,
+ * show nothing. A column too short to hit keeps a 24px target at its foot.
  *
  * `height="fill"` takes the parent's height: the plot grows into whatever the
  * key and the labels leave, and the columns are drawn to it.
@@ -156,44 +166,53 @@ export function ColumnChart(props: ColumnChartProps) {
             const whole = (total / peak) * h
             const solid = props.part ? ((props.part[j] ?? 0) / peak) * h : whole
             const keyed = active?.by === 'key' && active.at === j
+            // The point of the line over this column, as a height from the foot.
+            const point = line ? (Math.max(0, line.values[j] ?? 0) / peak) * h : 0
             return (
+              // The slot is only the room a column has; the tint marks it for the keys.
               <div
                 key={j}
                 className={`relative flex h-full flex-1 items-end justify-center rounded-control ${keyed ? 'bg-tint/8' : ''}`}
-                {...hover(j)}
-                data-column={labels[j]}
               >
+                {/* What a pointer can hit is the column as drawn, from its foot up to its top, or up to the
+                    line's point if that is higher; the room above it hears nothing. */}
                 <div
-                  className="flex w-[72%] max-w-[60px] min-w-1 flex-col-reverse gap-[2px]"
-                  style={{ height: whole }}
+                  className="relative flex w-[72%] max-w-[60px] min-w-1 items-end"
+                  style={{ height: Math.max(whole, point, MIN_TARGET) }}
+                  data-column={labels[j]}
+                  {...hover(j)}
                 >
-                  {series ? (
-                    <Stack series={series} index={j} />
-                  ) : (
-                    <>
-                      {solid > 0 && (
-                        <span
-                          className={`block shrink-0 bg-accent ${solid >= whole ? 'rounded-t-[4px]' : ''}`}
-                          style={{ height: solid }}
-                        />
-                      )}
-                      {whole - solid > 0.5 && (
-                        <span className="block min-h-0 flex-1 rounded-t-[4px] bg-accent/20" />
-                      )}
-                    </>
+                  <div className="flex w-full flex-col-reverse gap-[2px]" style={{ height: whole }}>
+                    {series ? (
+                      <Stack series={series} index={j} />
+                    ) : (
+                      <>
+                        {solid > 0 && (
+                          <span
+                            className={`block shrink-0 bg-accent ${solid >= whole ? 'rounded-t-[4px]' : ''}`}
+                            style={{ height: solid }}
+                          />
+                        )}
+                        {whole - solid > 0.5 && (
+                          <span className="block min-h-0 flex-1 rounded-t-[4px] bg-accent/20" />
+                        )}
+                      </>
+                    )}
+                  </div>
+                  {active?.at === j && (
+                    <div
+                      ref={tip}
+                      data-tooltip
+                      aria-hidden="true"
+                      // Hangs off the column, so it sits over its top and not over the plot's;
+                      // clear of the line's point, which stands a little proud of its height.
+                      className={`${chartTooltipClass} bottom-full left-1/2 -translate-x-1/2 transition-none ${line ? 'mb-2.5' : 'mb-1'}`}
+                      style={{ transform: `translateX(${shift}px)` }}
+                    >
+                      {tooltip(j)}
+                    </div>
                   )}
                 </div>
-                {active?.at === j && (
-                  <div
-                    ref={tip}
-                    data-tooltip
-                    aria-hidden="true"
-                    className={`${chartTooltipClass} bottom-full left-1/2 mb-1 -translate-x-1/2 transition-none`}
-                    style={{ transform: `translateX(${shift}px)` }}
-                  >
-                    {tooltip(j)}
-                  </div>
-                )}
               </div>
             )
           })}

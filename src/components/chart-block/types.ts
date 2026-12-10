@@ -1,3 +1,5 @@
+import type { DownloadControls } from '../../primitives/download-button'
+
 /**
  * A heatmap, as the JSON body of a ```chart fence. `values[row][column]`, one
  * array per row, each as long as `columns`; `null` is a cell with no value.
@@ -134,6 +136,12 @@ export type ChartBlockLabels = {
   drawing: string
   copy: string
   copied: string
+  /** The button that saves the chart as a PNG. */
+  download: string
+  /** Said, and the button's name, once the file is saved. */
+  downloaded: string
+  /** Said, and the button's name, if the picture could not be made. */
+  downloadFailed: string
   showChart: string
   showTable: string
   showSource: string
@@ -153,7 +161,7 @@ export type ChartBlockLabels = {
   other: string
 }
 
-export type ChartBlockProps = {
+export type ChartBlockProps = DownloadControls & {
   /** The caption over the block. Default: the chart's kind, such as Heatmap. */
   label?: string
   labels?: Partial<ChartBlockLabels>
@@ -165,4 +173,11 @@ export type ChartBlockProps = {
    * is reported as an error before then.
    */
   streaming?: boolean
+  /**
+   * The download button on a drawn chart. On by default, saving a PNG named
+   * for the chart's title. Pass a string to name the file, or `false` to leave
+   * the button out. `onDownload` and its companions let the host act on the
+   * picture or change how it is made.
+   */
+  download?: boolean | string
 }

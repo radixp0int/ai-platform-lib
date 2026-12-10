@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { DownloadControls } from '../../primitives/download-button'
 
 export type SourceFigureLabels = {
   /** Said in the placeholder while `status` is `pending`. */
@@ -11,6 +12,12 @@ export type SourceFigureLabels = {
   showSource: string
   copy: string
   copied: string
+  /** The download button's name, such as `Download chart as PNG`. */
+  download: string
+  /** Said, and the button's name, once the file is saved. */
+  downloaded: string
+  /** Said, and the button's name, if the picture could not be made. */
+  downloadFailed: string
 }
 
 /** A view besides the drawing and its source, such as the numbers as a table. */
@@ -23,7 +30,7 @@ export type SourceFigureView = {
   render: () => ReactNode
 }
 
-export type SourceFigureProps = {
+export type SourceFigureProps = DownloadControls & {
   /** The caption: what kind of figure this is, such as `Flowchart` or `Heatmap`. */
   label: string
   /** What the figure is drawn from. The copy button copies it, and Source shows it as written. */
@@ -43,5 +50,14 @@ export type SourceFigureProps = {
   backdrop?: ReactNode
   /** Views offered besides the drawing and its source, each behind a button in the caption. */
   views?: readonly SourceFigureView[]
+  /**
+   * While `drawn`: a file name, such as the chart's title, which turns on a
+   * button that saves the drawing as a PNG of that name (made safe, with
+   * `.png` added). It takes a picture of what is on screen, in the current
+   * theme, on the figure's own surface. Leave it out, or pass `false`, for no
+   * button. `onDownload` and its companions let the host act on the picture
+   * or change how it is made.
+   */
+  download?: string | false
   labels?: Partial<SourceFigureLabels>
 }

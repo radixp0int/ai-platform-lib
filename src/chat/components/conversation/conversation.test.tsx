@@ -88,6 +88,28 @@ describe('Conversation, once the chat has begun', () => {
     expect(screen.getByText('Check the sources.')).toBeInTheDocument()
   })
 
+  it('passes the host’s chart controls on to the charts in its answers', () => {
+    const chart = {
+      type: 'column',
+      title: 'Tickets',
+      labels: ['Mon', 'Tue'],
+      values: [4, 6],
+    }
+    const chartAnswer: Message = {
+      ...answer,
+      content: '```chart\n' + JSON.stringify(chart) + '\n```',
+    }
+    const { unmount } = render(<Conversation {...props({ messages: [question, chartAnswer] })} />)
+    expect(screen.getByRole('button', { name: 'Download chart as PNG' })).toBeInTheDocument()
+    unmount()
+    render(
+      <Conversation
+        {...props({ messages: [question, chartAnswer], chart: { download: false } })}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Download chart as PNG' })).toBeNull()
+  })
+
   it('swaps the disclaimer for a standing notice while one shows', () => {
     render(
       <Conversation

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   areaChartSource,
@@ -25,7 +26,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `A \` \`\`\`chart \` fence: one JSON object with a \`type\`, drawn by the library’s own charts in the diagram block’s frame. Table and Source swap the chart for its numbers or the JSON.
+        component: `A \` \`\`\`chart \` fence: one JSON object with a \`type\`, drawn by the library’s own charts in the diagram block’s frame. Table and Source swap the chart for its numbers or the JSON, and a download button beside copy saves the chart as a PNG (named for its title, at twice its size, in the current theme). The host controls it: \`download\` (\`false\` for none, or a file name), \`onDownload\` (the picture before it is saved; return \`false\` to keep the file), \`onDownloadError\`, \`downloadScale\`, \`downloadBackground\` and \`downloadExclude\`, with its words in \`labels.download\`, \`downloaded\` and \`downloadFailed\`.
 
 - **\`"heatmap"\`** — \`rows\`, \`columns\`, \`values[row][column]\` (\`null\` for a missing cell), optional \`domain\`. Drawn by \`Heatmap\`.
 - **\`"column"\`** (or \`"bar"\`) — \`labels\`, then \`values\` (named by \`name\`) for one series or \`series: [{ name, values }]\` for up to six, which stack, each in the next series colour. Bars start at zero, so no value may be below it. \`line: { name, values, color? }\` draws a line over the bars on the same axis. \`"horizontal": true\` lays one series on its side, each value written beside its bar (drawn by \`BarList\`). Otherwise drawn by \`ColumnChart\`.
@@ -104,6 +105,42 @@ export const ScatterChart: Story = {
 /** Three series of points, each its own colour and shape. */
 export const GroupedScatterChart: Story = {
   args: { code: groupedScatterChartSource },
+}
+
+/**
+ * `download={false}` leaves the PNG button out; a string names the file. The
+ * button's own words are `labels.download`, `downloaded` and `downloadFailed`.
+ */
+export const WithoutDownload: Story = {
+  args: { code: barChartSource, download: false },
+}
+
+/**
+ * `onDownload` gets the picture before it is saved, with the file's name and
+ * the element drawn; returning `false` keeps the browser from saving it, so
+ * the host can upload it or show it first. `onDownloadError`, `downloadScale`,
+ * `downloadBackground` and `downloadExclude` complete the set.
+ */
+export const HostTakesThePicture: Story = {
+  args: { code: barChartSource },
+  render: function HostTakesThePicture(args) {
+    const [taken, setTaken] = useState<string>()
+    return (
+      <div className="flex flex-col gap-2">
+        <ChartBlock
+          {...args}
+          downloadScale={1}
+          onDownload={(file, { fileName }) => {
+            setTaken(`${fileName}, ${Math.max(1, Math.round(file.size / 1024))} KB, not saved`)
+            return false
+          }}
+        />
+        <p role="status" className="text-xs text-ink-soft">
+          {taken ?? 'Nothing taken yet.'}
+        </p>
+      </div>
+    )
+  },
 }
 
 /** A fence with nothing to draw — no labels, no points, a pie of zeros — keeps its frame and says so. */

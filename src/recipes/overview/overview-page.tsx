@@ -4,6 +4,7 @@ import { RecordList } from '../../components/record-list'
 import { SectionCard } from '../../components/section-card'
 import { APP_NAME, DEMO_USER } from '../../fixtures/platform/user'
 import { Button, ButtonLink } from '../../primitives/button'
+import { DownloadButton } from '../../primitives/download-button'
 import { GlassDots, glassBand, glassBlue } from '../../primitives/glass-dots'
 import { EyeIcon, EyeOffIcon, HomeIcon } from '../../primitives/icons'
 import { Link } from '../../primitives/link'
@@ -412,9 +413,18 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                             {!hide && <span className="text-[17px]">%</span>}
                           </span>
                         </div>
-                        <Link href={`${base}/insights`} className="text-[13px]">
-                          Insights ›
-                        </Link>
+                        {/* The picture is of the card; its link and button are for the screen. */}
+                        <div data-export-skip="" className="flex items-center gap-2">
+                          {!hide && (
+                            <DownloadButton
+                              target={(button) => button.closest('section')}
+                              name="Answer quality"
+                            />
+                          )}
+                          <Link href={`${base}/insights`} className="text-[13px]">
+                            Insights ›
+                          </Link>
+                        </div>
                       </div>
                       <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-[18px] pt-2.5 text-[12.5px] font-bold">
                         <span className="text-ink-soft">Rated helpful, last 30 days</span>

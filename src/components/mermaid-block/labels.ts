@@ -22,7 +22,7 @@ export function mermaidLabels(overrides?: Partial<MermaidBlockLabels>): MermaidB
 }
 
 /** The block's words, as the figure it sits in names them. */
-export function figureLabels(labels: MermaidBlockLabels): SourceFigureLabels {
+export function figureLabels(labels: MermaidBlockLabels): Partial<SourceFigureLabels> {
   return {
     drawing: labels.drawing,
     drawn: labels.diagram,

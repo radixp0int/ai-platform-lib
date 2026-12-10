@@ -219,6 +219,28 @@ describe('ChatMessage answer parts', () => {
   })
 })
 
+describe('ChatMessage charts', () => {
+  const chartAnswer: Message = {
+    ...answer,
+    content:
+      '```chart\n{"type":"column","title":"Tickets","labels":["Mon","Tue"],"values":[4,6]}\n```',
+  }
+
+  it('draws a chart with a download button, and takes the host’s controls for it', () => {
+    const { unmount } = render(<ChatMessage message={chartAnswer} />)
+    expect(screen.getByRole('button', { name: 'Download chart as PNG' })).toBeInTheDocument()
+    unmount()
+    render(<ChatMessage message={chartAnswer} chart={{ labels: { download: 'Save image' } }} />)
+    expect(screen.getByRole('button', { name: 'Save image' })).toBeInTheDocument()
+  })
+
+  it('leaves the button out when the host says so', () => {
+    render(<ChatMessage message={chartAnswer} chart={{ download: false }} />)
+    expect(screen.queryByRole('button', { name: 'Download chart as PNG' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Copy chart source' })).toBeInTheDocument()
+  })
+})
+
 describe('ChatMessage failure', () => {
   const failed: Message = {
     ...answer,
