@@ -40,6 +40,31 @@ const queueButton = () => screen.queryByRole('button', { name: /queue/i })
 const sparkle = () => screen.queryByRole('button', { name: /suggested questions/i })
 
 describe('QueuedComposer', () => {
+  it('holds its send while disabled, and still takes a draft', async () => {
+    const given = props({ disabled: true })
+    render(<QueuedComposer {...given} />)
+    await userEvent.type(box(), 'later{Enter}')
+    expect(box()).toHaveValue('later')
+    expect(given.onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Send message' })).toBeDisabled()
+  })
+
+  it('holds the send of the opening composer too', async () => {
+    const given = props({ disabled: true })
+    render(<QueuedComposer {...given} opening={{}} />)
+    await userEvent.type(box(), 'first{Enter}')
+    expect(given.onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('sends again once it is no longer disabled', async () => {
+    const given = props({ disabled: true })
+    const { rerender } = render(<QueuedComposer {...given} />)
+    await userEvent.type(box(), 'later')
+    rerender(<QueuedComposer {...given} disabled={false} />)
+    await userEvent.keyboard('{Enter}')
+    expect(given.onSubmit).toHaveBeenCalledExactlyOnceWith('later')
+  })
+
   it('sends on Enter, and sends now on Ctrl+Enter while an answer runs', async () => {
     const given = props({ busy: true })
     render(<QueuedComposer {...given} />)

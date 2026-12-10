@@ -31,6 +31,7 @@ export function QueuedComposer({
   tools,
   labels,
   suggestionsLabels,
+  disabled,
   opening,
 }: QueuedComposerProps) {
   const dockRef = useRef<QueueDockHandle>(null)
@@ -51,6 +52,7 @@ export function QueuedComposer({
     tools,
     labels,
     suggestionsLabels,
+    disabled,
     queueing: queueOn,
   } satisfies Partial<ComposerProps>
 

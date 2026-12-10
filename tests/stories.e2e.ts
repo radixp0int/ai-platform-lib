@@ -14,7 +14,7 @@ const index = JSON.parse(readFileSync(path.resolve('storybook-static/index.json'
 const stories = Object.values(index.entries).filter((entry) => entry.type === 'story')
 
 /** Stories whose whole point is that nothing is drawn. */
-const RENDERS_NOTHING = new Set(['chat-components-recentchatspanel--empty'])
+const RENDERS_NOTHING = new Set<string>()
 
 /** The areas whose entries are components, as opposed to recipes or brand pages. */
 const COMPONENT_AREAS = ['Primitives/', 'Components/', 'Chat/Components/', 'Workflows/Components/']

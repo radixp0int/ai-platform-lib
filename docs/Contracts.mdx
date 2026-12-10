@@ -67,6 +67,25 @@ A list that grows instead of turning pages reads the same shape. `LoadMore`
 the reader nears it; the host fetches `page + 1` and appends until `last`.
 **Components / LoadMore**, the `Over pages` story, is the reference host.
 
+The chat's history lists take that state as one prop. `useInfinitePages`
+returns it as `paging`, so the wiring is one line, and the page size is the
+host's (`size: 10` loads ten at a time):
+
+```tsx
+const { items, paging } = useInfinitePages(fetchChats, { size: 10, getId: (c) => c.id })
+
+<RecentChatsPanel chats={items} activeId={id} onSelect={open} paging={paging} />
+<ChatMenu recentChats={items} recentPaging={paging} {...rest} />
+```
+
+With no chats yet and `paging.loading`, they draw placeholders; with chats and
+`hasMore`, they ask for the next page as the reader scrolls to the end, with a
+button and a Retry for whoever does not. `Conversation` takes `loading` for a
+past conversation on its way: placeholders in place of the thread and the
+greeting, and a composer that takes a draft but holds its send. **Chat /
+Components / RecentChatsPanel**, **Chat menu body** and **Conversation** each
+have a story for every state.
+
 ---
 
 ## Facet filters — given, never fetched

@@ -325,3 +325,86 @@ describe('Conversation, your own words', () => {
     expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Ask anything…')
   })
 })
+
+describe('Conversation, loading a past conversation', () => {
+  const LOADING = 'Loading the conversation…'
+  const greeting = <h1>Good morning</h1>
+  const box = () => screen.getByRole('textbox')
+
+  it('shows placeholders in place of the greeting, which a new chat would have drawn', () => {
+    render(<Conversation {...props({ loading: true, greeting })} />)
+    expect(screen.getByText(LOADING)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Good morning' })).not.toBeInTheDocument()
+  })
+
+  it('draws no suggestions for the empty page while it loads', () => {
+    render(<Conversation {...props({ loading: true, greeting })} />)
+    expect(screen.queryByRole('region', { name: 'Suggested for today' })).not.toBeInTheDocument()
+  })
+
+  it('takes the host’s words for the screen reader', () => {
+    render(
+      <Conversation
+        {...props({ loading: true, loadingLabel: 'Opening “Duplicate invoice checks”…' })}
+      />,
+    )
+    expect(screen.getByText('Opening “Duplicate invoice checks”…')).toBeInTheDocument()
+    expect(screen.queryByText(LOADING)).not.toBeInTheDocument()
+  })
+
+  it('does not draw messages it was handed while it loads', () => {
+    render(<Conversation {...props({ loading: true, messages: [question, answer] })} />)
+    expect(screen.getByText(LOADING)).toBeInTheDocument()
+    expect(screen.queryByText('What renews soon?')).not.toBeInTheDocument()
+  })
+
+  it('docks one composer under the thread, so the page does not jump when it arrives', () => {
+    render(<Conversation {...props({ loading: true })} />)
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
+  })
+
+  it('lets the reader start a draft but sends nothing until it ends', async () => {
+    const given = props({ loading: true })
+    render(<Conversation {...given} />)
+    await userEvent.type(box(), 'a question{Enter}')
+    expect(box()).toHaveValue('a question')
+    expect(screen.getByRole('button', { name: 'Send message' })).toBeDisabled()
+    expect(given.onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('swaps the placeholders for the messages when it ends, and sends from then on', async () => {
+    const given = props({ loading: true })
+    const { rerender } = render(<Conversation {...given} />)
+    await userEvent.type(box(), 'a question')
+
+    rerender(<Conversation {...given} loading={false} messages={[question, answer]} />)
+    expect(screen.queryByText(LOADING)).not.toBeInTheDocument()
+    expect(screen.getByText('What renews soon?')).toBeInTheDocument()
+    // The draft survived the wait, and now goes.
+    expect(box()).toHaveValue('a question')
+    await userEvent.keyboard('{Enter}')
+    expect(given.onSubmit).toHaveBeenCalledExactlyOnceWith('a question')
+  })
+
+  it('is a new chat again if it ends with nothing', () => {
+    const given = props({ loading: true, greeting })
+    const { rerender } = render(<Conversation {...given} />)
+    rerender(<Conversation {...given} loading={false} />)
+    expect(screen.getByRole('heading', { name: 'Good morning' })).toBeInTheDocument()
+    expect(screen.queryByText(LOADING)).not.toBeInTheDocument()
+  })
+
+  it('keeps the standing notice over the composer while it loads', () => {
+    render(
+      <Conversation
+        {...props({
+          loading: true,
+          notice: <p>Scheduled maintenance.</p>,
+          disclaimer: 'Verify it.',
+        })}
+      />,
+    )
+    expect(screen.getByText('Scheduled maintenance.')).toBeInTheDocument()
+    expect(screen.queryByText('Verify it.')).not.toBeInTheDocument()
+  })
+})

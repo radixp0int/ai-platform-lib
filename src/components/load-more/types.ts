@@ -45,3 +45,24 @@ export type LoadMoreProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   showEnd?: boolean
   labels?: Partial<LoadMoreLabels>
 }
+
+/**
+ * What a list that grows takes from its host, in one prop.
+ *
+ * It is `LoadMore`'s own props, all optional, plus the words a list says
+ * while its first page is on the way. `useInfinitePages` returns exactly this
+ * as `paging`, so a host with that hook writes `paging={paging}` and nothing
+ * else; a host with its own fetching fills in the same names.
+ *
+ * Paging is on once `onLoadMore` is given. Without it the list is whole: no
+ * tail, no end line, however `hasMore` reads.
+ */
+export type ListPaging = Partial<
+  Pick<LoadMoreProps, 'hasMore' | 'loading' | 'error' | 'onLoadMore' | 'auto' | 'lead' | 'labels'>
+> & {
+  /**
+   * What a screen reader hears while the first page loads, when the list has
+   * no rows yet and draws placeholders. Each list has its own default.
+   */
+  loadingLabel?: string
+}

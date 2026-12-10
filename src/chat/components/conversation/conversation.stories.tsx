@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { fn } from 'storybook/test'
 import { CitationsProvider } from '../../engine/citations'
 import type { Message, QueuedMessage } from '../../engine/types'
@@ -86,7 +86,7 @@ function Static({
   busy?: boolean
   queued?: QueuedMessage[]
   held?: boolean
-  /** The optional layout and wording props. */
+  /** The optional layout, wording and loading props. */
   extra?: Pick<
     ConversationProps,
     | 'landing'
@@ -97,6 +97,8 @@ function Static({
     | 'traceLabels'
     | 'composerLabels'
     | 'suggestionsLabels'
+    | 'loading'
+    | 'loadingLabel'
   >
 }) {
   return (
@@ -260,3 +262,55 @@ export const CustomWording: Story = {
     />
   ),
 }
+
+/**
+ * A past conversation on its way: placeholders where the thread will be, in
+ * place of the greeting. The composer is docked and takes a draft, but holds
+ * its send until `loading` ends.
+ */
+export const Loading: Story = {
+  render: () => <Static transcript={[]} extra={{ loading: true }} />,
+}
+
+/** Messages already in hand are not shown while `loading` — it is another chat that is coming. */
+export const LoadingOverEarlierMessages: Story = {
+  render: () => (
+    <Static transcript={[messages.question, messages.answer]} extra={{ loading: true }} />
+  ),
+}
+
+/** The host's own words for the screen reader. */
+export const LoadingWithLabel: Story = {
+  render: () => (
+    <Static
+      transcript={[]}
+      extra={{ loading: true, loadingLabel: 'Opening “Duplicate invoice checks”…' }}
+    />
+  ),
+}
+
+/** What the host does: `loading` while the fetch runs, then the messages. Press Reopen to watch it again. */
+function Reopens() {
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    if (!loading) return
+    const timer = setTimeout(() => setLoading(false), 1800)
+    return () => clearTimeout(timer)
+  }, [loading])
+  return (
+    <>
+      <div className="px-5 pt-3">
+        <button
+          type="button"
+          onClick={() => setLoading(true)}
+          className="rounded-control border border-line px-3 py-1 text-[13px]"
+        >
+          Reopen
+        </button>
+      </div>
+      <Static transcript={[messages.question, messages.answer]} extra={{ loading }} />
+    </>
+  )
+}
+
+export const OpensAPastConversation: Story = { render: () => <Reopens /> }

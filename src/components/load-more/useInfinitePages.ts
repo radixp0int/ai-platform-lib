@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Page, PageRequest, Sort } from '../paging'
+import type { ListPaging } from './types'
 
 /** One page of rows. Reject to report a failure; honour `signal` to be cancellable. */
 export type FetchPage<T> = (request: PageRequest, signal: AbortSignal) => Promise<Page<T>>
@@ -31,6 +32,10 @@ const NO_SORT: Sort[] = []
  * whether more exists, whether a page is in flight, whether the last one
  * failed. The `Over pages` story of **Components / LoadMore** is the
  * reference host.
+ *
+ * `paging` is the same state as one prop, for a list that takes it: a
+ * `RecentChatsPanel` or the chat menu's Recent section.
+ * `<RecentChatsPanel chats={items} paging={paging} … />` is the whole wiring.
  *
  * Three things it is careful about, because a scrolling list gets all three
  * wrong by default:
@@ -104,14 +109,22 @@ export function useInfinitePages<T>(
     }
   }, [loadMore])
 
+  const loading = state.status === 'loading'
+  const failed = state.status === 'error'
+  const paging = useMemo<ListPaging>(
+    () => ({ hasMore: state.hasMore, loading, error: failed, onLoadMore: loadMore }),
+    [state.hasMore, loading, failed, loadMore],
+  )
+
   return {
     items: state.items,
     total: state.total,
     hasMore: state.hasMore,
-    loading: state.status === 'loading',
-    failed: state.status === 'error',
+    loading,
+    failed,
     /** Nothing has arrived yet: the first page is in flight, or it failed. */
     pending: state.total === null,
     loadMore,
+    paging,
   }
 }

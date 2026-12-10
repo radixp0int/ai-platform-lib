@@ -270,4 +270,45 @@ test.describe('Conversation over a simulated network', () => {
     await page.getByRole('button', { name: /^Suggested questions/ }).click()
     await expect(page.getByRole('dialog', { name: 'Popular questions' })).toBeVisible()
   })
+
+  test('loading a past conversation shows placeholders, not the greeting', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--loading')
+    await expect(page.getByRole('status')).toHaveText('Loading the conversation…')
+    await expect(page.getByRole('heading', { name: /Good morning, Joe/ })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Suggested for today' })).toHaveCount(0)
+  })
+
+  test('while it loads the composer takes a draft and holds the send', async ({ story, page }) => {
+    await story.open('chat-components-conversation--loading')
+    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    await box.fill('is this the one with the invoices?')
+    await box.press('Enter')
+    await expect(box).toHaveValue('is this the one with the invoices?')
+    await expect(page.getByRole('button', { name: 'Send message' })).toBeDisabled()
+  })
+
+  test('the placeholders give way to the messages when loading ends', async ({ story, page }) => {
+    await page.clock.install()
+    await story.open('chat-components-conversation--opens-a-past-conversation')
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Loading the conversation…' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy response' })).toHaveCount(0)
+    await page.clock.runFor(1_800)
+    await expect(page.getByRole('button', { name: 'Copy response' })).toBeVisible()
+    await expect(page.getByText('Loading the conversation…')).toHaveCount(0)
+  })
+
+  test('the placeholders are as wide as the thread the messages will fill', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--loading')
+    const status = await page.getByRole('status').boundingBox()
+    expect(status!.width).toBeGreaterThan(600)
+    expect(status!.width).toBeLessThanOrEqual(768)
+  })
 })

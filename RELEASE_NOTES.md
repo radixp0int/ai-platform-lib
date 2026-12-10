@@ -3,6 +3,40 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.9.1 — 2026-12-09
+
+- **Loading a past conversation:** `Conversation` takes `loading`. While it is true the thread
+  shows `ConversationSkeleton` (two turns of placeholders, announced as "Loading the
+  conversation…", or `loadingLabel`) in place of `messages` and in place of the greeting, which
+  an empty list would otherwise bring up and then replace. The composer is docked from the
+  start, so nothing moves when the messages arrive. It takes a draft but holds its send until
+  `loading` ends: `QueuedComposer` takes `disabled` for this, handed on to the `Composer`.
+  `ConversationSkeleton` is exported from `ai-platform-lib/chat` for a host that lays out its
+  own thread. The recipe's Chat page takes `loading` too. **Chat/Components/Conversation** shows
+  it (Loading, LoadingOverEarlierMessages, LoadingWithLabel, OpensAPastConversation) and
+  **Recipes/Chat** has a LoadingConversation story.
+- **Recent chats that grow:** `RecentChatsPanel` takes `paging`, and the chat menu's Recent list
+  takes `recentPaging` (also on `ChatMenuBody`). With it the list shows placeholder rows while
+  the first page loads, asks for the next page as the reader scrolls to the end (a button stands
+  by for one who would rather press it), and says "Could not load more." with "Try again" when
+  a page fails. In the menu, Recent lists every chat loaded so far in a box that scrolls instead
+  of stopping at six, and its count reads "10+" while more is waiting. Left out, both lists are
+  as they were, with one change: `RecentChatsPanel` with no chats and nothing on the way now
+  says "No recent chats yet." where it drew nothing. `emptyLabel` sets the words, and an empty
+  string brings the blank back. **Chat/Components/RecentChatsPanel** and
+  **Chat/Components/Chat menu body** show every state.
+- **One prop for a list that grows:** `ListPaging` (exported from the package root) is
+  `LoadMore`'s own props, all optional, plus `loadingLabel`. `useInfinitePages` now returns it
+  as `paging`, so a host with that hook writes `paging={paging}` for the panel or
+  `recentPaging={paging}` for the menu, and nothing else. A host with its own fetching fills in
+  the same names. Paging is on once `onLoadMore` is given. `docs/Contracts.mdx` shows it.
+- **Tests:** unit tests for the skeleton, `Conversation`'s loading, the composer's `disabled`,
+  both lists and the hook's `paging`; e2e tests for each state; `tests/public-api.test.tsx`
+  imports only from the package entry points and drives the hook into the panel and the menu,
+  so a missing export fails there. The unit-test glob now also covers `.tsx` files in `tests/`.
+- **For forks:** see **v1.9.0 to v1.9.1** in `UPGRADING.md` for the one thing that now draws
+  differently.
+
 ## v1.9.0 — 2026-12-09
 
 - **Citations label:** an optional line above the sources under an answer. `SourceStrip`

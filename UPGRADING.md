@@ -30,7 +30,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.7.0`        | before v1.8.0   | from **v1.7.0 to v1.8.0**           |
 | `package.json` says `1.8.0`        | before v1.8.1   | from **v1.8.0 to v1.8.1**           |
 | `package.json` says `1.8.1`        | before v1.9.0   | from **v1.8.1 to v1.9.0**           |
-| `package.json` says `1.9.0`        | v1.9.0 or later | **Since v1.9.0**                    |
+| `package.json` says `1.9.0`        | before v1.9.1   | from **v1.9.0 to v1.9.1**           |
+| `package.json` says `1.9.1`        | v1.9.1 or later | **Since v1.9.1**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -409,12 +410,33 @@ the label, take `src/chat/components/source-strip` and `DocumentIcon` from
 `src/primitives/icons/icons.tsx`; a copy of `suggestions` also takes its new
 `labels.ts`.
 
-## Since v1.9.0
+## v1.9.0 to v1.9.1
+
+No export or prop was removed or renamed. One thing changes what existing code
+does:
+
+- **`RecentChatsPanel` with no chats.** It used to draw nothing; it now draws
+  "No recent chats yet." in small grey text. Pass `emptyLabel=""` to keep it
+  blank, or your own words. A test that renders the panel with `chats={[]}` and
+  expects an empty element now finds the line.
+
+Everything else is new and off until you use it. A list that grows takes
+`paging` (`RecentChatsPanel`) or `recentPaging` (`ChatMenu`, `ChatMenuBody`);
+left out, the chat menu's Recent still stops at six chats. `Conversation` shows
+placeholders only for `loading`, and `QueuedComposer` is disabled only for
+`disabled`.
+
+A copy of `recent-chats-panel` or `chat-menu` takes `src/components/load-more`
+with it (`ListPaging` is new in its `types.ts`, and `useInfinitePages` returns
+`paging`). A copy of `conversation` takes its new `conversation-skeleton.tsx`,
+and one of `queued-composer` takes the `disabled` prop on both files.
+
+## Since v1.9.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.9.0**. At a release, give that section the
+code does, add it under **Since v1.9.1**. At a release, give that section the
 version it led to and start a new one.

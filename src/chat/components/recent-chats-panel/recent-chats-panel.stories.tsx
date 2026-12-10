@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import { useInfinitePages } from '../../../components/load-more'
 import { recentChats } from '../../fixtures/chat'
+import { createChatPages, type ChatPagesOptions } from '../../fixtures/pagedChats'
 import { RecentChatsPanel } from './recent-chats-panel'
 
 const meta = {
@@ -17,7 +19,8 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Recent conversations to switch between. Presentational — selection is UI-only.',
+        component:
+          'Recent conversations to switch between. Presentational — selection is UI-only. The list can grow: hand it `paging` (what `useInfinitePages` returns) and it shows placeholders while the first page loads and fetches ten more as the reader scrolls to the end.',
       },
     },
   },
@@ -52,4 +55,95 @@ export const LongTitles: Story = {
       },
     ],
   },
+}
+
+const noop = () => {}
+
+/** The first page is on its way: placeholder rows, announced as loading. */
+export const Loading: Story = {
+  args: { chats: [], paging: { hasMore: true, loading: true, onLoadMore: noop } },
+}
+
+/** A page is in flight under the chats already listed. */
+export const LoadingMore: Story = {
+  args: { paging: { hasMore: true, loading: true, onLoadMore: noop, auto: false } },
+}
+
+/** More is waiting. The button is there for whoever does not scroll. */
+export const MoreAvailable: Story = {
+  args: { paging: { hasMore: true, onLoadMore: noop, auto: false } },
+}
+
+/** Scrolling stops asking after a failure; Retry asks again. */
+export const FailedToLoadMore: Story = {
+  args: { paging: { hasMore: true, error: true, onLoadMore: noop } },
+}
+
+/** Nothing came back at all, and Retry tries the first page again. */
+export const FailedToLoad: Story = {
+  args: { chats: [], paging: { hasMore: true, error: true, onLoadMore: noop } },
+}
+
+/** Everything loaded: the tail says so and stops. */
+export const End: Story = {
+  args: { paging: { hasMore: false, onLoadMore: noop } },
+}
+
+/** Loaded, and there were none: it says so instead of showing a blank. */
+export const NothingYet: Story = {
+  args: { chats: [], paging: { hasMore: false, onLoadMore: noop } },
+}
+
+/** The panel's words, in the host's language. */
+export const CustomLabels: Story = {
+  args: {
+    paging: {
+      hasMore: true,
+      onLoadMore: noop,
+      auto: false,
+      labels: { loadMore: 'Mostrar más', loading: 'Cargando…' },
+    },
+  },
+}
+
+/** The host half: `useInfinitePages` over a pretend `?page=` endpoint, ten chats a page. */
+function PagedHost({ pages, auto }: { pages?: ChatPagesOptions; auto?: boolean }) {
+  const fetchPage = useMemo(() => createChatPages(pages), [pages])
+  const { items, paging } = useInfinitePages(fetchPage, { size: 10, getId: (chat) => chat.id })
+  const [active, setActive] = useState('chat-1')
+  return (
+    <div
+      role="region"
+      aria-label="Recent chats"
+      tabIndex={0}
+      className="h-96 overflow-y-auto rounded-surface border border-line bg-panel-solid p-2"
+    >
+      <RecentChatsPanel
+        chats={items}
+        activeId={active}
+        onSelect={setActive}
+        paging={{ ...paging, auto }}
+      />
+    </div>
+  )
+}
+
+/**
+ * Placeholders, then ten chats; scroll to the end and ten more arrive, until
+ * the history runs out (47 here). `paging={paging}` is the whole wiring.
+ */
+export const LoadsOnScroll: Story = {
+  render: () => <PagedHost />,
+}
+
+const FAIL_ON_PAGE_TWO = { failOnce: 2 }
+
+/** The second page fails once. Scrolling leaves it alone; Retry fetches it. */
+export const FailsThenRecovers: Story = {
+  render: () => <PagedHost pages={FAIL_ON_PAGE_TWO} />,
+}
+
+/** `auto` off: nothing loads until the button is pressed. */
+export const ButtonOnly: Story = {
+  render: () => <PagedHost auto={false} />,
 }

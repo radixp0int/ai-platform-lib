@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { FacetFilters } from '../../../components/facet-filters'
+import { LoadMore } from '../../../components/load-more'
 import {
   ChevronDownIcon,
   ChevronRightIcon,
   ComposeIcon,
   SearchIcon,
 } from '../../../primitives/icons'
+import { Skeleton } from '../../../primitives/skeleton'
 import { MenuAction } from './menu-action'
 import type { ChatMenuProps } from './types'
 
@@ -18,9 +20,12 @@ import type { ChatMenuProps } from './types'
  *  list is something you glance at. */
 const RECENT_LIMIT = 6
 
+/** Placeholder rows while the first page loads: a title's width each. */
+const PLACEHOLDER_WIDTHS = ['72%', '58%', '84%', '64%'] as const
+
 export type ChatMenuBodyProps = Pick<
   ChatMenuProps,
-  'recentChats' | 'facets' | 'onSelectChat' | 'onNewChat'
+  'recentChats' | 'recentPaging' | 'facets' | 'onSelectChat' | 'onNewChat'
 > & {
   /** Desktop-only slim icon-rail state, for the standalone menu. */
   collapsed?: boolean
@@ -37,9 +42,13 @@ export type ChatMenuBodyProps = Pick<
  * the filters, and recent conversations. The standalone `ChatMenu` frames it in
  * its own sidebar; the platform shell draws it in the side menu's panel, so
  * there is one list of what a chat's menu does and two places it can sit.
+ *
+ * Recent shows six chats and stops, unless it is given `recentPaging`: then it
+ * lists what has loaded in a box that scrolls and loads the next page at the end.
  */
 export function ChatMenuBody({
   recentChats,
+  recentPaging,
   facets,
   onSelectChat,
   onNewChat,
@@ -48,6 +57,20 @@ export function ChatMenuBody({
   inset = false,
 }: ChatMenuBodyProps) {
   const [recentOpen, setRecentOpen] = useState(false)
+  const {
+    loadingLabel = 'Loading recent chats…',
+    hasMore = false,
+    loading = false,
+    onLoadMore,
+    ...tail
+  } = recentPaging ?? {}
+  const paged = !!onLoadMore
+  const failed = tail.error != null && tail.error !== false
+  // The first page is on its way: nothing to list yet, and it is not a failure.
+  const starting = recentChats.length === 0 && loading && !failed
+  // Nothing listed, nothing coming, nothing wrong: no tail to draw.
+  const settled = recentChats.length === 0 && !failed && !hasMore
+  const recent = paged ? recentChats : recentChats.slice(0, RECENT_LIMIT)
   const side = inset ? '' : `px-4 ${collapsed ? 'lg:px-3' : ''}`
 
   return (
@@ -101,26 +124,57 @@ export function ChatMenuBody({
             <span className="flex-1 text-[11px] font-semibold tracking-[0.14em] text-ink-soft uppercase">
               Recent
             </span>
-            <span className="text-[11px] text-ink-soft tabular-nums">{recentChats.length}</span>
+            {!starting && (
+              <span className="text-[11px] text-ink-soft tabular-nums">
+                {recentChats.length}
+                {paged && hasMore ? '+' : ''}
+              </span>
+            )}
           </button>
 
-          <ul hidden={!recentOpen}>
-            {recentChats.slice(0, RECENT_LIMIT).map(({ id, title, when }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  title={title}
-                  onClick={() => onSelectChat?.(id)}
-                  className="group flex w-full items-baseline gap-2 rounded-control px-2 py-1.5 text-left transition hover:bg-panel"
-                >
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-ink-soft transition group-hover:text-ink">
-                    {title}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-ink-soft/70">{when}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {starting ? (
+            <div role="status" aria-busy="true" hidden={!recentOpen} className="pb-1">
+              <span className="sr-only">{loadingLabel}</span>
+              {PLACEHOLDER_WIDTHS.map((width, index) => (
+                // The same box as a row, so the list does not shift when the chats arrive.
+                <div key={index} aria-hidden className="flex h-[31.5px] items-center gap-2 px-2">
+                  <Skeleton className="h-[13px]" style={{ width }} />
+                  <Skeleton className="ml-auto h-[11px] w-6 shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            // Scrolls only when it pages: the six-row list never needs to, and
+            // a box that scrolls with nothing to scroll to just eats the wheel.
+            <div className={paged && recentOpen ? 'max-h-60 overflow-y-auto' : undefined}>
+              <ul hidden={!recentOpen}>
+                {recent.map(({ id, title, when }) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      title={title}
+                      onClick={() => onSelectChat?.(id)}
+                      className="group flex w-full items-baseline gap-2 rounded-control px-2 py-1.5 text-left transition hover:bg-panel"
+                    >
+                      <span className="min-w-0 flex-1 truncate text-[13px] text-ink-soft transition group-hover:text-ink">
+                        {title}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-ink-soft/70">{when}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {onLoadMore && recentOpen && !settled && (
+                <LoadMore
+                  {...tail}
+                  hasMore={hasMore}
+                  loading={loading}
+                  onLoadMore={onLoadMore}
+                  className="!py-2"
+                />
+              )}
+            </div>
+          )}
         </div>
       </nav>
     </>

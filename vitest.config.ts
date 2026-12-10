@@ -17,7 +17,7 @@ export default defineConfig({
     // Storybook/Vite integration tests can take longer on shared CI runners.
     testTimeout: 30_000,
     // `tests/*.test.ts` holds the checks that are about the library as a whole.
-    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/unit-setup.ts'],
     // Stylesheets a module imports resolve to nothing rather than being parsed.
     css: false,
