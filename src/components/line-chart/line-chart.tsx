@@ -116,7 +116,7 @@ export function LineChart({
           <span
             key={t}
             aria-hidden="true"
-            className="absolute left-0 w-[34px] -translate-y-1/2 text-right text-[11px] text-ink-soft tabular-nums"
+            className="absolute left-0 w-[34px] -translate-y-1/2 text-right text-label text-ink-soft tabular-nums"
             style={{ top: pct(y(t), h) }}
           >
             {format(t)}
@@ -247,7 +247,7 @@ export function LineChart({
       <div
         ref={foot}
         aria-hidden="true"
-        className="relative ml-10 h-4 text-[11px] text-ink-soft tabular-nums"
+        className="relative ml-10 h-4 text-label text-ink-soft tabular-nums"
       >
         {labels.map((l, k) =>
           labelled(k, n, step) ? (

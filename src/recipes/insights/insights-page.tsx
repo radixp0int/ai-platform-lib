@@ -1033,7 +1033,7 @@ function SuiteList({ open, onToggle }: { open: number | null; onToggle: (i: numb
                           key={r.date}
                           className="flex h-full flex-1 flex-col items-center gap-1"
                         >
-                          <span className="text-[10.5px] font-bold text-ink-strong tabular-nums">
+                          <span className="text-label font-bold text-ink-strong tabular-nums">
                             {r.passing}%
                           </span>
                           <span className="flex w-full flex-1 items-end">
@@ -1042,7 +1042,7 @@ function SuiteList({ open, onToggle }: { open: number | null; onToggle: (i: numb
                               style={{ height: `${Math.max(6, ((r.passing - 70) / 30) * 100)}%` }}
                             />
                           </span>
-                          <span className="text-[10.5px] text-ink-soft">
+                          <span className="text-label text-ink-soft">
                             {r.date.replace('Nov ', '')}
                           </span>
                         </div>

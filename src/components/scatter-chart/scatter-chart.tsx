@@ -117,7 +117,7 @@ export function ScatterChart({
           items={series.map((s, k) => ({ name: s.name, shape: SHAPES[k], color: seriesColor(k) }))}
         />
       )}
-      {y.title && <div className="text-[11px] text-ink-soft">{y.title}</div>}
+      {y.title && <div className="text-label text-ink-soft">{y.title}</div>}
       {/* Every mark is placed in shares of the plot, so a filled plot needs no measuring. */}
       <div
         ref={plotBox}
@@ -128,7 +128,7 @@ export function ScatterChart({
           <span
             key={t}
             aria-hidden="true"
-            className="absolute left-0 w-[34px] -translate-y-1/2 text-right text-[11px] text-ink-soft tabular-nums"
+            className="absolute left-0 w-[34px] -translate-y-1/2 text-right text-label text-ink-soft tabular-nums"
             style={{ top: pct(1 - along(y, t)) }}
           >
             {fy(t)}
@@ -198,7 +198,7 @@ export function ScatterChart({
       </div>
       <div
         aria-hidden="true"
-        className="relative mr-3 ml-10 h-4 text-[11px] text-ink-soft tabular-nums"
+        className="relative mr-3 ml-10 h-4 text-label text-ink-soft tabular-nums"
       >
         {x.ticks.map((t) => (
           <span key={t} className="absolute -translate-x-1/2" style={{ left: pct(along(x, t)) }}>
@@ -206,7 +206,7 @@ export function ScatterChart({
           </span>
         ))}
       </div>
-      {x.title && <div className="ml-10 text-center text-[11px] text-ink-soft">{x.title}</div>}
+      {x.title && <div className="ml-10 text-center text-label text-ink-soft">{x.title}</div>}
       <ChartLive>
         {cursor?.by === 'key' && placed[cursor.at] && tooltip(placed[cursor.at])}
       </ChartLive>

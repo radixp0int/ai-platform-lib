@@ -265,6 +265,6 @@ describe('compact', () => {
     const { container, rerender } = render(<ChartKey items={[{ name: 'Chat' }]} />)
     expect(container.firstChild).toHaveClass('gap-x-4', 'text-[12px]')
     rerender(<ChartKey items={[{ name: 'Chat' }]} compact />)
-    expect(container.firstChild).toHaveClass('gap-x-3', 'text-[11px]')
+    expect(container.firstChild).toHaveClass('gap-x-3', 'text-label')
   })
 })

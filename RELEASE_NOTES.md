@@ -3,6 +3,20 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.9.2 — 2026-12-09
+
+- **Chart text on the label size:** the charts' small text (axis labels, the compact key, a
+  pie's "Total", heatmap row and column labels, a scatter's axis titles) is now `text-label`
+  (`--font-label`, 0.6875rem) in place of a fixed `text-[11px]`. At a 16px root it is the same
+  11px, and it follows the root font size like the rest of the type scale. Chart text is never
+  smaller than 11px. **Components/Column chart**, **Line chart**, **ScatterChart**,
+  **Heatmap**, **PieChart** and **ChartKit** draw as before.
+- **Insights:** the "Last six runs" chart in a suite's row had value and date labels at 10.5px.
+  They are 11px now, on the same token, so no chart text on the page is under 11px.
+  **Recipes/Insights**.
+- **For forks:** see **v1.9.1 to v1.9.2** in `UPGRADING.md` for the one thing that now draws
+  differently.
+
 ## v1.9.1 — 2026-12-09
 
 - **Loading a past conversation:** `Conversation` takes `loading`. While it is true the thread
