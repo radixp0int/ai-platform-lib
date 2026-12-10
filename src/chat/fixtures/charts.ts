@@ -1,7 +1,8 @@
 // Charts as an assistant writes them. A ```chart fence of JSON is drawn by the
 // library's own charts: a heatmap, bars (one series, up to three stacked, a
 // line over them, or on their side), lines (up to three), areas (one, or up
-// to three stacked), a pie or donut, and a scatter plot. A ```mermaid
+// to three stacked), a pie or donut, and a scatter plot. All but the pie name
+// their axes with `x` and `y` titles. A ```mermaid
 // xychart still draws too, as a plain picture. Shared by the ChartBlock,
 // MermaidBlock and Heatmap stories, the Chat/Charts gallery and the canned
 // chart turns, so they all show the same data.
@@ -12,6 +13,8 @@ import type { HeatmapSpec } from '../../components/chart-block'
 export const barChartSource = `{
   "type": "column",
   "title": "Tickets closed per week",
+  "x": { "title": "Week" },
+  "y": { "title": "Tickets closed" },
   "labels": ["W1", "W2", "W3", "W4", "W5", "W6"],
   "values": [92, 108, 87, 131, 120, 146],
   "unit": "tickets"
@@ -21,6 +24,8 @@ export const barChartSource = `{
 export const stackedBarChartSource = `{
   "type": "column",
   "title": "Tickets closed per week, by channel",
+  "x": { "title": "Week" },
+  "y": { "title": "Tickets closed" },
   "labels": ["W1", "W2", "W3", "W4", "W5", "W6"],
   "series": [
     { "name": "Email", "values": [48, 55, 41, 63, 57, 66] },
@@ -34,6 +39,8 @@ export const stackedBarChartSource = `{
 export const barAndLineChartSource = `{
   "type": "column",
   "title": "Documents ingested, with the three-week average",
+  "x": { "title": "Week" },
+  "y": { "title": "Documents" },
   "labels": ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"],
   "name": "Documents",
   "values": [210, 340, 290, 410, 260, 380, 450, 300],
@@ -55,6 +62,8 @@ export const horizontalBarChartSource = `{
 export const lineChartSource = `{
   "type": "line",
   "title": "Time to first reply",
+  "x": { "title": "Month" },
+  "y": { "title": "Hours" },
   "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
   "series": [
     { "name": "Median", "values": [5.2, 4.6, 4.1, 3.4, 3.1, 2.6] },
@@ -86,6 +95,8 @@ export const donutChartSource = `{
 export const areaChartSource = `{
   "type": "area",
   "title": "Questions answered per day",
+  "x": { "title": "Day" },
+  "y": { "title": "Questions" },
   "labels": ["Dec 1", "Dec 2", "Dec 3", "Dec 4", "Dec 5", "Dec 6", "Dec 7"],
   "values": [162, 188, 201, 174, 190, 96, 84],
   "unit": "questions"
@@ -95,6 +106,8 @@ export const areaChartSource = `{
 export const stackedAreaChartSource = `{
   "type": "area",
   "title": "Questions answered per day, by channel",
+  "x": { "title": "Day" },
+  "y": { "title": "Questions" },
   "labels": ["Dec 1", "Dec 2", "Dec 3", "Dec 4", "Dec 5", "Dec 6", "Dec 7"],
   "series": [
     { "name": "Chat", "values": [92, 104, 110, 98, 101, 52, 47] },
@@ -139,6 +152,8 @@ export const groupedScatterChartSource = `{
 export const percentLineChartSource = `{
   "type": "line",
   "title": "Answers that passed review",
+  "x": { "title": "Week" },
+  "y": { "title": "Pass rate" },
   "labels": ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"],
   "values": [86.5, 88.1, 87.4, 90.2, 91.8, 91.1, 93.4, 94.0],
   "unit": "%",
@@ -180,6 +195,8 @@ export const mermaidPieChartSource = `pie title Tickets by channel
 export const heatmapChartSource = `{
   "type": "heatmap",
   "title": "Tickets opened by weekday and hour",
+  "x": { "title": "Hour of day" },
+  "y": { "title": "Weekday" },
   "rows": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   "columns": ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"],
   "values": [

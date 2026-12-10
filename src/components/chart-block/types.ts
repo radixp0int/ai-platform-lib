@@ -15,6 +15,10 @@ export type HeatmapSpec = {
   unit?: string
   /** The values the lightest and darkest shades stand for. Default: the smallest and largest. */
   domain?: [number, number]
+  /** What the columns are, centred under their labels, such as `Hour`. */
+  x?: AxisSpec
+  /** What the rows are, up the left side, such as `Day`. */
+  y?: AxisSpec
 }
 
 /** One named run of values, one per label. */
@@ -41,6 +45,10 @@ export type ColumnSpec = {
   line?: LineSeriesSpec
   /** Bars on their side: one series, no line, and no label twice. */
   horizontal?: boolean
+  /** What the labels along the foot stand for. Not drawn on its side: a list has no axes. */
+  x?: AxisSpec
+  /** What the bars measure. Not drawn on its side: a list has no axes. */
+  y?: AxisSpec
 }
 
 /**
@@ -52,6 +60,9 @@ export type LineColor = 'green' | 'red'
 
 /** A line: a series, and optionally its colour. */
 export type LineSeriesSpec = ChartSeries & { color?: LineColor }
+
+/** What an axis measures, said beside it. Scatter plots may also give a `unit`: see `ScatterAxisSpec`. */
+export type AxisSpec = { title?: string }
 
 /**
  * Lines over a run of labels: `"type": "line"`, with `values` for one line or
@@ -71,6 +82,10 @@ export type LineSpec = {
    * below zero) to the highest.
    */
   domain?: [number, number]
+  /** What the labels along the foot stand for. */
+  x?: AxisSpec
+  /** What the lines measure. */
+  y?: AxisSpec
 }
 
 /**
@@ -86,6 +101,10 @@ export type AreaSpec = {
   /** One series reads as `values` in the source, named `name`, or after the title. */
   series: ChartSeries[]
   unit?: string
+  /** What the labels along the foot stand for. */
+  x?: AxisSpec
+  /** What the bands measure. */
+  y?: AxisSpec
 }
 
 /**
@@ -180,4 +199,9 @@ export type ChartBlockProps = DownloadControls & {
    * picture or change how it is made.
    */
   download?: boolean | string
+  /**
+   * Where the chart's title sits over it: `center` (the default), `start` or
+   * `end`. The table view's caption is not moved.
+   */
+  titleAlign?: 'start' | 'center' | 'end'
 }

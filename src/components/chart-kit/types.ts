@@ -72,4 +72,6 @@ export type LabelProbeProps = {
   /** All the labels; the longest is drawn. */
   labels: readonly string[]
   ref?: Ref<HTMLSpanElement>
+  /** Classes for the type the labels are drawn in, such as `tabular-nums`. */
+  className?: string
 }

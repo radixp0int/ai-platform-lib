@@ -4,18 +4,24 @@ import { formatNumber } from '../../lib/numbers'
 import {
   CHART_SURFACE,
   ChartEmpty,
+  AXIS_GAP,
   ChartKey,
   ChartLive,
   DASH,
   DEFAULT_SIZE,
   drawnHeight,
+  flushPitch,
   LabelProbe,
   labelled,
   seriesColor,
   TipRow,
+  useAxisGutter,
   useBox,
   useCompact,
   useLabelStep,
+  XAxisTitle,
+  Y_TITLE_ROOM,
+  YAxisTitle,
   type ChartKeyItem,
 } from '../chart-kit'
 import type { LineSeries } from '../line-chart'
@@ -82,8 +88,12 @@ export function ColumnChart(props: ColumnChartProps) {
   // draws compact.
   const [area, box] = useBox<HTMLDivElement>()
   const width = box.width
-  // The plot sits right of the 30px the axis labels take; the chart is both.
-  const compact = useCompact(width + 30)
+  // The plot sits right of the axis labels: 30px, or more for a wide label such as `$25,000`.
+  const [axisProbe, gutter] = useAxisGutter(30)
+  // A y title stands left of them, up the side.
+  const lead = props.yTitle ? Y_TITLE_ROOM : 0
+  // The chart is all of it.
+  const compact = useCompact(width + gutter + lead)
   const usual = DEFAULT_SIZE.column[compact ? 'compact' : 'full']
   const height = props.height ?? usual
   const h = drawnHeight(height, box.height, usual)
@@ -95,7 +105,13 @@ export function ColumnChart(props: ColumnChartProps) {
     area,
     probe,
     n,
-    (el) => (el.getBoundingClientRect().width + gap) / n,
+    // A column and its gap; the last label is set flush with its column's edge.
+    (el) =>
+      flushPitch(
+        (el.getBoundingClientRect().width + gap) / n,
+        (el.getBoundingClientRect().width - gap * (n - 1)) / n,
+        probe.current?.getBoundingClientRect().width ?? 0,
+      ),
     n <= 7 ? 1 : Math.ceil(n / 5),
   )
   const slot = (width - gap * (n - 1)) / n
@@ -124,6 +140,9 @@ export function ColumnChart(props: ColumnChartProps) {
     )
   }
 
+  // The top gridline's label stands half its height above the plot: with no key over it,
+  // the chart keeps that room itself, so the label is never cut off by the frame.
+  const keyed = Boolean(series || line) && props.legend !== false
   const key: ChartKeyItem[] = [
     ...(series ?? (props.name ? [{ name: props.name }] : [])).map((s) => ({
       name: s.name,
@@ -136,26 +155,27 @@ export function ColumnChart(props: ColumnChartProps) {
   return (
     <div
       ref={root}
-      className={`flex flex-col ${series || line ? 'gap-3' : 'gap-2'} ${fill ? 'h-full' : ''}`}
+      className={`flex flex-col ${series || line ? 'gap-3' : 'gap-2'} ${keyed ? '' : 'pt-2'} ${fill ? 'h-full' : ''}`}
       data-chart="columns"
     >
-      {(series || line) && props.legend !== false && <ChartKey items={key} compact={compact} />}
+      {keyed && <ChartKey items={key} compact={compact} />}
       <div
         ref={area}
-        className={`relative ml-[30px] rounded-control ${fill ? 'min-h-24 flex-1' : ''}`}
-        style={fill ? undefined : { height }}
+        className={`relative rounded-control ${fill ? 'min-h-24 flex-1' : ''}`}
+        style={{ marginLeft: gutter + lead, ...(fill ? undefined : { height }) }}
         role="group"
         aria-roledescription="chart"
         aria-label={label}
         tabIndex={0}
         {...plot}
       >
+        {props.yTitle && <YAxisTitle style={{ left: -(gutter + lead) }}>{props.yTitle}</YAxisTitle>}
         {ticks.map((t) => (
           <span key={t} aria-hidden="true">
             <span className="absolute inset-x-0 h-px bg-line" style={{ bottom: (t / peak) * h }} />
             <span
-              className="absolute -left-[30px] w-6 translate-y-1/2 text-right text-label text-ink-soft tabular-nums"
-              style={{ bottom: (t / peak) * h }}
+              className="absolute translate-y-1/2 text-right text-label whitespace-nowrap text-ink-soft tabular-nums"
+              style={{ bottom: (t / peak) * h, left: -gutter, width: gutter - AXIS_GAP }}
             >
               {format(t)}
             </span>
@@ -257,7 +277,7 @@ export function ColumnChart(props: ColumnChartProps) {
         )}
       </div>
       <ChartLive>{active?.by === 'key' && tooltip(active.at)}</ChartLive>
-      <div aria-hidden="true" className="relative ml-[30px] flex" style={{ gap }}>
+      <div aria-hidden="true" className="relative flex" style={{ gap, marginLeft: gutter + lead }}>
         {labels.map((l, j) => (
           // Centred under its column; the last, if wider than its column, runs
           // back left rather than past the chart's edge.
@@ -269,7 +289,11 @@ export function ColumnChart(props: ColumnChartProps) {
           </span>
         ))}
         <LabelProbe ref={probe} labels={labels} />
+        <LabelProbe ref={axisProbe} labels={ticks.map((t) => format(t))} className="tabular-nums" />
       </div>
+      {props.xTitle && (
+        <XAxisTitle style={{ marginLeft: gutter + lead }}>{props.xTitle}</XAxisTitle>
+      )}
     </div>
   )
 }

@@ -241,6 +241,7 @@ describe('Markdown charts', () => {
       download: 'my-chart',
       onDownload,
       downloadScale: 3,
+      titleAlign: 'start' as const,
     }
     render(<Markdown text={fence('{"type": "heatmap"}\n```')} chart={chart} />)
     expect(chartProps.at(-1)).toEqual(chart)

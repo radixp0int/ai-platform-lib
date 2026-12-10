@@ -1,16 +1,24 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { chartTooltipClass, stepThrough, useChartTooltip } from '../../hooks/useChartTooltip'
 import { formatNumber } from '../../lib/numbers'
 import {
+  AXIS_GAP,
   ChartEmpty,
   ChartKey,
   ChartLive,
   DEFAULT_SIZE,
+  LabelProbe,
+  labelled,
   seriesColor,
   Swatch,
   TipRow,
+  useAxisGutter,
   useBox,
   useCompact,
+  useLabelStep,
+  XAxisTitle,
+  Y_TITLE_ROOM,
+  YAxisTitle,
   type SwatchShape,
 } from '../chart-kit'
 import type { ScatterAxis, ScatterChartProps, ScatterPoint, ScatterSeries } from './types'
@@ -82,6 +90,29 @@ export function ScatterChart({
   const compact = useCompact(box.width)
   const height = given ?? DEFAULT_SIZE.scatter[compact ? 'compact' : 'full']
   const active = cursor?.at
+  // The plot is inset for the labels around it: the y title, rotated, then the y labels, 40px or
+  // more for a wide one. The end x labels are centred on the plot's edges, so each side is also
+  // given half the widest x label, and the right 12px at least, so neither is cut off at the
+  // chart's edge.
+  const [yProbe, gutter] = useAxisGutter(40)
+  const [xProbe, xBox] = useBox<HTMLSpanElement>()
+  const overhang = Math.ceil(xBox.width / 2)
+  const lead = y.title ? Y_TITLE_ROOM : 0
+  const left = Math.max(gutter + lead, overhang)
+  const right = Math.max(12, overhang)
+  // With no key over it, the top y label has no room over the plot.
+  const roofed = series.length > 1
+  // The x labels, thinned to fit: the widest against the room between the two closest ticks.
+  const foot = useRef<HTMLDivElement>(null)
+  const closest = Math.min(...x.ticks.slice(1).map((t, k) => along(x, t) - along(x, x.ticks[k])))
+  const xStep = useLabelStep(
+    foot,
+    xProbe,
+    x.ticks.length,
+    (el) =>
+      closest > 0 && closest < Infinity ? el.getBoundingClientRect().width * closest : undefined,
+    1,
+  )
   if (!n) {
     return (
       <ChartEmpty label={label} height={height}>
@@ -108,7 +139,7 @@ export function ScatterChart({
   return (
     <div
       ref={bounds}
-      className={`relative flex flex-col gap-2 ${fill ? 'h-full' : ''}`}
+      className={`relative flex flex-col gap-2 ${roofed ? '' : 'pt-2'} ${fill ? 'h-full' : ''}`}
       data-chart="scatter"
     >
       {series.length > 1 && (
@@ -117,27 +148,26 @@ export function ScatterChart({
           items={series.map((s, k) => ({ name: s.name, shape: SHAPES[k], color: seriesColor(k) }))}
         />
       )}
-      {/* The top tick's label stands half its height above the plot, so the title needs
-          the extra room to keep clear of it. */}
-      {y.title && <div className="mb-2 text-label text-ink-soft">{y.title}</div>}
       {/* Every mark is placed in shares of the plot, so a filled plot needs no measuring. */}
       <div
         ref={plotBox}
         className={`relative ${fill ? 'min-h-24 flex-1' : ''}`}
         style={fill ? undefined : { height }}
       >
+        {y.title && <YAxisTitle>{y.title}</YAxisTitle>}
         {y.ticks.map((t) => (
           <span
             key={t}
             aria-hidden="true"
-            className="absolute left-0 w-[34px] -translate-y-1/2 text-right text-label text-ink-soft tabular-nums"
-            style={{ top: pct(1 - along(y, t)) }}
+            className="absolute -translate-y-1/2 text-right text-label whitespace-nowrap text-ink-soft tabular-nums"
+            style={{ top: pct(1 - along(y, t)), left: lead, width: left - lead - AXIS_GAP }}
           >
             {fy(t)}
           </span>
         ))}
         <div
-          className="absolute inset-y-0 right-3 left-10"
+          className="absolute inset-y-0"
+          style={{ left, right }}
           role="group"
           aria-roledescription="chart"
           aria-label={label}
@@ -200,16 +230,29 @@ export function ScatterChart({
         </div>
       </div>
       <div
+        ref={foot}
         aria-hidden="true"
-        className="relative mr-3 ml-10 h-4 text-label text-ink-soft tabular-nums"
+        className="relative h-4 text-label text-ink-soft tabular-nums"
+        style={{ marginLeft: left, marginRight: right }}
       >
-        {x.ticks.map((t) => (
-          <span key={t} className="absolute -translate-x-1/2" style={{ left: pct(along(x, t)) }}>
-            {fx(t)}
-          </span>
-        ))}
+        {x.ticks.map(
+          (t, k) =>
+            labelled(k, x.ticks.length, xStep) && (
+              <span
+                key={t}
+                className="absolute -translate-x-1/2 whitespace-nowrap"
+                style={{ left: pct(along(x, t)) }}
+              >
+                {fx(t)}
+              </span>
+            ),
+        )}
       </div>
-      {x.title && <div className="mt-1 ml-10 text-center text-label text-ink-soft">{x.title}</div>}
+      {x.title && (
+        <XAxisTitle style={{ marginLeft: left, marginRight: right }}>{x.title}</XAxisTitle>
+      )}
+      <LabelProbe ref={yProbe} labels={y.ticks.map((t) => fy(t))} className="tabular-nums" />
+      <LabelProbe ref={xProbe} labels={x.ticks.map((t) => fx(t))} className="tabular-nums" />
       <ChartLive>
         {cursor?.by === 'key' && placed[cursor.at] && tooltip(placed[cursor.at])}
       </ChartLive>

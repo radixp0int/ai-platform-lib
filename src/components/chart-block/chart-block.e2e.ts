@@ -1,6 +1,104 @@
 import { lookAtPng } from '../../../tests/png'
 import { expect, test } from '../../../tests/story'
 
+// Every chart a fence can name the axes of, with the titles its story gives them.
+const AXIS_TITLES = [
+  ['heatmap', 'Hour of day', 'Weekday'],
+  ['bar-chart', 'Week', 'Tickets closed'],
+  ['stacked-bar-chart', 'Week', 'Tickets closed'],
+  ['bar-and-line-chart', 'Week', 'Documents'],
+  ['line-chart', 'Month', 'Hours'],
+  ['percent-line', 'Week', 'Pass rate'],
+  ['area-chart', 'Day', 'Questions'],
+  ['stacked-area-chart', 'Day', 'Questions'],
+  ['scatter-chart', 'First reply (hours)', 'Satisfaction'],
+  ['grouped-scatter-chart', 'Answer length (words)', 'Graded quality'],
+] as const
+
+test.describe('ChartBlock axis titles', () => {
+  for (const [id, xTitle, yTitle] of AXIS_TITLES) {
+    test(`${id}: the y title reads up the left side, the x title sits under the labels`, async ({
+      story,
+      page,
+    }) => {
+      await story.open(`components-chartblock--${id}`)
+      const x = page.locator('figure [data-axis-title="x"]')
+      const y = page.locator('figure [data-axis-title="y"]')
+      await expect(x).toHaveText(xTitle)
+      await expect(y).toHaveText(yTitle)
+      // Up the side, bottom to top: vertical text, turned half a way round.
+      const text = y.locator('span')
+      await expect(text).toHaveCSS('writing-mode', 'vertical-rl')
+      await expect(text).toHaveCSS('rotate', '180deg')
+
+      const report = await page.evaluate(() => {
+        const figure = document.querySelector('figure')!
+        const box = (el: Element) => el.getBoundingClientRect()
+        const title = (axis: string) =>
+          box(
+            figure.querySelector(
+              `[data-axis-title="${axis}"] ${axis === 'y' ? 'span' : ''}`.trim(),
+            )!,
+          )
+        const x = title('x')
+        const y = title('y')
+        // Every other piece of text the chart draws, as drawn: the tick labels, not their boxes.
+        const others: { text: string; r: DOMRect }[] = []
+        const walker = document.createTreeWalker(figure, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.textContent?.trim()
+          const parent = node.parentElement
+          if (!text || !parent?.closest('[aria-hidden="true"]')) continue
+          if (parent.closest('.invisible, [data-tooltip], [role="status"], [data-axis-title]'))
+            continue
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          others.push({ text, r: range.getBoundingClientRect() })
+        }
+        const clash = (a: DOMRect, b: DOMRect) =>
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5
+        // Where the marks are: the cells of a heatmap, or the plot of any other chart.
+        const cells = [...figure.querySelectorAll('[data-row][data-column]')]
+        const plot = cells.length
+          ? {
+              left: box(cells[0]).left,
+              right: box(cells.at(-1)!).right,
+              top: box(cells[0]).top,
+              bottom: box(cells.at(-1)!).bottom,
+            }
+          : box(
+              figure.querySelector('[aria-roledescription="chart"]') ??
+                // A line's drawing is the biggest picture in it; the key's swatches are small ones.
+                [...figure.querySelectorAll('svg')].sort(
+                  (a, b) => box(b).width * box(b).height - box(a).width * box(a).height,
+                )[0].parentElement!,
+            )
+        const frame = box(figure)
+        return {
+          touching: others.filter(({ r }) => clash(r, x) || clash(r, y)).map((o) => o.text),
+          inside: [x, y].every(
+            (r) => r.left >= frame.left && r.right <= frame.right && r.bottom <= frame.bottom,
+          ),
+          yMiddle: (y.top + y.bottom) / 2 - (plot.top + plot.bottom) / 2,
+          xMiddle: (x.left + x.right) / 2 - (plot.left + plot.right) / 2,
+          xTextBelow: x.top >= plot.bottom,
+          yTextLeft: y.right <= plot.left,
+        }
+      })
+      expect(report.touching).toEqual([])
+      expect(report.inside).toBe(true)
+      expect(report.xTextBelow).toBe(true)
+      expect(report.yTextLeft).toBe(true)
+      // Centred along the plot (a line's gridlines start 8px down, so a few px off is right).
+      expect(Math.abs(report.yMiddle)).toBeLessThan(8)
+      // The x title's box is the plot's width, so its text is centred on it, but a scatter's
+      // plot is inset for its labels, so only the heatmap and the bars are held to the middle.
+      if (!id.includes('scatter')) expect(Math.abs(report.xMiddle)).toBeLessThan(8)
+    })
+  }
+})
+
 test.describe('ChartBlock', () => {
   test('a heatmap fence is a figure holding the chart', async ({ story, page }) => {
     await story.open('components-chartblock--heatmap')

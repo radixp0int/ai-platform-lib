@@ -6,11 +6,15 @@ import {
   ChartEmpty,
   ChartLive,
   DEFAULT_SIZE,
+  flushPitch,
   LabelProbe,
   labelled,
   useBox,
   useCompact,
   useLabelStep,
+  XAxisTitle,
+  Y_TITLE_ROOM,
+  YAxisTitle,
 } from '../chart-kit'
 import { extent, FLOOR, shade, strength } from './scale'
 import type { HeatmapProps } from './types'
@@ -38,6 +42,8 @@ export function Heatmap(props: HeatmapProps) {
     color = 'var(--color-accent)',
     legend = true,
     cellHeight: givenCell,
+    xTitle,
+    yTitle,
   } = props
   const format = props.format ?? formatNumber
   const labels = withDefaults({ noData: 'No data' }, props.labels)
@@ -69,10 +75,11 @@ export function Heatmap(props: HeatmapProps) {
     bounds,
     probe,
     n,
-    // A cell's width and the 2px gap after it.
     (el) => {
       const cell = el.querySelector<HTMLElement>('[data-column]')?.getBoundingClientRect().width
-      return cell ? cell + 2 : undefined
+      if (!cell) return undefined
+      // A cell's width and the 2px gap after it; the last label is set flush with its cell's edge.
+      return flushPitch(cell + 2, cell, probe.current?.getBoundingClientRect().width ?? 0)
     },
     n <= 12 ? 1 : Math.ceil(n / 8),
   )
@@ -129,13 +136,24 @@ export function Heatmap(props: HeatmapProps) {
       <div
         ref={bounds}
         className="grid items-center gap-[2px] rounded-control"
-        style={{ gridTemplateColumns: `max-content repeat(${n}, minmax(0, 1fr))` }}
+        style={{
+          gridTemplateColumns: `${yTitle ? `${Y_TITLE_ROOM}px ` : ''}max-content repeat(${n}, minmax(0, 1fr))`,
+        }}
         role="group"
         aria-roledescription="chart"
         aria-label={label}
         tabIndex={0}
         {...plot}
       >
+        {yTitle && (
+          // Up the left of every row, reading bottom to top.
+          <div
+            className="relative self-stretch"
+            style={{ gridColumn: 1, gridRow: `1 / span ${rows.length}` }}
+          >
+            <YAxisTitle>{yTitle}</YAxisTitle>
+          </div>
+        )}
         {rows.map((rowLabel, r) => (
           <Fragment key={r}>
             <span
@@ -178,16 +196,24 @@ export function Heatmap(props: HeatmapProps) {
             })}
           </Fragment>
         ))}
+        {yTitle && <span aria-hidden="true" />}
         <span aria-hidden="true" />
         {columns.map((columnLabel, c) => (
+          // Centred under its column; the last, if wider than its column, runs back left
+          // rather than past the chart's edge.
           <span
             key={c}
             aria-hidden="true"
-            className="flex justify-center pt-1 text-label whitespace-nowrap text-ink-soft"
+            className={`flex pt-1 text-label whitespace-nowrap text-ink-soft ${c === lastColumn ? 'justify-end' : 'justify-center'}`}
           >
-            {labelled(c, n, step) ? columnLabel : ''}
+            {labelled(c, n, step) && (
+              <span className="min-w-full shrink-0 text-center">{columnLabel}</span>
+            )}
           </span>
         ))}
+        {xTitle && (
+          <XAxisTitle style={{ gridColumn: `${yTitle ? 3 : 2} / -1` }}>{xTitle}</XAxisTitle>
+        )}
       </div>
       <ChartLive>{cursor?.by === 'key' && tooltip(cursor.at.row, cursor.at.column)}</ChartLive>
       <LabelProbe ref={probe} labels={columns} />

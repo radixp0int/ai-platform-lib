@@ -36,7 +36,7 @@ const meta = {
 - **\`"pie"\`** (or \`"donut"\`, a ring with the total in the middle) — \`labels\` and \`values\`: one whole in parts, none below zero, no label twice. Past six parts the smallest fold into Other. Drawn by \`PieChart\`.
 - **\`"scatter"\`** — \`points: [{ x, y, label? }]\` for one series, or up to three \`series: [{ name, points }]\`, each in its own colour and shape. \`x\` and \`y\` may each take a \`title\` and a \`unit\`. Drawn by \`ScatterChart\`.
 
-Each takes an optional \`title\`, and all but the scatter plot a \`unit\` (\`"%"\` sits against the number; any other unit follows it). While \`streaming\` the block holds a fixed-size placeholder, and only reports an error once the fence has closed. Source that would draw a misleading chart — a row shorter than the labels, a value that isn’t a number, a line outside its domain — is shown as source instead. Source with nothing to draw — no labels, no points, a pie of zeros, a heatmap with no values — keeps its frame and says so (\`labels.empty\`), in the chart's place and the table's.`,
+Each takes an optional \`title\`, centred over the chart (\`titleAlign\` sets \`start\` or \`end\`). The heatmap, bars, lines and areas, like the scatter plot, may name their axes: \`x\` and \`y\`, each \`{ "title": "…" }\`, with the x title centred under the labels and the y title up the left side, reading bottom to top. A list of bars on its side has no axes to name. All but the scatter plot take a \`unit\` (\`"%"\` sits against the number; any other unit follows it). While \`streaming\` the block holds a fixed-size placeholder, and only reports an error once the fence has closed. Source that would draw a misleading chart — a row shorter than the labels, a value that isn’t a number, a line outside its domain — is shown as source instead. Source with nothing to draw — no labels, no points, a pie of zeros, a heatmap with no values — keeps its frame and says so (\`labels.empty\`), in the chart's place and the table's.`,
       },
     },
   },
@@ -105,6 +105,14 @@ export const ScatterChart: Story = {
 /** Three series of points, each its own colour and shape. */
 export const GroupedScatterChart: Story = {
   args: { code: groupedScatterChartSource },
+}
+
+/**
+ * The title is centred over the chart by default. `titleAlign` sets it to `start`
+ * or `end` instead; the table view’s caption stays where it is.
+ */
+export const TitleAtTheStart: Story = {
+  args: { code: scatterChartSource, titleAlign: 'start' },
 }
 
 /**

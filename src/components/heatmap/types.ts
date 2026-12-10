@@ -39,6 +39,10 @@ export type HeatmapProps = {
   legend?: boolean
   /** A cell's height in pixels. Default 24, or 20 drawn compact. */
   cellHeight?: number
+  /** What the rows are, up the left side and reading bottom to top, such as `Day`. */
+  yTitle?: string
+  /** What the columns are, centred under their labels, such as `Hour`. */
+  xTitle?: string
   labels?: Partial<HeatmapLabels>
   /**
    * Shown in the grid's place when there is nothing to shade: no rows, no

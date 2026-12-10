@@ -40,6 +40,14 @@ describe('Heatmap column labels', () => {
     expect(foot()).toEqual(['00:00', '06:00', '12:00', '22:00'])
   })
 
+  it('thins them further when the last, wider than its column, would run into the one before', () => {
+    // 40 + 8 of room needs a 14-pixel column pitch four times over, and the last label, set
+    // back from its column's edge by 14px, stands that much nearer: five columns apart.
+    layOut(12, 40)
+    draw()
+    expect(foot()).toEqual(['00:00', '10:00', '22:00'])
+  })
+
   it('measures again when the chart is resized', () => {
     // Every observer the chart makes, so a resize reaches each of them.
     const observers: (() => void)[] = []

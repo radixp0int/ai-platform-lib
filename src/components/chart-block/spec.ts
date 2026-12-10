@@ -1,5 +1,6 @@
 import type {
   AreaSpec,
+  AxisSpec,
   ChartSpec,
   ColumnSpec,
   HeatmapSpec,
@@ -107,6 +108,8 @@ function heatmap(data: Record<string, unknown>): HeatmapSpec | null {
   if (!fits) return null
   if (title !== undefined && typeof title !== 'string') return null
   if (unit !== undefined && typeof unit !== 'string') return null
+  const axes = axisTitles(data)
+  if (!axes) return null
   if (
     domain !== undefined &&
     !(
@@ -125,6 +128,7 @@ function heatmap(data: Record<string, unknown>): HeatmapSpec | null {
     values: values as (number | null)[][],
     unit,
     domain: domain as [number, number] | undefined,
+    ...axes,
   }
 }
 
@@ -135,9 +139,12 @@ function columns(data: Record<string, unknown>): ColumnSpec | 'crowded' | null {
   const below = (values: number[]) => values.some((v) => v < 0)
   if (read.series.some((s) => below(s.values))) return null
   // Bars stack in shades of the accent; a colour is for lines.
+  const axes = axisTitles(data)
+  if (!axes) return null
   const spec: ColumnSpec = {
     type: 'column',
     ...read,
+    ...axes,
     series: read.series.map(({ name, values }) => ({ name, values })),
   }
   if (data.line !== undefined) {
@@ -163,11 +170,13 @@ function line(data: Record<string, unknown>): LineSpec | 'crowded' | null {
   // One label is a point, not a line; none is a line with nothing to draw.
   if (read.labels.length === 1) return null
   const { domain } = data
-  if (domain === undefined) return { type: 'line', ...read }
+  const axes = axisTitles(data)
+  if (!axes) return null
+  if (domain === undefined) return { type: 'line', ...read, ...axes }
   if (!(isNumbers(domain) && domain.length === 2 && domain[0] < domain[1])) return null
   const [lo, hi] = domain
   if (read.series.some((s) => s.values.some((v) => v < lo || v > hi))) return null
-  return { type: 'line', ...read, domain: [lo, hi] }
+  return { type: 'line', ...read, ...axes, domain: [lo, hi] }
 }
 
 /** Areas fill down to zero, and a stack piles each series on the last: nothing may be below zero. */
@@ -176,10 +185,13 @@ function area(data: Record<string, unknown>): AreaSpec | 'crowded' | null {
   if (!read || read === 'crowded') return read
   if (read.labels.length === 1) return null
   if (read.series.some((s) => s.values.some((v) => v < 0))) return null
+  const axes = axisTitles(data)
+  if (!axes) return null
   // Bands stack in shades of the accent, as bars do.
   return {
     type: 'area',
     ...read,
+    ...axes,
     series: read.series.map(({ name, values }) => ({ name, values })),
   }
 }
@@ -238,6 +250,22 @@ function scatterPoints(v: unknown): ScatterPointSpec[] | null {
     points.push(p.label === undefined ? { x: p.x, y: p.y } : { x: p.x, y: p.y, label: p.label })
   }
   return points
+}
+
+/**
+ * What the two axes of a heatmap, bar chart, line or area are called: `x` and
+ * `y`, each `{ "title": "…" }`, as a scatter plot's are. Either may be left
+ * out; one that is there but not that is wrong, so the chart reads as source.
+ */
+function axisTitles(data: Record<string, unknown>): { x?: AxisSpec; y?: AxisSpec } | null {
+  const axes: { x?: AxisSpec; y?: AxisSpec } = {}
+  for (const key of ['x', 'y'] as const) {
+    const v = data[key]
+    if (v === undefined) continue
+    if (!isRecord(v) || (v.title !== undefined && typeof v.title !== 'string')) return null
+    if (v.title !== undefined) axes[key] = { title: v.title }
+  }
+  return axes
 }
 
 /** An axis may be left out (`undefined`); one that is there but wrong is `null`. */

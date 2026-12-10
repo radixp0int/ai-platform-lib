@@ -196,6 +196,52 @@ describe('Heatmap', () => {
   })
 })
 
+describe('Heatmap column labels', () => {
+  it('centres each under its column, but sets the last flush with the right edge', () => {
+    draw()
+    const edge = (text: string) => screen.getByText(text).parentElement!
+    expect(edge('08:00')).toHaveClass('justify-center')
+    expect(edge('10:00')).toHaveClass('justify-center')
+    // A last label wider than its column runs back left, not past the chart's edge.
+    expect(edge('12:00')).toHaveClass('justify-end')
+    expect(screen.getByText('12:00')).toHaveClass('min-w-full', 'shrink-0')
+  })
+})
+
+describe('Heatmap axis titles', () => {
+  const grid = () => plot().getAttribute('style') ?? ''
+
+  it('draws neither unless asked, and keeps the grid as it was', () => {
+    draw()
+    // jsdom writes the 0 as `0px`.
+    expect(grid()).toContain('max-content repeat(3, minmax(0px, 1fr))')
+    expect(grid()).not.toContain('20px')
+  })
+
+  it('stands the y title up the left of every row, reading bottom to top', () => {
+    draw({ yTitle: 'Day' })
+    const title = screen.getByText('Day')
+    expect(title).toHaveClass('rotate-180', '[writing-mode:vertical-rl]')
+    // A 20px column of its own, spanning the rows, then the row labels and the cells.
+    expect(grid()).toContain('20px max-content repeat(3, minmax(0px, 1fr))')
+    expect(title.parentElement!.parentElement).toHaveStyle({ gridRow: '1 / span 2' })
+  })
+
+  it('centres the x title under the cells, not under the row labels', () => {
+    draw({ xTitle: 'Hour' })
+    const title = screen.getByText('Hour')
+    expect(title).toHaveClass('text-center')
+    expect(title).toHaveStyle({ gridColumn: '2 / -1' })
+    // The last thing in the grid, after the column labels.
+    expect(plot().lastElementChild).toBe(title)
+  })
+
+  it('starts the x title a column later when there is a y title', () => {
+    draw({ xTitle: 'Hour', yTitle: 'Day' })
+    expect(screen.getByText('Hour')).toHaveStyle({ gridColumn: '3 / -1' })
+  })
+})
+
 describe('Heatmap drawn compact', () => {
   it('has shorter cells in a compact UI, unless given a height', () => {
     const grid = { label: 'Tickets', rows: ['Mon'], columns: ['00:00'], values: [[1]] }

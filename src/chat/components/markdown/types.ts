@@ -23,8 +23,8 @@ export type MarkdownQuoteSpacing = 'snug' | 'roomy'
  * What a host can set on the charts an answer draws: their wording, whether
  * each has a download button and what the file is called, and what happens to
  * the picture (`onDownload`, `onDownloadError`) and how it is made
- * (`downloadScale`, `downloadBackground`, `downloadExclude`). See
- * `ChartBlockProps`.
+ * (`downloadScale`, `downloadBackground`, `downloadExclude`), and where a
+ * title sits (`titleAlign`). See `ChartBlockProps`.
  */
 export type MarkdownChartOptions = Pick<
   ChartBlockProps,
@@ -35,6 +35,7 @@ export type MarkdownChartOptions = Pick<
   | 'downloadScale'
   | 'downloadBackground'
   | 'downloadExclude'
+  | 'titleAlign'
 >
 
 export type MarkdownProps = {

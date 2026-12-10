@@ -33,7 +33,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.9.0`        | before v1.9.1   | from **v1.9.0 to v1.9.1**           |
 | `package.json` says `1.9.1`        | before v1.9.2   | from **v1.9.1 to v1.9.2**           |
 | `package.json` says `1.9.2`        | before v1.9.3   | from **v1.9.2 to v1.9.3**           |
-| `package.json` says `1.9.3`        | v1.9.3 or later | **Since v1.9.3**                    |
+| `package.json` says `1.9.3`        | before v1.9.4   | from **v1.9.3 to v1.9.4**           |
+| `package.json` says `1.9.4`        | v1.9.4 or later | **Since v1.9.4**                    |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -487,12 +488,38 @@ copy of `markdown`, `chat-message` or `conversation` takes the `chart` prop
 since the hover target changed the markup. A browser test of the download takes
 `tests/png.ts`.
 
-## Since v1.9.3
+## v1.9.3 to v1.9.4
+
+No export or prop was removed or renamed. Three things change what existing code does:
+
+- **A chart block's title is centred.** It was at the start. Set `titleAlign="start"` on
+  `ChartBlock` (or `chart={{ titleAlign: 'start' }}` on `Conversation`, `ChatMessage` or
+  `Markdown`) to keep it there. A screenshot test of a chart block differs.
+- **The scatter plot's y title is up the side.** It was a line above the plot (with an 8px
+  gap under it) and is now a vertical title left of the y labels, reading bottom to top, with
+  the plot inset 20px for it. A test that looks for the title above the plot, or measures the
+  plot's left edge, finds it moved. A plot with no y title is not inset.
+- **The plot's left edge follows its labels.** In `ColumnChart`, `LineChart` and `ScatterChart`
+  the plot sits right of the widest y label: 30px (40px for a line and a scatter plot) when the
+  labels are short, as before, and further right when one is wider, so a test that sets wide
+  y labels and expects the old `30px`/`40px` finds more. The y labels are `whitespace-nowrap` and
+  sized by their own measure in place of `w-6` / `w-[34px]`. A chart with no key over it gains
+  8px at its top (`pt-2`).
+
+A copy of `chart-block` takes `spec.ts`, `types.ts` and `chart-block.tsx` for the `x` and `y`
+titles of a fence and `titleAlign`; a copy of `markdown` takes `types.ts`, which adds
+`titleAlign` to `MarkdownChartOptions`. A copy of `column-chart`, `line-chart`, `scatter-chart`
+or `heatmap` takes the whole file, since the markup changed, and with it `chart-kit`'s
+`axis-title.tsx`, `use-gutter.ts`, `label-probe.tsx`, `label-step.ts` and `index.ts` (all of
+`chart-kit` is simplest). A browser test of the axes takes `chart-kit.e2e.ts` and its
+**Wide axis labels** story.
+
+## Since v1.9.4
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.9.3**. At a release, give that section the
+code does, add it under **Since v1.9.4**. At a release, give that section the
 version it led to and start a new one.

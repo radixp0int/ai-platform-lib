@@ -12,6 +12,18 @@ export function labelStep(widest: number, pitch: number): number {
 }
 
 /**
+ * The pitch to give `labelStep` when the last label is not centred on its mark but
+ * set flush with the mark's far edge, so it stays inside the chart. One wider than
+ * its `mark` then hangs back over the marks before it by half the difference, and
+ * stands that much nearer the label before: the room each label needs grows by that
+ * much, so the pitch counts for less. `pitch` is `mark` and the gap after it.
+ */
+export function flushPitch(pitch: number, mark: number, widest: number): number {
+  const over = Math.max(0, widest - mark) / 2
+  return (pitch * (widest + SPACE)) / (widest + SPACE + over)
+}
+
+/**
  * Whether mark `c` of `n` is labelled when labels go `step` apart. The last
  * always is, so a label that would sit less than a full step before it is
  * left out rather than crowd it.

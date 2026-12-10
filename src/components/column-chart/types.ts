@@ -33,6 +33,10 @@ type ColumnChartBase = {
   ticks?: readonly number[]
   /** A gridline's value as the axis writes it. Default: the number as is. */
   format?: (value: number) => string
+  /** What the y axis measures, up its side and reading bottom to top, such as `Tickets closed`. */
+  yTitle?: string
+  /** What the columns stand for, centred under their labels, such as `Week`. */
+  xTitle?: string
   /**
    * A line over the columns, on the same axis: a running average, a target.
    * One value per column, from zero up. Drawn in `--color-ink-strong` unless it

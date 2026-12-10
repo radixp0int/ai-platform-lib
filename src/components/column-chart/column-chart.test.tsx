@@ -340,6 +340,90 @@ describe('ColumnChart drawn compact', () => {
   })
 })
 
+describe('ColumnChart axis labels', () => {
+  afterEach(() => vi.restoreAllMocks())
+  /** The widest label, drawn out of sight in a probe, laid out `width` wide; nothing else has a size. */
+  const probesAt = (width: number) =>
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.classList.contains('invisible') ? rect(width, 11) : rect(0, 0)
+    })
+  const foot = () => document.querySelector<HTMLElement>('[data-chart] > div[aria-hidden]')!
+
+  it('keeps its 30px for short y labels, the labels 6px clear of the plot', () => {
+    render(<ColumnChart label="Errors by type" labels={LABELS} series={SERIES} />)
+    expect(plot()).toHaveStyle({ marginLeft: '30px' })
+    expect(foot()).toHaveStyle({ marginLeft: '30px' })
+    expect(screen.getByText('6')).toHaveStyle({ left: '-30px', width: '24px' })
+  })
+
+  it('makes room for a y label wider than that, so it never runs into the plot', () => {
+    probesAt(40)
+    render(<ColumnChart label="Errors by type" labels={LABELS} series={SERIES} />)
+    // The widest label and the 6px gap before the plot.
+    expect(plot()).toHaveStyle({ marginLeft: '46px' })
+    expect(foot()).toHaveStyle({ marginLeft: '46px' })
+    expect(screen.getByText('6')).toHaveStyle({ left: '-46px', width: '40px' })
+    expect(screen.getByText('6')).toHaveClass('whitespace-nowrap')
+  })
+
+  it('keeps room over the plot for the top label when no key stands there', () => {
+    const root = () => document.querySelector('[data-chart]')
+    const { rerender } = render(
+      <ColumnChart
+        label="Errors by type"
+        labels={LABELS}
+        values={[3, 6, 2]}
+        describe={() => null}
+      />,
+    )
+    expect(root()).toHaveClass('pt-2')
+    // The key's gap is room enough.
+    rerender(<ColumnChart label="Errors by type" labels={LABELS} series={SERIES} />)
+    expect(root()).not.toHaveClass('pt-2')
+    rerender(<ColumnChart label="Errors by type" labels={LABELS} series={SERIES} legend={false} />)
+    expect(root()).toHaveClass('pt-2')
+  })
+})
+
+describe('ColumnChart axis titles', () => {
+  const draw = (titles: { xTitle?: string; yTitle?: string } = {}) =>
+    render(<ColumnChart label="Errors by type" labels={LABELS} series={SERIES} {...titles} />)
+  const foot = () => document.querySelector<HTMLElement>('[data-chart] > div[aria-hidden]')!
+
+  it('draws neither unless asked, and keeps the plot where it was', () => {
+    draw()
+    expect(plot()).toHaveStyle({ marginLeft: '30px' })
+    expect(foot().nextElementSibling).toBeNull()
+  })
+
+  it('stands the y title up the left edge, reading bottom to top, with the plot over for it', () => {
+    draw({ yTitle: 'Errors per day' })
+    const title = screen.getByText('Errors per day')
+    expect(title).toHaveClass('rotate-180', '[writing-mode:vertical-rl]')
+    // It takes 20px at the edge, which is the plot's 30px of labels and 20px back.
+    expect(title.parentElement).toHaveStyle({ left: '-50px' })
+    expect(plot()).toHaveStyle({ marginLeft: '50px' })
+    expect(foot()).toHaveStyle({ marginLeft: '50px' })
+    // The labels stay 6px clear of the plot.
+    expect(screen.getByText('6')).toHaveStyle({ left: '-30px', width: '24px' })
+  })
+
+  it('centres the x title under the labels, lined up with the plot', () => {
+    draw({ xTitle: 'Day of week' })
+    const title = screen.getByText('Day of week')
+    expect(title).toHaveClass('text-center')
+    expect(title).toHaveStyle({ marginLeft: '30px' })
+    expect(foot().nextElementSibling).toBe(title)
+  })
+
+  it('lines the x title up with the plot when both are given', () => {
+    draw({ xTitle: 'Day of week', yTitle: 'Errors per day' })
+    expect(screen.getByText('Day of week')).toHaveStyle({ marginLeft: '50px' })
+  })
+})
+
 describe('ColumnChart hover target', () => {
   const target = (label: string) => column(label) as HTMLElement
   const bar = (label: string) => column(label).firstElementChild as HTMLElement
