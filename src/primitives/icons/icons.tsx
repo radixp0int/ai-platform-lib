@@ -357,6 +357,20 @@ export const PencilIcon = (p: IconProps) => (
   </svg>
 )
 
+/** Content pushed out to the window's edges: content width "Wide". */
+export const WidenIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M2.5 5v14M21.5 5v14M11 12H5.5M8.5 9l-3 3 3 3M13 12h5.5M15.5 9l3 3-3 3" />
+  </svg>
+)
+
+/** Content drawn back to a centred column: content width "Standard". */
+export const NarrowIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 5v14M3 12h6M6.5 9l3 3-3 3M21 12h-6M17.5 9l-3 3 3 3" />
+  </svg>
+)
+
 /** New chat: a pen on the line it is about to write. */
 export const ComposeIcon = (p: IconProps) => (
   <svg {...base(p)}>

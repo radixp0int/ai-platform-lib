@@ -3,6 +3,7 @@ import { Omnibox } from '../../components/omnibox'
 import { RecordList } from '../../components/record-list'
 import { SectionCard } from '../../components/section-card'
 import { APP_NAME, DEMO_USER } from '../../fixtures/platform/user'
+import { wideAsk, wideColumn } from '../../lib/columns'
 import { Button, ButtonLink } from '../../primitives/button'
 import { DownloadButton } from '../../primitives/download-button'
 import { GlassDots, glassBand, glassBlue } from '../../primitives/glass-dots'
@@ -184,7 +185,9 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${glassBand}`}>
           <GlassDots reveal="waves" />
         </div>
-        <div className="relative mx-auto flex max-w-[720px] flex-col items-center gap-[18px] text-center">
+        <div
+          className={`relative mx-auto flex max-w-[720px] flex-col items-center gap-[18px] text-center ${wideAsk}`}
+        >
           <SectionLabel size="sm" tone="inherit" className="text-brand-200">
             Home
           </SectionLabel>
@@ -276,7 +279,9 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
           aria-label={area?.name ?? 'Overview'}
           className="!mt-0 outline-none"
         >
-          <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 pt-7 pb-18 max-md:px-4">
+          <div
+            className={`mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 pt-7 pb-18 max-md:px-4 ${wideColumn}`}
+          >
             {showSummary && (
               <div className="flex flex-wrap items-center gap-2">
                 {actions.map((a, i) => (

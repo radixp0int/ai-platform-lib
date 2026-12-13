@@ -3,6 +3,28 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.10.0 — 2026-12-13
+
+- **Content width, set once for every page:** Standard, which is as before, or Wide, which keeps
+  12px at the sides of a page in place of a centred column. The side menu stays as it is; only the
+  content's side margins go. It is in **Settings**, under Profile and look, which the account
+  menu's User settings opens from any page, and the chat has a button for it in its header.
+  **Components/Settings** (Content width, Content width button).
+- **What Wide does:** page columns lose their cap. The chat's thread and the box under it grow to
+  1760px with 20px at the sides; an answer's tables and charts take the column while its
+  paragraphs, lists, quotes and headings stop at 880px, and a question's bubble at 720px. The box
+  a new chat or the Overview opens with grows to 924px. Below 1024px there is little margin to
+  give back, so the chat's button is not drawn and Settings says so. The run canvas fills the
+  window already and does not change. **PageBand**, **PageSection**, **PageHeader**,
+  **Chat/Components/Conversation**.
+- **For your own pages:** `useContentWidth({ storageKey })` keeps the choice and sets
+  `data-content-width="wide"` on `<html>`; `brand/head.html` sets it before the first paint.
+  Add `wideColumn` to a centred column of your own, or use `pageContainer`, `threadColumn` and
+  `wideAsk`. `ContentWidthPicker` is the choice for a settings dialog, `ContentWidthToggle` the
+  button for a page, and `WidenIcon` and `NarrowIcon` are their icons. The widget's shadow root
+  does not see the attribute, so an embedded chat keeps its width.
+- **For forks:** see **v1.9.4 to v1.10.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.9.4 — 2026-12-10
 
 - **Axis titles on every chart with axes:** a heatmap, bars, lines and areas can name their axes,

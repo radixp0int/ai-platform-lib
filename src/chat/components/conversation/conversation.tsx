@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { threadColumn, wideAsk } from '../../../lib/columns'
 import { ScrollToBottomButton } from '../../../primitives/scroll-to-bottom-button'
 import { AssistantAvatar } from '../assistant-avatar'
 import { ChatMessage } from '../chat-message'
@@ -108,7 +109,7 @@ export function Conversation({
           ) : (
             <div
               ref={contentRef}
-              className={`mx-auto flex w-full max-w-3xl flex-col px-5 transition-all duration-500 ${
+              className={`${threadColumn} flex flex-col transition-all duration-500 ${
                 inChat ? 'py-6' : 'min-h-full'
               }`}
             >
@@ -142,7 +143,7 @@ export function Conversation({
                 </div>
               ) : (
                 /* my-auto centers when there is room, without clipping on short viewports */
-                <div className="my-auto py-8">
+                <div className={`mx-auto my-auto w-full py-8 ${wideAsk}`}>
                   {greeting}
                   <div className="mt-8 mb-8 flex flex-col gap-7">
                     {openingComposer}
@@ -169,7 +170,7 @@ export function Conversation({
       </div>
 
       {inChat && (
-        <div className="mx-auto w-full max-w-3xl px-5 pb-5 animate-fade-up">
+        <div className={`${threadColumn} pb-5 animate-fade-up`}>
           {notice && <div className="mb-2">{notice}</div>}
           <QueuedComposer {...composerProps} />
           {!notice && disclaimer && (

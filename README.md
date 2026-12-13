@@ -59,6 +59,11 @@ chat page only. There the ⋯ in the Chat panel’s heading opens it, and moves 
 the page’s header while that panel is shut (`useSideMenuHeadingShown`).
 Everywhere else the dialog is Profile and look.
 
+**Content width** (Standard or Wide) is in Profile and look, so the account menu
+reaches it from any page, and is set once for all of them. The chat also has a
+button for it, from 1024px up. The side menu stays; only the margins go. The run
+canvas fills the window already and does not change.
+
 ## Using it in an app
 
 The package is source-only; the app's Vite compiles it. Three entry points, so

@@ -9,6 +9,9 @@
 @import './brand.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Content width "Wide": columns give up their side margins. `useContentWidth`
+   sets the attribute on <html>; src/lib/columns.ts is what answers to it. */
+@custom-variant wide (&:where([data-content-width='wide'], [data-content-width='wide'] *));
 
 /* Tailwind colour names → the semantic tokens in brand.css.
    `inline` matters: it makes `bg-accent` compile to `var(--accent)` instead of

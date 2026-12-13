@@ -1,7 +1,6 @@
+import { pageContainer } from '../../lib/columns'
 import { IconTile } from '../../primitives/icon-tile'
 import type { PageSectionProps } from './types'
-
-const COLUMN = 'mx-auto w-full max-w-[1180px] px-8 max-md:px-4'
 
 /**
  * A titled stretch of a long page: a heading with a glyph, a line and actions,
@@ -15,7 +14,7 @@ export function PageSection({
   actions,
   banded = false,
   children,
-  columnClassName = COLUMN,
+  columnClassName = pageContainer,
 }: PageSectionProps) {
   return (
     <section

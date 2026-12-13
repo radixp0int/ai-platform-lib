@@ -175,6 +175,12 @@ its trigger.
 `SettingsDialog` takes its sections as data, each with its content and an
 optional reset, and can control the open one. `useThemeMode(options)` keeps the
 light, dark or match-system choice under the `storageKey` the host passes.
+
+`useContentWidth(options)` keeps Standard or Wide the same way and sets
+`data-content-width="wide"` on `<html>`. Columns answer through the `wide:`
+variant in `brand/tokens.css`, so nothing is passed down: add `wideColumn` to a
+centred column of your own. `ContentWidthPicker` is the choice for a settings
+dialog and `ContentWidthToggle` the button for a page, such as a chat.
 `Toaster` hosts notifications sent with `toast`, including actions and promise states.
 
 ## Workflows

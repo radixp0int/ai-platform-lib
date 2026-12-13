@@ -119,6 +119,7 @@ export * from './hooks/useStickToBottom'
 export * from './hooks/useWheelToHorizontal'
 
 // Settings — feature catalogue, persistence, palettes and highlight swatches
+export * from './lib/columns'
 export * from './lib/settings'
 
 // Overlay stacking, sizing, key names
