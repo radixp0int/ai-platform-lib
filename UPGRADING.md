@@ -12,29 +12,30 @@ of the three entry points at every merge to `main`.
 
 Take the first row that is true of your copy.
 
-| Your copy                          | Taken           | Do these sections                   |
-| ---------------------------------- | --------------- | ----------------------------------- |
-| `Select` takes `<option>` children | before 22 Oct   | all of them, from **Before 22 Oct** |
-| `SideMenu` takes `mode`            | before 23 Oct   | from **Before 23 Oct**              |
-| `src/components/filter-bar` exists | before 14 Nov   | from **Before 27 Oct**              |
-| `package.json` says `0.0.0`        | before v1.0.0   | from **14 to 29 Nov**               |
-| `package.json` says `1.0.0`        | before v1.1.0   | from **v1.0.0 to v1.1.0**           |
-| `package.json` says `1.1.0`        | before v1.2.0   | from **v1.1.0 to v1.2.0**           |
-| `package.json` says `1.2.0`        | before v1.3.0   | from **v1.2.0 to v1.3.0**           |
-| `package.json` says `1.3.0`        | before v1.4.0   | from **v1.3.0 to v1.4.0**           |
-| `package.json` says `1.4.0`        | before v1.5.0   | from **v1.4.0 to v1.5.0**           |
-| `package.json` says `1.5.0`        | before v1.5.1   | from **v1.5.0 to v1.5.1**           |
-| `package.json` says `1.5.1`        | before v1.5.2   | from **v1.5.1 to v1.5.2**           |
-| `package.json` says `1.5.2`        | before v1.6.0   | from **v1.5.2 to v1.6.0**           |
-| `package.json` says `1.6.0`        | before v1.7.0   | from **v1.6.0 to v1.7.0**           |
-| `package.json` says `1.7.0`        | before v1.8.0   | from **v1.7.0 to v1.8.0**           |
-| `package.json` says `1.8.0`        | before v1.8.1   | from **v1.8.0 to v1.8.1**           |
-| `package.json` says `1.8.1`        | before v1.9.0   | from **v1.8.1 to v1.9.0**           |
-| `package.json` says `1.9.0`        | before v1.9.1   | from **v1.9.0 to v1.9.1**           |
-| `package.json` says `1.9.1`        | before v1.9.2   | from **v1.9.1 to v1.9.2**           |
-| `package.json` says `1.9.2`        | before v1.9.3   | from **v1.9.2 to v1.9.3**           |
-| `package.json` says `1.9.3`        | before v1.9.4   | from **v1.9.3 to v1.9.4**           |
-| `package.json` says `1.9.4`        | v1.9.4 or later | **Since v1.9.4**                    |
+| Your copy                          | Taken            | Do these sections                   |
+| ---------------------------------- | ---------------- | ----------------------------------- |
+| `Select` takes `<option>` children | before 22 Oct    | all of them, from **Before 22 Oct** |
+| `SideMenu` takes `mode`            | before 23 Oct    | from **Before 23 Oct**              |
+| `src/components/filter-bar` exists | before 14 Nov    | from **Before 27 Oct**              |
+| `package.json` says `0.0.0`        | before v1.0.0    | from **14 to 29 Nov**               |
+| `package.json` says `1.0.0`        | before v1.1.0    | from **v1.0.0 to v1.1.0**           |
+| `package.json` says `1.1.0`        | before v1.2.0    | from **v1.1.0 to v1.2.0**           |
+| `package.json` says `1.2.0`        | before v1.3.0    | from **v1.2.0 to v1.3.0**           |
+| `package.json` says `1.3.0`        | before v1.4.0    | from **v1.3.0 to v1.4.0**           |
+| `package.json` says `1.4.0`        | before v1.5.0    | from **v1.4.0 to v1.5.0**           |
+| `package.json` says `1.5.0`        | before v1.5.1    | from **v1.5.0 to v1.5.1**           |
+| `package.json` says `1.5.1`        | before v1.5.2    | from **v1.5.1 to v1.5.2**           |
+| `package.json` says `1.5.2`        | before v1.6.0    | from **v1.5.2 to v1.6.0**           |
+| `package.json` says `1.6.0`        | before v1.7.0    | from **v1.6.0 to v1.7.0**           |
+| `package.json` says `1.7.0`        | before v1.8.0    | from **v1.7.0 to v1.8.0**           |
+| `package.json` says `1.8.0`        | before v1.8.1    | from **v1.8.0 to v1.8.1**           |
+| `package.json` says `1.8.1`        | before v1.9.0    | from **v1.8.1 to v1.9.0**           |
+| `package.json` says `1.9.0`        | before v1.9.1    | from **v1.9.0 to v1.9.1**           |
+| `package.json` says `1.9.1`        | before v1.9.2    | from **v1.9.1 to v1.9.2**           |
+| `package.json` says `1.9.2`        | before v1.9.3    | from **v1.9.2 to v1.9.3**           |
+| `package.json` says `1.9.3`        | before v1.9.4    | from **v1.9.3 to v1.9.4**           |
+| `package.json` says `1.9.4`        | before v1.10.0   | from **v1.9.4 to v1.10.0**          |
+| `package.json` says `1.10.0`       | v1.10.0 or later | **Since v1.10.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -514,12 +515,32 @@ or `heatmap` takes the whole file, since the markup changed, and with it `chart-
 `chart-kit` is simplest). A browser test of the axes takes `chart-kit.e2e.ts` and its
 **Wide axis labels** story.
 
-## Since v1.9.4
+## v1.9.4 to v1.10.0
+
+No export or prop was removed or renamed. Content width is new and starts at Standard, which
+looks as before. Three things to know:
+
+- **Columns answer to the content width.** `PageBand`, `PageSection`, `pageColumn` and the
+  chat's thread lose their cap under `data-content-width="wide"` on `<html>`. Nothing changes
+  until something sets it.
+- **A chat answer's width cap** is on the same element as before and reads the same in
+  Standard. Under Wide the answer takes the column and only its paragraphs, lists, quotes and
+  headings stop at 880px.
+- **`PalettePicker`'s cards** are drawn by a shared tile group. Each is still a `radio` named
+  by its label, now through `aria-labelledby`.
+
+A copy takes `brand/tokens.css` (the `wide` variant), `brand/head.html`, `lib/columns.ts`,
+`lib/settings` and `components/settings`, with `WidenIcon` and `NarrowIcon` from
+`primitives/icons`. For its pages to widen it also takes `components/page-header`,
+`components/page-section`, and `conversation` and `chat-message` from `chat/components`. Add
+`export * from './lib/columns'` to your barrel.
+
+## Since v1.10.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.9.4**. At a release, give that section the
+code does, add it under **Since v1.10.0**. At a release, give that section the
 version it led to and start a new one.

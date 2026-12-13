@@ -19,6 +19,11 @@ import { TurnTraceFailure, TurnTraceHandle, TurnTracePanel } from '../turn-trace
 import type { TurnTrace as Trace } from '../../engine/types'
 import type { ChatMessageLabels, ChatMessageProps } from './types'
 
+// Under Wide an answer takes the whole column, for its tables and charts, while
+// its sentences still stop at a line that can be read.
+const answerWidth =
+  'max-w-[68ch] wide:max-w-none wide:[&_:is(p,li,blockquote,h1,h2,h3,h4)]:max-w-[880px]'
+
 const LABELS: ChatMessageLabels = {
   stopped: 'Stopped',
   copyQuestion: 'Copy question',
@@ -93,7 +98,7 @@ export function ChatMessage({
           className={`${
             compact
               ? 'max-w-[85%] rounded-control rounded-br-xs bg-bubble px-3.5 py-2 text-sm leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble)'
-              : 'max-w-[78%] rounded-surface rounded-br-sm bg-bubble px-5 py-3 text-[15px] leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble)'
+              : 'max-w-[78%] rounded-surface rounded-br-sm bg-bubble px-5 py-3 text-[15px] leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble) wide:max-w-[min(78%,720px)]'
           }`}
         >
           {message.content}
@@ -158,11 +163,7 @@ export function ChatMessage({
 
         {message.content && (
           <div
-            className={
-              compact
-                ? 'max-w-[68ch] text-sm leading-[1.65] text-ink'
-                : 'max-w-[68ch] text-[15px] leading-[1.75] text-ink'
-            }
+            className={`${answerWidth} text-ink ${compact ? 'text-sm leading-[1.65]' : 'text-[15px] leading-[1.75]'}`}
           >
             <Markdown
               text={message.content}

@@ -1,5 +1,6 @@
 import {
   AnswerPreview,
+  ContentWidthPicker,
   FeatureToggles,
   HighlightPicker,
   PalettePicker,
@@ -60,7 +61,7 @@ export function DemoSettingsDialog({
           id: 'look',
           label: 'Profile and look',
           icon: <UserIcon />,
-          description: 'Your profile and how the chat looks.',
+          description: 'Your profile and how the app looks.',
           reset: { label: 'Reset appearance', onReset: demo.resetAppearance },
           content: (
             <div className="divide-y divide-line *:py-5 *:first:pt-0 *:last:pb-0">
@@ -70,6 +71,7 @@ export function DemoSettingsDialog({
                 <ProfileCard {...DEMO_USER} manageHref="#account" />
               </div>
               <ThemeModePicker value={demo.themeMode} onChange={demo.setThemeMode} />
+              <ContentWidthPicker value={demo.contentWidth} onChange={demo.setContentWidth} />
               {DEMO_APPEARANCE.palette.show && (
                 <PalettePicker
                   options={SHIPPED_PALETTES}

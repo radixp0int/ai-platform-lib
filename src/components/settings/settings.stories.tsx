@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { ContentWidth } from '../../lib/settings/content-width'
 import { SHIPPED_HIGHLIGHTS, SHIPPED_PALETTES } from '../../lib/settings/appearance'
 import type { ThemeMode } from '../../lib/settings/theme-mode'
 import type { FeatureCatalogue, FeatureFlags } from '../../lib/settings/types'
 import { Button } from '../../primitives/button'
 import { SlidersIcon, UserIcon } from '../../primitives/icons'
 import { AnswerPreview } from './answer-preview'
+import { ContentWidthPicker } from './content-width-picker'
+import { ContentWidthToggle } from './content-width-toggle'
 import { FeatureToggles } from './feature-toggles'
 import { HighlightPicker } from './highlight-picker'
 import { PalettePicker } from './palette-picker'
@@ -140,6 +143,24 @@ export const ThemeModeStory: Story = {
   render: function ThemeModeRender() {
     const [value, setValue] = useState<ThemeMode>('system')
     return <ThemeModePicker value={value} onChange={setValue} />
+  },
+}
+
+/** Set once, for every page. `useContentWidth` keeps it and applies it. */
+export const ContentWidthStory: Story = {
+  name: 'Content width',
+  render: function ContentWidthRender() {
+    const [value, setValue] = useState<ContentWidth>('standard')
+    return <ContentWidthPicker value={value} onChange={setValue} />
+  },
+}
+
+/** The same choice as one button, for a page where the room matters while you read. */
+export const ContentWidthButton: Story = {
+  name: 'Content width button',
+  render: function ContentWidthButtonRender() {
+    const [value, setValue] = useState<ContentWidth>('standard')
+    return <ContentWidthToggle value={value} onChange={setValue} />
   },
 }
 

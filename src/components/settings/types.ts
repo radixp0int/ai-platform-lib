@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import type { FeatureCatalogue, FeatureFlags } from '../../lib/settings/types'
 import type { HighlightOption, PaletteOption } from '../../lib/settings/appearance'
+import type { ContentWidth } from '../../lib/settings/content-width'
 import type { ThemeMode } from '../../lib/settings/theme-mode'
+import type { ButtonProps } from '../../primitives/button'
 
 /**
  * Copy for a section heading. Every settings control takes these so a tenant
@@ -49,6 +51,26 @@ export type HighlightPickerProps = SectionCopy & {
 export type ThemeModePickerProps = SectionCopy & {
   value: ThemeMode
   onChange: (mode: ThemeMode) => void
+}
+
+export type ContentWidthPickerProps = SectionCopy & {
+  value: ContentWidth
+  onChange: (width: ContentWidth) => void
+  /** Said under the tiles below 1024px, where there is little margin to give
+   *  back. `null` leaves it out. */
+  narrowNote?: ReactNode
+}
+
+export type ContentWidthToggleProps = Omit<
+  ButtonProps,
+  'children' | 'icon' | 'trailingIcon' | 'block' | 'value' | 'onChange' | 'aria-label'
+> & {
+  value: ContentWidth
+  onChange: (width: ContentWidth) => void
+  /** The button's name and tooltip while the width is Standard. */
+  widenLabel?: string
+  /** The button's name and tooltip while the width is Wide. */
+  narrowLabel?: string
 }
 
 export type ProfileCardProps = {

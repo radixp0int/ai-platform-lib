@@ -4,6 +4,11 @@ import {
   SHIPPED_PALETTES,
   usePaletteClass,
 } from '../../lib/settings/appearance'
+import {
+  CONTENT_WIDTH_KEY,
+  useContentWidth,
+  type ContentWidth,
+} from '../../lib/settings/content-width'
 import { useThemeMode, type ThemeMode } from '../../lib/settings/theme-mode'
 import { type FeatureCatalogue } from '../../lib/settings/types'
 import { useFeatureFlags, type FeatureFlagsValue } from '../../lib/settings/useFeatureFlags'
@@ -156,9 +161,13 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
   setThemeMode: (mode: ThemeMode) => void
   /** The mode as it resolves now — what the top bar's button shows. */
   dark: boolean
-  /** Appearance only: theme, palette and highlight. The feature flags have
-   *  their own `reset`, because the Settings dialog resets one section at a
-   *  time and a reset in one must not silently undo the other. */
+  /** Standard or Wide, for every page. The chat's button and the Settings
+   *  dialog are one setting. */
+  contentWidth: ContentWidth
+  setContentWidth: (width: ContentWidth) => void
+  /** Appearance only: theme, palette, highlight and content width. The feature
+   *  flags have their own `reset`, because the Settings dialog resets one section
+   *  at a time and a reset in one must not silently undo the other. */
   resetAppearance: () => void
 }
 
@@ -186,6 +195,9 @@ export function useDemoFeatureState(): DemoFeaturesValue {
   usePaletteClass(palette)
 
   const theme = useThemeMode({ storageKey: THEME_MODE_KEY })
+  const { width: contentWidth, setWidth: setContentWidth } = useContentWidth({
+    storageKey: CONTENT_WIDTH_KEY,
+  })
 
   return {
     ...features,
@@ -196,10 +208,13 @@ export function useDemoFeatureState(): DemoFeaturesValue {
     themeMode: theme.mode,
     setThemeMode: theme.setMode,
     dark: theme.dark,
+    contentWidth,
+    setContentWidth,
     resetAppearance: () => {
       theme.setMode('system')
       setPalette(DEFAULT_PALETTE)
       setHighlight(DEFAULT_HIGHLIGHT)
+      setContentWidth('standard')
     },
   }
 }
