@@ -35,7 +35,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.9.2`        | before v1.9.3    | from **v1.9.2 to v1.9.3**           |
 | `package.json` says `1.9.3`        | before v1.9.4    | from **v1.9.3 to v1.9.4**           |
 | `package.json` says `1.9.4`        | before v1.10.0   | from **v1.9.4 to v1.10.0**          |
-| `package.json` says `1.10.0`       | v1.10.0 or later | **Since v1.10.0**                   |
+| `package.json` says `1.10.0`       | before v1.10.1   | from **v1.10.0 to v1.10.1**         |
+| `package.json` says `1.10.1`       | v1.10.1 or later | **Since v1.10.1**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -535,12 +536,20 @@ A copy takes `brand/tokens.css` (the `wide` variant), `brand/head.html`, `lib/co
 `components/page-section`, and `conversation` and `chat-message` from `chat/components`. Add
 `export * from './lib/columns'` to your barrel.
 
-## Since v1.10.0
+## v1.10.0 to v1.10.1
+
+No export or prop was removed or renamed. Under Wide, pages keep 16px at their sides (it was
+12px) and the chat's column 24px (20px); Standard looks as before. A test that measures a Wide
+column against the window finds it 8px narrower. A copy takes `lib/columns.ts`. It has three new
+exports, `centredColumn`, `wideAnswer` and `wideBubble`, which `page-header`, `chat-message` and
+the Overview recipe now import, so take it whenever you take one of those.
+
+## Since v1.10.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.10.0**. At a release, give that section the
+code does, add it under **Since v1.10.1**. At a release, give that section the
 version it led to and start a new one.

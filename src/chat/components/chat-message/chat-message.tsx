@@ -5,6 +5,7 @@ import { IconButton } from '../../../primitives/icon-button'
 import { CopyButton } from '../../../primitives/copy-button'
 import { InlineTip } from '../../../primitives/inline-tip'
 import { useDismissableTip } from '../../../hooks/useDismissableTip'
+import { wideAnswer, wideBubble } from '../../../lib/columns'
 import { useUiSize } from '../../../lib/uiSize'
 import { AskedOverStrip } from '../asked-over'
 import { AssistantAvatar } from '../assistant-avatar'
@@ -19,10 +20,7 @@ import { TurnTraceFailure, TurnTraceHandle, TurnTracePanel } from '../turn-trace
 import type { TurnTrace as Trace } from '../../engine/types'
 import type { ChatMessageLabels, ChatMessageProps } from './types'
 
-// Under Wide an answer takes the whole column, for its tables and charts, while
-// its sentences still stop at a line that can be read.
-const answerWidth =
-  'max-w-[68ch] wide:max-w-none wide:[&_:is(p,li,blockquote,h1,h2,h3,h4)]:max-w-[880px]'
+const answerWidth = `max-w-[68ch] ${wideAnswer}`
 
 const LABELS: ChatMessageLabels = {
   stopped: 'Stopped',
@@ -98,7 +96,7 @@ export function ChatMessage({
           className={`${
             compact
               ? 'max-w-[85%] rounded-control rounded-br-xs bg-bubble px-3.5 py-2 text-sm leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble)'
-              : 'max-w-[78%] rounded-surface rounded-br-sm bg-bubble px-5 py-3 text-[15px] leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble) wide:max-w-[min(78%,720px)]'
+              : `max-w-[78%] rounded-surface rounded-br-sm bg-bubble px-5 py-3 text-[15px] leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble) ${wideBubble}`
           }`}
         >
           {message.content}
