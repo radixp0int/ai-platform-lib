@@ -3,6 +3,16 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.10.1 — 2026-12-14
+
+- **A little more room at the sides in Wide:** 4px more on each side. A page with a title band
+  keeps 16px (it was 12px), and the chat's thread and the box under it keep 24px (20px).
+  Standard does not change. **PageBand**, **PageSection**, **PageHeader**,
+  **Chat/Components/Conversation**.
+- **One file for Wide's measures:** `lib/columns` now also has `centredColumn`, which
+  `pageContainer`, `pageColumn` and the Overview start from, and `wideAnswer` and `wideBubble`,
+  which **Chat/Components/ChatMessage** uses. Nothing looks different for it.
+
 ## v1.10.0 — 2026-12-13
 
 - **Content width, set once for every page:** Standard, which is as before, or Wide, which keeps
