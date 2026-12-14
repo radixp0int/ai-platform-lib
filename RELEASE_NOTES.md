@@ -3,6 +3,11 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.10.2 — 2026-12-14
+
+- **The accordion's browser test no longer fails on a busy machine:** it now waits for the story
+  to finish its own clicks before it takes focus. No component changed. **Primitives/Accordion**.
+
 ## v1.10.1 — 2026-12-14
 
 - **A little more room at the sides in Wide:** 4px more on each side. A page with a title band
