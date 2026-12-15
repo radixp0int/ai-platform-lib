@@ -45,7 +45,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.13.0`       | before v1.13.1   | from **v1.13.0 to v1.13.1**         |
 | `package.json` says `1.13.1`       | before v1.14.0   | from **v1.13.1 to v1.14.0**         |
 | `package.json` says `1.14.0`       | before v1.15.0   | from **v1.14.0 to v1.15.0**         |
-| `package.json` says `1.15.0`       | v1.15.0 or later | **Since v1.15.0**                   |
+| `package.json` says `1.15.0`       | before v1.16.0   | from **v1.15.0 to v1.16.0**         |
+| `package.json` says `1.16.0`       | v1.16.0 or later | **Since v1.16.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -641,12 +642,23 @@ recent chats panel. A test of its own that looks at a story before its play func
   `conversation` and `chat-widget` folders, and `primitives/menu` and `primitives/popover`, which
   the panel now uses.
 
-## Since v1.15.0
+## v1.15.0 to v1.16.0
+
+- **One behaviour changed.** A `Link` with `target="_blank"` (any target but `_self`) is no longer
+  handed to `onNavigate` or to `NavigateProvider`; the browser opens it. If your router relied on
+  catching a new-tab link, handle it in the link's own `onClick`. `followLink` does the same.
+- **Nothing else has to change.** `Footer` is new and every prop is optional but `appName` and
+  `copyright`.
+- **A copy of the footer** takes the `footer` folder, the `glass-dots`, `icons`, `link`, `modal`
+  and `orb` primitives, `hooks/useMediaQuery`, and `lib/columns.ts` and `lib/navy.ts`. A copy of
+  `PageBand`, `ThreadHeader` or `TopBar` takes `lib/navy.ts` too; it holds the navy they share.
+
+## Since v1.16.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.15.0**. At a release, give that section the
+code does, add it under **Since v1.16.0**. At a release, give that section the
 version it led to and start a new one.

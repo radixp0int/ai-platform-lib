@@ -3,6 +3,27 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.16.0 — 2026-12-15
+
+- **A footer for the platform's pages:** `Footer` holds the small print, three or four help and
+  policy links, and the UI's and the API's builds. Give it `copyright` and `appName`; "All rights
+  reserved." is built in (`rights` words it, or `false` leaves it out). A link with a `modal` opens
+  a dialog in place, so **Support** can open its FAQs without leaving the page. Admin-only links,
+  such as **Status**, are the host's to add or leave out. **Components/Footer**.
+- **Compact on a smaller laptop or a tablet:** `density="auto"` is one row at or under
+  `compactMaxWidth` (1366px by default), with the mark, the small print, the builds and the links;
+  wider, it is two rows with the name and a hairline over the builds. `full` and `compact` fix it.
+- **Make it yours:** `tone` (navy `brand`, or `quiet`), `glass`, `mark` (your logo in place of
+  the orb) with `markSize`, `align` (`start` or `center`), `columnClassName` (the page's column,
+  and it follows the Wide content width), `linkUnderline` and `showDivider`.
+  **Components/Footer**.
+- **A link that opens a new tab stays out of your router:** a click on a link with
+  `target="_blank"` (or any target but `_self`) is no longer handed to `onNavigate` or to
+  `NavigateProvider`, so the browser opens the tab. `followLink` does the same on your own anchors.
+  **Primitives/Link**.
+- **No visual change:** the top bar, the page band, the chat's thread header and the footer now
+  share one definition of the navy (`lib/navy.ts`).
+
 ## v1.15.0 — 2026-12-15
 
 - **Show what was read but not cited:** mark a source `used: false` and the reference panel lists

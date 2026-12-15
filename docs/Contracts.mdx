@@ -136,8 +136,10 @@ implementation.
 No component imports a router. Anything that navigates takes an `href`, so
 open-in-new-tab and copy-link keep working, plus an optional `onNavigate(href,
 event)`. A host with a client-side router prevents the default there and pushes
-the route; a host without one passes nothing and gets ordinary links. The
-tenant switcher, pinned pages and the side menu all follow this.
+the route; a host without one passes nothing and gets ordinary links. A link
+with `target="_blank"` is never handed to `onNavigate`: it leaves the app, so
+the browser opens it. The tenant switcher, pinned pages, the side menu and the
+footer all follow this.
 
 ---
 
@@ -167,7 +169,7 @@ the subscription is torn down and, for the socket, a new run starts.
 Import `Link`, `ButtonLink`, and `NavigateProvider` from `ai-platform-lib`.
 Anchors keep their `href`; a plain click calls the supplied navigation handler.
 The host prevents the default action when it handles navigation. Modified clicks
-keep native browser behavior.
+and links with a `target` other than `_self` keep native browser behavior.
 
 `AccountMenu` accepts a user, action items, and an optional footer; choose its
 `avatar` or `row` trigger. `TenantSwitcher` accepts loaded tenant options and
@@ -185,6 +187,13 @@ button at the end of the panel's heading.
 a Details strip, and a body that lifts over its lower edge. `PageHeader`,
 `RecordList`, `DescriptionList`, and `StatTile` (without a `size`) keep an open
 layout through explicit class props; a `StatTile` with a `size` is a card.
+`Footer` is the foot of a page: the small print with its rights line, three or
+four links, and the UI's and the API's builds. A link takes an `href` like any
+other, or a `modal` that opens a dialog in place, so Support can open its FAQs.
+It knows nothing of who is signed in: a link for admins only, such as Status, is
+the host's to include or leave out. Under `density="auto"` it is one row at or
+under `compactMaxWidth` and two rows wider, and its column is `pageContainer`,
+so it follows the Wide content width with the page.
 `SideDialog` uses a native modal dialog for focus trapping and Escape.
 `SlideOver` owns keyboard focus inside a contained drawer and returns focus to
 its trigger.
