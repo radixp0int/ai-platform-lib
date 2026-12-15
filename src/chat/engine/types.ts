@@ -202,6 +202,14 @@ export type Message = {
   /** The backend's own id for this answer, handed back with feedback on it.
    *  Assistant messages only: a responder sends it as a `server-id` event. */
   serverId?: string
+  /**
+   * The reader's recorded verdict on this answer, drawn as a pressed thumb.
+   * Set it when a saved chat is loaded, from what was sent with `onFeedback`.
+   * The thumbs follow it whenever it changes, so a host can also clear a thumb
+   * its own dialog cancelled with `null`. Left out, the thumbs start unpressed
+   * and keep what the reader presses. Assistant messages only.
+   */
+  vote?: MessageFeedback['vote']
   role: 'user' | 'assistant'
   content: string
   thinking?: string

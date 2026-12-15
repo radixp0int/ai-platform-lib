@@ -44,6 +44,7 @@ export function Conversation({
   onRestoreScope,
   scopeUnit,
   onRetry,
+  onRegenerate,
   onFeedback,
   showActions = true,
   landing,
@@ -161,6 +162,7 @@ export function Conversation({
                         question={questionBefore(messages, i)?.content}
                         onFeedback={onFeedback}
                         onRetry={onRetry}
+                        onRegenerate={onRegenerate}
                         onFollowup={m.id === lastId ? submit : undefined}
                         busy={busy}
                         showActions={showActions}

@@ -18,6 +18,8 @@ type PanelProps = {
   profile: unknown
   onSubmit: (text: string) => void
   onFeedback?: unknown
+  onRetry: unknown
+  onRegenerate?: unknown
   filterMinSources?: number
   onSelectCitation: (id: number) => void
   onCloseCitation: () => void
@@ -216,6 +218,12 @@ describe('ChatWidget thread', () => {
     const onFeedback = vi.fn()
     setup({ onFeedback })
     expect(panel.onFeedback).toBe(onFeedback)
+  })
+
+  it('offers regenerate as the same ask-again that Retry runs', () => {
+    setup()
+    expect(panel.onRegenerate).toBeTypeOf('function')
+    expect(panel.onRegenerate).toBe(panel.onRetry)
   })
 
   it('hands the host’s filterMinSources to the panel', () => {

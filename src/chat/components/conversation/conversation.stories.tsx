@@ -40,6 +40,7 @@ function Live({ responder, hint }: { responder: Responder; hint?: string }) {
         onResume={chat.resume}
         onClearQueue={chat.clearQueue}
         onRetry={chat.retry}
+        onRegenerate={chat.retry}
         onFeedback={fn()}
         chain={chat.chain}
         suggestions={suggestions}
@@ -125,6 +126,7 @@ function Static({
           onResume={fn()}
           onClearQueue={fn()}
           onRetry={fn()}
+          onRegenerate={fn()}
           onFeedback={fn()}
           chain={{ state: null, start: fn(), add: fn(), run: fn(), cancel: fn() }}
           suggestions={suggestions}

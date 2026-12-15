@@ -222,6 +222,7 @@ export function ChatPage({
             onResume={chat.resume}
             onClearQueue={chat.clearQueue}
             onRetry={chat.retry}
+            onRegenerate={chat.retry}
             chain={chat.chain}
             features={{ suggestions: demo.flags.suggestions, queue: demo.flags.queue }}
             suggestions={CHAT_SUGGESTIONS.map((text) => ({ text }))}

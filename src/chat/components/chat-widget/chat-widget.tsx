@@ -333,6 +333,9 @@ export function ChatWidget({
                   chain={chain}
                   features={features}
                   onRetry={retry}
+                  // The widget runs its own chat, so regenerate asks the turn
+                  // again the way Retry does.
+                  onRegenerate={retry}
                   onFeedback={onFeedback}
                   onReset={newChat}
                   onToggleExpand={toggleExpand}

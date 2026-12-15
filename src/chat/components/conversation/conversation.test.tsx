@@ -451,6 +451,37 @@ describe('Conversation feedback', () => {
   })
 })
 
+describe('Conversation regenerate and recorded votes', () => {
+  const thread: Message[] = [
+    { id: 1, role: 'user', content: 'First?' },
+    { id: 2, role: 'assistant', content: 'One.', vote: 'down' },
+    { id: 3, role: 'user', content: 'Second?' },
+    { id: 4, role: 'assistant', content: 'Two.' },
+  ]
+
+  it('offers regenerate under each answer once the host can act on it, with that answer’s id', async () => {
+    const onRegenerate = vi.fn()
+    render(<Conversation {...props({ messages: thread, onRegenerate })} />)
+    const [first, second] = screen.getAllByRole('button', { name: 'Regenerate response' })
+    await userEvent.click(second)
+    await userEvent.click(first)
+    expect(onRegenerate.mock.calls).toEqual([[4], [2]])
+  })
+
+  it('draws no regenerate button without a handler', () => {
+    render(<Conversation {...props({ messages: thread })} />)
+    expect(screen.queryByRole('button', { name: 'Regenerate response' })).toBeNull()
+    expect(screen.getAllByRole('button', { name: 'Good response' })).toHaveLength(2)
+  })
+
+  it('shows the verdict each answer has on record', () => {
+    render(<Conversation {...props({ messages: thread })} />)
+    const [first, second] = screen.getAllByRole('button', { name: 'Poor response' })
+    expect(first).toHaveAttribute('aria-pressed', 'true')
+    expect(second).toHaveAttribute('aria-pressed', 'false')
+  })
+})
+
 describe('Conversation, with a conversation map', () => {
   const turns: Message[] = [1, 2, 3].flatMap((n) => [
     { id: n * 2 - 1, role: 'user', content: `Question ${n}` } as Message,

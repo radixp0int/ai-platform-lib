@@ -51,10 +51,36 @@ describe('ChatMessage, the row under an answer', () => {
   })
 
   it('offers copy, regenerate and a vote under a finished answer', () => {
-    render(<ChatMessage message={answer} />)
+    render(<ChatMessage message={answer} onRegenerate={() => {}} />)
     for (const name of ['Copy response', 'Regenerate response', 'Good response', 'Poor response']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
+  })
+
+  it('draws no regenerate button until the host can act on it, and keeps the rest', () => {
+    render(<ChatMessage message={answer} />)
+    expect(screen.queryByRole('button', { name: 'Regenerate response' })).toBeNull()
+    for (const name of ['Copy response', 'Good response', 'Poor response']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('hands the host the answer to regenerate, and waits while a turn is in flight', async () => {
+    const onRegenerate = vi.fn()
+    const { rerender } = render(<ChatMessage message={answer} onRegenerate={onRegenerate} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Regenerate response' }))
+    expect(onRegenerate).toHaveBeenCalledExactlyOnceWith(answer.id)
+
+    rerender(<ChatMessage message={answer} onRegenerate={onRegenerate} busy />)
+    const held = screen.getByRole('button', { name: 'Regenerate response' })
+    expect(held).toBeDisabled()
+    await userEvent.click(held)
+    expect(onRegenerate).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes regenerate away with the other buttons when actions are off', () => {
+    render(<ChatMessage message={answer} onRegenerate={() => {}} showActions={false} />)
+    expect(screen.queryByRole('button', { name: 'Regenerate response' })).toBeNull()
   })
 
   it('takes a vote back on a second press, and one vote at a time', async () => {
@@ -546,6 +572,7 @@ describe('ChatMessage, your own words', () => {
           goodResponse: 'Helpful',
           poorResponse: 'Not helpful',
         }}
+        onRegenerate={() => {}}
       />,
     )
     expect(screen.getByRole('button', { name: 'Copy answer' })).toBeInTheDocument()
@@ -560,7 +587,13 @@ describe('ChatMessage, your own words', () => {
   })
 
   it('keeps the library wording for whatever is left out', () => {
-    render(<ChatMessage message={answer} messageLabels={{ goodResponse: 'Helpful' }} />)
+    render(
+      <ChatMessage
+        message={answer}
+        messageLabels={{ goodResponse: 'Helpful' }}
+        onRegenerate={() => {}}
+      />,
+    )
     expect(screen.getByRole('button', { name: 'Helpful' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy response' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Regenerate response' })).toHaveAttribute(
@@ -722,6 +755,51 @@ describe('ChatMessage feedback', () => {
     render(<ChatMessage message={{ ...rated, serverId: undefined }} onFeedback={onFeedback} />)
     press('Poor response')
     expect(onFeedback.mock.calls[0][0].serverId).toBeUndefined()
+  })
+
+  const pressed = (name: string) =>
+    screen.getByRole('button', { name }).getAttribute('aria-pressed')
+
+  it('opens with the thumb on record already pressed', () => {
+    render(<ChatMessage message={{ ...rated, vote: 'down' }} />)
+    expect(pressed('Poor response')).toBe('true')
+    expect(pressed('Good response')).toBe('false')
+  })
+
+  it('opens with neither thumb pressed when there is no record, or a taken-back one', () => {
+    const { rerender } = render(<ChatMessage message={rated} />)
+    expect(pressed('Good response')).toBe('false')
+    rerender(<ChatMessage message={{ ...rated, vote: null }} />)
+    expect(pressed('Good response')).toBe('false')
+    expect(pressed('Poor response')).toBe('false')
+  })
+
+  it('shows a thumb pressed at once, and takes a recorded one back on a press', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={{ ...rated, vote: 'up' }} onFeedback={onFeedback} />)
+    press('Poor response')
+    expect(pressed('Poor response')).toBe('true')
+    expect(pressed('Good response')).toBe('false')
+    press('Poor response')
+    expect(pressed('Poor response')).toBe('false')
+    expect(onFeedback.mock.calls.map(([sent]) => sent.vote)).toEqual(['down', null])
+  })
+
+  it('follows the record when the host changes it, so a cancelled dialog can lift a thumb', () => {
+    const { rerender } = render(<ChatMessage message={rated} onFeedback={() => {}} />)
+    press('Poor response')
+    expect(pressed('Poor response')).toBe('true')
+    rerender(<ChatMessage message={{ ...rated, vote: null }} onFeedback={() => {}} />)
+    expect(pressed('Poor response')).toBe('false')
+    rerender(<ChatMessage message={{ ...rated, vote: 'up' }} onFeedback={() => {}} />)
+    expect(pressed('Good response')).toBe('true')
+  })
+
+  it('keeps what the reader pressed while the record says nothing new', () => {
+    const { rerender } = render(<ChatMessage message={rated} />)
+    press('Good response')
+    rerender(<ChatMessage message={{ ...rated, content: 'Five days, as of Monday.' }} />)
+    expect(pressed('Good response')).toBe('true')
   })
 })
 
