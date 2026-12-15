@@ -500,7 +500,7 @@
   --panel-solid-light: #ffffff;
   --ink-strong-light: #1c2733;
   --ink-light: #2d3943; /* ✔ body ink */
-  --ink-soft-light: #64727e; /* ✔ secondary ink */
+  --ink-soft-light: #5b6770; /* ✔ secondary ink: dark enough to read on tinted panels */
 
   /* Dark deliberately does NOT reuse --brand-950/-900 the way light reuses the
      brand ink. Those are the identity blue at full chroma, and a whole surface
@@ -571,7 +571,7 @@
   --panel-solid-light: #ffffff;
   --ink-strong-light: #1c2733;
   --ink-light: #2d3943;
-  --ink-soft-light: #64727e;
+  --ink-soft-light: #5b6770;
 
   --canvas-dark: #0a1828;
   --panel-dark: rgba(14, 34, 56, 0.55);
@@ -695,7 +695,7 @@
   --panel-solid-light: #ffffff;
   --ink-strong-light: #1c2733;
   --ink-light: #2d3943;
-  --ink-soft-light: #64727e;
+  --ink-soft-light: #5b6770;
 
   /* The neutrals carry a few degrees of blue rather than none: a true grey
      next to the blue links and chips above reads as a rendering fault, and at
