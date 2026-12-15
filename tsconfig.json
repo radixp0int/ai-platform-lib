@@ -34,6 +34,7 @@
     ".storybook",
     "vite.config.ts",
     "playwright.config.ts",
+    "playwright.a11y.config.ts",
     "vitest.config.ts"
   ]
 }

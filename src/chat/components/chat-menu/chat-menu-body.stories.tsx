@@ -4,6 +4,7 @@ import { fn, userEvent, within } from 'storybook/test'
 import { useInfinitePages } from '../../../components/load-more'
 import { createChatPages, type ChatPagesOptions } from '../../fixtures/pagedChats'
 import { recentChats } from '../../fixtures/recentChats'
+import { waitForFirstChats } from '../../fixtures/waitForFirstChats'
 import { ChatMenuBody } from './chat-menu-body'
 
 const meta = {
@@ -40,6 +41,12 @@ export const NotInset: Story = { args: { inset: false } }
 /** Recent starts folded; these stories open it, since it is what they show. */
 const openRecent: Story['play'] = async ({ canvasElement }) => {
   await userEvent.click(within(canvasElement).getByRole('button', { name: /^Recent/ }))
+}
+
+/** For the paged stories: open Recent and wait for its first page. */
+const openPagedRecent: Story['play'] = async (context) => {
+  await openRecent(context)
+  await waitForFirstChats(context.canvasElement)
 }
 
 const noop = () => {}
@@ -87,7 +94,7 @@ function PagedMenu({ pages }: { pages?: ChatPagesOptions }) {
  */
 export const LoadsOnScroll: Story = {
   render: () => <PagedMenu />,
-  play: openRecent,
+  play: openPagedRecent,
 }
 
 const FAIL_ON_PAGE_TWO = { failOnce: 2 }
@@ -95,5 +102,5 @@ const FAIL_ON_PAGE_TWO = { failOnce: 2 }
 /** The second page fails once. Scrolling leaves it alone; Retry fetches it. */
 export const FailsThenRecovers: Story = {
   render: () => <PagedMenu pages={FAIL_ON_PAGE_TWO} />,
-  play: openRecent,
+  play: openPagedRecent,
 }

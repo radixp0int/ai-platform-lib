@@ -3,6 +3,16 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.10.4 — 2026-12-14
+
+- **Accessibility is now measured on every pull request:** `npm run test:a11y` opens every story in
+  light and dark mode and reports what the Accessibility panel finds under WCAG 2.0 and 2.1, levels A
+  and AA. CI runs it on pull requests and on `main`, and shows the counts in the run's summary. It
+  only reports: findings do not fail a run. It covers every module.
+- **Stories with paged chats finish on their chats:** five stories of **Chat/Components/Chat menu
+  body** and **Chat/Components/RecentChatsPanel** now wait for the first page, so the Accessibility
+  panel checks the list and not its placeholders.
+
 ## v1.10.3 — 2026-12-14
 
 - **Secondary text is easier to read in light mode:** the secondary grey is darker (`#64727e` is now
