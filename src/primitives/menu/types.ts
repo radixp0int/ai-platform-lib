@@ -16,6 +16,9 @@ export type MenuItemProps = {
   trailing?: ReactNode
   onSelect: () => void
   disabled?: boolean
+  /** Given either way, the item is one choice of several: it reads as checked
+   *  or not, and a checked one shows a tick. */
+  checked?: boolean
   /** `danger` for an entry that removes or discards something. */
   tone?: 'default' | 'danger'
   className?: string

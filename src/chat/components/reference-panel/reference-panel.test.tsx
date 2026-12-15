@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UiSizeProvider } from '../../../lib/uiSize'
 import type { Source } from '../../engine/types'
@@ -98,7 +99,7 @@ describe('ReferencePanel', () => {
         <ReferencePanel sources={many(2)} activeId={1} onSelect={() => {}} onClose={() => {}} />
       </UiSizeProvider>,
     )
-    expect(screen.getAllByText('Doc 1')[0]).toHaveClass('text-[13px]')
+    expect(screen.getAllByText('Doc 1')[0]).toHaveClass('text-ui-small')
   })
 
   it('scrolls the body to the top when a reference opens with nothing marked', () => {
@@ -318,5 +319,152 @@ describe('ReferencePanel original', () => {
       />,
     )
     expect(screen.getByText('Body of document 1.')).toBeInTheDocument()
+  })
+})
+
+describe('ReferencePanel sources that were not used', () => {
+  // 1 and 2 are cited, 3 and 4 were only read.
+  const mixed = [source(1), source(2), source(3, { used: false }), source(4, { used: false })]
+  const pills = () => screen.getAllByRole('tab').map((tab) => tab.textContent)
+
+  // The panel is controlled, so the filter needs a host that moves it.
+  function Host({ start = 1, sources = mixed }: { start?: number; sources?: Source[] }) {
+    const [active, setActive] = useState(start)
+    return (
+      <>
+        <button type="button" onClick={() => setActive(3)}>
+          Cite 3
+        </button>
+        <ReferencePanel
+          sources={sources}
+          activeId={active}
+          onSelect={setActive}
+          onClose={() => {}}
+          filterMinSources={0}
+        />
+      </>
+    )
+  }
+
+  const filterBy = async (name: RegExp) => {
+    await userEvent.click(screen.getByRole('button', { name: 'Filter references' }))
+    await userEvent.click(screen.getByRole('menuitemradio', { name }))
+  }
+
+  it('lists them with the rest, dashed and named as not used', () => {
+    setup({ sources: mixed, activeId: 1 })
+    expect(pills()).toEqual(['1', '2', '3, not used', '4, not used'])
+    expect(screen.getByRole('tab', { name: /^3\b.*not used$/ })).toHaveClass('border-dashed')
+    expect(screen.getByRole('tab', { name: '2' })).not.toHaveClass('border-dashed')
+    expect(frame()).toHaveAccessibleName('Reference 1: Doc 1')
+  })
+
+  it('says so for the one being read', () => {
+    setup({ sources: mixed, activeId: 3 })
+    expect(frame()).toHaveAccessibleName('Reference 3: Doc 3 (not used)')
+  })
+
+  it('has no filter unless there are both kinds', () => {
+    const { unmount } = setup({ filterMinSources: 0 })
+    expect(screen.queryByRole('button', { name: 'Filter references' })).not.toBeInTheDocument()
+    unmount()
+    setup({
+      sources: [source(1, { used: false }), source(2, { used: false })],
+      activeId: 1,
+      filterMinSources: 0,
+    })
+    expect(screen.queryByRole('button', { name: 'Filter references' })).not.toBeInTheDocument()
+  })
+
+  it('has no filter unless the host asks for one', () => {
+    for (const filterMinSources of [undefined, null]) {
+      const { unmount } = setup({ sources: mixed, activeId: 1, filterMinSources })
+      expect(screen.queryByRole('button', { name: 'Filter references' })).not.toBeInTheDocument()
+      expect(pills()).toHaveLength(4)
+      unmount()
+    }
+  })
+
+  it('hides the filter on a list shorter than the host asks for', () => {
+    const view = (filterMinSources: number) => (
+      <ReferencePanel
+        sources={mixed}
+        activeId={1}
+        onSelect={() => {}}
+        onClose={() => {}}
+        filterMinSources={filterMinSources}
+      />
+    )
+    const button = () => screen.queryByRole('button', { name: 'Filter references' })
+    const { rerender } = render(view(5))
+    expect(button()).not.toBeInTheDocument()
+    expect(pills()).toHaveLength(4)
+    rerender(view(4))
+    expect(button()).toBeInTheDocument()
+  })
+
+  it('lists everything again if the button goes while a filter is on', async () => {
+    const view = (filterMinSources: number) => (
+      <ReferencePanel
+        sources={mixed}
+        activeId={1}
+        onSelect={() => {}}
+        onClose={() => {}}
+        filterMinSources={filterMinSources}
+      />
+    )
+    const { rerender } = render(view(0))
+    await filterBy(/^Used · 2/)
+    expect(pills()).toHaveLength(2)
+    rerender(view(5))
+    expect(pills()).toHaveLength(4)
+  })
+
+  it('narrows the list, moves to the first one left, and steps only through those', async () => {
+    render(<Host />)
+    await filterBy(/^Not used · 2/)
+    expect(pills()).toEqual(['3, not used', '4, not used'])
+    expect(frame()).toHaveAccessibleName('Reference 3: Doc 3 (not used)')
+    expect(screen.getByRole('button', { name: 'Previous reference' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Next reference' }))
+    expect(frame()).toHaveAccessibleName('Reference 4: Doc 4 (not used)')
+    expect(screen.getByRole('button', { name: 'Next reference' })).toBeDisabled()
+
+    await filterBy(/^Used · 2/)
+    expect(pills()).toEqual(['1', '2'])
+    expect(frame()).toHaveAccessibleName('Reference 1: Doc 1')
+  })
+
+  it('stays on the one being read when the filter keeps it', async () => {
+    render(<Host start={2} />)
+    await filterBy(/^Used · 2/)
+    expect(frame()).toHaveAccessibleName('Reference 2: Doc 2')
+  })
+
+  it('ticks the choice in force', async () => {
+    render(<Host />)
+    await filterBy(/^Used · 2/)
+    await userEvent.click(screen.getByRole('button', { name: 'Filter references' }))
+    expect(screen.getByRole('menuitemradio', { name: /^Used · 2/ })).toBeChecked()
+    expect(screen.getByRole('menuitemradio', { name: /^All · 4/ })).not.toBeChecked()
+  })
+
+  it('brings the whole list back when a hidden one is opened from outside', async () => {
+    render(<Host />)
+    await filterBy(/^Used · 2/)
+    await userEvent.click(screen.getByRole('button', { name: 'Cite 3' }))
+    expect(pills()).toEqual(['1', '2', '3, not used', '4, not used'])
+    // And stays back on the next step, rather than hiding 3 again.
+    await userEvent.click(screen.getByRole('button', { name: 'Previous reference' }))
+    expect(pills()).toHaveLength(4)
+  })
+
+  it('keeps the menu’s keys from the panel behind it', async () => {
+    const { onSelect, onClose } = setup({ sources: mixed, activeId: 2, filterMinSources: 0 })
+    await userEvent.click(screen.getByRole('button', { name: 'Filter references' }))
+    await userEvent.keyboard('{ArrowRight}{Escape}')
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(onSelect).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
   })
 })

@@ -13,10 +13,13 @@ export function Menu({ className = '', onKeyDown, children, ...rest }: MenuProps
     onKeyDown?.(event)
     if (event.defaultPrevented) return
     const items = [
-      ...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)'),
+      ...event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)'),
     ]
     if (items.length === 0) return
-    const at = items.indexOf(document.activeElement as HTMLElement)
+    // The menu's own root, not the page: inside a shadow root (the chat widget)
+    // the page only knows that the host has focus.
+    const tree = event.currentTarget.getRootNode() as Document | ShadowRoot
+    const at = items.indexOf(tree.activeElement as HTMLElement)
     const next =
       event.key === 'ArrowDown'
         ? items[(at + 1) % items.length]

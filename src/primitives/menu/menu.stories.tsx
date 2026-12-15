@@ -70,6 +70,18 @@ export const LabelsOnly: Story = {
   ),
 }
 
+/** Given `checked`, the items are one choice of several and the current one is ticked. */
+export const Choices: Story = {
+  render: () => (
+    <div className="w-56 rounded-surface border border-line bg-panel-solid p-2">
+      <Menu aria-label="Show">
+        <MenuItem label="All" checked onSelect={fn()} />
+        <MenuItem label="Unread" checked={false} onSelect={fn()} />
+      </Menu>
+    </div>
+  ),
+}
+
 /** `MenuSeparator` sets a destructive item apart from the rest. */
 export const WithSeparator: Story = {
   render: () => (

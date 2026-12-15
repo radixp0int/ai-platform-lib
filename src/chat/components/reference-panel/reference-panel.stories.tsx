@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { highlights, sources } from '../../fixtures/chat'
+import { highlights, readSources, sources } from '../../fixtures/chat'
 import type { Source } from '../../engine/types'
 import { DocumentPreview } from '../../../components/document-preview'
 import {
@@ -11,13 +11,19 @@ import {
 import type { ReferenceOriginalProps } from './types'
 import { ReferencePanel } from './reference-panel'
 
-const MANY: Source[] = Array.from({ length: 24 }, (_, i) => ({
-  id: i + 1,
-  title: `Working paper ${i + 1}`,
-  fileType: 'PDF',
-  pageCount: 3 + (i % 9),
-  markdown: `## Working paper ${i + 1}\n\nOne of 24 generated references, for exercising the pill rail and arrow-key navigation across a long list.`,
-}))
+const generated = (length: number): Source[] =>
+  Array.from({ length }, (_, i) => ({
+    id: i + 1,
+    title: `Working paper ${i + 1}`,
+    fileType: 'PDF',
+    pageCount: 3 + (i % 9),
+    markdown: `## Working paper ${i + 1}\n\nOne of ${length} generated references, for exercising the pill rail and arrow-key navigation across a long list.`,
+  }))
+
+const MANY = generated(24)
+
+// The first three and every eighth are cited: 28 used, 172 only read.
+const TWO_HUNDRED = generated(200).map((s) => ({ ...s, used: s.id <= 3 || s.id % 8 === 0 }))
 
 const renderOriginal = ({ source, ...view }: ReferenceOriginalProps) =>
   source.fileType === 'PDF' ? (
@@ -59,6 +65,20 @@ type Story = StoryObj<typeof meta>
 export const WithHighlights: Story = {}
 
 export const ManyReferences: Story = { args: { sources: MANY, activeId: 12, highlights: [] } }
+
+/**
+ * References 4 to 6 are marked `used: false`: read while answering, but not
+ * cited. Their numbers are dashed. `filterMinSources` asks for the button at the
+ * end of the rail, which lists all, the used ones or the others.
+ */
+export const ReadButNotCited: Story = {
+  args: { sources: [...sources, ...readSources], filterMinSources: 2 },
+}
+
+/** The same at 200, to see the rail, the jump box and the filter at a large size. */
+export const TwoHundredReferences: Story = {
+  args: { sources: TWO_HUNDRED, highlights: [], filterMinSources: 10 },
+}
 
 /** The mobile widget slide-over: close becomes a back button. */
 export const BackButton: Story = { args: { backLabel: 'Back to chat' } }

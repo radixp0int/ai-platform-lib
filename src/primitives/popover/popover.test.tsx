@@ -161,45 +161,45 @@ describe('Popover dismissal', () => {
   })
 })
 
-describe('Popover focus', () => {
-  // A host that opens and closes the panel the way a real one does, with
-  // controls before and after the anchor so Tab has somewhere to go.
-  function Toggle({ children }: { children?: ReactNode }) {
-    const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
-    const [open, setOpen] = useState(false)
-    return (
-      <>
-        <button type="button">Before</button>
-        <button type="button" ref={setAnchor} onClick={() => setOpen((was) => !was)}>
-          Anchor
-        </button>
-        <button type="button">After</button>
-        <Popover
-          anchor={anchor}
-          open={open}
-          onClose={() => setOpen(false)}
-          label="Tenants"
-          width={200}
-        >
-          {children ?? (
-            <>
-              <button type="button">First</button>
-              <button type="button" tabIndex={-1}>
-                Skipped
-              </button>
-              <button type="button" disabled>
-                Disabled
-              </button>
-              <button type="button" onClick={() => setOpen(false)}>
-                Last
-              </button>
-            </>
-          )}
-        </Popover>
-      </>
-    )
-  }
+// A host that opens and closes the panel the way a real one does, with
+// controls before and after the anchor so Tab has somewhere to go.
+function Toggle({ children }: { children?: ReactNode }) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button">Before</button>
+      <button type="button" ref={setAnchor} onClick={() => setOpen((was) => !was)}>
+        Anchor
+      </button>
+      <button type="button">After</button>
+      <Popover
+        anchor={anchor}
+        open={open}
+        onClose={() => setOpen(false)}
+        label="Tenants"
+        width={200}
+      >
+        {children ?? (
+          <>
+            <button type="button">First</button>
+            <button type="button" tabIndex={-1}>
+              Skipped
+            </button>
+            <button type="button" disabled>
+              Disabled
+            </button>
+            <button type="button" onClick={() => setOpen(false)}>
+              Last
+            </button>
+          </>
+        )}
+      </Popover>
+    </>
+  )
+}
 
+describe('Popover focus', () => {
   const button = (name: string) => screen.getByRole('button', { name })
   const openIt = () => {
     button('Anchor').focus()
@@ -283,5 +283,58 @@ describe('Popover focus', () => {
     button('After').focus()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(button('After')).toHaveFocus()
+  })
+})
+
+describe('Popover in a shadow root', () => {
+  // The chat widget: there `document.activeElement` is only ever the host.
+  function setup(children?: ReactNode) {
+    const host = document.body.appendChild(document.createElement('div'))
+    const shadow = host.attachShadow({ mode: 'open' })
+    const container = shadow.appendChild(document.createElement('div'))
+    const view = render(<Toggle>{children}</Toggle>, { container, baseElement: host })
+    const button = (name: string) =>
+      [...shadow.querySelectorAll('button')].find((b) => b.textContent === name)!
+    const openIt = () => {
+      button('Anchor').focus()
+      fireEvent.click(button('Anchor'))
+    }
+    const done = () => {
+      view.unmount()
+      host.remove()
+    }
+    return { shadow, button, openIt, done }
+  }
+
+  it('gives focus back to the anchor when a choice inside closes it', () => {
+    const { shadow, button, openIt, done } = setup()
+    openIt()
+    expect(shadow.activeElement).toBe(button('First'))
+    button('Last').focus()
+    fireEvent.click(button('Last'))
+    expect(shadow.activeElement).toBe(button('Anchor'))
+    done()
+  })
+
+  it('does the same when a child took focus itself', () => {
+    const { shadow, button, openIt, done } = setup(
+      <button type="button" autoFocus>
+        Mine
+      </button>,
+    )
+    openIt()
+    expect(shadow.activeElement).toBe(button('Mine'))
+    fireEvent.keyDown(button('Mine'), { key: 'Tab' })
+    expect(shadow.activeElement).toBe(button('Anchor'))
+    done()
+  })
+
+  it('leaves focus where a press outside put it', () => {
+    const { shadow, button, openIt, done } = setup()
+    openIt()
+    fireEvent.mouseDown(button('After'))
+    button('After').focus()
+    expect(shadow.activeElement).toBe(button('After'))
+    done()
   })
 })

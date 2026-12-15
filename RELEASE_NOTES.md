@@ -3,6 +3,30 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.15.0 — 2026-12-15
+
+- **Show what was read but not cited:** mark a source `used: false` and the reference panel lists
+  it with the rest, with a dashed outline. The pills under the answer and **Copy with citations**
+  list the cited ones only. **Chat/Components/ReferencePanel**, **ChatMessage**.
+- **A filter for long lists:** give `filterMinSources` a number, on `ReferencePanel` or in the
+  widget's content, and a list with both kinds and at least that many sources gets a button after
+  the numbers: all, used only or not used only. Left out, or `null`, there is no button.
+  **Chat/Components/ReferencePanel**, **ChatWidget**.
+- **From your backend:** send these in the same `sources` event, each with a reference number of
+  its own. A source without `used` counts as used, so what you send today looks as it did. An
+  answer that cites none of them has no pills, so its panel can't be opened. **Docs / Contracts**.
+- **The same rule for your own lists:** `citedSources(sources)` and `isCited(source)` are exported
+  with the chat.
+- **Long reference lists:** the chosen number now stops clear of the fade at the end of the row,
+  and a three-digit number fits its box in the panel's header. **Chat/Components/ReferencePanel**.
+- **A menu of choices:** give each `MenuItem` `checked` and it reads as one of several, with a
+  tick on the current one. **Primitives/Menu**.
+- **Keyboard in the chat widget’s menus:** inside a shadow root, Down went back to the first item
+  every time, and closing a popover by choosing in it dropped focus. A menu now steps on from the
+  item that has focus, and focus returns to the button. **Primitives/Menu**, **Popover**,
+  **ChatWidget**.
+- **For forks:** see **v1.14.0 to v1.15.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.14.0 — 2026-12-15
 
 - **The pages around a session:** `SignInErrorScreen`, `SignedOutScreen` and `SigningOutScreen`

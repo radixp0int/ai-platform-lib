@@ -724,3 +724,42 @@ describe('ChatMessage feedback', () => {
     expect(onFeedback.mock.calls[0][0].serverId).toBeUndefined()
   })
 })
+
+describe('ChatMessage, with sources that were read but not cited', () => {
+  const read: Source = { id: 3, title: 'Old policy', markdown: 'One approval.', used: false }
+  const all = [...SOURCES, read]
+  const cited: Message = { ...answer, content: 'Two approvals [1].', sources: all }
+
+  it('lists only the cited ones under the answer, and hands the panel all of them', async () => {
+    const onCite = vi.fn()
+    render(
+      <CitationsProvider value={onCite}>
+        <ChatMessage message={cited} />
+      </CitationsProvider>,
+    )
+    expect(screen.queryByRole('button', { name: /Old policy/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Pricing/ }))
+    expect(onCite).toHaveBeenLastCalledWith(all, 2, undefined)
+  })
+
+  it('has no pills, tip or choice of copy when nothing is cited', () => {
+    render(<ChatMessage message={{ ...cited, sources: [read] }} showSourceTip />)
+    expect(screen.queryByRole('button', { name: /Old policy/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy response' })).not.toHaveAttribute(
+      'aria-haspopup',
+    )
+  })
+
+  it('leaves them out of a copy with citations', () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    render(<ChatMessage message={cited} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy response' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy with citations' }))
+    expect(writeText).toHaveBeenCalledWith(
+      'Two approvals [1].\n\nSources:\n[1] Policy\n[2] Pricing',
+    )
+    Reflect.deleteProperty(navigator, 'clipboard')
+  })
+})

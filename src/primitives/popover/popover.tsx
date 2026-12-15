@@ -19,6 +19,10 @@ function tabbables(root: HTMLElement): HTMLElement[] {
   )
 }
 
+/** What has focus in `el`'s own tree. Inside a shadow root (the chat widget)
+ *  the page only knows that the host has it. */
+const focused = (el: Node) => (el.getRootNode() as Document | ShadowRoot).activeElement
+
 /** The anchor, or the first control inside it when it is only a wrapper. */
 function focusAnchor(anchor: HTMLElement | null) {
   if (!anchor) return
@@ -85,9 +89,9 @@ export function Popover({
     return () => window.removeEventListener('resize', place)
   }, [open, anchor, width, align])
 
-  // Whether focus was last inside the panel. Kept from `focusin`, which does
-  // not fire when the focused control is removed with the panel, so a close
-  // that takes focus with it still reads as "had focus".
+  // Whether focus was last inside the panel. Kept from the open and from
+  // `focusin`, neither of which runs when the focused control is removed with
+  // the panel, so a close that takes focus with it still reads as "had focus".
   const hadFocus = useRef(false)
 
   useEffect(() => {
@@ -103,8 +107,9 @@ export function Popover({
       onClose()
       focusAnchor(anchor)
     }
+    // The path, not the target: from a shadow root the target is only its host.
     const onFocusIn = (event: FocusEvent) => {
-      hadFocus.current = !!panelRef.current?.contains(event.target as Node)
+      hadFocus.current = !!panelRef.current && event.composedPath().includes(panelRef.current)
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
@@ -121,9 +126,9 @@ export function Popover({
   useEffect(() => {
     const panel = panelRef.current
     if (!open || !layer || !placed || !panel) return
-    if (panel.contains(document.activeElement)) return
-    ;(tabbables(panel)[0] ?? panel).focus()
-    hadFocus.current = panel.contains(document.activeElement)
+    // A child with `autoFocus` has it already.
+    if (!panel.contains(focused(panel))) (tabbables(panel)[0] ?? panel).focus()
+    hadFocus.current = panel.contains(focused(panel))
   }, [open, layer, placed])
 
   // Back out on close, but only from nowhere: a press on another control
@@ -139,7 +144,7 @@ export function Popover({
     if (event.key !== 'Tab' || event.defaultPrevented) return
     const panel = event.currentTarget
     const items = tabbables(panel)
-    const active = document.activeElement
+    const active = focused(panel)
     const leaving = event.shiftKey
       ? active === panel || active === items[0]
       : items.length === 0 || active === items[items.length - 1]

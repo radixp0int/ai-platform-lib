@@ -44,7 +44,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.12.0`       | before v1.13.0   | from **v1.12.0 to v1.13.0**         |
 | `package.json` says `1.13.0`       | before v1.13.1   | from **v1.13.0 to v1.13.1**         |
 | `package.json` says `1.13.1`       | before v1.14.0   | from **v1.13.1 to v1.14.0**         |
-| `package.json` says `1.14.0`       | v1.14.0 or later | **Since v1.14.0**                   |
+| `package.json` says `1.14.0`       | before v1.15.0   | from **v1.14.0 to v1.15.0**         |
+| `package.json` says `1.15.0`       | v1.15.0 or later | **Since v1.15.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -631,12 +632,21 @@ recent chats panel. A test of its own that looks at a story before its play func
   takes `components/status-screen`, `primitives/progress-line`, `primitives/copy-button`,
   `primitives/icon-button` and `primitives/icons`.
 
-## Since v1.14.0
+## v1.14.0 to v1.15.0
+
+- **Nothing has to change.** `Source.used`, `filterMinSources` and `MenuItem`'s `checked` are
+  optional. Without `filterMinSources` the reference panel has no filter button.
+- **A copy of the chat** takes the `reference-panel` folder (two new files, `filter.ts` and
+  `source-filter.tsx`), `chat/engine/citations.ts` and `types.ts`, the `chat-message`,
+  `conversation` and `chat-widget` folders, and `primitives/menu` and `primitives/popover`, which
+  the panel now uses.
+
+## Since v1.15.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.14.0**. At a release, give that section the
+code does, add it under **Since v1.15.0**. At a release, give that section the
 version it led to and start a new one.
