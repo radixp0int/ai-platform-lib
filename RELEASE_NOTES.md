@@ -3,6 +3,27 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.17.0 — 2026-12-15
+
+- **A notice for the whole platform:** `PlatformBanner` runs edge to edge above the top bar, one
+  line tall, for a release, a maintenance window, an incident or the all-clear. Give it a `tone`, a
+  `label` that names the kind in words, the message, a `when` and one `action`: a link, which can
+  open a new tab, or a button. Add `onDismiss` for a × and leave it off for an incident. `info` is
+  the one tone with glass; the others are flat, and in dark mode every tone is a tint of the panel
+  with an edge along the bottom. It holds no copy and no clock, and the host remembers who closed
+  it. **Components/Platform banner**.
+- **A four-point sparkle:** `SparklesIcon`, for something new. `SparkleIcon`, the burst of rays,
+  is unchanged. **Primitives/Icons**.
+- **A smaller button:** `Button`, `ButtonLink` and `AdaptiveButton` take `size="xs"`, 28px, for a
+  strip that is itself one line tall. **Primitives/Button**.
+- **A × on a solid colour:** `IconButton` takes `inverse`, white in light mode and the usual ghost
+  in dark. **Primitives/IconButton**.
+- **One glyph, one role and one × for every notice:** `Alert`, `Notice` and the new banner share
+  the glyph of each tone, the `alert` or `status` role it is announced with, the tag that names a
+  state and the dismiss button. They look and sound as they did. **Primitives/Alert**,
+  **Notice**.
+- **For forks:** see **v1.16.0 to v1.17.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.16.0 — 2026-12-15
 
 - **A footer for the platform's pages:** `Footer` holds the small print, three or four help and

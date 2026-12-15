@@ -52,6 +52,18 @@ export const Shapes: Story = {
 
 export const Active: Story = { args: { active: true } }
 
+/** For a button on a solid colour, such as a banner's ×: white in light mode, a ghost in dark. */
+export const Inverse: Story = {
+  args: { inverse: true },
+  decorators: [
+    (Story) => (
+      <div className="inline-flex rounded-surface bg-brand-600 p-2 dark:bg-panel-solid">
+        {Story()}
+      </div>
+    ),
+  ],
+}
+
 export const Disabled: Story = { args: { disabled: true } }
 
 /** A table's trailing row controls — `sm` + `rounded`, the DataTable default. */

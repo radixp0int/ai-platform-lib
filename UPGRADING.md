@@ -46,7 +46,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.13.1`       | before v1.14.0   | from **v1.13.1 to v1.14.0**         |
 | `package.json` says `1.14.0`       | before v1.15.0   | from **v1.14.0 to v1.15.0**         |
 | `package.json` says `1.15.0`       | before v1.16.0   | from **v1.15.0 to v1.16.0**         |
-| `package.json` says `1.16.0`       | v1.16.0 or later | **Since v1.16.0**                   |
+| `package.json` says `1.16.0`       | before v1.17.0   | from **v1.16.0 to v1.17.0**         |
+| `package.json` says `1.17.0`       | v1.17.0 or later | **Since v1.17.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -653,12 +654,22 @@ recent chats panel. A test of its own that looks at a story before its play func
   and `orb` primitives, `hooks/useMediaQuery`, and `lib/columns.ts` and `lib/navy.ts`. A copy of
   `PageBand`, `ThreadHeader` or `TopBar` takes `lib/navy.ts` too; it holds the navy they share.
 
-## Since v1.16.0
+## v1.16.0 to v1.17.0
+
+- **Nothing has to change.** `PlatformBanner`, `SparklesIcon`, `Button size="xs"` and
+  `IconButton inverse` are optional. Nothing that exists changes how it looks.
+- **A copy of the banner** takes the `components/platform-banner` folder, and with it
+  `primitives/alert` (the new `tone.tsx`), `primitives/icon-button` (the new `dismiss-button.tsx`
+  and `inverse`), `primitives/button` (`xs`) and `primitives/link`. A copy that only has `Alert`
+  or `Notice` takes `primitives/alert` and `primitives/icon-button`, because they now share
+  `tone.tsx` and `dismiss-button.tsx`.
+
+## Since v1.17.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.16.0**. At a release, give that section the
+code does, add it under **Since v1.17.0**. At a release, give that section the
 version it led to and start a new one.

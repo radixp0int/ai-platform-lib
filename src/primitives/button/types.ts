@@ -9,7 +9,7 @@ export type ButtonVariant =
   | 'destructive'
   | 'inverse'
   | 'inverse-solid'
-export type ButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 export type AdaptiveButtonCollapse = 'sm' | 'md' | 'lg'
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
