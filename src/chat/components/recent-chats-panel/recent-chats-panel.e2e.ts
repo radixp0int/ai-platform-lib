@@ -47,13 +47,18 @@ const scrollToEnd = (page: Page) => panel(page).evaluate((el) => el.scrollTo(0, 
 const loadingMore = (page: Page) =>
   panel(page).getByRole('status').filter({ hasText: 'Loading more…' })
 
+// These stories' play function ends once the first page is in, and the list
+// then fetches on by itself. The tests drive the clock from before that, so
+// they start while it is still running.
+const EARLY = { whilePlaying: true }
+
 test.describe('RecentChatsPanel paging', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install()
   })
 
   test('shows placeholders until the first ten chats arrive', async ({ story, page }) => {
-    await story.open('chat-components-recentchatspanel--loads-on-scroll')
+    await story.open('chat-components-recentchatspanel--loads-on-scroll', {}, EARLY)
     await expect(panel(page).getByRole('status')).toHaveText('Loading recent chats…')
     await expect(chats(page)).toHaveCount(0)
     await page.clock.runFor(600)
@@ -65,7 +70,7 @@ test.describe('RecentChatsPanel paging', () => {
     story,
     page,
   }) => {
-    await story.open('chat-components-recentchatspanel--loads-on-scroll')
+    await story.open('chat-components-recentchatspanel--loads-on-scroll', {}, EARLY)
     await page.clock.runFor(600)
     for (const count of [20, 30, 40, 47]) {
       await scrollToEnd(page)
@@ -82,7 +87,7 @@ test.describe('RecentChatsPanel paging', () => {
     story,
     page,
   }) => {
-    await story.open('chat-components-recentchatspanel--fails-then-recovers')
+    await story.open('chat-components-recentchatspanel--fails-then-recovers', {}, EARLY)
     await page.clock.runFor(600)
     await expect(chats(page)).toHaveCount(10)
     await expect(loadingMore(page)).toBeAttached()

@@ -3,6 +3,13 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.13.1 — 2026-12-14
+
+- **Browser tests no longer race a story’s own script:** `story.open` now waits for a story’s play
+  function to finish before the test starts. A test could take focus from under it and fail, which
+  the v1.10.2 change did not fully stop. No component changed. **Primitives/Accordion**,
+  **Chat/Components/Chat menu body**, **Chat/Components/RecentChatsPanel**.
+
 ## v1.13.0 — 2026-12-14
 
 - **Send a thumb to your backend:** pass `onFeedback` to `Conversation`, `ChatMessage` or the
