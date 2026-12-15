@@ -320,16 +320,23 @@
   }
 }
 
-/* Workflow edge state: opaque, contrast-checked on the lane surface. */
-:root {
-  --workflow-edge-done: #0069aa;
-  --workflow-edge-active: #004c97;
+/* Workflow edge state: opaque, contrast-checked on the lane surface. Done and
+   active follow the palette's ramp, so they need brand.css's theme selectors:
+   a var() is resolved where it is declared. */
+:root,
+:host,
+[class*='chat-theme'],
+[data-chat-theme] {
+  --workflow-edge-done: var(--brand-500);
+  --workflow-edge-active: var(--brand-600);
   --workflow-edge-pending: #6e7882;
   --workflow-edge-skipped: #828b93;
 }
-.dark {
-  --workflow-edge-done: #7dabdb;
-  --workflow-edge-active: #aecbe9;
+.dark,
+:host(.dark),
+.dark :is([class*='chat-theme'], [data-chat-theme]) {
+  --workflow-edge-done: var(--brand-300);
+  --workflow-edge-active: var(--brand-200);
   --workflow-edge-pending: #93a5b6;
   --workflow-edge-skipped: #6f8296;
 }

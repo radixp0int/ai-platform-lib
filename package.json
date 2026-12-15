@@ -1,6 +1,6 @@
 {
   "name": "ai-platform-lib",
-  "version": "1.10.4",
+  "version": "1.11.0",
   "private": true,
   "description": "The AI platform's component library: brand, primitives, components and recipes, with chat and workflows as their own areas. Source-only; each app's Vite compiles it. One Storybook shows all of it.",
   "type": "module",
@@ -36,6 +36,7 @@
     "test:e2e:stories": "playwright test tests",
     "test:e2e:ui": "playwright test --ui",
     "test:a11y": "playwright test -c playwright.a11y.config.ts",
+    "test:contrast": "playwright test tests/palette-contrast.e2e.ts",
     "serve-storybook": "node scripts/serve-storybook.mjs"
   },
   "dependencies": {

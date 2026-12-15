@@ -15,20 +15,23 @@ export function PalettePicker({
   options,
   value,
   onChange,
-  title = 'Dark palette',
-  description = 'Light mode looks the same with each. They change how much colour the dark page carries.',
+  title = 'Palette',
+  description = 'The colour of the app. Each card shows the palette on a dark page.',
 }: PalettePickerProps) {
   if (options.length === 0) return null
   const active = options.find((o) => o.id === value)
+  // Three to a row would strand a fourth card: four go in one row, or two by
+  // two where the picker is narrow.
+  const columns = options.length === 4 ? 'grid-cols-2 @md:grid-cols-4' : 'grid-cols-3'
 
   return (
-    <section>
+    <section className="@container">
       <SectionHeading title={title} description={description} />
       <TileRadioGroup
         label={title}
         value={value}
         onChange={onChange}
-        className="mt-3 grid-cols-3"
+        className={`mt-3 ${columns}`}
         options={options.map(({ id, label, canvas, panel, action }) => ({
           id,
           label,

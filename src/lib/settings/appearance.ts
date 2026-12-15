@@ -8,8 +8,8 @@ import { useEffect } from 'react'
  * read from the cascade: a tile has to show a theme that is NOT the one
  * currently applied, so a `var()` would resolve every tile to the same colour.
  *
- * Dark values in both colour modes on purpose — the shipped themes are
- * near-identical in light, and a light preview would be identical tiles.
+ * Dark values in both colour modes on purpose — Navy, Deep and Graphite are
+ * near-identical in light, and light previews of them would be identical tiles.
  */
 export type PaletteOption = {
   /** The `chat-theme-<id>` class in brand.css. */
@@ -29,7 +29,7 @@ const EMBER_ACTION = '#ef6a00'
  *  subset — a tenant that has bought one brand offers one. */
 export const SHIPPED_PALETTES: PaletteOption[] = [
   {
-    id: 'default',
+    id: 'navy',
     label: 'Navy',
     hint: 'The brand navy, calmed down so the page reads dark rather than blue.',
     canvas: '#04172a',
@@ -50,6 +50,14 @@ export const SHIPPED_PALETTES: PaletteOption[] = [
     hint: 'Near-neutral charcoal. In dark, the colour goes to the send button, not the page.',
     canvas: '#0f1214',
     panel: '#16191c',
+    action: EMBER_ACTION,
+  },
+  {
+    id: 'indigo',
+    label: 'Indigo',
+    hint: 'A violet blue, in light and dark.',
+    canvas: '#0f0f26',
+    panel: '#1a1a3c',
     action: EMBER_ACTION,
   },
 ]

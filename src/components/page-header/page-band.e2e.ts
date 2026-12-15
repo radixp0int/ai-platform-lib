@@ -137,7 +137,7 @@ test.describe('PageBand', () => {
     expect(initial[1]).toBeLessThan(initial[0] / 10)
     await page.waitForTimeout(500)
     expect(await pixels()).toEqual(initial)
-    for (const palette of ['default', 'classic', 'deep', 'graphite'] as const) {
+    for (const palette of ['navy', 'deep', 'graphite', 'indigo'] as const) {
       await story.open('components-page-band--default', { mode: 'dark', palette })
       expect(
         await page

@@ -19,7 +19,7 @@ test.describe('Settings', () => {
 
   test('the palette picker is a radio group, one choice at a time', async ({ story, page }) => {
     await story.open('components-settings--palette')
-    const group = page.getByRole('radiogroup', { name: 'Dark palette' })
+    const group = page.getByRole('radiogroup', { name: 'Palette' })
     await group.getByRole('radio', { name: 'Graphite' }).click()
     await expect(group.getByRole('radio', { name: 'Graphite' })).toBeChecked()
     await expect(group.getByRole('radio', { name: 'Navy' })).not.toBeChecked()

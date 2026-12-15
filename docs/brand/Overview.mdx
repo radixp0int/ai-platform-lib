@@ -42,28 +42,30 @@ The one exception is the chat widget. `mountWidget` renders into a shadow root
 and takes its palette class as an option, because a host page's classes cannot
 cross the shadow boundary.
 
-## The four palettes
+## The palettes
 
-| Palette                                          | Identity                                                              |
-| ------------------------------------------------ | --------------------------------------------------------------------- |
-| `chat-theme-default` (also the no-class default) | `#004c97` blue, `#ef6a00` orange, near-white canvas                   |
-| `chat-theme-classic`                             | The palette the library first shipped with: same blue, lighter orange |
-| `chat-theme-deep`                                | Deep navy, `#084d77` / `#001e33`, same orange                         |
-| `chat-theme-graphite`                            | The default's blue on a near-neutral `#0f1214` charcoal in dark       |
+| Palette                                       | Identity                                                 |
+| --------------------------------------------- | -------------------------------------------------------- |
+| `chat-theme-navy` (also the no-class default) | `#004c97` blue, `#ef6a00` orange, near-white canvas      |
+| `chat-theme-deep`                             | Deep navy, `#084d77` / `#001e33`, same orange            |
+| `chat-theme-graphite`                         | Navy's blue on a near-neutral `#0f1214` charcoal in dark |
+| `chat-theme-indigo`                           | Violet blue, `#4243a4` / `#0f0f26`, same orange          |
 
-They differ mostly in **dark**. Light is near-identical across `default` and
-`graphite` by design. What separates the dark modes is how much colour the dark
-field carries:
+`navy`, `deep` and `graphite` differ mostly in **dark**, and light is
+near-identical across `navy` and `graphite` by design. `indigo` has its own
+ramp, so it changes light mode too. In dark, what separates the
+palettes is the hue and how much colour the field carries:
 
-| Palette    | Dark canvas | Chroma  | Reads as                                      |
-| ---------- | ----------- | ------- | --------------------------------------------- |
-| `default`  | `#04172a`   | `0.046` | Navy, but calm enough to sit behind content   |
-| `deep`     | `#001e33`   | `0.054` | Deeper and cooler, pure white headings        |
-| `graphite` | `#0f1214`   | `0.006` | Effectively neutral, the darkest of the three |
+| Palette    | Dark canvas | Chroma  | Reads as                                    |
+| ---------- | ----------- | ------- | ------------------------------------------- |
+| `navy`     | `#04172a`   | `0.046` | Navy, but calm enough to sit behind content |
+| `deep`     | `#001e33`   | `0.054` | Deeper and cooler, pure white headings      |
+| `graphite` | `#0f1214`   | `0.006` | Effectively neutral, the darkest            |
+| `indigo`   | `#0f0f26`   | `0.046` | Violet blue, as much colour as Navy         |
 
 ## What each colour means
 
-> One blue carries the product. Warmth is spent in a few places, deliberately.
+> One brand hue carries the product. Warmth is spent in a few places, deliberately.
 
 | Token                           | Where it is used                                                                                      | Rule                                                                                                                                     |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -105,6 +107,8 @@ Copy the commented **TEMPLATE** block at the end of `brand.css`, rename
 derives from them. Then add it to `PALETTES` in `.storybook/preview.tsx` to get
 it on the toolbar, and to `SHIPPED_PALETTES` in
 `src/lib/settings/appearance.ts` if viewers should be able to pick it.
+`npm run test:contrast` then measures its colour pairs with the others', in
+light and dark.
 
 One step is easy to miss: `--accent-500` is every solid accent fill and keeps
 your exact brand value, while `--accent-700` is the accent used as _text_ on

@@ -39,7 +39,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.10.1`       | before v1.10.2   | from **v1.10.1 to v1.10.2**         |
 | `package.json` says `1.10.2`       | before v1.10.3   | from **v1.10.2 to v1.10.3**         |
 | `package.json` says `1.10.3`       | before v1.10.4   | from **v1.10.3 to v1.10.4**         |
-| `package.json` says `1.10.4`       | v1.10.4 or later | **Since v1.10.4**                   |
+| `package.json` says `1.10.4`       | before v1.11.0   | from **v1.10.4 to v1.11.0**         |
+| `package.json` says `1.11.0`       | v1.11.0 or later | **Since v1.11.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -565,12 +566,34 @@ Nothing to change in code that uses the library. A copy that wants the accessibi
 `tests/built-storybook.ts`, the `test:a11y` script and the `accessibility` job in `ci.yml`. A copy
 that takes the paged chat stories also takes `src/chat/fixtures/waitForFirstChats.ts`.
 
-## Since v1.10.4
+## v1.10.4 to v1.11.0
+
+The palettes are now `navy`, `deep`, `graphite` and `indigo`.
+
+- **`default` is renamed `navy`.** Change `chat-theme-default` to `chat-theme-navy`,
+  `data-chat-theme="default"` to `"navy"`, and a palette id of `'default'` to `'navy'`. A palette a
+  viewer had stored as `default` falls back to Navy by itself.
+- **`classic` is removed.** Choose `navy`, which has the same blue. A copy that needs Classic keeps
+  its block from the old `brand.css` in its own stylesheet. Either old class still draws Navy,
+  because Navy is also what `:root` holds.
+- **`indigo` is new.** A copy takes `brand/brand.css`, `brand/head.html`,
+  `lib/settings/appearance.ts` and `components/settings/palette-picker/`. An app that keeps its own
+  list of allowed palette ids adds it, to offer it.
+- **The palette picker is titled "Palette"** (it was "Dark palette"), with a new description. A test
+  that finds the group by its name needs the new one, and `title` still sets your own.
+- **Workflow lines follow the palette.** `--workflow-edge-done` and `--workflow-edge-active` in
+  `brand/tokens.css` now read the brand ramp, on the same selectors as the theme's own tokens. A copy
+  takes `brand/tokens.css`. To keep fixed colours, declare the two yourself after it, on those
+  selectors.
+- **A contrast test.** A copy that wants it takes `tests/palette-contrast.e2e.ts`, `tests/story.ts`,
+  the `test:contrast` script and the contrast step of the `accessibility` job in `ci.yml`.
+
+## Since v1.11.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.10.4**. At a release, give that section the
+code does, add it under **Since v1.11.0**. At a release, give that section the
 version it led to and start a new one.
