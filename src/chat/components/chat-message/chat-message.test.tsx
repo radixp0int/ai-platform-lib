@@ -691,3 +691,36 @@ describe('ChatMessage copy', () => {
     expect(writeText).toHaveBeenCalledWith(cited.content)
   })
 })
+
+describe('ChatMessage feedback', () => {
+  const rated: Message = { id: 2, serverId: 'resp_1', role: 'assistant', content: 'Five days.' }
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+  it('hands over the answer’s id, the question, the answer and the vote', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={rated} question="How long?" onFeedback={onFeedback} />)
+    press('Good response')
+    expect(onFeedback).toHaveBeenCalledExactlyOnceWith({
+      serverId: 'resp_1',
+      vote: 'up',
+      question: 'How long?',
+      answer: 'Five days.',
+    })
+  })
+
+  it('reports a change of mind, and a vote taken back', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={rated} onFeedback={onFeedback} />)
+    press('Good response')
+    press('Poor response')
+    press('Poor response')
+    expect(onFeedback.mock.calls.map(([sent]) => sent.vote)).toEqual(['up', 'down', null])
+  })
+
+  it('still reports an answer the backend gave no id', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={{ ...rated, serverId: undefined }} onFeedback={onFeedback} />)
+    press('Poor response')
+    expect(onFeedback.mock.calls[0][0].serverId).toBeUndefined()
+  })
+})

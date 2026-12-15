@@ -225,6 +225,7 @@ const question: Message = {
 
 const answer: Message = {
   id: 2,
+  serverId: 'resp_8f42c19b',
   role: 'assistant',
   content: answerMarkdown,
   thinking:

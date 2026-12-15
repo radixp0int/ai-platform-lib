@@ -87,6 +87,7 @@ export function createWsResponder(
     // Push queue bridging socket callbacks to the pull-based generator.
     const queue: ChatEvent[] = []
     let finished = false
+    let named = false
     let wake = () => {}
     const push = (...events: ChatEvent[]) => {
       queue.push(...events)
@@ -103,6 +104,12 @@ export function createWsResponder(
         event = JSON.parse(msg.data as string) as WSEvent
       } catch {
         return
+      }
+      // Every event of a response carries its id: hand it over once, ahead of
+      // the first, to go back with feedback on the answer.
+      if (!named && event.streamId) {
+        named = true
+        push({ type: 'server-id', serverId: event.streamId })
       }
       push(...translate(event))
       // summary and fatal error both end the response.

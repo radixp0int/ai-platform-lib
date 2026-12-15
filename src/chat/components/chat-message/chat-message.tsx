@@ -19,7 +19,7 @@ import { ThinkingBlock } from '../thinking-block'
 import { ToolCallChip } from '../tool-call-chip'
 import { withCitations, withoutCitations } from './citation-text'
 import { TurnTraceFailure, TurnTraceHandle, TurnTracePanel } from '../turn-trace'
-import type { Source, TurnTrace as Trace } from '../../engine/types'
+import type { MessageFeedback, Source, TurnTrace as Trace } from '../../engine/types'
 import type { ChatMessageLabels, ChatMessageProps } from './types'
 
 const answerWidth = `max-w-[68ch] ${wideAnswer}`
@@ -48,6 +48,8 @@ export function ChatMessage({
   onFollowup,
   onRetry,
   busy,
+  onFeedback,
+  question,
   showActions = true,
   scopeChips,
   onRestoreScope,
@@ -235,6 +237,16 @@ export function ChatMessage({
               sources={message.sources}
               trace={message.trace}
               buttons={showActions}
+              onVote={
+                onFeedback &&
+                ((vote) =>
+                  onFeedback({
+                    serverId: message.serverId,
+                    vote,
+                    question,
+                    answer: message.content,
+                  }))
+              }
               labels={text}
               traceLabels={traceLabels}
             />
@@ -253,6 +265,7 @@ function ActionRow({
   sources,
   trace,
   buttons,
+  onVote,
   labels,
   traceLabels,
 }: {
@@ -261,11 +274,18 @@ function ActionRow({
   trace?: Trace
   /** Copy, regenerate and the vote. The turn's details show either way. */
   buttons: boolean
+  onVote?: (vote: MessageFeedback['vote']) => void
   labels: ChatMessageLabels
   traceLabels?: ChatMessageProps['traceLabels']
 }) {
   const compact = useUiSize() === 'compact'
-  const [vote, setVote] = useState<'up' | 'down' | null>(null)
+  const [vote, setVote] = useState<MessageFeedback['vote']>(null)
+  // Pressing the thumb that is already down takes it back.
+  const press = (thumb: 'up' | 'down') => {
+    const next = vote === thumb ? null : thumb
+    setVote(next)
+    onVote?.(next)
+  }
   // Held here rather than inside TurnTrace so the handle can sit at the row's
   // right edge while its panel expands full-width underneath.
   const [traceOpen, setTraceOpen] = useState(false)
@@ -319,7 +339,7 @@ function ActionRow({
               shape="rounded"
               size={actionSize}
               active={vote === 'up'}
-              onClick={() => setVote(vote === 'up' ? null : 'up')}
+              onClick={() => press('up')}
               aria-label={labels.goodResponse}
               aria-pressed={vote === 'up'}
               title={labels.goodResponse}
@@ -330,7 +350,7 @@ function ActionRow({
               shape="rounded"
               size={actionSize}
               active={vote === 'down'}
-              onClick={() => setVote(vote === 'down' ? null : 'down')}
+              onClick={() => press('down')}
               aria-label={labels.poorResponse}
               aria-pressed={vote === 'down'}
               title={labels.poorResponse}

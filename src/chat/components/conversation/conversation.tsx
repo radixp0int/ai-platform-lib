@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { threadColumn, wideAsk } from '../../../lib/columns'
 import { ScrollToBottomButton } from '../../../primitives/scroll-to-bottom-button'
+import { questionBefore } from '../../engine/thread'
 import { AssistantAvatar } from '../assistant-avatar'
 import { ChatMessage } from '../chat-message'
 import { useGhostPrompt } from '../composer'
@@ -34,6 +35,7 @@ export function Conversation({
   onRestoreScope,
   scopeUnit,
   onRetry,
+  onFeedback,
   showActions = true,
   landing,
   notice,
@@ -117,10 +119,12 @@ export function Conversation({
                 <ConversationSkeleton label={loadingLabel} />
               ) : inChat ? (
                 <div className="flex flex-col gap-7">
-                  {messages.map((m) => (
+                  {messages.map((m, i) => (
                     <ChatMessage
                       key={m.id}
                       message={m}
+                      question={questionBefore(messages, i)?.content}
+                      onFeedback={onFeedback}
                       onRetry={onRetry}
                       onFollowup={m.id === lastId ? submit : undefined}
                       busy={busy}

@@ -17,11 +17,13 @@ import type {
   AskedOverScope,
   Highlight,
   Message,
+  MessageFeedback,
   SidePanel,
   Source,
   ScopeUnit,
 } from '../../../engine/types'
 import { ChatMessage } from '../../chat-message'
+import { questionBefore } from '../../../engine/thread'
 import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
 import { ReferencePanel } from '../../reference-panel'
 
@@ -45,6 +47,7 @@ type WidgetPanelProps = QueueControls & {
   onSelectCitation: (id: number) => void
   onCloseCitation: () => void
   onRetry: (id: number) => void
+  onFeedback?: (feedback: MessageFeedback) => void
   onReset: () => void
   onToggleExpand: () => void
   onMinimize: () => void
@@ -68,6 +71,7 @@ export function WidgetPanel({
   onSelectCitation,
   onCloseCitation,
   onRetry,
+  onFeedback,
   onReset,
   onToggleExpand,
   onMinimize,
@@ -161,10 +165,12 @@ export function WidgetPanel({
               <div ref={contentRef}>
                 {inChat ? (
                   <div className="flex flex-col gap-5">
-                    {messages.map((m) => (
+                    {messages.map((m, i) => (
                       <ChatMessage
                         key={m.id}
                         message={m}
+                        question={questionBefore(messages, i)?.content}
+                        onFeedback={onFeedback}
                         onRetry={onRetry}
                         onFollowup={m.id === lastId ? submit : undefined}
                         busy={busy}

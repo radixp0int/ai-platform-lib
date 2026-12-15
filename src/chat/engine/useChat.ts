@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Responder } from './chatEngine'
+import { questionBefore } from './thread'
 import type {
   AskedOverScope,
   ChainControls,
@@ -228,6 +229,9 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
           if (signal.aborted) break
           const now = Date.now()
           switch (event.type) {
+            case 'server-id':
+              patch(assistantId, () => ({ serverId: event.serverId }))
+              break
             case 'thinking':
               // Deltas carry their own whitespace; concatenate verbatim.
               // Reactivates the shimmer when thinking resumes after a tool call.
@@ -499,7 +503,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     (assistantId: number) => {
       const at = messages.findIndex((m) => m.id === assistantId)
       if (at === -1) return
-      const user = messages.slice(0, at).findLast((m) => m.role === 'user')
+      const user = questionBefore(messages, at)
       if (!user) return
       setMessages((ms) => ms.filter((m) => m.id !== assistantId && m.id !== user.id))
       heldRef.current = false

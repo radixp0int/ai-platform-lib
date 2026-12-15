@@ -430,3 +430,23 @@ describe('Conversation, loading a past conversation', () => {
     expect(screen.queryByText('Verify it.')).not.toBeInTheDocument()
   })
 })
+
+describe('Conversation feedback', () => {
+  it('sends each answer back with its own id and question', async () => {
+    const onFeedback = vi.fn()
+    const thread: Message[] = [
+      { id: 1, role: 'user', content: 'First?' },
+      { id: 2, serverId: 'resp_1', role: 'assistant', content: 'One.' },
+      { id: 3, role: 'user', content: 'Second?' },
+      { id: 4, serverId: 'resp_2', role: 'assistant', content: 'Two.' },
+    ]
+    render(<Conversation {...props({ messages: thread, onFeedback })} />)
+    const [first, second] = screen.getAllByRole('button', { name: 'Good response' })
+    await userEvent.click(second)
+    await userEvent.click(first)
+    expect(onFeedback.mock.calls.map(([sent]) => sent)).toEqual([
+      { serverId: 'resp_2', vote: 'up', question: 'Second?', answer: 'Two.' },
+      { serverId: 'resp_1', vote: 'up', question: 'First?', answer: 'One.' },
+    ])
+  })
+})

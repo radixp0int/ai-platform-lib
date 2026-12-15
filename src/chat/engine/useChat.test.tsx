@@ -406,6 +406,24 @@ describe('useChat', () => {
   })
 
   describe('stopping, holding and interrupting', () => {
+    it('keeps the server’s id on an answer the reader stops', async () => {
+      const hold = gate()
+      const { result } = setup(
+        scripted(() => ({
+          events: [
+            { type: 'server-id', serverId: 'resp_1' },
+            { type: 'content', delta: 'half' },
+          ],
+          hold: hold.promise,
+        })),
+      )
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.messages[1]?.content).toBe('half'))
+      act(() => result.current.stop())
+      await idle(result)
+      expect(result.current.messages[1]).toMatchObject({ serverId: 'resp_1', stopped: true })
+    })
+
     it('stops the answer in progress, keeps what was said, and holds the queue', async () => {
       const hold = gate()
       const respond = scripted((prompt) =>

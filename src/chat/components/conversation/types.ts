@@ -38,6 +38,9 @@ export type ConversationProps = QueueControls &
     /** What a recorded scope’s count is of. Defaults to `items`. */
     scopeUnit?: ScopeUnit
     onRetry: (id: number) => void
+    /** Called when the reader presses a thumb under an answer, or takes it
+     *  back: `{ serverId, vote, question, answer }`, for your backend. */
+    onFeedback?: ChatMessageProps['onFeedback']
     /** Demo toggle: the copy / regenerate / vote row under a finished answer. */
     showActions?: boolean
     /**
