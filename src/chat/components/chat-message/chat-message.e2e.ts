@@ -97,3 +97,19 @@ test.describe('ChatMessage', () => {
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   })
 })
+
+test.describe('ChatMessage copy', () => {
+  test('a cited answer copies with or without its citations', async ({ story, page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await story.open('chat-components-chatmessage--answer')
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+
+    await page.getByRole('button', { name: 'Copy response' }).click()
+    await page.getByRole('menuitem', { name: 'Copy with citations' }).click()
+    expect(await clipboard()).toMatch(/\[1\][\s\S]*Sources:\n\[1\] /)
+
+    await page.getByRole('button', { name: /Copy response|Copied/ }).click()
+    await page.getByRole('menuitem', { name: 'Copy without citations' }).click()
+    expect(await clipboard()).not.toMatch(/\[\d+\]|Sources:/)
+  })
+})

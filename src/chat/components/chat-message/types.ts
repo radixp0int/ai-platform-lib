@@ -21,6 +21,13 @@ export type ChatMessageLabels = {
   copyQuestion: string
   /** The copy action under a reply. */
   copyResponse: string
+  /** On a reply with sources, that action opens a menu: the copy that keeps
+   *  the `[n]` numbers and lists the sources… */
+  copyWithCitations: string
+  /** …and the one with the numbers taken out. */
+  copyWithoutCitations: string
+  /** The line above the source list in the copied text. */
+  copiedSourcesHeading: string
   /** Regenerate: the accessible name… */
   regenerate: string
   /** …and the tooltip. */
@@ -110,7 +117,8 @@ export type ChatMessageProps = {
   pendingLabel?: PendingLineProps['label']
   /**
    * The note under a stopped reply, the action row's names and tooltips, and
-   * the citation tip: `{ stopped, copyQuestion, copyResponse, regenerate,
+   * the citation tip: `{ stopped, copyQuestion, copyResponse,
+   * copyWithCitations, copyWithoutCitations, copiedSourcesHeading, regenerate,
    * regenerateTip, goodResponse, poorResponse, sourceTip }`. Any you leave out
    * keep the library wording.
    */

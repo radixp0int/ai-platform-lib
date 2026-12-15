@@ -3,6 +3,21 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.12.0 — 2026-12-14
+
+- **Copy an answer with or without its citations:** on an answer that has sources, the copy button
+  now opens a menu of two. **Copy with citations** keeps the `[n]` numbers and lists the sources
+  under the answer, with a link for each that has one. **Copy without citations** takes the numbers
+  out and leaves the list off; numbers in code stay, and a sentence that uses one as a word, such
+  as "compare [3] and [5]", is left with a gap. An answer without sources, and a question, copy in
+  one press as before. **Chat/Components/ChatMessage**, **Conversation**, **ChatWidget**.
+- **Your words for it:** `messageLabels` takes `copyWithCitations`, `copyWithoutCitations` and
+  `copiedSourcesHeading`, the line above the copied list.
+- **A copy button with a choice:** `CopyMenuButton` takes `choices`, each a `label`, an optional
+  `hint` and the `text` it copies, and confirms as `CopyButton` does.
+  **Primitives/CopyMenuButton**.
+- **For forks:** see **v1.11.0 to v1.12.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.11.0 — 2026-12-14
 
 - **The palettes are Navy, Deep and Graphite:** the default palette is now named `navy` in its class,
