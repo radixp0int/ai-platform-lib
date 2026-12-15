@@ -3,6 +3,37 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.18.0 — 2026-12-15
+
+- **The top bar names its environment:** `TopBar` takes `environment` (`'local'`, `'rnd'`,
+  `'uat'`, `'qa'` or `'prod'`). Anything but `prod` draws a small label beside the logo: a
+  hairline outline, small capitals (LOCAL, RND, UAT, QA) and a dot that tells them apart. It
+  is a label, not a banner, so it stays under 28px tall and never competes with the controls.
+  `prod`, or no `environment`, draws nothing. A screen reader hears "Environment: UAT", and the
+  home link keeps its own name. The label stays when the logo folds (below), because a small
+  screen is where someone forgets which build they are in. **Components/Top bar → Environments**.
+- **Favorites are built into the bar:** `favorites` takes the same props as `PinnedPages` and
+  draws the tabs and their manager after the logo, so a host no longer assembles them in the
+  middle slot. Leave it out on a focused flow, which fills `children` with a title.
+  **Components/Top bar → With favorites**.
+- **Pinned pages stay reachable on a small screen:** below `lg` the tabs fold away, and the pin
+  button used to go with them. It now stays, and the manager lists each pinned page as a link
+  (with its current page marked), so tapping one goes there and closes the manager.
+  **Components/Pinned pages**.
+- **An optional search:** `search` adds a search button at the start of the right-hand cluster.
+  It opens a panel with one field and its suggestions, and opens from ⌘K (Ctrl+K elsewhere)
+  from anywhere on the page. The host owns the query and the results (`query`,
+  `onQueryChange`, `groups`); picking an item closes the panel before its `onSelect` runs.
+  `label`, `placeholder` and `empty` set the wording, `onClose` reports a close, and
+  `shortcut` changes the key (`null` for none). Leave `search` out and there is no button and
+  no shortcut. The app shell's search is now this, fed with the tenant's pages and actions.
+  **Components/Top bar → With search**.
+- **The logo folds on a small screen:** below `md` (768px) the bar shows the mark alone, with
+  tighter margins; the link keeps "Acme, go to Home" as its name. It folded at `sm` before,
+  and the app shell hid the whole logo with a class on the bar; that class is gone, so the
+  mark now shows on a phone. **Components/Top bar → Compact**.
+- **For forks:** see **v1.17.0 to v1.18.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.17.0 — 2026-12-15
 
 - **A notice for the whole platform:** `PlatformBanner` runs edge to edge above the top bar, one

@@ -274,7 +274,6 @@ export function AppShell({
           <SideMenuSlotProvider>
             <div className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
               <TopBar
-                className="max-sm:px-1 max-sm:[&>a]:hidden max-sm:[&>span[aria-hidden]]:hidden"
                 appName={APP_NAME}
                 homeHref={`${base}/home`}
                 onNavigate={onNavigate}

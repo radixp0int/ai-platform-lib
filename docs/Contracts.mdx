@@ -174,7 +174,7 @@ and links with a `target` other than `_self` keep native browser behavior.
 `AccountMenu` accepts a user, action items, and an optional footer; choose its
 `avatar` or `row` trigger. `TenantSwitcher` accepts loaded tenant options and
 optional paging/edit callbacks. `PinnedPages` reports a complete next list and
-refuses additions at its maximum. `SideMenu` takes the destinations, the ids that
+refuses additions at its maximum. `TopBar` is the bar across the page: a logo that goes home and slots for the rest, with the host's `environment` (nothing is drawn for `prod`), `favorites` (a `PinnedPages`) and `search` (the host's query and results) as options. The bar owns no persistence, no router and no search index. `SideMenu` takes the destinations, the ids that
 get a place in its rail, and a panel for each app that has one; the panel can be
 controlled open or folded, and neither component owns persistence. A panel can
 list destinations as data (`sections`), each with an optional description and
