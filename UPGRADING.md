@@ -47,7 +47,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.14.0`       | before v1.15.0   | from **v1.14.0 to v1.15.0**         |
 | `package.json` says `1.15.0`       | before v1.16.0   | from **v1.15.0 to v1.16.0**         |
 | `package.json` says `1.16.0`       | before v1.17.0   | from **v1.16.0 to v1.17.0**         |
-| `package.json` says `1.17.0`       | v1.17.0 or later | **Since v1.17.0**                   |
+| `package.json` says `1.17.0`       | before v1.18.0   | from **v1.17.0 to v1.18.0**         |
+| `package.json` says `1.18.0`       | v1.18.0 or later | **Since v1.18.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -664,12 +665,43 @@ recent chats panel. A test of its own that looks at a story before its play func
   or `Notice` takes `primitives/alert` and `primitives/icon-button`, because they now share
   `tone.tsx` and `dismiss-button.tsx`.
 
-## Since v1.17.0
+## v1.17.0 to v1.18.0
+
+No export or prop was removed or renamed; the new props are optional. Four things change what
+existing code does:
+
+- **The logo's name folds at `md`, not `sm`.** Between 640px and 767px the bar now shows the
+  mark alone. A browser test of the bar at a width in that range, or a screenshot, differs.
+- **`PinnedPages` keeps its pin button on a small screen, and the manager's rows are links.**
+  The button was `max-lg:hidden` with the tabs, so the pinned pages could not be reached below
+  `lg`. A test that expects the button to be hidden there finds it; a test that looks for a
+  pinned page's link by name while the manager is open finds two (the tab and the row), so
+  scope it to the `Pinned pages` navigation or to the dialog.
+- **The app shell no longer hides the logo on a phone.** It passed
+  `max-sm:[&>a]:hidden max-sm:[&>span[aria-hidden]]:hidden` as the bar's `className`, which
+  assumed the bar's markup. A shell of your own that copied it should drop it, or it hides the
+  home link and the divider as before; the bar folds the logo itself.
+- **The shell's search is the bar's.** `PlatformSearchButton` is now a few lines that feed
+  `TopBar`'s `search` panel. The button's title reads "Search pages (Ctrl+K)" or "(⌘K)" for the
+  platform, where it read "(⌘K / Ctrl+K)" on both, and it now carries `aria-keyshortcuts`.
+
+A copy of `top-bar` takes the whole folder: `top-bar.tsx`, `types.ts`, `index.ts` and the new
+`environment-badge.tsx` and `top-bar-search.tsx`. It imports `pinned-pages` and `omnibox`, so a
+copy that has neither needs them, or leaves out `favorites` and `search` and the two imports
+with them. A copy of `pinned-pages` takes `pinned-pages.tsx`. A copy of the shell takes
+`app-shell.tsx` and `platform-search-button.tsx`. A browser test of the bar takes
+`top-bar.e2e.ts` and its stories (**Environments**, **Uat**, **Production**, **Compact**, **With
+favorites**, **With search**; **With tabs** is gone).
+
+To show the environment, pass it from your build: `<TopBar environment={import.meta.env.VITE_ENV} … />`
+with `VITE_ENV` one of `local`, `rnd`, `uat`, `qa` or `prod`. The library does not read it.
+
+## Since v1.18.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.17.0**. At a release, give that section the
+code does, add it under **Since v1.18.0**. At a release, give that section the
 version it led to and start a new one.
