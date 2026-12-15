@@ -293,6 +293,7 @@ ol.steps b { color: var(--ink); display: block; }
     <a class="jump" href="#catalog">3 · Catalog mapping</a>
     <a class="jump" href="#decide">4 · Decisions and build order</a>
     <a class="jump" href="#versions">5 · When the spec moves</a>
+    <a class="jump" href="#agui">6 · A2UI and AG-UI</a>
     <button class="theme" id="theme" type="button">Toggle theme</button>
   </div>
 </header>
@@ -539,7 +540,7 @@ ol.steps b { color: var(--ink); display: block; }
   <h3 style="margin:18px 0 0;font-size:17px">Open questions</h3>
   <ul class="qs">
     <li><b>Do older surfaces freeze?</b> Live surfaces three turns up can be confusing; freezing them means the agent can't update them.</li>
-    <li><b>Transport.</b> Stay on our socket with a <code>ui</code> event, or move to A2A (DataPart with <code>application/a2ui+json</code>) or AG-UI. The message list is the same either way, so this can wait.</li>
+    <li><b>Transport.</b> Stay on our socket with a <code>ui</code> event, or move to A2A (DataPart with <code>application/a2ui+json</code>) or AG-UI (see <a href="#agui">section 6</a>). The message list is the same either way, so this can wait.</li>
     <li><b>Which agents may draw?</b> Per persona or per tenant, set through the capabilities we send.</li>
     <li><b>Does sendDataModel stay off?</b> Off by default sends data only with an action, which keeps half-typed input on the client.</li>
   </ul>
@@ -583,6 +584,139 @@ ol.steps b { color: var(--ink); display: block; }
     <div class="card"><span class="k">Fail visibly</span><h3>A mismatch is a fault, not a blank</h3><p>A message that fails validation becomes a recoverable <code>TurnFault</code> (source <code>a2ui</code>) and an A2UI <code>error</code> goes back, so the agent can resend or answer in text. <b>The turn still reads, and the trace says why the form is missing.</b></p></div>
     <div class="card"><span class="k">History</span><h3>Snapshots in our shape, not A2UI's</h3><p>Saved surfaces are stored as our own <code>Surface</code> type with the spec version they came from. <b>A spec change never breaks old chats</b>: they replay from our shape, not through a renderer that no longer reads the old keys.</p></div>
   </div>
+</section>
+
+<!-- ───────── 6 ───────── -->
+<section id="agui">
+  <div class="sec-head">
+    <div><p class="eyebrow">6 · A2UI and AG-UI</p><h2>One says what to draw, the other how the run streams</h2></div>
+    <p>The two names get mixed up. A2UI is a <b>format</b>: JSON that describes a form or a card. AG-UI is a <b>stream of events</b>: text arriving, a tool starting, state changing, the run ending. A2UI is something an agent says; AG-UI is the conversation it is said in. Either works without the other.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card"><span class="k">A2UI · the payload</span><h3>What should the UI look like?</h3><p>Google's declarative UI description: components, a data model, actions. v1.0 announced Nov 11, 2026. <b>Travels on anything</b>: A2A, MCP, AG-UI, or our own socket.</p></div>
+    <div class="card"><span class="k">AG-UI · the stream</span><h3>How do agent and app stay in step?</h3><p>An open event protocol from the CopilotKit team (MIT), with LangChain and CrewAI as early partners. The app posts one request, then reads typed events until the run ends. <b>Still pre-1.0</b>: its docs mark parts as draft and list events to be removed in 1.0.0.</p></div>
+    <div class="card"><span class="k">The four names</span><h3>Each covers one connection</h3><p><b>MCP</b>: agent to tools and data. <b>A2A</b>: agent to agent. <b>AG-UI</b>: agent to the person's app. <b>A2UI</b>: a UI format that rides inside any of them. <b>MCP Apps</b> is the other way to show UI: ready-made HTML in a sandboxed iframe, where A2UI sends a description we draw ourselves.</p></div>
+  </div>
+
+  <h3 style="margin:10px 0 0;font-size:17px">How they fit together</h3>
+  <div class="dia">
+    <svg viewBox="0 0 1080 460" role="img" aria-labelledby="fit-t fit-d">
+      <title id="fit-t">A2UI carried by AG-UI, from agent to chat</title>
+      <desc id="fit-d">An agent that reaches tools over MCP and other agents over A2A sends a stream of AG-UI events to the chat. Inside the stream, A2UI messages describe a form or card, and the chat draws them with our catalog. A button press goes back to the agent and starts a new turn.</desc>
+      <defs>
+        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 10 5 0 10z"/></marker>
+        <marker id="ahb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah back" d="M0 0 10 5 0 10z"/></marker>
+      </defs>
+
+      <text class="lane" x="20" y="22">1 · Behind the agent</text>
+      <rect class="box ext" x="20" y="32" width="104" height="58" rx="10"/>
+      <text class="t" x="34" y="56">MCP</text>
+      <text class="d" x="34" y="76">tools, data</text>
+      <rect class="box ext" x="136" y="32" width="104" height="58" rx="10"/>
+      <text class="t" x="150" y="56">A2A</text>
+      <text class="d" x="150" y="76">other agents</text>
+      <path class="ar" d="M72 92V146" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+      <path class="ar" d="M188 92V146" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+
+      <rect class="box ext" x="20" y="150" width="220" height="140" rx="10"/>
+      <text class="tag ext" x="228" y="168" text-anchor="end">EXTERNAL</text>
+      <text class="t" x="36" y="194">Agent</text>
+      <text class="d" x="36" y="216">Reasons, calls tools and</text>
+      <text class="d" x="36" y="234">writes A2UI messages</text>
+      <text class="d" x="36" y="252">against our catalog.</text>
+
+      <text class="lane" x="290" y="104">2 · Carrier and cargo</text>
+      <rect class="box chg" x="290" y="114" width="500" height="226" rx="10"/>
+      <text class="tag chg" x="778" y="132" text-anchor="end">CARRIER</text>
+      <text class="t" x="306" y="138">AG-UI event stream</text>
+      <text class="d" x="306" y="158">One request in, typed events out. Today our socket plays this part.</text>
+      <rect class="prim" x="310" y="176" width="64" height="28" rx="7"/>
+      <text class="pt" x="342.0" y="194.5" text-anchor="middle">RUN_*</text>
+      <rect class="prim" x="382" y="176" width="70" height="28" rx="7"/>
+      <text class="pt" x="417.0" y="194.5" text-anchor="middle">TEXT_*</text>
+      <rect class="prim" x="460" y="176" width="104" height="28" rx="7"/>
+      <text class="pt" x="512.0" y="194.5" text-anchor="middle">TOOL_CALL_*</text>
+      <rect class="prim" x="572" y="176" width="74" height="28" rx="7"/>
+      <text class="pt" x="609.0" y="194.5" text-anchor="middle">STATE_*</text>
+      <rect class="prim" x="654" y="176" width="110" height="28" rx="7"/>
+      <text class="pt" x="709.0" y="194.5" text-anchor="middle">REASONING_*</text>
+      <rect class="box new" x="310" y="224" width="460" height="100" rx="10"/>
+      <text class="tag new" x="758" y="242" text-anchor="end">CARGO</text>
+      <text class="tm" x="326" y="248">A2UI messages</text>
+      <text class="d" x="326" y="270">createSurface · updateComponents · updateDataModel</text>
+      <text class="d" x="326" y="290">Describe a form or card. Carried inside the stream; which</text>
+      <text class="d" x="326" y="308">AG-UI event holds them is not verified yet.</text>
+
+      <path class="ar" d="M240 220H286" marker-end="url(#ah2)"/>
+      <path class="ar" d="M790 220H836" marker-end="url(#ah2)"/>
+      <text class="lbl" x="263" y="212" text-anchor="middle">events</text>
+
+      <text class="lane" x="836" y="138">3 · On screen</text>
+      <rect class="box chg" x="836" y="150" width="224" height="140" rx="10"/>
+      <text class="tag chg" x="1048" y="168" text-anchor="end">CHAT</text>
+      <text class="tm" x="852" y="194">ChatMessage</text>
+      <text class="d" x="852" y="216">Text and tool chips come</text>
+      <text class="d" x="852" y="234">from the events. Surfaces</text>
+      <text class="d" x="852" y="252">are drawn from the A2UI</text>
+      <text class="d" x="852" y="270">payload by our catalog.</text>
+
+      <text class="lane" x="146" y="372">4 · The way back</text>
+      <path class="ar back" d="M948 292V398H130V294" marker-end="url(#ahb2)"/>
+      <text class="lbl back" x="540" y="390" text-anchor="middle">A button press goes back to the agent and starts a new turn</text>
+
+      <text class="lbl" x="20" y="444">Without AG-UI the same A2UI payload rides our socket's ui event, or A2A. The agent and the chat do not change.</text>
+    </svg>
+  </div>
+  <div class="legend">
+    <span><i class="sw ext"></i>Outside the library</span>
+    <span><i class="sw chg"></i>Carrier and the chat that reads it</span>
+    <span><i class="sw new"></i>Payload (A2UI)</span>
+    <span><i class="sw back"></i>User action back to the agent</span>
+  </div>
+
+  <h3 style="margin:10px 0 0;font-size:17px">What AG-UI sends</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Group</th><th>Events</th><th>What they do</th></tr></thead>
+      <tbody>
+        <tr><td class="n">Lifecycle</td><td><code>RUN_STARTED</code> · <code>RUN_FINISHED</code> · <code>RUN_ERROR</code> · <code>STEP_STARTED</code> · <code>STEP_FINISHED</code></td><td>Open and close the run. Exactly one of finished or error ends it. Steps are optional named stages.</td></tr>
+        <tr><td class="n">Text</td><td><code>TEXT_MESSAGE_START</code> · <code>_CONTENT</code> · <code>_END</code></td><td>Stream an answer piece by piece, keyed by a message id. <code>_CHUNK</code> is shorthand for all three.</td></tr>
+        <tr><td class="n">Tool calls</td><td><code>TOOL_CALL_START</code> · <code>_ARGS</code> · <code>_END</code> · <code>_RESULT</code></td><td>Stream a call and its arguments, then the output.</td></tr>
+        <tr><td class="n">State</td><td><code>STATE_SNAPSHOT</code> · <code>STATE_DELTA</code> · <code>MESSAGES_SNAPSHOT</code></td><td>Snapshot sends the whole object (start, reconnect, reset). Delta sends a JSON Patch (RFC 6902) of what changed.</td></tr>
+        <tr><td class="n">Reasoning</td><td><code>REASONING_START</code> · <code>REASONING_MESSAGE_*</code> · <code>REASONING_END</code></td><td>Visible reasoning. Replaces the deprecated <code>THINKING_*</code>.</td></tr>
+        <tr><td class="n">Activity</td><td><code>ACTIVITY_SNAPSHOT</code> · <code>ACTIVITY_DELTA</code></td><td>In-progress updates between messages, such as a plan or a search.</td></tr>
+        <tr><td class="n">Sub-agents</td><td><code>SUBAGENT_STARTED</code> · <code>_FINISHED</code> · <code>_ERROR</code></td><td>A child agent working inside the run.</td></tr>
+        <tr><td class="n">Escape hatches</td><td><code>RAW</code> · <code>CUSTOM</code></td><td>Pass another system's event through, or send an app-specific one.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src" style="border-top:0;padding-top:0;margin:0">The request body, <code>RunAgentInput</code>, holds <code>threadId</code>, <code>runId</code>, <code>messages</code>, <code>tools</code>, <code>context</code>, <code>state</code> and <code>forwardedProps</code>, plus <code>resume</code> for draft interrupts. Transport is HTTP with SSE, or a compact binary format; the protocol itself is transport agnostic. The architecture page says 16 event types and the events page lists about 31, so use the events page.</p>
+
+  <h3 style="margin:10px 0 0;font-size:17px">Our socket events, in AG-UI terms</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Our event</th><th>AG-UI equivalent</th><th>Gap</th></tr></thead>
+      <tbody>
+        <tr><td class="n">token</td><td><code>TEXT_MESSAGE_CONTENT</code></td><td>We have no start and end pair; the stream id plays the message id.</td></tr>
+        <tr><td class="n">summary</td><td><code>TEXT_MESSAGE_END</code> + extras</td><td>Sources, highlights, follow-ups, model and token counts have no AG-UI event. They would ride in <code>CUSTOM</code>.</td></tr>
+        <tr><td class="n">thinking · thought</td><td><code>REASONING_MESSAGE_CONTENT</code> · <code>REASONING_END</code></td><td>Close match.</td></tr>
+        <tr><td class="n">tool</td><td><code>TOOL_CALL_START</code> · <code>_ARGS</code> · <code>_END</code> · <code>_RESULT</code></td><td>One of ours becomes four, and arguments stream. AG-UI has no separate "failed" status.</td></tr>
+        <tr><td class="n">ui (planned)</td><td>An A2UI message carried by AG-UI</td><td>Which event carries it is <b>not verified</b>: the docs say AG-UI supports A2UI natively. Settle it in the spike.</td></tr>
+        <tr><td class="n">error</td><td><code>RUN_ERROR</code></td><td><code>RUN_ERROR</code> ends the run. Our recoverable faults, which keep the stream alive, have no direct match.</td></tr>
+        <tr><td class="n">(none)</td><td><code>RUN_*</code> · <code>STATE_*</code> · <code>ACTIVITY_*</code> · <code>SUBAGENT_*</code></td><td>Not built yet. We mark the end of a turn with <code>summary</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid">
+    <div class="card"><span class="k">Does A2UI need it?</span><h3>No</h3><p>We can ship A2UI on our own socket and keep it there. <b>A2UI does not force AG-UI on us.</b></p></div>
+    <div class="card"><span class="k">Why it matters</span><h3>It is where the agent frameworks are heading</h3><p>Per its docs, Google ADK, LangGraph, CrewAI, Microsoft Agent Framework, AWS Strands, Mastra and Pydantic AI have integrations. <b>If the backend adopts one, it probably speaks AG-UI already.</b></p></div>
+    <div class="card"><span class="k">Moving later</span><h3>An adapter, not a rewrite</h3><p>The mapping above is mostly one to one, and the message list in the chat stays the same. Read the wire in one adapter file, as with A2UI, because <b>AG-UI is pre-1.0 and its event names can still move</b>.</p></div>
+    <div class="card"><span class="k">AG-UI is not CopilotKit</span><h3>The toolkit sits on top</h3><p>CopilotKit (hooks, runtime, UI) is built by the same team. AG-UI works without it, so <b>using AG-UI does not mean adopting CopilotKit</b>.</p></div>
+  </div>
+
+  <p class="src">Read from docs.ag-ui.com on Dec 15, 2026: the introduction, architecture, events, state, generative UI specs and SDK types pages. Not read: the interrupts, subagents and metadata pages. Several parts of the protocol are marked draft there (interrupts, meta events, extended lifecycle events). The A2UI site's own wording on AG-UI was not read; its overview page lists AG-UI as one transport for A2UI messages, beside A2A, MCP and WebSockets.</p>
 </section>
 
 </div>
