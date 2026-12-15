@@ -312,3 +312,73 @@ test.describe('Conversation over a simulated network', () => {
     expect(status!.width).toBeLessThanOrEqual(768)
   })
 })
+
+test.describe('Conversation map', () => {
+  const handle = (page: Page) => page.getByRole('button', { name: /Conversation map/ })
+  // What the thread has scrolled to: the map should move it, and follow it.
+  const top = (page: Page) =>
+    page.evaluate(() => document.querySelector<HTMLElement>('.overflow-y-auto')!.scrollTop)
+
+  test('the corner handle opens a miniature on hover, and a click keeps it open', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--map-hover-corner')
+    await expect(handle(page)).toBeVisible()
+    await expect(page.getByText('Click to keep open')).toHaveCount(0)
+    await handle(page).hover()
+    await expect(page.getByText('Click to keep open')).toBeVisible()
+    await handle(page).click()
+    await page.mouse.move(700, 400)
+    await expect(handle(page)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Minimize the conversation map' })).toBeVisible()
+  })
+
+  test('a kept-open map slides the chat over instead of covering it', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-hover-corner')
+    const answer = page.getByRole('button', { name: 'Copy response' }).last()
+    const before = (await answer.boundingBox())!
+    await handle(page).click()
+    await expect.poll(async () => (await answer.boundingBox())!.x).toBeGreaterThan(before.x + 40)
+    await page.keyboard.press('Escape')
+    await expect(handle(page)).toHaveAttribute('aria-pressed', 'false')
+    await expect.poll(async () => (await answer.boundingBox())!.x).toBeCloseTo(before.x, 0)
+  })
+
+  test('pressing the miniature scrolls the chat to that point', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-hover-corner')
+    await handle(page).click()
+    const before = await top(page)
+    const page_ = page.getByRole('group', { name: 'Conversation map' }).last()
+    const box = (await page_.boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.2)
+    await expect.poll(() => top(page)).toBeLessThan(before / 2)
+  })
+
+  test('the outline lists the questions, follows the thread, and jumps on click', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--map-outline')
+    const outline = page.getByRole('complementary', { name: 'In this chat' })
+    await expect(outline.getByRole('button')).toHaveCount(14 + 1)
+    // Opens at the latest message, so the last question is the one being read.
+    await expect(outline.locator('[aria-current="step"]')).toContainText('follow-up 2')
+    await outline.getByRole('button').nth(1).click()
+    await expect(outline.locator('[aria-current="step"]')).toContainText('What renews soon?')
+  })
+
+  test('the outline folds to a handle and comes back', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-outline')
+    await page.getByRole('button', { name: 'Minimize the outline' }).click()
+    await expect(page.getByRole('complementary', { name: 'In this chat' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Show the outline' }).click()
+    await expect(page.getByRole('complementary', { name: 'In this chat' })).toBeVisible()
+  })
+
+  test('a phone gets no map', async ({ story, page }) => {
+    await page.setViewportSize({ width: 600, height: 800 })
+    await story.open('chat-components-conversation--map-outline')
+    await expect(page.getByRole('complementary', { name: 'In this chat' })).toBeHidden()
+  })
+})

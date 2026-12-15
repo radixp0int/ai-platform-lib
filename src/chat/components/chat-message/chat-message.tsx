@@ -89,7 +89,10 @@ export function ChatMessage({
       // `group/turn` is what the actions row reveals against: the target is
       // the whole turn, not the button, which would otherwise only appear
       // once the pointer had already found it.
-      <div className="group/turn flex flex-col items-end gap-1 animate-fade-up">
+      <div
+        data-message-id={message.id}
+        className="group/turn flex flex-col items-end gap-1 animate-fade-up"
+      >
         {/* Above the bubble, because it qualifies the question rather than
             following from it — and outside it, because nothing gets to
             reflow the sentence the person wrote. */}
@@ -136,7 +139,10 @@ export function ChatMessage({
     !message.stopped
 
   return (
-    <div className={`flex animate-fade-up ${compact ? 'gap-2.5' : 'gap-3.5'}`}>
+    <div
+      data-message-id={message.id}
+      className={`flex animate-fade-up ${compact ? 'gap-2.5' : 'gap-3.5'}`}
+    >
       {/* Thinking until the first words arrive, then talking while they stream. */}
       <AssistantAvatar
         size={compact ? 24 : 28}

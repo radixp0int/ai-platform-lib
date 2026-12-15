@@ -225,6 +225,7 @@ export function ChatPage({
             chain={chat.chain}
             features={{ suggestions: demo.flags.suggestions, queue: demo.flags.queue }}
             suggestions={CHAT_SUGGESTIONS.map((text) => ({ text }))}
+            conversationMap={demo.flags.map ? demo.mapStyle : false}
             showActions={demo.flags.actions}
             disclaimer={CHAT_BRANDING.disclaimer}
             quote={QUOTE}

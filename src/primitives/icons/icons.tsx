@@ -587,3 +587,11 @@ export const SwitchIcon = (p: IconProps) => (
     <path d="M4 7h13l-3-3M20 17H7l3 3" />
   </svg>
 )
+
+/** A column of ticks with a bracket on the first two: a map of a long thread. */
+export const MinimapIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M13 5h7M10 9.5h10M13 14h7M10 18.5h10" />
+    <path d="M4.5 6.5v11" />
+  </svg>
+)
