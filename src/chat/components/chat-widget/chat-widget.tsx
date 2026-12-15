@@ -71,6 +71,10 @@ export type WidgetContent = {
   /** Called when the reader presses a thumb under an answer, or takes it back:
    *  `{ serverId, vote, question, answer }`, for your backend. */
   onFeedback?: (feedback: MessageFeedback) => void
+  /** Turns on the reference panel's filter button (all, used or not used) for
+   *  lists with at least this many sources. Left out, or `null`, there is none.
+   *  See `ReferencePanel`. */
+  filterMinSources?: number | null
   /**
    * The assistant's mark for this viewer, in the panel and on the launcher.
    * The host picks it, usually with `assistantAvatarFor`. Defaults to the Orb.
@@ -138,6 +142,7 @@ export function ChatWidget({
   starters,
   sidePanels,
   onFeedback,
+  filterMinSources,
   launcherLabel,
   assistantAvatar = 'orb',
   useProfile,
@@ -310,6 +315,7 @@ export function ChatWidget({
                   starters={starters}
                   profile={profile}
                   sidePanels={sidePanels}
+                  filterMinSources={filterMinSources}
                   onSelectCitation={(id) => setCitation((c) => c && { ...c, activeId: id })}
                   onCloseCitation={() => setCitation(null)}
                   queue={queue}

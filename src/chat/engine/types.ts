@@ -96,6 +96,13 @@ export type Source = {
   pageCount?: number
   /** Human-readable "last updated" label, e.g. "Mar 2026". */
   updatedLabel?: string
+  /**
+   * `false` for a document the assistant read but the answer does not cite. The
+   * reference panel lists it with a dashed outline; the pills under the answer
+   * and a copy with citations leave it out. Left out, the source counts as
+   * used. It still needs a reference number of its own.
+   */
+  used?: boolean
 }
 
 /**

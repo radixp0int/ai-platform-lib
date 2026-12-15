@@ -23,6 +23,7 @@ import type {
   ScopeUnit,
 } from '../../../engine/types'
 import { ChatMessage } from '../../chat-message'
+import { citedSources } from '../../../engine/citations'
 import { questionBefore } from '../../../engine/thread'
 import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
 import { ReferencePanel } from '../../reference-panel'
@@ -44,6 +45,8 @@ type WidgetPanelProps = QueueControls & {
   scopeUnit?: ScopeUnit
   /** Host-injected side-rail tabs and their panels. */
   sidePanels: SidePanel[]
+  /** Passed to the reference frame. */
+  filterMinSources?: number | null
   onSelectCitation: (id: number) => void
   onCloseCitation: () => void
   onRetry: (id: number) => void
@@ -65,6 +68,7 @@ export function WidgetPanel({
   starters,
   profile,
   sidePanels,
+  filterMinSources,
   scopeChips,
   onRestoreScope,
   scopeUnit,
@@ -86,7 +90,7 @@ export function WidgetPanel({
   const lastId = messages[messages.length - 1]?.id
   // The discoverability tip belongs on the first answer that actually has
   // something to click — not every cited message, or it'd pile up.
-  const firstCitedId = messages.find((m) => m.sources && m.sources.length > 0)?.id
+  const firstCitedId = messages.find((m) => citedSources(m.sources).length > 0)?.id
 
   // Side rail: openTab drives visibility; lastTab keeps the panel's title and
   // content stable while the close animation plays.
@@ -260,6 +264,7 @@ export function WidgetPanel({
               highlights={citation.highlights}
               onSelect={onSelectCitation}
               onClose={onCloseCitation}
+              filterMinSources={filterMinSources}
             />
           </ResizableColumn>
         )}
@@ -279,6 +284,7 @@ export function WidgetPanel({
               onSelect={onSelectCitation}
               onClose={onCloseCitation}
               backLabel="Back to chat"
+              filterMinSources={filterMinSources}
             />
           )}
         </div>

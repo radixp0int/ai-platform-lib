@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useCite } from '../../engine/citations'
+import { citedSources, useCite } from '../../engine/citations'
 import { BulbIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from '../../../primitives/icons'
 import { IconButton } from '../../../primitives/icon-button'
 import { CopyButton } from '../../../primitives/copy-button'
@@ -69,6 +69,9 @@ export function ChatMessage({
   const compact = useUiSize() === 'compact'
   const cite = useCite()
   const sourceTip = useDismissableTip('citation-discovery')
+  // What sits under the answer lists only what it cites. The reference panel
+  // still gets every source, so the reader can see what else was read.
+  const cited = citedSources(message.sources)
   // Opening a citation carries the message's highlights so the reference frame
   // can highlight the supporting passages inside the source doc. Also counts
   // as having discovered the feature, so the tip (if showing) won't return.
@@ -188,17 +191,13 @@ export function ChatMessage({
           </div>
         )}
 
-        {showSourceTip &&
-          !message.streaming &&
-          !sourceTip.dismissed &&
-          message.sources &&
-          message.sources.length > 0 && (
-            <div className="mt-3 max-w-[68ch]">
-              <InlineTip icon={<BulbIcon width={16} height={16} />} onDismiss={sourceTip.dismiss}>
-                {text.sourceTip(message.sources[0].id)}
-              </InlineTip>
-            </div>
-          )}
+        {showSourceTip && !message.streaming && !sourceTip.dismissed && cited.length > 0 && (
+          <div className="mt-3 max-w-[68ch]">
+            <InlineTip icon={<BulbIcon width={16} height={16} />} onDismiss={sourceTip.dismiss}>
+              {text.sourceTip(cited[0].id)}
+            </InlineTip>
+          </div>
+        )}
 
         {message.stopped && (
           <p className={`mt-2 italic text-ink-soft ${compact ? 'text-[11px]' : 'text-xs'}`}>
@@ -206,8 +205,8 @@ export function ChatMessage({
           </p>
         )}
 
-        {!message.streaming && message.sources && message.sources.length > 0 && (
-          <SourceStrip sources={message.sources} onCite={onCite} label={sourcesLabel} />
+        {!message.streaming && cited.length > 0 && (
+          <SourceStrip sources={cited} onCite={onCite} label={sourcesLabel} />
         )}
 
         {/* Only a turn that produced no answer lands here — a recoverable
@@ -234,7 +233,7 @@ export function ChatMessage({
           message.content && (
             <ActionRow
               content={message.content}
-              sources={message.sources}
+              sources={cited}
               trace={message.trace}
               buttons={showActions}
               onVote={

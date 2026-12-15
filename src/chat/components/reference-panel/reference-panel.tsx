@@ -12,6 +12,9 @@ import { useUiSize } from '../../../lib/uiSize'
 import { useWheelToHorizontal } from '../../../hooks/useWheelToHorizontal'
 import { Markdown } from '../markdown'
 import { OriginalDialog } from './original-dialog'
+import { fitsFilter, type Filter } from './filter'
+import { SourceFilter } from './source-filter'
+import { isCited } from '../../engine/citations'
 import type { ReferencePanelProps } from './types'
 import { useOriginalView } from './useOriginalView'
 import { ZoomControls } from './zoom-controls'
@@ -36,6 +39,10 @@ type View = 'excerpt' | 'original'
  * between all of a message's sources — prev/next, a numbered pill rail,
  * and arrow-key support, so jumping from reference 2 to 21 is one gesture.
  *
+ * A source marked `used: false` was read but not cited: its number is drawn
+ * with a dashed outline. With `filterMinSources`, a list holding both kinds
+ * also gets a filter button that narrows it to one or the other.
+ *
  * With `renderOriginal`, a source that has a file to show also gets an
  * Excerpt / Original switch: the excerpt is where the cited passage is
  * highlighted, the original is the file it came from. With `popOut` as well,
@@ -50,6 +57,7 @@ export function ReferencePanel({
   backLabel,
   renderOriginal,
   popOut = false,
+  filterMinSources,
 }: ReferencePanelProps) {
   const compact = useUiSize() === 'compact'
   const rootRef = useRef<HTMLDivElement>(null)
@@ -60,11 +68,40 @@ export function ReferencePanel({
   // unreachable with one past the first few references.
   useWheelToHorizontal(railRef)
 
-  const at = sources.findIndex((s) => s.id === activeId)
-  const active = sources[at] ?? sources[0]
-  const prev = at > 0 ? sources[at - 1] : undefined
-  const next = at >= 0 && at < sources.length - 1 ? sources[at + 1] : undefined
+  const active = sources.find((s) => s.id === activeId) ?? sources[0]
+  const unused = !isCited(active)
+  const usedCount = sources.filter(isCited).length
+  // Only where the host asks for it, and then only with both kinds to choose
+  // between.
+  const filterable =
+    filterMinSources != null &&
+    sources.length >= filterMinSources &&
+    usedCount > 0 &&
+    usedCount < sources.length
+
+  // The reader's choice of which sources to list. A reference opened from
+  // outside it, by a citation or the jump box, brings the whole list back.
+  const [chosen, setChosen] = useState<Filter>('all')
+  const activeKey = `${active.id}:${isCited(active)}`
+  const [seenKey, setSeenKey] = useState(activeKey)
+  if (seenKey !== activeKey) {
+    setSeenKey(activeKey)
+    if (!fitsFilter(active, chosen)) setChosen('all')
+  }
+  const filter = filterable && fitsFilter(active, chosen) ? chosen : 'all'
+  const listed = sources.filter((s) => fitsFilter(s, filter))
+
+  const at = listed.findIndex((s) => s.id === activeId)
+  const prev = at > 0 ? listed[at - 1] : undefined
+  const next = at >= 0 && at < listed.length - 1 ? listed[at + 1] : undefined
   const showJump = sources.length > JUMP_THRESHOLD
+
+  const chooseFilter = (value: Filter) => {
+    setChosen(value)
+    if (fitsFilter(active, value)) return
+    const first = sources.find((s) => fitsFilter(s, value))
+    if (first) onSelect(first.id)
+  }
 
   // Draft for the jump box; mirrors the active reference until the user edits.
   const [jumpDraft, setJumpDraft] = useState(String(active.id))
@@ -110,12 +147,17 @@ export function ReferencePanel({
     railRef.current
       ?.querySelector('[data-active="true"]')
       ?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' })
+  }, [activeId, filter])
+  useEffect(() => {
     const mark = bodyRef.current?.querySelector('[data-hl]')
     if (mark) mark.scrollIntoView({ block: 'center', behavior: 'smooth' })
     else bodyRef.current?.scrollTo({ top: 0 })
   }, [activeId, showOriginal])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    // The filter menu is portalled out of the panel, but its keys still reach
+    // here: they are the menu's, not the panel's.
+    if (!e.currentTarget.contains(e.target as Node)) return
     if ((e.target as Element).closest('[role="tablist"]')) return
     if (e.key === 'ArrowLeft' && prev) onSelect(prev.id)
     else if (e.key === 'ArrowRight' && next) onSelect(next.id)
@@ -129,7 +171,7 @@ export function ReferencePanel({
       ref={rootRef}
       tabIndex={-1}
       onKeyDown={onKeyDown}
-      aria-label={`Reference ${active.id}: ${active.title}`}
+      aria-label={`Reference ${active.id}: ${active.title}${unused ? ' (not used)' : ''}`}
       className="flex min-h-0 flex-1 flex-col outline-none"
     >
       <div className="flex items-center gap-2.5 border-b border-line px-3 py-2.5">
@@ -138,19 +180,27 @@ export function ReferencePanel({
             <ChevronLeftIcon width={16} height={16} />
           </IconButton>
         )}
-        <div className="min-w-0 flex-1">
-          <p className="flex min-w-0 items-center gap-1.5 font-semibold text-ink-strong">
-            <span
-              aria-hidden
-              className="grid size-[18px] shrink-0 place-items-center rounded-control bg-brand-solid text-[10px] font-bold text-on-brand-solid"
+        {/* The number has a column of its own, so the title and the line under it
+            stay in step however wide a long number makes it. */}
+        <div className="flex min-w-0 flex-1 items-start gap-1.5">
+          <span
+            aria-hidden
+            className={`mt-px grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-control px-0.5 text-2xs font-bold ${
+              unused
+                ? 'border border-dashed border-ink-soft text-ink-soft'
+                : 'bg-brand-solid text-on-brand-solid'
+            }`}
+          >
+            {active.id}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p
+              className={`truncate font-semibold text-ink-strong ${compact ? 'text-ui-small' : 'text-sm'}`}
             >
-              {active.id}
-            </span>
-            <span className={`min-w-0 flex-1 truncate ${compact ? 'text-[13px]' : 'text-sm'}`}>
               {active.title}
-            </span>
-          </p>
-          {meta && <p className="mt-0.5 truncate pl-[25px] text-[11px] text-ink-soft">{meta}</p>}
+            </p>
+            {meta && <p className="mt-0.5 truncate text-label text-ink-soft">{meta}</p>}
+          </div>
         </div>
         {active.url && (
           <a
@@ -202,24 +252,31 @@ export function ReferencePanel({
               variant="unstyled"
               style={RAIL_FADE}
               aria-label="References"
-              className="flex min-w-0 gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:thin]"
+              // Room at the end for the fade, so the chosen number never stops under it.
+              className="flex min-w-0 scroll-pr-8 gap-1.5 overflow-x-auto overscroll-x-contain pr-8 [scrollbar-width:thin]"
             >
-              {sources.map((source) => {
+              {listed.map((source) => {
                 const isActive = source.id === active.id
+                const read = !isCited(source)
                 return (
                   <TabsTrigger
                     key={source.id}
                     value={String(source.id)}
                     controls={false}
                     data-active={isActive || undefined}
-                    title={source.title}
+                    title={read ? `${source.title} (not used)` : source.title}
                     className={`grid size-7 place-items-center rounded-control text-xs font-semibold transition ${
-                      isActive
-                        ? 'bg-brand-solid text-on-brand-solid'
-                        : 'border border-line text-ink-soft hover:bg-tint/8 hover:text-ink-strong'
+                      read
+                        ? isActive
+                          ? 'border-2 border-dashed border-brand-solid bg-chip text-ink-strong'
+                          : 'border border-dashed border-ink-soft text-ink-soft hover:bg-tint/8 hover:text-ink-strong'
+                        : isActive
+                          ? 'bg-brand-solid text-on-brand-solid'
+                          : 'border border-line text-ink-soft hover:bg-tint/8 hover:text-ink-strong'
                     }`}
                   >
                     {source.id}
+                    {read && <span className="sr-only">, not used</span>}
                   </TabsTrigger>
                 )
               })}
@@ -248,6 +305,14 @@ export function ReferencePanel({
                 <span className="tabular-nums">/ {sources.length}</span>
               </div>
             </>
+          )}
+          {filterable && (
+            <SourceFilter
+              value={filter}
+              used={usedCount}
+              total={sources.length}
+              onChange={chooseFilter}
+            />
           )}
         </div>
       )}

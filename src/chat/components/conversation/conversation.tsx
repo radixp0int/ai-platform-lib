@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { threadColumn, wideAsk } from '../../../lib/columns'
 import { ScrollToBottomButton } from '../../../primitives/scroll-to-bottom-button'
+import { citedSources } from '../../engine/citations'
 import { questionBefore } from '../../engine/thread'
 import { AssistantAvatar } from '../assistant-avatar'
 import { ChatMessage } from '../chat-message'
@@ -65,7 +66,7 @@ export function Conversation({
   const lastId = messages[messages.length - 1]?.id
   // The discoverability tip belongs on the first answer that actually has
   // something to click — not every cited message, or it'd pile up.
-  const firstCitedId = messages.find((m) => m.sources && m.sources.length > 0)?.id
+  const firstCitedId = messages.find((m) => citedSources(m.sources).length > 0)?.id
 
   // The empty state's draft, so the ghost prompt steps aside the moment the
   // reader starts writing their own question.

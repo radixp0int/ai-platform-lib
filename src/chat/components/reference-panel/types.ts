@@ -37,4 +37,11 @@ export type ReferencePanelProps = {
    * has an original.
    */
   popOut?: boolean
+  /**
+   * Turns on the filter button (all, used or not used), for lists with at least
+   * this many sources. It only ever shows on a list with both used and unused
+   * sources, so `0` means every such list. Left out, or `null`, there is no
+   * button and every source is listed.
+   */
+  filterMinSources?: number | null
 }

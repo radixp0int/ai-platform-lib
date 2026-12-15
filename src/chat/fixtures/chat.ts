@@ -70,6 +70,42 @@ Refunds over $2,500 need two approvers from different teams. Same-day refunds cl
   },
 ]
 
+/** Documents read while answering that the answer does not cite. */
+export const readSources: Source[] = [
+  {
+    id: 4,
+    title: 'Support response policy (2024)',
+    fileType: 'PDF',
+    pageCount: 9,
+    updatedLabel: 'Jan 2024',
+    markdown: `## Response policy
+
+Priority tickets must get a first reply within one business day.`,
+    used: false,
+  },
+  {
+    id: 5,
+    title: 'Holiday staffing plan',
+    fileType: 'DOCX',
+    pageCount: 3,
+    updatedLabel: 'Nov 2026',
+    markdown: `## Holiday cover
+
+Two agents cover the priority queue on public holidays.`,
+    used: false,
+  },
+  {
+    id: 6,
+    title: 'Escalation contacts',
+    fileType: 'XLSX',
+    updatedLabel: 'Sep 2026',
+    markdown: `## Contacts
+
+Each tier has a team lead and a named backup.`,
+    used: false,
+  },
+]
+
 export const highlights = sourceHighlights(sources, [
   { referenceNumber: 1, phrase: 'within **4 hours** at all times' },
   { referenceNumber: 1, phrase: 'escalated to the team lead within one business day' },

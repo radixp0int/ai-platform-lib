@@ -18,6 +18,7 @@ type PanelProps = {
   profile: unknown
   onSubmit: (text: string) => void
   onFeedback?: unknown
+  filterMinSources?: number
   onSelectCitation: (id: number) => void
   onCloseCitation: () => void
   onReset: () => void
@@ -215,6 +216,11 @@ describe('ChatWidget thread', () => {
     const onFeedback = vi.fn()
     setup({ onFeedback })
     expect(panel.onFeedback).toBe(onFeedback)
+  })
+
+  it('hands the host’s filterMinSources to the panel', () => {
+    setup({ filterMinSources: 10 })
+    expect(panel.filterMinSources).toBe(10)
   })
 
   it('keeps the conversation when minimised, and ends it when closed', async () => {
