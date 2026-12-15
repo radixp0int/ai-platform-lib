@@ -32,13 +32,18 @@ const rows = (page: Page) => page.getByRole('list').getByRole('listitem')
 const countLabel = (page: Page) => page.getByRole('button', { name: /^Recent/ })
 const scrollToEnd = (page: Page) => recent(page).evaluate((el) => el.scrollTo(0, el.scrollHeight))
 
+// These stories' play function ends once the first page is in, and the list
+// then fetches on by itself. The tests drive the clock from before that, so
+// they start while it is still running.
+const EARLY = { whilePlaying: true }
+
 test.describe('ChatMenuBody recent chats that page', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install()
   })
 
   test('shows placeholders and no count until the first page arrives', async ({ story, page }) => {
-    await story.open('chat-components-chat-menu-body--loads-on-scroll')
+    await story.open('chat-components-chat-menu-body--loads-on-scroll', {}, EARLY)
     await expect(
       page.getByRole('status').filter({ hasText: 'Loading recent chats…' }),
     ).toBeAttached()
@@ -52,7 +57,7 @@ test.describe('ChatMenuBody recent chats that page', () => {
     story,
     page,
   }) => {
-    await story.open('chat-components-chat-menu-body--loads-on-scroll')
+    await story.open('chat-components-chat-menu-body--loads-on-scroll', {}, EARLY)
     await page.clock.runFor(600)
     for (const count of [20, 30, 40, 47]) {
       await scrollToEnd(page)
@@ -69,7 +74,7 @@ test.describe('ChatMenuBody recent chats that page', () => {
     story,
     page,
   }) => {
-    await story.open('chat-components-chat-menu-body--loads-on-scroll')
+    await story.open('chat-components-chat-menu-body--loads-on-scroll', {}, EARLY)
     await page.clock.runFor(600)
     await expect(rows(page)).toHaveCount(10)
     const box = await recent(page).evaluate((el) => ({
@@ -84,7 +89,7 @@ test.describe('ChatMenuBody recent chats that page', () => {
     story,
     page,
   }) => {
-    await story.open('chat-components-chat-menu-body--fails-then-recovers')
+    await story.open('chat-components-chat-menu-body--fails-then-recovers', {}, EARLY)
     await page.clock.runFor(600)
     await expect(rows(page)).toHaveCount(10)
     await expect(page.getByRole('status').filter({ hasText: 'Loading more…' })).toBeAttached()

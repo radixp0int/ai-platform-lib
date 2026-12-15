@@ -218,7 +218,10 @@ test.describe('Switch', () => {
 })
 ```
 
-- **`story.open(id)`** loads one story and waits until it has rendered. The id
+- **`story.open(id)`** loads one story and waits until it has rendered and its
+  play function, if it has one, has finished, so a test never competes with it
+  for focus. `{ whilePlaying: true }` as a third argument returns sooner, for a
+  test of what shows before then. The id
   is the title and the export name, lower-cased and hyphenated; the address bar
   in Storybook shows it. A second argument sets the toolbar:
   `story.open(id, { mode: 'dark' })`.

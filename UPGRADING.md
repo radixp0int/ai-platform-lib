@@ -42,7 +42,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.10.4`       | before v1.11.0   | from **v1.10.4 to v1.11.0**         |
 | `package.json` says `1.11.0`       | before v1.12.0   | from **v1.11.0 to v1.12.0**         |
 | `package.json` says `1.12.0`       | before v1.13.0   | from **v1.12.0 to v1.13.0**         |
-| `package.json` says `1.13.0`       | v1.13.0 or later | **Since v1.13.0**                   |
+| `package.json` says `1.13.0`       | before v1.13.1   | from **v1.13.0 to v1.13.1**         |
+| `package.json` says `1.13.1`       | v1.13.1 or later | **Since v1.13.1**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -614,12 +615,19 @@ The palettes are now `navy`, `deep`, `graphite` and `indigo`.
 - **A copy of the chat** also takes `chat/engine/thread.ts`, with `useChat.ts`, `chatEngine.ts`,
   `wsResponder.ts`, `types.ts` and the `chat-message`, `conversation` and `chat-widget` folders.
 
-## Since v1.13.0
+## v1.13.0 to v1.13.1
+
+Nothing to change in code that uses the library. A copy that keeps the browser tests takes
+`tests/story.ts` and the three `.e2e.ts` files that changed with it: accordion, chat menu body and
+recent chats panel. A test of its own that looks at a story before its play function ends passes
+`{ whilePlaying: true }` as the third argument of `story.open`.
+
+## Since v1.13.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.13.0**. At a release, give that section the
+code does, add it under **Since v1.13.1**. At a release, give that section the
 version it led to and start a new one.

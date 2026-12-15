@@ -1,20 +1,8 @@
-import type { Page } from '@playwright/test'
-import { expect, test, type Story } from '../../../tests/story'
-
-// The `basic` and `controlled` stories have play functions that click and move
-// focus by themselves, and one can still be running once the story is drawn. A
-// test that starts then takes focus from under it, and the failed play step is an
-// error on the page. So each test first waits for what the play function leaves.
-
-/** Its play function ends with focus on the first trigger. */
-async function openBasic(story: Story, page: Page) {
-  await story.open('primitives-accordion--basic')
-  await expect(page.getByRole('button', { name: /^Access and roles/ })).toBeFocused()
-}
+import { expect, test } from '../../../tests/story'
 
 test.describe('Accordion', () => {
   test('a trigger opens and closes its panel', async ({ story, page }) => {
-    await openBasic(story, page)
+    await story.open('primitives-accordion--basic')
     const trigger = page.getByRole('button', { name: /^Access and roles/ })
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
     await trigger.click()
@@ -24,7 +12,7 @@ test.describe('Accordion', () => {
   })
 
   test('the keyboard toggles a panel', async ({ story, page }) => {
-    await openBasic(story, page)
+    await story.open('primitives-accordion--basic')
     const trigger = page.getByRole('button', { name: /^Single sign-on/ })
     await trigger.focus()
     await page.keyboard.press('Enter')
@@ -34,7 +22,7 @@ test.describe('Accordion', () => {
   })
 
   test('each trigger names the region it controls', async ({ story, page }) => {
-    await openBasic(story, page)
+    await story.open('primitives-accordion--basic')
     const trigger = page.getByRole('button', { name: 'Data retention' })
     const panel = page.locator(`#${await trigger.getAttribute('aria-controls')}`)
     await expect(panel).toHaveRole('region')
