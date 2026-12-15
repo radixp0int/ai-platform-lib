@@ -17,6 +17,7 @@ type PanelProps = {
   features?: unknown
   profile: unknown
   onSubmit: (text: string) => void
+  onFeedback?: unknown
   onSelectCitation: (id: number) => void
   onCloseCitation: () => void
   onReset: () => void
@@ -210,6 +211,12 @@ describe('ChatWidget handle', () => {
 })
 
 describe('ChatWidget thread', () => {
+  it('hands the host’s onFeedback to the panel', () => {
+    const onFeedback = vi.fn()
+    setup({ onFeedback })
+    expect(panel.onFeedback).toBe(onFeedback)
+  })
+
   it('keeps the conversation when minimised, and ends it when closed', async () => {
     setup()
     press('send')

@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react'
-import type { AskedOverChip, AskedOverScope, Message, ScopeUnit } from '../../engine/types'
+import type {
+  AskedOverChip,
+  AskedOverScope,
+  Message,
+  MessageFeedback,
+  ScopeUnit,
+} from '../../engine/types'
 import type { MarkdownChartOptions, MarkdownQuoteStyle } from '../markdown'
 import type { PendingLineProps } from '../pending-line'
 import type { SourceStripProps } from '../source-strip'
@@ -21,6 +27,13 @@ export type ChatMessageLabels = {
   copyQuestion: string
   /** The copy action under a reply. */
   copyResponse: string
+  /** On a reply with sources, that action opens a menu: the copy that keeps
+   *  the `[n]` numbers and lists the sources… */
+  copyWithCitations: string
+  /** …and the one with the numbers taken out. */
+  copyWithoutCitations: string
+  /** The line above the source list in the copied text. */
+  copiedSourcesHeading: string
   /** Regenerate: the accessible name… */
   regenerate: string
   /** …and the tooltip. */
@@ -44,6 +57,15 @@ export type ChatMessageProps = {
   onRetry?: (id: number) => void
   /** Held while a turn is in flight, so a follow-up can't jump the send queue. */
   busy?: boolean
+  /**
+   * Called when the reader presses a thumb under an answer, or presses it again
+   * to take it back: `{ serverId, vote, question, answer }`, ready to send to
+   * your backend. `serverId` is `message.serverId`.
+   */
+  onFeedback?: (feedback: MessageFeedback) => void
+  /** The question this answer replies to, passed on to `onFeedback`.
+   *  `Conversation` and the widget fill it in. */
+  question?: string
   /** Copy, regenerate and the vote under a finished answer, and the copy
    *  action under a question. Defaults to shown. A message with a `trace`
    *  still offers the turn's details when this is off; delete the field to
@@ -110,7 +132,8 @@ export type ChatMessageProps = {
   pendingLabel?: PendingLineProps['label']
   /**
    * The note under a stopped reply, the action row's names and tooltips, and
-   * the citation tip: `{ stopped, copyQuestion, copyResponse, regenerate,
+   * the citation tip: `{ stopped, copyQuestion, copyResponse,
+   * copyWithCitations, copyWithoutCitations, copiedSourcesHeading, regenerate,
    * regenerateTip, goodResponse, poorResponse, sourceTip }`. Any you leave out
    * keep the library wording.
    */

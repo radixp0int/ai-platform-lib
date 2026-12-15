@@ -174,8 +174,27 @@ export type Suggestion = {
   reason?: string
 }
 
+/**
+ * A reader's verdict on an answer, with what a host needs to send it to its
+ * backend.
+ */
+export type MessageFeedback = {
+  /** The backend's id for the answer, `Message.serverId`. Absent when none was
+   *  given. */
+  serverId?: string
+  /** `null` when the reader takes their verdict back. */
+  vote: 'up' | 'down' | null
+  /** The question the answer replies to. Absent when none came before it. */
+  question?: string
+  /** The answer as it was received, `[n]` markers included. */
+  answer: string
+}
+
 export type Message = {
   id: number
+  /** The backend's own id for this answer, handed back with feedback on it.
+   *  Assistant messages only: a responder sends it as a `server-id` event. */
+  serverId?: string
   role: 'user' | 'assistant'
   content: string
   thinking?: string

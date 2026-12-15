@@ -40,7 +40,9 @@ Take the first row that is true of your copy.
 | `package.json` says `1.10.2`       | before v1.10.3   | from **v1.10.2 to v1.10.3**         |
 | `package.json` says `1.10.3`       | before v1.10.4   | from **v1.10.3 to v1.10.4**         |
 | `package.json` says `1.10.4`       | before v1.11.0   | from **v1.10.4 to v1.11.0**         |
-| `package.json` says `1.11.0`       | v1.11.0 or later | **Since v1.11.0**                   |
+| `package.json` says `1.11.0`       | before v1.12.0   | from **v1.11.0 to v1.12.0**         |
+| `package.json` says `1.12.0`       | before v1.13.0   | from **v1.12.0 to v1.13.0**         |
+| `package.json` says `1.13.0`       | v1.13.0 or later | **Since v1.13.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -588,12 +590,36 @@ The palettes are now `navy`, `deep`, `graphite` and `indigo`.
 - **A contrast test.** A copy that wants it takes `tests/palette-contrast.e2e.ts`, `tests/story.ts`,
   the `test:contrast` script and the contrast step of the `accessibility` job in `ci.yml`.
 
-## Since v1.11.0
+## v1.11.0 to v1.12.0
+
+- **The copy button under a cited answer opens a menu.** A press no longer copies by itself: the
+  reader picks **Copy with citations** or **Copy without citations**. A test of yours that presses
+  **Copy response** and reads the clipboard now has to pick one too. **Copy with citations** also
+  adds the source list under the answer, which the button did not do before.
+- **A whole `ChatMessageLabels` object** needs three more fields: `copyWithCitations`,
+  `copyWithoutCitations` and `copiedSourcesHeading`. The `messageLabels` prop takes any of them,
+  so what you pass there is fine as it is.
+- **A copy of `ChatMessage`** also takes `citation-text.ts` beside it,
+  `primitives/copy-menu-button`, all of `primitives/copy-button` (it has two new files),
+  `primitives/menu` and `primitives/popover`.
+
+## v1.12.0 to v1.13.0
+
+- **`createWsResponder` yields one more event:** `{ type: 'server-id', serverId }`, the response's
+  `streamId`, ahead of the first. Code that switches over every `ChatEvent` needs a case for it,
+  and a test that lists the events a turn yields needs it at the front. `useChat` handles it.
+- **Nothing else has to change.** `onFeedback`, `question` and `Message.serverId` are all
+  optional, and without `onFeedback` the thumbs behave as before. To get an id with each thumb
+  from a responder of your own, yield `server-id` in it.
+- **A copy of the chat** also takes `chat/engine/thread.ts`, with `useChat.ts`, `chatEngine.ts`,
+  `wsResponder.ts`, `types.ts` and the `chat-message`, `conversation` and `chat-widget` folders.
+
+## Since v1.13.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.11.0**. At a release, give that section the
+code does, add it under **Since v1.13.0**. At a release, give that section the
 version it led to and start a new one.

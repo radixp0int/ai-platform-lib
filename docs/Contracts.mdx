@@ -19,6 +19,7 @@ this page covers the contracts that span modules.
 type Responder = (prompt: string, signal: AbortSignal) => AsyncGenerator<ChatEvent>
 
 type ChatEvent =
+  | { type: 'server-id'; serverId: string }
   | { type: 'thinking'; delta: string }
   | { type: 'thinking-done'; fullText?: string }
   | { type: 'content'; delta: string }
@@ -29,12 +30,29 @@ type ChatEvent =
   | { type: 'done'; fullText?: string; model?: string; tokens?: number; errors?: TurnFault[] }
 ```
 
+- Emit `server-id` as soon as your backend has named the answer. It comes back with the reader's feedback (below). `createWsResponder` sends each response's `streamId`.
 - Deltas carry their own whitespace; the consumer concatenates verbatim.
 - Emit `sources` **before** the content that cites them, so `[n]` markers are clickable the moment they stream in.
 - A recoverable `error` puts a fault on the turn's trace and the answer carries on (`status: 'recovered'`). A fatal one ends the turn; only then does `Message.error` get set.
 - Aborting the `signal` is a cancel. Never throw — report failures as `error` events so they render in the conversation.
 
 Shipped: `createCannedResponder(turns)` (the stories and the demo), `createWsResponder(url)` (the mock WebSocket server). **Chat / Components / Conversation** runs `useChat` on the canned one; swapping in your own is one line.
+
+---
+
+## `onFeedback` — the reader's verdict on an answer
+
+`src/chat/engine/types.ts`. Pass `onFeedback` to `Conversation`, `ChatMessage` or
+the widget, and send what it gives you to your backend.
+
+```ts
+type MessageFeedback = {
+  serverId?: string // Message.serverId
+  vote: 'up' | 'down' | null // null: the reader took it back
+  question?: string
+  answer: string
+}
+```
 
 ---
 

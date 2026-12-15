@@ -10,6 +10,7 @@ import type {
   AskedOverScope,
   Highlight,
   Message,
+  MessageFeedback,
   Suggestion,
   ComposerFeatures,
   SidePanel,
@@ -67,6 +68,9 @@ export type WidgetContent = {
   useFeatures?: () => ComposerFeatures
   starters: string[]
   sidePanels: SidePanel[]
+  /** Called when the reader presses a thumb under an answer, or takes it back:
+   *  `{ serverId, vote, question, answer }`, for your backend. */
+  onFeedback?: (feedback: MessageFeedback) => void
   /**
    * The assistant's mark for this viewer, in the panel and on the launcher.
    * The host picks it, usually with `assistantAvatarFor`. Defaults to the Orb.
@@ -133,6 +137,7 @@ export function ChatWidget({
   useFeatures = useAllFeatures,
   starters,
   sidePanels,
+  onFeedback,
   launcherLabel,
   assistantAvatar = 'orb',
   useProfile,
@@ -322,6 +327,7 @@ export function ChatWidget({
                   chain={chain}
                   features={features}
                   onRetry={retry}
+                  onFeedback={onFeedback}
                   onReset={newChat}
                   onToggleExpand={toggleExpand}
                   onMinimize={minimize}

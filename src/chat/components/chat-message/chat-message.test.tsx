@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UiSizeProvider } from '../../../lib/uiSize'
@@ -633,5 +633,94 @@ describe('ChatMessage, your own words', () => {
     const handle = screen.getByRole('button', { name: '6.2s, after a hiccup' })
     await userEvent.click(handle)
     expect(screen.getByText('Done in 6.2s')).toBeInTheDocument()
+  })
+})
+
+describe('ChatMessage copy', () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  beforeEach(() => {
+    writeText.mockClear()
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  })
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'clipboard')
+  })
+
+  const cited: Message = {
+    id: 2,
+    role: 'assistant',
+    content: 'Refunds take five days [1].',
+    sources: [{ id: 1, title: 'Refund policy', markdown: '' }],
+  }
+  const choose = (item: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Copy response' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: item }))
+  }
+
+  it('offers a cited answer with its sources listed', () => {
+    render(<ChatMessage message={cited} />)
+    choose('Copy with citations')
+    expect(writeText).toHaveBeenCalledWith(
+      'Refunds take five days [1].\n\nSources:\n[1] Refund policy',
+    )
+  })
+
+  it('offers it without the numbers', () => {
+    render(<ChatMessage message={cited} />)
+    choose('Copy without citations')
+    expect(writeText).toHaveBeenCalledWith('Refunds take five days.')
+  })
+
+  it('takes your words for the two choices and the heading', () => {
+    render(
+      <ChatMessage
+        message={cited}
+        messageLabels={{ copyWithCitations: 'Cited', copiedSourcesHeading: 'From:' }}
+      />,
+    )
+    choose('Cited')
+    expect(writeText).toHaveBeenCalledWith(
+      'Refunds take five days [1].\n\nFrom:\n[1] Refund policy',
+    )
+  })
+
+  it('copies an answer without sources at once', () => {
+    render(<ChatMessage message={{ ...cited, sources: undefined }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy response' }))
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(writeText).toHaveBeenCalledWith(cited.content)
+  })
+})
+
+describe('ChatMessage feedback', () => {
+  const rated: Message = { id: 2, serverId: 'resp_1', role: 'assistant', content: 'Five days.' }
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+  it('hands over the answer’s id, the question, the answer and the vote', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={rated} question="How long?" onFeedback={onFeedback} />)
+    press('Good response')
+    expect(onFeedback).toHaveBeenCalledExactlyOnceWith({
+      serverId: 'resp_1',
+      vote: 'up',
+      question: 'How long?',
+      answer: 'Five days.',
+    })
+  })
+
+  it('reports a change of mind, and a vote taken back', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={rated} onFeedback={onFeedback} />)
+    press('Good response')
+    press('Poor response')
+    press('Poor response')
+    expect(onFeedback.mock.calls.map(([sent]) => sent.vote)).toEqual(['up', 'down', null])
+  })
+
+  it('still reports an answer the backend gave no id', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={{ ...rated, serverId: undefined }} onFeedback={onFeedback} />)
+    press('Poor response')
+    expect(onFeedback.mock.calls[0][0].serverId).toBeUndefined()
   })
 })

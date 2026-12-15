@@ -3,6 +3,7 @@ import { useCite } from '../../engine/citations'
 import { BulbIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from '../../../primitives/icons'
 import { IconButton } from '../../../primitives/icon-button'
 import { CopyButton } from '../../../primitives/copy-button'
+import { CopyMenuButton } from '../../../primitives/copy-menu-button'
 import { InlineTip } from '../../../primitives/inline-tip'
 import { useDismissableTip } from '../../../hooks/useDismissableTip'
 import { wideAnswer, wideBubble } from '../../../lib/columns'
@@ -16,8 +17,9 @@ import { FollowupChips } from '../followup-chips'
 import { SourceStrip } from '../source-strip'
 import { ThinkingBlock } from '../thinking-block'
 import { ToolCallChip } from '../tool-call-chip'
+import { withCitations, withoutCitations } from './citation-text'
 import { TurnTraceFailure, TurnTraceHandle, TurnTracePanel } from '../turn-trace'
-import type { TurnTrace as Trace } from '../../engine/types'
+import type { MessageFeedback, Source, TurnTrace as Trace } from '../../engine/types'
 import type { ChatMessageLabels, ChatMessageProps } from './types'
 
 const answerWidth = `max-w-[68ch] ${wideAnswer}`
@@ -26,6 +28,9 @@ const LABELS: ChatMessageLabels = {
   stopped: 'Stopped',
   copyQuestion: 'Copy question',
   copyResponse: 'Copy response',
+  copyWithCitations: 'Copy with citations',
+  copyWithoutCitations: 'Copy without citations',
+  copiedSourcesHeading: 'Sources:',
   regenerate: 'Regenerate response',
   regenerateTip: 'Regenerate',
   goodResponse: 'Good response',
@@ -43,6 +48,8 @@ export function ChatMessage({
   onFollowup,
   onRetry,
   busy,
+  onFeedback,
+  question,
   showActions = true,
   scopeChips,
   onRestoreScope,
@@ -227,8 +234,19 @@ export function ChatMessage({
           message.content && (
             <ActionRow
               content={message.content}
+              sources={message.sources}
               trace={message.trace}
               buttons={showActions}
+              onVote={
+                onFeedback &&
+                ((vote) =>
+                  onFeedback({
+                    serverId: message.serverId,
+                    vote,
+                    question,
+                    answer: message.content,
+                  }))
+              }
               labels={text}
               traceLabels={traceLabels}
             />
@@ -244,20 +262,30 @@ export function ChatMessage({
 
 function ActionRow({
   content,
+  sources,
   trace,
   buttons,
+  onVote,
   labels,
   traceLabels,
 }: {
   content: string
+  sources?: Source[]
   trace?: Trace
   /** Copy, regenerate and the vote. The turn's details show either way. */
   buttons: boolean
+  onVote?: (vote: MessageFeedback['vote']) => void
   labels: ChatMessageLabels
   traceLabels?: ChatMessageProps['traceLabels']
 }) {
   const compact = useUiSize() === 'compact'
-  const [vote, setVote] = useState<'up' | 'down' | null>(null)
+  const [vote, setVote] = useState<MessageFeedback['vote']>(null)
+  // Pressing the thumb that is already down takes it back.
+  const press = (thumb: 'up' | 'down') => {
+    const next = vote === thumb ? null : thumb
+    setVote(next)
+    onVote?.(next)
+  }
   // Held here rather than inside TurnTrace so the handle can sit at the row's
   // right edge while its panel expands full-width underneath.
   const [traceOpen, setTraceOpen] = useState(false)
@@ -272,12 +300,33 @@ function ActionRow({
       <div className="flex items-center gap-1">
         {buttons && (
           <>
-            <CopyButton
-              text={content}
-              label={labels.copyResponse}
-              size={actionSize}
-              iconSize={iconSize}
-            />
+            {/* A cited answer asks which copy; any other has only the one. */}
+            {sources?.length ? (
+              <CopyMenuButton
+                choices={[
+                  {
+                    label: labels.copyWithCitations,
+                    text: withCitations(content, sources, labels.copiedSourcesHeading),
+                  },
+                  {
+                    label: labels.copyWithoutCitations,
+                    text: withoutCitations(content, sources),
+                  },
+                ]}
+                label={labels.copyResponse}
+                size={actionSize}
+                iconSize={iconSize}
+                // The row sits just above the composer on the last turn.
+                menuAlign="above"
+              />
+            ) : (
+              <CopyButton
+                text={content}
+                label={labels.copyResponse}
+                size={actionSize}
+                iconSize={iconSize}
+              />
+            )}
             <IconButton
               shape="rounded"
               size={actionSize}
@@ -290,7 +339,7 @@ function ActionRow({
               shape="rounded"
               size={actionSize}
               active={vote === 'up'}
-              onClick={() => setVote(vote === 'up' ? null : 'up')}
+              onClick={() => press('up')}
               aria-label={labels.goodResponse}
               aria-pressed={vote === 'up'}
               title={labels.goodResponse}
@@ -301,7 +350,7 @@ function ActionRow({
               shape="rounded"
               size={actionSize}
               active={vote === 'down'}
-              onClick={() => setVote(vote === 'down' ? null : 'down')}
+              onClick={() => press('down')}
               aria-label={labels.poorResponse}
               aria-pressed={vote === 'down'}
               title={labels.poorResponse}

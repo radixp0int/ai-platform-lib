@@ -15,6 +15,9 @@ const meta = {
     message: messages.answer,
     onFollowup: fn(),
     onRetry: fn(),
+    // Press a thumb and the payload shows in the Actions panel.
+    onFeedback: fn(),
+    question: messages.question.content,
     busy: false,
     showActions: true,
   },

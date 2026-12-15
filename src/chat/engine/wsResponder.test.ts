@@ -76,6 +76,9 @@ function start(prompt = 'hello') {
   return { server, urls, controller, events, finished }
 }
 
+/** What every response the fake socket sends opens with. */
+const NAMED = { type: 'server-id', serverId: 's1' } as const
+
 describe('createWsResponder', () => {
   it('connects to its URL and sends the prompt once the socket opens', async () => {
     const { server, urls, finished } = start('What is our reply target?')
@@ -101,6 +104,8 @@ describe('createWsResponder', () => {
     server.say({ type: 'summary', text: 'Forty-five days.', model: 'm-1', tokens: 9 })
 
     expect(await finished).toEqual([
+      // Every event carries the stream's id; it is handed over once, first.
+      NAMED,
       { type: 'thinking', delta: 'Let me ' },
       { type: 'thinking', delta: 'check.' },
       { type: 'thinking-done', fullText: 'Let me check.' },
@@ -125,13 +130,13 @@ describe('createWsResponder', () => {
     })
 
     const events = await finished
-    expect(events.map((event) => event.type)).toEqual(['sources', 'done', 'followups'])
-    expect(events[0]).toEqual({ type: 'sources', sources, highlights })
+    expect(events.map((event) => event.type)).toEqual(['server-id', 'sources', 'done', 'followups'])
+    expect(events[1]).toEqual({ type: 'sources', sources, highlights })
     // `recoverable` belongs to the wire; the fault the UI keeps does not carry it.
-    expect(events[1]).toMatchObject({
+    expect(events[2]).toMatchObject({
       errors: [{ message: 'Not reranked', code: 'RERANK_SKIPPED', count: 2 }],
     })
-    expect(events[2]).toEqual({ type: 'followups', items: ['And last quarter?'] })
+    expect(events[3]).toEqual({ type: 'followups', items: ['And last quarter?'] })
   })
 
   it('passes a tool call through at each stage', async () => {
@@ -153,7 +158,7 @@ describe('createWsResponder', () => {
     })
     server.say({ type: 'summary', text: 'ok' })
 
-    const [started, failed] = await finished
+    const [, started, failed] = await finished
     expect(started).toEqual({
       type: 'tool',
       toolCall: {
@@ -181,7 +186,7 @@ describe('createWsResponder', () => {
     server.say({ type: 'summary', text: 'Still here.' })
 
     const events = await finished
-    expect(events[0]).toEqual({
+    expect(events[1]).toEqual({
       type: 'error',
       recoverable: true,
       fault: {
@@ -208,7 +213,7 @@ describe('createWsResponder', () => {
     })
     // A server that keeps talking is talking to nobody.
     server.say({ type: 'token', text: ' ignored', index: 1 })
-    expect(events).toHaveLength(2)
+    expect(events).toHaveLength(3)
     expect(server.closedByClient).toBe(true)
   })
 
@@ -232,7 +237,7 @@ describe('createWsResponder', () => {
     server.say({ type: 'token', text: 'Half an ans', index: 0 })
     server.hangUp()
 
-    expect(await finished).toEqual([{ type: 'content', delta: 'Half an ans' }])
+    expect(await finished).toEqual([NAMED, { type: 'content', delta: 'Half an ans' }])
   })
 
   it('skips a frame that is not JSON', async () => {
@@ -240,7 +245,7 @@ describe('createWsResponder', () => {
     server.open()
     server.sayRaw('<html>502 Bad Gateway</html>')
     server.say({ type: 'summary', text: 'ok' })
-    expect((await finished).map((event) => event.type)).toEqual(['done'])
+    expect((await finished).map((event) => event.type)).toEqual(['server-id', 'done'])
   })
 
   it('closes the socket when the turn is aborted', async () => {

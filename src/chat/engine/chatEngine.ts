@@ -13,6 +13,9 @@ import type { Highlight, Source, ToolCall, TurnFault } from './types'
 // The optional fullText on thinking-done/done lets a server replace the
 // accumulated text with its authoritative joined copy.
 export type ChatEvent =
+  // The backend's id for this answer, sent as soon as it is known, so that an
+  // answer the reader stops still has one.
+  | { type: 'server-id'; serverId: string }
   | { type: 'thinking'; delta: string }
   | { type: 'thinking-done'; fullText?: string }
   | { type: 'content'; delta: string }
