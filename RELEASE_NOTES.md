@@ -3,6 +3,13 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.10.3 — 2026-12-14
+
+- **Secondary text is easier to read in light mode:** the secondary grey is darker (`#64727e` is now
+  `#5b6770`) in the Navy, Classic and Graphite palettes, as it already was in Deep. On tinted panels
+  the old grey fell short of the 4.5:1 contrast that WCAG AA asks of small text. Dark mode does not
+  change. It is `--ink-soft` wherever that is used: **Brand/Colour**.
+
 ## v1.10.2 — 2026-12-14
 
 - **The accordion's browser test no longer fails on a busy machine:** it now waits for the story

@@ -37,7 +37,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.9.4`        | before v1.10.0   | from **v1.9.4 to v1.10.0**          |
 | `package.json` says `1.10.0`       | before v1.10.1   | from **v1.10.0 to v1.10.1**         |
 | `package.json` says `1.10.1`       | before v1.10.2   | from **v1.10.1 to v1.10.2**         |
-| `package.json` says `1.10.2`       | v1.10.2 or later | **Since v1.10.2**                   |
+| `package.json` says `1.10.2`       | before v1.10.3   | from **v1.10.2 to v1.10.3**         |
+| `package.json` says `1.10.3`       | v1.10.3 or later | **Since v1.10.3**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -549,12 +550,19 @@ the Overview recipe now import, so take it whenever you take one of those.
 
 Nothing to change. Only the accordion's browser test differs.
 
-## Since v1.10.2
+## v1.10.2 to v1.10.3
+
+No export or prop was removed or renamed. `--ink-soft-light` is darker in the Navy, Classic and
+Graphite palettes. A copy takes `brand/brand.css`. A brand that sets its own `--ink-soft-light`
+keeps it, so check that value against your tinted panels. A screenshot comparison, or a test that
+expects the old grey, will differ.
+
+## Since v1.10.3
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.10.2**. At a release, give that section the
+code does, add it under **Since v1.10.3**. At a release, give that section the
 version it led to and start a new one.
