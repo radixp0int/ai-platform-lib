@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { useGlassLight } from '../../hooks/useGlassLight'
 import { pageContainer } from '../../lib/columns'
+import { navyFill, onNavy } from '../../lib/navy'
 import { Breadcrumbs } from '../../primitives/breadcrumbs'
 import { GlassDots, glassBand } from '../../primitives/glass-dots'
 import type { PageBandProps, PageBandStat } from './types'
@@ -119,7 +120,7 @@ export function PageBand({
     >
       <header
         ref={light.bandRef}
-        className={`relative isolate pt-6 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line ${glass ? glassBand : 'bg-brand-900 dark:bg-panel-solid'} ${place.band}`}
+        className={`relative isolate pt-6 ${onNavy} dark:border-b ${glass ? glassBand : navyFill} ${place.band}`}
         {...rest}
       >
         {glass && <GlassDots reveal={glass} />}

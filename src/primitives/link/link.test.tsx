@@ -44,6 +44,40 @@ describe('Link', () => {
     expect(onNavigate).not.toHaveBeenCalled()
   })
 
+  it.each(['_blank', '_parent', '_top', 'docs'])(
+    'leaves a link with target="%s" to the browser, whoever is routing',
+    (target) => {
+      const own = handler()
+      const fromProvider = handler()
+      // Fragments, so the click jsdom is left to follow goes nowhere.
+      render(
+        <NavigateProvider value={fromProvider}>
+          <Link href="#a" target={target}>
+            From the provider
+          </Link>
+          <Link href="#b" target={target} onNavigate={own}>
+            Its own
+          </Link>
+        </NavigateProvider>,
+      )
+      fireEvent.click(screen.getByRole('link', { name: 'From the provider' }))
+      fireEvent.click(screen.getByRole('link', { name: 'Its own' }))
+      expect(fromProvider).not.toHaveBeenCalled()
+      expect(own).not.toHaveBeenCalled()
+    },
+  )
+
+  it('still routes a link that names its own page', () => {
+    const onNavigate = handler()
+    render(
+      <Link href="/tenants" target="_self" onNavigate={onNavigate}>
+        Tenants
+      </Link>,
+    )
+    fireEvent.click(screen.getByRole('link'))
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+  })
+
   it('uses the handler from NavigateProvider', () => {
     const fromProvider = handler()
     render(

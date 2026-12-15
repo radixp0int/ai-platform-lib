@@ -1,3 +1,4 @@
+import { navyFill } from '../../lib/navy'
 import { Link } from '../../primitives/link'
 import { Orb } from '../../primitives/orb'
 import type { TopBarProps } from './types'
@@ -25,7 +26,7 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header
-      className={`flex h-15 shrink-0 items-center border-b border-white/10 bg-brand-900 pr-3 pl-2.5 text-white dark:bg-panel-solid ${className}`}
+      className={`flex h-15 shrink-0 items-center border-b border-white/10 ${navyFill} pr-3 pl-2.5 text-white ${className}`}
     >
       {leading}
       <Link

@@ -21,7 +21,8 @@ export function useNavigate(): NavigateHandler | undefined {
 /**
  * Runs `onNavigate` for a plain left click and leaves every other kind alone,
  * so ⌘-click, middle-click and "copy link" keep working on what is still a
- * real anchor.
+ * real anchor. So does a link that names another browsing context
+ * (`target="_blank"`): it leaves the app, and a router has no say in that.
  */
 export function followLink(
   event: MouseEvent<HTMLAnchorElement>,
@@ -29,5 +30,8 @@ export function followLink(
   onNavigate?: NavigateHandler,
 ) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+  // `currentTarget` is gone once the event handler has returned, so a late call has none.
+  const target = event.currentTarget?.target
+  if (target && target !== '_self') return
   onNavigate?.(href, event)
 }
