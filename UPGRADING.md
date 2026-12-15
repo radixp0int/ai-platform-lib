@@ -48,7 +48,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.15.0`       | before v1.16.0   | from **v1.15.0 to v1.16.0**         |
 | `package.json` says `1.16.0`       | before v1.17.0   | from **v1.16.0 to v1.17.0**         |
 | `package.json` says `1.17.0`       | before v1.18.0   | from **v1.17.0 to v1.18.0**         |
-| `package.json` says `1.18.0`       | v1.18.0 or later | **Since v1.18.0**                   |
+| `package.json` says `1.18.0`       | before v1.19.0   | from **v1.18.0 to v1.19.0**         |
+| `package.json` says `1.19.0`       | v1.19.0 or later | **Since v1.19.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -696,12 +697,39 @@ favorites**, **With search**; **With tabs** is gone).
 To show the environment, pass it from your build: `<TopBar environment={import.meta.env.VITE_ENV} … />`
 with `VITE_ENV` one of `local`, `rnd`, `uat`, `qa` or `prod`. The library does not read it.
 
-## Since v1.18.0
+## v1.18.0 to v1.19.0
+
+No export or prop was removed or renamed, and the new ones are optional. Two things change what
+existing code does:
+
+- **Every message carries `data-message-id`.** `ChatMessage` puts the message's `id` on its
+  root element, for both the question and the answer. A snapshot test of a thread, or a test
+  that compares a message's attributes, differs. A host that renders its own message component
+  inside `Conversation` and wants the map should put the same attribute on each message.
+- **`Conversation` wraps its thread and composer in one more flex row.** It makes room for the
+  map's outline on the right. The thread and the composer are the same size as before with no
+  map, but a copy that styled `Conversation`'s direct children, or tests its DOM depth, finds
+  one more `div`.
+
+The map is off unless you pass `conversationMap`, so nothing else changes. To add it:
+
+- A copy of `conversation` takes `conversation.tsx` and `types.ts`. It imports the new
+  `conversation-map` folder (all of it), `engine/conversation-map.ts` and
+  `lib/settings/conversation-map.ts`; `chat-message.tsx` takes its two `data-message-id` lines.
+  The map uses `icon-button` and the new `MinimapIcon` in `primitives/icons`.
+- A copy of the settings recipe takes `settings-state.ts` (the `map` feature, `defaultOn: false`,
+  and `mapStyle`), `settings-dialog.tsx` and the new `conversation-map-style-picker` folder with
+  its entry in `components/settings/types.ts` and `index.ts`. `chat-page.tsx` passes
+  `conversationMap={demo.flags.map ? demo.mapStyle : false}`.
+- `useFeatureFlags` treats a feature with no `defaultOn` as on. The map's catalogue row sets
+  `defaultOn: false`; a catalogue of your own that adds the row should do the same.
+
+## Since v1.19.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.18.0**. At a release, give that section the
+code does, add it under **Since v1.19.0**. At a release, give that section the
 version it led to and start a new one.

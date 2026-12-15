@@ -1,0 +1,152 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+import type { MapTurn } from '../../engine/conversation-map'
+import { CornerMap } from './corner-map'
+import { DEFAULT_MAP_LABELS, metaOf, timeOf } from './labels'
+import { MiniPage } from './mini-page'
+import { OutlineDock, OutlineHandle } from './outline-map'
+import type { MapGeometry, MapViewProps } from './types'
+
+const turns: MapTurn[] = [
+  { id: 1, question: 'What renews soon?', kind: 'table', shapes: ['p', 'table'] },
+  { id: 2, question: 'Show me the trend', kind: 'chart', shapes: ['p', 'chart'] },
+  { id: 3, question: 'Write the query', kind: 'code', shapes: ['code'] },
+]
+const geometry: MapGeometry = {
+  tops: [0, 1000, 2000],
+  scrollTop: 1000,
+  viewHeight: 800,
+  scrollHeight: 3000,
+}
+
+function view(over: Partial<MapViewProps> = {}): MapViewProps {
+  return {
+    turns,
+    geometry,
+    current: 1,
+    onJump: vi.fn(),
+    onScrub: vi.fn(),
+    labels: DEFAULT_MAP_LABELS,
+    ...over,
+  }
+}
+
+describe('labels', () => {
+  it('writes the line under a question, with a time when there is one', () => {
+    expect(metaOf({ kind: 'chart' }, DEFAULT_MAP_LABELS)).toBe('Chart')
+    expect(timeOf(undefined)).toBeUndefined()
+    expect(metaOf({ kind: 'code', at: 0 }, DEFAULT_MAP_LABELS)).toMatch(/ · Code$/)
+  })
+})
+
+describe('OutlineDock', () => {
+  it('lists every question, marks the current one, and jumps on click', async () => {
+    const props = view()
+    render(<OutlineDock {...props} onMinimize={vi.fn()} />)
+    expect(screen.getByText('3 questions · pick one to jump')).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: /Show me the trend/ }).getAttribute('aria-current'),
+    ).toBe('step')
+    await userEvent.click(screen.getByRole('button', { name: /Write the query/ }))
+    expect(props.onJump).toHaveBeenCalledWith(2)
+  })
+
+  it('folds on its minus, and the handle brings it back', async () => {
+    const onMinimize = vi.fn()
+    const onClick = vi.fn()
+    render(
+      <>
+        <OutlineDock {...view()} onMinimize={onMinimize} />
+        <OutlineHandle label="Show the outline" onClick={onClick} />
+      </>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Minimize the outline' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show the outline' }))
+    expect(onMinimize).toHaveBeenCalledOnce()
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+})
+
+describe('MiniPage', () => {
+  it('steps between questions with the arrow keys', async () => {
+    const props = view()
+    render(<MiniPage {...props} />)
+    screen.getByRole('group', { name: 'Conversation map' }).focus()
+    await userEvent.keyboard('{ArrowUp}{ArrowDown}{Home}{End}')
+    expect(vi.mocked(props.onJump).mock.calls.map((c) => c[0])).toEqual([0, 2, 0, 2])
+  })
+
+  it('scrolls to where it is pressed, and follows a drag', () => {
+    const props = view()
+    render(<MiniPage {...props} />)
+    const page = screen.getByRole('group', { name: 'Conversation map' })
+    page.getBoundingClientRect = () => ({ top: 0, height: 100 }) as DOMRect
+    fireEvent.pointerDown(page, { clientY: 25 })
+    fireEvent.pointerMove(page, { clientY: 50 })
+    fireEvent.pointerUp(page)
+    fireEvent.pointerMove(page, { clientY: 80 })
+    expect(vi.mocked(props.onScrub).mock.calls).toEqual([[0.25], [0.5, true]])
+  })
+
+  it('names the turn under the pointer', () => {
+    render(<MiniPage {...view()} />)
+    const page = screen.getByRole('group', { name: 'Conversation map' })
+    page.getBoundingClientRect = () => ({ top: 0, height: 100 }) as DOMRect
+    fireEvent.pointerMove(page, { clientY: 40 })
+    expect(screen.getByRole('tooltip').textContent).toContain('Question 2 of 3')
+    expect(screen.getByRole('tooltip').textContent).toContain('Show me the trend')
+    expect(screen.getByRole('tooltip').textContent).toContain('Answer: chart')
+    fireEvent.pointerLeave(page)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+})
+
+function Corner() {
+  const [pinned, setPinned] = useState(false)
+  return <CornerMap {...view()} pinned={pinned} onPinnedChange={setPinned} />
+}
+
+describe('CornerMap', () => {
+  const handle = () => screen.getByRole('button', { name: /Conversation map/ })
+
+  it('opens a preview on hover and closes it when the pointer leaves', () => {
+    render(<Corner />)
+    expect(screen.queryByText('Click to keep open')).toBeNull()
+    const group = screen.getByRole('group', { name: 'Conversation map' })
+    fireEvent.pointerEnter(group)
+    expect(screen.getByText('Click to keep open')).toBeTruthy()
+    fireEvent.pointerLeave(group)
+    expect(screen.queryByText('Click to keep open')).toBeNull()
+  })
+
+  it('stays open on click, until its minus is pressed', async () => {
+    render(<Corner />)
+    await userEvent.click(handle())
+    fireEvent.pointerLeave(screen.getAllByRole('group', { name: 'Conversation map' })[0]!)
+    expect(handle().getAttribute('aria-pressed')).toBe('true')
+    await userEvent.click(screen.getByRole('button', { name: 'Minimize the conversation map' }))
+    expect(handle().getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('folds on Escape and stays folded until the pointer has left', async () => {
+    render(<Corner />)
+    const group = screen.getAllByRole('group', { name: 'Conversation map' })[0]!
+    await userEvent.click(handle())
+    await userEvent.keyboard('{Escape}')
+    expect(handle().getAttribute('aria-pressed')).toBe('false')
+    expect(screen.queryByText('Click to keep open')).toBeNull()
+    fireEvent.pointerEnter(group)
+    expect(screen.queryByText('Click to keep open')).toBeNull()
+    fireEvent.pointerLeave(group)
+    fireEvent.pointerEnter(group)
+    expect(screen.getByText('Click to keep open')).toBeTruthy()
+  })
+
+  it('opens on keyboard focus too', () => {
+    render(<Corner />)
+    fireEvent.focus(handle())
+    expect(screen.getByText('Click to keep open')).toBeTruthy()
+  })
+})

@@ -3,6 +3,28 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.19.0 — 2026-12-15
+
+- **A map of a long chat:** `Conversation` takes `conversationMap`, `'corner'` or `'outline'`, and
+  `false` (the default) leaves it out. It appears once the thread runs past two screens, from
+  `lg` (1024px) up, so a short chat and a phone never see it. It takes its data from `messages`:
+  each question is a stop, and the answer under it is drawn as a table, chart, code, list, quote
+  or text.
+  - **`'corner'` (hover corner):** a small handle at the top left. Point at it, or tab to it, and
+    the chat opens in miniature beneath it, a bracket over what is on screen. Point at a turn to
+    read its question, press or drag to scroll there, and use the arrow keys to step between
+    questions. A click keeps it open, and the chat slides over so nothing is covered; its minus,
+    the handle again or Esc folds it back.
+  - **`'outline'`:** the questions as a list in a panel on the right, with the one being read
+    marked and the list following the thread. Its minus folds it to a handle at the top right.
+  - `mapLabels` sets the wording. **Chat/Components/Conversation → Map hover corner** and
+    **Map outline**.
+- **Settings has the switch:** **In a long chat → Conversation map** is off until someone turns
+  it on, and turning it on shows **Map style**, Outline or Hover corner, as pictures
+  (`ConversationMapStylePicker`, with `CONVERSATION_MAP_STYLES` and `useStoredChoice` behind it).
+  **Recipes/Settings → Features**.
+- **For forks:** see **v1.18.0 to v1.19.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.18.0 — 2026-12-15
 
 - **The top bar names its environment:** `TopBar` takes `environment` (`'local'`, `'rnd'`,

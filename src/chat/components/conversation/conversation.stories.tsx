@@ -100,6 +100,8 @@ function Static({
     | 'suggestionsLabels'
     | 'loading'
     | 'loadingLabel'
+    | 'conversationMap'
+    | 'mapLabels'
   >
 }) {
   return (
@@ -316,3 +318,52 @@ function Reopens() {
 }
 
 export const OpensAPastConversation: Story = { render: () => <Reopens /> }
+
+/** Fourteen questions, each answered in a different shape, so the map has
+ *  something to draw: a table, a chart, code, a list, a quote and plain text. */
+const LONG_ANSWERS = [
+  'Renewals need two approvals [1]. Prices rise 3% in March [2].',
+  '| Account | Renews | Value |\n| - | - | - |\n| Acme | 14 Jan | $120k |\n| Birch | 2 Feb | $80k |',
+  '```chart\n{"type":"column","title":"Tickets by day","labels":["Mon","Tue","Wed","Thu"],"values":[4,6,3,8]}\n```',
+  '- Check the owner\n- Confirm the date\n- Send the notice',
+  "```sql\nSELECT account, renews_on\nFROM contracts\nWHERE renews_on < now() + interval '30 days';\n```",
+  '> Prices rise 3% each March, unless the account is on a multi-year term.\n\nThat is the policy as written.',
+]
+const LONG_QUESTIONS = [
+  'What renews soon?',
+  'Which accounts are those?',
+  'Show me tickets by day',
+  'What should I do first?',
+  'Write the query for it',
+  'What does the pricing policy say?',
+]
+const LONG_CHAT: Message[] = Array.from({ length: 14 }, (_, n) => [
+  {
+    id: n * 2 + 1,
+    role: 'user' as const,
+    content: `${LONG_QUESTIONS[n % LONG_QUESTIONS.length]}${n >= LONG_QUESTIONS.length ? ` (follow-up ${Math.floor(n / LONG_QUESTIONS.length)})` : ''}`,
+  },
+  {
+    id: n * 2 + 2,
+    role: 'assistant' as const,
+    content:
+      `${LONG_ANSWERS[n % LONG_ANSWERS.length]}\n\nThis answer is padded so that the thread runs long enough to scroll.\n\n` +
+      'Each paragraph here only exists to give the map something to measure.\n\n'.repeat(2),
+  },
+]).flat()
+
+/**
+ * The conversation map as a handle at the top left. Point at it and the chat
+ * opens in miniature; click it to keep it open, and its minus (or Escape) folds
+ * it back. The chat slides over while it is kept open, so nothing is covered.
+ * Needs a window 1024px wide, and a chat longer than two screens.
+ */
+export const MapHoverCorner: Story = {
+  render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'corner' }} />,
+}
+
+/** The conversation map as a list of questions in a panel on the right. The
+ *  question being read is marked, and the list follows the chat as it scrolls. */
+export const MapOutline: Story = {
+  render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'outline' }} />,
+}

@@ -178,6 +178,7 @@ builds on and theirs in turn, with `brand/` for the tokens.
 | `Meter`                               | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                          |
 | `SplitBar`                            | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                          |
 | `InfoLabel`                           | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                        |
+| `ConversationMap`                     | `ai-platform-lib/chat`      | `chat/components/conversation-map`       | icon-button, icons, chat engine conversation-map and lib settings     |
 | `ConversationPanel`                   | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                             |
 | `ConversationPreview`                 | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown  |
 | `ThreadHeader`                        | `ai-platform-lib/chat`      | `chat/components/thread-header`          | nothing else                                                          |

@@ -450,3 +450,66 @@ describe('Conversation feedback', () => {
     ])
   })
 })
+
+describe('Conversation, with a conversation map', () => {
+  const turns: Message[] = [1, 2, 3].flatMap((n) => [
+    { id: n * 2 - 1, role: 'user', content: `Question ${n}` } as Message,
+    { id: n * 2, role: 'assistant', content: `Answer ${n}` } as Message,
+  ])
+
+  /** jsdom lays nothing out: say how tall the thread and its window are. */
+  function sized(viewHeight: number, scrollHeight: number) {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(viewHeight)
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight)
+  }
+
+  it('marks each message so the map can find it', () => {
+    render(<Conversation {...props({ messages: turns })} />)
+    expect(document.querySelectorAll('[data-message-id]')).toHaveLength(6)
+  })
+
+  it('has no map unless asked, however long the chat', () => {
+    sized(500, 5000)
+    render(<Conversation {...props({ messages: turns })} />)
+    expect(screen.queryByRole('group', { name: 'Conversation map' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+  })
+
+  it('has none while the chat is short', () => {
+    sized(500, 900)
+    render(<Conversation {...props({ messages: turns, conversationMap: 'corner' })} />)
+    expect(screen.queryByRole('group', { name: 'Conversation map' })).not.toBeInTheDocument()
+  })
+
+  it('puts a handle in the corner once the chat runs long, and keeps it open on click', async () => {
+    sized(500, 5000)
+    render(<Conversation {...props({ messages: turns, conversationMap: 'corner' })} />)
+    const handle = await screen.findByRole('button', { name: /Conversation map/ })
+    await userEvent.click(handle)
+    expect(handle).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('lists the questions in an outline, which folds to a handle and back', async () => {
+    sized(500, 5000)
+    render(<Conversation {...props({ messages: turns, conversationMap: 'outline' })} />)
+    expect(await screen.findByText('3 questions · pick one to jump')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Minimize the outline' }))
+    expect(screen.queryByText('3 questions · pick one to jump')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Show the outline' }))
+    expect(screen.getByText('3 questions · pick one to jump')).toBeInTheDocument()
+  })
+
+  it('takes the host’s words for the map', async () => {
+    sized(500, 5000)
+    render(
+      <Conversation
+        {...props({
+          messages: turns,
+          conversationMap: 'outline',
+          mapLabels: { outlineTitle: 'Your questions' },
+        })}
+      />,
+    )
+    expect(await screen.findByText('Your questions')).toBeInTheDocument()
+  })
+})

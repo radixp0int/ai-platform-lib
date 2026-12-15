@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { FeatureCatalogue, FeatureFlags } from '../../lib/settings/types'
 import type { HighlightOption, PaletteOption } from '../../lib/settings/appearance'
 import type { ContentWidth } from '../../lib/settings/content-width'
+import type { ConversationMapStyle } from '../../lib/settings/conversation-map'
 import type { ThemeMode } from '../../lib/settings/theme-mode'
 import type { ButtonProps } from '../../primitives/button'
 
@@ -59,6 +60,11 @@ export type ContentWidthPickerProps = SectionCopy & {
   /** Said under the tiles below 1024px, where there is little margin to give
    *  back. `null` leaves it out. */
   narrowNote?: ReactNode
+}
+
+export type ConversationMapStylePickerProps = SectionCopy & {
+  value: ConversationMapStyle
+  onChange: (style: ConversationMapStyle) => void
 }
 
 export type ContentWidthToggleProps = Omit<

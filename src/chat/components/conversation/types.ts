@@ -5,7 +5,9 @@ import {
   type Message,
   type ScopeUnit,
 } from '../../engine/types'
+import type { ConversationMapStyle } from '../../../lib/settings/conversation-map'
 import type { QueueControls } from '../queued-composer'
+import type { ConversationMapLabels } from '../conversation-map'
 import type { ChatMessageProps } from '../chat-message'
 import type { ComposerProps } from '../composer'
 import type { MarkdownChartOptions, MarkdownQuoteStyle } from '../markdown'
@@ -89,4 +91,16 @@ export type ConversationProps = QueueControls &
      *  composer: `{ heading, menuName, menuHint, menuEmpty }`. One `heading`
      *  covers the list, the sparkle menu and suggest-as-you-type. */
     suggestionsLabels?: Partial<SuggestionsLabels>
+    /**
+     * A map of a long thread, so the reader can jump back to an earlier
+     * question. `'corner'` is a handle at the top left that opens the chat in
+     * miniature when pointed at, and stays open when clicked. `'outline'` is
+     * the questions as a list in a panel on the right. Left out, or `false`,
+     * there is none. It appears once the thread runs past two screens, and
+     * only from 1024px wide.
+     */
+    conversationMap?: ConversationMapStyle | false
+    /** The words on the map: its names, its heading and what each kind of
+     *  answer is called. Any you leave out keep the library wording. */
+    mapLabels?: Partial<ConversationMapLabels>
   }

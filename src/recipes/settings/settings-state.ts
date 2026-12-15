@@ -9,6 +9,11 @@ import {
   useContentWidth,
   type ContentWidth,
 } from '../../lib/settings/content-width'
+import {
+  CONVERSATION_MAP_STYLES,
+  CONVERSATION_MAP_STYLE_KEY,
+  type ConversationMapStyle,
+} from '../../lib/settings/conversation-map'
 import { useThemeMode, type ThemeMode } from '../../lib/settings/theme-mode'
 import { type FeatureCatalogue } from '../../lib/settings/types'
 import { useFeatureFlags, type FeatureFlagsValue } from '../../lib/settings/useFeatureFlags'
@@ -33,6 +38,7 @@ export type DemoFeatureId =
   | 'followups'
   | 'actions'
   | 'trace'
+  | 'map'
 
 /**
  * What this viewer may switch, grouped by where the feature lands in a
@@ -45,6 +51,20 @@ export type DemoFeatureId =
  * switched on from storage, so entitlement is decided once, here.
  */
 export const DEMO_CATALOGUE: FeatureCatalogue<DemoFeatureId> = [
+  {
+    id: 'long',
+    title: 'In a long chat',
+    description: 'How to find your way back through a long conversation.',
+    features: [
+      {
+        id: 'map',
+        label: 'Conversation map',
+        hint: 'Jump back to an earlier question. It appears once a chat runs past two screens.',
+        // Off until someone asks for it: most chats are short.
+        defaultOn: false,
+      },
+    ],
+  },
   {
     id: 'composer',
     title: 'Before you ask',
@@ -149,6 +169,7 @@ const HIGHLIGHT_KEY = 'demo-highlight'
  *  appearance" restores, and the two drifting apart is a silent bug. */
 const DEFAULT_PALETTE = 'navy'
 const DEFAULT_HIGHLIGHT = 'orange'
+const DEFAULT_MAP_STYLE: ConversationMapStyle = 'corner'
 
 export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
   highlight: string
@@ -169,6 +190,9 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
    *  flags have their own `reset`, because the Settings dialog resets one section
    *  at a time and a reset in one must not silently undo the other. */
   resetAppearance: () => void
+  /** How the conversation map is drawn once its switch is on. */
+  mapStyle: ConversationMapStyle
+  setMapStyle: (style: ConversationMapStyle) => void
 }
 
 /** Owns the settings state and its persistence. Called once, by the app shell
@@ -189,6 +213,12 @@ export function useDemoFeatureState(): DemoFeaturesValue {
     storageKey: HIGHLIGHT_KEY,
   })
 
+  const [mapStyle, setMapStyle] = useStoredChoice<ConversationMapStyle>({
+    options: CONVERSATION_MAP_STYLES.map(({ value }) => ({ id: value })),
+    fallback: DEFAULT_MAP_STYLE,
+    storageKey: CONVERSATION_MAP_STYLE_KEY,
+  })
+
   // On <html>, next to dark/light: `body` paints var(--canvas), which resolves
   // at :root. index.html applies the same stored value before first paint so
   // a reload does not flash the default palette.
@@ -201,6 +231,13 @@ export function useDemoFeatureState(): DemoFeaturesValue {
 
   return {
     ...features,
+    // The map's style is a feature setting too, so it goes back with the rest.
+    reset: () => {
+      features.reset()
+      setMapStyle(DEFAULT_MAP_STYLE)
+    },
+    mapStyle,
+    setMapStyle,
     palette,
     setPalette,
     highlight,
