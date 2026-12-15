@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { ErrorDetailsLabels } from '../status-screen'
 
 export type LoadErrorProps = {
   /** What could not be loaded. */
@@ -10,6 +11,14 @@ export type LoadErrorProps = {
   retryLabel?: string
   /** A way back to somewhere that works. */
   back?: { label: string; href: string }
+  /**
+   * `panel`, the default, is a part of a page that failed. `page` takes the whole content area:
+   * a page heading, larger buttons, and `details`.
+   */
+  size?: 'panel' | 'page'
+  /** The raw error, folded away with a button that copies it. Drawn at `size="page"`. */
+  details?: string
+  detailsLabels?: Partial<ErrorDetailsLabels>
   /** The card's frame and padding, which each page draws its own way. */
   className?: string
 }

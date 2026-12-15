@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { IconTile } from '../../../primitives/icon-tile'
+import { ProgressLine } from '../../../primitives/progress-line'
 
 /**
  * One of the two lines for a table that is loading with its rows still on screen: one
@@ -20,12 +21,10 @@ export function LoadingLine({ edge, colSpan }: { edge: 'top' | 'bottom'; colSpan
   return (
     <tr aria-hidden="true" className="h-0">
       <td colSpan={colSpan} className="relative h-0 p-0">
-        <span
+        <ProgressLine
           data-loading-line={edge}
-          className="pointer-events-none absolute inset-x-0 bottom-full h-0.5 overflow-hidden bg-loading-line/18 transition-opacity duration-200 starting:opacity-0"
-        >
-          <span className="absolute inset-y-0 left-0 w-[36%] animate-comet bg-linear-to-r from-transparent via-loading-line via-78% to-loading-line-hi motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-60" />
-        </span>
+          className="pointer-events-none absolute inset-x-0 bottom-full h-0.5 bg-loading-line/18 transition-opacity duration-200 starting:opacity-0"
+        />
       </td>
     </tr>
   )

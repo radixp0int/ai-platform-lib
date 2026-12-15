@@ -3,6 +3,21 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.14.0 — 2026-12-15
+
+- **The pages around a session:** `SignInErrorScreen`, `SignedOutScreen` and `SigningOutScreen`
+  are whole pages that keep a top bar. A visitor who is signed out has a bar with only the logo and
+  **Sign in**; while signing out, your own `TopBar` stays, inert and dimmed. Each moves focus to
+  its title and takes your words in `labels`. **Components/SessionScreens**.
+- **A content area that failed:** `LoadError` takes `size="page"`, with a page heading, larger
+  buttons and the raw error in `details`, folded away with a button that copies it. The default,
+  `panel`, is unchanged. **Components/Load error**.
+- **One thing to say on an empty page:** `StatusScreen` is what both are built on, for your own.
+  **Components/StatusScreen**.
+- **The orange line on its own:** `ProgressLine` is the light of the table's loading lines, for
+  anything under way. **Primitives/ProgressLine**.
+- **For forks:** see **v1.13.1 to v1.14.0** in `UPGRADING.md`.
+
 ## v1.13.1 — 2026-12-14
 
 - **Browser tests no longer race a story’s own script:** `story.open` now waits for a story’s play

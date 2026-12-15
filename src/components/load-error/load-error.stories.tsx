@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Something that couldn’t be fetched, with a way to try again and a way back. Say what failed and what carries on regardless.',
+          'Something that couldn’t be fetched, with a way to try again and a way back. Say what failed and what carries on regardless. `size="page"` is for a content area with nothing else left in it.',
       },
     },
   },
@@ -36,3 +36,20 @@ export const AsACard: Story = {
     retryLabel: 'Reload',
   },
 }
+
+/** The whole content area failed: a page heading, larger buttons and the error to hand on. */
+export const Page: Story = {
+  args: {
+    size: 'page',
+    className: 'min-h-140',
+    title: 'General error',
+    children:
+      'This part of the page couldn’t load. The rest of Acme still works, so you can try again or go somewhere else.',
+    back: { label: 'Go to Overview', href: '#overview' },
+    details:
+      'ChunkLoadError: Loading chunk insights-7f3a failed (503)\nRequest req_8f21c4 · 7 Dec, 22:41',
+  },
+  parameters: { layout: 'fullscreen' },
+}
+
+export const PageDark: Story = { ...Page, globals: { mode: 'dark' } }

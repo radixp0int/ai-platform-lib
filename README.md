@@ -155,9 +155,9 @@ that draws it.
 ### The recipes' pieces
 
 Recipes are not exported; the pieces they are built from are. These came out of
-the recipes in v1.0.0, and `SourcePicker` and `RunDock` were built since. To
-copy one into another repository, take its folder, the folders it builds on and
-theirs in turn, with `brand/` for the tokens.
+the recipes in v1.0.0; `SourcePicker`, `RunDock` and the status screens were
+built since. To copy one into another repository, take its folder, the folders it
+builds on and theirs in turn, with `brand/` for the tokens.
 
 | Component                             | Import from                 | Folder under `src/`                      | Builds on                                                             |
 | ------------------------------------- | --------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
@@ -169,7 +169,10 @@ theirs in turn, with `brand/` for the tokens.
 | `RangePicker`                         | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
 | `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
 | `PageSection`                         | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                             |
-| `LoadError`                           | `ai-platform-lib`           | `components/load-error`                  | button, empty-state                                                   |
+| `LoadError`                           | `ai-platform-lib`           | `components/load-error`                  | button, empty-state, icons, status-screen                             |
+| `StatusScreen`                        | `ai-platform-lib`           | `components/status-screen`               | button, copy-button, icons, progress-line                             |
+| The three session screens             | `ai-platform-lib`           | `components/session-screens`             | button, icons, link, status-screen, top-bar                           |
+| `ProgressLine`                        | `ai-platform-lib`           | `primitives/progress-line`               | nothing else                                                          |
 | `Meter`                               | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                          |
 | `SplitBar`                            | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                          |
 | `InfoLabel`                           | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                        |
