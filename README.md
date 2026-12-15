@@ -170,6 +170,7 @@ builds on and theirs in turn, with `brand/` for the tokens.
 | `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
 | `PageSection`                         | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                             |
 | `Footer`                              | `ai-platform-lib`           | `components/footer`                      | glass-dots, icons, link, modal, orb, hooks/useMediaQuery              |
+| `PlatformBanner`                      | `ai-platform-lib`           | `components/platform-banner`             | alert (tone), button, glass-dots, icon-button, icons, link            |
 | `LoadError`                           | `ai-platform-lib`           | `components/load-error`                  | button, empty-state, icons, status-screen                             |
 | `StatusScreen`                        | `ai-platform-lib`           | `components/status-screen`               | button, copy-button, icons, progress-line                             |
 | The three session screens             | `ai-platform-lib`           | `components/session-screens`             | button, icons, link, status-screen, top-bar                           |

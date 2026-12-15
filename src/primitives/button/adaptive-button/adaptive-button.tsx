@@ -4,16 +4,19 @@ import type { AdaptiveButtonCollapse, AdaptiveButtonProps, ButtonSize } from '..
 
 const compactBox: Record<AdaptiveButtonCollapse, Record<ButtonSize, string>> = {
   sm: {
+    xs: '@max-[30rem]:w-7 @max-[30rem]:px-0',
     sm: '@max-[30rem]:w-8 @max-[30rem]:px-0',
     md: '@max-[30rem]:w-9 @max-[30rem]:px-0',
     lg: '@max-[30rem]:w-11 @max-[30rem]:px-0',
   },
   md: {
+    xs: '@max-[40rem]:w-7 @max-[40rem]:px-0',
     sm: '@max-[40rem]:w-8 @max-[40rem]:px-0',
     md: '@max-[40rem]:w-9 @max-[40rem]:px-0',
     lg: '@max-[40rem]:w-11 @max-[40rem]:px-0',
   },
   lg: {
+    xs: '@max-[52rem]:w-7 @max-[52rem]:px-0',
     sm: '@max-[52rem]:w-8 @max-[52rem]:px-0',
     md: '@max-[52rem]:w-9 @max-[52rem]:px-0',
     lg: '@max-[52rem]:w-11 @max-[52rem]:px-0',

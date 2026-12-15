@@ -70,6 +70,9 @@ export const Inverse: Story = {
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2.5">
+      <Button {...args} size="xs">
+        Extra small 28
+      </Button>
       <Button {...args} size="sm">
         Small 32
       </Button>

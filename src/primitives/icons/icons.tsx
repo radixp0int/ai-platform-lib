@@ -94,6 +94,14 @@ export const SparkleIcon = (p: IconProps) => (
   </svg>
 )
 
+/** A four-point star with a small plus: something new. `SparkleIcon` is the burst of rays. */
+export const SparklesIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M11 3.5 12.9 9l5.6 1.9-5.6 1.9L11 18.3l-1.9-5.5-5.6-1.9L9.1 9z" />
+    <path d="M19 3v4M17 5h4" />
+  </svg>
+)
+
 export const SummarizeIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M4 6h16M4 10h16M4 14h10M4 18h7" />

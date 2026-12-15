@@ -24,6 +24,19 @@ describe('IconButton', () => {
     expect(screen.getByRole('button')).toHaveClass(cls)
   })
 
+  it('is the ghost by default, and white on a solid colour when inverse', () => {
+    const { rerender } = render(<IconButton aria-label="Close">×</IconButton>)
+    expect(screen.getByRole('button')).toHaveClass('text-ink-soft')
+    expect(screen.getByRole('button')).not.toHaveClass('text-white')
+    rerender(
+      <IconButton aria-label="Close" inverse>
+        ×
+      </IconButton>,
+    )
+    expect(screen.getByRole('button')).toHaveClass('text-white', 'dark:text-ink-soft')
+    expect(screen.getByRole('button')).not.toHaveClass('text-ink-soft')
+  })
+
   it('can be rounded instead of a circle', () => {
     render(
       <IconButton aria-label="Close" shape="rounded">

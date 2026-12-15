@@ -1,30 +1,13 @@
-import type { ReactNode } from 'react'
-import { CircleCheckIcon, CircleInfoIcon, CircleXIcon, TriangleAlertIcon, XIcon } from '../icons'
-import { IconButton } from '../icon-button'
+import { DismissButton } from '../icon-button/dismiss-button'
+import { TONE_TAG, toneGlyph, toneRole } from '../alert/tone'
 import { useUiSize } from '../../lib/uiSize'
 import type { NoticeProps, NoticeTone } from './types'
 
-const tones: Record<NoticeTone, { band: string; ink: string; glyph: ReactNode }> = {
-  info: {
-    band: 'border-brand-fg/25 bg-brand-fg/7',
-    ink: 'text-brand-fg',
-    glyph: <CircleInfoIcon width={16} height={16} />,
-  },
-  success: {
-    band: 'border-success-line bg-success-surface',
-    ink: 'text-success-fg',
-    glyph: <CircleCheckIcon width={16} height={16} />,
-  },
-  warning: {
-    band: 'border-caution-line bg-caution-surface',
-    ink: 'text-caution',
-    glyph: <TriangleAlertIcon width={16} height={16} />,
-  },
-  error: {
-    band: 'border-danger/25 bg-danger/8',
-    ink: 'text-danger-fg',
-    glyph: <CircleXIcon width={16} height={16} />,
-  },
+const tones: Record<NoticeTone, { band: string; ink: string }> = {
+  info: { band: 'border-brand-fg/25 bg-brand-fg/7', ink: 'text-brand-fg' },
+  success: { band: 'border-success-line bg-success-surface', ink: 'text-success-fg' },
+  warning: { band: 'border-caution-line bg-caution-surface', ink: 'text-caution' },
+  error: { band: 'border-danger/25 bg-danger/8', ink: 'text-danger-fg' },
 }
 
 /**
@@ -32,7 +15,8 @@ const tones: Record<NoticeTone, { band: string; ink: string; glyph: ReactNode }>
  * an optional tag names the state in words. Sized for a message flow — a
  * conversation, a panel, the top of a list — where a full `Alert` would be
  * too much. One inline action at most; anything needing a list, details or a
- * primary button is an `Alert`.
+ * primary button is an `Alert`. A notice for the whole platform, above the top
+ * bar, is a `PlatformBanner`.
  */
 export function Notice({
   tone = 'info',
@@ -43,7 +27,7 @@ export function Notice({
   onDismiss,
   dismissLabel = 'Dismiss',
   className = '',
-  role = tone === 'error' ? 'alert' : 'status',
+  role = toneRole(tone),
   ...rest
 }: NoticeProps) {
   const compact = useUiSize() === 'compact'
@@ -69,7 +53,7 @@ export function Notice({
           aria-hidden="true"
           className={`inline-grid h-5 shrink-0 place-items-center ${treatment.ink}`}
         >
-          {icon ?? treatment.glyph}
+          {icon ?? toneGlyph(tone)}
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -77,11 +61,7 @@ export function Notice({
           {children}
         </span>
         {label != null && (
-          <span
-            className={`h-5 max-w-full min-w-0 truncate rounded-[5px] bg-panel-solid px-1.5 text-label-small leading-5 font-black tracking-[0.07em] uppercase ${treatment.ink}`}
-          >
-            {label}
-          </span>
+          <span className={`${TONE_TAG} bg-panel-solid ${treatment.ink}`}>{label}</span>
         )}
         {action && (
           <button
@@ -95,15 +75,11 @@ export function Notice({
         )}
       </div>
       {onDismiss && (
-        <IconButton
+        <DismissButton
+          label={dismissLabel}
           onClick={onDismiss}
-          aria-label={dismissLabel}
-          title={dismissLabel}
-          size="sm"
           className={`-my-1 -mr-1.5 shrink-0 ${treatment.ink}`}
-        >
-          <XIcon width={13} height={13} />
-        </IconButton>
+        />
       )}
     </div>
   )

@@ -1,14 +1,7 @@
-import type { ReactNode } from 'react'
-import {
-  ChevronRightIcon,
-  CircleCheckIcon,
-  CircleInfoIcon,
-  CircleXIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from '../icons'
-import { IconButton } from '../icon-button'
+import { ChevronRightIcon } from '../icons'
+import { DismissButton } from '../icon-button/dismiss-button'
 import { useUiSize } from '../../lib/uiSize'
+import { toneGlyph, toneRole } from './tone'
 import type { AlertProps, AlertTone } from './types'
 
 // Each tone: the icon tile (panel), the accent colour the bar's edge and
@@ -16,7 +9,7 @@ import type { AlertProps, AlertTone } from './types'
 // surface itself stays neutral whatever the tone.
 const tones: Record<
   AlertTone,
-  { tile: string; accent: string; dot: string; solid: string; link: string; glyph: ReactNode }
+  { tile: string; accent: string; dot: string; solid: string; link: string }
 > = {
   info: {
     tile: 'bg-brand-fg/10 text-brand-fg ring-brand-fg/25',
@@ -24,7 +17,6 @@ const tones: Record<
     dot: 'bg-brand-fg',
     solid: 'bg-brand-solid text-on-brand-solid hover:bg-brand-fg-hover',
     link: 'text-brand-fg hover:text-brand-fg-hover',
-    glyph: <CircleInfoIcon width={17} height={17} />,
   },
   success: {
     tile: 'bg-success-surface text-success-fg ring-success-line',
@@ -32,7 +24,6 @@ const tones: Record<
     dot: 'bg-success',
     solid: 'bg-success text-panel-solid hover:brightness-110',
     link: 'text-success-fg',
-    glyph: <CircleCheckIcon width={17} height={17} />,
   },
   warning: {
     tile: 'bg-caution-surface text-caution ring-caution-line',
@@ -40,7 +31,6 @@ const tones: Record<
     dot: 'bg-caution',
     solid: 'bg-caution text-panel-solid hover:brightness-110',
     link: 'text-caution',
-    glyph: <TriangleAlertIcon width={17} height={17} />,
   },
   error: {
     tile: 'bg-danger/10 text-danger-fg ring-danger/25',
@@ -48,7 +38,6 @@ const tones: Record<
     dot: 'bg-danger-solid',
     solid: 'bg-danger-solid text-panel-solid hover:bg-danger-solid-hover',
     link: 'text-danger-fg',
-    glyph: <CircleXIcon width={17} height={17} />,
   },
 }
 
@@ -59,7 +48,8 @@ const tones: Record<
  * only signal: each state has its own glyph and callers provide a visible
  * title. Lists and native `<details>` carry validation summaries and
  * diagnostic payloads. For a one-line status band in a message flow, use
- * `Notice`.
+ * `Notice`; for a notice across the whole platform, above the top bar, use
+ * `PlatformBanner`.
  *
  * `variant="bar"` squares it off into a live-status strip: a 3px tone edge on
  * the left, the glyph plain and inline in the tone colour, a hairline border
@@ -80,7 +70,7 @@ export function Alert({
   details,
   detailsLabel = 'Show details',
   className = '',
-  role = tone === 'error' ? 'alert' : 'status',
+  role = toneRole(tone),
   ...rest
 }: AlertProps) {
   const compact = useUiSize() === 'compact'
@@ -155,7 +145,7 @@ export function Alert({
               : `rounded-control ring-1 ring-inset ${treatment.tile} ${compact ? 'size-7' : 'size-8'}`
           } ${inline ? '@max-[28rem]:self-start' : ''}`}
         >
-          {icon ?? treatment.glyph}
+          {icon ?? toneGlyph(tone, 17)}
         </span>
       )}
 
@@ -204,15 +194,11 @@ export function Alert({
       </div>
 
       {onDismiss && (
-        <IconButton
+        <DismissButton
+          label={dismissLabel}
           onClick={onDismiss}
-          aria-label={dismissLabel}
-          title={dismissLabel}
-          size="sm"
           className={`-mr-1.5 shrink-0 ${dismissOffset}`}
-        >
-          <XIcon width={13} height={13} />
-        </IconButton>
+        />
       )}
     </div>
   )

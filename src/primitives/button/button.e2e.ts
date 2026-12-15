@@ -9,9 +9,10 @@ test.describe('Button', () => {
     )
   })
 
-  test('the three sizes are 32, 36 and 44 pixels tall', async ({ story, page }) => {
+  test('the four sizes are 28, 32, 36 and 44 pixels tall', async ({ story, page }) => {
     await story.open('primitives-button--sizes')
     for (const [name, height] of [
+      ['Extra small 28', 28],
       ['Small 32', 32],
       ['Medium 36', 36],
       ['Large 44', 44],

@@ -138,8 +138,8 @@ open-in-new-tab and copy-link keep working, plus an optional `onNavigate(href,
 event)`. A host with a client-side router prevents the default there and pushes
 the route; a host without one passes nothing and gets ordinary links. A link
 with `target="_blank"` is never handed to `onNavigate`: it leaves the app, so
-the browser opens it. The tenant switcher, pinned pages, the side menu and the
-footer all follow this.
+the browser opens it. The tenant switcher, pinned pages, the side menu, the
+footer and the platform banner's action all follow this.
 
 ---
 
@@ -194,6 +194,13 @@ It knows nothing of who is signed in: a link for admins only, such as Status, is
 the host's to include or leave out. Under `density="auto"` it is one row at or
 under `compactMaxWidth` and two rows wider, and its column is `pageContainer`,
 so it follows the Wide content width with the page.
+`PlatformBanner` is a notice for the whole platform, edge to edge above the top
+bar, for a release, a maintenance window, an incident or the all-clear. It holds
+no copy and no clock: the host passes the tone, the kind in words, the message,
+the time as text and one action, a link or a button. The host also decides when
+it shows and remembers that someone closed it; `onDismiss` adds the ×, and an
+incident leaves it off. Put it before the `TopBar` in a column that does not
+scroll. `Alert` and `Notice` are for a page's own content, not for this.
 `SideDialog` uses a native modal dialog for focus trapping and Escape.
 `SlideOver` owns keyboard focus inside a contained drawer and returns focus to
 its trigger.

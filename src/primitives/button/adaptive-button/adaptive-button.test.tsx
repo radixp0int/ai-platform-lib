@@ -27,6 +27,7 @@ describe('AdaptiveButton', () => {
   })
 
   it.each([
+    ['xs', '@max-[30rem]:w-7'],
     ['sm', '@max-[30rem]:w-8'],
     ['md', '@max-[30rem]:w-9'],
     ['lg', '@max-[30rem]:w-11'],

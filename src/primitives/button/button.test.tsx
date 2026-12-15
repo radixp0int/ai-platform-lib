@@ -72,6 +72,7 @@ describe('buttonClass', () => {
   })
 
   it('gives each size its own fixed height', () => {
+    expect(buttonClass({ size: 'xs' }).split(' ')).toContain('h-7')
     expect(buttonClass({ size: 'sm' }).split(' ')).toContain('h-8')
     expect(buttonClass({ size: 'lg' }).split(' ')).toContain('h-11')
   })
