@@ -1,17 +1,11 @@
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
 import { expect, test } from './story'
+import { builtEntries } from './built-storybook'
 
 // Checks that hold for the library as a whole, read from the built
 // Storybook's index: every story renders, and every component has enough of
 // them. A new story or component is covered the moment it is added.
 
-type Entry = { id: string; title: string; name: string; type: 'story' | 'docs' }
-
-const index = JSON.parse(readFileSync(path.resolve('storybook-static/index.json'), 'utf8')) as {
-  entries: Record<string, Entry>
-}
-const stories = Object.values(index.entries).filter((entry) => entry.type === 'story')
+const stories = builtEntries('story')
 
 /** Stories whose whole point is that nothing is drawn. */
 const RENDERS_NOTHING = new Set<string>()

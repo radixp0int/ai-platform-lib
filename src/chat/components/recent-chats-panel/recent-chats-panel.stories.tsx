@@ -4,6 +4,7 @@ import { fn } from 'storybook/test'
 import { useInfinitePages } from '../../../components/load-more'
 import { recentChats } from '../../fixtures/chat'
 import { createChatPages, type ChatPagesOptions } from '../../fixtures/pagedChats'
+import { waitForFirstChats } from '../../fixtures/waitForFirstChats'
 import { RecentChatsPanel } from './recent-chats-panel'
 
 const meta = {
@@ -106,6 +107,8 @@ export const CustomLabels: Story = {
   },
 }
 
+const untilFirstPage: Story['play'] = ({ canvasElement }) => waitForFirstChats(canvasElement)
+
 /** The host half: `useInfinitePages` over a pretend `?page=` endpoint, ten chats a page. */
 function PagedHost({ pages, auto }: { pages?: ChatPagesOptions; auto?: boolean }) {
   const fetchPage = useMemo(() => createChatPages(pages), [pages])
@@ -134,6 +137,7 @@ function PagedHost({ pages, auto }: { pages?: ChatPagesOptions; auto?: boolean }
  */
 export const LoadsOnScroll: Story = {
   render: () => <PagedHost />,
+  play: untilFirstPage,
 }
 
 const FAIL_ON_PAGE_TWO = { failOnce: 2 }
@@ -141,9 +145,11 @@ const FAIL_ON_PAGE_TWO = { failOnce: 2 }
 /** The second page fails once. Scrolling leaves it alone; Retry fetches it. */
 export const FailsThenRecovers: Story = {
   render: () => <PagedHost pages={FAIL_ON_PAGE_TWO} />,
+  play: untilFirstPage,
 }
 
 /** `auto` off: nothing loads until the button is pressed. */
 export const ButtonOnly: Story = {
   render: () => <PagedHost auto={false} />,
+  play: untilFirstPage,
 }

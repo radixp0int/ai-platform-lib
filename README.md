@@ -194,29 +194,38 @@ the code for each use, and `PageBand`’s `glass` shows it on a whole band.
 
 ## Scripts
 
-| Command                       | What it does                                                              |
-| ----------------------------- | ------------------------------------------------------------------------- |
-| `npm run storybook`           | Storybook dev server on port 6006                                         |
-| `npm run build-storybook`     | Static Storybook in `storybook-static/`                                   |
-| `npm run typecheck`           | The library alone, then everything including stories                      |
-| `npm run lint`                | oxlint                                                                    |
-| `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`        |
-| `npm run test:coverage`       | The same unit tests, with a coverage report in `coverage/`                |
-| `npm run test:watch`          | The unit tests again on every save                                        |
-| `npm run test:e2e`            | Every Playwright test, against the built Storybook                        |
-| `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)              |
-| `npm run test:e2e:stories`    | Stories render, three per component, and handbook tables draw             |
-| `npm run test:e2e:ui`         | Playwright's UI, for watching and debugging a test                        |
-| `npm run format:check`        | Check formatting                                                          |
-| `npm run format`              | oxfmt                                                                     |
-| `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current` |
-| `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`            |
-| `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass              |
+| Command                       | What it does                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `npm run storybook`           | Storybook dev server on port 6006                                            |
+| `npm run build-storybook`     | Static Storybook in `storybook-static/`                                      |
+| `npm run typecheck`           | The library alone, then everything including stories                         |
+| `npm run lint`                | oxlint                                                                       |
+| `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`           |
+| `npm run test:coverage`       | The same unit tests, with a coverage report in `coverage/`                   |
+| `npm run test:watch`          | The unit tests again on every save                                           |
+| `npm run test:e2e`            | Every Playwright test, against the built Storybook                           |
+| `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)                 |
+| `npm run test:e2e:stories`    | Stories render, three per component, and handbook tables draw                |
+| `npm run test:e2e:ui`         | Playwright's UI, for watching and debugging a test                           |
+| `npm run test:a11y`           | The accessibility report: every story of the built Storybook, light and dark |
+| `npm run format:check`        | Check formatting                                                             |
+| `npm run format`              | oxfmt                                                                        |
+| `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current`    |
+| `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`               |
+| `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass                 |
 
 CI runs three independent jobs on every branch push (`.github/workflows/ci.yml`):
 typechecking, linting and formatting, and unit tests with coverage. Fork pull
 requests also run these checks. The browser tests are not in CI, since they need
 a built Storybook.
+
+On a pull request and on `main`, CI also builds Storybook and runs the
+accessibility report, one job for light mode and one for dark. It opens every
+story and counts what Storybook's Accessibility panel finds under WCAG 2.0 and
+2.1, levels A and AA. The counts are in the run's summary and the full list in its
+`a11y-light` and `a11y-dark` artifacts. Findings do not fail the job; a story that
+could not be checked does. To run it yourself, after `npm run build-storybook`:
+`npm run test:a11y`, or `npm run test:a11y -- -g Button` for some of the stories.
 
 The coverage target is 85% of lines, statements, functions and branches, and the
 library is past it. `vitest.config.ts` holds a floor for each, and a run fails
