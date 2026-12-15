@@ -150,3 +150,60 @@ describe('CornerMap', () => {
     expect(screen.getByText('Click to keep open')).toBeTruthy()
   })
 })
+
+describe('MiniPage drawings and keys', () => {
+  it('draws every kind of block, and ignores keys it does not use', async () => {
+    const shapes = ['p', 'quote', 'table', 'list', 'chart', 'code'] as const
+    const props = view({
+      turns: [{ id: 1, question: 'Everything', kind: 'chart', shapes: [...shapes] }],
+      geometry: { tops: [0], scrollTop: 0, viewHeight: 800, scrollHeight: 3000 },
+      current: 0,
+    })
+    const { container } = render(<MiniPage {...props} />)
+    // One bubble and one span per shape, drawn inside the turn's block.
+    expect(container.querySelectorAll('[aria-hidden] > span > span')).toHaveLength(shapes.length)
+    screen.getByRole('group', { name: 'Conversation map' }).focus()
+    await userEvent.keyboard('{Enter}a')
+    expect(props.onJump).not.toHaveBeenCalled()
+  })
+
+  it('stops a drag when the pointer is cancelled', () => {
+    const props = view()
+    render(<MiniPage {...props} />)
+    const page = screen.getByRole('group', { name: 'Conversation map' })
+    page.getBoundingClientRect = () => ({ top: 0, height: 100 }) as DOMRect
+    fireEvent.pointerDown(page, { clientY: 10 })
+    fireEvent.pointerCancel(page)
+    fireEvent.pointerMove(page, { clientY: 60 })
+    expect(vi.mocked(props.onScrub).mock.calls).toEqual([[0.1]])
+  })
+})
+
+describe('OutlineDock follows the turn being read', () => {
+  /** jsdom lays nothing out: the list is 100px tall and each row says where it is. */
+  function dock(current: number, rowTop: number, rowBottom: number) {
+    const rect = (top: number, bottom: number) => () => ({ top, bottom }) as DOMRect
+    const original = HTMLElement.prototype.getBoundingClientRect
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      if (this.getAttribute('aria-current') === 'step') return rect(rowTop, rowBottom)()
+      if (this.classList.contains('overflow-y-auto')) return rect(0, 100)()
+      return original.call(this)
+    }
+    const { container } = render(<OutlineDock {...view({ current })} onMinimize={vi.fn()} />)
+    HTMLElement.prototype.getBoundingClientRect = original
+    return container.querySelector<HTMLElement>('.overflow-y-auto')!
+  }
+
+  it('scrolls the list down when the row is below its edge', () => {
+    expect(dock(1, 80, 140).scrollTop).toBe(56)
+  })
+
+  it('scrolls the list up when the row is above its edge', () => {
+    // A browser clamps this at the top; jsdom keeps the number it was given.
+    expect(dock(1, -40, 10).scrollTop).toBe(-56)
+  })
+
+  it('leaves it alone when the row is in view', () => {
+    expect(dock(1, 20, 60).scrollTop).toBe(0)
+  })
+})

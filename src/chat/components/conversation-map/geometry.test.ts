@@ -58,3 +58,13 @@ describe('worthMapping', () => {
     expect(worthMapping(g(0, { viewHeight: 0 }), 4)).toBe(false)
   })
 })
+
+describe('with nothing measured', () => {
+  it('measures against one pixel, and finds the first turn', () => {
+    const none = g(0, { tops: [], scrollHeight: 0, viewHeight: 0 })
+    expect(turnSpan(none, 0)).toEqual({ start: 0, size: 100 })
+    expect(viewSpan(none)).toEqual({ start: 0, size: 0 })
+    expect(turnAt(none, 0.5)).toBe(0)
+    expect(turnInView(none, 0)).toBe(false)
+  })
+})

@@ -98,4 +98,25 @@ describe('useConversationMap', () => {
     expect(result.current.worth).toBe(false)
     expect(result.current.geometry.tops).toEqual([])
   })
+
+  it('puts a question it cannot find where the one before it is', async () => {
+    let latest!: ReturnType<typeof useConversationMap>
+    const { getByTestId } = render(<Thread expose={(v) => (latest = v)} />)
+    const el = getByTestId('scroller')
+    layout(el)
+    el.querySelector('[data-message-id="2"]')!.remove()
+    await act(async () => {
+      el.dispatchEvent(new Event('scroll'))
+      await new Promise((r) => requestAnimationFrame(r))
+    })
+    expect(latest.geometry.tops).toEqual([0, 0, 2000])
+  })
+
+  it('does nothing to move a thread that is not there', () => {
+    const { result } = renderHook(() => useConversationMap({ current: null }, turns, true))
+    expect(() => {
+      result.current.jump(1)
+      result.current.scrub(0.5)
+    }).not.toThrow()
+  })
 })
