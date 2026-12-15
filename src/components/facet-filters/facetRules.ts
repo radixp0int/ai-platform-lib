@@ -169,20 +169,6 @@ function rowOf(v: FacetValue, pick: Set<string>): FacetRowModel {
   }
 }
 
-/** Preserve host order: selecting a value or refreshing counts must not move targets. */
-export function orderRows(rows: FacetRowModel[]): FacetRowModel[] {
-  return rows
-}
-
-/** A selected row always survives its own group's filter. */
-export function filterRows(rows: FacetRowModel[], query: string): FacetRowModel[] {
-  const q = query.trim().toLowerCase()
-  if (!q) return rows
-  return rows.filter(
-    (r) => r.selected || r.label.toLowerCase().includes(q) || r.value.toLowerCase().includes(q),
-  )
-}
-
 /**
  * Select-all takes what is *available and visible* — never the greyed-out
  * zeros, and with a search active only the matches. Selecting a row the count
