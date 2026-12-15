@@ -10,7 +10,7 @@ export type TopBarProps = {
   onNavigate?: NavigateHandler
   /** Far left: the side-menu toggle, or a focused flow's close button. */
   leading: ReactNode
-  /** After the logo: the pinned pages, or a focused flow's title. */
+  /** After the logo, behind a hairline: the pinned pages, or a focused flow's title. */
   children?: ReactNode
   /** Right-hand cluster: tenant switcher, search, notifications, account. */
   trailing: ReactNode

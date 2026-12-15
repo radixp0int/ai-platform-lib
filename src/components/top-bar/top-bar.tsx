@@ -38,8 +38,12 @@ export function TopBar({
         <Orb aria-hidden className="orb block size-6 rounded-full" />
         <span className="text-[17px] font-bold tracking-tight max-sm:hidden">{appName}</span>
       </Link>
-      <span aria-hidden className="mx-3 h-6 w-px shrink-0 bg-white/20" />
-      {children}
+      {children && (
+        <>
+          <span aria-hidden className="mx-3 h-6 w-px shrink-0 bg-white/20" />
+          {children}
+        </>
+      )}
       <span className="min-w-2 flex-1" />
       {trailing}
     </header>

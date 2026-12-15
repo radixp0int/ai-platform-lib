@@ -43,7 +43,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.11.0`       | before v1.12.0   | from **v1.11.0 to v1.12.0**         |
 | `package.json` says `1.12.0`       | before v1.13.0   | from **v1.12.0 to v1.13.0**         |
 | `package.json` says `1.13.0`       | before v1.13.1   | from **v1.13.0 to v1.13.1**         |
-| `package.json` says `1.13.1`       | v1.13.1 or later | **Since v1.13.1**                   |
+| `package.json` says `1.13.1`       | before v1.14.0   | from **v1.13.1 to v1.14.0**         |
+| `package.json` says `1.14.0`       | v1.14.0 or later | **Since v1.14.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -622,12 +623,20 @@ Nothing to change in code that uses the library. A copy that keeps the browser t
 recent chats panel. A test of its own that looks at a story before its play function ends passes
 `{ whilePlaying: true }` as the third argument of `story.open`.
 
-## Since v1.13.1
+## v1.13.1 to v1.14.0
+
+- **`TopBar` draws its hairline only when it has `children`.** A bar with nothing after the logo
+  used to show one. To keep it, pass it in `trailing` or give the bar `children`.
+- **A copy of `DataTable`** now also takes `primitives/progress-line`, and a copy of `LoadError`
+  takes `components/status-screen`, `primitives/progress-line`, `primitives/copy-button`,
+  `primitives/icon-button` and `primitives/icons`.
+
+## Since v1.14.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.13.1**. At a release, give that section the
+code does, add it under **Since v1.14.0**. At a release, give that section the
 version it led to and start a new one.

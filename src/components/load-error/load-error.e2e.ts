@@ -20,4 +20,16 @@ test.describe('LoadError', () => {
     await story.open('components-load-error--as-a-card')
     await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible()
   })
+
+  test('at page size, is an alert that folds the raw error away', async ({ story, page }) => {
+    await story.open('components-load-error--page')
+    await expect(page.getByRole('alert').getByRole('heading', { level: 1 })).toHaveText(
+      'General error',
+    )
+    const raw = page.getByText('ChunkLoadError', { exact: false })
+    await expect(raw).toBeHidden()
+    await page.getByText('Error details').click()
+    await expect(raw).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy details' })).toBeVisible()
+  })
 })
