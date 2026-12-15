@@ -49,7 +49,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.16.0`       | before v1.17.0   | from **v1.16.0 to v1.17.0**         |
 | `package.json` says `1.17.0`       | before v1.18.0   | from **v1.17.0 to v1.18.0**         |
 | `package.json` says `1.18.0`       | before v1.19.0   | from **v1.18.0 to v1.19.0**         |
-| `package.json` says `1.19.0`       | v1.19.0 or later | **Since v1.19.0**                   |
+| `package.json` says `1.19.0`       | before v1.20.0   | from **v1.19.0 to v1.20.0**         |
+| `package.json` says `1.20.0`       | v1.20.0 or later | **Since v1.20.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -724,12 +725,34 @@ The map is off unless you pass `conversationMap`, so nothing else changes. To ad
 - `useFeatureFlags` treats a feature with no `defaultOn` as on. The map's catalogue row sets
   `defaultOn: false`; a catalogue of your own that adds the row should do the same.
 
-## Since v1.19.0
+## v1.19.0 to v1.20.0
+
+No export or prop was removed or renamed, and the new ones are optional. One thing changes what
+existing code does:
+
+- **Regenerate is drawn only when `onRegenerate` is passed.** It used to appear under every
+  finished answer and do nothing. A `ChatMessage` or `Conversation` that passes none now has no
+  regenerate button; copy and the thumbs stay. To keep one, pass `onRegenerate`, called with the
+  answer's `id`: `onRegenerate={chat.retry}` with `useChat`. A test that looks for **Regenerate
+  response** needs the prop. `ChatWidget` and `chat-page.tsx` already pass theirs.
+
+The rest is new, and nothing else has to change:
+
+- **`Message.vote`** is the verdict on record, `'up'`, `'down'` or `null`. Set it on a saved
+  chat's messages and the thumb opens pressed.
+- **`createWsResponder` takes `serverId`**, `(frame) => id`, for a server that names the answer on
+  its `summary` frame. Without it, each frame's `streamId` is the id, as before. A responder of
+  your own that yields `server-id` may yield it again; the last one wins.
+- **A copy of the chat** takes `chat-message.tsx` and `types.ts`, `conversation.tsx` and `types.ts`,
+  `chat-widget.tsx` and `widget-panel.tsx`, with `engine/types.ts`, `engine/wsResponder.ts` and the
+  comment in `engine/chatEngine.ts`.
+
+## Since v1.20.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.19.0**. At a release, give that section the
+code does, add it under **Since v1.20.0**. At a release, give that section the
 version it led to and start a new one.

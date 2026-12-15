@@ -58,18 +58,28 @@ export type ChatMessageProps = {
   /** Held while a turn is in flight, so a follow-up can't jump the send queue. */
   busy?: boolean
   /**
+   * Called with the answer's `id` when the reader presses regenerate, the same
+   * as `onRetry`, so `useChat`'s `retry` fits both. The button is drawn only
+   * when this is passed: leave it out and there is no button, with copy and the
+   * thumbs still shown. It waits while `busy`.
+   */
+  onRegenerate?: (id: number) => void
+  /**
    * Called when the reader presses a thumb under an answer, or presses it again
    * to take it back: `{ serverId, vote, question, answer }`, ready to send to
-   * your backend. `serverId` is `message.serverId`.
+   * your backend. `serverId` is `message.serverId`. It is called on the press
+   * itself, so open your own dialog from it, for a reason after a thumbs down,
+   * and set `message.vote` to `null` if the reader cancels. The thumb shows
+   * what was pressed meanwhile, and what `message.vote` records after.
    */
   onFeedback?: (feedback: MessageFeedback) => void
   /** The question this answer replies to, passed on to `onFeedback`.
    *  `Conversation` and the widget fill it in. */
   question?: string
-  /** Copy, regenerate and the vote under a finished answer, and the copy
-   *  action under a question. Defaults to shown. A message with a `trace`
-   *  still offers the turn's details when this is off; delete the field to
-   *  hide those too. */
+  /** Copy, regenerate (given `onRegenerate`) and the vote under a finished
+   *  answer, and the copy action under a question. Defaults to shown. A
+   *  message with a `trace` still offers the turn's details when this is off;
+   *  delete the field to hide those too. */
   showActions?: boolean
   /**
    * The filters in force now, as chips. A question recorded under different

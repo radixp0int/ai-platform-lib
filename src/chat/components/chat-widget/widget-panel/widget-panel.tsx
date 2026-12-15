@@ -50,6 +50,8 @@ type WidgetPanelProps = QueueControls & {
   onSelectCitation: (id: number) => void
   onCloseCitation: () => void
   onRetry: (id: number) => void
+  /** Draws regenerate under each finished answer. */
+  onRegenerate?: (id: number) => void
   onFeedback?: (feedback: MessageFeedback) => void
   onReset: () => void
   onToggleExpand: () => void
@@ -75,6 +77,7 @@ export function WidgetPanel({
   onSelectCitation,
   onCloseCitation,
   onRetry,
+  onRegenerate,
   onFeedback,
   onReset,
   onToggleExpand,
@@ -176,6 +179,7 @@ export function WidgetPanel({
                         question={questionBefore(messages, i)?.content}
                         onFeedback={onFeedback}
                         onRetry={onRetry}
+                        onRegenerate={onRegenerate}
                         onFollowup={m.id === lastId ? submit : undefined}
                         busy={busy}
                         awaiting={busy && m.id === lastId}

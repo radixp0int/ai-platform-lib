@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatEvent } from './chatEngine'
 import type { WSEvent } from './wsProtocol'
-import { createWsResponder, type ChatSocket } from './wsResponder'
+import { createWsResponder, type ChatSocket, type WsResponderOptions } from './wsResponder'
 
 type Wire = WSEvent extends infer E
   ? E extends WSEvent
@@ -60,13 +60,17 @@ function fakeSocket() {
 }
 
 /** Starts a turn and collects what the responder yields until it finishes. */
-function start(prompt = 'hello') {
+function start(prompt = 'hello', options?: WsResponderOptions) {
   const server = fakeSocket()
   const urls: string[] = []
-  const responder = createWsResponder('wss://example.test/chat', (url) => {
-    urls.push(url)
-    return server.socket
-  })
+  const responder = createWsResponder(
+    'wss://example.test/chat',
+    (url) => {
+      urls.push(url)
+      return server.socket
+    },
+    options,
+  )
   const controller = new AbortController()
   const events: ChatEvent[] = []
   const finished = (async () => {
@@ -304,5 +308,62 @@ describe('createWsResponder, the unreachable message', () => {
     expect(await refused({ unreachableMessage: (url) => `No answer from ${url}.` })).toMatchObject({
       fault: { message: 'No answer from wss://example.test/chat.' },
     })
+  })
+})
+
+describe('createWsResponder, naming the answer', () => {
+  /** A server that puts the answer's id on its summary, not in `streamId`. */
+  const summaryFrame = (answerId: string) =>
+    JSON.stringify({ type: 'summary', streamId: 's1', timestamp: 0, text: 'Done.', answerId })
+  const onSummary: WsResponderOptions['serverId'] = (frame) =>
+    frame.type === 'summary' ? (frame as { answerId?: string }).answerId : undefined
+
+  it('reads the id from the summary, in the place you name', async () => {
+    const { server, finished } = start('hello', { serverId: onSummary })
+    server.open()
+    server.say({ type: 'token', text: 'Done', index: 0 })
+    server.sayRaw(summaryFrame('ans_9'))
+
+    expect(await finished).toEqual([
+      { type: 'content', delta: 'Done' },
+      // Ahead of the frame that carries it, and not the stream's own id.
+      { type: 'server-id', serverId: 'ans_9' },
+      { type: 'done', fullText: 'Done.', model: undefined, tokens: undefined, errors: undefined },
+    ])
+  })
+
+  it('gives an answer stopped before its summary no id, when the id only comes with it', async () => {
+    const { server, finished } = start('hello', { serverId: onSummary })
+    server.open()
+    server.say({ type: 'token', text: 'Half an ans', index: 0 })
+    server.hangUp()
+
+    expect((await finished).map((event) => event.type)).toEqual(['content'])
+  })
+
+  it('lets a later id replace the stream’s, and says nothing when it does not change', async () => {
+    const { server, finished } = start('hello', {
+      serverId: (frame) => onSummary(frame) ?? frame.streamId,
+    })
+    server.open()
+    server.say({ type: 'token', text: 'One ', index: 0 })
+    server.say({ type: 'token', text: 'two', index: 1 })
+    server.sayRaw(summaryFrame('ans_9'))
+
+    const events = await finished
+    expect(events.filter((event) => event.type === 'server-id')).toEqual([
+      { type: 'server-id', serverId: 's1' },
+      { type: 'server-id', serverId: 'ans_9' },
+    ])
+    // The replacement comes before `done`, so the finished answer carries it.
+    expect(events.at(-1)?.type).toBe('done')
+    expect(events.at(-2)).toEqual({ type: 'server-id', serverId: 'ans_9' })
+  })
+
+  it('skips a frame the reader names nothing for, even an empty one', async () => {
+    const { server, finished } = start('hello', { serverId: () => '' })
+    server.open()
+    server.say({ type: 'summary', text: 'ok' })
+    expect((await finished).map((event) => event.type)).toEqual(['done'])
   })
 })

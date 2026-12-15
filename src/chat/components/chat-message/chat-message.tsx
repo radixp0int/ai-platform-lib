@@ -48,6 +48,7 @@ export function ChatMessage({
   onFollowup,
   onRetry,
   busy,
+  onRegenerate,
   onFeedback,
   question,
   showActions = true,
@@ -242,6 +243,10 @@ export function ChatMessage({
               sources={cited}
               trace={message.trace}
               buttons={showActions}
+              // Held with the turn, as Retry is: a regenerate would only queue.
+              onRegenerate={onRegenerate && (() => onRegenerate(message.id))}
+              regenerateDisabled={busy}
+              recordedVote={message.vote}
               onVote={
                 onFeedback &&
                 ((vote) =>
@@ -270,6 +275,9 @@ function ActionRow({
   sources,
   trace,
   buttons,
+  onRegenerate,
+  regenerateDisabled,
+  recordedVote,
   onVote,
   labels,
   traceLabels,
@@ -279,12 +287,26 @@ function ActionRow({
   trace?: Trace
   /** Copy, regenerate and the vote. The turn's details show either way. */
   buttons: boolean
+  /** Regenerate is drawn only when the host can act on it. */
+  onRegenerate?: () => void
+  regenerateDisabled?: boolean
+  /** The verdict the host has on record, `Message.vote`. */
+  recordedVote?: MessageFeedback['vote']
   onVote?: (vote: MessageFeedback['vote']) => void
   labels: ChatMessageLabels
   traceLabels?: ChatMessageProps['traceLabels']
 }) {
   const compact = useUiSize() === 'compact'
-  const [vote, setVote] = useState<MessageFeedback['vote']>(null)
+  // The thumb shows what was pressed at once, without waiting for the host. It
+  // starts from the record, and follows the record whenever that changes: a
+  // saved chat opens with its thumb down, and a host that cancels its own
+  // dialog can lift it. A record that never changes leaves it to the reader.
+  const [vote, setVote] = useState<MessageFeedback['vote']>(recordedVote ?? null)
+  const [seenRecord, setSeenRecord] = useState(recordedVote)
+  if (seenRecord !== recordedVote) {
+    setSeenRecord(recordedVote)
+    setVote(recordedVote ?? null)
+  }
   // Pressing the thumb that is already down takes it back.
   const press = (thumb: 'up' | 'down') => {
     const next = vote === thumb ? null : thumb
@@ -332,14 +354,18 @@ function ActionRow({
                 iconSize={iconSize}
               />
             )}
-            <IconButton
-              shape="rounded"
-              size={actionSize}
-              aria-label={labels.regenerate}
-              title={labels.regenerateTip}
-            >
-              <RefreshIcon width={iconSize} height={iconSize} />
-            </IconButton>
+            {onRegenerate && (
+              <IconButton
+                shape="rounded"
+                size={actionSize}
+                onClick={onRegenerate}
+                disabled={regenerateDisabled}
+                aria-label={labels.regenerate}
+                title={labels.regenerateTip}
+              >
+                <RefreshIcon width={iconSize} height={iconSize} />
+              </IconButton>
+            )}
             <IconButton
               shape="rounded"
               size={actionSize}

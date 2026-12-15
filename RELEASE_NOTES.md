@@ -3,6 +3,26 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.20.0 — 2026-12-15
+
+- **Regenerate does something, or is not there:** it used to be drawn under every answer and do
+  nothing. `ChatMessage` and `Conversation` take `onRegenerate`, called with the answer's `id` as
+  `onRetry` is, so `useChat`'s `retry` fits both. Leave it out and there is no regenerate button,
+  while copy and the thumbs stay. It waits while a turn is in flight. The widget passes its own,
+  so its button asks the question again. **Chat/Components/ChatMessage → Without regenerate**.
+- **A recorded vote shows:** `Message.vote` (`'up'`, `'down'` or `null`) is the verdict on record,
+  and the thumb opens pressed, so a saved chat or a remounted answer shows what was sent. The thumb
+  still shows a press at once, and follows `Message.vote` whenever it changes, so a host whose own
+  dialog is cancelled sets `vote: null` to lift it. **Chat/Components/ChatMessage → With recorded
+  vote**.
+- **The answer's id from the summary:** `createWsResponder` takes `serverId`, which says where a
+  frame holds the answer's id. A server that names the answer on its `summary` frame no longer has
+  to copy it into `streamId`. The id arrives ahead of the summary, a later id replaces an earlier
+  one, and the default is still each frame's `streamId`. **Docs / Contracts**.
+- **A reason after a thumbs down needs no slot:** `onFeedback` is called on the press, so open
+  your own dialog from it when `vote` is `'down'`. **Docs / Contracts**.
+- **For forks:** see **v1.19.0 to v1.20.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.19.0 — 2026-12-15
 
 - **A map of a long chat:** `Conversation` takes `conversationMap`, `'corner'` or `'outline'`, and

@@ -30,7 +30,7 @@ type ChatEvent =
   | { type: 'done'; fullText?: string; model?: string; tokens?: number; errors?: TurnFault[] }
 ```
 
-- Emit `server-id` as soon as your backend has named the answer. It comes back with the reader's feedback (below). `createWsResponder` sends each response's `streamId`.
+- Emit `server-id` as soon as your backend has named the answer. It comes back with the reader's feedback (below). Emitted again, the last one wins. `createWsResponder` sends each response's `streamId`, or reads the id from where you say (below).
 - Deltas carry their own whitespace; the consumer concatenates verbatim.
 - Emit `sources` **before** the content that cites them, so `[n]` markers are clickable the moment they stream in.
 - A document you read but did not cite goes in the same list with `used: false` and a reference number of its own. The reference panel shows it dashed, and the pills under the answer and a copy with citations leave it out. An answer that cites none of its sources has no pills to open the panel from.
@@ -38,6 +38,17 @@ type ChatEvent =
 - Aborting the `signal` is a cancel. Never throw — report failures as `error` events so they render in the conversation.
 
 Shipped: `createCannedResponder(turns)` (the stories and the demo), `createWsResponder(url)` (the mock WebSocket server). **Chat / Components / Conversation** runs `useChat` on the canned one; swapping in your own is one line.
+
+A server that names the answer on its `summary` frame, and not in `streamId`, says where the id sits with the `serverId` option of `createWsResponder`. It is called with every frame and returns the id, or nothing:
+
+```ts
+createWsResponder(url, connect, {
+  serverId: (frame) =>
+    frame.type === 'summary' ? (frame as { answerId?: string }).answerId : undefined,
+})
+```
+
+The id arrives ahead of the summary, so the finished answer carries it. A reader that names nothing until the summary leaves an answer the reader stops without an id; return `frame.streamId` for the other frames to give it one that a summary then replaces.
 
 ---
 
@@ -54,6 +65,25 @@ type MessageFeedback = {
   answer: string
 }
 ```
+
+`onFeedback` is called on the press itself, so a reason after a thumbs down is
+the host's own dialog, opened from it when `vote` is `'down'`. The library
+draws no slot for the form: a slot would only add positioning and focus the
+host's dialog already has.
+
+`Message.vote` (`'up'`, `'down'` or `null`) is the verdict on record. A saved
+chat sets it from what was sent, and the thumb opens pressed. The thumb shows a
+press at once, and follows `Message.vote` whenever it changes, so a host that
+cancels its dialog sets `vote: null` on the message to lift the thumb. A record
+that never changes leaves the thumb to the reader. `useChat` does not keep
+votes: a host that uses it and wants one to survive a remount holds the vote
+itself and sets it on the message it passes.
+
+**Regenerate** is drawn only when `onRegenerate` is passed to `ChatMessage` or
+`Conversation`. It is called with the answer's `id`, as `onRetry` is, and
+`useChat`'s `retry` fits both: it drops the answer and asks its question again.
+Leave it out and there is no regenerate button; copy and the thumbs stay. It
+waits while `busy`.
 
 ---
 

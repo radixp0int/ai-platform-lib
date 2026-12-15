@@ -15,6 +15,8 @@ const meta = {
     message: messages.answer,
     onFollowup: fn(),
     onRetry: fn(),
+    // Press regenerate and the answer's id shows in the Actions panel.
+    onRegenerate: fn(),
     // Press a thumb and the payload shows in the Actions panel.
     onFeedback: fn(),
     question: messages.question.content,
@@ -130,6 +132,14 @@ export const NoPendingWording: Story = {
 export const WithSourcesLabel: Story = { args: { sourcesLabel: {} } }
 
 export const WithoutActions: Story = { args: { showActions: false, onFollowup: undefined } }
+
+/** No `onRegenerate`: there is no regenerate button, and copy and the thumbs stay. */
+export const WithoutRegenerate: Story = { args: { onRegenerate: undefined } }
+
+/** `message.vote` is the verdict on record, as a saved chat loads it. The thumb opens pressed. */
+export const WithRecordedVote: Story = {
+  args: { message: { ...messages.answer, vote: 'down' } },
+}
 
 /** An answer that quotes its source, with the library quote. */
 export const WithQuote: Story = { args: { message: messages.quoted } }

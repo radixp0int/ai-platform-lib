@@ -40,8 +40,13 @@ export type ConversationProps = QueueControls &
     /** What a recorded scope’s count is of. Defaults to `items`. */
     scopeUnit?: ScopeUnit
     onRetry: (id: number) => void
+    /** Offers regenerate under each finished answer, and is called with that
+     *  answer's `id`. `useChat`'s `retry` fits. Left out, there is no button,
+     *  and copy and the thumbs stay. */
+    onRegenerate?: ChatMessageProps['onRegenerate']
     /** Called when the reader presses a thumb under an answer, or takes it
-     *  back: `{ serverId, vote, question, answer }`, for your backend. */
+     *  back: `{ serverId, vote, question, answer }`, for your backend. A
+     *  message's own `vote` shows the verdict on record. */
     onFeedback?: ChatMessageProps['onFeedback']
     /** Demo toggle: the copy / regenerate / vote row under a finished answer. */
     showActions?: boolean

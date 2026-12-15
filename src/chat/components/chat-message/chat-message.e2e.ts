@@ -33,6 +33,31 @@ test.describe('ChatMessage', () => {
     await expect(page.getByRole('button', { name: 'Regenerate' })).toHaveCount(0)
   })
 
+  test('regenerate is there when the host handles it, and gone when it does not', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-chatmessage--answer')
+    await expect(page.getByRole('button', { name: 'Regenerate response' })).toBeVisible()
+
+    await story.open('chat-components-chatmessage--without-regenerate')
+    await expect(page.getByRole('button', { name: 'Regenerate response' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Good response' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy response' })).toBeVisible()
+  })
+
+  test('a vote on record opens pressed', async ({ story, page }) => {
+    await story.open('chat-components-chatmessage--with-recorded-vote')
+    await expect(page.getByRole('button', { name: 'Poor response' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(page.getByRole('button', { name: 'Good response' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+  })
+
   test("the reader's own message can be copied", async ({ story, page }) => {
     await story.open('chat-components-chatmessage--question')
     await expect(page.getByRole('button', { name: 'Copy question' })).toBeAttached()
