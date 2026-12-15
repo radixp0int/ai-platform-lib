@@ -97,7 +97,8 @@ jobs:
     name: Accessibility report (${{ matrix.mode }})
     # On a pull request and on `main`, not on every push: each run builds
     # Storybook and opens every story in it. Findings are only reported, so the
-    # job fails when something could not be checked, not for what it found.
+    # report fails when something could not be checked, not for what it found.
+    # The contrast test at the end does fail, on a colour pair under its bar.
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -134,3 +135,8 @@ jobs:
           path: a11y-report
           retention-days: 14
           if-no-files-found: ignore
+
+      # Here because Storybook is already built. Each leg measures its own mode.
+      - name: Check every palette's contrast
+        if: ${{ !cancelled() }}
+        run: npm run test:contrast -- -g ", ${{ matrix.mode }}:"

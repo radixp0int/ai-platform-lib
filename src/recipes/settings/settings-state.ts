@@ -147,7 +147,7 @@ const HIGHLIGHT_KEY = 'demo-highlight'
 
 /** Named once: these are both the hydration fallback and what "Reset
  *  appearance" restores, and the two drifting apart is a silent bug. */
-const DEFAULT_PALETTE = 'default'
+const DEFAULT_PALETTE = 'navy'
 const DEFAULT_HIGHLIGHT = 'orange'
 
 export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {

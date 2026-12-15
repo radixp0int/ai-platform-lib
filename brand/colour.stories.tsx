@@ -159,20 +159,20 @@ export const Meaning: Story = {
 }
 
 const PALETTES = [
-  { id: 'default', label: 'Navy (default)' },
-  { id: 'classic', label: 'Classic' },
+  { id: 'navy', label: 'Navy (default)' },
   { id: 'deep', label: 'Deep' },
   { id: 'graphite', label: 'Graphite' },
+  { id: 'indigo', label: 'Indigo' },
 ]
 
 /** The same small composition under each palette class. Flip Mode on the
- *  toolbar to see where they part ways: light is close to identical by design,
- *  dark is where each has its own character. */
+ *  toolbar to see where they part ways: Navy, Deep and Graphite are close to
+ *  identical in light by design; Indigo has its own colour in both modes. */
 export const Palettes: Story = {
   render: () => (
     <Section
       title="The four palettes"
-      note="Each cell carries one `chat-theme-*` class and nothing else. Flip Mode on the toolbar: light is near-identical across them by design, and dark is where they differ."
+      note="Each cell carries one `chat-theme-*` class and nothing else. Flip Mode on the toolbar: Navy, Deep and Graphite are near-identical in light and differ in dark, and Indigo differs in both."
     >
       <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
         {PALETTES.map((palette) => (

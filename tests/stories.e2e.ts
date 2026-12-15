@@ -47,7 +47,7 @@ test('every component has at least three stories', () => {
 })
 
 test('a story renders in dark mode and in each palette', async ({ story, page }) => {
-  for (const palette of ['default', 'classic', 'deep', 'graphite'] as const) {
+  for (const palette of ['navy', 'deep', 'graphite', 'indigo'] as const) {
     await story.open('primitives-button--playground', { mode: 'dark', palette })
     await expect(page.locator('html')).toHaveClass(new RegExp(`dark.*chat-theme-${palette}`))
   }

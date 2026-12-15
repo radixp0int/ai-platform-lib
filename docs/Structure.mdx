@@ -243,6 +243,12 @@ stories. A new story is covered the moment it is added.
 `tests/handbook.e2e.ts` does the same for the MDX pages: each one opens without
 an error and draws its tables.
 
+`tests/palette-contrast.e2e.ts` measures the text, control and chart colour pairs
+of every palette a viewer can pick, in light and dark (`npm run test:contrast`).
+The accessibility report (`npm run test:a11y`) is separate from `test:e2e`: it
+opens every story and lists what Storybook's Accessibility panel finds, without
+failing on it. CI runs both on a pull request and on `main`.
+
 ## Checking your work
 
 ```sh
@@ -255,6 +261,8 @@ npm run test:e2e           # every Playwright test
 npm run test:e2e:components                 # only the tests beside components
 npx playwright test src/primitives/tabs     # one component
 npm run test:e2e:ui        # Playwright's own UI, for watching a test run
+npm run test:contrast      # every palette's colour contrast, light and dark
+npm run test:a11y          # the accessibility report on every story
 ```
 
 To check that a change did not alter how anything looks, screenshot every

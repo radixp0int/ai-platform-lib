@@ -78,7 +78,7 @@ test.describe('Recipes/Settings, Profile and look', () => {
     await expect(dialog.getByText('Tenant User', { exact: true })).toBeVisible()
     await expect(dialog.getByRole('link', { name: /Manage account/ })).toBeVisible()
     await expect(dialog.getByRole('group', { name: 'Theme' })).toBeVisible()
-    await expect(dialog.getByRole('radiogroup', { name: 'Dark palette' })).toBeVisible()
+    await expect(dialog.getByRole('radiogroup', { name: 'Palette' })).toBeVisible()
     await expect(dialog.getByRole('radiogroup', { name: 'Citation highlight' })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Reset appearance' })).toBeVisible()
     await expect(dialog.getByText('Saved', { exact: true })).toBeVisible()

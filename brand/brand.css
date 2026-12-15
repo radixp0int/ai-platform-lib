@@ -367,7 +367,7 @@
      goes ember, the only saturated fill on the whole surface. Same inversion
      logic as --marker — bright fill, deep glyph — and checked the same way,
      because both of its ratios are tight in the other direction to light mode.
-     Across the three shipped themes: 5.5-6.0:1 for the fill on the canvas and
+     Across the four shipped themes: 5.5-6.0:1 for the fill on the canvas and
      5.0-5.7:1 on the panel it actually sits on (3:1 is the bar for a control,
      SC 1.4.11), and 5.7:1 for the glyph on the fill (4.5:1 bar).
 
@@ -448,7 +448,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   §3  DEFAULT THEME — Navy (brand blue, used for accent too)
+   §3  NAVY — the default theme (brand blue, used for accent too)
    Also the fallback for `:root` and `:host` when no theme class is set.
 
    Values marked ✔ are the anchor values. The rest are tints/shades derived
@@ -456,8 +456,8 @@
    ------------------------------------------------------------------------ */
 :root,
 :host,
-.chat-theme-default,
-[data-chat-theme='default'] {
+.chat-theme-navy,
+[data-chat-theme='navy'] {
   --font-brand-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
 
   --brand-50: #eef4fb;
@@ -523,65 +523,7 @@
    Each is a single block. Nothing else in this file (or the library) changes.
    ------------------------------------------------------------------------ */
 
-/* Classic — the palette this library shipped with before the default was
-   realigned to the current brand values. Same blue, a slightly desaturated
-   navy. (Its lighter orange went the way of the default's — see the accent
-   block below.) */
-.chat-theme-classic,
-[data-chat-theme='classic'] {
-  --font-brand-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
-
-  --brand-50: #eef4fb;
-  --brand-100: #d9e6f5;
-  --brand-200: #aecbe9;
-  --brand-300: #7dabdb;
-  --brand-400: #3d7fc4;
-  --brand-500: #0069aa;
-  --brand-600: #004c97;
-  --brand-700: #003d7a;
-  --brand-800: #0d2f56;
-  --brand-900: #0e2238;
-  --brand-950: #0a1828;
-
-  /* accent — the action hue. Aliased to the brand blue: this product runs one
-     hue, and the orange it replaced failed 4.5:1 as text and behind a white
-     glyph (~3.1:1 both). var() rather than copied hex so the two can't drift. */
-  --accent-200: var(--brand-200); /* dark-mode solid fill (see §2) */
-  --accent-300: var(--brand-300);
-  --accent-400: var(--brand-400);
-  --accent-500: var(--brand-500);
-  --accent-600: var(--brand-600);
-  --accent-700: var(--brand-700);
-  /* The warm ramp. 300/500 are decoration — the orb's two blooms (--orb-1 /
-     --orb-2 in §1) and the activity count's fill; 600 is not, it backs the
-     demo shell's bookmark (--marker) behind a white label, so it is picked for
-     contrast rather than for looks. */
-  --ember-300: #ffc48a;
-  --ember-500: #f7841f;
-  --ember-600: #b45309;
-
-  --danger-300: oklch(80.8% 0.114 19.571);
-  --danger-400: oklch(70.4% 0.191 22.216);
-  --danger-500: oklch(63.7% 0.237 25.331);
-  --danger-600: oklch(57.7% 0.245 27.325);
-  --danger-700: oklch(50.5% 0.213 27.518);
-
-  --canvas-light: #f3f6fa;
-  --panel-light: rgba(255, 255, 255, 0.62);
-  --panel-solid-light: #ffffff;
-  --ink-strong-light: #1c2733;
-  --ink-light: #2d3943;
-  --ink-soft-light: #5b6770;
-
-  --canvas-dark: #0a1828;
-  --panel-dark: rgba(14, 34, 56, 0.55);
-  --panel-solid-dark: #0e2238;
-  --ink-strong-dark: #f2f6fa;
-  --ink-dark: #e5ebf2;
-  --ink-soft-dark: #93a5b6;
-}
-
-/* Deep — a corporate deep navy. Deeper and cooler than the default's brand
+/* Deep — a corporate deep navy. Deeper and cooler than Navy's brand
    blue. Values marked ✔ are the anchor values. */
 .chat-theme-deep,
 [data-chat-theme='deep'] {
@@ -637,7 +579,7 @@
   --ink-soft-dark: #8fa6b8;
 }
 
-/* Graphite — the near-neutral dark. Same blue identity as the default (it
+/* Graphite — the near-neutral dark. Same blue identity as Navy (it
    reuses that ramp verbatim, so light mode is indistinguishable from it), but
    the dark field drops to oklch chroma 0.006 — effectively grey.
 
@@ -647,7 +589,7 @@
    copying actually does: the surface is neutral and the whole colour budget
    goes to one or two small elements. Here that is the ember send button
    (--action, §2) and the ambient bloom, which is why this theme reads as warm
-   rather than cold despite having the least colour of the three.
+   rather than cold despite having the least colour of the palettes.
 
    Only the dark surfaces are declared as neutrals — the ramps stay blue, so
    --brand-fg links, --chip fills and --line hairlines keep the identity hue on
@@ -688,7 +630,7 @@
   --danger-600: oklch(57.7% 0.245 27.325);
   --danger-700: oklch(50.5% 0.213 27.518);
 
-  /* Light is the default theme's, value for value — the brief was that light
+  /* Light is Navy's, value for value — the brief was that light
      stays put and only dark gets a choice. */
   --canvas-light: #f5f7f9;
   --panel-light: rgba(255, 255, 255, 0.62);
@@ -709,6 +651,55 @@
   --ink-soft-dark: #949ca3;
 }
 
+/* Indigo — a violet blue, near to Navy. It has its own ramp,
+   so light mode changes with it as well as dark. */
+.chat-theme-indigo,
+[data-chat-theme='indigo'] {
+  --font-brand-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --brand-50: #eff0fd;
+  --brand-100: #e0e3fa;
+  --brand-200: #bfc4f3;
+  --brand-300: #979de9;
+  --brand-400: #6e73d9;
+  --brand-500: #5254c3;
+  --brand-600: #4243a4;
+  --brand-700: #373887;
+  --brand-800: #2d2d6c;
+  --brand-900: #222252;
+  --brand-950: #141436;
+
+  --accent-200: var(--brand-200);
+  --accent-300: var(--brand-300);
+  --accent-400: var(--brand-400);
+  --accent-500: var(--brand-500);
+  --accent-600: var(--brand-600);
+  --accent-700: var(--brand-700);
+  --ember-300: #ffb27a;
+  --ember-500: #ef6a00;
+  --ember-600: #c2410c;
+
+  --danger-300: oklch(80.8% 0.114 19.571);
+  --danger-400: oklch(70.4% 0.191 22.216);
+  --danger-500: oklch(63.7% 0.237 25.331);
+  --danger-600: oklch(57.7% 0.245 27.325);
+  --danger-700: oklch(50.5% 0.213 27.518);
+
+  --canvas-light: #f6f6fb;
+  --panel-light: rgba(255, 255, 255, 0.63);
+  --panel-solid-light: #ffffff;
+  --ink-strong-light: #1c1d33;
+  --ink-light: #2f3048;
+  --ink-soft-light: #5d5f77;
+
+  --canvas-dark: #0f0f26;
+  --panel-dark: rgba(26, 26, 60, 0.58);
+  --panel-solid-dark: #1a1a3c;
+  --ink-strong-dark: #f3f3fd;
+  --ink-dark: #e1e2f3;
+  --ink-soft-dark: #9a9dbb;
+}
+
 /* ---------------------------------------------------------------------------
    §5  HIGHLIGHT SWATCHES
 
@@ -727,8 +718,8 @@
    navy and vice versa. The light value is the deeper step.
 
    ON PICKING ONE. None of these is a contrast failure: each was checked
-   against all three shipped themes in both modes, and --ink-strong on the wash
-   lands between 5.7:1 and 13.5:1 everywhere — the wash strengths in §1/§2 and
+   against all four shipped themes in both modes, and --ink-strong on the wash
+   lands between 5.9:1 and 15.2:1 everywhere — the wash strengths in §1/§2 and
    in the blocks below are what hold that line, so change a hue and you have to
    re-check its strength.
 

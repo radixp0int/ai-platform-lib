@@ -126,7 +126,7 @@ export const TogglesWithSpine: Story = {
 /** Tiles preview each theme’s dark canvas, panel and action — independent of the active one. */
 export const Palette: Story = {
   render: function PaletteStory() {
-    const [value, setValue] = useState('default')
+    const [value, setValue] = useState('navy')
     return <PalettePicker options={SHIPPED_PALETTES} value={value} onChange={setValue} />
   },
 }
@@ -206,7 +206,7 @@ export const Dialog: Story = {
   render: function DialogStory() {
     const [open, setOpen] = useState(true)
     const [flags, setFlags] = useState(INITIAL)
-    const [palette, setPalette] = useState('default')
+    const [palette, setPalette] = useState('navy')
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open settings</Button>
@@ -220,7 +220,7 @@ export const Dialog: Story = {
               label: 'Look',
               icon: <UserIcon />,
               description: 'How the chat looks.',
-              reset: { label: 'Reset appearance', onReset: () => setPalette('default') },
+              reset: { label: 'Reset appearance', onReset: () => setPalette('navy') },
               content: (
                 <PalettePicker options={SHIPPED_PALETTES} value={palette} onChange={setPalette} />
               ),

@@ -3,6 +3,24 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.11.0 — 2026-12-14
+
+- **The palettes are Navy, Deep and Graphite:** the default palette is now named `navy` in its class,
+  its id and Storybook's toolbar, and the Classic palette is removed. A stored choice of `default`
+  shows Navy. See the upgrade guide: **Brand/Colour**, **Components/Settings**.
+- **A new palette, Indigo:** a violet blue, listed after Graphite. Unlike the first three it changes
+  light mode too, so the picker is now titled "Palette" (it was "Dark palette") and no longer says
+  light looks the same with each. Nothing changes until it is picked: **Brand/Colour**,
+  **Components/Settings**.
+- **Workflow lines follow the palette:** a graph's done and active lines were a fixed navy blue and
+  now come from the palette's ramp. Navy and Graphite look the same, Deep's are a little cooler and
+  Indigo's are violet: **Workflows/Components/Workflow canvas**,
+  **Workflows/Components/Flow blueprint**.
+- **A contrast test for every palette:** `npm run test:contrast` measures the text, control and
+  chart colour pairs of each palette a viewer can pick, in light and dark, and fails on any under
+  WCAG's bar. Four light chart colours, under 3:1 by design, are held where they are. CI runs it
+  beside the accessibility report, and a pair under its bar fails that job: **Brand/Colour**.
+
 ## v1.10.4 — 2026-12-14
 
 - **Accessibility is now measured on every pull request:** `npm run test:a11y` opens every story in
