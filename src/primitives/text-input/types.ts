@@ -38,7 +38,6 @@ type TextInputValidationProps =
 
 /** A clear button must always have a caller-provided accessible name. */
 type TextInputClearProps =
-  | { onClear?: undefined; clearLabel?: never }
-  | { onClear: () => void; clearLabel: string }
+  { onClear?: undefined; clearLabel?: never } | { onClear: () => void; clearLabel: string }
 
 export type TextInputProps = TextInputBaseProps & TextInputClearProps & TextInputValidationProps

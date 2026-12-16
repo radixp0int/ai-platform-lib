@@ -10,15 +10,7 @@ import type { HTMLAttributes, MouseEventHandler, ReactNode } from 'react'
  * green/yellow ramps for unrelated components.
  */
 export type PillTone =
-  | 'brand'
-  | 'neutral'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'green'
-  | 'orange'
-  | 'yellow'
-  | 'red'
+  'brand' | 'neutral' | 'success' | 'warning' | 'danger' | 'green' | 'orange' | 'yellow' | 'red'
 
 /**
  * `soft` is a tinted fill, `outline` a hairline on nothing.

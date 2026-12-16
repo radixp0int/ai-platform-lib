@@ -27,8 +27,7 @@ const TYPEAHEAD_MS = 500
 type Item = { kind: 'option'; option: SelectOption } | { kind: 'action'; action: SelectAction }
 
 type Placement = { left: number; minWidth: number; maxWidth: number; maxHeight: number } & (
-  | { top: number; bottom?: undefined }
-  | { bottom: number; top?: undefined }
+  { top: number; bottom?: undefined } | { bottom: number; top?: undefined }
 )
 
 /** Values compare as text, as a native select's do: `25` matches `'25'`. */

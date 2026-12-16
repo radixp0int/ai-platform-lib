@@ -3,6 +3,40 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.21.0 — 2026-12-16
+
+- **Every package at its newest release over two days old:** Storybook 10.6 to 11.0,
+  `@xyflow/react` 12.11 to 13.1, React and React DOM 19.2 to 19.3, Vite 8.4, Vitest 5.1, Playwright
+  1.66, Tailwind 4.3.5, oxlint 1.98, `react-pdf` 11.1, DOMPurify 3.5, `@tanstack/react-virtual`
+  3.15 and the rest of `package.json`, with the lock file. No export or prop changed. TypeScript
+  stays on 6.0: the `typescript` package at 7.0 has no compiler API, and the code-example
+  generator behind **Show code** reads it.
+- **Prettier replaces oxfmt:** `npm run format`, `npm run format:check` and the commit hook run
+  Prettier 3.10.3 with the same settings (single quotes, no semicolons, trailing commas, 100
+  columns). Where the two differ, Prettier writes a union type that fits on one line on one line;
+  ten files were laid out again that way and nothing else changed. The **Show code** examples are
+  formatted by it too.
+- **React Flow 13 on the workflow canvas:** the zoom level of detail reads the zoom with
+  `useViewportStore`, because React Flow 13 removed `useStore`. What the canvas draws at each zoom
+  is unchanged. **Workflows/Components/Zoom cluster**.
+- **A focused facet row ends inside the list:** with `@tanstack/react-virtual` 3.15, arrowing down a
+  long facet list scrolls the row fully into view; it used to stop 2px short, under the bottom
+  edge. **Components/FacetFilters → Local 10000**.
+- **Show code is the same:** Storybook 11 builds code examples on the server from the whole story
+  file, every import in it included. `features.docgenServer` is off in `.storybook/main.ts`, so an
+  example is still the element and one import line.
+- **Lint is as strict as before:** oxlint 1.98 turns on its React Compiler rules (`refs`,
+  `set-state-in-effect`, `immutability`, `incompatible-library`, `preserve-manual-memoization` and
+  `purity`) and is stricter about unused names such as `_`. `.oxlintrc.json` keeps those rules off
+  and ignores names that start with `_`; turning them on means reading many existing effects and
+  refs first.
+- **Tests:** Playwright 1.66 drives a newer Chromium, so run `npx playwright install chromium`
+  once. The toast and platform banner tests accept Chromium 160's `flow-start` for `flex-start`
+  through `flexStart` in `tests/story.ts`. The macOS screenshots of the facet scale test were taken
+  again for the scroll above; the Linux ones were not. jsdom 31.3 throws from `setPointerCapture`
+  on a pointer that is not active, so the conversation map's test stubs it, as the card's does.
+- **For forks:** see **v1.20.1 to v1.21.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.20.1 — 2026-12-16
 
 - **The hover-corner map moves to the top right:** both styles now sit at the right edge, so

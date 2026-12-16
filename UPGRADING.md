@@ -51,7 +51,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.18.0`       | before v1.19.0   | from **v1.18.0 to v1.19.0**         |
 | `package.json` says `1.19.0`       | before v1.20.0   | from **v1.19.0 to v1.20.0**         |
 | `package.json` says `1.20.0`       | before v1.20.1   | from **v1.20.0 to v1.20.1**         |
-| `package.json` says `1.20.1`       | v1.20.1 or later | **Since v1.20.1**                   |
+| `package.json` says `1.20.1`       | before v1.21.0   | from **v1.20.1 to v1.21.0**         |
+| `package.json` says `1.21.0`       | v1.21.0 or later | **Since v1.21.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -763,12 +764,44 @@ A copy of the map takes `conversation.tsx`, `conversation-map/corner-map.tsx` an
 (its hint) and `conversation-map-style-picker.tsx` (its picture). A host that draws `CornerMap`
 itself puts it in the thread's top right corner; its open map and its card already face left.
 
-## Since v1.20.1
+## v1.20.1 to v1.21.0
+
+No export or prop was removed or renamed. A copy takes the new `package.json` and lock file, runs
+`npm install`, and changes these:
+
+- **React Flow 13 has no `useStore`.** Read the zoom with `useViewportStore((s) => s.transform[2])`,
+  as `workflows/components/zoom.ts` does. A test that mocks `useStore` from `@xyflow/react` mocks
+  `useViewportStore` instead. Code of your own that uses other React Flow 12 APIs needs React
+  Flow's own migration notes. A copy that took only components, not the workflow canvas, has
+  nothing to change here.
+- **Keep TypeScript at `~6.0.3`.** The `typescript` package at 7.0 has no compiler API, and
+  `.storybook/usage-code` reads it to write the **Show code** examples.
+- **Prettier replaces oxfmt.** Take `.prettierrc.json` and `.prettierignore`; in `package.json`, the
+  `format` and `format:check` scripts, the two `lint-staged` entries, and the `prettier`
+  devDependency (3.10.3, exact) in place of `oxfmt`; and delete `.oxfmtrc.jsonc`.
+  `.storybook/usage-code/plugin.ts` imports `format` from `prettier`. Run `npm run format` once and
+  expect only union types to move onto one line.
+- **Lint.** Take `.oxlintrc.json`. With oxlint 1.98 and `--max-warnings=0`, `npm run lint` fails on
+  the React Compiler rules and on `_` names without it.
+- **Storybook 11.** Take `.storybook/main.ts` for `features: { docgenServer: false }`. Without it,
+  every **Show code** example lists all the imports of its story file and writes `fn()` as it
+  stands, and `tests/usage-code.e2e.ts` fails.
+- **Browser tests.** Run `npx playwright install chromium` once. A test that reads `align-self` on
+  Chromium 160 gets `flow-start` where older builds said `flex-start`; pass `flexStart` from
+  `tests/story.ts` to `toHaveCSS`, as the toast and platform banner tests do. Take the macOS
+  screenshots of `facet-scale.e2e.ts` again: the virtual list now scrolls a focused row 2px further.
+- **Unit tests.** jsdom 31.3 has pointer capture, and `setPointerCapture` throws for a pointer that
+  is not active, such as the one `fireEvent.pointerDown` makes. A test that presses something
+  which captures the pointer stubs it with `Element.prototype.setPointerCapture = vi.fn()`, as
+  `primitives/card/card.test.tsx` and `chat/components/conversation-map/conversation-map.test.tsx`
+  do.
+
+## Since v1.21.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.20.1**. At a release, give that section the
+code does, add it under **Since v1.21.0**. At a release, give that section the
 version it led to and start a new one.

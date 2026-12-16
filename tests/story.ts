@@ -109,4 +109,10 @@ export const test = base.extend<{ story: Story }>({
   },
 })
 
+/**
+ * What `align-self: flex-start` reads back as: Chromium 160 says `flow-start`,
+ * older builds `flex-start`. Pass it to `toHaveCSS` in place of either word.
+ */
+export const flexStart = /^(flex|flow)-start$/
+
 export { expect }

@@ -257,9 +257,11 @@ failing on it. CI runs both on a pull request and on `main`.
 ```sh
 npm run typecheck          # the library alone, then everything with the stories
 npm run lint
+npm run format:check       # Prettier; `npm run format` rewrites the files
 npm test                   # the unit tests (Vitest); `npm run test:watch` reruns on save
 npx vitest run src/primitives/tabs          # one module's unit tests
 npm run build-storybook    # the browser tests and screenshots run against this build
+npx playwright install chromium             # once, and after Playwright is updated: the browser the tests drive
 npm run test:e2e           # every Playwright test
 npm run test:e2e:components                 # only the tests beside components
 npx playwright test src/primitives/tabs     # one component

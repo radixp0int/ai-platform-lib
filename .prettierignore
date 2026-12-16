@@ -1,0 +1,11 @@
+# Prettier also skips everything in .gitignore (node_modules, coverage,
+# storybook-static, test-results and the rest).
+dist
+package-lock.json
+
+# Design canvas exports: saved copies, never hand-edited.
+designs
+
+# Claude Code's own folder: per-machine settings and launch config, and the other
+# sessions' worktrees, which are whole copies of this repo. Never formatted here.
+.claude

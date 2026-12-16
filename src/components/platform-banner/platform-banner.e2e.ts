@@ -1,4 +1,4 @@
-import { expect, test } from '../../../tests/story'
+import { expect, flexStart, test } from '../../../tests/story'
 
 test.describe('Platform banner', () => {
   test('only the incident is an alert, and each kind says what it is in words', async ({
@@ -46,11 +46,8 @@ test.describe('Platform banner', () => {
     expect((await banner.boundingBox())!.width).toBe(390)
     expect((await banner.boundingBox())!.height).toBeGreaterThan(44)
     const glyph = banner.locator('span[aria-hidden="true"]:not([data-glass-dots])').first()
-    await expect(glyph).toHaveCSS('align-self', 'flex-start')
-    await expect(banner.getByRole('button', { name: 'Dismiss' })).toHaveCSS(
-      'align-self',
-      'flex-start',
-    )
+    await expect(glyph).toHaveCSS('align-self', flexStart)
+    await expect(banner.getByRole('button', { name: 'Dismiss' })).toHaveCSS('align-self', flexStart)
     // Nothing runs off the side of any strip.
     for (const strip of await page.locator('[data-tone]').all()) {
       expect(await strip.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)

@@ -93,12 +93,7 @@ export type ProfileCardProps = {
 
 /** The parts of an answer the preview can show or hide. */
 export type AnswerPreviewPart =
-  | 'reasoning'
-  | 'tools'
-  | 'citations'
-  | 'actions'
-  | 'turnDetails'
-  | 'followups'
+  'reasoning' | 'tools' | 'citations' | 'actions' | 'turnDetails' | 'followups'
 
 export type AnswerPreviewProps = {
   /** Which parts to draw. A part left out is shown. */
