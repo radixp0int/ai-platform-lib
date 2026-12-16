@@ -108,7 +108,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.21.0`       | before v1.22.0   | from **v1.21.0 to v1.22.0**         |
 | `package.json` says `1.22.0`       | before v1.22.2   | from **v1.22.0 to v1.22.2**         |
 | `package.json` says `1.22.2`       | before v1.23.0   | from **v1.22.2 to v1.23.0**         |
-| `package.json` says `1.23.0`       | v1.23.0 or later | **Since v1.23.0**                   |
+| `package.json` says `1.23.x`       | before v1.24.0   | from **v1.23.x to v1.24.0**         |
+| `package.json` says `1.24.0`       | v1.24.0 or later | **Since v1.24.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -892,12 +893,19 @@ opens Settings from the rail and the avatar menu. Replace the sample tenant
 policies with your host’s `conversationExports` callback. See **Docs /
 Consumer configuration** for the policy example and authorization rules.
 
-## Since v1.23.0
+## v1.23.x to v1.24.0
+
+No migration is required. If you copy `AnswerPreview`, include its new
+`labels.ts` file and the updated settings types. For standalone exports,
+pass the same optional `wording` object to `ConversationExport` and
+`ConversationExportSettings` to keep the menu and preferences consistent.
+
+## Since v1.24.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.23.0**. At a release, give that section the
+code does, add it under **Since v1.24.0**. At a release, give that section the
 version it led to and start a new one.
