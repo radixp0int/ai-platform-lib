@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 export type ConversationPreviewLabels = {
   /** Names the region. */
   preview: string
@@ -35,6 +37,8 @@ export type ConversationPreviewProps = {
   onRename: (title: string) => void
   /** The delete was confirmed. */
   onDelete: () => void
+  /** Optional actions for the selected chat, such as ConversationExport. */
+  actions?: ReactNode
   onShare?: () => void
   /** The latest answer as Markdown, shown as a quote. */
   lastAnswer?: string

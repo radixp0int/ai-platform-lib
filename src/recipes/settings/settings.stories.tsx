@@ -19,18 +19,18 @@ async function fromAccountMenu({ canvasElement }: { canvasElement: HTMLElement }
   await page.findByRole('dialog', { name: 'Settings' })
 }
 
-/** Opens Settings from ⋯ in the Chat panel's heading, on Answer features. */
+/** Open the avatar menu's User settings, then select Conversation export. */
 async function fromChat({ canvasElement }: { canvasElement: HTMLElement }) {
   const page = within(canvasElement.ownerDocument.body)
-  await userEvent.click(await page.findByRole('button', { name: 'Chat settings' }))
-  await page.findByRole('dialog', { name: 'Settings' })
+  await userEvent.click(await page.findByRole('button', { name: /John Ozzo/ }))
+  await userEvent.click(await page.findByRole('menuitem', { name: /User settings/ }))
+  await userEvent.click(await page.findByRole('tab', { name: 'Conversation export' }))
 }
 
 /**
- * The one Settings dialog. On the chat page it holds Profile and look, and
- * Answer features with its live preview: the Chat panel's ⋯ opens it on the
- * second, the rail's Settings item on the first, the account menu on either.
- * Away from the chat page it is Profile and look alone.
+ * The rail’s Settings button and the avatar’s User settings open Profile and look.
+ * In Chat the avatar also offers Feature toggles, which opens Answer features.
+ * Chat and Chat history also show the export options allowed by the tenant.
  */
 const meta = {
   title: 'Recipes/Settings',
@@ -47,7 +47,7 @@ export const Default: Story = {}
 /** Answer features, opened from the account menu. */
 export const Features: Story = { play: fromAccountMenu }
 
-/** Answer features, opened from the chat panel's ⋯. */
+/** Conversation export, opened from the avatar in Chat. */
 export const FromChat: Story = { play: fromChat }
 
 /** On Home: no Answer features, from the rail or the account menu. */

@@ -247,3 +247,26 @@
     }
   }
 }
+
+/* The export frame holds just the transcript. Allow long answers to paginate. */
+.conversation-print {
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+}
+.conversation-print :is(button, [role='toolbar']) {
+  display: none;
+}
+.conversation-print :is(h1, h2, h3) {
+  break-after: avoid;
+}
+.conversation-print :is(figure, tr, svg) {
+  break-inside: avoid;
+}
+.conversation-print :is(th, td, pre, code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.conversation-print :is(.overflow-x-auto, .overflow-y-auto, .overflow-auto) {
+  max-height: none;
+  overflow: visible;
+}

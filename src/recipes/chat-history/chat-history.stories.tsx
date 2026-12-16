@@ -18,7 +18,7 @@ const loading =
 /**
  * Chat history, Finals 2.0: the band with New chat; search, when, and the
  * labels to show; the chats grouped by day beside the one picked, with pin,
- * share, rename and delete. Below 900px the list and the preview take turns.
+ * export, rename and delete. Below 900px the list and the preview take turns.
  */
 const meta = {
   title: 'Recipes/Chat history',

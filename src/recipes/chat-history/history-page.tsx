@@ -1,4 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { ConversationExport } from '../../chat/components/conversation-export'
+import { applyFeatureGate } from '../../chat/engine/featureGate'
+import { useDemoFeatures } from '../settings/settings-state'
+import { transcriptOf } from '../chat/chat-turns'
 import { ConversationPreview } from '../../chat/components/conversation-preview'
 import { InSideMenu } from '../../components/side-menu'
 import { PageBand } from '../../components/page-header'
@@ -74,7 +78,7 @@ export type ChatHistoryPageProps = {
  * Chat history, Finals 2.0: the navy band with New chat, then one card with
  * search, when the chats were last updated, and the labels to show; under
  * them the chats grouped by day beside the one picked, with its last answer,
- * sources and the questions to pick up with. Pin, share, rename and delete act
+ * sources and the questions to pick up with. Pin, export, rename and delete act
  * on the picked chat; a delete can be undone for a few seconds. Below 900px
  * the list and the preview take turns.
  */
@@ -105,6 +109,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
   const [paneOpen, setPaneOpen] = useState(false)
   const narrow = useMediaQuery('(max-width: 899px)')
   const { go } = usePlatform()
+  const demo = useDemoFeatures()
 
   const live = CONVERSATIONS.filter((c) => !deleted[c.id])
   const titleOf = (c: PastConversation) => titles[c.id] ?? c.title
@@ -337,6 +342,14 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
               {showPane && current && (
                 <ConversationPreview
                   key={current.id}
+                  actions={
+                    <ConversationExport
+                      title={titleOf(current)}
+                      conversationId={current.id}
+                      messages={applyFeatureGate(transcriptOf(current), demo.flags)}
+                      formats={demo.conversationExport.formats}
+                    />
+                  }
                   tag={current.area}
                   facts={[
                     `${current.messages} messages`,

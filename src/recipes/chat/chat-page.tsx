@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ConversationExport } from '../../chat/components/conversation-export'
+import { Toaster } from '../../primitives/toast'
 import { Conversation } from '../../chat/components/conversation'
 import { BrandingProvider } from '../../chat/engine/branding'
 import { createCannedResponder, type Responder } from '../../chat/engine/chatEngine'
 import { CitationsProvider } from '../../chat/engine/citations'
 import { applyFeatureGate } from '../../chat/engine/featureGate'
 import { useChat } from '../../chat/engine/useChat'
-import { InSideMenu, useSideMenuHeadingShown } from '../../components/side-menu'
+import { InSideMenu } from '../../components/side-menu'
 import { PageBand } from '../../components/page-header'
 import { ContentWidthToggle } from '../../components/settings/content-width-toggle'
 import {
@@ -18,7 +20,7 @@ import { DEMO_USER } from '../../fixtures/platform/user'
 import { wideAsk } from '../../lib/columns'
 import { Alert } from '../../primitives/alert'
 import { Button } from '../../primitives/button'
-import { ComposeIcon, DotsIcon } from '../../primitives/icons'
+import { ComposeIcon } from '../../primitives/icons'
 import type { MarkdownQuoteStyle } from '../../chat/components/markdown'
 import { useDemoFeatures } from '../settings/settings-state'
 import { ResumeList } from '../../chat/components/resume-list'
@@ -60,8 +62,6 @@ export type ChatPageProps = {
   onNewChat?: () => void
   /** Asked as soon as the page opens — a follow-up picked on the History page. */
   initialQuestion?: string
-  /** Opens the chat's settings, from ⋯. Left out, there is no ⋯. */
-  onOpenSettings?: () => void
 }
 
 /**
@@ -72,9 +72,7 @@ export type ChatPageProps = {
  *
  * The composer says what the next question reads (`SourcePicker`), and each
  * question records it. The chat's own panel — search, Pinned, Today, Yesterday,
- * Previous 7 days, New chat and ⋯ for the chat's settings — goes into the
- * shell's menu with `InSideMenu`. While that panel is shut, ⋯ sits at the top
- * of the page instead.
+ * Previous 7 days and New chat — goes into the shell's menu with `InSideMenu`.
  */
 export function ChatPage({
   base,
@@ -83,10 +81,8 @@ export function ChatPage({
   responder = cannedResponder,
   onNewChat,
   initialQuestion,
-  onOpenSettings,
 }: ChatPageProps) {
   const demo = useDemoFeatures()
-  const inPanel = useSideMenuHeadingShown()
   // What the next question reads. It carries over to a new chat.
   const [scope, setScope] = useState(() => emptySourceScope())
   const narrowed = isSourceScopeNarrowed(scope)
@@ -124,19 +120,6 @@ export function ChatPage({
     if (past || initialQuestion) onNewChat?.()
   }
 
-  const settingsButton = onOpenSettings && !inPanel && (
-    <Button
-      variant="inverse"
-      size="sm"
-      className="w-8 !px-0"
-      aria-label="Chat settings"
-      aria-haspopup="dialog"
-      title="Chat settings"
-      icon={<DotsIcon width={16} height={16} />}
-      onClick={onOpenSettings}
-    />
-  )
-
   // The room matters while reading a thread, so the width is a button here too.
   const widthButton = (
     <ContentWidthToggle
@@ -154,19 +137,11 @@ export function ChatPage({
   return (
     <BrandingProvider value={CHAT_BRANDING}>
       <InSideMenu
-        action={[
-          { label: 'New chat', icon: <ComposeIcon width={16} height={16} />, onSelect: newChat },
-          ...(onOpenSettings
-            ? [
-                {
-                  label: 'Chat settings',
-                  icon: <DotsIcon width={16} height={16} />,
-                  onSelect: onOpenSettings,
-                  hasPopup: 'dialog' as const,
-                },
-              ]
-            : []),
-        ]}
+        action={{
+          label: 'New chat',
+          icon: <ComposeIcon width={16} height={16} />,
+          onSelect: newChat,
+        }}
       >
         <ChatPanel
           base={base}
@@ -197,10 +172,16 @@ export function ChatPage({
                   >
                     <span className="max-sm:sr-only">New chat</span>
                   </Button>
-                  <Button variant="inverse" size="sm">
-                    Share
-                  </Button>
-                  {settingsButton}
+                  {!loading && (
+                    <ConversationExport
+                      title={title}
+                      conversationId={past?.id}
+                      messages={shown}
+                      formats={demo.conversationExport.formats}
+                      busy={chat.busy}
+                      variant="inverse"
+                    />
+                  )}
                 </>
               }
             />
@@ -262,9 +243,8 @@ export function ChatPage({
               <div className="relative flex flex-1 flex-col">
                 {/* It sits on the navy band, so like the band's own buttons
                 it stays white in dark mode. */}
-                <div className="absolute top-3.5 right-3.5 z-10 flex gap-2 [--on-brand-solid:#ffffff]">
+                <div className="absolute top-3.5 right-3.5 z-10 flex [--on-brand-solid:#ffffff]">
                   {widthButton}
-                  {settingsButton}
                 </div>
                 <PageBand
                   align="center"
@@ -318,6 +298,7 @@ export function ChatPage({
           />
         </div>
       </CitationsProvider>
+      <Toaster />
     </BrandingProvider>
   )
 }

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { buildMenu } from '../../fixtures/platform/menu'
 import { INITIAL_TENANTS } from '../../fixtures/platform/tenants'
-import { ComposeIcon, DotsIcon, SlidersIcon, WorkflowIcon } from '../../primitives/icons'
+import { ComposeIcon, SlidersIcon, WorkflowIcon } from '../../primitives/icons'
 import { MenuPanelLabel, MenuPanelRow, MenuPanelSearch } from './panel-parts'
 import { SideMenu } from './side-menu'
 import { InSideMenu, SideMenuSlotProvider } from './slot'
@@ -96,19 +96,11 @@ function PageSection() {
   const [said, setSaid] = useState('')
   return (
     <InSideMenu
-      action={[
-        {
-          label: 'New chat',
-          icon: <ComposeIcon width={16} height={16} />,
-          onSelect: () => setSaid('Started a new chat.'),
-        },
-        {
-          label: 'Chat settings',
-          icon: <DotsIcon width={16} height={16} />,
-          onSelect: () => setSaid('The page opens its settings here.'),
-          hasPopup: 'dialog',
-        },
-      ]}
+      action={{
+        label: 'New chat',
+        icon: <ComposeIcon width={16} height={16} />,
+        onSelect: () => setSaid('Started a new chat.'),
+      }}
     >
       <section aria-label="This page" className="flex flex-col">
         <MenuPanelLabel>Recent chats</MenuPanelLabel>

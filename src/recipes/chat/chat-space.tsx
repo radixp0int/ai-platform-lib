@@ -25,24 +25,23 @@ export function ChatSpace({
   historyLoad,
   conversationLoading,
 }: ChatSpaceProps) {
-  const { go, openSettings } = usePlatform()
+  const { go } = usePlatform()
   const [route, search = ''] = path.split('?')
   if (route === '/chat/history') {
-    return <ChatHistoryPage base={base} initialLoad={historyLoad} />
+    return <ChatHistoryPage key={base} base={base} initialLoad={historyLoad} />
   }
   const conversationId = /^\/chat\/c\/([^/]+)/.exec(route)?.[1]
   const question = route === '/chat/new' ? new URLSearchParams(search).get('q') : null
   return (
     <ChatPage
-      // A new key per chat, so opening another one starts from its own transcript.
-      key={conversationId ?? question ?? 'new'}
+      // Never carry a live transcript across tenants, even on the same chat route.
+      key={JSON.stringify([base, conversationId, question])}
       base={base}
       conversationId={conversationId}
       loading={conversationLoading}
       initialQuestion={question ?? undefined}
       responder={responder}
       onNewChat={() => go(`${base}/chat`)}
-      onOpenSettings={() => openSettings('features')}
     />
   )
 }

@@ -44,6 +44,7 @@ export function ConversationPreview({
   onRename,
   onDelete,
   onShare,
+  actions,
   lastAnswer,
   sources = [],
   followups = [],
@@ -128,9 +129,12 @@ export function ConversationPreview({
         >
           {pinned ? text.unpin : text.pin}
         </Button>
-        <Button size="sm" onClick={onShare}>
-          {text.share}
-        </Button>
+        {actions}
+        {onShare && (
+          <Button size="sm" onClick={onShare}>
+            {text.share}
+          </Button>
+        )}
         <Button
           size="sm"
           onClick={() => {
