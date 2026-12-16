@@ -32,6 +32,7 @@ export function QueueRow({
   minimized,
   onSendNow,
   onEdit,
+  onEditing,
   onMove,
   onRemove,
   onFocusSibling,
@@ -73,6 +74,15 @@ export function QueueRow({
     el.setSelectionRange(el.value.length, el.value.length)
   }, [editing])
 
+  // Say so while the editor is open: if this is the next message to run, the
+  // queue waits for Save or Cancel. Closing, or going away mid-edit (Clear all,
+  // a send from elsewhere), lets it carry on.
+  useEffect(() => {
+    if (!editing) return
+    onEditing?.(item.id)
+    return () => onEditing?.(null)
+  }, [editing, item.id, onEditing])
+
   // An edit started elsewhere rewrote this message underneath us.
   useEffect(() => {
     if (!editing) setDraft(item.text)
@@ -96,6 +106,10 @@ export function QueueRow({
     setDraft(item.text)
     closeEdit()
   }
+
+  // The reply has ended and this is the one that was about to go: the queue is
+  // holding it back for the reader, and the editor should say why.
+  const waiting = next && !busy && !held && !planning
 
   if (editing) {
     return (
@@ -124,7 +138,11 @@ export function QueueRow({
           className="w-full resize-none bg-transparent text-[13px] leading-snug text-ink-strong outline-none"
         />
         <div className="mt-1.5 flex items-center gap-2">
-          <span className="flex-1 text-[11px] text-ink-soft">Enter saves · Esc cancels</span>
+          <span className="flex-1 text-label text-ink-soft">
+            {waiting
+              ? 'The reply has ended. Save or Cancel sends this message.'
+              : 'Enter saves · Esc cancels'}
+          </span>
           <button
             type="button"
             onClick={cancel}
@@ -157,11 +175,6 @@ export function QueueRow({
       tabIndex={0}
       aria-label={`Queued message ${index + 1} of ${total}: ${item.text}`}
       aria-keyshortcuts="Enter Backspace Alt+ArrowUp Alt+ArrowDown"
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.effectAllowed = 'move'
-        e.dataTransfer.setData('text/queued-id', String(item.id))
-      }}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes('text/queued-id')) return
         e.preventDefault()
@@ -207,22 +220,17 @@ export function QueueRow({
         }`}
       />
 
-      {compact || minimized ? (
-        <span className="w-2 shrink-0" aria-hidden />
-      ) : (
-        <span
-          aria-hidden
-          className="mt-px grid size-5 shrink-0 cursor-grab place-items-center text-ink-soft/50 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100"
-        >
-          <GripIcon width={12} height={12} />
-        </span>
-      )}
+      <span className="w-2 shrink-0" aria-hidden />
 
       <div className={`min-w-0 flex-1 ${held ? 'opacity-60' : ''}`}>
+        {/* Clicking the text is how a message is edited: no pencil to find. The
+            row's own Enter key does the same for the keyboard. */}
         <p
-          className={`text-[13px] leading-snug ${next ? 'font-semibold text-ink-strong' : 'text-ink'} ${
-            expanded ? 'line-clamp-2' : 'truncate'
-          }`}
+          onClick={startEdit}
+          title="Click to edit"
+          className={`cursor-text text-ui-small leading-snug hover:underline hover:decoration-ink-soft hover:decoration-dotted hover:underline-offset-3 ${
+            next ? 'font-semibold text-ink-strong' : 'text-ink'
+          } ${expanded ? 'line-clamp-2' : 'truncate'}`}
         >
           {item.text}
         </p>
@@ -262,15 +270,23 @@ export function QueueRow({
               <SendIcon width={13} height={13} />
             </IconButton>
           )}
-          <IconButton
-            size="sm"
-            shape="rounded"
-            onClick={startEdit}
-            aria-label={`Edit queued message ${index + 1}`}
-            title="Edit"
+          {/* The only part of the row that drags, so a press on the text is
+              always an edit and never the start of a drag. A span, not a
+              button: Firefox does not start a drag from a button. */}
+          <span
+            draggable
+            aria-hidden
+            title="Drag to reorder"
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = 'move'
+              e.dataTransfer.setData('text/queued-id', String(item.id))
+              // What the reader carries is the row, not its small handle.
+              if (rowRef.current) e.dataTransfer.setDragImage?.(rowRef.current, 16, 16)
+            }}
+            className="inline-grid size-8 shrink-0 cursor-grab place-items-center rounded-control text-ink-soft transition hover:bg-tint/8 hover:text-ink-strong"
           >
-            <PencilIcon width={13} height={13} />
-          </IconButton>
+            <GripIcon width={13} height={13} />
+          </span>
         </span>
       )}
 
@@ -342,26 +358,29 @@ export function QueueRow({
               className="absolute right-0 bottom-full z-30 mb-1 w-56 overflow-hidden rounded-control border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu)"
             >
               {compact && (
-                <>
-                  <MenuItem
-                    icon={<SendIcon width={14} height={14} />}
-                    label="Send now"
-                    hint={`${keyLabels.mod}${keyLabels.enter}`}
-                    detail="Interrupts the reply in progress"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      onSendNow(item.id)
-                    }}
-                  />
-                  <MenuItem
-                    icon={<PencilIcon width={14} height={14} />}
-                    label="Edit"
-                    hint={keyLabels.enter}
-                    onClick={startEdit}
-                  />
-                </>
+                <MenuItem
+                  icon={<SendIcon width={14} height={14} />}
+                  label="Send now"
+                  hint={`${keyLabels.mod}${keyLabels.enter}`}
+                  detail="Interrupts the reply in progress"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    onSendNow(item.id)
+                  }}
+                />
               )}
               <MenuItem
+                icon={<PencilIcon width={14} height={14} />}
+                label="Edit"
+                hint={keyLabels.enter}
+                onClick={startEdit}
+              />
+              {/* Reordering is the handle's job at full width, and ⌥↑ ⌥↓ from the
+                  keyboard. Where there is no handle (compact) or no mouse to drag
+                  it with (touch, where the browser's drag is unreliable and a
+                  drag alone fails WCAG 2.2 SC 2.5.7), these stay. */}
+              <MenuItem
+                className={compact ? '' : 'pointer-fine:hidden'}
                 icon={<ArrowToTopIcon width={14} height={14} />}
                 label="Move to front"
                 hint={`${keyLabels.alt}↑`}
@@ -372,6 +391,7 @@ export function QueueRow({
                 }}
               />
               <MenuItem
+                className={compact ? '' : 'pointer-fine:hidden'}
                 icon={<ArrowDownIcon width={14} height={14} />}
                 label="Move down"
                 hint={`${keyLabels.alt}↓`}
@@ -421,6 +441,7 @@ function MenuItem({
   detail,
   danger = false,
   disabled = false,
+  className = '',
   onClick,
 }: {
   icon: ReactNode
@@ -429,6 +450,7 @@ function MenuItem({
   detail?: string
   danger?: boolean
   disabled?: boolean
+  className?: string
   onClick: () => void
 }) {
   return (
@@ -439,7 +461,7 @@ function MenuItem({
       onClick={onClick}
       className={`flex w-full items-start gap-2.5 rounded-control px-2.5 py-1.5 text-left transition hover:bg-tint/8 disabled:pointer-events-none disabled:opacity-35 ${
         danger ? 'text-danger-fg' : 'text-ink-strong'
-      }`}
+      } ${className}`}
     >
       <span className={`mt-px shrink-0 ${danger ? 'text-danger-fg' : 'text-ink-soft'}`}>
         {icon}

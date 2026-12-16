@@ -52,7 +52,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.19.0`       | before v1.20.0   | from **v1.19.0 to v1.20.0**         |
 | `package.json` says `1.20.0`       | before v1.20.1   | from **v1.20.0 to v1.20.1**         |
 | `package.json` says `1.20.1`       | before v1.21.0   | from **v1.20.1 to v1.21.0**         |
-| `package.json` says `1.21.0`       | v1.21.0 or later | **Since v1.21.0**                   |
+| `package.json` says `1.21.0`       | before v1.22.0   | from **v1.21.0 to v1.22.0**         |
+| `package.json` says `1.22.0`       | v1.22.0 or later | **Since v1.22.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -796,12 +797,35 @@ No export or prop was removed or renamed. A copy takes the new `package.json` an
   `primitives/card/card.test.tsx` and `chat/components/conversation-map/conversation-map.test.tsx`
   do.
 
-## Since v1.21.0
+## v1.21.0 to v1.22.0
+
+No export was removed or renamed, and the one new prop is optional. Two things change what existing
+code does:
+
+- **A queued message has no pencil, and drags by a handle.** A test that clicks `Edit queued
+message N` clicks the message's text instead (`screen.getByText(...)`), or the Edit item in the
+  ⋯ menu. The grip on the left of the row is gone. The handle (title `Drag to reorder`) sits where
+  the pencil was, and a drag starts there, not on the row: a test that fires `dragStart` on the row
+  fires it on the handle. The row's `dragOver` and `drop` are unchanged.
+- **The ⋯ menu opens on Edit.** At full width it lists Edit, Move to front, Move down, Copy text
+  and, on the next row, Remove. Move to front and Move down carry `pointer-fine:hidden`, so only a
+  touch screen sees them; in the compact size they show always.
+
+To have the queue wait while the next message is being edited, pass `onEditingQueued` to
+`QueuedComposer` (or `onEditing` to `QueueDock`) from `useChat`'s new `setEditingQueued`. The widget
+and the chat recipe do already; a host that draws `Conversation` or `QueuedComposer` itself adds
+it. Without it, a reply that ends mid-edit still sends the saved text, as before.
+
+A copy takes `queue-dock/queue-row/queue-row.tsx`, `queue-dock/queue-dock.tsx`,
+`queue-dock/types.ts`, `queued-composer/types.ts`, `queued-composer/queued-composer.tsx` and
+`engine/useChat.ts`.
+
+## Since v1.22.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.21.0**. At a release, give that section the
+code does, add it under **Since v1.22.0**. At a release, give that section the
 version it led to and start a new one.

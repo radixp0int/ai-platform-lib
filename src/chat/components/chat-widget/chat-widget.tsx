@@ -176,6 +176,7 @@ export function ChatWidget({
     sendNow,
     sendQueuedNow,
     editQueued,
+    setEditingQueued,
     moveQueued,
     removeQueued,
     hold,
@@ -325,6 +326,7 @@ export function ChatWidget({
                   onSendNow={sendNow}
                   onSendQueuedNow={sendQueuedNow}
                   onEditQueued={editQueued}
+                  onEditingQueued={setEditingQueued}
                   onMoveQueued={moveQueued}
                   onRemoveQueued={removeQueued}
                   onHold={hold}

@@ -18,6 +18,7 @@ export function QueuedComposer({
   onSendNow,
   onSendQueuedNow,
   onEditQueued,
+  onEditingQueued,
   onMoveQueued,
   onRemoveQueued,
   onHold,
@@ -71,6 +72,7 @@ export function QueuedComposer({
             draft={draft}
             onSendNow={onSendQueuedNow}
             onEdit={onEditQueued}
+            onEditing={onEditingQueued}
             onMove={onMoveQueued}
             onRemove={onRemoveQueued}
             onHold={onHold}

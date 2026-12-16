@@ -29,6 +29,11 @@ export type QueueControls = {
   onSendQueuedNow: (id: number) => void
   /** Rewrite a queued message. Empty text removes it. */
   onEditQueued: (id: number, text: string) => void
+  /** A queued message was opened in the editor (its id) or closed (null).
+   *  `useChat` returns this as `setEditingQueued`. Given, a reply that ends
+   *  while the next message is being edited waits for Save or Cancel; left
+   *  out, the saved text is sent, as before. */
+  onEditingQueued?: (id: number | null) => void
   /** Reorder a queued message. */
   onMoveQueued: (id: number, to: QueueMove) => void
   /** Drop a queued message. */
