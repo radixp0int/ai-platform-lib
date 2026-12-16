@@ -52,15 +52,6 @@ For a whole fork, also follow the version table below.
   band. If you took that tag, start at **v1.4.0 to v1.5.0**. [PR #47](https://github.com/radixp0int/ai-platform-lib/pull/47) changed
   only version metadata and documentation.
 
-Three package versions had no matching Git tag as of 2026-12-16. For a diff
-from one of these versions, use its merge commit in place of the tag.
-
-| Package version | Merge date | PR                                                              | Commit    |
-| --------------- | ---------- | --------------------------------------------------------------- | --------- |
-| `1.13.1`        | 2026-12-15 | [PR #74](https://github.com/radixp0int/ai-platform-lib/pull/74) | `ea9848c` |
-| `1.9.1`         | 2026-12-09 | [PR #63](https://github.com/radixp0int/ai-platform-lib/pull/63) | `7a6bffa` |
-| `1.6.0`         | 2026-12-04 | [PR #55](https://github.com/radixp0int/ai-platform-lib/pull/55) | `cc3932e` |
-
 ## Find your starting point
 
 Take the first row that is true of your copy.
