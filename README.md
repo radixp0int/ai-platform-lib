@@ -276,6 +276,21 @@ library is past it. `vitest.config.ts` holds a floor for each, and a run fails
 when a total drops under its floor. A local `npm run test:coverage` raises a floor
 when coverage passes it: commit the change it makes to that file.
 
+## Deploying Storybook
+
+Storybook builds to static files, so it deploys to Vercel with no server and no
+rewrites. `vercel.json` holds what Vercel needs: install with `npm ci`, build with
+`npm run build-storybook` and serve `storybook-static`. `engines` in `package.json`
+pins Node 22, the version CI uses.
+
+To set it up, import the repository in Vercel and keep the commands from
+`vercel.json`. With the Git integration, `main` deploys to the project's production
+URL and every other branch and pull request to a preview URL. Leave `NODE_ENV` unset
+for the install: Storybook is a dev dependency, and the install has to include it.
+
+Who can open the deployments is set in the Vercel project's Deployment Protection
+settings, not in this repository.
+
 ## Sample documents
 
 `public/docs/` holds one placeholder per format the document preview draws.

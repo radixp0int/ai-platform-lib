@@ -26,6 +26,9 @@ a11y-report
 # Unit test coverage report
 coverage
 
+# Vercel CLI: the link to a project, written by `vercel link`
+.vercel
+
 # Agent instruction files, kept out of the repo for now
 /AGENTS.md
 /CLAUDE.md
