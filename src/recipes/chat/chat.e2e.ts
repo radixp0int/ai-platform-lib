@@ -237,32 +237,35 @@ test.describe('Recipes/Chat', () => {
 
 test.describe('Recipes/Chat, chat settings', () => {
   const dialog = (page: Page) => page.getByRole('dialog', { name: 'Settings' })
-  const more = (page: Page) => page.getByRole('button', { name: 'Chat settings' })
+  const avatar = (page: Page) => page.getByRole('button', { name: /John Ozzo/ })
+  const openFeatures = async (page: Page) => {
+    await avatar(page).click()
+    await page.getByRole('menuitem', { name: /Feature toggles/ }).click()
+  }
 
-  test('⋯ sits between New chat and Collapse, and opens Settings on Answer features', async ({
+  test('the avatar opens Answer features and the Chat panel has no settings shortcut', async ({
     story,
     page,
   }) => {
     await story.open('recipes-chat--default')
     const panel = page.getByRole('complementary', { name: 'Chat' })
-    await expect(more(page)).toHaveCount(1)
-    const left = async (name: string) =>
-      (await panel.getByRole('button', { name, exact: true }).boundingBox())!.x
-    expect(await left('New chat')).toBeLessThan(await left('Chat settings'))
-    expect(await left('Chat settings')).toBeLessThan(await left('Collapse panel'))
-    await panel.getByRole('button', { name: 'Chat settings' }).click()
+    await expect(panel.getByRole('button', { name: 'New chat' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Chat settings' })).toHaveCount(0)
+    await openFeatures(page)
     await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
-    await expect(dialog(page).getByRole('switch')).toHaveCount(8)
+    await expect(dialog(page).getByRole('switch')).toHaveCount(9)
+    await expect(dialog(page).getByRole('switch', { name: /^Conversation map/ })).toBeVisible()
+    await expect(dialog(page).getByRole('tab', { name: 'Conversation export' })).toBeVisible()
     await dialog(page).getByRole('button', { name: 'Done' }).click()
     await expect(dialog(page)).toHaveCount(0)
-    await expect(more(page)).toBeFocused()
+    await expect(avatar(page)).toBeFocused()
   })
 
   test('switching suggested questions off takes them off the new chat', async ({ story, page }) => {
     await story.open('recipes-chat--default')
     const suggestions = page.getByRole('group', { name: 'Suggestions' })
     await expect(suggestions).toBeVisible()
-    await more(page).click()
+    await openFeatures(page)
     await dialog(page)
       .getByRole('switch', { name: /^Suggested questions/ })
       .click()
@@ -285,7 +288,7 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(rating).toHaveCount(2)
     await expect(timing).toHaveCount(2)
 
-    await more(page).click()
+    await openFeatures(page)
     const flip = (name: RegExp) => dialog(page).getByRole('switch', { name }).click()
     await flip(/^Reasoning/)
     await expect(
@@ -298,64 +301,43 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(rating).toHaveCount(0)
     // Turn details are their own switch.
     await expect(timing).toHaveCount(2)
-    await more(page).click()
+    await openFeatures(page)
     await flip(/^Turn details/)
     await dialog(page).getByRole('button', { name: 'Done' }).click()
     await expect(timing).toHaveCount(0)
   })
 
   for (const [width, height] of [
+    [1440, 900],
     [1024, 768],
     [834, 1112],
   ]) {
-    test(`at ${width}, ⋯ is on the page while the panel is shut, and in it when open`, async ({
+    test(`at ${width}, the avatar and rail open Settings with no ⋯ in Chat`, async ({
       story,
       page,
     }) => {
       await page.setViewportSize({ width, height })
-      await story.open('recipes-chat--tablet')
+      await story.open('recipes-chat--export-admin')
       const panel = page.getByRole('complementary', { name: 'Chat' })
+      const shortcut = page.getByRole('button', { name: 'Chat settings' })
+      await expect(page.getByRole('button', { name: 'Export conversation' })).toBeVisible()
+      await expect(shortcut).toHaveCount(0)
+      if (await panel.isVisible())
+        await panel.getByRole('button', { name: 'Collapse panel' }).click()
       await expect(panel).toHaveCount(0)
-      await expect(more(page)).toHaveCount(1)
-      // Top right of the new chat.
-      const button = (await more(page).boundingBox())!
-      expect(button.x + button.width).toBeGreaterThan(width - 40)
-      await page
-        .getByRole('navigation', { name: 'Apps' })
-        .getByRole('link', { name: 'Chat' })
-        .click()
-      await expect(panel).toBeVisible()
-      await expect(more(page)).toHaveCount(1)
-      await panel.getByRole('button', { name: 'Chat settings' }).click()
+      await expect(shortcut).toHaveCount(0)
+      await avatar(page).click()
+      await page.getByRole('menuitem', { name: /User settings/ }).click()
+      await expect(dialog(page).getByRole('heading', { name: 'Profile and look' })).toBeVisible()
+      await dialog(page).getByRole('tab', { name: 'Conversation export' }).click()
+      await expect(dialog(page).getByRole('switch', { name: /^Show Export/ })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(dialog(page)).toHaveCount(0)
+      await page.getByRole('button', { name: 'Settings', exact: true }).click()
+      await expect(dialog(page).getByRole('heading', { name: 'Profile and look' })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await openFeatures(page)
       await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
     })
   }
-
-  test('on a phone, ⋯ is in the chat’s header, and in the menu’s panel', async ({
-    story,
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await story.open('recipes-chat--conversation')
-    await expect(more(page)).toHaveCount(1)
-    await more(page).click()
-    await expect(dialog(page)).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(dialog(page)).toHaveCount(0)
-
-    await page.getByRole('button', { name: 'Open menu' }).click()
-    const menu = page.getByRole('dialog', { name: 'Menu' })
-    await menu.getByRole('button', { name: 'Chat settings' }).click()
-    // The drawer gives way, so Escape is the dialog's.
-    await expect(menu).toHaveCount(0)
-    await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(dialog(page)).toHaveCount(0)
-  })
-
-  test('in dark mode ⋯ on a new chat is white on the navy band', async ({ story, page }) => {
-    await page.setViewportSize({ width: 390, height: 745 })
-    await story.open('recipes-chat--default', { mode: 'dark' })
-    await expect(more(page)).toHaveCSS('color', 'rgb(255, 255, 255)')
-  })
 })

@@ -23,9 +23,8 @@ export type InSideMenuProps = {
   children?: ReactNode
   /**
    * A button at the end of the panel's heading, for an action only the page
-   * can carry out — a chat's "New chat" clears the chat the page holds. Or
-   * several, in order: "New chat", then "Chat settings". Drawn after the
-   * panel's own `action`, if it has one.
+   * can carry out — a chat's "New chat" clears the chat the page holds.
+   * Multiple buttons appear in order after the panel's own `action`.
    */
   action?: SideMenuAction | SideMenuAction[]
 }

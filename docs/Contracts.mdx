@@ -105,6 +105,39 @@ is a different `Message`:
 
 ---
 
+## Conversation exports
+
+Import `ConversationExport` from `ai-platform-lib/chat`. Use the `actions`
+slot on `ThreadHeader` or `ConversationPreview`. Pass the full list of messages
+the viewer may read, with hidden fields removed. The component exports only
+the supplied messages. It never fetches earlier turns or creates a shared URL.
+
+```tsx
+<ConversationExport
+  title={chat.title}
+  conversationId={chat.id}
+  messages={visibleMessages}
+  formats={allowedFormats}
+  busy={isAnswering}
+/>
+```
+
+Use the intersection of tenant permissions and viewer choices for `formats`.
+Empty formats or messages hide the button. Busy, streaming and thinking states
+disable it. Omit `conversationId` for an unsaved chat.
+
+- `pdf` opens the browser’s print dialog for the transcript with formatted
+  answers, tables, charts and cited source titles.
+- `copy` writes the transcript, speaker labels and cited titles to the clipboard.
+  Mount a `Toaster` for confirmation and clipboard permission errors.
+- `diagnostics` downloads JSON with available IDs, roles, timings, statuses,
+  model, token counts, tool names and error codes. It excludes the title,
+  message text, reasoning, source contents, tool payloads and raw error messages.
+  Keep IDs, tool names and error codes free of private text.
+
+`ConversationPreview` still renders Share when given `onShare`. Omit that prop
+to show only your custom actions alongside the built-in controls.
+
 ## `Page<T>` — paging, whatever the backend
 
 `src/components/paging`. One normalised shape, `page` always 1-based, and

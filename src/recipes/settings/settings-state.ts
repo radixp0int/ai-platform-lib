@@ -1,3 +1,4 @@
+import { useExportSettings, type TenantExportSettings } from './export-settings'
 import { createContext, useContext } from 'react'
 import {
   SHIPPED_HIGHLIGHTS,
@@ -172,6 +173,7 @@ const DEFAULT_HIGHLIGHT = 'orange'
 const DEFAULT_MAP_STYLE: ConversationMapStyle = 'corner'
 
 export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
+  conversationExport: ReturnType<typeof useExportSettings>
   highlight: string
   setHighlight: (id: string) => void
   palette: string
@@ -197,7 +199,11 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
 
 /** Owns the settings state and its persistence. Called once, by the app shell
  *  — which needs the flags in its own render as well as providing them below. */
-export function useDemoFeatureState(): DemoFeaturesValue {
+export function useDemoFeatureState(
+  exports: TenantExportSettings,
+  tenantName: string,
+): DemoFeaturesValue {
+  const conversationExport = useExportSettings(exports, tenantName)
   const features = useFeatureFlags<DemoFeatureId>({
     catalogue: DEMO_CATALOGUE,
     storageKey: FEATURES_KEY,
@@ -231,6 +237,7 @@ export function useDemoFeatureState(): DemoFeaturesValue {
 
   return {
     ...features,
+    conversationExport,
     // The map's style is a feature setting too, so it goes back with the rest.
     reset: () => {
       features.reset()

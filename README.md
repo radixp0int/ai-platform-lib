@@ -38,26 +38,26 @@ Whole screens on sample data, one Storybook entry each under **Recipes**, built
 from the Finals 2.0 designs. Each is drawn inside the shared app shell
 (`src/recipes/app-shell`), and none is exported from the package.
 
-| Recipe          | Where it is in the shell                          | Folder under `src/recipes/` |
-| --------------- | ------------------------------------------------- | --------------------------- |
-| Overview        | `/t/<tenant>/home`                                | `overview`                  |
-| Chat            | `/t/<tenant>/chat`                                | `chat`                      |
-| Chat history    | `/t/<tenant>/chat/history`                        | `chat-history`              |
-| Ingestion       | `/t/<tenant>/ingestion`                           | `ingestion`                 |
-| Insights        | `/t/<tenant>/insights`                            | `insights`                  |
-| Workflows       | `/t/<tenant>/workflows`                           | `workflows/runs-list`       |
-| Workflow detail | `/t/<tenant>/workflows/<id>`                      | `workflows/workflow-detail` |
-| Workflow run    | `/t/<tenant>/workflows/<id>/runs/<run>`           | `workflows/workflow-run`    |
-| Tenants         | `/tenants`                                        | `tenants`                   |
-| Settings        | a dialog, from the rail, account menu or chat’s ⋯ | `settings`                  |
+| Recipe          | Where it is in the shell                  | Folder under `src/recipes/` |
+| --------------- | ----------------------------------------- | --------------------------- |
+| Overview        | `/t/<tenant>/home`                        | `overview`                  |
+| Chat            | `/t/<tenant>/chat`                        | `chat`                      |
+| Chat history    | `/t/<tenant>/chat/history`                | `chat-history`              |
+| Ingestion       | `/t/<tenant>/ingestion`                   | `ingestion`                 |
+| Insights        | `/t/<tenant>/insights`                    | `insights`                  |
+| Workflows       | `/t/<tenant>/workflows`                   | `workflows/runs-list`       |
+| Workflow detail | `/t/<tenant>/workflows/<id>`              | `workflows/workflow-detail` |
+| Workflow run    | `/t/<tenant>/workflows/<id>/runs/<run>`   | `workflows/workflow-run`    |
+| Tenants         | `/tenants`                                | `tenants`                   |
+| Settings        | a dialog from the rail or the avatar menu | `settings`                  |
 
 Each has Default, Dark, Tablet (1024 wide) and Portrait (834 wide, dark)
 stories, plus its own states. The demo tenant is Alderfinch Group.
 
-Settings holds **Answer features**, the switches for what a chat shows, on the
-chat page only. There the ⋯ in the Chat panel’s heading opens it, and moves to
-the page’s header while that panel is shut (`useSideMenuHeadingShown`).
-Everywhere else the dialog is Profile and look.
+Open Settings from the rail or choose **User settings** from the avatar menu.
+Both open **Profile and look**. In Chat, the avatar menu also offers **Feature
+toggles** to open **Answer features** directly. Chat and Chat history show the
+export options allowed by the tenant.
 
 **Content width** (Standard or Wide) is in Profile and look, so the account menu
 reaches it from any page, and is set once for all of them. The chat also has a
@@ -178,6 +178,7 @@ builds on and theirs in turn, with `brand/` for the tokens.
 | `Meter`                               | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                          |
 | `SplitBar`                            | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                          |
 | `InfoLabel`                           | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                        |
+| `ConversationExport`                  | `ai-platform-lib/chat`      | `chat/components/conversation-export`    | button, icons, menu, popover, toast, chat markdown and citations      |
 | `ConversationMap`                     | `ai-platform-lib/chat`      | `chat/components/conversation-map`       | icon-button, icons, chat engine conversation-map and lib settings     |
 | `ConversationPanel`                   | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                             |
 | `ConversationPreview`                 | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown  |
@@ -197,6 +198,27 @@ the pulse is the Web Animations API, so they also work inside the chat widget’
 shadow root. A copy that takes only the primitive draws it as the first child of
 a surface that is `relative isolate`; **Primitives / GlassDots** in Storybook shows
 the code for each use, and `PageBand`’s `glass` shows it on a whole band.
+
+## Conversation export
+
+Pass `ConversationExport` from `ai-platform-lib/chat` the visible `messages`, a
+`title`, an optional `conversationId` and the allowed `formats`. An empty list
+hides Export. Use `pdf` for the browser print dialog, `copy` for a transcript
+with cited source titles and `diagnostics` for a JSON file with identifiers,
+timing, model, token counts, tool names, statuses and error codes. Diagnostics
+exclude message text, source contents, tool payloads and raw error messages.
+
+In **Recipes / Chat / Export Admin**, open **Settings → Tenant exports** to try
+the policy controls. The example keeps tenant changes in memory. In your app,
+load and save the policy on the server and authorize updates there. The
+`AppShell` recipe takes a `conversationExports(tenantId)` callback that returns
+`{ policy: { enabled: true, formats: ['pdf', 'copy'] } }` for a tenant that
+allows just printing and copying. Supply an `onChange` alongside `policy` only
+for authorized admins. Keep export disabled until the policy loads.
+
+Viewers can hide permitted options under **Settings → Conversation export**.
+These preferences are local to the device. The policy controls the app's menu.
+Browser print and copy commands remain available.
 
 ## Scripts
 

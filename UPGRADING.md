@@ -54,7 +54,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.20.1`       | before v1.21.0   | from **v1.20.1 to v1.21.0**         |
 | `package.json` says `1.21.0`       | before v1.22.0   | from **v1.21.0 to v1.22.0**         |
 | `package.json` says `1.22.0`       | before v1.22.2   | from **v1.22.0 to v1.22.2**         |
-| `package.json` says `1.22.2`       | v1.22.2 or later | **Since v1.22.2**                   |
+| `package.json` says `1.22.2`       | before v1.23.0   | from **v1.22.2 to v1.23.0**         |
+| `package.json` says `1.23.0`       | v1.23.0 or later | **Since v1.23.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -826,12 +827,24 @@ A copy takes `queue-dock/queue-row/queue-row.tsx`, `queue-dock/queue-dock.tsx`,
 The conversation outline has a spacing fix. If you copied the component, update
 `src/chat/components/conversation-map/outline-map.tsx`. Its props and behavior are unchanged.
 
-## Since v1.22.2
+## v1.22.2 to v1.23.0
+
+`ConversationPreview` shows Share only when you provide `onShare`. To offer
+exports instead, pass `ConversationExport` through `actions` and include the
+updated chat stylesheet. Pass the viewer’s permitted formats and visible
+messages. An empty format list hides Export.
+
+If you copied the Chat recipe, remove `ChatPage.onOpenSettings`. The shell
+opens Settings from the rail and the avatar menu. Replace the sample tenant
+policies with your host’s `conversationExports` callback. See **Docs /
+Consumer configuration** for the policy example and authorization rules.
+
+## Since v1.23.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.22.2**. At a release, give that section the
+code does, add it under **Since v1.23.0**. At a release, give that section the
 version it led to and start a new one.

@@ -1,3 +1,5 @@
+import { EXPORT_FORMATS } from '../../chat/components/conversation-export'
+import type { TenantExportSettings } from '../settings/export-settings'
 import { SlideOver } from '../../components/slide-over'
 import { NavigateProvider } from '../../primitives/link'
 import { InsightsPage } from '../insights'
@@ -62,7 +64,16 @@ export type SpacePageProps = {
   path: string
   base: string
 }
+/** The demo shows full, limited and disabled export policies across tenants. */
+function demoExports(id: string): TenantExportSettings {
+  if (id === DEFAULT_TENANT_ID) return { policy: { enabled: true, formats: EXPORT_FORMATS } }
+  if (id === 'alderfinch-retail') return { policy: { enabled: true, formats: ['pdf', 'copy'] } }
+  return { policy: { enabled: false, formats: [] } }
+}
+
 export type AppShellProps = {
+  /** Resolve the active tenant's policy and, for admins only, its update callback. */
+  conversationExports?: (tenantId: string) => TenantExportSettings
   initialPath?: string
   /** Whether the app's panel beside the rail starts open. */
   initialPanelOpen?: boolean
@@ -71,13 +82,13 @@ export type AppShellProps = {
 export function AppShell({
   initialPath = `/t/${DEFAULT_TENANT_ID}/home`,
   initialPanelOpen = true,
+  conversationExports = demoExports,
   renderSpace,
 }: AppShellProps) {
   const [pathname, navigate] = useState(initialPath)
   const narrow = useMediaQuery('(max-width: 767px)')
   // Owned here so the chat page and the Settings dialog share one copy: the
   // dialog is opened from the top bar, the flags are read by the chat.
-  const demo = useDemoFeatureState()
   const [settings, setSettings] = useState<DemoSettingsSection | null>(null)
   const tenants = INITIAL_TENANTS
 
@@ -92,6 +103,7 @@ export function AppShell({
     setLastTenantId(routeTenant.id)
   }, [routeTenant])
 
+  const demo = useDemoFeatureState(conversationExports(tenant.id), tenant.name)
   const base = `/t/${tenant.id}`
   const rest = routeTenantId ? pathname.slice(base.length) : ''
   const runs = useMemo(() => runsFor(tenant), [tenant])
@@ -447,6 +459,7 @@ export function AppShell({
             onSectionChange={setSettings}
             onClose={() => setSettings(null)}
             features={onChatPage}
+            showExports={space === 'chat' && !unavailable}
           />
         </PlatformContext.Provider>
       </DemoFeaturesProvider>

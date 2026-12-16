@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { EXPORT_FORMATS } from '../../chat/components/conversation-export'
+import type { ConversationExportPolicy } from '../settings/export-settings'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { SYNC_QUESTION } from '../../fixtures/platform/conversations'
@@ -34,6 +37,36 @@ export const Portrait: Story = { args: { initialPanelOpen: false }, globals: POR
 
 /** A past chat opened from the panel or "Pick up where you left off": its thread, a draft quoted, follow-ups on the rail. */
 export const Conversation: Story = { args: { initialPath: `${base}/chat/c/failed-syncs` } }
+
+// The demo keeps admin changes in this story's session. A host would load
+// policy from the tenant and provide a save callback only for its admins.
+function ExportAdminDemo() {
+  const [policies, setPolicies] = useState<Record<string, ConversationExportPolicy>>({
+    [DEFAULT_TENANT_ID]: { enabled: true, formats: EXPORT_FORMATS },
+  })
+  return (
+    <AppShell
+      initialPath={`${base}/chat/c/failed-syncs`}
+      conversationExports={(id) => ({
+        policy: policies[id] ?? { enabled: false, formats: [] },
+        onChange: (policy) => setPolicies((current) => ({ ...current, [id]: policy })),
+      })}
+    />
+  )
+}
+
+/** Open Settings and choose Tenant exports. Turn off the menu or choose any subset of formats. */
+export const ExportAdmin: Story = { render: () => <ExportAdminDemo /> }
+
+/** A tenant that allows printing and copying, without diagnostics. */
+export const ExportLimited: Story = {
+  args: { initialPath: '/t/alderfinch-retail/chat/c/failed-syncs' },
+}
+
+/** Export and its user preferences disappear together. */
+export const ExportDisabled: Story = {
+  args: { initialPath: '/t/harbor-street/chat/c/failed-syncs' },
+}
 
 export const ConversationDark: Story = {
   args: { initialPath: `${base}/chat/c/failed-syncs` },

@@ -15,7 +15,7 @@ import { SlidersIcon, UserIcon } from '../../primitives/icons'
 import { DEMO_APPEARANCE, DEMO_CATALOGUE, useDemoFeatures } from './settings-state'
 
 /** The dialog's sections. `features` is there on the chat page only. */
-export type DemoSettingsSection = 'look' | 'features'
+export type DemoSettingsSection = 'look' | 'features' | 'exports' | 'tenant-exports'
 
 /** The catalogue in two parts, so the map's style can sit between them. */
 const LONG_CHAT = DEMO_CATALOGUE.filter((section) => section.id === 'long')
@@ -30,8 +30,7 @@ const TURN_FEATURES = DEMO_CATALOGUE.filter((section) => section.id !== 'long')
  * own preview answer, so the conversation behind the dialog no longer has to
  * stay in view for a switch to make sense.
  *
- * What an answer shows is the chat's business, so away from the chat page the
- * app leaves that section out and the dialog is Profile and look alone.
+ * Export preferences also apply to Chat history. Tenant controls require an admin callback.
  */
 export function DemoSettingsDialog({
   open,
@@ -39,6 +38,7 @@ export function DemoSettingsDialog({
   section,
   onSectionChange,
   features = true,
+  showExports = false,
 }: {
   open: boolean
   onClose: () => void
@@ -47,6 +47,7 @@ export function DemoSettingsDialog({
   onSectionChange?: (section: DemoSettingsSection) => void
   /** Whether it has the Answer features section. Defaults to true. */
   features?: boolean
+  showExports?: boolean
 }) {
   const demo = useDemoFeatures()
 
@@ -57,9 +58,11 @@ export function DemoSettingsDialog({
       section={section}
       onSectionChange={(id) => onSectionChange?.(id as DemoSettingsSection)}
       footnote={
-        features
-          ? 'Saved on this device. Your admin can turn some features off for everyone.'
-          : 'Saved on this device.'
+        section === 'tenant-exports'
+          ? 'Applies to the current tenant.'
+          : features
+            ? 'Saved on this device. Your admin can turn some features off for everyone.'
+            : 'Saved on this device.'
       }
       sections={[
         {
@@ -149,6 +152,7 @@ export function DemoSettingsDialog({
               },
             ]
           : []),
+        ...(showExports ? demo.conversationExport.sections : []),
       ]}
     />
   )

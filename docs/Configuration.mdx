@@ -54,6 +54,37 @@ does not assume every option costs a fixed number of bytes.
 See the component's README for local/remote data flow, predicates, stable rows,
 chip limits, keyboard navigation, and verification.
 
+## Conversation export permissions
+
+The **Recipes / Chat / Export Admin** story shows the controls for one
+organization. Open **Settings → Tenant exports**. Turn off **Allow conversation
+export** to hide the menu and its personal settings. Otherwise, select any
+combination of **Print / Save as PDF**, **Copy conversation** and **Download
+diagnostics**. Clearing every format also hides the menu.
+
+The recipe’s `AppShell` calls
+`conversationExports` with the active tenant ID. Supply `onChange` only when
+the signed-in person can administer that tenant.
+
+```tsx
+<AppShell
+  conversationExports={(tenantId) => ({
+    policy: policies[tenantId] ?? { enabled: false, formats: [] },
+    onChange: canManage(tenantId) ? (next) => savePolicy(tenantId, next) : undefined,
+  })}
+/>
+```
+
+For example, store `{ enabled: true, formats: ['pdf', 'copy'] }` for a tenant
+that allows those two actions. Load policies from the host, authorize writes
+on the server and update the policy after saving. The story stores changes in
+memory. Browser print and copy commands remain available independently.
+
+In Chat and Chat history, open **User settings** from the avatar menu or
+**Settings** from the rail, then choose **Conversation export**. **Show Export**
+hides the menu without losing individual choices. The recipe saves preferences
+on this device. A reset restores only options the tenant permits.
+
 ## Other configurable defaults
 
 | Surface                                      | Host configuration                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |

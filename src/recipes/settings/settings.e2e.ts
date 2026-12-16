@@ -64,7 +64,10 @@ test.describe('Recipes/Settings, away from the chat page', () => {
     await expect(page.getByRole('complementary', { name: 'Chat' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Chat settings' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
-    await expect(settings(page).getByRole('tab')).toHaveText(['Profile and look'])
+    await expect(settings(page).getByRole('tab')).toHaveText([
+      'Profile and look',
+      'Conversation export',
+    ])
   })
 })
 
@@ -126,12 +129,12 @@ test.describe('Recipes/Settings, Profile and look', () => {
   })
 })
 
-test.describe('Recipes/Settings, Answer features', () => {
-  test('opens from the chat panel’s ⋯', async ({ story, page }) => {
-    await story.open('recipes-settings--from-chat')
-    await expect(settings(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
-  })
+test('the avatar’s User settings leads to Conversation export in Chat', async ({ story, page }) => {
+  await story.open('recipes-settings--from-chat')
+  await expect(settings(page).getByRole('heading', { name: 'Conversation export' })).toBeVisible()
+})
 
+test.describe('Recipes/Settings, Answer features', () => {
   test('the preview answer follows the feature switches', async ({ story, page }) => {
     await story.open('recipes-settings--features')
     const dialog = settings(page)
