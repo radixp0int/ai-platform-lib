@@ -8,6 +8,50 @@ current code. What was added, and how it looks, is in the release notes
 The lists of removed exports and props were checked by comparing the public API
 of the three entry points at every merge to `main`.
 
+## Upgrade notes added 2026-12-16
+
+Use the original change dates below if you copied individual components.
+For a whole fork, also follow the version table below.
+
+- **2026-12-16 · v1.22.0 · [PR #87](https://github.com/radixp0int/ai-platform-lib/pull/87).** Pass
+  `onEditingQueued={chat.setEditingQueued}` to `Conversation` or
+  `QueuedComposer`, or `onEditing={chat.setEditingQueued}` to `QueueDock`.
+  Keep the existing edit callback to save the text. Without the new callback,
+  the queue can still send the saved version while the editor is open.
+  Compact menu tests should expect **Send now** first and **Edit** second.
+- **2026-12-15 · v1.18.0 · [PR #79](https://github.com/radixp0int/ai-platform-lib/pull/79).** If your search results depend on the
+  current query, capture it before closing the panel. The bar calls
+  `onQueryChange('')` and then `onClose` before the selected item's handler.
+- **2026-12-07 · included in v1.8.0 · [PR #58](https://github.com/radixp0int/ai-platform-lib/pull/58).** When a page uses both the
+  top bar search and a grid, both can listen for `mod+k`. Give one a different
+  shortcut, set `searchShortcut={false}` on the grid, or set `shortcut: null`
+  in the bar's `search` object. A standalone `Omnibox` has no default shortcut.
+- **2026-12-03 · included in v1.6.0 · [PR #52](https://github.com/radixp0int/ai-platform-lib/pull/52), [PR #53](https://github.com/radixp0int/ai-platform-lib/pull/53) and [PR #54](https://github.com/radixp0int/ai-platform-lib/pull/54).**
+  Copy the typography definitions from both `brand/brand.css` and
+  `brand/tokens.css` with the updated headings, alerts, notices and form
+  controls. A custom theme needs the rem sizes and the Tailwind utilities
+  that reference them. To expose `Heading` in a copied library, take
+  `src/primitives/heading` and its export from `src/index.ts`. Check compact
+  controls at the root font size your app uses.
+- **2026-10-22 · [PR #3](https://github.com/radixp0int/ai-platform-lib/pull/3).** Alongside the `options` and `onChange` changes under
+  **Before 22 Oct**, change a `Select` ref from `HTMLSelectElement` to
+  `HTMLButtonElement`. Tests can open the combobox and choose an option by
+  role. Supply `name` for form submission through the hidden input.
+
+### When the tag and package version differ
+
+- **v1.22.1** (2026-12-16, [PR #88](https://github.com/radixp0int/ai-platform-lib/pull/88)) has the v1.22.0 package and **v1.18.2**
+  (2026-12-15, [PR #81](https://github.com/radixp0int/ai-platform-lib/pull/81)) has the v1.18.0 package. Both updates only changed
+  screenshots or their documentation. Follow the row for the package version.
+- **v1.18.1** (2026-12-15, [PR #80](https://github.com/radixp0int/ai-platform-lib/pull/80)) also reports v1.18.0. Only a fork importing
+  directly from `components/facet-filters/facetRules.ts` needs to check for
+  `orderRows` or `filterRows`. Use the input rows directly for `orderRows`.
+  If you called `filterRows`, keep selected rows and match the trimmed query
+  case-insensitively against either the label or the value.
+- **v1.3.1** (2026-12-02, [PR #45](https://github.com/radixp0int/ai-platform-lib/pull/45)) reports v1.3.0 but already includes the glass
+  band. If you took that tag, start at **v1.4.0 to v1.5.0**. [PR #47](https://github.com/radixp0int/ai-platform-lib/pull/47) changed
+  only version metadata and documentation.
+
 ## Find your starting point
 
 Take the first row that is true of your copy.

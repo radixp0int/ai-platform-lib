@@ -144,8 +144,9 @@ Storybook for these options in action.
 @import 'ai-platform-lib/workflows.css';
 ```
 
-React 19 is a peer dependency. Releases are tagged on `main`, `v1.0.0` being the
-first, and `package.json` carries the same number.
+React 19 is a peer dependency. Release tags start at `v1.0.0`. Some tags share
+a package version. See [Upgrading a copy](UPGRADING.md#when-the-tag-and-package-version-differ)
+to find the right starting point for your tag.
 
 Every module under `primitives`, `components`, `chat/components` and
 `workflows/components` is exported by one of the three entry points

@@ -87,6 +87,28 @@ waits while `busy`.
 
 ---
 
+## Editing a queued message
+
+`onEditQueued` saves the text. `onEditingQueued` tells the engine which editor
+is open. Wire both on `Conversation` or `QueuedComposer` with the callbacks
+from `useChat`.
+
+```tsx
+const queueEdits = {
+  onEditQueued: chat.editQueued,
+  onEditingQueued: chat.setEditingQueued,
+}
+```
+
+For a standalone `QueueDock`, the same callbacks are `onEdit` and `onEditing`.
+Opening the editor reports the numeric message ID. Closing it reports `null`.
+The queue waits only when that ID reaches the front. Save trims the draft
+and removes the message if it is empty. Cancel keeps the saved text. Both
+let automatic sending resume when the queue is ready. Without the editing
+callback, automatic sending can use the saved text during an edit.
+
+---
+
 ## `Message` — one turn, as the transcript records it
 
 `src/chat/engine/types.ts`. `useChat` builds these from `ChatEvent`s;
