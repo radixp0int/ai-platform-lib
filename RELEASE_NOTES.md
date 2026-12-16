@@ -3,6 +3,24 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## Unreleased
+
+### Loading screen · [PR #46](https://github.com/radixp0int/ai-platform-lib/pull/46) · opened 2026-12-02
+
+- **Loading a route or section.** Use `<LoadingScreen name="Insights" />` from
+  `ai-platform-lib` as a React `Suspense` fallback. The shell stays in place. After
+  300 ms the band shows the title and a “Loading Insights…” status above three
+  placeholder cards. Set `delay={0}` to show it immediately, pass your own children
+  to replace the cards, or pass `null` for just the band. See **Components / Loading
+  screen** and **Recipes / Insights → Loading**.
+- **Motion.** `PageBand` with `glass="loading"` sweeps a pool of light across the
+  band every 3.2 seconds. `GlassDots` with `pace="busy"` doubles the pulse rate
+  for the pool and corner. Both effects stop under reduced motion. The default
+  band still uses waves.
+- **For hosts.** `useAfterDelay(ms)` exposes the delay separately. The public
+  `useGlassLight` hook now takes a mode. See **Since v1.22.0** in `UPGRADING.md`
+  for the change to boolean arguments and the app shell's fallback.
+
 ## v1.22.0 — 2026-12-16
 
 - **Click a queued message to edit it:** the text of any message in the send queue opens the

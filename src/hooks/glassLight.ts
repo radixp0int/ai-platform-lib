@@ -34,8 +34,23 @@ const SWING = 46
 
 const clamp = (v: number) => Math.max(-1, Math.min(1, v))
 
-export function createLight(): Light {
-  return { x: REST.x, y: REST.y, tx: REST.x, ty: REST.y, hover: false }
+export function createLight(at: { x: number; y: number } = REST): Light {
+  return { x: at.x, y: at.y, tx: at.x, ty: at.y, hover: false }
+}
+
+/** How long the pool takes to cross the band while a section loads, in ms. */
+export const SWEEP = 3200
+
+/** Where the sweep stands still under reduced motion: where it would be 60% of the way across. */
+export const SWEEP_REST = { x: 0.27, y: -0.05 } as const
+
+/**
+ * Where the pool is `ms` into the sweep: it crosses the band left to right
+ * every `SWEEP` ms, starting and ending off its edges so that the wrap is not
+ * seen, and rocks gently up and down as it goes.
+ */
+export function sweep(ms: number): { x: number; y: number } {
+  return { x: -1.35 + 2.7 * ((ms % SWEEP) / SWEEP), y: Math.sin(ms / 2600) * 0.35 }
 }
 
 /**

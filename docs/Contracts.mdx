@@ -250,6 +250,31 @@ scroll. `Alert` and `Notice` are for a page's own content, not for this.
 `SlideOver` owns keyboard focus inside a contained drawer and returns focus to
 its trigger.
 
+## Loading a route or section
+
+Keep the shell outside the boundary. The host loads the content and React
+unmounts the fallback when it is ready.
+
+```tsx
+import { Suspense } from 'react'
+import { LoadingScreen } from 'ai-platform-lib'
+
+function InsightsRoute() {
+  return (
+    <Suspense fallback={<LoadingScreen name="Insights" />}>
+      <Insights />
+    </Suspense>
+  )
+}
+```
+
+`LoadingScreen` marks its wrapper busy immediately. It also sets `aria-busy="true"`
+on the closest `main` or `[role="main"]` if that element has no `aria-busy`
+attribute, then removes the attribute it added on unmount. The host keeps control
+of any existing value. The delay applies to the band, status and skeleton.
+Without a `name`, the title is “Loading” and the status is “Getting things ready…”.
+Use `label` to supply your own status text.
+
 ## Settings and feedback
 
 `SettingsDialog` takes its sections as data, each with its content and an

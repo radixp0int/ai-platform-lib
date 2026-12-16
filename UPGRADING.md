@@ -822,7 +822,21 @@ A copy takes `queue-dock/queue-row/queue-row.tsx`, `queue-dock/queue-dock.tsx`,
 
 ## Since v1.22.0
 
-Nothing to change yet.
+### Loading screen · [PR #46](https://github.com/radixp0int/ai-platform-lib/pull/46) · opened 2026-12-02
+
+- **Glass light.** Replace `useGlassLight(true)` with `useGlassLight('follow')`
+  or `useGlassLight()`. For a boolean variable use
+  `useGlassLight(enabled ? 'follow' : false)`. Passing `false` still disables
+  the effect. The new `'sweep'` mode ignores the pointer.
+- **App shell recipe.** A suspended route now marks the nearest main landmark
+  busy on mount if it has no `aria-busy` attribute. Tests that looked for
+  “Loading…” immediately should wait for the route's status, such as “Loading
+  Insights…”. A quick load can finish before the 300 ms delay expires.
+- **Copied folders.** Take `components/loading-screen`, `components/page-header`,
+  `primitives/glass-dots`, `hooks/useAfterDelay.ts`, `hooks/useGlassLight.ts` and
+  `hooks/glassLight.ts` together. Re-export the screen and `useAfterDelay` from
+  `src/index.ts`. The app shell also reads `AREAS` and `GROUPS` from
+  `recipes/overview/overview-data` for its trail.
 
 ## Keeping this page current
 

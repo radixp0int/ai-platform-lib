@@ -90,6 +90,22 @@ describe('GlassDots', () => {
     expect(options.map((o) => o.duration)).toEqual([5027, 7150, 9978])
   })
 
+  it('beats twice as fast when busy, as on a page that is loading', () => {
+    render(<GlassDots reveal="pool" pace="busy" />)
+    const options = animate.mock.calls.map(([, o]) => o as KeyframeAnimationOptions)
+    // 2π × 640, 910 and 1270 ms, which are the ones the design's loading band is drawn with.
+    expect(options.map((o) => o.duration)).toEqual([4021, 5718, 7980])
+  })
+
+  it('says which pace it has, and starts again when the pace changes', () => {
+    const { container, rerender } = render(<GlassDots />)
+    expect(dots(container)).toHaveAttribute('data-pace', 'calm')
+    rerender(<GlassDots pace="busy" />)
+    expect(dots(container)).toHaveAttribute('data-pace', 'busy')
+    expect(runs).toHaveLength(6)
+    expect(runs.slice(0, 3).every((r) => r.cancel.mock.calls.length === 1)).toBe(true)
+  })
+
   it('runs the pulse from dim to bright and back, so that it loops without a jump', () => {
     render(<GlassDots />)
     const keyframes = animate.mock.calls[0][0] as Keyframe[]
