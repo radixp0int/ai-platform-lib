@@ -3,6 +3,11 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.22.2 — 2026-12-16
+
+- **Chat / Conversation map.** The outline now centers each line between two question
+  markers, leaving a small gap at both ends. The line stops before the last marker.
+
 ## v1.22.0 — 2026-12-16
 
 - **Click a queued message to edit it:** the text of any message in the send queue opens the

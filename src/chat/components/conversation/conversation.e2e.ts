@@ -368,6 +368,32 @@ test.describe('Conversation map', () => {
     await expect(outline.locator('[aria-current="step"]')).toContainText('What renews soon?')
   })
 
+  test('outline connectors sit between markers with a gap at each end', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-outline')
+    const outline = page.getByRole('complementary', { name: 'In this chat' })
+    const { markers, lines } = await outline.evaluate((panel) => {
+      const measure = (selector: string) =>
+        Array.from(panel.querySelectorAll(selector), (node) => {
+          const { x, width, top, bottom } = node.getBoundingClientRect()
+          return { center: x + width / 2, top, bottom }
+        })
+      return {
+        markers: measure('li button > span[aria-hidden]'),
+        lines: measure('li > span[aria-hidden]'),
+      }
+    })
+    expect(markers.length).toBeGreaterThan(1)
+    expect(lines).toHaveLength(markers.length - 1)
+    for (const [i, line] of lines.entries()) {
+      const above = markers[i]!
+      const below = markers[i + 1]!
+      expect(line.center).toBeCloseTo(above.center, 1)
+      expect(line.center).toBeCloseTo(below.center, 1)
+      expect(line.top).toBeGreaterThan(above.bottom)
+      expect(line.top - above.bottom).toBeCloseTo(below.top - line.bottom, 1)
+    }
+  })
+
   test('the outline folds to a handle and comes back', async ({ story, page }) => {
     await story.open('chat-components-conversation--map-outline')
     await page.getByRole('button', { name: 'Minimize the outline' }).click()
