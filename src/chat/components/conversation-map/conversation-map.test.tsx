@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MapTurn } from '../../engine/conversation-map'
 import { CornerMap } from './corner-map'
 import { DEFAULT_MAP_LABELS, metaOf, timeOf } from './labels'
@@ -32,6 +32,11 @@ function view(over: Partial<MapViewProps> = {}): MapViewProps {
     ...over,
   }
 }
+
+beforeEach(() => {
+  // A synthetic pointer is never active, so jsdom's own pointer capture throws.
+  Element.prototype.setPointerCapture = vi.fn()
+})
 
 describe('labels', () => {
   it('writes the line under a question, with a time when there is one', () => {

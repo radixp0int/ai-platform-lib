@@ -57,6 +57,10 @@ const config: StorybookConfig = {
     plugins: [usageCode(fileURLToPath(new URL('..', import.meta.url))), ...(config.plugins ?? [])],
   }),
   previewHead: (head) => `${head}\n${brandHead()}`,
+  // Storybook 11 writes "Show code" on the server from the whole story file:
+  // every import in it, and `fn()` spies as they stand. Keep the snippet the
+  // browser builds, which the usage-code plugin completes with one import line.
+  features: { docgenServer: false },
   core: { disableTelemetry: true },
 }
 

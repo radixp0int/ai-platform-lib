@@ -2,13 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import type { LinkProps } from '../link'
 
 export type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'ghost'
-  | 'danger'
-  | 'destructive'
-  | 'inverse'
-  | 'inverse-solid'
+  'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive' | 'inverse' | 'inverse-solid'
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 export type AdaptiveButtonCollapse = 'sm' | 'md' | 'lg'
 

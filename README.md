@@ -215,11 +215,14 @@ the code for each use, and `PageBand`’s `glass` shows it on a whole band.
 | `npm run test:contrast`       | Colour contrast of every palette, light and dark, in the built Storybook     |
 | `npm run test:e2e:ui`         | Playwright's UI, for watching and debugging a test                           |
 | `npm run test:a11y`           | The accessibility report: every story of the built Storybook, light and dark |
-| `npm run format:check`        | Check formatting                                                             |
-| `npm run format`              | oxfmt                                                                        |
+| `npm run format:check`        | Check formatting with Prettier                                               |
+| `npm run format`              | Format every file with Prettier                                              |
 | `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current`    |
 | `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`               |
 | `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass                 |
+
+The browser tests drive Playwright's own Chromium: run `npx playwright install chromium` once after
+`npm install`, and again after Playwright is updated.
 
 CI runs three independent jobs on every branch push (`.github/workflows/ci.yml`):
 typechecking, linting and formatting, and unit tests with coverage. Fork pull
