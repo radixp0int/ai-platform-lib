@@ -139,8 +139,11 @@ have a story for every state.
 long chat: a way back to an earlier question. It measures the thread itself and
 finds each question by the `data-message-id` that `ChatMessage` puts on its
 element, so a host that renders its own messages inside the thread marks them
-the same way. It shows once the chat runs past two screens and the window is
-1024px wide or more, and it needs no data from the host: the questions, what
+the same way. Both styles sit at the right edge: the outline as a panel, and the
+hover corner as a handle in the thread's top right corner, so a reader who
+changes style does not look for it somewhere else. It shows once the chat runs
+past two screens and the window is 1024px wide or more, and it needs no data
+from the host: the questions, what
 answered each (text, table, chart, code, list or quote) and the time (from the
 turn's trace, when there is one) are read from `messages`. Whether it is on, and
 which style, is the host's setting; the demo keeps the switch in Settings,

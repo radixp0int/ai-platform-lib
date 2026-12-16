@@ -8,13 +8,12 @@ import type { ConversationMapStylePickerProps } from '../types'
 
 /** A chat in a window, with the map drawn where that style puts it. */
 function Preview({ style }: { style: ConversationMapStyle }) {
-  const thread = style === 'outline' ? 'right-[34%] left-2' : 'right-2 left-[34%]'
   return (
     <span
       aria-hidden
       className="relative block h-[52px] w-full overflow-hidden rounded-control border border-line bg-canvas"
     >
-      <span className={`absolute top-2 flex flex-col gap-1 ${thread}`}>
+      <span className="absolute top-2 right-[34%] left-2 flex flex-col gap-1">
         <span className="h-2 w-3/5 self-end rounded-full bg-bubble" />
         <span className="h-1 w-full rounded-full bg-ink-soft/30" />
         <span className="h-1 w-4/5 rounded-full bg-ink-soft/30" />
@@ -33,8 +32,8 @@ function Preview({ style }: { style: ConversationMapStyle }) {
         </span>
       ) : (
         <>
-          <span className="absolute top-1.5 left-1.5 size-3.5 rounded-xs border border-line bg-panel-solid" />
-          <span className="absolute top-6 left-1.5 h-5 w-[22%] rounded-xs border border-accent/60 bg-panel-solid" />
+          <span className="absolute top-1.5 right-1.5 size-3.5 rounded-xs border border-line bg-panel-solid" />
+          <span className="absolute top-6 right-1.5 h-5 w-[22%] rounded-xs border border-accent/60 bg-panel-solid" />
         </>
       )}
     </span>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ContentWidth } from '../../lib/settings/content-width'
+import type { ConversationMapStyle } from '../../lib/settings/conversation-map'
 import { SHIPPED_HIGHLIGHTS, SHIPPED_PALETTES } from '../../lib/settings/appearance'
 import type { ThemeMode } from '../../lib/settings/theme-mode'
 import type { FeatureCatalogue, FeatureFlags } from '../../lib/settings/types'
@@ -9,6 +10,7 @@ import { SlidersIcon, UserIcon } from '../../primitives/icons'
 import { AnswerPreview } from './answer-preview'
 import { ContentWidthPicker } from './content-width-picker'
 import { ContentWidthToggle } from './content-width-toggle'
+import { ConversationMapStylePicker } from './conversation-map-style-picker'
 import { FeatureToggles } from './feature-toggles'
 import { HighlightPicker } from './highlight-picker'
 import { PalettePicker } from './palette-picker'
@@ -152,6 +154,19 @@ export const ContentWidthStory: Story = {
   render: function ContentWidthRender() {
     const [value, setValue] = useState<ContentWidth>('standard')
     return <ContentWidthPicker value={value} onChange={setValue} />
+  },
+}
+
+/**
+ * Outline or Hover corner. Both sit at the right edge of the chat, so the choice
+ * changes how the map looks and opens, never which side it is on. Show it under
+ * the Conversation map switch, once the switch is on.
+ */
+export const MapStyleStory: Story = {
+  name: 'Map style',
+  render: function MapStyleRender() {
+    const [value, setValue] = useState<ConversationMapStyle>('corner')
+    return <ConversationMapStylePicker value={value} onChange={setValue} />
   },
 }
 

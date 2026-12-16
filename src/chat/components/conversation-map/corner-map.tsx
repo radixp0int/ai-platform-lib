@@ -16,8 +16,10 @@ export type CornerMapProps = MapViewProps & {
  * the chat in miniature opens beneath; move away and it closes. A click keeps
  * it open (`pinned`), and its minus, the handle again, or Escape folds it back.
  *
- * Position it in the corner of the thread yourself with `className` (it needs
- * `absolute` or `fixed`, or a place in the flow): it takes no place of its own.
+ * Position it in the thread's top right corner yourself with `className` (it
+ * needs `absolute` or `fixed`, or a place in the flow): it takes no place of its
+ * own. The open map hangs from the handle's right edge and its question card
+ * opens to the left, so both stay on screen at that edge.
  */
 export function CornerMap({ pinned, onPinnedChange, className = '', ...view }: CornerMapProps) {
   const { labels } = view
@@ -64,7 +66,7 @@ export function CornerMap({ pinned, onPinnedChange, className = '', ...view }: C
           <MinimapIcon width={18} height={18} />
         </IconButton>
         {open && (
-          <div className="absolute top-11 left-0 flex h-[min(488px,calc(100vh-14rem))] w-42 flex-col rounded-surface border border-line bg-panel-solid p-2 shadow-lg shadow-(color:--shadow-bubble)">
+          <div className="absolute top-11 right-0 flex h-[min(488px,calc(100vh-14rem))] w-42 flex-col rounded-surface border border-line bg-panel-solid p-2 shadow-lg shadow-(color:--shadow-bubble)">
             <div className="flex h-8 flex-none items-center pl-1">
               <span className="flex-1 text-xs font-bold text-ink-soft">
                 {pinned ? labels.name : labels.keepOpen}

@@ -3,6 +3,23 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.20.1 — 2026-12-16
+
+- **The hover-corner map moves to the top right:** both styles now sit at the right edge, so
+  changing **Map style** in Settings no longer moves the map across the page. The handle is in the
+  thread's top right corner, the same place the outline folds to. The miniature opens under it,
+  hanging from its right edge, and the card that names a question opens toward the chat. Kept
+  open, the map slides the chat to the left and leaves room for itself. The Settings hint and the
+  picture of the style say right. **Chat/Components/Conversation → Map hover corner**, **Recipes/
+  Settings → Features**.
+- **The handles clear a scrollbar:** the corner's handle and the outline's folded one sit 20px in
+  from the edge, not 14px. A scrollbar that takes room (Windows, or a Mac set to always show them)
+  is up to 17px wide, and the handle sat 3px on it.
+- **New stories:** **Chat/Components/Conversation → Map hover corner kept open**, **Map outline
+  folded** and **Map with classic scrollbar** (a 17px bar beside the handle), and **Components/
+  Settings → Map style** for the picker on its own.
+- **For forks:** see **v1.20.0 to v1.20.1** in `UPGRADING.md` for what a copy needs.
+
 ## v1.20.0 — 2026-12-15
 
 - **Regenerate does something, or is not there:** it used to be drawn under every answer and do

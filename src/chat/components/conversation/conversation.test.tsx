@@ -520,6 +520,31 @@ describe('Conversation, with a conversation map', () => {
     expect(handle).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('puts the corner handle at the top right, as the folded outline does', async () => {
+    sized(500, 5000)
+    render(<Conversation {...props({ messages: turns, conversationMap: 'corner' })} />)
+    const corner = (await screen.findByRole('button', { name: /Conversation map/ })).closest(
+      '[role="group"]',
+    )
+    expect(corner).toHaveClass('right-5')
+    expect(corner).not.toHaveClass('left-5')
+  })
+
+  it('makes room for a kept-open corner map at the right, and gives it back', async () => {
+    sized(500, 5000)
+    const { container } = render(
+      <Conversation {...props({ messages: turns, conversationMap: 'corner' })} />,
+    )
+    const thread = container.querySelector('.overflow-y-auto')!
+    expect(thread).not.toHaveClass('lg:pr-[200px]')
+    const handle = await screen.findByRole('button', { name: /Conversation map/ })
+    await userEvent.click(handle)
+    expect(thread).toHaveClass('lg:pr-[200px]')
+    expect(thread).not.toHaveClass('lg:pl-[200px]')
+    await userEvent.click(screen.getByRole('button', { name: 'Minimize the conversation map' }))
+    expect(thread).not.toHaveClass('lg:pr-[200px]')
+  })
+
   it('lists the questions in an outline, which folds to a handle and back', async () => {
     sized(500, 5000)
     render(<Conversation {...props({ messages: turns, conversationMap: 'outline' })} />)

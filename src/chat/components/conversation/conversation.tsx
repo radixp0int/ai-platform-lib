@@ -131,10 +131,11 @@ export function Conversation({
         <div className="relative min-h-0 flex-1">
           <div
             ref={containerRef}
-            // A map kept open at the left takes its room from the thread, so the
-            // thread slides over rather than sitting under it.
+            // A map kept open at the right takes its room from the thread, so the
+            // thread slides over rather than sitting under it: room for the 168px
+            // map, 20px in from the edge, and a gap.
             className={`h-full overflow-y-auto transition-[padding] duration-200 ${
-              showMap && conversationMap === 'corner' && cornerPinned ? 'lg:pl-[184px]' : ''
+              showMap && conversationMap === 'corner' && cornerPinned ? 'lg:pr-[200px]' : ''
             }`}
           >
             {!inChat && landing ? (
@@ -214,14 +215,14 @@ export function Conversation({
               {...view}
               pinned={cornerPinned}
               onPinnedChange={setCornerPinned}
-              className="absolute top-3 left-3.5 z-10 hidden lg:block"
+              className="absolute top-3 right-5 z-10 hidden lg:block"
             />
           )}
           {showMap && conversationMap === 'outline' && outlineFolded && (
             <OutlineHandle
               label={labels.showOutline}
               onClick={() => setOutlineFolded(false)}
-              className="absolute top-3 right-3.5 z-10 hidden lg:grid"
+              className="absolute top-3 right-5 z-10 hidden lg:grid"
             />
           )}
         </div>

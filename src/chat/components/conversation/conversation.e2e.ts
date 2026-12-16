@@ -339,7 +339,7 @@ test.describe('Conversation map', () => {
     const answer = page.getByRole('button', { name: 'Copy response' }).last()
     const before = (await answer.boundingBox())!
     await handle(page).click()
-    await expect.poll(async () => (await answer.boundingBox())!.x).toBeGreaterThan(before.x + 40)
+    await expect.poll(async () => (await answer.boundingBox())!.x).toBeLessThan(before.x - 40)
     await page.keyboard.press('Escape')
     await expect(handle(page)).toHaveAttribute('aria-pressed', 'false')
     await expect.poll(async () => (await answer.boundingBox())!.x).toBeCloseTo(before.x, 0)
@@ -374,6 +374,37 @@ test.describe('Conversation map', () => {
     await expect(page.getByRole('complementary', { name: 'In this chat' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Show the outline' }).click()
     await expect(page.getByRole('complementary', { name: 'In this chat' })).toBeVisible()
+  })
+
+  test('the kept-open story starts with the map open and the chat made room for', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--map-hover-corner-kept-open')
+    await expect(handle(page)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Minimize the conversation map' })).toBeVisible()
+  })
+
+  test('the folded outline sits where the hover corner handle does', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-outline-folded')
+    await expect(page.getByRole('complementary', { name: 'In this chat' })).toHaveCount(0)
+    const folded = (await page.getByRole('button', { name: 'Show the outline' }).boundingBox())!
+    await story.open('chat-components-conversation--map-hover-corner')
+    const corner = (await handle(page).boundingBox())!
+    expect(folded.x).toBeCloseTo(corner.x, 0)
+    expect(folded.y).toBeCloseTo(corner.y, 0)
+    expect(folded.width).toBeCloseTo(corner.width, 0)
+  })
+
+  test('the handle stays clear of a scrollbar that takes room', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-with-classic-scrollbar')
+    await expect(handle(page)).toBeVisible()
+    const barStart = await page.evaluate(() => {
+      const scroller = document.querySelector<HTMLElement>('.overflow-y-auto')!
+      return scroller.getBoundingClientRect().right - (scroller.offsetWidth - scroller.clientWidth)
+    })
+    const box = (await handle(page).boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(barStart)
   })
 
   test('a phone gets no map', async ({ story, page }) => {
