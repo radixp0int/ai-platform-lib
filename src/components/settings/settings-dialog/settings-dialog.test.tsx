@@ -47,6 +47,23 @@ describe('SettingsDialog', () => {
     expect(screen.getByRole('heading', { name: 'Profile and look' })).toBeInTheDocument()
   })
 
+  it('names the section list from the title, or from `sectionsLabel`', () => {
+    const { rerender } = render(
+      <SettingsDialog open onOpenChange={() => {}} sections={sections()} title="Preferences" />,
+    )
+    expect(screen.getByRole('navigation', { name: 'Preferences sections' })).toBeInTheDocument()
+    rerender(
+      <SettingsDialog
+        open
+        onOpenChange={() => {}}
+        sections={sections()}
+        title="Preferences"
+        sectionsLabel="Choose a page"
+      />,
+    )
+    expect(screen.getByRole('navigation', { name: 'Choose a page' })).toBeInTheDocument()
+  })
+
   it('switches section and the footer reset follows it', () => {
     const onResetFeatures = vi.fn()
     render(

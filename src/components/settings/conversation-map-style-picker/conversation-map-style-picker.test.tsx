@@ -33,4 +33,24 @@ describe('ConversationMapStylePicker', () => {
     expect(screen.getByRole('radiogroup', { name: 'Minimap' })).toBeInTheDocument()
     expect(screen.getByText('Where it goes.')).toBeInTheDocument()
   })
+
+  it('renames either style, and keeps the English for a field it is not given', () => {
+    render(
+      <ConversationMapStylePicker
+        value="outline"
+        onChange={vi.fn()}
+        labels={{
+          outline: { label: 'Sidebar list', hint: 'Questions at the side.' },
+          corner: { label: 'Pop-over' },
+        }}
+      />,
+    )
+    expect(screen.getByRole('radio', { name: 'Sidebar list' })).toHaveAccessibleDescription(
+      'Questions at the side.',
+    )
+    expect(screen.getByRole('radio', { name: 'Pop-over' })).toHaveAccessibleDescription(
+      'Point at the top right to see it. Click to keep it open.',
+    )
+    expect(screen.queryByRole('radio', { name: 'Outline' })).not.toBeInTheDocument()
+  })
 })

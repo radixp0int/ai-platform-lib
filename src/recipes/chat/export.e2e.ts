@@ -190,3 +190,30 @@ test('permissions can lock options on and off without hiding their switches', as
   await expect(page.getByRole('menuitem')).toHaveCount(2)
   await expect(page.getByRole('menuitem', { name: /diagnostics/ })).toHaveCount(0)
 })
+
+test('configured wording follows the action across settings, Chat and history', async ({
+  story,
+  page,
+}) => {
+  await story.open('recipes-chat--export-wording')
+  await settings(page).click()
+  for (const tab of [adminTab, userTab]) {
+    await tab(page).click()
+    await expect(
+      page.getByRole('switch', { name: /Copy chat.*Copy messages and sources/ }),
+    ).toBeVisible()
+  }
+  await done(page).click()
+  for (const view of ['conversation', 'history']) {
+    if (view === 'history')
+      await page
+        .getByRole('link', { name: /History/ })
+        .first()
+        .click()
+    await trigger(page).click()
+    await expect(
+      page.getByRole('menuitem', { name: /Copy chat.*Copy messages and sources/ }),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
+})

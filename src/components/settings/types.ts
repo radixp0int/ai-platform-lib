@@ -65,7 +65,14 @@ export type ContentWidthPickerProps = SectionCopy & {
 export type ConversationMapStylePickerProps = SectionCopy & {
   value: ConversationMapStyle
   onChange: (style: ConversationMapStyle) => void
+  /** The name and the line under it for either style. A field left out keeps
+   *  the English. */
+  labels?: ConversationMapStyleLabels
 }
+
+export type ConversationMapStyleLabels = Partial<
+  Record<ConversationMapStyle, { label?: string; hint?: string }>
+>
 
 export type ContentWidthToggleProps = Omit<
   ButtonProps,
@@ -95,10 +102,48 @@ export type ProfileCardProps = {
 export type AnswerPreviewPart =
   'reasoning' | 'tools' | 'citations' | 'actions' | 'turnDetails' | 'followups'
 
+/**
+ * Every word the preview draws, including the sample answer. It is a picture of
+ * an answer, so what it says should sound like the product it sits in.
+ */
+export type AnswerPreviewLabels = {
+  /** The reasoning chip. */
+  reasoning: string
+  /** The tool chip's name. */
+  tool: string
+  /** The sample answer up to the citation marker. */
+  answerLead: string
+  /** The sample answer after the marker. It starts with its own punctuation. */
+  answerRest: string
+  /** The citation marker, shown when citations are on. */
+  marker: string
+  /** The one source chip. */
+  source: string
+  /** The source strip's accessible name. */
+  sourcesName: string
+  /** The action row's accessible name. */
+  actionsName: string
+  copy: string
+  regenerate: string
+  /** The thumbs-up icon's name. */
+  goodAnswer: string
+  /** The thumbs-down icon's name. */
+  badAnswer: string
+  /** The line the turn-details switch adds. */
+  turnDetails: string
+  /** The follow-up list's accessible name. */
+  followupsName: string
+  /** The follow-ups, in order. An empty list draws none. */
+  followups: string[]
+}
+
 export type AnswerPreviewProps = {
   /** Which parts to draw. A part left out is shown. */
   show: Partial<Record<AnswerPreviewPart, boolean>>
+  /** The heading and the preview's name. Default "Preview". */
   title?: string
+  /** The words in the sample answer. A field left out keeps the English. */
+  labels?: Partial<AnswerPreviewLabels>
   className?: string
 }
 
@@ -125,6 +170,9 @@ export type SettingsDialogProps = {
   onSectionChange?: (id: string) => void
   /** Default "Settings". It names the dialog. */
   title?: string
+  /** The section list's accessible name. Default "Settings sections", that is
+   *  the title and " sections". */
+  sectionsLabel?: string
   /** A note at the foot of the section list. Hidden below 900px. */
   footnote?: ReactNode
   /** The note beside Done. Default "Saved"; `null` leaves it out. */

@@ -1,6 +1,11 @@
 import { CopyIcon, DocumentIcon, DownloadIcon } from '../../../primitives/icons'
+import type { ConversationExportFormat } from './transcript'
 
-export const EXPORT_OPTIONS = {
+export type ConversationExportWording = Partial<
+  Record<ConversationExportFormat, { label?: string; hint?: string }>
+>
+
+const EXPORT_OPTIONS = {
   pdf: {
     label: 'Print / Save as PDF',
     hint: 'Choose a printer or save a PDF.',
@@ -12,4 +17,14 @@ export const EXPORT_OPTIONS = {
     hint: 'IDs, timings and error codes as JSON. Excludes message text.',
     icon: DownloadIcon,
   },
+}
+
+export function exportOption(id: ConversationExportFormat, wording?: ConversationExportWording) {
+  const defaults = EXPORT_OPTIONS[id]
+  const override = wording?.[id]
+  return {
+    icon: defaults.icon,
+    label: override?.label?.trim() || defaults.label,
+    hint: override?.hint?.trim() ?? defaults.hint,
+  }
 }

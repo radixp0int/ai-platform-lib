@@ -42,13 +42,15 @@ function Preview({ style }: { style: ConversationMapStyle }) {
 
 /**
  * Outline or Hover corner, each drawn as the chat it gives. Show it beside the
- * Conversation map switch, once the switch is on.
+ * Conversation map switch, once the switch is on. `title`, `description` and
+ * `labels` rename the heading and either style.
  */
 export function ConversationMapStylePicker({
   value,
   onChange,
   title = 'Map style',
   description,
+  labels,
 }: ConversationMapStylePickerProps) {
   return (
     <section>
@@ -60,8 +62,8 @@ export function ConversationMapStylePicker({
         className="mt-3 grid-cols-2 max-sm:grid-cols-1"
         options={CONVERSATION_MAP_STYLES.map(({ value: id, label, hint }) => ({
           id,
-          label,
-          hint,
+          label: labels?.[id]?.label ?? label,
+          hint: labels?.[id]?.hint ?? hint,
           preview: <Preview style={id} />,
         }))}
       />

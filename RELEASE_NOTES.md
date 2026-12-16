@@ -88,6 +88,14 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.24.0 — 2026-12-16
+
+Developers can customize the Settings dialog, answer preview, feature switches
+and conversation map choices through `AppShell.settingsCopy`. Set `wording`
+alongside `policy` in `conversationExports` to change export labels and hints
+in Chat, Chat history and both settings panels. Omitted fields keep their
+English defaults. Permissions and saved preferences are unchanged.
+
 ## v1.23.1 — 2026-12-16
 
 - **Deploying Storybook.** [PR #92](https://github.com/radixp0int/ai-platform-lib/pull/92) adds a `vercel.json` and pins Node 22 in `package.json`, so Storybook can be

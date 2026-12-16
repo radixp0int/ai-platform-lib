@@ -348,6 +348,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                       conversationId={current.id}
                       messages={applyFeatureGate(transcriptOf(current), demo.flags)}
                       formats={demo.conversationExport.formats}
+                      wording={demo.conversationExport.wording}
                     />
                   }
                   tag={current.area}

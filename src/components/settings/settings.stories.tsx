@@ -217,6 +217,47 @@ export const Preview: Story = {
 }
 
 /** The shell on its own, with two small sections. */
+/** Every word in the sample answer, and the map styles' names, are `labels`. */
+export const Reworded: Story = {
+  render: function RewordedStory() {
+    const [style, setStyle] = useState<ConversationMapStyle>('outline')
+    return (
+      <div className="flex flex-col gap-5">
+        <ConversationMapStylePicker
+          value={style}
+          onChange={setStyle}
+          title="Minimap"
+          labels={{
+            outline: { label: 'Side list', hint: 'Every question, down the right.' },
+            corner: { label: 'Pop-over', hint: 'Appears when you point at the corner.' },
+          }}
+        />
+        <AnswerPreview
+          className="self-start"
+          show={{}}
+          title="Vista previa"
+          labels={{
+            reasoning: 'Pensó 4 s',
+            tool: 'leer_registro',
+            answerLead: 'La API de precios falla desde las 04:10',
+            answerRest: '. Sus 86 documentos siguen respondiendo.',
+            source: '1 · Registro de sincronización',
+            sourcesName: 'Fuentes',
+            actionsName: 'Acciones del mensaje',
+            copy: 'Copiar',
+            regenerate: 'Regenerar',
+            goodAnswer: 'Buena respuesta',
+            badAnswer: 'Mala respuesta',
+            turnDetails: 'Respondió en 6,2 s · 3 pasos',
+            followupsName: 'Seguimientos sugeridos',
+            followups: ['¿Quién es el responsable?', 'Redactar una nota para renovar la clave'],
+          }}
+        />
+      </div>
+    )
+  },
+}
+
 export const Dialog: Story = {
   render: function DialogStory() {
     const [open, setOpen] = useState(true)

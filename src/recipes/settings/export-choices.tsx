@@ -3,14 +3,19 @@ import {
   type ConversationExportPolicy,
   type ExportPreference,
 } from '../../chat/components/conversation-export'
-import { EXPORT_OPTIONS } from '../../chat/components/conversation-export/options'
+import {
+  exportOption,
+  type ConversationExportWording,
+} from '../../chat/components/conversation-export/options'
 import { Select } from '../../primitives/select'
 import { Switch } from '../../primitives/switch'
 
 export function ExportChoices({
   value,
+  wording,
   onChange,
 }: {
+  wording?: ConversationExportWording
   value: ConversationExportPolicy
   onChange: (policy: ConversationExportPolicy) => void
 }) {
@@ -51,7 +56,7 @@ export function ExportChoices({
       {value.enabled && (
         <div className="space-y-5 pt-5">
           {EXPORT_FORMATS.map((id) => {
-            const { label, hint } = EXPORT_OPTIONS[id]
+            const { label, hint } = exportOption(id, wording)
             const allowed = value.formats.includes(id)
             return (
               <div key={id} className="flex items-center gap-4">

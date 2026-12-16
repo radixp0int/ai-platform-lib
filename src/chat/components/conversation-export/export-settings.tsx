@@ -1,5 +1,5 @@
 import { Switch } from '../../../primitives/switch'
-import { EXPORT_OPTIONS } from './options'
+import { exportOption } from './options'
 import {
   resolveConversationExports,
   type ConversationExportSettingsProps,
@@ -40,7 +40,7 @@ export function ConversationExportSettings(props: ConversationExportSettingsProp
       {state.enabled && (
         <div className="space-y-5 border-t border-line pt-5">
           {state.available.map((id) => {
-            const { label, hint, icon: Icon } = EXPORT_OPTIONS[id]
+            const { label, hint, icon: Icon } = exportOption(id, props.wording)
             return (
               <div key={id} className="flex items-start gap-3">
                 <Icon className="mt-1 shrink-0 text-ink-soft" width={18} height={18} />

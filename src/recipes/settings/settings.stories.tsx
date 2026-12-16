@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { userEvent, within } from 'storybook/test'
+import { expect, userEvent, within } from 'storybook/test'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { AppShell } from '../app-shell/app-shell'
 import { PORTRAIT, SCREEN_VIEWPORTS, TABLET } from '../story-viewports'
@@ -17,6 +17,20 @@ async function fromAccountMenu({ canvasElement }: { canvasElement: HTMLElement }
   await userEvent.click(await page.findByRole('button', { name: /John Ozzo/ }))
   await userEvent.click(await page.findByRole('menuitem', { name: /Feature toggles/ }))
   await page.findByRole('dialog', { name: 'Settings' })
+}
+
+/** The Answer features pane with every word replaced: titles, switches, preview, buttons. */
+async function rewordedFeatures({ canvasElement }: { canvasElement: HTMLElement }) {
+  const page = within(canvasElement.ownerDocument.body)
+  await userEvent.click(await page.findByRole('button', { name: /John Ozzo/ }))
+  await userEvent.click(await page.findByRole('menuitem', { name: /Feature toggles/ }))
+  await page.findByRole('dialog', { name: 'Preferencias' })
+  await expect(await page.findByText('Finding your place')).toBeInTheDocument()
+  await expect(page.getByText('Chat map')).toBeInTheDocument()
+  await expect(page.getByText('Vista previa')).toBeInTheDocument()
+  await expect(page.getByText('Pensó 4 s')).toBeInTheDocument()
+  await expect(page.getByRole('button', { name: 'Restablecer' })).toBeInTheDocument()
+  await expect(page.getByRole('button', { name: 'Listo' })).toBeInTheDocument()
 }
 
 /** Open the avatar menu's User settings, then select Conversation export. */
@@ -46,6 +60,35 @@ export const Default: Story = {}
 
 /** Answer features, opened from the account menu. */
 export const Features: Story = { play: fromAccountMenu }
+
+/**
+ * `settingsCopy` rewords the dialog: its sections and buttons, every switch and
+ * group, the preview answer and the map style. A field left out keeps the English.
+ */
+export const Reworded: Story = {
+  args: {
+    settingsCopy: {
+      title: 'Preferencias',
+      featuresLabel: 'Respuestas',
+      featuresDescription: 'Elige qué muestra una respuesta.',
+      resetFeatures: 'Restablecer',
+      doneLabel: 'Listo',
+      status: 'Guardado',
+      mapStyleDescription: 'Dónde va el mapa.',
+      previewTitle: 'Vista previa',
+      catalogue: {
+        groups: { long: { title: 'Finding your place', description: 'For chats that run long.' } },
+        features: {
+          map: { label: 'Chat map', hint: 'Jump back to an earlier question.' },
+          suggestions: { label: 'Ideas', hint: 'Ideas for what to ask.' },
+        },
+      },
+      preview: { reasoning: 'Pensó 4 s', tool: 'leer_registro' },
+      mapStyles: { outline: { label: 'Side list' } },
+    },
+  },
+  play: rewordedFeatures,
+}
 
 /** Conversation export, opened from the avatar in Chat. */
 export const FromChat: Story = { play: fromChat }

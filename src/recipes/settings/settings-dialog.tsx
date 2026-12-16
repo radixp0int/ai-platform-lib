@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import {
   AnswerPreview,
   ContentWidthPicker,
@@ -8,18 +9,78 @@ import {
   ProfileCard,
   SettingsDialog,
   ThemeModePicker,
+  type AnswerPreviewLabels,
+  type ConversationMapStyleLabels,
 } from '../../components/settings'
 import { DEMO_USER } from '../../fixtures/platform/user'
 import { SHIPPED_HIGHLIGHTS, SHIPPED_PALETTES } from '../../lib/settings/appearance'
 import { SlidersIcon, UserIcon } from '../../primitives/icons'
-import { DEMO_APPEARANCE, DEMO_CATALOGUE, useDemoFeatures } from './settings-state'
+import {
+  DEMO_APPEARANCE,
+  DEMO_CATALOGUE,
+  useDemoFeatures,
+  withCatalogueCopy,
+  type DemoCatalogueCopy,
+} from './settings-state'
 
 /** The dialog's sections. `features` is there on the chat page only. */
 export type DemoSettingsSection = 'look' | 'features' | 'exports' | 'tenant-exports'
 
-/** The catalogue in two parts, so the map's style can sit between them. */
-const LONG_CHAT = DEMO_CATALOGUE.filter((section) => section.id === 'long')
-const TURN_FEATURES = DEMO_CATALOGUE.filter((section) => section.id !== 'long')
+/**
+ * Every word the dialog's own arrangement adds, on top of what each control
+ * brings. All of it is optional: a field left out keeps the English in
+ * `DEFAULT_SETTINGS_COPY`, so `copy={{ featuresLabel: 'Assistant' }}` is enough.
+ * `catalogue` retitles the switches and their groups.
+ */
+export type DemoSettingsCopy = {
+  /** The dialog's name. */
+  title: string
+  /** The section list's accessible name. */
+  sectionsLabel: string
+  lookLabel: string
+  lookDescription: string
+  resetAppearance: string
+  featuresLabel: string
+  featuresDescription: string
+  resetFeatures: string
+  /** The line under the map-style tiles. */
+  mapStyleDescription: string
+  /** The foot of the section list on the chat page. */
+  footnoteFeatures: string
+  /** The foot of the section list away from the chat page. */
+  footnote: string
+  /** The foot of the section list on Conversation export. */
+  footnoteExports: string
+  /** The foot of the section list on Tenant exports. */
+  footnoteTenantExports: string
+  /** The note beside Done. `null` leaves it out. */
+  status: string | null
+  doneLabel: string
+  /** The titles, descriptions, labels and hints of the Answer features pane. */
+  catalogue: DemoCatalogueCopy
+  /** The sample answer beside the switches. */
+  previewTitle: string
+  preview: Partial<AnswerPreviewLabels>
+  mapStyles: ConversationMapStyleLabels
+}
+
+const DEFAULT_SETTINGS_COPY = {
+  title: 'Settings',
+  lookLabel: 'Profile and look',
+  lookDescription: 'Your profile and how the app looks.',
+  resetAppearance: 'Reset appearance',
+  featuresLabel: 'Answer features',
+  featuresDescription: 'Choose what an answer shows. The preview updates as you go.',
+  resetFeatures: 'Reset to defaults',
+  mapStyleDescription: 'Where the map goes, and how it opens.',
+  footnoteFeatures: 'Saved on this device. Your admin can turn some features off for everyone.',
+  footnote: 'Saved on this device.',
+  footnoteExports: 'Your organization can manage these options.',
+  footnoteTenantExports: 'Applies to this organization.',
+  status: 'Saved',
+  doneLabel: 'Done',
+  previewTitle: 'Preview',
+}
 
 /**
  * The demo's Settings: one dialog for the viewer's profile and look, and for
@@ -39,6 +100,7 @@ export function DemoSettingsDialog({
   onSectionChange,
   features = true,
   showExports = false,
+  copy,
 }: {
   open: boolean
   onClose: () => void
@@ -48,31 +110,46 @@ export function DemoSettingsDialog({
   /** Whether it has the Answer features section. Defaults to true. */
   features?: boolean
   showExports?: boolean
+  /** Any of the dialog's words. A field left out keeps the English. */
+  copy?: Partial<DemoSettingsCopy>
 }) {
   const demo = useDemoFeatures()
+  const t = { ...DEFAULT_SETTINGS_COPY, ...copy }
+  // The catalogue in two parts, so the map's style can sit between them.
+  const { longChat, turnFeatures } = useMemo(() => {
+    const catalogue = withCatalogueCopy(DEMO_CATALOGUE, copy?.catalogue)
+    return {
+      longChat: catalogue.filter((section) => section.id === 'long'),
+      turnFeatures: catalogue.filter((section) => section.id !== 'long'),
+    }
+  }, [copy?.catalogue])
 
   return (
     <SettingsDialog
       open={open}
       onOpenChange={(next) => !next && onClose()}
+      title={t.title}
+      sectionsLabel={copy?.sectionsLabel}
+      status={t.status}
+      doneLabel={t.doneLabel}
       section={section}
       onSectionChange={(id) => onSectionChange?.(id as DemoSettingsSection)}
       footnote={
         section === 'tenant-exports'
-          ? 'Applies to this organization.'
+          ? t.footnoteTenantExports
           : section === 'exports'
-            ? 'Your organization can manage these options.'
+            ? t.footnoteExports
             : features
-              ? 'Saved on this device. Your admin can turn some features off for everyone.'
-              : 'Saved on this device.'
+              ? t.footnoteFeatures
+              : t.footnote
       }
       sections={[
         {
           id: 'look',
-          label: 'Profile and look',
+          label: t.lookLabel,
           icon: <UserIcon />,
-          description: 'Your profile and how the app looks.',
-          reset: { label: 'Reset appearance', onReset: demo.resetAppearance },
+          description: t.lookDescription,
+          reset: { label: t.resetAppearance, onReset: demo.resetAppearance },
           content: (
             <div className="divide-y divide-line *:py-5 *:first:pt-0 *:last:pb-0">
               {/* Wrapped: the stack's padding lands on its children, and the
@@ -107,10 +184,10 @@ export function DemoSettingsDialog({
           ? [
               {
                 id: 'features',
-                label: 'Answer features',
+                label: t.featuresLabel,
                 icon: <SlidersIcon />,
-                description: 'Choose what an answer shows. The preview updates as you go.',
-                reset: { label: 'Reset to defaults', onReset: demo.reset },
+                description: t.featuresDescription,
+                reset: { label: t.resetFeatures, onReset: demo.reset },
                 content: (
                   // Beside each other once the pane is wide enough for both; the
                   // preview stays in view while the switches scroll.
@@ -119,7 +196,7 @@ export function DemoSettingsDialog({
                       {/* The map's style sits under its own switch, not at the end
                           of the list, so turning it on shows what it opens. */}
                       <FeatureToggles
-                        catalogue={LONG_CHAT}
+                        catalogue={longChat}
                         flags={demo.flags}
                         onChange={demo.setFlag}
                       />
@@ -127,18 +204,21 @@ export function DemoSettingsDialog({
                         <ConversationMapStylePicker
                           value={demo.mapStyle}
                           onChange={demo.setMapStyle}
-                          description="Where the map goes, and how it opens."
+                          description={t.mapStyleDescription}
+                          labels={copy?.mapStyles}
                         />
                       )}
                       <div className="border-t border-line pt-4">
                         <FeatureToggles
-                          catalogue={TURN_FEATURES}
+                          catalogue={turnFeatures}
                           flags={demo.flags}
                           onChange={demo.setFlag}
                         />
                       </div>
                     </div>
                     <AnswerPreview
+                      title={t.previewTitle}
+                      labels={copy?.preview}
                       className="self-start @min-[600px]:sticky @min-[600px]:top-0"
                       show={{
                         reasoning: demo.flags.thinking,

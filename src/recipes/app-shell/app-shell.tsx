@@ -36,7 +36,11 @@ import type { NavigateHandler } from '../../primitives/link'
 import { ThemeToggle } from '../../primitives/theme-toggle'
 import { IngestionPage } from '../ingestion'
 import { DemoFeaturesProvider, useDemoFeatureState } from '../settings/settings-state'
-import { DemoSettingsDialog, type DemoSettingsSection } from '../settings/settings-dialog'
+import {
+  DemoSettingsDialog,
+  type DemoSettingsCopy,
+  type DemoSettingsSection,
+} from '../settings/settings-dialog'
 import { TenantsPage } from '../tenants'
 import { ChatSpace } from '../chat/chat-space'
 import { SpaceUnavailablePage } from './pages/SpaceUnavailablePage'
@@ -78,12 +82,16 @@ export type AppShellProps = {
   /** Whether the app's panel beside the rail starts open. */
   initialPanelOpen?: boolean
   renderSpace?: (props: SpacePageProps) => ReactNode
+  /** Words for the Settings dialog, its switches and its preview. A field left
+   *  out keeps the English. */
+  settingsCopy?: Partial<DemoSettingsCopy>
 }
 export function AppShell({
   initialPath = `/t/${DEFAULT_TENANT_ID}/home`,
   initialPanelOpen = true,
   conversationExports = demoExports,
   renderSpace,
+  settingsCopy,
 }: AppShellProps) {
   const [pathname, navigate] = useState(initialPath)
   const narrow = useMediaQuery('(max-width: 767px)')
@@ -460,6 +468,7 @@ export function AppShell({
             onClose={() => setSettings(null)}
             features={onChatPage}
             showExports={space === 'chat' && !unavailable}
+            copy={settingsCopy}
           />
         </PlatformContext.Provider>
       </DemoFeaturesProvider>
