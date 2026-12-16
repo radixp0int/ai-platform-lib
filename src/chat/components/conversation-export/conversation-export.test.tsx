@@ -16,6 +16,27 @@ describe('ConversationExport', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('overrides fields independently and keeps a usable label when blank', () => {
+    render(
+      <ConversationExport
+        {...transcript}
+        formats={EXPORT_FORMATS}
+        wording={{
+          copy: { hint: 'Copy all messages.' },
+          pdf: { label: 'Print chat' },
+          diagnostics: { label: '  ', hint: '' },
+        }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button'))
+    const items = screen.getAllByRole('menuitem')
+    expect(items[0]).toHaveTextContent('Print chat')
+    expect(items[0]).toHaveTextContent('Choose a printer or save a PDF.')
+    expect(items[1]).toHaveTextContent('Copy conversation')
+    expect(items[1]).toHaveTextContent('Copy all messages.')
+    expect(items[2].textContent).toBe('Download diagnostics')
+  })
+
   it('disables export while a response is in progress', () => {
     const { rerender } = render(
       <ConversationExport {...transcript} formats={EXPORT_FORMATS} busy />,

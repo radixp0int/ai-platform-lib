@@ -4,6 +4,7 @@ import {
   resolveConversationExports,
   type ConversationExportSettingsProps,
   type ConversationExportPolicy,
+  type ConversationExportWording,
   type ExportPreferences,
 } from '../../chat/components/conversation-export'
 import { readJSON, resolveStorage, write } from '../../lib/settings/safeStorage'
@@ -12,14 +13,15 @@ import { ExportChoices } from './export-choices'
 
 export type TenantExportSettings = {
   policy: ConversationExportPolicy | null
+  wording?: ConversationExportWording
   /** Supply controlled data for a host store. Omit for local demo preferences. */
-  preferences?: Omit<ConversationExportSettingsProps, 'policy'>
+  preferences?: Omit<ConversationExportSettingsProps, 'policy' | 'wording'>
   /** Only supply for an administrator. The host saves the policy. */
   onChange?: (policy: ConversationExportPolicy) => void
 }
 
 export function useExportSettings(
-  { policy, preferences, onChange }: TenantExportSettings,
+  { policy, preferences, onChange, wording }: TenantExportSettings,
   tenantId: string,
 ) {
   const key = 'demo-conversation-exports:' + tenantId
@@ -40,6 +42,7 @@ export function useExportSettings(
   const state = resolveConversationExports(props)
   return {
     formats: state.formats,
+    wording,
     sections: [
       ...(state.available.length
         ? [
@@ -51,7 +54,7 @@ export function useExportSettings(
               reset: state.reset
                 ? { label: 'Reset export options', onReset: state.reset }
                 : undefined,
-              content: <ConversationExportSettings {...props} />,
+              content: <ConversationExportSettings {...props} wording={wording} />,
             },
           ]
         : []),
@@ -63,7 +66,7 @@ export function useExportSettings(
               icon: <SlidersIcon />,
               description:
                 'Turn off a switch to hide an option. For visible options, let users choose or lock the setting on or off.',
-              content: <ExportChoices value={policy} onChange={onChange} />,
+              content: <ExportChoices wording={wording} value={policy} onChange={onChange} />,
             },
           ]
         : []),

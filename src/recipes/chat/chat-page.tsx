@@ -178,6 +178,7 @@ export function ChatPage({
                       conversationId={past?.id}
                       messages={shown}
                       formats={demo.conversationExport.formats}
+                      wording={demo.conversationExport.wording}
                       busy={chat.busy}
                       variant="inverse"
                     />

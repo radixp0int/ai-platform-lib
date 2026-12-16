@@ -1,3 +1,4 @@
+import type { ConversationExportWording } from './options'
 import { EXPORT_FORMATS, type ConversationExportFormat } from './transcript'
 
 export type ExportPreference = 'enabled' | ConversationExportFormat
@@ -12,6 +13,7 @@ export type ConversationExportPolicy = {
 }
 
 export type ConversationExportSettingsProps = {
+  wording?: ConversationExportWording
   /** Pass null until the current viewer's data has loaded. */
   policy: ConversationExportPolicy | null
   values: ExportPreferences | null

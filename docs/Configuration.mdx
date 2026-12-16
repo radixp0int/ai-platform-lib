@@ -93,6 +93,34 @@ only changes editable options. To use host data, return `preferences` with
 top-level `onChange` saves admin policy, while `preferences.onChange` saves
 personal preferences.
 
+### Export labels and descriptions
+
+Return `wording` alongside `policy` in the `conversationExports` callback to
+customize Chat, Chat history and both settings panels. Only application code
+sets this text. Changing a label leaves the action and its permissions intact.
+
+```tsx
+import type { ConversationExportWording } from 'ai-platform-lib/chat'
+
+const wording: ConversationExportWording = {
+  copy: { hint: 'Copy all messages and sources.' },
+  pdf: { label: 'Print or save' },
+  diagnostics: { label: 'Download support data', hint: 'Save technical details as JSON.' },
+}
+
+function Workspace() {
+  return (
+    <AppShell
+      conversationExports={(tenantId) => ({ policy: policies[tenantId] ?? null, wording })}
+    />
+  )
+}
+```
+
+For standalone components, pass the same `wording` prop to `ConversationExport`
+and `ConversationExportSettings`. Omitted fields keep their defaults. An empty
+hint removes the description. A blank label falls back to the default action name.
+
 ### Loading and saving preferences
 
 Use a stable store with your own API client. Scope requests to both the viewer

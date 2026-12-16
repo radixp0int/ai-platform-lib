@@ -217,6 +217,10 @@ load and save the policy on the server and authorize updates there. The
 allows just printing and copying. Supply an `onChange` alongside `policy` only
 for authorized admins. Keep export disabled until the policy loads.
 
+Developers can set `wording` alongside `policy` to customize labels and descriptions
+in both menus and settings. For example, `wording: { copy: { hint: 'Copy all messages and sources.' } }`
+keeps the default label. See **Recipes / Chat / Export Wording**.
+
 Viewers can hide permitted options under **Settings → Conversation export**.
 Use `policy.locked` to enforce values such as `{ pdf: true, diagnostics: false }`.
 Managed switches stay visible and disabled. Omit a format to hide it.

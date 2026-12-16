@@ -40,7 +40,7 @@ export const Conversation: Story = { args: { initialPath: `${base}/chat/c/failed
 
 // The demo keeps admin changes in this story's session. A host would load
 // policy from the tenant and provide a save callback only for its admins.
-function ExportAdminDemo() {
+function ExportAdminDemo({ custom = false }: { custom?: boolean }) {
   const [policies, setPolicies] = useState<Record<string, ConversationExportPolicy>>({
     [DEFAULT_TENANT_ID]: { enabled: true, formats: EXPORT_FORMATS },
   })
@@ -48,12 +48,18 @@ function ExportAdminDemo() {
     <AppShell
       initialPath={`${base}/chat/c/failed-syncs`}
       conversationExports={(id) => ({
+        wording: custom
+          ? { copy: { label: 'Copy chat', hint: 'Copy messages and sources.' } }
+          : undefined,
         policy: policies[id] ?? { enabled: false, formats: [] },
         onChange: (policy) => setPolicies((current) => ({ ...current, [id]: policy })),
       })}
     />
   )
 }
+
+/** Compare Copy chat in the export menu and both settings panels. */
+export const ExportWording: Story = { render: () => <ExportAdminDemo custom /> }
 
 /** Open Settings and choose Export permissions. Turn off the menu or choose any subset of formats. */
 export const ExportAdmin: Story = { render: () => <ExportAdminDemo /> }

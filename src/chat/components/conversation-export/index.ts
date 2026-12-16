@@ -17,3 +17,4 @@ export {
   type ExportSnapshot,
   type ExportPreferenceStore,
 } from './use-export-preferences'
+export type { ConversationExportWording } from './options'

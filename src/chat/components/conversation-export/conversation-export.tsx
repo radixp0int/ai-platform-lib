@@ -4,7 +4,7 @@ import { ChevronDownIcon, DownloadIcon } from '../../../primitives/icons'
 import { Menu, MenuItem } from '../../../primitives/menu'
 import { Popover } from '../../../primitives/popover'
 import { toast } from '../../../primitives/toast'
-import { EXPORT_OPTIONS } from './options'
+import { exportOption, type ConversationExportWording } from './options'
 import { PrintTranscript } from './print-transcript'
 import {
   EXPORT_FORMATS,
@@ -17,6 +17,7 @@ import {
 export type ConversationExportProps = ConversationTranscript & {
   /** Effective allowlist after applying tenant policy and viewer preferences. */
   formats: readonly ConversationExportFormat[]
+  wording?: ConversationExportWording
   variant?: 'secondary' | 'inverse'
   busy?: boolean
 }
@@ -24,6 +25,7 @@ export type ConversationExportProps = ConversationTranscript & {
 /** Place in a ThreadHeader or ConversationPreview. An empty list hides the trigger. */
 export function ConversationExport({
   formats,
+  wording,
   variant,
   busy,
   ...transcript
@@ -35,6 +37,7 @@ export function ConversationExport({
     <ExportMenu
       key={JSON.stringify([transcript.conversationId, choices])}
       choices={choices}
+      wording={wording}
       variant={variant}
       busy={busy}
       transcript={transcript}
@@ -44,10 +47,12 @@ export function ConversationExport({
 
 function ExportMenu({
   choices,
+  wording,
   variant,
   busy,
   transcript,
 }: {
+  wording?: ConversationExportWording
   choices: readonly ConversationExportFormat[]
   variant?: ConversationExportProps['variant']
   busy?: boolean
@@ -115,7 +120,7 @@ function ExportMenu({
       >
         <Menu aria-label="Conversation export options">
           {choices.map((format) => {
-            const { label, hint, icon: Icon } = EXPORT_OPTIONS[format]
+            const { label, hint, icon: Icon } = exportOption(format, wording)
             return (
               <MenuItem
                 key={format}
