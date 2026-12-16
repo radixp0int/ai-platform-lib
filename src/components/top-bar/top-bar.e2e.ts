@@ -90,6 +90,7 @@ test.describe('TopBar', () => {
     story,
     page,
   }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
     await story.open('components-top-bar--compact')
     const bar = page.getByRole('banner')
     const home = bar.getByRole('link', { name: 'Acme, go to Home' })
@@ -104,6 +105,7 @@ test.describe('TopBar', () => {
     story,
     page,
   }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
     await story.open('components-top-bar--compact')
     await expect(page.getByRole('navigation', { name: 'Pinned pages' })).toBeHidden()
     await page.getByRole('button', { name: /Manage pinned pages/ }).click()

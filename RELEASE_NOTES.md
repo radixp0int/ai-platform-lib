@@ -1,5 +1,90 @@
 # Release notes
 
+## Additions recorded 2026-12-16
+
+The dates below identify the original changes. The upgrade guide lists the
+steps for hosts that copied these components.
+
+### v1.22.1 — 2026-12-16
+
+[PR #88](https://github.com/radixp0int/ai-platform-lib/pull/88) refreshed the [page screenshots](https://github.com/radixp0int/ai-platform-lib/blob/v1.22.1/designs/pages/README.md) for Finals 2.8.
+The two landings still show Finals 2.0. No runtime change.
+
+### v1.22.0 — queue editing · 2026-12-16
+
+[PR #87](https://github.com/radixp0int/ai-platform-lib/pull/87) lets a host pause automatic sending while the next message is open for
+editing. With `useChat`, Save sends the edited text when the queue can run,
+Cancel keeps the original, and saving blank text removes the message.
+Editing a later message leaves earlier messages free to run. In compact mode
+the menu opens on **Send now**. At full width it opens on **Edit**.
+
+### v1.18.2 — 2026-12-15
+
+[PR #81](https://github.com/radixp0int/ai-platform-lib/pull/81) added [top bar screenshots](https://github.com/radixp0int/ai-platform-lib/tree/v1.18.2/docs/screenshots/top-bar) in light and dark
+mode for the environment badge, favorites, search and phone layout.
+
+### v1.18.1 — 2026-12-15
+
+[PR #80](https://github.com/radixp0int/ai-platform-lib/pull/80) removed two unused helpers from `facetRules.ts`, `orderRows` and
+`filterRows`. The public `FacetFilters` API, row order and search behavior
+are unchanged.
+
+### v1.18.0 — top bar search · 2026-12-15
+
+[PR #79](https://github.com/radixp0int/ai-platform-lib/pull/79) clears the host's query through `onQueryChange('')` when search closes,
+then calls `onClose` if supplied. Selecting a result runs its `onSelect` after
+both callbacks. The divider beside the logo appears only with favorites or
+middle content.
+
+### v1.6.0 — shared type scale · 2026-12-04
+
+The following changes merged on 2026-12-03.
+
+- [PR #52](https://github.com/radixp0int/ai-platform-lib/pull/52) added `Heading` and `HeadingProps` to the package root. Choose the
+  heading level independently of its size. For example, `level={2}` and
+  `size="page"` give an h2 the page title style. `PageHeader` uses the same
+  page and section sizes.
+- [PR #53](https://github.com/radixp0int/ai-platform-lib/pull/53) moved `Alert` and `Notice` to shared UI text sizes, including compact
+  layouts. [PR #54](https://github.com/radixp0int/ai-platform-lib/pull/54) did the same for `Button`, `Select`, `TextInput` and
+  `Textarea`. Their text now scales with the root font size.
+
+### v1.3.1 — 2026-12-02
+
+[PR #45](https://github.com/radixp0int/ai-platform-lib/pull/45) introduced the glass `PageBand`, `GlassDots` and `useGlassLight` under this
+tag. [PR #47](https://github.com/radixp0int/ai-platform-lib/pull/47) recorded the same component code as v1.4.0 later that day. See the
+glass band entry below for the effects on buttons, the composer and `TopBar`.
+
+### Select actions — 2026-10-22
+
+[PR #3](https://github.com/radixp0int/ai-platform-lib/pull/3) replaced the native select with a keyboard-accessible listbox. Options
+can be grouped and searched by typing. `action` adds a button beside the
+visible label and `listAction` adds a final row in the list. Each calls its
+own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
+
+### Changes covered in a later release entry
+
+- **2026-12-08** · [PR #60](https://github.com/radixp0int/ai-platform-lib/pull/60) moved focus into an open popover and restored it
+  on close. See **v1.8.1** for Tab, Shift+Tab and Escape behavior.
+- **2026-12-07** · [PR #58](https://github.com/radixp0int/ai-platform-lib/pull/58) added `searchShortcut` to `DataGrid` and shared
+  shortcut parsing with `Omnibox`. See **v1.8.0** for modifiers and badges.
+- **2026-11-29** · [PR #27](https://github.com/radixp0int/ai-platform-lib/pull/27) kept the bottom toast live region available between
+  announcements in **v1.0.0**. The Sonner migration is under **v1.6.0**.
+
+### Storybook, design references and checks
+
+- **2026-12-15** · [PR #83](https://github.com/radixp0int/ai-platform-lib/pull/83) raised the minimum function coverage to 94%.
+- **2026-12-06** · [PR #56](https://github.com/radixp0int/ai-platform-lib/pull/56) separated typechecking from the lint and format job.
+- **2026-12-03** · [PR #49](https://github.com/radixp0int/ai-platform-lib/pull/49) fixed a collision between generated **Show code**
+  examples and React refresh imports in the Storybook dev server.
+- **2026-12-02** · [PR #44](https://github.com/radixp0int/ai-platform-lib/pull/44) added type, lint and format checks on push.
+- **2026-12-01** · [PR #37](https://github.com/radixp0int/ai-platform-lib/pull/37) introduced coverage checks in CI. [PR #38](https://github.com/radixp0int/ai-platform-lib/pull/38) and [PR #41](https://github.com/radixp0int/ai-platform-lib/pull/41)
+  expanded unit tests for chat, primitives, editors, hooks and workflow data.
+- **2026-10-27** · [PR #10](https://github.com/radixp0int/ai-platform-lib/pull/10) retired the design boards showing the old side menu.
+- **2026-10-22** · [PR #5](https://github.com/radixp0int/ai-platform-lib/pull/5) updated workflow checks and added a Recent Runs example
+  with no waiting runs.
+
+---
+
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
