@@ -88,6 +88,12 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.23.1 — 2026-12-16
+
+- **Deploying Storybook.** [PR #92](https://github.com/radixp0int/ai-platform-lib/pull/92) adds a `vercel.json` and pins Node 22 in `package.json`, so Storybook can be
+  hosted on Vercel. It is optional: you only need it to deploy Storybook, and you can ignore it
+  otherwise. No component, story or API changes. See **Deploying Storybook** in the README.
+
 ## v1.23.0 — 2026-12-16
 
 - **Chat and Chat history.** Open **Export** to print or save a PDF, copy the
