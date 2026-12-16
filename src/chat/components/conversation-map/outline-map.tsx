@@ -59,16 +59,19 @@ export function OutlineDock({
         </IconButton>
       </div>
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
-        <ol className="relative flex flex-col gap-0.5">
-          <span
-            aria-hidden
-            className="absolute top-[22px] bottom-[22px] left-[18px] w-0.5 bg-line"
-          />
+        <ol className="flex flex-col gap-0.5">
           {turns.map((turn, i) => {
             const here = i === current
             const seen = turnInView(geometry, i)
             return (
-              <li key={turn.id}>
+              <li key={turn.id} className="relative">
+                {/* Center each segment between markers, leaving a gap at both ends. */}
+                {i < turns.length - 1 && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute top-8 -bottom-2.5 left-4.5 w-0.5 -translate-x-1/2 bg-line"
+                  />
+                )}
                 <button
                   type="button"
                   aria-current={here ? 'step' : undefined}
@@ -79,7 +82,7 @@ export function OutlineDock({
                 >
                   <span
                     aria-hidden
-                    className={`relative mt-0.5 size-4 flex-none rounded-full border-2 ${
+                    className={`mt-0.5 size-4 flex-none rounded-full border-2 ${
                       here
                         ? 'border-accent bg-accent'
                         : seen
