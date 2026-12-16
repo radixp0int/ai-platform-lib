@@ -173,6 +173,10 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
   const busyRef = useRef(false)
   // Set by stop()/hold(): the queue waits until the reader resumes it.
   const heldRef = useRef(false)
+  // The queued message the reader has open in the editor. While it is the next
+  // one to run, the pump waits for them to save or cancel rather than send the
+  // text they are in the middle of changing.
+  const editingRef = useRef<number | null>(null)
   // Read through a ref so a host that rebuilds the callback every render does
   // not invalidate runTurn and, with it, the whole pump.
   const captureRef = useRef(captureScope)
@@ -361,13 +365,18 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     [responder, patch],
   )
 
-  /** Single consumer: drains the queue in FIFO order until empty or held. */
+  /** Single consumer: drains the queue in FIFO order until empty, held, or the
+   *  next message is open in the editor. */
   const pump = useCallback(async () => {
     if (busyRef.current) return
     busyRef.current = true
     setBusy(true)
     try {
-      while (queueRef.current.length > 0 && !heldRef.current) {
+      while (
+        queueRef.current.length > 0 &&
+        !heldRef.current &&
+        editingRef.current !== queueRef.current[0].id
+      ) {
         const [next, ...rest] = queueRef.current
         writeQueue(rest)
         await runTurn(next.text, next.id)
@@ -530,6 +539,20 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     [writeQueue],
   )
 
+  /** The reader opened a queued message in the editor (its id), or closed it
+   *  (null). If it is the next to run it waits for them, and the queue carries
+   *  on when they save or cancel: the saved text goes, not the old one.
+   *
+   *  Releasing is deferred a tick. An editor that re-announces itself closes
+   *  and reopens in one commit, and the pump must not slip a send into the gap. */
+  const setEditingQueued = useCallback(
+    (id: number | null) => {
+      editingRef.current = id
+      if (id === null) queueMicrotask(() => void pump())
+    },
+    [pump],
+  )
+
   /** Move a queued message one place, to the front, or to an exact index
    *  (what a drop reports). A plain number is always an absolute position —
    *  relative steps are named, so the two can never be confused. */
@@ -577,6 +600,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
   const reset = useCallback(() => {
     writeQueue([])
     setChain(null)
+    editingRef.current = null
     heldRef.current = false
     setHeld(false)
     abortRef.current?.abort()
@@ -623,6 +647,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     resume,
     retry,
     editQueued,
+    setEditingQueued,
     moveQueued,
     sendQueuedNow,
     removeQueued,

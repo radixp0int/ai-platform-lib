@@ -11,6 +11,7 @@ function setup(props: Partial<QueueRowProps> = {}) {
   const handlers = {
     onSendNow: vi.fn(),
     onEdit: vi.fn(),
+    onEditing: vi.fn(),
     onMove: vi.fn(),
     onRemove: vi.fn(),
     onFocusSibling: vi.fn(),
@@ -42,6 +43,9 @@ function setup(props: Partial<QueueRowProps> = {}) {
   }
 }
 const button = (name: RegExp | string) => screen.getByRole('button', { name })
+/** Clicking a message's text is how it is edited. */
+const clickText = () => userEvent.click(screen.getByText(item.text))
+const handle = () => screen.getByTitle('Drag to reorder')
 
 describe('QueueRow', () => {
   it('is a focusable row named by its place in the queue and its text', () => {
@@ -89,7 +93,7 @@ describe('QueueRow', () => {
 })
 
 describe('QueueRow actions', () => {
-  it('offers Send now only on the next row, and edits and removes on the others', async () => {
+  it('offers Send now only on the next row, and Remove on the others', async () => {
     const { onSendNow, onRemove, rerenderWith } = setup()
     expect(screen.queryByRole('button', { name: /Send message/ })).not.toBeInTheDocument()
     await userEvent.click(button('Remove queued message 2'))
@@ -102,14 +106,63 @@ describe('QueueRow actions', () => {
 
   it('has no inline actions in the compact size, or folded', () => {
     const { rerenderWith } = setup({ compact: true })
-    expect(screen.queryByRole('button', { name: /Edit queued message/ })).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Drag to reorder')).not.toBeInTheDocument()
     rerenderWith({ minimized: true })
+    expect(screen.queryByTitle('Drag to reorder')).not.toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('has no pencil: clicking the text opens the editor, in every size', async () => {
+    const { rerenderWith } = setup()
+    expect(screen.queryByRole('button', { name: /Edit queued message/ })).not.toBeInTheDocument()
+    expect(screen.getByText(item.text)).toHaveAttribute('title', 'Click to edit')
+    await clickText()
+    expect(screen.getByRole('textbox', { name: 'Edit queued message' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    rerenderWith({ compact: true })
+    await clickText()
+    expect(screen.getByRole('textbox', { name: 'Edit queued message' })).toBeInTheDocument()
+  })
+
+  it('tells the engine while the editor is open, and when it closes', async () => {
+    const { onEditing } = setup()
+    expect(onEditing).not.toHaveBeenCalled()
+    await clickText()
+    expect(onEditing).toHaveBeenLastCalledWith(7)
+    await userEvent.keyboard('{Escape}')
+    expect(onEditing).toHaveBeenLastCalledWith(null)
+  })
+
+  it('lets go of the queue when it goes away mid-edit', async () => {
+    const { onEditing, unmount } = setup()
+    await clickText()
+    unmount()
+    expect(onEditing).toHaveBeenLastCalledWith(null)
+  })
+
+  it('says why the next message is held back once the reply it waited for has ended', async () => {
+    const { rerenderWith } = setup({ next: true, index: 0, busy: true })
+    await clickText()
+    expect(screen.getByText('Enter saves · Esc cancels')).toBeInTheDocument()
+    rerenderWith({ next: true, index: 0, busy: false })
+    expect(
+      screen.getByText('The reply has ended. Save or Cancel sends this message.'),
+    ).toBeInTheDocument()
+    rerenderWith({ next: true, index: 0, busy: false, held: true })
+    expect(screen.getByText('Enter saves · Esc cancels')).toBeInTheDocument()
+    rerenderWith({ next: true, index: 0, busy: false, planning: true })
+    expect(screen.getByText('Enter saves · Esc cancels')).toBeInTheDocument()
+  })
+
+  it('is never the one held back when it is not next', async () => {
+    setup({ next: false, busy: false })
+    await clickText()
+    expect(screen.getByText('Enter saves · Esc cancels')).toBeInTheDocument()
   })
 
   it('edits in place: Enter saves, and nothing is reported when nothing changed', async () => {
     const { onEdit, row } = setup()
-    await userEvent.click(button('Edit queued message 2'))
+    await clickText()
     const box = screen.getByRole('textbox', { name: 'Edit queued message' })
     expect(box).toHaveFocus()
     expect(box).toHaveValue(item.text)
@@ -120,10 +173,10 @@ describe('QueueRow actions', () => {
 
   it('saves a changed message, from the keyboard or the Save button', async () => {
     const { onEdit } = setup()
-    await userEvent.click(button('Edit queued message 2'))
+    await clickText()
     await userEvent.type(screen.getByRole('textbox'), ' now{Enter}')
     expect(onEdit).toHaveBeenLastCalledWith(7, 'Summarise the renewal now')
-    await userEvent.click(button('Edit queued message 2'))
+    await clickText()
     await userEvent.clear(screen.getByRole('textbox'))
     await userEvent.type(screen.getByRole('textbox'), 'Different')
     await userEvent.click(button('Save'))
@@ -132,11 +185,11 @@ describe('QueueRow actions', () => {
 
   it('cancels an edit with Escape or the Cancel button, keeping the text', async () => {
     const { onEdit } = setup()
-    await userEvent.click(button('Edit queued message 2'))
+    await clickText()
     await userEvent.type(screen.getByRole('textbox'), ' extra{Escape}')
     expect(onEdit).not.toHaveBeenCalled()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
-    await userEvent.click(button('Edit queued message 2'))
+    await clickText()
     expect(screen.getByRole('textbox')).toHaveValue(item.text)
     await userEvent.click(button('Cancel'))
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
@@ -144,7 +197,7 @@ describe('QueueRow actions', () => {
 
   it('lets Shift+Enter be a new line while editing, and ignores other keys', async () => {
     const { onEdit } = setup()
-    await userEvent.click(button('Edit queued message 2'))
+    await clickText()
     await userEvent.type(screen.getByRole('textbox'), '{Shift>}{Enter}{/Shift}x')
     expect(screen.getByRole('textbox')).toHaveValue(`${item.text}\nx`)
     expect(onEdit).not.toHaveBeenCalled()
@@ -152,7 +205,7 @@ describe('QueueRow actions', () => {
 
   it('returns focus to the row once an edit is closed', async () => {
     const { row } = setup()
-    await userEvent.click(button('Edit queued message 2'))
+    await clickText()
     await userEvent.keyboard('{Escape}')
     await vi.waitFor(() => expect(row()).toHaveFocus())
   })
@@ -214,15 +267,37 @@ describe('QueueRow dragging', () => {
     effectAllowed: '',
     setData: vi.fn((k: string, v: string) => (data[k] = v)),
     getData: (k: string) => data[k] ?? '',
+    setDragImage: vi.fn(),
   })
 
-  it('is draggable, carrying its id', () => {
+  it('drags by its handle, carrying its id and showing the whole row', () => {
     const { row } = setup()
     const dataTransfer = transfer()
-    fireEvent.dragStart(row(), { dataTransfer })
-    expect(row()).toHaveAttribute('draggable', 'true')
+    fireEvent.dragStart(handle(), { dataTransfer })
+    expect(handle()).toHaveAttribute('draggable', 'true')
     expect(dataTransfer.setData).toHaveBeenCalledWith('text/queued-id', '7')
     expect(dataTransfer.effectAllowed).toBe('move')
+    expect(dataTransfer.setDragImage).toHaveBeenCalledWith(row(), 16, 16)
+  })
+
+  it('is not draggable from anywhere but the handle, so the text is free to click', () => {
+    const { row } = setup()
+    expect(row()).not.toHaveAttribute('draggable')
+    expect(screen.getByText(item.text)).not.toHaveAttribute('draggable')
+  })
+
+  it('drags where the browser gives no drag image to set', () => {
+    setup()
+    const { setDragImage: _unused, ...dataTransfer } = transfer()
+    fireEvent.dragStart(handle(), { dataTransfer })
+    expect(dataTransfer.setData).toHaveBeenCalledWith('text/queued-id', '7')
+  })
+
+  it('shows the handle on the next row at rest, and on the others only when pointed at', () => {
+    const { rerenderWith } = setup()
+    expect(handle().parentElement).toHaveClass('opacity-0', 'group-hover/row:opacity-100')
+    rerenderWith({ next: true, index: 0 })
+    expect(handle().parentElement).toHaveClass('opacity-100')
   })
 
   it('accepts a queued message dragged over it, and lights up until it leaves', () => {
@@ -257,7 +332,7 @@ describe('QueueRow menu', () => {
     setup()
     await open()
     expect(menu()).toHaveAccessibleName('Options for queued message 2')
-    expect(screen.getByRole('menuitem', { name: /Move to front/ })).toHaveFocus()
+    expect(screen.getByRole('menuitem', { name: /^Edit/ })).toHaveFocus()
     await open()
     expect(menu()).not.toBeInTheDocument()
   })
@@ -316,10 +391,54 @@ describe('QueueRow menu', () => {
     expect(onRemove).toHaveBeenCalledWith(7)
   })
 
-  it('adds Send now and Edit to the menu in the compact size', async () => {
+  it('lists Edit, Copy text and, on the next row, Remove at full width', async () => {
+    const { rerenderWith } = setup()
+    await open()
+    expect(screen.queryByRole('menuitem', { name: /Send now/ })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
+      expect.stringContaining('Edit'),
+      expect.stringContaining('Move to front'),
+      expect.stringContaining('Move down'),
+      expect.stringContaining('Copy text'),
+    ])
+    await open()
+    rerenderWith({ next: true, index: 0 })
+    await userEvent.click(button('More options for queued message 1'))
+    expect(screen.getAllByRole('menuitem').at(-1)).toHaveTextContent('Remove')
+  })
+
+  it('opens the editor from Edit at full width', async () => {
+    setup()
+    await open()
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Edit/ }))
+    expect(screen.getByRole('textbox', { name: 'Edit queued message' })).toBeInTheDocument()
+    expect(menu()).not.toBeInTheDocument()
+  })
+
+  it('keeps Move to front and Move down for touch at full width, and always in compact', async () => {
+    const { rerenderWith } = setup()
+    await open()
+    // The handle reorders for a mouse; the items are for a touch screen, where
+    // the browser's own drag is unreliable and a drag alone fails WCAG 2.5.7.
+    expect(screen.getByRole('menuitem', { name: /Move to front/ })).toHaveClass(
+      'pointer-fine:hidden',
+    )
+    expect(screen.getByRole('menuitem', { name: /Move down/ })).toHaveClass('pointer-fine:hidden')
+    await open()
+    rerenderWith({ compact: true })
+    await open()
+    expect(screen.getByRole('menuitem', { name: /Move to front/ })).not.toHaveClass(
+      'pointer-fine:hidden',
+    )
+    expect(screen.getByRole('menuitem', { name: /Move down/ })).not.toHaveClass(
+      'pointer-fine:hidden',
+    )
+  })
+
+  it('adds Send now to the menu in the compact size', async () => {
     const { onSendNow } = setup({ compact: true, next: true, index: 0 })
     await userEvent.click(button('More options for queued message 1'))
-    expect(screen.getByRole('menuitem', { name: /Edit/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /^Edit/ })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('menuitem', { name: /Send now/ }))
     expect(onSendNow).toHaveBeenCalledWith(7)
   })

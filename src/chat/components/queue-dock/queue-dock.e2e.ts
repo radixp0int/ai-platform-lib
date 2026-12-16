@@ -34,7 +34,7 @@ test.describe('QueueDock', () => {
 
   test('every row action names the message it acts on', async ({ story, page }) => {
     await story.open('chat-components-queuedock--queued')
-    await expect(page.getByRole('button', { name: 'Edit queued message 2' })).toBeAttached()
+    await expect(page.getByTitle('Drag to reorder')).toHaveCount(3)
     await expect(page.getByRole('button', { name: 'Remove queued message 2' })).toBeAttached()
     await expect(
       page.getByRole('button', { name: 'More options for queued message 2' }),

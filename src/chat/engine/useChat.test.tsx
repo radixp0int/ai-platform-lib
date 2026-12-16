@@ -360,6 +360,100 @@ describe('useChat', () => {
       await idle(result)
     })
 
+    it('waits for the reader to finish editing the next message, then sends what they saved', async () => {
+      const first = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one' ? { events: answer('1'), hold: first.promise } : { events: answer('x') },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      act(() => result.current.send('three'))
+      const [two] = result.current.queue
+
+      act(() => result.current.setEditingQueued(two.id))
+      first.release()
+      await idle(result)
+      // The reply has ended and nothing was sent: the reader still has 'two' open.
+      expect(respond.calls).toEqual(['one'])
+      expect(result.current.queue.map((q) => q.text)).toEqual(['two', 'three'])
+      expect(result.current.held).toBe(false)
+
+      act(() => {
+        result.current.editQueued(two.id, 'two, rewritten')
+        result.current.setEditingQueued(null)
+      })
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'two, rewritten', 'three']))
+      await idle(result)
+      expect(result.current.queue).toEqual([])
+    })
+
+    it('carries on with the original text when the edit is cancelled', async () => {
+      const first = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one' ? { events: answer('1'), hold: first.promise } : { events: answer('x') },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      act(() => result.current.setEditingQueued(result.current.queue[0].id))
+      first.release()
+      await idle(result)
+      expect(respond.calls).toEqual(['one'])
+
+      act(() => result.current.setEditingQueued(null))
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'two']))
+      await idle(result)
+    })
+
+    it('does not wait for an edit of a message that is not next', async () => {
+      const first = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one' ? { events: answer('1'), hold: first.promise } : { events: answer('x') },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      act(() => result.current.send('three'))
+      act(() => result.current.setEditingQueued(result.current.queue[1].id))
+      first.release()
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'two']))
+      // 'three' became next while still open, so now it waits.
+      await idle(result)
+      expect(result.current.queue.map((q) => q.text)).toEqual(['three'])
+      act(() => result.current.setEditingQueued(null))
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'two', 'three']))
+      await idle(result)
+    })
+
+    it('does not send in the gap when an editor closes and reopens in one commit', async () => {
+      const first = gate()
+      const respond = scripted((prompt) =>
+        prompt === 'one' ? { events: answer('1'), hold: first.promise } : { events: answer('x') },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      const [two] = result.current.queue
+      act(() => result.current.setEditingQueued(two.id))
+      first.release()
+      await idle(result)
+
+      act(() => {
+        result.current.setEditingQueued(null)
+        result.current.setEditingQueued(two.id)
+      })
+      await Promise.resolve()
+      expect(respond.calls).toEqual(['one'])
+      act(() => result.current.setEditingQueued(null))
+      await waitFor(() => expect(respond.calls).toEqual(['one', 'two']))
+      await idle(result)
+    })
+
     it('moves a queued message up, down, to the front or to an index, and ignores moves that go nowhere', async () => {
       const hold = gate()
       const { result } = setup(scripted(() => ({ hold: hold.promise })))

@@ -14,6 +14,10 @@ export type QueueDockProps = {
   onSendNow: (id: number) => void
   /** Rewrite a queued message. Empty text removes it. */
   onEdit: (id: number, text: string) => void
+  /** A message was opened in the editor (its id) or closed (null). Given, the
+   *  queue waits for an open edit of the next message instead of sending the
+   *  text it had before the reader started typing. */
+  onEditing?: (id: number | null) => void
   onMove: (id: number, to: QueueMove) => void
   onRemove: (id: number) => void
   onHold: () => void
@@ -45,6 +49,7 @@ export type QueueRowProps = {
   minimized: boolean
   onSendNow: (id: number) => void
   onEdit: (id: number, text: string) => void
+  onEditing?: (id: number | null) => void
   onMove: (id: number, to: QueueMove) => void
   onRemove: (id: number) => void
   /** Move focus to the row above or below — arrow keys walk the queue. */

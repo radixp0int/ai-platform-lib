@@ -22,6 +22,7 @@ function setup(props: Partial<QueueDockProps> & { compact?: boolean } = {}) {
   const handlers = {
     onSendNow: vi.fn(),
     onEdit: vi.fn(),
+    onEditing: vi.fn(),
     onMove: vi.fn(),
     onRemove: vi.fn(),
     onHold: vi.fn(),
@@ -97,6 +98,14 @@ describe('QueueDock header', () => {
 })
 
 describe('QueueDock rows', () => {
+  it('tells its host which message is open in the editor, and when none is', async () => {
+    const { onEditing } = setup({ items: msgs(3) })
+    await userEvent.click(screen.getByText('Question 2'))
+    expect(onEditing).toHaveBeenLastCalledWith(2)
+    await userEvent.keyboard('{Escape}')
+    expect(onEditing).toHaveBeenLastCalledWith(null)
+  })
+
   it('shows three rows, and a count of the rest that opens them all', async () => {
     setup({ items: msgs(5) })
     expect(rows()).toHaveLength(3)

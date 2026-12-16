@@ -50,6 +50,7 @@ export function QueueDock({
   draft = '',
   onSendNow,
   onEdit,
+  onEditing,
   onMove,
   onRemove,
   onHold,
@@ -307,6 +308,7 @@ export function QueueDock({
             minimized={minimized}
             onSendNow={onSendNow}
             onEdit={onEdit}
+            onEditing={onEditing}
             onMove={onMove}
             onRemove={onRemove}
             onFocusSibling={focusSibling}

@@ -3,6 +3,28 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.22.0 — 2026-12-16
+
+- **Click a queued message to edit it:** the text of any message in the send queue opens the
+  editor in place. Pointed at, it gets a dotted underline and a "Click to edit" hint. The pencil
+  button is gone, and so is the grip on the left of the row. Enter on a focused row still edits,
+  Esc cancels. **Chat/Components/QueueDock → Queued**.
+- **A drag handle where the pencil was:** six dots after Send now on the next row, and on the
+  others when the row is pointed at or focused. Only the handle drags (the whole row used to), so a
+  press on the text is always an edit, and the drag shows the whole row. ⌥↑ ⌥↓ still reorder from
+  the keyboard.
+- **A shorter ⋯ menu:** Edit (↵), Copy text and, on the next row, Remove. Move to front and Move
+  down leave it for a mouse, since the handle does that. They stay for a touch screen, where the
+  browser's own drag is unreliable and a drag alone is not enough under WCAG 2.2 SC 2.5.7, and in
+  the compact size, which has no handle.
+- **The queue waits while the next message is being edited:** a reply that ends with the next queued
+  message open in the editor used to send the text it had before and discard the edit. Now nothing
+  sends, the editor says "The reply has ended. Save or Cancel sends this message.", and Save sends
+  the new text. `useChat` returns `setEditingQueued(id | null)`; `QueuedComposer` takes
+  `onEditingQueued` and `QueueDock` takes `onEditing`. A host that leaves it out keeps the old
+  behaviour. **Chat/Components/QueuedComposer → In a thread** shows it with the real engine.
+- **For forks:** see **v1.21.0 to v1.22.0** in `UPGRADING.md` for what a copy needs.
+
 ## v1.21.0 — 2026-12-16
 
 - **Every package at its newest release over two days old:** Storybook 10.6 to 11.0,

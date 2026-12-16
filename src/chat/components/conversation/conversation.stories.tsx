@@ -34,6 +34,7 @@ function Live({ responder, hint }: { responder: Responder; hint?: string }) {
         onSendNow={chat.sendNow}
         onSendQueuedNow={chat.sendQueuedNow}
         onEditQueued={chat.editQueued}
+        onEditingQueued={chat.setEditingQueued}
         onMoveQueued={chat.moveQueued}
         onRemoveQueued={chat.removeQueued}
         onHold={chat.hold}
