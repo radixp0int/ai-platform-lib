@@ -53,8 +53,7 @@ const iso = (y: number, m: number, d: number) =>
 const fullYear = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y))
 
 export type ParseResult =
-  | { value: IsoDate; error?: undefined }
-  | { value?: undefined; error: string }
+  { value: IsoDate; error?: undefined } | { value?: undefined; error: string }
 
 /**
  * Typed text → an ISO date, or a message that says what to fix.

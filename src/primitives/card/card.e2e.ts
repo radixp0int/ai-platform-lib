@@ -1,3 +1,4 @@
+import { lookAtPng } from '../../../tests/png'
 import { expect, test } from '../../../tests/story'
 
 test.describe('Card', () => {
@@ -38,5 +39,25 @@ test.describe('Card', () => {
   test('a grid of cards exposes each as its own region', async ({ story, page }) => {
     await story.open('primitives-card--grid')
     await expect(page.getByRole('region')).toHaveCount(3)
+  })
+
+  test('download saves the card, title and drawing, as a PNG at twice its size', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-card--downloadable')
+    const card = page.getByRole('region', { name: 'Questions per day' })
+    const box = (await card.boundingBox())!
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      card.getByRole('button', { name: 'Download as PNG' }).click(),
+    ])
+    expect(download.suggestedFilename()).toBe('questions-per-day.png')
+    const look = await lookAtPng(page, download)
+    expect(Math.abs(look.width - Math.ceil(box.width) * 2)).toBeLessThanOrEqual(4)
+    expect(Math.abs(look.height - Math.ceil(box.height) * 2)).toBeLessThanOrEqual(4)
+    // Title, text and bars on the card's own surface, which is solid through the middle.
+    expect(look.colours).toBeGreaterThan(5)
+    await expect(card.getByRole('status')).toHaveText('Downloaded')
   })
 })

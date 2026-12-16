@@ -17,29 +17,23 @@ import { shortDate } from '../../fixtures/as-of-today'
 import { Button } from '../../primitives/button'
 import { IconButton } from '../../primitives/icon-button'
 import { DotsIcon, PencilIcon, PlusIcon, RefreshIcon } from '../../primitives/icons'
-import { Pill, type PillTone } from '../../primitives/pill'
+import { Pill } from '../../primitives/pill'
 import { PlatformContext } from '../app-shell/platform-context'
 import { GridCard } from '../../components/grid-card'
-import { Toast, useToast } from '../../primitives/toast'
+import { toast, Toaster } from '../../primitives/toast'
 import {
   ADDED_THIS_WEEK,
   KIND_LABEL,
   KINDS,
   SOURCES,
   STATUS_LABEL,
+  STATUS_TONE,
   STATUSES,
   type Source,
   type SourceKind,
   type SourceStatus,
 } from './ingestion.fixtures'
 import { plural } from '../../lib/plural'
-
-const STATUS_TONE: Record<SourceStatus, PillTone> = {
-  indexed: 'success',
-  syncing: 'brand',
-  failing: 'danger',
-  queued: 'warning',
-}
 
 const TERM_FIELDS = [
   { key: 'name', label: 'Source', glyph: 'Aa', param: 'name__icontains' },
@@ -130,7 +124,9 @@ export function IngestionPage({
   initialQuery,
 }: IngestionPageProps) {
   const platform = useContext(PlatformContext)
-  const { message: toast, show: say } = useToast()
+  const say = (message: string) => {
+    toast(message, { id: 'page-feedback' })
+  }
   const [sources, setSources] = useState(initial)
   const [terms, setTerms] = useState<FilterTerm[]>(
     initialQuery ? [{ id: 'search:initial', field: null, value: initialQuery }] : [],
@@ -396,7 +392,7 @@ export function IngestionPage({
           }}
         />
       </GridCard>
-      <Toast>{toast}</Toast>
+      <Toaster duration={3200} />
     </PageBand>
   )
 }

@@ -103,6 +103,12 @@ style is how the canvas says whether work has flowed through a connection.
 | Not reached yet      | `#6e7882` | 4.15:1   |
 | Skipped branch       | `#828b93` | 3.20:1   |
 
+The values are Navy's. Done and waiting follow the palette's ramp (`--brand-500`
+and `--brand-600` in light, `--brand-300` and `--brand-200` in dark), so each
+palette draws its own; the other two lines are the same in every palette.
+`npm run test:contrast` holds all four, in every palette and both modes, to 3:1
+against the solid panel.
+
 Solid, not translucent: an alpha stroke changed contrast depending on which lane
 it crossed. Skipped stays the faintest by **dot density** (`0.1 7` vs `0.1 5`),
 not by fading below the threshold. The dark values live beside the light ones in

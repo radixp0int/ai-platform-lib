@@ -80,3 +80,42 @@ describe('ToolCallChip', () => {
     expect(screen.getByText('Input')).toHaveClass('text-[11px]')
   })
 })
+
+describe('ToolCallChip, your own words', () => {
+  it('says a running call from its name', () => {
+    render(
+      <ToolCallChip
+        tool={call({ status: 'started' })}
+        labels={{ running: (name) => `Looking in ${name}…` }}
+      />,
+    )
+    expect(screen.getByText('Looking in search_docs…')).toBeInTheDocument()
+    expect(screen.queryByText(/^Running/)).not.toBeInTheDocument()
+  })
+
+  it('names the input and the output when opened', async () => {
+    render(
+      <ToolCallChip
+        tool={call({ input: { q: 'x' }, output: { hits: 2 } })}
+        labels={{ input: 'What was asked', output: <b>What came back</b> }}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button'))
+    expect(screen.getByText('What was asked')).toBeInTheDocument()
+    expect(screen.getByText('What came back')).toBeInTheDocument()
+    expect(screen.queryByText('Input')).not.toBeInTheDocument()
+    expect(screen.queryByText('Output')).not.toBeInTheDocument()
+  })
+
+  it('keeps the library wording for whatever is left out', async () => {
+    render(
+      <ToolCallChip
+        tool={call({ input: { q: 'x' }, output: { hits: 2 } })}
+        labels={{ input: 'Asked' }}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button'))
+    expect(screen.getByText('Asked')).toBeInTheDocument()
+    expect(screen.getByText('Output')).toBeInTheDocument()
+  })
+})

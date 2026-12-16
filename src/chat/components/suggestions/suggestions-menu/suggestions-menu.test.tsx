@@ -145,3 +145,39 @@ describe('SuggestionsMenu', () => {
     )
   })
 })
+
+describe('SuggestionsMenu, your own words', () => {
+  const labels = {
+    heading: 'Popular right now',
+    menuName: 'Popular questions',
+    menuHint: 'What people in your team ask most',
+    menuEmpty: 'Nothing popular yet.',
+  }
+
+  it('names the dialog, heads it and explains it in your words', async () => {
+    setup({ labels })
+    await open()
+    expect(screen.getByRole('dialog', { name: 'Popular questions' })).toBeInTheDocument()
+    expect(screen.getByText('Popular right now')).toBeInTheDocument()
+    expect(screen.getByText('What people in your team ask most')).toBeInTheDocument()
+    expect(screen.queryByText('Suggested for today')).not.toBeInTheDocument()
+    expect(screen.queryByText(/refreshed each morning/)).not.toBeInTheDocument()
+  })
+
+  it('says it has nothing in your words', async () => {
+    setup({ labels, suggestions: [] })
+    await open()
+    expect(screen.getByText('Nothing popular yet.')).toBeInTheDocument()
+    expect(screen.queryByText('No suggestions yet today.')).not.toBeInTheDocument()
+  })
+
+  it('keeps the library wording for whatever is left out', async () => {
+    setup({ labels: { heading: 'Popular right now' } })
+    await open()
+    expect(screen.getByText('Popular right now')).toBeInTheDocument()
+    expect(
+      screen.getByRole('dialog', { name: 'Suggested questions for today' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/refreshed each morning/)).toBeInTheDocument()
+  })
+})

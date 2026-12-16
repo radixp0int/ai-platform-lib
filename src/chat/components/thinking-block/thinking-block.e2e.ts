@@ -25,4 +25,13 @@ test.describe('ThinkingBlock', () => {
     await story.open('chat-components-thinkingblock--paused')
     await expect(page.getByRole('button', { name: 'Reasoning paused' })).toBeVisible()
   })
+
+  test('the wording on each state can be changed', async ({ story, page }) => {
+    await story.open('chat-components-thinkingblock--custom-wording')
+    await expect(page.getByRole('button', { name: 'Worked for 3s' })).toBeVisible()
+    await story.open('chat-components-thinkingblock--custom-wording-active')
+    await expect(page.getByRole('button', { name: 'Working on it…' })).toBeVisible()
+    await story.open('chat-components-thinkingblock--custom-wording-paused')
+    await expect(page.getByRole('button', { name: 'Waiting on a tool' })).toBeVisible()
+  })
 })

@@ -13,6 +13,9 @@ import type { PinnedPagesProps } from './types'
  * three is a short list a person actually chose. Pinning a fourth is refused
  * until one is removed, and the manager says so rather than silently dropping
  * the oldest.
+ *
+ * Below `lg` the tabs fold away and the pin button stays: the manager lists the
+ * same pages as links, so nothing pinned is out of reach on a small screen.
  */
 export function PinnedPages({
   pages,
@@ -84,7 +87,7 @@ export function PinnedPages({
         aria-label={labels.manage(shown.length, max, currentPinned)}
         title={labels.title}
         onClick={() => setOpen((value) => !value)}
-        className={`ml-1 grid size-11 shrink-0 place-items-center rounded-control transition max-lg:hidden ${
+        className={`ml-1 grid size-11 shrink-0 place-items-center rounded-control transition ${
           open ? 'bg-white/15 text-white' : 'text-brand-100 hover:bg-white/10 hover:text-white'
         }`}
       >
@@ -117,12 +120,23 @@ export function PinnedPages({
                   {page.icon}
                 </span>
               )}
-              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-strong">
-                {page.label}
-                {page.context && (
-                  <span className="ml-1.5 font-normal text-ink-soft">{page.context}</span>
-                )}
-              </span>
+              {/* A link, so below `lg`, where the tabs fold into this manager, the pages
+                  are still one click away. */}
+              <Link
+                variant="plain"
+                href={page.href}
+                aria-current={page.id === activeId ? 'page' : undefined}
+                onNavigate={onNavigate}
+                onClick={() => setOpen(false)}
+                className="flex min-w-0 flex-1 items-center self-stretch text-sm font-semibold text-ink-strong"
+              >
+                <span className="truncate">
+                  {page.label}
+                  {page.context && (
+                    <span className="ml-1.5 font-normal text-ink-soft">{page.context}</span>
+                  )}
+                </span>
+              </Link>
               <button
                 type="button"
                 aria-label={labels.unpin(page.label)}

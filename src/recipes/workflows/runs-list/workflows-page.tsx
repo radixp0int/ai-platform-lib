@@ -42,7 +42,7 @@ import { RunGlance } from '../../../workflows/components/run-glance'
 import { StageProgress } from '../../../workflows/components/stage-progress'
 import type { StageStatus } from '../../../workflows/components/types'
 import { GridCard } from '../../../components/grid-card'
-import { Toast, useToast } from '../../../primitives/toast'
+import { toast, Toaster } from '../../../primitives/toast'
 import {
   STATUS_LABEL,
   WORKFLOWS,
@@ -162,7 +162,9 @@ export function WorkflowsPage({
   const [summaryOpen, setSummaryOpen] = useState(defaultSummaryOpen)
   const [paused, setPaused] = useState<string[]>([])
   const [canceling, setCanceling] = useState<WorkflowRow | null>(null)
-  const { message: toast, show: say } = useToast()
+  const say = (message: string) => {
+    toast(message, { id: 'page-feedback' })
+  }
 
   const columns = useMemo<Column<WorkflowRow>[]>(
     () => [
@@ -745,7 +747,7 @@ export function WorkflowsPage({
         onClose={() => setCanceling(null)}
         onCancel={() => say(`Run ${canceling?.runId} canceled`)}
       />
-      <Toast>{toast}</Toast>
+      <Toaster duration={3200} />
     </PageBand>
   )
 }

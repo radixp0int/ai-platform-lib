@@ -30,14 +30,7 @@ import { APP_NAME } from '../../fixtures/platform/user'
 import { runsFor, tasksFor } from '../../fixtures/platform/work'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Breadcrumbs } from '../../primitives/breadcrumbs'
-import {
-  BellIcon,
-  SearchIcon,
-  SideMenuIcon,
-  SlidersIcon,
-  WorkflowIcon,
-  XIcon,
-} from '../../primitives/icons'
+import { SideMenuIcon, SlidersIcon, WorkflowIcon, XIcon } from '../../primitives/icons'
 import type { NavigateHandler } from '../../primitives/link'
 import { ThemeToggle } from '../../primitives/theme-toggle'
 import { IngestionPage } from '../ingestion'
@@ -51,6 +44,10 @@ import { WORKFLOWS } from '../workflows/fixtures/workflows'
 import { WorkflowsRoute } from '../workflows/workflows-route'
 import { WorkflowsFlyout, WorkflowsPanel } from '../../workflows/components/workflows-panel'
 import { PlatformContext, type PlatformValue } from './platform-context'
+import { PlatformSearchButton } from './platform-search-button'
+import { FavoritePages } from './favorite-pages'
+import { notificationsFor } from './notifications-data'
+import { NotificationsButton, NotificationsPage } from './notifications'
 
 /** How many tenants the switcher lists before "Load more". */
 const SWITCHER_PAGE = 6
@@ -127,6 +124,17 @@ export function AppShell({
   const rest = routeTenantId ? pathname.slice(base.length) : ''
   const runs = useMemo(() => runsFor(tenant), [tenant])
   const tasks = useMemo(() => tasksFor(tenant), [tenant])
+  const [readNotifications, setReadNotifications] = useState<Set<string>>(() => new Set())
+  const notifications = useMemo(
+    () =>
+      notificationsFor(tenant, tasks, base).map((item) => ({
+        ...item,
+        unread: item.unread && !readNotifications.has(`${tenant.id}:${item.id}`),
+      })),
+    [tenant, tasks, base, readNotifications],
+  )
+  const markNotificationsRead = (ids: string[]) =>
+    setReadNotifications((read) => new Set([...read, ...ids.map((id) => `${tenant.id}:${id}`)]))
   const sections = useMemo(() => buildMenu(tenant, tasks.length), [tenant, tasks.length])
   const homeSections = useMemo(() => buildHomePanel(tenant), [tenant])
   // Home's panel lists every area. A page with an app in the rail (Chat,
@@ -313,16 +321,14 @@ export function AppShell({
                   <>
                     {!wizard && (
                       <>
-                        {/* Search is not built yet. The control keeps its place in
-                        the bar so the layout does not shift when it arrives. */}
-                        <TopBarButton
-                          aria-label="Search (not available yet)"
-                          title="Search is not available yet"
-                          aria-disabled
-                          className="max-sm:hidden"
-                        >
-                          <SearchIcon width={20} height={20} />
-                        </TopBarButton>
+                        {/* Keyed by tenant so each starts afresh on a switch; named apart,
+                        as siblings may not share a key. */}
+                        <PlatformSearchButton
+                          key={`search-${tenant.id}`}
+                          tenant={tenant}
+                          base={base}
+                          go={navigate}
+                        />
                         {/* The one theme switch for every page under this bar, so
                         no page needs to carry its own. Restyled from the
                         primitive's glass disc to sit among the bar's buttons. */}
@@ -333,13 +339,13 @@ export function AppShell({
                           applyToDocument={false}
                           className="!size-11 shrink-0 !rounded-control !border-0 !bg-transparent !text-brand-100 !backdrop-filter-none hover:!bg-white/10 hover:!text-white max-sm:hidden"
                         />
-                        <TopBarButton
-                          aria-label="Notifications"
-                          title="Notifications"
-                          className="max-sm:hidden"
-                        >
-                          <BellIcon width={20} height={20} />
-                        </TopBarButton>
+                        <NotificationsButton
+                          key={`notifications-${tenant.id}`}
+                          items={notifications}
+                          onRead={markNotificationsRead}
+                          go={navigate}
+                          allHref={`${base}/notifications`}
+                        />
                       </>
                     )}
                     <AccountButton
@@ -356,25 +362,36 @@ export function AppShell({
                     items={[{ label: 'Ingestion' }, { label: 'Add a source' }]}
                   />
                 ) : (
-                  <TenantSwitcher
-                    tenants={listed.map((item) => ({
-                      id: item.id,
-                      name: item.name,
-                      initials: item.initials,
-                      description:
-                        item.status === 'active'
-                          ? describeSpaces(item.spaces)
-                          : `${item.status === 'pending' ? 'Pending' : 'Suspended'} · ${describeSpaces(item.spaces)}`,
-                    }))}
-                    currentId={tenant.id}
-                    onSelect={switchTo}
-                    readOnly={wizard}
-                    remaining={tenants.length - listed.length}
-                    pageSize={SWITCHER_PAGE}
-                    onLoadMore={() => setLoaded((count) => count + SWITCHER_PAGE)}
-                    onViewAll={() => navigate('/tenants')}
-                    onEditTenant={(id) => navigate(`/tenants?edit=${id}`)}
-                  />
+                  <div className="flex min-w-0 items-center self-stretch">
+                    <TenantSwitcher
+                      compactOnMobile
+                      tenants={listed.map((item) => ({
+                        id: item.id,
+                        name: item.name,
+                        initials: item.initials,
+                        description:
+                          item.status === 'active'
+                            ? describeSpaces(item.spaces)
+                            : `${item.status === 'pending' ? 'Pending' : 'Suspended'} · ${describeSpaces(item.spaces)}`,
+                      }))}
+                      currentId={tenant.id}
+                      onSelect={switchTo}
+                      readOnly={wizard}
+                      remaining={tenants.length - listed.length}
+                      pageSize={SWITCHER_PAGE}
+                      onLoadMore={() => setLoaded((count) => count + SWITCHER_PAGE)}
+                      onViewAll={() => navigate('/tenants')}
+                      onEditTenant={(id) => navigate(`/tenants?edit=${id}`)}
+                    />
+                    <FavoritePages
+                      key={tenant.id}
+                      tenantId={tenant.id}
+                      current={{
+                        href: pathname,
+                        label: rest === '/home' ? 'Overview' : (active?.label ?? 'Page'),
+                      }}
+                    />
+                  </div>
                 )}
               </TopBar>
 
@@ -413,6 +430,12 @@ export function AppShell({
                         <OverviewPage />
                       ) : rest === '/tasks' ? (
                         <TasksPage />
+                      ) : rest === '/notifications' ? (
+                        <NotificationsPage
+                          items={notifications}
+                          onRead={markNotificationsRead}
+                          go={navigate}
+                        />
                       ) : wizard ? (
                         <WizardPage />
                       ) : space ? (
@@ -430,7 +453,7 @@ export function AppShell({
                           <PlaceholderPage title={active?.label ?? 'Ingestion'} addSource />
                         )))
                       ) : (
-                        <PlaceholderPage title="Page unavailable" />
+                        <PlaceholderPage title={active?.label ?? 'Page unavailable'} />
                       )}
                     </Suspense>
                   )}

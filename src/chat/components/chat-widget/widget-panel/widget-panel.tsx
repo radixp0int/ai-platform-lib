@@ -17,11 +17,14 @@ import type {
   AskedOverScope,
   Highlight,
   Message,
+  MessageFeedback,
   SidePanel,
   Source,
   ScopeUnit,
 } from '../../../engine/types'
 import { ChatMessage } from '../../chat-message'
+import { citedSources } from '../../../engine/citations'
+import { questionBefore } from '../../../engine/thread'
 import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
 import { ReferencePanel } from '../../reference-panel'
 
@@ -42,9 +45,14 @@ type WidgetPanelProps = QueueControls & {
   scopeUnit?: ScopeUnit
   /** Host-injected side-rail tabs and their panels. */
   sidePanels: SidePanel[]
+  /** Passed to the reference frame. */
+  filterMinSources?: number | null
   onSelectCitation: (id: number) => void
   onCloseCitation: () => void
   onRetry: (id: number) => void
+  /** Draws regenerate under each finished answer. */
+  onRegenerate?: (id: number) => void
+  onFeedback?: (feedback: MessageFeedback) => void
   onReset: () => void
   onToggleExpand: () => void
   onMinimize: () => void
@@ -62,12 +70,15 @@ export function WidgetPanel({
   starters,
   profile,
   sidePanels,
+  filterMinSources,
   scopeChips,
   onRestoreScope,
   scopeUnit,
   onSelectCitation,
   onCloseCitation,
   onRetry,
+  onRegenerate,
+  onFeedback,
   onReset,
   onToggleExpand,
   onMinimize,
@@ -82,7 +93,7 @@ export function WidgetPanel({
   const lastId = messages[messages.length - 1]?.id
   // The discoverability tip belongs on the first answer that actually has
   // something to click — not every cited message, or it'd pile up.
-  const firstCitedId = messages.find((m) => m.sources && m.sources.length > 0)?.id
+  const firstCitedId = messages.find((m) => citedSources(m.sources).length > 0)?.id
 
   // Side rail: openTab drives visibility; lastTab keeps the panel's title and
   // content stable while the close animation plays.
@@ -161,13 +172,17 @@ export function WidgetPanel({
               <div ref={contentRef}>
                 {inChat ? (
                   <div className="flex flex-col gap-5">
-                    {messages.map((m) => (
+                    {messages.map((m, i) => (
                       <ChatMessage
                         key={m.id}
                         message={m}
+                        question={questionBefore(messages, i)?.content}
+                        onFeedback={onFeedback}
                         onRetry={onRetry}
+                        onRegenerate={onRegenerate}
                         onFollowup={m.id === lastId ? submit : undefined}
                         busy={busy}
+                        awaiting={busy && m.id === lastId}
                         scopeChips={scopeChips}
                         onRestoreScope={onRestoreScope}
                         scopeUnit={scopeUnit}
@@ -253,6 +268,7 @@ export function WidgetPanel({
               highlights={citation.highlights}
               onSelect={onSelectCitation}
               onClose={onCloseCitation}
+              filterMinSources={filterMinSources}
             />
           </ResizableColumn>
         )}
@@ -272,6 +288,7 @@ export function WidgetPanel({
               onSelect={onSelectCitation}
               onClose={onCloseCitation}
               backLabel="Back to chat"
+              filterMinSources={filterMinSources}
             />
           )}
         </div>

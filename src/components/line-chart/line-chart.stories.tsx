@@ -73,3 +73,36 @@ export const SeveralSeries: Story = {
     </div>
   ),
 }
+
+/**
+ * `stacked`: each series sits on the one before, the first at the foot, in the
+ * series colours unless given its own. The read-out gives each band and their total.
+ */
+export const Stacked: Story = {
+  args: {
+    label: 'Questions per day by channel, 1,284 in all',
+    series: [
+      { name: 'Chat', values: [92, 104, 110, 98, 101, 90, 112] },
+      { name: 'Email', values: [46, 52, 57, 49, 56, 50, 58] },
+      { name: 'Phone', values: [24, 32, 34, 27, 33, 28, 31] },
+    ],
+    stacked: true,
+    max: 240,
+    ticks: [0, 80, 160, 240],
+  },
+}
+
+/** No labels: the plot's place keeps its height and says so. */
+export const Empty: Story = { args: { labels: [], series: [] } }
+
+/** `height="fill"`: the plot takes whatever a 288px tile leaves after the labels under it. */
+export const Fill: Story = {
+  args: { area: true, height: 'fill' },
+  decorators: [
+    (Story) => (
+      <div className="h-72 rounded-surface border border-line bg-panel-solid p-4" data-tile>
+        <Story />
+      </div>
+    ),
+  ],
+}

@@ -75,9 +75,10 @@ test.describe('Recipes/Settings, Profile and look', () => {
   }) => {
     await story.open('recipes-settings--default')
     const dialog = settings(page)
+    await expect(dialog.getByText('Tenant User', { exact: true })).toBeVisible()
     await expect(dialog.getByRole('link', { name: /Manage account/ })).toBeVisible()
     await expect(dialog.getByRole('group', { name: 'Theme' })).toBeVisible()
-    await expect(dialog.getByRole('radiogroup', { name: 'Dark palette' })).toBeVisible()
+    await expect(dialog.getByRole('radiogroup', { name: 'Palette' })).toBeVisible()
     await expect(dialog.getByRole('radiogroup', { name: 'Citation highlight' })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Reset appearance' })).toBeVisible()
     await expect(dialog.getByText('Saved', { exact: true })).toBeVisible()
@@ -148,6 +149,30 @@ test.describe('Recipes/Settings, Answer features', () => {
     await dialog.getByRole('button', { name: 'Reset to defaults' }).click()
     await expect(preview.getByText('Thought for 4s')).toBeVisible()
     await expect(preview.getByRole('group', { name: 'Sources' })).toBeVisible()
+  })
+
+  test('the conversation map is off until switched on, and then offers its two styles', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-settings--features')
+    const dialog = settings(page)
+    const map = dialog.getByRole('switch', { name: /^Conversation map/ })
+    const styles = dialog.getByRole('radiogroup', { name: 'Map style' })
+    await expect(map).not.toBeChecked()
+    await expect(styles).toHaveCount(0)
+
+    await map.click()
+    await expect(styles).toBeVisible()
+    await expect(styles.getByRole('radio', { name: 'Hover corner' })).toBeChecked()
+    await styles.getByRole('radio', { name: 'Outline' }).click()
+    await expect(styles.getByRole('radio', { name: 'Outline' })).toBeChecked()
+
+    // Reset takes the switch and the style back together.
+    await dialog.getByRole('button', { name: 'Reset to defaults' }).click()
+    await expect(map).not.toBeChecked()
+    await map.click()
+    await expect(styles.getByRole('radio', { name: 'Hover corner' })).toBeChecked()
   })
 
   test('switching section swaps the pane and the reset', async ({ story, page }) => {

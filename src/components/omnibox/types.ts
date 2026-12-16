@@ -44,6 +44,10 @@ export type OmniboxProps = {
   value: string
   onValueChange: (value: string) => void
   placeholder?: string
+  /** Focus the field when it mounts, for a search opened from another control. */
+  autoFocus?: boolean
+  /** Inline menus stay inside a host popover's scrollable panel. */
+  menuPlacement?: 'overlay' | 'inline'
   chips?: OmniboxChip[]
   groups?: OmniboxGroup[]
   /**
@@ -52,7 +56,7 @@ export type OmniboxProps = {
    * put back.
    */
   onRemoveLast?: () => void
-  /** A `⌘K` badge, a count — rendered at the right edge of the field. */
+  /** A shortcut badge (see `shortcut`), a count — rendered at the right edge of the field. */
   suffix?: ReactNode
   /**
    * What to offer when the field is empty and focused, instead of nothing — a
@@ -71,8 +75,13 @@ export type OmniboxProps = {
    */
   onMenuChange?: (shown: boolean) => void
   /**
-   * A letter that focuses the field with ⌘ or Ctrl held — `k` for ⌘K. Omit and
-   * there is no shortcut. The badge in `suffix` is the host's to draw.
+   * A key that focuses the field from anywhere on the page: `mod+k` for ⌘K on a
+   * Mac and Ctrl+K elsewhere, `/` for a slash pressed on its own (ignored while
+   * typing in a field), or modifiers spelled out, `ctrl+shift+f`. A lone letter
+   * still means ⌘ or Ctrl with it, so `k` is `mod+k`. Omit and there is no
+   * shortcut. The field announces it with `aria-keyshortcuts`; the badge in
+   * `suffix` is the host's to draw, and `shortcutLabel(shortcut)` gives its text
+   * for the platform in use.
    */
   shortcut?: string
   /** Keyboard legend under the suggestions. Pass `null` to drop it. */

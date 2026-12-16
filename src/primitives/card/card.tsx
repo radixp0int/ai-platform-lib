@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { DownloadButton } from '../download-button'
 import { IconButton } from '../icon-button'
 import { DotsIcon, GripIcon } from '../icons'
 import { useUiSize } from '../../lib/uiSize'
@@ -29,6 +30,16 @@ export function Card({
   dragDescription = `Drag to move, or use arrow keys to move ${keyboardMoveStep} pixels.`,
   actionsLabel = 'More card actions',
   actionsMenuLabel = 'Card actions',
+  download,
+  downloadLabel,
+  downloadedLabel,
+  downloadFailedLabel,
+  downloadDisabled,
+  onDownload,
+  onDownloadError,
+  downloadScale,
+  downloadBackground,
+  downloadExclude,
   onMoveStart,
   onMoveEnd,
   children,
@@ -60,7 +71,7 @@ export function Card({
     onMoveEnd?.(cancelled)
   }
   const Heading = `h${headingLevel}` as const
-  const hasTools = headerAction != null || actions.length > 0
+  const hasTools = headerAction != null || actions.length > 0 || typeof download === 'string'
 
   return (
     <section
@@ -97,6 +108,7 @@ export function Card({
             <IconButton
               aria-label={dragLabel}
               aria-describedby={hint}
+              data-export-skip=""
               className="relative z-1 -my-1 -ml-1.5 touch-none cursor-grab active:cursor-grabbing"
               onPointerDown={(event) => {
                 if (event.button !== 0) return
@@ -173,8 +185,26 @@ export function Card({
           {description != null && <p className="m-0 text-[12.5px] text-ink-soft">{description}</p>}
         </div>
         {hasTools && (
-          <div className="relative z-1 -my-1 -mr-1.5 flex shrink-0 items-center gap-1">
+          <div
+            data-export-skip=""
+            className="relative z-1 -my-1 -mr-1.5 flex shrink-0 items-center gap-1"
+          >
             {headerAction}
+            {typeof download === 'string' && (
+              <DownloadButton
+                target={root}
+                name={download}
+                label={downloadLabel}
+                doneLabel={downloadedLabel}
+                failedLabel={downloadFailedLabel}
+                disabled={downloadDisabled}
+                onDownload={onDownload}
+                onDownloadError={onDownloadError}
+                scale={downloadScale}
+                background={downloadBackground}
+                exclude={downloadExclude}
+              />
+            )}
             {actions.length > 0 && (
               <IconButton
                 ref={trigger}

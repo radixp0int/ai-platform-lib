@@ -18,6 +18,7 @@ export function QueuedComposer({
   onSendNow,
   onSendQueuedNow,
   onEditQueued,
+  onEditingQueued,
   onMoveQueued,
   onRemoveQueued,
   onHold,
@@ -29,6 +30,9 @@ export function QueuedComposer({
   typeaheadPool,
   typeaheadStorageKey,
   tools,
+  labels,
+  suggestionsLabels,
+  disabled,
   opening,
 }: QueuedComposerProps) {
   const dockRef = useRef<QueueDockHandle>(null)
@@ -47,6 +51,9 @@ export function QueuedComposer({
     typeaheadPool,
     typeaheadStorageKey,
     tools,
+    labels,
+    suggestionsLabels,
+    disabled,
     queueing: queueOn,
   } satisfies Partial<ComposerProps>
 
@@ -65,6 +72,7 @@ export function QueuedComposer({
             draft={draft}
             onSendNow={onSendQueuedNow}
             onEdit={onEditQueued}
+            onEditing={onEditingQueued}
             onMove={onMoveQueued}
             onRemove={onRemoveQueued}
             onHold={onHold}

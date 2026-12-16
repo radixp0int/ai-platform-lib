@@ -3,43 +3,763 @@
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
-## 2026-12-02 — LoadingScreen: one loading screen for anything that is on its way
+## Unreleased
 
-A generic screen for what is still arriving in the host’s content area: a
-micro-frontend the host loads at run time, or a lazily loaded route or section.
-It knows nothing about what it stands in for, so any host can use it as the
-`fallback` of a `Suspense`. It is built on the glass band (the pull request
-before it).
+### Loading screen · [PR #46](https://github.com/radixp0int/ai-platform-lib/pull/46) · opened 2026-12-02
 
-- **`LoadingScreen`** (new, from `ai-platform-lib`). The shell around it is
-  already there, so nothing changes outside the content area. The band says what
-  is loading (`name`: “Loading Insights…” as a `role="status"`; without a `name`
-  it says “Loading” and “Getting things ready…”), and takes a trail if the host
-  has one. Under it sits a plain skeleton of cards that fits any page, still and
-  `aria-hidden`; pass your own as `children`, or `null` for the band alone. It
-  marks itself and the nearest `main` `aria-busy`.
-- **Motion:** `PageBand` takes `glass="loading"`: the pool sweeps from left to
-  right every 3.2 s and wraps off the edge, so there is no spinner, and the dots
-  pulse twice as fast as on a settled page (about 4, 6 and 8 s: `GlassDots` takes
-  `pace="busy"`). `useGlassLight` takes a mode, `'follow'` or `'sweep'`. Under
-  `prefers-reduced-motion` the sweep and the pulses stop, a still pool stays at
-  60% across, and the words are the same.
-- **Delay:** it draws nothing for the first 300 ms (`delay`), so a load that is
-  quicker never flashes it. 300 because React holds a `Suspense` boundary back
-  for 300 ms after its fallback has appeared before it reveals the content; a
-  shorter delay would show the screen for the tail of a quick load (measured: a
-  remote that arrives after 60 ms is revealed at about 300 ms).
-  `useAfterDelay` is that wait as a hook.
-- **A host that knows more** can pass `bandHeight` (the height of the real band,
-  so nothing jumps when it arrives) and `withActions` (a ghost where the actions
-  will be).
-- **Recipes/App shell** uses it as the fallback for every route, with the trail
-  and title read from the route; Recipes/Insights has Loading stories.
-  **Components / Loading screen** shows it around a micro-frontend that takes
-  three seconds to arrive, and one that arrives too quickly to be seen.
-- **For forks:** `components/loading-screen`, with `components/page-header`,
-  `primitives/glass-dots` and the hooks `useAfterDelay`, `useGlassLight` and
-  `glassLight` that the band already takes. No stylesheet.
+- **Loading a route or section.** Use `<LoadingScreen name="Insights" />` from
+  `ai-platform-lib` as a React `Suspense` fallback. The shell stays in place. After
+  300 ms the band shows the title and a “Loading Insights…” status above three
+  placeholder cards. Set `delay={0}` to show it immediately, pass your own children
+  to replace the cards, or pass `null` for just the band. See **Components / Loading
+  screen** and **Recipes / Insights → Loading**.
+- **Motion.** `PageBand` with `glass="loading"` sweeps a pool of light across the
+  band every 3.2 seconds. `GlassDots` with `pace="busy"` doubles the pulse rate
+  for the pool and corner. Both effects stop under reduced motion. The default
+  band still uses waves.
+- **For hosts.** `useAfterDelay(ms)` exposes the delay separately. The public
+  `useGlassLight` hook now takes a mode. See **Since v1.22.0** in `UPGRADING.md`
+  for the change to boolean arguments and the app shell's fallback.
+
+## v1.22.0 — 2026-12-16
+
+- **Click a queued message to edit it:** the text of any message in the send queue opens the
+  editor in place. Pointed at, it gets a dotted underline and a "Click to edit" hint. The pencil
+  button is gone, and so is the grip on the left of the row. Enter on a focused row still edits,
+  Esc cancels. **Chat/Components/QueueDock → Queued**.
+- **A drag handle where the pencil was:** six dots after Send now on the next row, and on the
+  others when the row is pointed at or focused. Only the handle drags (the whole row used to), so a
+  press on the text is always an edit, and the drag shows the whole row. ⌥↑ ⌥↓ still reorder from
+  the keyboard.
+- **A shorter ⋯ menu:** Edit (↵), Copy text and, on the next row, Remove. Move to front and Move
+  down leave it for a mouse, since the handle does that. They stay for a touch screen, where the
+  browser's own drag is unreliable and a drag alone is not enough under WCAG 2.2 SC 2.5.7, and in
+  the compact size, which has no handle.
+- **The queue waits while the next message is being edited:** a reply that ends with the next queued
+  message open in the editor used to send the text it had before and discard the edit. Now nothing
+  sends, the editor says "The reply has ended. Save or Cancel sends this message.", and Save sends
+  the new text. `useChat` returns `setEditingQueued(id | null)`; `QueuedComposer` takes
+  `onEditingQueued` and `QueueDock` takes `onEditing`. A host that leaves it out keeps the old
+  behaviour. **Chat/Components/QueuedComposer → In a thread** shows it with the real engine.
+- **For forks:** see **v1.21.0 to v1.22.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.21.0 — 2026-12-16
+
+- **Every package at its newest release over two days old:** Storybook 10.6 to 11.0,
+  `@xyflow/react` 12.11 to 13.1, React and React DOM 19.2 to 19.3, Vite 8.4, Vitest 5.1, Playwright
+  1.66, Tailwind 4.3.5, oxlint 1.98, `react-pdf` 11.1, DOMPurify 3.5, `@tanstack/react-virtual`
+  3.15 and the rest of `package.json`, with the lock file. No export or prop changed. TypeScript
+  stays on 6.0: the `typescript` package at 7.0 has no compiler API, and the code-example
+  generator behind **Show code** reads it.
+- **Prettier replaces oxfmt:** `npm run format`, `npm run format:check` and the commit hook run
+  Prettier 3.10.3 with the same settings (single quotes, no semicolons, trailing commas, 100
+  columns). Where the two differ, Prettier writes a union type that fits on one line on one line;
+  ten files were laid out again that way and nothing else changed. The **Show code** examples are
+  formatted by it too.
+- **React Flow 13 on the workflow canvas:** the zoom level of detail reads the zoom with
+  `useViewportStore`, because React Flow 13 removed `useStore`. What the canvas draws at each zoom
+  is unchanged. **Workflows/Components/Zoom cluster**.
+- **A focused facet row ends inside the list:** with `@tanstack/react-virtual` 3.15, arrowing down a
+  long facet list scrolls the row fully into view; it used to stop 2px short, under the bottom
+  edge. **Components/FacetFilters → Local 10000**.
+- **Show code is the same:** Storybook 11 builds code examples on the server from the whole story
+  file, every import in it included. `features.docgenServer` is off in `.storybook/main.ts`, so an
+  example is still the element and one import line.
+- **Lint is as strict as before:** oxlint 1.98 turns on its React Compiler rules (`refs`,
+  `set-state-in-effect`, `immutability`, `incompatible-library`, `preserve-manual-memoization` and
+  `purity`) and is stricter about unused names such as `_`. `.oxlintrc.json` keeps those rules off
+  and ignores names that start with `_`; turning them on means reading many existing effects and
+  refs first.
+- **Tests:** Playwright 1.66 drives a newer Chromium, so run `npx playwright install chromium`
+  once. The toast and platform banner tests accept Chromium 160's `flow-start` for `flex-start`
+  through `flexStart` in `tests/story.ts`. The macOS screenshots of the facet scale test were taken
+  again for the scroll above; the Linux ones were not. jsdom 31.3 throws from `setPointerCapture`
+  on a pointer that is not active, so the conversation map's test stubs it, as the card's does.
+- **For forks:** see **v1.20.1 to v1.21.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.20.1 — 2026-12-16
+
+- **The hover-corner map moves to the top right:** both styles now sit at the right edge, so
+  changing **Map style** in Settings no longer moves the map across the page. The handle is in the
+  thread's top right corner, the same place the outline folds to. The miniature opens under it,
+  hanging from its right edge, and the card that names a question opens toward the chat. Kept
+  open, the map slides the chat to the left and leaves room for itself. The Settings hint and the
+  picture of the style say right. **Chat/Components/Conversation → Map hover corner**, **Recipes/
+  Settings → Features**.
+- **The handles clear a scrollbar:** the corner's handle and the outline's folded one sit 20px in
+  from the edge, not 14px. A scrollbar that takes room (Windows, or a Mac set to always show them)
+  is up to 17px wide, and the handle sat 3px on it.
+- **New stories:** **Chat/Components/Conversation → Map hover corner kept open**, **Map outline
+  folded** and **Map with classic scrollbar** (a 17px bar beside the handle), and **Components/
+  Settings → Map style** for the picker on its own.
+- **For forks:** see **v1.20.0 to v1.20.1** in `UPGRADING.md` for what a copy needs.
+
+## v1.20.0 — 2026-12-15
+
+- **Regenerate does something, or is not there:** it used to be drawn under every answer and do
+  nothing. `ChatMessage` and `Conversation` take `onRegenerate`, called with the answer's `id` as
+  `onRetry` is, so `useChat`'s `retry` fits both. Leave it out and there is no regenerate button,
+  while copy and the thumbs stay. It waits while a turn is in flight. The widget passes its own,
+  so its button asks the question again. **Chat/Components/ChatMessage → Without regenerate**.
+- **A recorded vote shows:** `Message.vote` (`'up'`, `'down'` or `null`) is the verdict on record,
+  and the thumb opens pressed, so a saved chat or a remounted answer shows what was sent. The thumb
+  still shows a press at once, and follows `Message.vote` whenever it changes, so a host whose own
+  dialog is cancelled sets `vote: null` to lift it. **Chat/Components/ChatMessage → With recorded
+  vote**.
+- **The answer's id from the summary:** `createWsResponder` takes `serverId`, which says where a
+  frame holds the answer's id. A server that names the answer on its `summary` frame no longer has
+  to copy it into `streamId`. The id arrives ahead of the summary, a later id replaces an earlier
+  one, and the default is still each frame's `streamId`. **Docs / Contracts**.
+- **A reason after a thumbs down needs no slot:** `onFeedback` is called on the press, so open
+  your own dialog from it when `vote` is `'down'`. **Docs / Contracts**.
+- **For forks:** see **v1.19.0 to v1.20.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.19.0 — 2026-12-15
+
+- **A map of a long chat:** `Conversation` takes `conversationMap`, `'corner'` or `'outline'`, and
+  `false` (the default) leaves it out. It appears once the thread runs past two screens, from
+  `lg` (1024px) up, so a short chat and a phone never see it. It takes its data from `messages`:
+  each question is a stop, and the answer under it is drawn as a table, chart, code, list, quote
+  or text.
+  - **`'corner'` (hover corner):** a small handle at the top left. Point at it, or tab to it, and
+    the chat opens in miniature beneath it, a bracket over what is on screen. Point at a turn to
+    read its question, press or drag to scroll there, and use the arrow keys to step between
+    questions. A click keeps it open, and the chat slides over so nothing is covered; its minus,
+    the handle again or Esc folds it back.
+  - **`'outline'`:** the questions as a list in a panel on the right, with the one being read
+    marked and the list following the thread. Its minus folds it to a handle at the top right.
+  - `mapLabels` sets the wording. **Chat/Components/Conversation → Map hover corner** and
+    **Map outline**.
+- **Settings has the switch:** **In a long chat → Conversation map** is off until someone turns
+  it on, and turning it on shows **Map style**, Outline or Hover corner, as pictures
+  (`ConversationMapStylePicker`, with `CONVERSATION_MAP_STYLES` and `useStoredChoice` behind it).
+  **Recipes/Settings → Features**.
+- **For forks:** see **v1.18.0 to v1.19.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.18.0 — 2026-12-15
+
+- **The top bar names its environment:** `TopBar` takes `environment` (`'local'`, `'rnd'`,
+  `'uat'`, `'qa'` or `'prod'`). Anything but `prod` draws a small label beside the logo: a
+  hairline outline, small capitals (LOCAL, RND, UAT, QA) and a dot that tells them apart. It
+  is a label, not a banner, so it stays under 28px tall and never competes with the controls.
+  `prod`, or no `environment`, draws nothing. A screen reader hears "Environment: UAT", and the
+  home link keeps its own name. The label stays when the logo folds (below), because a small
+  screen is where someone forgets which build they are in. **Components/Top bar → Environments**.
+- **Favorites are built into the bar:** `favorites` takes the same props as `PinnedPages` and
+  draws the tabs and their manager after the logo, so a host no longer assembles them in the
+  middle slot. Leave it out on a focused flow, which fills `children` with a title.
+  **Components/Top bar → With favorites**.
+- **Pinned pages stay reachable on a small screen:** below `lg` the tabs fold away, and the pin
+  button used to go with them. It now stays, and the manager lists each pinned page as a link
+  (with its current page marked), so tapping one goes there and closes the manager.
+  **Components/Pinned pages**.
+- **An optional search:** `search` adds a search button at the start of the right-hand cluster.
+  It opens a panel with one field and its suggestions, and opens from ⌘K (Ctrl+K elsewhere)
+  from anywhere on the page. The host owns the query and the results (`query`,
+  `onQueryChange`, `groups`); picking an item closes the panel before its `onSelect` runs.
+  `label`, `placeholder` and `empty` set the wording, `onClose` reports a close, and
+  `shortcut` changes the key (`null` for none). Leave `search` out and there is no button and
+  no shortcut. The app shell's search is now this, fed with the tenant's pages and actions.
+  **Components/Top bar → With search**.
+- **The logo folds on a small screen:** below `md` (768px) the bar shows the mark alone, with
+  tighter margins; the link keeps "Acme, go to Home" as its name. It folded at `sm` before,
+  and the app shell hid the whole logo with a class on the bar; that class is gone, so the
+  mark now shows on a phone. **Components/Top bar → Compact**.
+- **For forks:** see **v1.17.0 to v1.18.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.17.0 — 2026-12-15
+
+- **A notice for the whole platform:** `PlatformBanner` runs edge to edge above the top bar, one
+  line tall, for a release, a maintenance window, an incident or the all-clear. Give it a `tone`, a
+  `label` that names the kind in words, the message, a `when` and one `action`: a link, which can
+  open a new tab, or a button. Add `onDismiss` for a × and leave it off for an incident. `info` is
+  the one tone with glass; the others are flat, and in dark mode every tone is a tint of the panel
+  with an edge along the bottom. It holds no copy and no clock, and the host remembers who closed
+  it. **Components/Platform banner**.
+- **A four-point sparkle:** `SparklesIcon`, for something new. `SparkleIcon`, the burst of rays,
+  is unchanged. **Primitives/Icons**.
+- **A smaller button:** `Button`, `ButtonLink` and `AdaptiveButton` take `size="xs"`, 28px, for a
+  strip that is itself one line tall. **Primitives/Button**.
+- **A × on a solid colour:** `IconButton` takes `inverse`, white in light mode and the usual ghost
+  in dark. **Primitives/IconButton**.
+- **One glyph, one role and one × for every notice:** `Alert`, `Notice` and the new banner share
+  the glyph of each tone, the `alert` or `status` role it is announced with, the tag that names a
+  state and the dismiss button. They look and sound as they did. **Primitives/Alert**,
+  **Notice**.
+- **For forks:** see **v1.16.0 to v1.17.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.16.0 — 2026-12-15
+
+- **A footer for the platform's pages:** `Footer` holds the small print, three or four help and
+  policy links, and the UI's and the API's builds. Give it `copyright` and `appName`; "All rights
+  reserved." is built in (`rights` words it, or `false` leaves it out). A link with a `modal` opens
+  a dialog in place, so **Support** can open its FAQs without leaving the page. Admin-only links,
+  such as **Status**, are the host's to add or leave out. **Components/Footer**.
+- **Compact on a smaller laptop or a tablet:** `density="auto"` is one row at or under
+  `compactMaxWidth` (1366px by default), with the mark, the small print, the builds and the links;
+  wider, it is two rows with the name and a hairline over the builds. `full` and `compact` fix it.
+- **Make it yours:** `tone` (navy `brand`, or `quiet`), `glass`, `mark` (your logo in place of
+  the orb) with `markSize`, `align` (`start` or `center`), `columnClassName` (the page's column,
+  and it follows the Wide content width), `linkUnderline` and `showDivider`.
+  **Components/Footer**.
+- **A link that opens a new tab stays out of your router:** a click on a link with
+  `target="_blank"` (or any target but `_self`) is no longer handed to `onNavigate` or to
+  `NavigateProvider`, so the browser opens the tab. `followLink` does the same on your own anchors.
+  **Primitives/Link**.
+- **No visual change:** the top bar, the page band, the chat's thread header and the footer now
+  share one definition of the navy (`lib/navy.ts`).
+
+## v1.15.0 — 2026-12-15
+
+- **Show what was read but not cited:** mark a source `used: false` and the reference panel lists
+  it with the rest, with a dashed outline. The pills under the answer and **Copy with citations**
+  list the cited ones only. **Chat/Components/ReferencePanel**, **ChatMessage**.
+- **A filter for long lists:** give `filterMinSources` a number, on `ReferencePanel` or in the
+  widget's content, and a list with both kinds and at least that many sources gets a button after
+  the numbers: all, used only or not used only. Left out, or `null`, there is no button.
+  **Chat/Components/ReferencePanel**, **ChatWidget**.
+- **From your backend:** send these in the same `sources` event, each with a reference number of
+  its own. A source without `used` counts as used, so what you send today looks as it did. An
+  answer that cites none of them has no pills, so its panel can't be opened. **Docs / Contracts**.
+- **The same rule for your own lists:** `citedSources(sources)` and `isCited(source)` are exported
+  with the chat.
+- **Long reference lists:** the chosen number now stops clear of the fade at the end of the row,
+  and a three-digit number fits its box in the panel's header. **Chat/Components/ReferencePanel**.
+- **A menu of choices:** give each `MenuItem` `checked` and it reads as one of several, with a
+  tick on the current one. **Primitives/Menu**.
+- **Keyboard in the chat widget’s menus:** inside a shadow root, Down went back to the first item
+  every time, and closing a popover by choosing in it dropped focus. A menu now steps on from the
+  item that has focus, and focus returns to the button. **Primitives/Menu**, **Popover**,
+  **ChatWidget**.
+- **For forks:** see **v1.14.0 to v1.15.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.14.0 — 2026-12-15
+
+- **The pages around a session:** `SignInErrorScreen`, `SignedOutScreen` and `SigningOutScreen`
+  are whole pages that keep a top bar. A visitor who is signed out has a bar with only the logo and
+  **Sign in**; while signing out, your own `TopBar` stays, inert and dimmed. Each moves focus to
+  its title and takes your words in `labels`. **Components/SessionScreens**.
+- **A content area that failed:** `LoadError` takes `size="page"`, with a page heading, larger
+  buttons and the raw error in `details`, folded away with a button that copies it. The default,
+  `panel`, is unchanged. **Components/Load error**.
+- **One thing to say on an empty page:** `StatusScreen` is what both are built on, for your own.
+  **Components/StatusScreen**.
+- **The orange line on its own:** `ProgressLine` is the light of the table's loading lines, for
+  anything under way. **Primitives/ProgressLine**.
+- **For forks:** see **v1.13.1 to v1.14.0** in `UPGRADING.md`.
+
+## v1.13.1 — 2026-12-14
+
+- **Browser tests no longer race a story’s own script:** `story.open` now waits for a story’s play
+  function to finish before the test starts. A test could take focus from under it and fail, which
+  the v1.10.2 change did not fully stop. No component changed. **Primitives/Accordion**,
+  **Chat/Components/Chat menu body**, **Chat/Components/RecentChatsPanel**.
+
+## v1.13.0 — 2026-12-14
+
+- **Send a thumb to your backend:** pass `onFeedback` to `Conversation`, `ChatMessage` or the
+  widget, and each press of a thumb hands you `{ serverId, vote, question, answer }`. `vote` is
+  `'up'`, `'down'`, or `null` when the reader takes it back; `answer` is as it arrived, `[n]`
+  numbers included. A thumb is not remembered, so a reloaded conversation shows neither pressed.
+  **Chat/Components/ChatMessage**, **Conversation**, **ChatWidget**.
+- **The answer's id on your backend:** `serverId` is `Message.serverId`. A responder sends it as a
+  `server-id` event as soon as it knows it, so an answer the reader stops has one too.
+  `createWsResponder` sends each response's `streamId`, so a server on that protocol needs no
+  change. A `ChatMessage` of your own takes the question as `question`; `Conversation` and the
+  widget fill it in. **Docs / Contracts**.
+- **For forks:** see **v1.12.0 to v1.13.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.12.0 — 2026-12-14
+
+- **Copy an answer with or without its citations:** on an answer that has sources, the copy button
+  now opens a menu of two. **Copy with citations** keeps the `[n]` numbers and lists the sources
+  under the answer, with a link for each that has one. **Copy without citations** takes the numbers
+  out and leaves the list off; numbers in code stay, and a sentence that uses one as a word, such
+  as "compare [3] and [5]", is left with a gap. An answer without sources, and a question, copy in
+  one press as before. **Chat/Components/ChatMessage**, **Conversation**, **ChatWidget**.
+- **Your words for it:** `messageLabels` takes `copyWithCitations`, `copyWithoutCitations` and
+  `copiedSourcesHeading`, the line above the copied list.
+- **A copy button with a choice:** `CopyMenuButton` takes `choices`, each a `label`, an optional
+  `hint` and the `text` it copies, and confirms as `CopyButton` does.
+  **Primitives/CopyMenuButton**.
+- **For forks:** see **v1.11.0 to v1.12.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.11.0 — 2026-12-14
+
+- **The palettes are Navy, Deep and Graphite:** the default palette is now named `navy` in its class,
+  its id and Storybook's toolbar, and the Classic palette is removed. A stored choice of `default`
+  shows Navy. See the upgrade guide: **Brand/Colour**, **Components/Settings**.
+- **A new palette, Indigo:** a violet blue, listed after Graphite. Unlike the first three it changes
+  light mode too, so the picker is now titled "Palette" (it was "Dark palette") and no longer says
+  light looks the same with each. Nothing changes until it is picked: **Brand/Colour**,
+  **Components/Settings**.
+- **Workflow lines follow the palette:** a graph's done and active lines were a fixed navy blue and
+  now come from the palette's ramp. Navy and Graphite look the same, Deep's are a little cooler and
+  Indigo's are violet: **Workflows/Components/Workflow canvas**,
+  **Workflows/Components/Flow blueprint**.
+- **A contrast test for every palette:** `npm run test:contrast` measures the text, control and
+  chart colour pairs of each palette a viewer can pick, in light and dark, and fails on any under
+  WCAG's bar. Four light chart colours, under 3:1 by design, are held where they are. CI runs it
+  beside the accessibility report, and a pair under its bar fails that job: **Brand/Colour**.
+
+## v1.10.4 — 2026-12-14
+
+- **Accessibility is now measured on every pull request:** `npm run test:a11y` opens every story in
+  light and dark mode and reports what the Accessibility panel finds under WCAG 2.0 and 2.1, levels A
+  and AA. CI runs it on pull requests and on `main`, and shows the counts in the run's summary. It
+  only reports: findings do not fail a run. It covers every module.
+- **Stories with paged chats finish on their chats:** five stories of **Chat/Components/Chat menu
+  body** and **Chat/Components/RecentChatsPanel** now wait for the first page, so the Accessibility
+  panel checks the list and not its placeholders.
+
+## v1.10.3 — 2026-12-14
+
+- **Secondary text is easier to read in light mode:** the secondary grey is darker (`#64727e` is now
+  `#5b6770`) in the Navy, Classic and Graphite palettes, as it already was in Deep. On tinted panels
+  the old grey fell short of the 4.5:1 contrast that WCAG AA asks of small text. Dark mode does not
+  change. It is `--ink-soft` wherever that is used: **Brand/Colour**.
+
+## v1.10.2 — 2026-12-14
+
+- **The accordion's browser test no longer fails on a busy machine:** it now waits for the story
+  to finish its own clicks before it takes focus. No component changed. **Primitives/Accordion**.
+
+## v1.10.1 — 2026-12-14
+
+- **A little more room at the sides in Wide:** 4px more on each side. A page with a title band
+  keeps 16px (it was 12px), and the chat's thread and the box under it keep 24px (20px).
+  Standard does not change. **PageBand**, **PageSection**, **PageHeader**,
+  **Chat/Components/Conversation**.
+- **One file for Wide's measures:** `lib/columns` now also has `centredColumn`, which
+  `pageContainer`, `pageColumn` and the Overview start from, and `wideAnswer` and `wideBubble`,
+  which **Chat/Components/ChatMessage** uses. Nothing looks different for it.
+
+## v1.10.0 — 2026-12-13
+
+- **Content width, set once for every page:** Standard, which is as before, or Wide, which keeps
+  12px at the sides of a page in place of a centred column. The side menu stays as it is; only the
+  content's side margins go. It is in **Settings**, under Profile and look, which the account
+  menu's User settings opens from any page, and the chat has a button for it in its header.
+  **Components/Settings** (Content width, Content width button).
+- **What Wide does:** page columns lose their cap. The chat's thread and the box under it grow to
+  1760px with 20px at the sides; an answer's tables and charts take the column while its
+  paragraphs, lists, quotes and headings stop at 880px, and a question's bubble at 720px. The box
+  a new chat or the Overview opens with grows to 924px. Below 1024px there is little margin to
+  give back, so the chat's button is not drawn and Settings says so. The run canvas fills the
+  window already and does not change. **PageBand**, **PageSection**, **PageHeader**,
+  **Chat/Components/Conversation**.
+- **For your own pages:** `useContentWidth({ storageKey })` keeps the choice and sets
+  `data-content-width="wide"` on `<html>`; `brand/head.html` sets it before the first paint.
+  Add `wideColumn` to a centred column of your own, or use `pageContainer`, `threadColumn` and
+  `wideAsk`. `ContentWidthPicker` is the choice for a settings dialog, `ContentWidthToggle` the
+  button for a page, and `WidenIcon` and `NarrowIcon` are their icons. The widget's shadow root
+  does not see the attribute, so an embedded chat keeps its width.
+- **For forks:** see **v1.9.4 to v1.10.0** in `UPGRADING.md` for what a copy needs.
+
+## v1.9.4 — 2026-12-10
+
+- **Axis titles on every chart with axes:** a heatmap, bars, lines and areas can name their axes,
+  as a scatter plot could. In a ```chart fence, `"x": { "title": "Week" }` and
+  `"y": { "title": "Tickets closed" }`; either can be left out. The y title stands up the left
+  side and reads bottom to top, centred along the plot; the x title is centred under the labels.
+  `ColumnChart`, `LineChart` and `Heatmap` take them as `xTitle` and `yTitle`. A list of bars on
+  its side (`"horizontal": true`) and a pie have no axes, so they draw none, and an axis that is
+  not `{ "title": "text" }` shows the fence as source, as any other value of the wrong kind
+  does. The sample charts in **Chat/Charts** and the ChartBlock stories now name theirs.
+  **ChartBlock**, **Components/Column chart**, **Line chart**, **Heatmap**.
+- **The scatter plot's y title is up the side:** it was a line above the plot, away from the
+  axis it names. It now stands up the left side like the others, reading bottom to top, and a
+  title longer than the plot is cut short with an ellipsis. The plot is inset 20px for it.
+  **ScatterChart**.
+- **Titles are centred over the chart:** a `ChartBlock` title sat at the start. It is now
+  centred over the chart, and `titleAlign` (`'start'`, `'center'` or `'end'`) sets where. A chat
+  takes it through `chart={{ titleAlign: 'start' }}` on `Conversation`, `ChatMessage` and
+  `Markdown`. The table view's caption stays where it was. **ChartBlock**,
+  **Chat/Components/Conversation**.
+- **Axis labels fit their room:** a y label was set in a column 30px or 40px wide, so a wide one
+  such as `$25,000` ran into the plot. The plot now stands right of the widest y label, with 6px
+  between (the 30px or 40px is the least), and the label never wraps. The x labels are thinned
+  to fit by their widest, which the scatter plot did not do; and the labels at the ends no longer
+  run past the chart: a scatter plot insets for half its widest x label, a heatmap's last label
+  and a bar's are set flush with the right edge. A chart with no key over it keeps 8px above its
+  plot, so its top y label is not cut off by the frame. Checked from 120px to 420px wide.
+  **Components/Column chart**, **Line chart**, **ScatterChart**, **Heatmap** and **ChartKit**
+  (**Wide axis labels** shows every chart at three widths).
+- **For the kit:** `ChartKit` exports `XAxisTitle`, `YAxisTitle` and `Y_TITLE_ROOM` for a chart
+  that draws its own axes, `useAxisGutter` and `AXIS_GAP` for the room a y axis's labels take,
+  and `flushPitch` for thinning labels whose last one is set flush. `LabelProbe` takes
+  `className`, for labels drawn in `tabular-nums`.
+- **For forks:** see **v1.9.3 to v1.9.4** in `UPGRADING.md` for what a copy needs.
+
+## v1.9.3 — 2026-12-10
+
+- **Download a chart as a PNG:** a button beside Copy, at the top right of the chart's frame,
+  saves what the chart shows as a PNG: its title, key and drawing, at twice their size, on the
+  frame's own surface, in the current theme and the page's font. The file is named for the
+  chart's title. `ChartBlock` has it on every drawn chart (heatmap, bar and stacked bar, bar with
+  a line, horizontal bar, line, area and stacked area, pie, donut and scatter); `download={false}`
+  leaves it out and a string names the file. It waits while Table or Source is showing, says
+  "Downloaded" when the file is saved (spoken as well as drawn), and says so if the picture could
+  not be made. `SourceFigure` takes `download` (a file name) too, so a Mermaid diagram can opt
+  in. The picture is drawn in the browser with no new dependency and nothing is sent anywhere. It
+  draws only HTML and SVG, so a `<canvas>`, `<video>` or cross-origin image inside a figure would
+  be missing, and the page's web fonts are embedded when they can be fetched (the system font
+  stands in when not). **Components/ChartBlock** (WithoutDownload, HostTakesThePicture) and
+  **Components/SourceFigure** (Downloadable).
+- **Download on a card:** `Card` takes `download`, a file name that puts the same button in the
+  header and saves the whole card (title, description and content) as a PNG, with the card's rounded
+  corners. The card's own controls (the button, `headerAction`, the actions menu, the drag handle)
+  are left out of the picture, as is anything marked `data-export-skip`. `downloadLabel`,
+  `downloadedLabel` and `downloadFailedLabel` set its words, `downloadDisabled` keeps it visible
+  but off, and `download={false}` is no button. The Insights page's chart cards (Questions per
+  day or hour, Top topics, Scores over time, Low-scoring answers by source, Rated helpful over
+  time, Ratings, Why answers weren't helpful, Errors by day or hour) and the Overview's Answer
+  quality chart have it; the "hover for…" hints on three cards are left out of their pictures.
+  **Primitives/Card** (Downloadable), **Recipes/Insights**, **Recipes/Overview**.
+- **A button of its own:** `DownloadButton` (new, exported from the package root) is the button
+  on its own, for a surface that is not a card or a figure. `target` is a ref, or a function that
+  finds the element from the button, and `name` is the file's name. The picture goes on the first
+  solid background at or above the element, or on `background`. **Primitives/DownloadButton**.
+- **The host controls the download:** the button, `Card`, `SourceFigure` and `ChartBlock` take
+  `onDownload(file, { name, fileName, target })`, called with the PNG once it is made and before it
+  is saved. Return nothing and the browser saves it as usual; return `false` and it does not, so the
+  host can upload it, show it or copy it (the button goes quietly back to rest); return a promise
+  and the button waits for it, and a rejection counts as a failure. `onDownloadError(error)` hears
+  of a failure. `downloadScale` (default 2), `downloadBackground` (a CSS colour or a function that
+  picks one; `'transparent'` keeps it transparent) and `downloadExclude(el)` change how the
+  picture is drawn. `DownloadHooks`, `DownloadControls`, `DownloadDetails` and
+  `DownloadButtonProps` are exported types.
+- **Chart controls in chat:** `Conversation`, `ChatMessage` and `Markdown` take `chart`
+  (`MarkdownChartOptions`): `labels`, `download`, `onDownload` and the rest, passed to each chart
+  an answer draws. Chart wording could not be set from a chat before. **Chat/Components/Conversation**.
+- **Column hover areas match the bars:** a column answered the pointer over its whole slot, down
+  to the top of the plot, so the empty room above a short column and the gap between two showed a
+  tooltip for nothing. The hover target is now the column as drawn, from its foot up to its top (or
+  up to the line's point, when a line is over it higher than the bar), and a column of nothing or a
+  sliver keeps a 24px target at its foot (WCAG 2.5.8). `data-column` sits on that target, and the
+  tooltip hangs off its top. **Components/Column chart**.
+- **Scatter dots:** a dot's hover target is round, as the dot is, where it was its square box.
+  **Components/ScatterChart**.
+- **Room around chart titles:** a scatter's y title stood against its top tick label (0px) and now
+  has 8px; its x title has 12px to the tick labels, from 8px; and a `ChartBlock` title has 16px
+  above the chart, from 12px, so it no longer crowds the top tick label. **ScatterChart** and
+  **ChartBlock**.
+- **For forks:** see **v1.9.2 to v1.9.3** in `UPGRADING.md` for what a copy needs.
+
+## v1.9.2 — 2026-12-09
+
+- **Chart text on the label size:** the charts' small text (axis labels, the compact key, a
+  pie's "Total", heatmap row and column labels, a scatter's axis titles) is now `text-label`
+  (`--font-label`, 0.6875rem) in place of a fixed `text-[11px]`. At a 16px root it is the same
+  11px, and it follows the root font size like the rest of the type scale. Chart text is never
+  smaller than 11px. **Components/Column chart**, **Line chart**, **ScatterChart**,
+  **Heatmap**, **PieChart** and **ChartKit** draw as before.
+- **Insights:** the "Last six runs" chart in a suite's row had value and date labels at 10.5px.
+  They are 11px now, on the same token, so no chart text on the page is under 11px.
+  **Recipes/Insights**.
+- **For forks:** see **v1.9.1 to v1.9.2** in `UPGRADING.md` for the one thing that now draws
+  differently.
+
+## v1.9.1 — 2026-12-09
+
+- **Loading a past conversation:** `Conversation` takes `loading`. While it is true the thread
+  shows `ConversationSkeleton` (two turns of placeholders, announced as "Loading the
+  conversation…", or `loadingLabel`) in place of `messages` and in place of the greeting, which
+  an empty list would otherwise bring up and then replace. The composer is docked from the
+  start, so nothing moves when the messages arrive. It takes a draft but holds its send until
+  `loading` ends: `QueuedComposer` takes `disabled` for this, handed on to the `Composer`.
+  `ConversationSkeleton` is exported from `ai-platform-lib/chat` for a host that lays out its
+  own thread. The recipe's Chat page takes `loading` too. **Chat/Components/Conversation** shows
+  it (Loading, LoadingOverEarlierMessages, LoadingWithLabel, OpensAPastConversation) and
+  **Recipes/Chat** has a LoadingConversation story.
+- **Recent chats that grow:** `RecentChatsPanel` takes `paging`, and the chat menu's Recent list
+  takes `recentPaging` (also on `ChatMenuBody`). With it the list shows placeholder rows while
+  the first page loads, asks for the next page as the reader scrolls to the end (a button stands
+  by for one who would rather press it), and says "Could not load more." with "Try again" when
+  a page fails. In the menu, Recent lists every chat loaded so far in a box that scrolls instead
+  of stopping at six, and its count reads "10+" while more is waiting. Left out, both lists are
+  as they were, with one change: `RecentChatsPanel` with no chats and nothing on the way now
+  says "No recent chats yet." where it drew nothing. `emptyLabel` sets the words, and an empty
+  string brings the blank back. **Chat/Components/RecentChatsPanel** and
+  **Chat/Components/Chat menu body** show every state.
+- **One prop for a list that grows:** `ListPaging` (exported from the package root) is
+  `LoadMore`'s own props, all optional, plus `loadingLabel`. `useInfinitePages` now returns it
+  as `paging`, so a host with that hook writes `paging={paging}` for the panel or
+  `recentPaging={paging}` for the menu, and nothing else. A host with its own fetching fills in
+  the same names. Paging is on once `onLoadMore` is given. `docs/Contracts.mdx` shows it.
+- **Tests:** unit tests for the skeleton, `Conversation`'s loading, the composer's `disabled`,
+  both lists and the hook's `paging`; e2e tests for each state; `tests/public-api.test.tsx`
+  imports only from the package entry points and drives the hook into the panel and the menu,
+  so a missing export fails there. The unit-test glob now also covers `.tsx` files in `tests/`.
+- **For forks:** see **v1.9.0 to v1.9.1** in `UPGRADING.md` for the one thing that now draws
+  differently.
+
+## v1.9.0 — 2026-12-09
+
+- **Citations label:** an optional line above the sources under an answer. `SourceStrip`
+  takes it as `label`, off unless you ask: left out, the strip is the bare row of pills it
+  was, in the same markup. Pass an object to show one, every field optional. `text` is shown
+  exactly as passed (`Sources:`, `References`, a translation, or any node; the punctuation is
+  yours) and reads "Citations:" when left out, so `{}` is enough. `icon` adds one before it:
+  `true` for the library's `DocumentIcon`, which scales with `size`, or an icon of your own,
+  drawn at the size you give it. `bold` sets 700 in place of 600, and `size` is `'sm'`,
+  `'md'` or `'lg'` (`md` is 12px, 11px in the compact density). A label also names the group
+  for a screen reader. `null`, `false` or empty `text` leaves the row out. `ChatMessage` and
+  `Conversation` take it as `sourcesLabel`. New `DocumentIcon`. **Chat/Components/SourceStrip**
+  and **ChatMessage** show it.
+- **Thinking wording:** the reasoning toggle's words are `thinkingLabels` on `ChatMessage` and
+  `Conversation` (`labels` on `ThinkingBlock`): `thinking`, `thought` (words, or a function of
+  the seconds it took) and `paused`. One left out, or empty, keeps the library wording.
+- **A reply that is waiting says so:** the first start or thinking event of a turn can take
+  ten seconds, and the orb alone does not say anything. A new `PendingLine` shows a
+  shimmering line under the orb after 200 ms: "Working on it…", then "Still working on
+  it…" at 5 s and "This is taking longer than usual…" at 10 s. `pendingLabel` on
+  `ChatMessage` and `Conversation` is a string (the same words throughout), a list of
+  `{ after, text }` steps (`after` in seconds, `text` any node, in any order), or `null` /
+  `false` to show nothing. The line holds its space from the first moment and is set as the
+  reasoning toggle is, so when reasoning starts the toggle takes over where the words stood
+  and nothing moves. `ChatMessage` shows it while `awaiting` is true (left out, while the
+  message's `thinkingActive` is); `Conversation` and the chat widget set `awaiting` from
+  `busy` and the last message, since a feature gate that turns reasoning off also removes
+  `thinkingActive`. **Chat/Components/PendingLine** shows it.
+- **Wording around the thread:** more of the English text in a conversation can be replaced,
+  each a `labels`-style object where a field left out keeps the library wording. On
+  `ChatMessage` and `Conversation`: `messageLabels` (the "Stopped" note; the names and
+  tooltips of copy, regenerate and the thumbs; the citation tip, a function of the first
+  source's number), `toolLabels` (`running(name)`, `input`, `output`) and `traceLabels` (the
+  headlines for an answered, stopped and failed turn, the recovered tag and its note, the
+  token count, the failure verdict and Retry; those with a time are handed it written, as
+  `4.2s`). On `Conversation`: `composerLabels` (the empty box's `placeholder`,
+  `queuePlaceholder` and `listeningPlaceholder`; `labels` on `Composer` and `QueuedComposer`)
+  and `suggestionsLabels` (one `heading` for the empty page, the sparkle menu and
+  suggest-as-you-type, then the menu's `menuName`, `menuHint` and `menuEmpty`;
+  `suggestionsLabels` on `Composer`, `labels` on `SuggestionsMenu` and `SuggestedQuestions`,
+  `heading` on `useTypeahead`). `createWsResponder` takes `{ unreachableMessage }`, a string
+  or a function of the address, for the line shown when the socket cannot be reached.
+  **Chat/Components/Conversation** shows them together.
+- **Placeholder on the opening page:** `Conversation` hands the empty composer its typing
+  suggestion only when there is one to type. A suggestion typed into the box takes the
+  placeholder's place, so with none the box used to show no words at all.
+- **Tests:** unit, story and e2e tests for each of these; coverage floor for functions up
+  from 91 to 92.
+- **For forks:** see **v1.8.1 to v1.9.0** in `UPGRADING.md` for the waiting line and the
+  opening page's placeholder.
+
+## v1.8.1 — 2026-12-08
+
+- **Popover:** a panel takes focus when it opens, so the tenant switcher, account menu,
+  notifications, favorites, pinned pages, range picker, source picker and the DataGrid and
+  DataTable menus can be used from the keyboard alone. Focus goes to a child marked
+  `autoFocus`, else the first control, else the panel. Tab past the last control closes the
+  panel and carries on past its button; Shift+Tab from the first control closes it and stops
+  on the button; a panel that closes while it holds focus (a choice made in it) gives focus
+  back to its button. Before, Enter opened the panel but Tab went on through the page and
+  only reached the panel after everything else. Escape and Tab-out now also return focus into
+  an anchor that is only a wrapper, such as the range picker's.
+- **Tests:** `story.open` waits until the story has drawn, not only until Storybook marks the
+  page, so the e2e tests that count elements or press Tab pass against the Storybook dev
+  server as they do against the build. A DataTable sort-arrow test no longer reads a colour
+  mid-transition. A new top bar test walks the bar by Tab and switches tenant from the
+  keyboard.
+- **For forks:** see **v1.8.0 to v1.8.1** in `UPGRADING.md` for the changed `Popover` focus.
+
+## v1.8.0 — 2026-12-08
+
+- **Charts in chat, without a UI protocol:** charts are plain fences in an answer's Markdown,
+  so any model that writes Markdown can send one. A new ` ```chart ` fence holds one JSON
+  object with a `type`, drawn by the library's own charts: `"heatmap"` (`rows`, `columns`,
+  `values[row][column]`), `"column"` or `"bar"` (`labels`, then `values`, or up to six
+  `series` that stack; an optional `line` over the bars on the same axis; or
+  `"horizontal": true` for one series on its side), `"line"` (`labels`, then `values` or
+  up to three `series`, and an optional `domain`), `"area"` (like a line: one shaded, or
+  up to six that stack), `"pie"` or `"donut"` (`labels` and `values`) and `"scatter"`
+  (`points` of `x`, `y` and an optional `label`, or up to three `series` of them, with an
+  optional `title` and `unit` for each axis). Each takes an optional `title`, and all but
+  the scatter plot a `unit`. A ` ```mermaid ` XY chart still draws, as a plain picture.
+  **Chat/Charts** shows each one as it sits in an answer.
+- **JSON in chat:** a ` ```json ` fence in an answer shows in a read-only `CodeEditor`:
+  keys, strings and numbers coloured, line numbers, Find, and a copy button in its header.
+  It isn't checked for errors, since an answer may show an excerpt, and a long one scrolls
+  inside the block. Other languages stay a plain code block.
+- **`ChartBlock`:** draws a ` ```chart ` fence in the diagram block's frame, with
+  Table and Source views and a copy button. It holds a placeholder until the fence closes.
+  Bars and lines get tidy gridlines, a tooltip with the unit, and a key once there are two
+  series: stacked bars and areas in the series colours, lines by their dash. Source that
+  would draw a wrong chart — a row shorter than its labels, a bar or area below zero, a line
+  outside its `domain`, a pie part named twice, a point missing a number, more series than
+  the chart tells apart (three lines or scatter series, six layers of a stack) — is shown
+  as source, with one plain sentence. Source with nothing to draw keeps its frame and says
+  so, in the chart's place and the table's. New labels: `other` names a pie's folded parts,
+  `empty` the empty state.
+- **`PieChart`:** one whole split into its parts, as a pie or a donut with the total in the
+  middle. Largest first, clockwise from the top, each in the next series colour with a
+  hairline gap between slices; past six, the smallest fold into a grey
+  "Other". A key gives each part's amount and share, each slice has a tooltip, and the
+  arrow keys step through them.
+- **`ScatterChart`:** two measures of the same things, one dot a thing, on two numeric axes
+  with optional titles. Up to three series, each in its own series colour and shape
+  (circle, square, diamond), keyed once there are two. Each dot is a 24px target with a
+  tooltip naming it and giving both values; the arrow keys step through the points from
+  left to right.
+- **`LineChart` stacked:** optional `stacked` piles the series into bands from zero, each
+  in its own `color` or the next series colour, with a hairline gap between them. The
+  read-out lists them top down and adds their total (`totalLabel`).
+- **Series colours:** ten categorical colours, `--color-series-1` to `-10`, each stepped
+  for light and for dark, in a fixed order checked for colour-blind readers (every
+  adjacent pair, on white, navy and graphite), and `--color-series-other`, a grey for what
+  is left over. A brand sets `--series-1` to `-10` and `--series-other` to change them.
+  `ColumnChart` stacks and `LineChart` stacks take them by default. `BarList`'s and
+  `SplitBar`'s rest rows use the Other grey, which, unlike the line colour they used
+  before, is still visible in dark mode.
+- **`ChartKit`:** the pieces every chart is built from, so they look and behave alike:
+  `SERIES_COLORS` and `seriesColor(k)`, `OTHER_COLOR`, `Swatch` (a block, dot, diamond or
+  dashed line), `ChartKey`, `TipTitle` and `TipRow` for tooltips, `ChartEmpty`, `ChartLive`
+  (the spoken tooltip), `GapMask` (a real gap between touching slices or bands, which
+  shows whatever the chart sits on), and `stepThrough` for arrow keys. Gaps and rings that
+  must be painted use `--color-chart-surface`, which a frame with its own background can
+  set; the chart block's figure does. Also `useBox` (an element's measured size),
+  `useLabelStep` with `LabelProbe` (labels thinned to fit, once the heatmap's own), and
+  `drawnHeight`.
+- **Charts that fill their parent:** `ColumnChart`, `LineChart` and `ScatterChart` take
+  `height="fill"`, and `PieChart` `size="fill"`. The plot grows into whatever the parent's
+  height leaves after the key and the labels, and is drawn to it, so a dashboard tile or a
+  grid row sets a chart's height instead of a number. The parent needs a height of its
+  own; a filled plot is never shorter than 96px. A filled pie is the biggest its box
+  holds beside its key, and puts the key underneath in a box narrower than 28rem.
+  ChartKit's Fill story is a dashboard with sliders for its tiles' height and width.
+- **Charts on tablets:** a tap shows a mark's tooltip and leaves it up when the finger
+  lifts, since a tablet has no hover; the next tap moves it, and a tap outside the chart
+  puts it away. A finger drawn sideways along a `LineChart` reads along it, while up and
+  down still scroll the page. Every chart is tested at 1024×768, 768×1024 and a small
+  tablet's 600×960, for labels that run together or past the chart, and by touch.
+- **Compact charts:** a chart narrower than 24rem (a small tablet's column, a split view, a
+  narrow tile) or inside a compact UI (`UiSizeProvider value="compact"`, as the chat widget
+  sets) draws compact: shorter when it is given no height (`ColumnChart` 128px,
+  `LineChart` 140, `ScatterChart` 176, a pie 136, heatmap cells 20), with its columns, key
+  and pie closer together and the chart block's padding tighter. No text gets smaller than
+  11px. Given a height, a chart keeps it.
+- **Chart labels thinned to fit:** `ColumnChart` and `LineChart` measure their labels as
+  the heatmap does and leave some out, keeping the last, when they would run together in
+  a narrow chart. Before, seven or fewer were all written however narrow the chart. A
+  column chart's last label, if wider than its column, now ends at the chart's edge
+  rather than past it.
+- **Empty states:** every chart — `ColumnChart`, `LineChart`, `Heatmap`, `PieChart`,
+  `ScatterChart`, `BarList`, `SplitBar` — shows an empty state when it has nothing to draw:
+  the chart's height kept, its name kept for a screen reader, and one sentence, `No data to
+show` unless given its own `empty`.
+- **`Heatmap`:** a grid shaded in one hue, darker for more in light mode and brighter in
+  dark. A scale names its two ends; `domain` pins them. A missing cell is an empty outline,
+  each cell has a tooltip that stays inside the chart, and the arrow keys move between
+  cells.
+- **`SourceFigure`:** the figure `MermaidBlock` and `ChartBlock` now share — caption, copy
+  button, Source and other views, a fixed-size placeholder while pending, and one plain
+  sentence with the source when it fails. A host can put its own fence in one.
+- **Charts share their tooltip:** `ColumnChart` and `Heatmap` take hover, keyboard stepping
+  and the in-bounds tooltip from one hook, and `LineChart` draws the same tooltip box.
+  Nothing a reader sees changes.
+- **`ColumnChart` axis:** optional `ticks` (gridlines from zero; the last is the top) and
+  `format` (how the axis writes them). A stacked tooltip groups its digits.
+- **`ColumnChart` line:** optional `line` (a `LineSeries`) draws a line over the columns on
+  the same axis, a point over the middle of each, in `--color-ink-strong` unless it has a
+  `color`, with a ring of the surface where it crosses a column. It joins the key, the axis
+  and the default stacked tooltip, and a marker shows its point for the column in focus.
+  Single columns take a `name` for the key. ChartKit's `DASH` holds the dash patterns.
+- **`LineChart` read-out:** optional `readout`, for a tooltip that says more than the axis,
+  such as the unit.
+- **`LineChart` line colours:** a series takes an optional `color` (any CSS colour; the
+  accent by default) for its line, markers and key, and `LineKey` takes one too. In a
+  ` ```chart ` fence a line can ask for `"color": "green"` (a target) or `"red"` (a limit),
+  drawn in the theme's success or danger colour; it keeps its dash, so colour is never the
+  only difference.
+- **`MermaidBlock` stories:** class, state and entity relationship diagrams, the four XY
+  chart forms, and a pie chart, which it can't draw, shown as source.
+- **Simulated chat:** asking for a chart, graph or heatmap plays an answer with a heatmap
+  and two lines, both ` ```chart ` fences.
+- **`DataGrid` search shortcut:** `searchShortcut` (default `mod+k`) sets the key that jumps
+  to the search box, and its badge says it for the platform in use: ⌘K on a Mac, Ctrl+K on
+  Windows and Linux. `/` is a slash on its own, ignored while someone types in a field, and
+  `false` turns the shortcut and badge off. `Omnibox`'s `shortcut` reads the same syntax (a
+  lone letter still means ⌘/Ctrl with it) and announces itself with `aria-keyshortcuts`.
+  `parseShortcut`, `matchesShortcut`, `shortcutLabel` and `shortcutAria` are public, for a
+  host drawing its own badge.
+
+## v1.7.0 — 2026-12-06
+
+- **DataTable and DataGrid loading:** `loading` with rows already on screen is now a refresh.
+  The rows stay as they are, unblurred and in place, while two orange lines run left to right:
+  one under the header, one under the last row. The footer dims and the table is `aria-busy`.
+  With no rows yet (the first load, or a retry after an error) skeleton rows still stand in.
+  Pass `rows={[]}` while the first page loads. The lines sit on the table's own borders, so
+  nothing shifts, and with reduced motion they are lit evenly instead of travelling.
+- **Query libraries and React 19:** `rows={data?.rows ?? []}` with `loading={isFetching}` and
+  TanStack Query's `placeholderData: keepPreviousData` gives placeholders on the first load and
+  the lines between pages; `loading={isPending}` from `useTransition` does the same. Both are in
+  the DataTable README.
+- **Stories:** DataTable has `Refreshing` and `RefreshingDark`, and `Loading` is the first load.
+  The DataGrid States story gains a Refreshing state.
+- **Tokens:** `--loading-line` and `--loading-line-hi` (light and dark), the Tailwind colours
+  `loading-line` and `loading-line-hi`, and the `comet` keyframes behind `animate-comet`.
+- **For forks:** see **v1.6.0 to v1.7.0** in `UPGRADING.md` for the changed `loading` behaviour
+  and the tokens to copy.
+
+## v1.6.0 — 2026-12-04
+
+- **Toast notifications:** Sonner powers the `Toaster` and `toast` API, with
+  async states, actions, status colors, density and icon-alignment options.
+- **Breaking change:** `Toast`, `ToastProps` and `useToast` have been removed.
+  Existing callers must migrate to `Toaster` and `toast`; see **v1.5.2 to
+  v1.6.0** in `UPGRADING.md` for setup, positioning and replacement examples.
+
+## v1.5.2 — 2026-12-03
+
+- **Tests:** the default Vitest timeout is 30 seconds, allowing the Storybook
+  development-refresh integration check to finish on shared CI runners.
+
+## v1.5.1 — 2026-12-03
+
+- **Glass bands:** the gradient starts in the top bar's colour and lifts gently
+  toward the bottom. Dark palettes use a more restrained lift. The amounts can
+  be changed with `--glass-band-lift-light` and `--glass-band-lift-dark`.
+- **`PageBand`:** slow waves of dots rise from both bottom corners by default,
+  leaving the center quiet; they stand still when reduced motion is requested.
+  `glass="corner"` and `glass="pool"` retain the earlier effects. Overview and
+  workflow run bands use the waves as well.
+- **Overview:** the visible Workflows tab is shortened to “Flows”; its
+  accessible name, destination and underlying value remain Workflows.
+- **For forks:** see **v1.5.0 to v1.5.1** in `UPGRADING.md` for the changed
+  default, tokens and folders to copy.
+
+## v1.5.0 — 2026-12-02
+
+- **Recipes / Overview:** full-width search suggestions stay above the content.
+  Chat starts with recent conversations; Ingestion shows document uploads and
+  data tables; Chat Config manages RAG settings and prompt templates; Workflows
+  supports creating, inspecting and editing definitions; Evals connects test
+  cases, suites and runs with draft generation and review.
+- **Recipes / App shell:** working page search, paged notifications and two
+  favorites per tenant, remembered across visits. The account label is Tenant
+  User.
+- **Workflow run:** retry and loading views use the shared glass band.
+- **Component additions:** `Omnibox` takes `autoFocus` and `menuPlacement`;
+  `TenantSwitcher` takes `compactOnMobile`; `TopBar` takes `onNavigate`.
+- **Development:** jsdom is updated to 31.0.1, with 67 new unit tests covering
+  navigation, persistence, configuration, evaluations and workflow controls.
+- **For forks:** no exports or props were removed. See **v1.4.0 to v1.5.0** in
+  `UPGRADING.md` for the new options and recipe behavior.
+
+## v1.4.0 — 2026-12-02
+
+This release includes the glass band changes described below, since v1.3.0.
+
+- **`PageBand`:** the glass gradient and pulsing dots are the default;
+  `glass="pool"` follows the pointer, and `glass={false}` keeps the flat band.
+- **New exports:** `GlassDots`, `glassBand`, `glassBlue` and `useGlassLight`.
+  Primary buttons and the Composer’s send controls use the same treatment in
+  light mode; `TopBar` has a white divider in both modes.
+- **CI:** every push now checks types, lint and formatting alongside unit tests
+  and coverage.
+- **For forks:** no exports or props were removed. See **v1.3.0 to v1.4.0** in
+  `UPGRADING.md` for the visual defaults and folders to copy.
 
 ## 2026-12-02 — PageBand: the glass band
 

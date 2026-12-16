@@ -1,5 +1,7 @@
 import {
   AnswerPreview,
+  ContentWidthPicker,
+  ConversationMapStylePicker,
   FeatureToggles,
   HighlightPicker,
   PalettePicker,
@@ -14,6 +16,10 @@ import { DEMO_APPEARANCE, DEMO_CATALOGUE, useDemoFeatures } from './settings-sta
 
 /** The dialog's sections. `features` is there on the chat page only. */
 export type DemoSettingsSection = 'look' | 'features'
+
+/** The catalogue in two parts, so the map's style can sit between them. */
+const LONG_CHAT = DEMO_CATALOGUE.filter((section) => section.id === 'long')
+const TURN_FEATURES = DEMO_CATALOGUE.filter((section) => section.id !== 'long')
 
 /**
  * The demo's Settings: one dialog for the viewer's profile and look, and for
@@ -60,7 +66,7 @@ export function DemoSettingsDialog({
           id: 'look',
           label: 'Profile and look',
           icon: <UserIcon />,
-          description: 'Your profile and how the chat looks.',
+          description: 'Your profile and how the app looks.',
           reset: { label: 'Reset appearance', onReset: demo.resetAppearance },
           content: (
             <div className="divide-y divide-line *:py-5 *:first:pt-0 *:last:pb-0">
@@ -70,6 +76,7 @@ export function DemoSettingsDialog({
                 <ProfileCard {...DEMO_USER} manageHref="#account" />
               </div>
               <ThemeModePicker value={demo.themeMode} onChange={demo.setThemeMode} />
+              <ContentWidthPicker value={demo.contentWidth} onChange={demo.setContentWidth} />
               {DEMO_APPEARANCE.palette.show && (
                 <PalettePicker
                   options={SHIPPED_PALETTES}
@@ -103,11 +110,29 @@ export function DemoSettingsDialog({
                   // Beside each other once the pane is wide enough for both; the
                   // preview stays in view while the switches scroll.
                   <div className="grid gap-6 @min-[600px]:grid-cols-[minmax(0,1fr)_280px]">
-                    <FeatureToggles
-                      catalogue={DEMO_CATALOGUE}
-                      flags={demo.flags}
-                      onChange={demo.setFlag}
-                    />
+                    <div className="flex flex-col gap-4">
+                      {/* The map's style sits under its own switch, not at the end
+                          of the list, so turning it on shows what it opens. */}
+                      <FeatureToggles
+                        catalogue={LONG_CHAT}
+                        flags={demo.flags}
+                        onChange={demo.setFlag}
+                      />
+                      {demo.flags.map && (
+                        <ConversationMapStylePicker
+                          value={demo.mapStyle}
+                          onChange={demo.setMapStyle}
+                          description="Where the map goes, and how it opens."
+                        />
+                      )}
+                      <div className="border-t border-line pt-4">
+                        <FeatureToggles
+                          catalogue={TURN_FEATURES}
+                          flags={demo.flags}
+                          onChange={demo.setFlag}
+                        />
+                      </div>
+                    </div>
                     <AnswerPreview
                       className="self-start @min-[600px]:sticky @min-[600px]:top-0"
                       show={{

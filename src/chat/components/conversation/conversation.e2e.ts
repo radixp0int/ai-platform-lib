@@ -255,4 +255,161 @@ test.describe('Conversation over a simulated network', () => {
     await expect(page.getByRole('list', { name: 'Suggested follow-ups' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Stop response' })).toHaveCount(0)
   })
+
+  test('the wording around the thread is handed down from the Conversation', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--custom-wording')
+    await expect(page.getByText('You stopped this reply')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy answer' })).toBeAttached()
+    await expect(page.getByRole('textbox', { name: 'Message Acme' })).toHaveAttribute(
+      'placeholder',
+      'Ask about your contracts…',
+    )
+    await page.getByRole('button', { name: /^Suggested questions/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Popular questions' })).toBeVisible()
+  })
+
+  test('loading a past conversation shows placeholders, not the greeting', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--loading')
+    await expect(page.getByRole('status')).toHaveText('Loading the conversation…')
+    await expect(page.getByRole('heading', { name: /Good morning, Joe/ })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Suggested for today' })).toHaveCount(0)
+  })
+
+  test('while it loads the composer takes a draft and holds the send', async ({ story, page }) => {
+    await story.open('chat-components-conversation--loading')
+    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    await box.fill('is this the one with the invoices?')
+    await box.press('Enter')
+    await expect(box).toHaveValue('is this the one with the invoices?')
+    await expect(page.getByRole('button', { name: 'Send message' })).toBeDisabled()
+  })
+
+  test('the placeholders give way to the messages when loading ends', async ({ story, page }) => {
+    await page.clock.install()
+    await story.open('chat-components-conversation--opens-a-past-conversation')
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Loading the conversation…' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy response' })).toHaveCount(0)
+    await page.clock.runFor(1_800)
+    await expect(page.getByRole('button', { name: 'Copy response' })).toBeVisible()
+    await expect(page.getByText('Loading the conversation…')).toHaveCount(0)
+  })
+
+  test('the placeholders are as wide as the thread the messages will fill', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--loading')
+    const status = await page.getByRole('status').boundingBox()
+    expect(status!.width).toBeGreaterThan(600)
+    expect(status!.width).toBeLessThanOrEqual(768)
+  })
+})
+
+test.describe('Conversation map', () => {
+  const handle = (page: Page) => page.getByRole('button', { name: /Conversation map/ })
+  // What the thread has scrolled to: the map should move it, and follow it.
+  const top = (page: Page) =>
+    page.evaluate(() => document.querySelector<HTMLElement>('.overflow-y-auto')!.scrollTop)
+
+  test('the corner handle opens a miniature on hover, and a click keeps it open', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--map-hover-corner')
+    await expect(handle(page)).toBeVisible()
+    await expect(page.getByText('Click to keep open')).toHaveCount(0)
+    await handle(page).hover()
+    await expect(page.getByText('Click to keep open')).toBeVisible()
+    await handle(page).click()
+    await page.mouse.move(700, 400)
+    await expect(handle(page)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Minimize the conversation map' })).toBeVisible()
+  })
+
+  test('a kept-open map slides the chat over instead of covering it', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-hover-corner')
+    const answer = page.getByRole('button', { name: 'Copy response' }).last()
+    const before = (await answer.boundingBox())!
+    await handle(page).click()
+    await expect.poll(async () => (await answer.boundingBox())!.x).toBeLessThan(before.x - 40)
+    await page.keyboard.press('Escape')
+    await expect(handle(page)).toHaveAttribute('aria-pressed', 'false')
+    await expect.poll(async () => (await answer.boundingBox())!.x).toBeCloseTo(before.x, 0)
+  })
+
+  test('pressing the miniature scrolls the chat to that point', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-hover-corner')
+    await handle(page).click()
+    const before = await top(page)
+    const page_ = page.getByRole('group', { name: 'Conversation map' }).last()
+    const box = (await page_.boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.2)
+    await expect.poll(() => top(page)).toBeLessThan(before / 2)
+  })
+
+  test('the outline lists the questions, follows the thread, and jumps on click', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--map-outline')
+    const outline = page.getByRole('complementary', { name: 'In this chat' })
+    await expect(outline.getByRole('button')).toHaveCount(14 + 1)
+    // Opens at the latest message, so the last question is the one being read.
+    await expect(outline.locator('[aria-current="step"]')).toContainText('follow-up 2')
+    await outline.getByRole('button').nth(1).click()
+    await expect(outline.locator('[aria-current="step"]')).toContainText('What renews soon?')
+  })
+
+  test('the outline folds to a handle and comes back', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-outline')
+    await page.getByRole('button', { name: 'Minimize the outline' }).click()
+    await expect(page.getByRole('complementary', { name: 'In this chat' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Show the outline' }).click()
+    await expect(page.getByRole('complementary', { name: 'In this chat' })).toBeVisible()
+  })
+
+  test('the kept-open story starts with the map open and the chat made room for', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--map-hover-corner-kept-open')
+    await expect(handle(page)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Minimize the conversation map' })).toBeVisible()
+  })
+
+  test('the folded outline sits where the hover corner handle does', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-outline-folded')
+    await expect(page.getByRole('complementary', { name: 'In this chat' })).toHaveCount(0)
+    const folded = (await page.getByRole('button', { name: 'Show the outline' }).boundingBox())!
+    await story.open('chat-components-conversation--map-hover-corner')
+    const corner = (await handle(page).boundingBox())!
+    expect(folded.x).toBeCloseTo(corner.x, 0)
+    expect(folded.y).toBeCloseTo(corner.y, 0)
+    expect(folded.width).toBeCloseTo(corner.width, 0)
+  })
+
+  test('the handle stays clear of a scrollbar that takes room', async ({ story, page }) => {
+    await story.open('chat-components-conversation--map-with-classic-scrollbar')
+    await expect(handle(page)).toBeVisible()
+    const barStart = await page.evaluate(() => {
+      const scroller = document.querySelector<HTMLElement>('.overflow-y-auto')!
+      return scroller.getBoundingClientRect().right - (scroller.offsetWidth - scroller.clientWidth)
+    })
+    const box = (await handle(page).boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(barStart)
+  })
+
+  test('a phone gets no map', async ({ story, page }) => {
+    await page.setViewportSize({ width: 600, height: 800 })
+    await story.open('chat-components-conversation--map-outline')
+    await expect(page.getByRole('complementary', { name: 'In this chat' })).toBeHidden()
+  })
 })

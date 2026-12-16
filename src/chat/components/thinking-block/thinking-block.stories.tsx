@@ -29,3 +29,27 @@ export const Active: Story = { args: { active: true, durationSec: undefined } }
 
 /** Not active and no duration yet: reasoning handed off to a tool call. */
 export const Paused: Story = { args: { active: false, durationSec: undefined } }
+
+/**
+ * `labels`: the words on the toggle, one per state — `thinking`, `thought` (words, or a
+ * function of the seconds it took) and `paused`. One you leave out keeps the library wording.
+ */
+export const CustomWording: Story = {
+  args: {
+    labels: {
+      thinking: 'Working on it…',
+      thought: (seconds: number) => `Worked for ${seconds}s`,
+      paused: 'Waiting on a tool',
+    },
+  },
+}
+
+/** The same wording while it thinks. */
+export const CustomWordingActive: Story = {
+  args: { ...CustomWording.args, active: true, durationSec: undefined },
+}
+
+/** And while reasoning is paused for a tool call. */
+export const CustomWordingPaused: Story = {
+  args: { ...CustomWording.args, active: false, durationSec: undefined },
+}

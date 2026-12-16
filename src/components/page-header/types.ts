@@ -66,19 +66,19 @@ export type PageBandProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
   placement?: 'top' | 'middle'
   /**
    * The glass on the band: a gradient from the top bar's colour, and dots that
-   * pulse on a lattice, shown only where the light is. `corner` fixes the
+   * move on a lattice, shown only where the light is. `waves` sends slow waves
+   * from the bottom corners while the center stays quiet. `corner` fixes the
    * light to the bottom-right corner, so the dots show there and the rest of
    * the band is flat. `pool` is a soft pool of light that follows the pointer
    * over the band, and drifts on its own when the pointer is elsewhere.
    * `loading` is for the fallback of a page that is still loading: the pool
    * sweeps across the band from left to right every 3.2 s, and the dots pulse
    * twice as fast, so the band is alive without a spinner (`LoadingScreen` is
-   * the whole fallback). `false` is the flat band. Defaults to `corner`, which
-   * needs no script and is the quieter of the two.
+   * the whole fallback). `false` is the flat band. Defaults to `waves`.
    *
    * All of them stand still under `prefers-reduced-motion`.
    */
-  glass?: 'corner' | 'pool' | 'loading' | false
+  glass?: 'corner' | 'pool' | 'waves' | 'loading' | false
   /**
    * A row along the bottom of the band, under a hairline: the heading of the
    * first section and links that jump down the page, as on Insights. The page

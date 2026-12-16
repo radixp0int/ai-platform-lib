@@ -1,11 +1,16 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { ContentWidth } from '../../lib/settings/content-width'
+import type { ConversationMapStyle } from '../../lib/settings/conversation-map'
 import { SHIPPED_HIGHLIGHTS, SHIPPED_PALETTES } from '../../lib/settings/appearance'
 import type { ThemeMode } from '../../lib/settings/theme-mode'
 import type { FeatureCatalogue, FeatureFlags } from '../../lib/settings/types'
 import { Button } from '../../primitives/button'
 import { SlidersIcon, UserIcon } from '../../primitives/icons'
 import { AnswerPreview } from './answer-preview'
+import { ContentWidthPicker } from './content-width-picker'
+import { ContentWidthToggle } from './content-width-toggle'
+import { ConversationMapStylePicker } from './conversation-map-style-picker'
 import { FeatureToggles } from './feature-toggles'
 import { HighlightPicker } from './highlight-picker'
 import { PalettePicker } from './palette-picker'
@@ -123,7 +128,7 @@ export const TogglesWithSpine: Story = {
 /** Tiles preview each theme’s dark canvas, panel and action — independent of the active one. */
 export const Palette: Story = {
   render: function PaletteStory() {
-    const [value, setValue] = useState('default')
+    const [value, setValue] = useState('navy')
     return <PalettePicker options={SHIPPED_PALETTES} value={value} onChange={setValue} />
   },
 }
@@ -140,6 +145,37 @@ export const ThemeModeStory: Story = {
   render: function ThemeModeRender() {
     const [value, setValue] = useState<ThemeMode>('system')
     return <ThemeModePicker value={value} onChange={setValue} />
+  },
+}
+
+/** Set once, for every page. `useContentWidth` keeps it and applies it. */
+export const ContentWidthStory: Story = {
+  name: 'Content width',
+  render: function ContentWidthRender() {
+    const [value, setValue] = useState<ContentWidth>('standard')
+    return <ContentWidthPicker value={value} onChange={setValue} />
+  },
+}
+
+/**
+ * Outline or Hover corner. Both sit at the right edge of the chat, so the choice
+ * changes how the map looks and opens, never which side it is on. Show it under
+ * the Conversation map switch, once the switch is on.
+ */
+export const MapStyleStory: Story = {
+  name: 'Map style',
+  render: function MapStyleRender() {
+    const [value, setValue] = useState<ConversationMapStyle>('corner')
+    return <ConversationMapStylePicker value={value} onChange={setValue} />
+  },
+}
+
+/** The same choice as one button, for a page where the room matters while you read. */
+export const ContentWidthButton: Story = {
+  name: 'Content width button',
+  render: function ContentWidthButtonRender() {
+    const [value, setValue] = useState<ContentWidth>('standard')
+    return <ContentWidthToggle value={value} onChange={setValue} />
   },
 }
 
@@ -185,7 +221,7 @@ export const Dialog: Story = {
   render: function DialogStory() {
     const [open, setOpen] = useState(true)
     const [flags, setFlags] = useState(INITIAL)
-    const [palette, setPalette] = useState('default')
+    const [palette, setPalette] = useState('navy')
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open settings</Button>
@@ -199,7 +235,7 @@ export const Dialog: Story = {
               label: 'Look',
               icon: <UserIcon />,
               description: 'How the chat looks.',
-              reset: { label: 'Reset appearance', onReset: () => setPalette('default') },
+              reset: { label: 'Reset appearance', onReset: () => setPalette('navy') },
               content: (
                 <PalettePicker options={SHIPPED_PALETTES} value={palette} onChange={setPalette} />
               ),

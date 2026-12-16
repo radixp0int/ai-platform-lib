@@ -139,4 +139,35 @@ describe('useInfinitePages', () => {
     await waitFor(() => expect(ids(result.current.items)).toEqual(['row-99']))
     expect(second.mock.calls[0][0].page).toBe(1)
   })
+
+  describe('paging', () => {
+    it('is the list-facing state of the hook, as one prop', async () => {
+      const { calls, fetchPage } = deferred()
+      const { result } = renderHook(() => useInfinitePages(fetchPage, { size: 4, getId }))
+      expect(result.current.paging).toMatchObject({ hasMore: true, loading: true, error: false })
+
+      await act(async () => calls[0].resolve(pageOf(TEN, calls[0].request)))
+      expect(result.current.paging).toMatchObject({ hasMore: true, loading: false, error: false })
+
+      act(() => result.current.paging.onLoadMore?.())
+      expect(calls).toHaveLength(2)
+      await act(async () => calls[1].reject())
+      expect(result.current.paging).toMatchObject({ loading: false, error: true })
+    })
+
+    it('says nothing is left once the last page has arrived', async () => {
+      const fetchPage = vi.fn<FetchPage<Row>>(async (request) => pageOf(TEN.slice(0, 3), request))
+      const { result } = renderHook(() => useInfinitePages(fetchPage, { size: 4, getId }))
+      await waitFor(() => expect(result.current.paging.hasMore).toBe(false))
+    })
+
+    it('keeps its identity while nothing it reports changes', async () => {
+      const fetchPage = vi.fn<FetchPage<Row>>(async (request) => pageOf(TEN, request))
+      const { result, rerender } = renderHook(() => useInfinitePages(fetchPage, { size: 4, getId }))
+      await waitFor(() => expect(result.current.items).toHaveLength(4))
+      const settled = result.current.paging
+      rerender()
+      expect(result.current.paging).toBe(settled)
+    })
+  })
 })

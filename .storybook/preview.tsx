@@ -12,10 +12,10 @@ import './storybook.css'
 // highlight colour and density. They are globals rather than per-story args so
 // one flip re-skins every story and every docs page at once.
 const PALETTES = [
-  { value: 'default', title: 'Navy (default)' },
-  { value: 'classic', title: 'Classic' },
+  { value: 'navy', title: 'Navy (default)' },
   { value: 'deep', title: 'Deep' },
   { value: 'graphite', title: 'Graphite' },
+  { value: 'indigo', title: 'Indigo' },
 ]
 
 const branding: Branding = {
@@ -77,7 +77,7 @@ const preview: Preview = {
   },
   initialGlobals: {
     mode: 'light',
-    palette: 'default',
+    palette: 'navy',
     highlight: 'orange',
     density: 'default',
   },

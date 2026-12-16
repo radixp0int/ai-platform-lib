@@ -53,6 +53,27 @@ describe('Omnibox', () => {
       expect(field()).toHaveValue('cre')
     })
 
+    it('focuses search after an opening dialog settles and cancels pending focus when removed', () => {
+      const frames: FrameRequestCallback[] = []
+      const request = vi
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((callback) => frames.push(callback))
+      const cancel = vi.spyOn(window, 'cancelAnimationFrame')
+      const { unmount } = render(<Host autoFocus groups={groups()} />)
+      // A dialog can move focus after React mounts its children.
+      field().blur()
+      frames[0](0)
+      expect(field()).toHaveFocus()
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
+      unmount()
+      expect(cancel).toHaveBeenCalledWith(request.mock.results[0].value)
+
+      const pending = render(<Host autoFocus />)
+      pending.unmount()
+      expect(cancel).toHaveBeenCalledWith(request.mock.results[1].value)
+      expect(() => frames[1](0)).not.toThrow()
+    })
+
     it('has a suffix at its right edge, and takes a class', () => {
       const { container } = render(<Host suffix={<kbd>⌘K</kbd>} className="mine" />)
       expect(screen.getByText('⌘K')).toBeInTheDocument()
@@ -345,6 +366,29 @@ describe('Omnibox', () => {
       ;(document.activeElement as HTMLElement).blur()
       fireEvent.keyDown(document, { key: 'K', metaKey: true })
       expect(field()).toHaveFocus()
+    })
+
+    it('takes a slash on its own, but leaves it to another field being typed in', () => {
+      render(
+        <>
+          <input aria-label="Notes" />
+          <Host shortcut="/" />
+        </>,
+      )
+      fireEvent.keyDown(document.body, { key: '/' })
+      expect(field()).toHaveFocus()
+      const notes = screen.getByRole('textbox', { name: 'Notes' })
+      notes.focus()
+      fireEvent.keyDown(notes, { key: '/' })
+      expect(notes).toHaveFocus()
+    })
+
+    it('announces the shortcut on the field, and nothing without one', () => {
+      const { unmount } = render(<Host shortcut="mod+k" />)
+      expect(field()).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K')
+      unmount()
+      render(<Host />)
+      expect(field()).not.toHaveAttribute('aria-keyshortcuts')
     })
 
     it('ignores the letter alone, and does nothing without one', () => {

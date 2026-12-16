@@ -32,7 +32,9 @@ test.describe('Recipes/Tenants, the band', () => {
   test('Import from CSV and Add a tenant are in the band', async ({ story, page }) => {
     await story.open(id('default'))
     await page.getByRole('button', { name: 'Import from CSV' }).click()
-    await expect(page.getByRole('status')).toHaveText('Import from CSV would open here')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Import from CSV would open here',
+    )
     await expect(page.getByRole('button', { name: 'Add a tenant' })).toBeVisible()
   })
 
@@ -156,17 +158,25 @@ test.describe('Recipes/Tenants, the grid', () => {
     const download = page.waitForEvent('download')
     await bar.getByRole('button', { name: 'Export', exact: true }).click()
     expect((await download).suggestedFilename()).toBe('tenants.csv')
-    await expect(page.getByRole('status')).toHaveText('Downloaded tenants.csv · 2 rows')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Downloaded tenants.csv · 2 rows',
+    )
     await bar.getByRole('button', { name: 'Delete', exact: true }).click()
-    await expect(page.getByRole('status')).toHaveText('Deleting 2 tenants would ask you to confirm')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Deleting 2 tenants would ask you to confirm',
+    )
   })
 
   test('every row has View details, Edit and More actions', async ({ story, page }) => {
     await story.open(id('default'))
     await page.getByRole('button', { name: 'View details for Bayshore Foods' }).click()
-    await expect(page.getByRole('status')).toHaveText('Details for Bayshore Foods would open here')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Details for Bayshore Foods would open here',
+    )
     await page.getByRole('button', { name: 'Edit for Bayshore Foods' }).click()
-    await expect(page.getByRole('status')).toHaveText('Editing Bayshore Foods would open here')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Editing Bayshore Foods would open here',
+    )
     await expect(more(page, 'Bayshore Foods')).toBeVisible()
   })
 
@@ -189,7 +199,9 @@ test.describe('Recipes/Tenants, the grid', () => {
 
     await list.getByRole('menuitem', { name: 'Switch to this tenant' }).click()
     await expect(list).toBeHidden()
-    await expect(page.getByRole('status')).toHaveText('You are in Crestview Builders now')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'You are in Crestview Builders now',
+    )
     await expect(row(page, 'Crestview Builders')).toContainText('Active')
     await expect(row(page, 'Alderfinch Group')).not.toContainText('Active')
   })
@@ -206,7 +218,9 @@ test.describe('Recipes/Tenants, the grid', () => {
     await expect(remove).toBeDisabled()
     await expect(remove).toContainText('You are in it')
     await list.getByRole('menuitem', { name: 'Copy tenant ID' }).click()
-    await expect(page.getByRole('status')).toHaveText('Copied Alderfinch Group’s tenant ID, org_01')
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Copied Alderfinch Group’s tenant ID, org_01',
+    )
   })
 
   test('the menu opens upward on the last rows of a page, downward above them', async ({

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { toCsv, toJson, type ExportColumn } from './export'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { downloadFile, downloadRows, toCsv, toJson, type ExportColumn } from './export'
 
 type Row = { name: string; seats: number; note?: string | null }
 
@@ -44,5 +44,49 @@ describe('toJson', () => {
 
   it('writes the rows as they are without columns', () => {
     expect(JSON.parse(toJson([{ name: 'A', seats: 3 }]))).toEqual([{ name: 'A', seats: 3 }])
+  })
+})
+
+describe('downloadFile and downloadRows', () => {
+  /** jsdom has no object URLs: record what is made and which link is clicked. */
+  function spy() {
+    const blobs: Blob[] = []
+    URL.createObjectURL = vi.fn((blob: Blob) => (blobs.push(blob), 'blob:test'))
+    URL.revokeObjectURL = vi.fn()
+    const clicked: { name: string; href: string }[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push({ name: this.download, href: this.href })
+    })
+    return { blobs, clicked }
+  }
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('saves text under a name, then cleans up its link and URL', async () => {
+    const { blobs, clicked } = spy()
+    downloadFile('notes.txt', 'hello')
+    expect(clicked).toEqual([{ name: 'notes.txt', href: 'blob:test' }])
+    expect(await blobs[0]!.text()).toBe('hello')
+    expect(document.querySelector('a[download]')).toBeNull()
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test')
+  })
+
+  it('puts a byte-order mark on a CSV so Excel reads it as UTF-8', async () => {
+    const { blobs } = spy()
+    downloadFile('a.csv', 'Name', 'text/csv;charset=utf-8')
+    expect([...new Uint8Array(await blobs[0]!.arrayBuffer()).slice(0, 3)]).toEqual([
+      0xef, 0xbb, 0xbf,
+    ])
+  })
+
+  it('writes CSV for csv and JSON for any other format', async () => {
+    const { blobs, clicked } = spy()
+    downloadRows('tenants', 'csv', [{ name: 'A', seats: 3 }], columns)
+    downloadRows('tenants', 'json', [{ name: 'A', seats: 3 }], columns)
+    expect(clicked.map((c) => c.name)).toEqual(['tenants.csv', 'tenants.json'])
+    expect(await blobs[0]!.text()).toContain('Name,Seats,Note')
+    expect(JSON.parse(await blobs[1]!.text())).toEqual([{ name: 'A', seats: 3, note: null }])
   })
 })

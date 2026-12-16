@@ -1,7 +1,9 @@
+import { centredColumn } from '../../lib/columns'
 import type { PageHeaderProps } from './types'
-export const pageTitle = 'text-[28px] leading-tight font-normal tracking-tight text-ink-strong'
-export const sectionTitle = 'text-lg font-normal text-ink-strong'
-export const pageColumn = 'mx-auto flex w-full flex-col px-10 pt-6 pb-10 max-md:px-4'
+export const pageTitle =
+  'text-page-heading leading-tight font-normal tracking-tight text-ink-strong'
+export const sectionTitle = 'text-section-heading font-normal text-ink-strong'
+export const pageColumn = `${centredColumn} flex flex-col px-10 pt-6 pb-10`
 export function PageHeader({
   title,
   description,

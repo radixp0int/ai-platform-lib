@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatEvent } from './chatEngine'
 import type { WSEvent } from './wsProtocol'
-import { createWsResponder, type ChatSocket } from './wsResponder'
+import { createWsResponder, type ChatSocket, type WsResponderOptions } from './wsResponder'
 
 type Wire = WSEvent extends infer E
   ? E extends WSEvent
@@ -60,13 +60,17 @@ function fakeSocket() {
 }
 
 /** Starts a turn and collects what the responder yields until it finishes. */
-function start(prompt = 'hello') {
+function start(prompt = 'hello', options?: WsResponderOptions) {
   const server = fakeSocket()
   const urls: string[] = []
-  const responder = createWsResponder('wss://example.test/chat', (url) => {
-    urls.push(url)
-    return server.socket
-  })
+  const responder = createWsResponder(
+    'wss://example.test/chat',
+    (url) => {
+      urls.push(url)
+      return server.socket
+    },
+    options,
+  )
   const controller = new AbortController()
   const events: ChatEvent[] = []
   const finished = (async () => {
@@ -75,6 +79,9 @@ function start(prompt = 'hello') {
   })()
   return { server, urls, controller, events, finished }
 }
+
+/** What every response the fake socket sends opens with. */
+const NAMED = { type: 'server-id', serverId: 's1' } as const
 
 describe('createWsResponder', () => {
   it('connects to its URL and sends the prompt once the socket opens', async () => {
@@ -101,6 +108,8 @@ describe('createWsResponder', () => {
     server.say({ type: 'summary', text: 'Forty-five days.', model: 'm-1', tokens: 9 })
 
     expect(await finished).toEqual([
+      // Every event carries the stream's id; it is handed over once, first.
+      NAMED,
       { type: 'thinking', delta: 'Let me ' },
       { type: 'thinking', delta: 'check.' },
       { type: 'thinking-done', fullText: 'Let me check.' },
@@ -125,13 +134,13 @@ describe('createWsResponder', () => {
     })
 
     const events = await finished
-    expect(events.map((event) => event.type)).toEqual(['sources', 'done', 'followups'])
-    expect(events[0]).toEqual({ type: 'sources', sources, highlights })
+    expect(events.map((event) => event.type)).toEqual(['server-id', 'sources', 'done', 'followups'])
+    expect(events[1]).toEqual({ type: 'sources', sources, highlights })
     // `recoverable` belongs to the wire; the fault the UI keeps does not carry it.
-    expect(events[1]).toMatchObject({
+    expect(events[2]).toMatchObject({
       errors: [{ message: 'Not reranked', code: 'RERANK_SKIPPED', count: 2 }],
     })
-    expect(events[2]).toEqual({ type: 'followups', items: ['And last quarter?'] })
+    expect(events[3]).toEqual({ type: 'followups', items: ['And last quarter?'] })
   })
 
   it('passes a tool call through at each stage', async () => {
@@ -153,7 +162,7 @@ describe('createWsResponder', () => {
     })
     server.say({ type: 'summary', text: 'ok' })
 
-    const [started, failed] = await finished
+    const [, started, failed] = await finished
     expect(started).toEqual({
       type: 'tool',
       toolCall: {
@@ -181,7 +190,7 @@ describe('createWsResponder', () => {
     server.say({ type: 'summary', text: 'Still here.' })
 
     const events = await finished
-    expect(events[0]).toEqual({
+    expect(events[1]).toEqual({
       type: 'error',
       recoverable: true,
       fault: {
@@ -208,7 +217,7 @@ describe('createWsResponder', () => {
     })
     // A server that keeps talking is talking to nobody.
     server.say({ type: 'token', text: ' ignored', index: 1 })
-    expect(events).toHaveLength(2)
+    expect(events).toHaveLength(3)
     expect(server.closedByClient).toBe(true)
   })
 
@@ -232,7 +241,7 @@ describe('createWsResponder', () => {
     server.say({ type: 'token', text: 'Half an ans', index: 0 })
     server.hangUp()
 
-    expect(await finished).toEqual([{ type: 'content', delta: 'Half an ans' }])
+    expect(await finished).toEqual([NAMED, { type: 'content', delta: 'Half an ans' }])
   })
 
   it('skips a frame that is not JSON', async () => {
@@ -240,7 +249,7 @@ describe('createWsResponder', () => {
     server.open()
     server.sayRaw('<html>502 Bad Gateway</html>')
     server.say({ type: 'summary', text: 'ok' })
-    expect((await finished).map((event) => event.type)).toEqual(['done'])
+    expect((await finished).map((event) => event.type)).toEqual(['server-id', 'done'])
   })
 
   it('closes the socket when the turn is aborted', async () => {
@@ -263,5 +272,98 @@ describe('createWsResponder', () => {
     await first
     await stream.return(undefined)
     expect(server.closedByClient).toBe(true)
+  })
+})
+
+describe('createWsResponder, the unreachable message', () => {
+  async function refused(options?: Parameters<typeof createWsResponder>[2]) {
+    const server = fakeSocket()
+    const responder = createWsResponder('wss://example.test/chat', () => server.socket, options)
+    const events: ChatEvent[] = []
+    const run = (async () => {
+      for await (const event of responder('hello', new AbortController().signal)) events.push(event)
+    })()
+    server.refuse()
+    await run
+    return events[0]
+  }
+
+  it('is a note naming the demo server unless you say otherwise', async () => {
+    expect(await refused()).toMatchObject({
+      fault: {
+        message: expect.stringContaining('Demo server not reachable at wss://example.test/chat'),
+      },
+    })
+  })
+
+  it('says your own words', async () => {
+    expect(
+      await refused({ unreachableMessage: 'We can’t reach the assistant right now.' }),
+    ).toMatchObject({
+      fault: { message: 'We can’t reach the assistant right now.', code: 'SOCKET_UNREACHABLE' },
+    })
+  })
+
+  it('says your words from the address it tried', async () => {
+    expect(await refused({ unreachableMessage: (url) => `No answer from ${url}.` })).toMatchObject({
+      fault: { message: 'No answer from wss://example.test/chat.' },
+    })
+  })
+})
+
+describe('createWsResponder, naming the answer', () => {
+  /** A server that puts the answer's id on its summary, not in `streamId`. */
+  const summaryFrame = (answerId: string) =>
+    JSON.stringify({ type: 'summary', streamId: 's1', timestamp: 0, text: 'Done.', answerId })
+  const onSummary: WsResponderOptions['serverId'] = (frame) =>
+    frame.type === 'summary' ? (frame as { answerId?: string }).answerId : undefined
+
+  it('reads the id from the summary, in the place you name', async () => {
+    const { server, finished } = start('hello', { serverId: onSummary })
+    server.open()
+    server.say({ type: 'token', text: 'Done', index: 0 })
+    server.sayRaw(summaryFrame('ans_9'))
+
+    expect(await finished).toEqual([
+      { type: 'content', delta: 'Done' },
+      // Ahead of the frame that carries it, and not the stream's own id.
+      { type: 'server-id', serverId: 'ans_9' },
+      { type: 'done', fullText: 'Done.', model: undefined, tokens: undefined, errors: undefined },
+    ])
+  })
+
+  it('gives an answer stopped before its summary no id, when the id only comes with it', async () => {
+    const { server, finished } = start('hello', { serverId: onSummary })
+    server.open()
+    server.say({ type: 'token', text: 'Half an ans', index: 0 })
+    server.hangUp()
+
+    expect((await finished).map((event) => event.type)).toEqual(['content'])
+  })
+
+  it('lets a later id replace the stream’s, and says nothing when it does not change', async () => {
+    const { server, finished } = start('hello', {
+      serverId: (frame) => onSummary(frame) ?? frame.streamId,
+    })
+    server.open()
+    server.say({ type: 'token', text: 'One ', index: 0 })
+    server.say({ type: 'token', text: 'two', index: 1 })
+    server.sayRaw(summaryFrame('ans_9'))
+
+    const events = await finished
+    expect(events.filter((event) => event.type === 'server-id')).toEqual([
+      { type: 'server-id', serverId: 's1' },
+      { type: 'server-id', serverId: 'ans_9' },
+    ])
+    // The replacement comes before `done`, so the finished answer carries it.
+    expect(events.at(-1)?.type).toBe('done')
+    expect(events.at(-2)).toEqual({ type: 'server-id', serverId: 'ans_9' })
+  })
+
+  it('skips a frame the reader names nothing for, even an empty one', async () => {
+    const { server, finished } = start('hello', { serverId: () => '' })
+    server.open()
+    server.say({ type: 'summary', text: 'ok' })
+    expect((await finished).map((event) => event.type)).toEqual(['done'])
   })
 })

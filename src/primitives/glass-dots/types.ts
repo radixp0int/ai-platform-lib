@@ -1,6 +1,6 @@
 export type GlassDotsScale = 'band' | 'small'
 
-export type GlassDotsReveal = 'pool' | 'corner'
+export type GlassDotsReveal = 'pool' | 'corner' | 'waves'
 
 export type GlassDotsPace = 'calm' | 'busy'
 
@@ -14,6 +14,7 @@ export type GlassDotsProps = {
   /**
    * Where the dots show. They are masked, so they are invisible elsewhere.
    *
+   * - `waves`: slow waves from both bottom corners, leaving the center quiet.
    * - `pool`: a soft ellipse of light, 24% as wide as the surface and as tall
    *   as it is, centred on `--glass-x` and `--glass-y` (percentages; a
    *   `PageBand` with `glass="pool"` moves them with the pointer, and
@@ -25,9 +26,8 @@ export type GlassDotsProps = {
    */
   reveal?: GlassDotsReveal
   /**
-   * How fast the layers pulse. `calm` is the pace above. `busy` is twice as
-   * fast (about 4, 6 and 8 s for the pool), so a page that is loading feels
-   * alive sooner. Defaults to `calm`.
+   * How fast the corner and pool layers pulse. `busy` doubles the default
+   * `calm` pace. Waves ignore this setting.
    */
   pace?: GlassDotsPace
   className?: string

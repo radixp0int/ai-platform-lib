@@ -4,15 +4,21 @@ import { fn } from 'storybook/test'
 import { traces } from '../../fixtures/chat'
 import type { TurnTrace } from '../../engine/types'
 import { TurnTraceFailure, TurnTraceHandle, TurnTracePanel } from './turn-trace'
+import type { TurnTraceLabels } from './types'
 
-function Trace({ trace }: { trace: TurnTrace }) {
+function Trace({ trace, labels }: { trace: TurnTrace; labels?: Partial<TurnTraceLabels> }) {
   const [open, setOpen] = useState(true)
   return (
     <div className="flex max-w-xl flex-col gap-2">
       <div className="flex justify-end">
-        <TurnTraceHandle trace={trace} open={open} onToggle={() => setOpen((o) => !o)} />
+        <TurnTraceHandle
+          trace={trace}
+          open={open}
+          onToggle={() => setOpen((o) => !o)}
+          labels={labels}
+        />
       </div>
-      <TurnTracePanel trace={trace} open={open} />
+      <TurnTracePanel trace={trace} open={open} labels={labels} />
     </div>
   )
 }
@@ -60,6 +66,38 @@ export const FailureBeforeStart: Story = {
   render: () => (
     <div className="max-w-xl">
       <TurnTraceFailure reason="The assistant is unavailable right now." onRetry={fn()} />
+    </div>
+  ),
+}
+
+/**
+ * `labels`: the headline for each outcome (`answered`, `stoppedAfter`, `failedAfter`), the
+ * handle's `recovered`, the `recoveredNote`, `tokens`, and on a failure `couldNotAnswer` and
+ * `retry`. Those that take a time are handed it already written: `4.2s`.
+ */
+export const CustomWording: Story = {
+  render: () => (
+    <Trace
+      trace={traces.recovered}
+      labels={{
+        answered: (time) => `Done in ${time}`,
+        recovered: (time) => `${time}, after a hiccup`,
+        recoveredNote: 'It got there in the end.',
+        tokens: (count) => `${count} tokens used`,
+      }}
+    />
+  ),
+}
+
+export const FailureCustomWording: Story = {
+  render: () => (
+    <div className="max-w-xl">
+      <TurnTraceFailure
+        reason="The connection to the model was lost."
+        trace={traces.failed}
+        onRetry={fn()}
+        labels={{ couldNotAnswer: 'No answer this time.', retry: 'Try again' }}
+      />
     </div>
   ),
 }

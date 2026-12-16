@@ -1,4 +1,21 @@
+import type { ReactNode } from 'react'
 import type { Suggestion } from '../../engine/types'
+
+/**
+ * The words around suggested questions. One `heading` is shared by the list on
+ * the empty page, the sparkle menu and suggest-as-you-type, so a host that
+ * stops suggesting "for today" changes it once.
+ */
+export type SuggestionsLabels = {
+  /** Over the list on the empty page, the menu, and suggest-as-you-type. */
+  heading: string
+  /** The sparkle menu's accessible name. */
+  menuName: string
+  /** Under the menu's heading: where the questions come from. */
+  menuHint: ReactNode
+  /** In the menu when there are no suggestions. */
+  menuEmpty: ReactNode
+}
 
 export type SuggestionsMenuProps = {
   /** Today's suggested questions, best first. The menu shows them all. */
@@ -15,6 +32,8 @@ export type SuggestionsMenuProps = {
   /** Which way the panel opens. Up above a docked composer; down under the
    *  centered one, where there is no room above. */
   placement?: 'up' | 'down'
+  /** Any you leave out keep the library wording. */
+  labels?: Partial<SuggestionsLabels>
 }
 
 export type SuggestionListProps = {
@@ -42,4 +61,6 @@ export type SuggestedQuestionsProps = {
   /** The row the assistant is typing into the composer, drawn in the brand
    *  colour so the two read as one suggestion. -1 or omitted for none. */
   activeIndex?: number
+  /** Only `heading` is used here. Any you leave out keep the library wording. */
+  labels?: Partial<SuggestionsLabels>
 }

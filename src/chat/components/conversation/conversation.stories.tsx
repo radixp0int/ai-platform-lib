@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useMemo } from 'react'
-import { fn } from 'storybook/test'
+import { useEffect, useMemo, useState } from 'react'
+import { fn, userEvent, within } from 'storybook/test'
 import { CitationsProvider } from '../../engine/citations'
 import type { Message, QueuedMessage } from '../../engine/types'
 import { createCannedResponder, type Responder } from '../../engine/chatEngine'
@@ -34,12 +34,15 @@ function Live({ responder, hint }: { responder: Responder; hint?: string }) {
         onSendNow={chat.sendNow}
         onSendQueuedNow={chat.sendQueuedNow}
         onEditQueued={chat.editQueued}
+        onEditingQueued={chat.setEditingQueued}
         onMoveQueued={chat.moveQueued}
         onRemoveQueued={chat.removeQueued}
         onHold={chat.hold}
         onResume={chat.resume}
         onClearQueue={chat.clearQueue}
         onRetry={chat.retry}
+        onRegenerate={chat.retry}
+        onFeedback={fn()}
         chain={chat.chain}
         suggestions={suggestions}
         typeaheadPool={typeaheadPool}
@@ -86,8 +89,22 @@ function Static({
   busy?: boolean
   queued?: QueuedMessage[]
   held?: boolean
-  /** The optional layout props: `landing`, `notice`, `quote`. */
-  extra?: Pick<ConversationProps, 'landing' | 'notice' | 'quote'>
+  /** The optional layout, wording and loading props. */
+  extra?: Pick<
+    ConversationProps,
+    | 'landing'
+    | 'notice'
+    | 'quote'
+    | 'messageLabels'
+    | 'toolLabels'
+    | 'traceLabels'
+    | 'composerLabels'
+    | 'suggestionsLabels'
+    | 'loading'
+    | 'loadingLabel'
+    | 'conversationMap'
+    | 'mapLabels'
+  >
 }) {
   return (
     <CitationsProvider value={fn()}>
@@ -110,6 +127,8 @@ function Static({
           onResume={fn()}
           onClearQueue={fn()}
           onRetry={fn()}
+          onRegenerate={fn()}
+          onFeedback={fn()}
           chain={{ state: null, start: fn(), add: fn(), run: fn(), cancel: fn() }}
           suggestions={suggestions}
           typeaheadPool={typeaheadPool}
@@ -232,3 +251,168 @@ export const RetrySucceeds: NetworkStory = { ...overTheWire, args: { network: 'f
  * stays on screen as though it were whole.
  */
 export const ConnectionDrops: NetworkStory = { ...overTheWire, args: { network: 'drops' } }
+
+/**
+ * The wording around the thread, all handed down from here: `messageLabels` (the note under a
+ * stopped reply and the action row), `composerLabels` (the box's placeholder),
+ * `suggestionsLabels` (the sparkle menu) and, not shown, `toolLabels` and `traceLabels`.
+ */
+export const CustomWording: Story = {
+  render: () => (
+    <Static
+      transcript={[messages.question, messages.stopped]}
+      extra={{
+        messageLabels: { stopped: 'You stopped this reply', copyResponse: 'Copy answer' },
+        composerLabels: { placeholder: 'Ask about your contracts…' },
+        suggestionsLabels: { heading: 'Popular right now', menuName: 'Popular questions' },
+      }}
+    />
+  ),
+}
+
+/**
+ * A past conversation on its way: placeholders where the thread will be, in
+ * place of the greeting. The composer is docked and takes a draft, but holds
+ * its send until `loading` ends.
+ */
+export const Loading: Story = {
+  render: () => <Static transcript={[]} extra={{ loading: true }} />,
+}
+
+/** Messages already in hand are not shown while `loading` — it is another chat that is coming. */
+export const LoadingOverEarlierMessages: Story = {
+  render: () => (
+    <Static transcript={[messages.question, messages.answer]} extra={{ loading: true }} />
+  ),
+}
+
+/** The host's own words for the screen reader. */
+export const LoadingWithLabel: Story = {
+  render: () => (
+    <Static
+      transcript={[]}
+      extra={{ loading: true, loadingLabel: 'Opening “Duplicate invoice checks”…' }}
+    />
+  ),
+}
+
+/** What the host does: `loading` while the fetch runs, then the messages. Press Reopen to watch it again. */
+function Reopens() {
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    if (!loading) return
+    const timer = setTimeout(() => setLoading(false), 1800)
+    return () => clearTimeout(timer)
+  }, [loading])
+  return (
+    <>
+      <div className="px-5 pt-3">
+        <button
+          type="button"
+          onClick={() => setLoading(true)}
+          className="rounded-control border border-line px-3 py-1 text-[13px]"
+        >
+          Reopen
+        </button>
+      </div>
+      <Static transcript={[messages.question, messages.answer]} extra={{ loading }} />
+    </>
+  )
+}
+
+export const OpensAPastConversation: Story = { render: () => <Reopens /> }
+
+/** Fourteen questions, each answered in a different shape, so the map has
+ *  something to draw: a table, a chart, code, a list, a quote and plain text. */
+const LONG_ANSWERS = [
+  'Renewals need two approvals [1]. Prices rise 3% in March [2].',
+  '| Account | Renews | Value |\n| - | - | - |\n| Acme | 14 Jan | $120k |\n| Birch | 2 Feb | $80k |',
+  '```chart\n{"type":"column","title":"Tickets by day","labels":["Mon","Tue","Wed","Thu"],"values":[4,6,3,8]}\n```',
+  '- Check the owner\n- Confirm the date\n- Send the notice',
+  "```sql\nSELECT account, renews_on\nFROM contracts\nWHERE renews_on < now() + interval '30 days';\n```",
+  '> Prices rise 3% each March, unless the account is on a multi-year term.\n\nThat is the policy as written.',
+]
+const LONG_QUESTIONS = [
+  'What renews soon?',
+  'Which accounts are those?',
+  'Show me tickets by day',
+  'What should I do first?',
+  'Write the query for it',
+  'What does the pricing policy say?',
+]
+const LONG_CHAT: Message[] = Array.from({ length: 14 }, (_, n) => [
+  {
+    id: n * 2 + 1,
+    role: 'user' as const,
+    content: `${LONG_QUESTIONS[n % LONG_QUESTIONS.length]}${n >= LONG_QUESTIONS.length ? ` (follow-up ${Math.floor(n / LONG_QUESTIONS.length)})` : ''}`,
+  },
+  {
+    id: n * 2 + 2,
+    role: 'assistant' as const,
+    content:
+      `${LONG_ANSWERS[n % LONG_ANSWERS.length]}\n\nThis answer is padded so that the thread runs long enough to scroll.\n\n` +
+      'Each paragraph here only exists to give the map something to measure.\n\n'.repeat(2),
+  },
+]).flat()
+
+/**
+ * The conversation map as a handle at the top right. Point at it and the chat
+ * opens in miniature; click it to keep it open, and its minus (or Escape) folds
+ * it back. The chat slides over while it is kept open, so nothing is covered.
+ * Needs a window 1024px wide, and a chat longer than two screens.
+ */
+export const MapHoverCorner: Story = {
+  render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'corner' }} />,
+}
+
+/**
+ * The hover corner after a click: the map stays open and the chat slides left to
+ * make room, so no answer is covered. Its minus (or Escape) folds it back.
+ */
+export const MapHoverCornerKeptOpen: Story = {
+  render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'corner' }} />,
+  play: async ({ canvasElement }) => {
+    const handle = await within(canvasElement).findByRole('button', { name: /Conversation map/ })
+    await userEvent.click(handle)
+  },
+}
+
+/** The conversation map as a list of questions in a panel on the right. The
+ *  question being read is marked, and the list follows the chat as it scrolls. */
+export const MapOutline: Story = {
+  render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'outline' }} />,
+}
+
+/**
+ * The outline folded to its handle. It sits in the same corner as the hover
+ * corner's handle, so the style never changes where the map is.
+ */
+export const MapOutlineFolded: Story = {
+  render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'outline' }} />,
+  play: async ({ canvasElement }) => {
+    const fold = await within(canvasElement).findByRole('button', {
+      name: 'Minimize the outline',
+    })
+    await userEvent.click(fold)
+  },
+}
+
+/** A scrollbar that takes room, as on Windows or with a mouse on a Mac set to always show them. */
+const CLASSIC_SCROLLBAR = `
+  .classic-scrollbar *::-webkit-scrollbar { width: 17px; background: #e5e5e5; }
+  .classic-scrollbar *::-webkit-scrollbar-thumb { background: #9a9a9a; }
+`
+
+/**
+ * The hover corner beside a 17px scrollbar. The handle is 20px in from the edge,
+ * so it clears the bar rather than sitting on it. The same goes for the
+ * outline's folded handle.
+ */
+export const MapWithClassicScrollbar: Story = {
+  render: () => (
+    <div className="classic-scrollbar">
+      <style>{CLASSIC_SCROLLBAR}</style>
+      <Static transcript={LONG_CHAT} extra={{ conversationMap: 'corner' }} />
+    </div>
+  ),
+}

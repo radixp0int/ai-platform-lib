@@ -11,7 +11,7 @@ const menu = (page: Page, name: string) =>
   page.getByRole('menu', { name: `More actions for ${name}` })
 const run = '/workflows/vendor-contract-review/runs/4821'
 /** The page's toast: the last live region, after the status bars in opened rows. */
-const toast = (page: Page) => page.getByRole('status').last()
+const toast = (page: Page) => page.locator('[data-sonner-toast] [data-title]').first()
 
 test.describe('Recipes/Workflows, the band', () => {
   test('says how many need you, and Show summary opens figures that filter the grid', async ({

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Menu, MenuSeparator } from './menu'
@@ -145,5 +145,38 @@ describe('MenuItem', () => {
   it('takes a class', () => {
     render(<MenuItem label="Share" onSelect={() => {}} className="mine" />)
     expect(item('Share')).toHaveClass('mine')
+  })
+})
+
+describe('MenuItem as one choice of several', () => {
+  it('reads as checked or not, and the arrow keys move through the choices', async () => {
+    render(
+      <Menu aria-label="Show">
+        <MenuItem label="All" checked onSelect={() => {}} />
+        <MenuItem label="Used" checked={false} onSelect={() => {}} />
+      </Menu>,
+    )
+    const all = screen.getByRole('menuitemradio', { name: 'All' })
+    const used = screen.getByRole('menuitemradio', { name: 'Used' })
+    expect(all).toBeChecked()
+    expect(used).not.toBeChecked()
+    all.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(used).toHaveFocus()
+  })
+})
+
+describe('Menu in a shadow root', () => {
+  it('steps on from the focused item, as it does on the page', () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const shadow = host.attachShadow({ mode: 'open' })
+    const container = shadow.appendChild(document.createElement('div'))
+    const { unmount } = render(menu(), { container, baseElement: host })
+    const [, archive, , remove] = [...shadow.querySelectorAll('button')]
+    archive.focus()
+    fireEvent.keyDown(archive, { key: 'ArrowDown' })
+    expect(shadow.activeElement).toBe(remove)
+    unmount()
+    host.remove()
   })
 })

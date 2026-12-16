@@ -19,7 +19,7 @@ test.describe('Settings', () => {
 
   test('the palette picker is a radio group, one choice at a time', async ({ story, page }) => {
     await story.open('components-settings--palette')
-    const group = page.getByRole('radiogroup', { name: 'Dark palette' })
+    const group = page.getByRole('radiogroup', { name: 'Palette' })
     await group.getByRole('radio', { name: 'Graphite' }).click()
     await expect(group.getByRole('radio', { name: 'Graphite' })).toBeChecked()
     await expect(group.getByRole('radio', { name: 'Navy' })).not.toBeChecked()
@@ -52,6 +52,29 @@ test.describe('Settings', () => {
       'aria-pressed',
       'true',
     )
+  })
+
+  test('content width is a radio group of two pictures', async ({ story, page }) => {
+    await story.open('components-settings--content-width-story')
+    const group = page.getByRole('radiogroup', { name: 'Content width' })
+    await expect(group.getByRole('radio', { name: 'Standard' })).toBeChecked()
+    await group.getByRole('radio', { name: 'Wide' }).click()
+    await expect(group.getByRole('radio', { name: 'Wide' })).toBeChecked()
+    await expect(page.getByText('This screen is too narrow', { exact: false })).toBeHidden()
+    await page.setViewportSize({ width: 800, height: 900 })
+    await expect(page.getByText('This screen is too narrow', { exact: false })).toBeVisible()
+  })
+
+  test('the content width button renames itself, and goes on a narrow screen', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-settings--content-width-button')
+    await page.getByRole('button', { name: 'Wide content · every page' }).click()
+    const back = page.getByRole('button', { name: 'Standard width · every page' })
+    await expect(back).toBeVisible()
+    await page.setViewportSize({ width: 800, height: 900 })
+    await expect(back).toBeHidden()
   })
 
   test('the preview follows the switches beside it', async ({ story, page }) => {

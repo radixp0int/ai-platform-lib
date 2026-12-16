@@ -16,8 +16,13 @@ const sizeBox: Record<NonNullable<IconButtonProps['size']>, string> = {
   lg: 'size-11',
 }
 
-const ghost =
-  'text-ink-soft transition hover:bg-tint/8 hover:text-ink-strong disabled:pointer-events-none disabled:opacity-40'
+const base = 'transition disabled:pointer-events-none disabled:opacity-40'
+const ghost = 'text-ink-soft hover:bg-tint/8 hover:text-ink-strong'
+// Utilities that set the same property on one element are applied in the order
+// of the stylesheet, not of the class attribute, so `inverse` is its own string
+// and not a class passed beside `ghost`. Dark mode is the ghost again.
+const inverseInk =
+  'text-white hover:bg-white/18 dark:text-ink-soft dark:hover:bg-tint/8 dark:hover:text-ink-strong'
 
 /**
  * Icon-only ghost button — the recurring control in the chat UI (header actions,
@@ -31,11 +36,15 @@ const ghost =
  * `active` applies the accent tint used by toggle controls (e.g. the like/dislike
  * buttons). Disabled styling is always present but only shows when `disabled` is
  * set, so nav buttons at the ends of a list dim correctly.
+ *
+ * `inverse` is for a button on a solid colour, such as a banner's ×; see
+ * `DismissButton` for the × itself.
  */
 export function IconButton({
   size = 'md',
   shape = 'circle',
   active = false,
+  inverse = false,
   type = 'button',
   className = '',
   children,
@@ -45,7 +54,8 @@ export function IconButton({
     'inline-grid shrink-0 place-items-center',
     shape === 'circle' ? 'rounded-full' : 'rounded-control',
     sizeBox[size],
-    ghost,
+    base,
+    inverse ? inverseInk : ghost,
     active ? 'text-accent' : '',
     className,
   ]

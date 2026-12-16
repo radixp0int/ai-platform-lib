@@ -113,4 +113,12 @@ test.describe('Composer', () => {
     await expect(send.locator('[data-glass-dots]')).toBeHidden()
     expect(await send.evaluate((node) => getComputedStyle(node).backgroundImage)).toBe('none')
   })
+
+  test('the placeholder can be changed', async ({ story, page }) => {
+    await story.open('chat-components-composer--custom-placeholder')
+    await expect(page.getByRole('textbox', { name: 'Message Acme' })).toHaveAttribute(
+      'placeholder',
+      'Ask about your contracts…',
+    )
+  })
 })

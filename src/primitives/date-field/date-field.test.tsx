@@ -454,7 +454,7 @@ describe('DatePopover', () => {
     place()
     render(<Host at={rect(100, 100, 240, 36)} />)
     const panel = await screen.findByRole('dialog', { name: 'Calendar' })
-    await waitFor(() => expect(panel.style.transform).toBe('translate3d(100px, 142px, 0)'))
+    await waitFor(() => expect(panel.style.transform).toBe('translate3d(100px, 142px, 0px)'))
     expect(panel.style.opacity).toBe('1')
   })
 
@@ -462,14 +462,14 @@ describe('DatePopover', () => {
     place()
     render(<Host at={rect(900, 100, 100, 36)} />)
     const panel = await screen.findByRole('dialog')
-    await waitFor(() => expect(panel.style.transform).toBe('translate3d(696px, 142px, 0)'))
+    await waitFor(() => expect(panel.style.transform).toBe('translate3d(696px, 142px, 0px)'))
   })
 
   it('rises above its field when there is no room below', async () => {
     place()
     render(<Host at={rect(100, 600, 240, 36)} />)
     const panel = await screen.findByRole('dialog')
-    await waitFor(() => expect(panel.style.transform).toBe('translate3d(100px, 244px, 0)'))
+    await waitFor(() => expect(panel.style.transform).toBe('translate3d(100px, 244px, 0px)'))
   })
 
   it('shows nothing while closed', () => {

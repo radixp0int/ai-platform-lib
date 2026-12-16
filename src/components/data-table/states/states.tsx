@@ -1,5 +1,34 @@
 import type { ReactNode } from 'react'
 import { IconTile } from '../../../primitives/icon-tile'
+import { ProgressLine } from '../../../primitives/progress-line'
+
+/**
+ * One of the two lines for a table that is loading with its rows still on screen: one
+ * under the header, one under the last row, each carrying a short orange light from left
+ * to right. The rows stay as they were, readable and in place; the lines say they are
+ * being refreshed without dimming, blurring or moving any of them. With no rows to keep,
+ * `SkeletonRows` stand in instead.
+ *
+ * Drawn as a row with no height, hidden from assistive tech, that the line hangs above:
+ * put the first at the end of `thead` and the second at the end of `tbody`, and each
+ * sits on the border above it, wherever that is, and as wide as the table. Nothing
+ * shifts when they appear. The table says it is busy with `aria-busy`; this is
+ * decoration.
+ *
+ * With reduced motion the light does not travel: the line is lit evenly and softly.
+ */
+export function LoadingLine({ edge, colSpan }: { edge: 'top' | 'bottom'; colSpan: number }) {
+  return (
+    <tr aria-hidden="true" className="h-0">
+      <td colSpan={colSpan} className="relative h-0 p-0">
+        <ProgressLine
+          data-loading-line={edge}
+          className="pointer-events-none absolute inset-x-0 bottom-full h-0.5 bg-loading-line/18 transition-opacity duration-200 starting:opacity-0"
+        />
+      </td>
+    </tr>
+  )
+}
 
 /**
  * Loading keeps the frame and the column widths — only the cell contents go

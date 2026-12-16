@@ -5,16 +5,18 @@ import type { ButtonSize, ButtonVariant } from './types'
  * Heights, not padding — the same rule `IconButton` encodes, for the same
  * reason: a target's size must not depend on what the caller put inside it.
  *
+ *   xs  28  a button inside a strip that is itself one line tall, such as a banner
  *   sm  32  dense toolbars and table footers
  *   md  36  the default
  *   lg  44  Apple HIG touch minimum — primary actions and touch-first screens
  *
- * These match `IconButton`'s boxes exactly so the two sit on one row without
- * a half-pixel step.
+ * `sm`, `md` and `lg` match `IconButton`'s boxes exactly so the two sit on one
+ * row without a half-pixel step. `xs` has no icon-only twin.
  */
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-[12.5px] gap-1.5',
-  md: 'h-9 px-4 text-[13px] gap-2',
+  xs: 'h-7 px-2.75 text-xs gap-1.25',
+  sm: 'h-8 px-3 text-ui-compact gap-1.5',
+  md: 'h-9 px-4 text-ui-small gap-2',
   lg: 'h-11 px-5 text-sm gap-2',
 }
 

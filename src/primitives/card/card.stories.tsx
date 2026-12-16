@@ -69,6 +69,30 @@ export const Playground: Story = {
     ).not.toBeInTheDocument()
   },
 }
+/**
+ * `download` is the file's name: it puts a button in the header that saves the
+ * card as a PNG, title and all, on the card's own surface. The card's controls
+ * (this button, the actions menu, a drag handle) are left out of the picture.
+ */
+export const Downloadable: Story = {
+  args: {
+    title: 'Questions per day',
+    eyebrow: undefined,
+    description: 'Average 412 a day',
+    download: 'Questions per day',
+    children: (
+      <div role="img" aria-label="Questions per day" className="flex h-24 items-end gap-1.5">
+        {[42, 55, 48, 70, 66, 90, 78, 84].map((height, i) => (
+          <span
+            key={i}
+            className="flex-1 rounded-t-control bg-brand-fg/70"
+            style={{ height: `${height}%` }}
+          />
+        ))}
+      </div>
+    ),
+  },
+}
 export const WithActions: Story = {
   args: { actions: [{ id: 'refresh', label: 'Refresh', onSelect: fn() }] },
   play: async ({ canvasElement, args }) => {

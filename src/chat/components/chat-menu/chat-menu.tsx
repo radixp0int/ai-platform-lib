@@ -17,6 +17,7 @@ export function ChatMenu({
   widthStorageKey,
   appName,
   recentChats,
+  recentPaging,
   facets,
   account,
   onSelectChat,
@@ -132,6 +133,7 @@ export function ChatMenu({
 
         <ChatMenuBody
           recentChats={recentChats}
+          recentPaging={recentPaging}
           facets={facets}
           onSelectChat={onSelectChat}
           onNewChat={onNewChat}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { PinnedPages } from './pinned-pages'
 import type { PinnedPage } from './types'
@@ -71,5 +71,25 @@ describe('PinnedPages', () => {
     fireEvent.click(screen.getByRole('button', { name: /Manage pinned pages/ }))
     expect(screen.getByRole('dialog', { name: 'Saved places' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Pin / })).not.toBeInTheDocument()
+  })
+  it('lists the pages as links in the manager, so they are reachable where the tabs fold away', () => {
+    const onNavigate = vi.fn<NavigateHandler>((_href, event) => event.preventDefault())
+    render(
+      <PinnedPages
+        pages={[overview, runs]}
+        activeId="runs"
+        onPagesChange={vi.fn()}
+        onNavigate={onNavigate}
+      />,
+    )
+    const trigger = screen.getByRole('button', { name: /Manage pinned pages/ })
+    fireEvent.click(trigger)
+    const manager = screen.getByRole('dialog', { name: 'Pinned pages' })
+    const link = within(manager).getByRole('link', { name: 'Runs' })
+    expect(link).toHaveAttribute('href', '/runs')
+    expect(link).toHaveAttribute('aria-current', 'page')
+    fireEvent.click(link)
+    expect(onNavigate).toHaveBeenCalledWith('/runs', expect.anything())
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
   })
 })

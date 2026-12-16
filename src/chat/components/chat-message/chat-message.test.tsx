@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UiSizeProvider } from '../../../lib/uiSize'
 import { CitationsProvider } from '../../engine/citations'
 import type { AskedOverScope, Message, Source } from '../../engine/types'
@@ -51,10 +51,36 @@ describe('ChatMessage, the row under an answer', () => {
   })
 
   it('offers copy, regenerate and a vote under a finished answer', () => {
-    render(<ChatMessage message={answer} />)
+    render(<ChatMessage message={answer} onRegenerate={() => {}} />)
     for (const name of ['Copy response', 'Regenerate response', 'Good response', 'Poor response']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
+  })
+
+  it('draws no regenerate button until the host can act on it, and keeps the rest', () => {
+    render(<ChatMessage message={answer} />)
+    expect(screen.queryByRole('button', { name: 'Regenerate response' })).toBeNull()
+    for (const name of ['Copy response', 'Good response', 'Poor response']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('hands the host the answer to regenerate, and waits while a turn is in flight', async () => {
+    const onRegenerate = vi.fn()
+    const { rerender } = render(<ChatMessage message={answer} onRegenerate={onRegenerate} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Regenerate response' }))
+    expect(onRegenerate).toHaveBeenCalledExactlyOnceWith(answer.id)
+
+    rerender(<ChatMessage message={answer} onRegenerate={onRegenerate} busy />)
+    const held = screen.getByRole('button', { name: 'Regenerate response' })
+    expect(held).toBeDisabled()
+    await userEvent.click(held)
+    expect(onRegenerate).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes regenerate away with the other buttons when actions are off', () => {
+    render(<ChatMessage message={answer} onRegenerate={() => {}} showActions={false} />)
+    expect(screen.queryByRole('button', { name: 'Regenerate response' })).toBeNull()
   })
 
   it('takes a vote back on a second press, and one vote at a time', async () => {
@@ -219,6 +245,28 @@ describe('ChatMessage answer parts', () => {
   })
 })
 
+describe('ChatMessage charts', () => {
+  const chartAnswer: Message = {
+    ...answer,
+    content:
+      '```chart\n{"type":"column","title":"Tickets","labels":["Mon","Tue"],"values":[4,6]}\n```',
+  }
+
+  it('draws a chart with a download button, and takes the host’s controls for it', () => {
+    const { unmount } = render(<ChatMessage message={chartAnswer} />)
+    expect(screen.getByRole('button', { name: 'Download chart as PNG' })).toBeInTheDocument()
+    unmount()
+    render(<ChatMessage message={chartAnswer} chart={{ labels: { download: 'Save image' } }} />)
+    expect(screen.getByRole('button', { name: 'Save image' })).toBeInTheDocument()
+  })
+
+  it('leaves the button out when the host says so', () => {
+    render(<ChatMessage message={chartAnswer} chart={{ download: false }} />)
+    expect(screen.queryByRole('button', { name: 'Download chart as PNG' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Copy chart source' })).toBeInTheDocument()
+  })
+})
+
 describe('ChatMessage failure', () => {
   const failed: Message = {
     ...answer,
@@ -247,6 +295,32 @@ describe('ChatMessage failure', () => {
   })
 })
 
+describe('ChatMessage reasoning wording', () => {
+  const thought: Message = { ...answer, thinking: 'Weighing it', thinkingSec: 3 }
+
+  it('says "Thought for 3s" unless told otherwise', () => {
+    render(<ChatMessage message={thought} />)
+    expect(screen.getByRole('button', { name: 'Thought for 3s' })).toBeInTheDocument()
+  })
+
+  it('hands its thinkingLabels to the reasoning block', () => {
+    const { rerender } = render(
+      <ChatMessage
+        message={thought}
+        thinkingLabels={{ thought: (seconds) => `Reasoned for ${seconds}s` }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Reasoned for 3s' })).toBeInTheDocument()
+    rerender(
+      <ChatMessage
+        message={{ ...thought, thinkingActive: true, thinkingSec: undefined }}
+        thinkingLabels={{ thinking: 'Working on it…' }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Working on it…' })).toBeInTheDocument()
+  })
+})
+
 describe('ChatMessage citations', () => {
   const cited: Message = {
     ...answer,
@@ -266,6 +340,42 @@ describe('ChatMessage citations', () => {
     expect(onCite).toHaveBeenLastCalledWith(SOURCES, 1, cited.highlights)
     await userEvent.click(screen.getByRole('button', { name: /Pricing/ }))
     expect(onCite).toHaveBeenLastCalledWith(SOURCES, 2, cited.highlights)
+  })
+
+  it('puts no label over the sources unless one is asked for', () => {
+    render(<ChatMessage message={cited} />)
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
+    expect(screen.queryByText('Citations:')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Pricing/ })).toBeInTheDocument()
+  })
+
+  it('labels the sources "Citations:" for an empty sourcesLabel', () => {
+    render(<ChatMessage message={cited} sourcesLabel={{}} />)
+    expect(screen.getByRole('group', { name: 'Citations:' })).toBeInTheDocument()
+  })
+
+  it('passes its own label to the sources: text, icon, weight and size', () => {
+    render(
+      <ChatMessage
+        message={cited}
+        sourcesLabel={{
+          text: 'References',
+          icon: <svg data-testid="mine" />,
+          bold: true,
+          size: 'lg',
+        }}
+      />,
+    )
+    const group = screen.getByRole('group', { name: 'References' })
+    expect(within(group).getByTestId('mine')).toBeInTheDocument()
+    const label = screen.getByText('References').parentElement
+    expect(label).toHaveClass('font-bold', 'text-sm')
+  })
+
+  it('leaves the label row out for null, with the sources still there', () => {
+    render(<ChatMessage message={cited} sourcesLabel={null} />)
+    expect(screen.queryByRole('group', { name: /Citations/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Pricing/ })).toBeInTheDocument()
   })
 
   it('shows the sources only once the answer has finished', () => {
@@ -333,5 +443,401 @@ describe('ChatMessage follow-ups', () => {
     expect(screen.queryByRole('list', { name: 'Suggested follow-ups' })).not.toBeInTheDocument()
     rerender(<ChatMessage message={{ ...followed, followups: [] }} onFollowup={() => {}} />)
     expect(screen.queryByRole('list', { name: 'Suggested follow-ups' })).not.toBeInTheDocument()
+  })
+})
+
+describe('ChatMessage, while the turn waits for its first event', () => {
+  // What useChat adds the moment a question is sent.
+  const opening: Message = {
+    id: 3,
+    role: 'assistant',
+    content: '',
+    thinking: '',
+    thinkingActive: true,
+  }
+  // The copy button has a status region of its own; the line is the paragraph.
+  const pending = () => screen.queryAllByRole('status').find((el) => el.tagName === 'P') ?? null
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('says it is working on it, once the turn has been quiet for a moment', () => {
+    render(<ChatMessage message={opening} />)
+    expect(pending()).toBeEmptyDOMElement()
+    wait(200)
+    expect(pending()).toHaveTextContent('Working on it…')
+  })
+
+  it('waits on `awaiting` when the host sets it, even with reasoning switched off', () => {
+    // The feature gate strips thinkingActive when reasoning is off.
+    const gated: Message = { id: 3, role: 'assistant', content: '' }
+    render(<ChatMessage message={gated} awaiting />)
+    wait(200)
+    expect(pending()).toHaveTextContent('Working on it…')
+  })
+
+  it('does not wait when `awaiting` says not, whatever the message looks like', () => {
+    render(<ChatMessage message={opening} awaiting={false} />)
+    expect(pending()).not.toBeInTheDocument()
+  })
+
+  it('does not wait for a message that is simply empty', () => {
+    render(<ChatMessage message={{ id: 3, role: 'assistant', content: '' }} />)
+    expect(pending()).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['words', { content: 'Hello' }],
+    ['reasoning', { thinking: 'Weighing it' }],
+    ['a tool call', { tools: [{ toolCallId: 't1', name: 'search', status: 'started' as const }] }],
+    ['an error', { error: { message: 'Down' } }],
+    ['a stop', { stopped: true }],
+  ])('is over once %s has come back', (_name, arrived) => {
+    const { rerender } = render(<ChatMessage message={opening} />)
+    wait(200)
+    expect(pending()).toBeInTheDocument()
+    rerender(<ChatMessage message={{ ...opening, ...arrived }} awaiting />)
+    expect(pending()).not.toBeInTheDocument()
+  })
+
+  it('hands over to the reasoning toggle when the first thinking arrives', () => {
+    const { rerender } = render(<ChatMessage message={opening} />)
+    wait(5_000)
+    expect(pending()).toHaveTextContent('Still working on it…')
+    rerender(<ChatMessage message={{ ...opening, thinking: 'Reading the policy' }} />)
+    expect(pending()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thinking…' })).toBeInTheDocument()
+  })
+
+  it('says your own words, and your own steps', () => {
+    render(
+      <ChatMessage
+        message={opening}
+        pendingLabel={[{ text: 'Looking…' }, { after: 2, text: 'Still looking…' }]}
+      />,
+    )
+    wait(200)
+    expect(pending()).toHaveTextContent('Looking…')
+    wait(1_800)
+    expect(pending()).toHaveTextContent('Still looking…')
+  })
+
+  it('says nothing for a null pendingLabel', () => {
+    render(<ChatMessage message={opening} pendingLabel={null} />)
+    wait(60_000)
+    expect(pending()).not.toBeInTheDocument()
+  })
+
+  it('is never on a question', () => {
+    render(<ChatMessage message={user()} awaiting />)
+    expect(pending()).not.toBeInTheDocument()
+  })
+})
+
+describe('ChatMessage, your own words', () => {
+  const cited: Message = { ...answer, sources: SOURCES }
+
+  it('says the note under a stopped reply in your words', () => {
+    const { rerender } = render(<ChatMessage message={{ ...answer, stopped: true }} />)
+    expect(screen.getByText('Stopped')).toBeInTheDocument()
+    rerender(
+      <ChatMessage
+        message={{ ...answer, stopped: true }}
+        messageLabels={{ stopped: 'You stopped this reply' }}
+      />,
+    )
+    expect(screen.getByText('You stopped this reply')).toBeInTheDocument()
+    expect(screen.queryByText('Stopped')).not.toBeInTheDocument()
+  })
+
+  it('names the copy action under a question in your words', () => {
+    render(<ChatMessage message={user()} messageLabels={{ copyQuestion: 'Copy what I asked' }} />)
+    expect(screen.getByRole('button', { name: 'Copy what I asked' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copy question' })).not.toBeInTheDocument()
+  })
+
+  it('names and explains each action under a reply in your words', () => {
+    render(
+      <ChatMessage
+        message={answer}
+        messageLabels={{
+          copyResponse: 'Copy answer',
+          regenerate: 'Ask again',
+          regenerateTip: 'Try again',
+          goodResponse: 'Helpful',
+          poorResponse: 'Not helpful',
+        }}
+        onRegenerate={() => {}}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Copy answer' })).toBeInTheDocument()
+    const again = screen.getByRole('button', { name: 'Ask again' })
+    expect(again).toHaveAttribute('title', 'Try again')
+    const good = screen.getByRole('button', { name: 'Helpful' })
+    expect(good).toHaveAttribute('title', 'Helpful')
+    const poor = screen.getByRole('button', { name: 'Not helpful' })
+    expect(poor).toHaveAttribute('title', 'Not helpful')
+    expect(screen.queryByRole('button', { name: 'Regenerate response' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Good response' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the library wording for whatever is left out', () => {
+    render(
+      <ChatMessage
+        message={answer}
+        messageLabels={{ goodResponse: 'Helpful' }}
+        onRegenerate={() => {}}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Helpful' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy response' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Regenerate response' })).toHaveAttribute(
+      'title',
+      'Regenerate',
+    )
+    expect(screen.getByRole('button', { name: 'Poor response' })).toBeInTheDocument()
+  })
+
+  it('says the citation tip in your words, given the first source’s number', () => {
+    render(
+      <ChatMessage
+        message={cited}
+        showSourceTip
+        messageLabels={{ sourceTip: (id) => `Tap [${id}] to read the source.` }}
+      />,
+    )
+    expect(screen.getByRole('note')).toHaveTextContent('Tap [1] to read the source.')
+    expect(screen.queryByText(/Numbered citations/)).not.toBeInTheDocument()
+  })
+
+  it('says a running tool call in your words', () => {
+    const calling: Message = {
+      id: 3,
+      role: 'assistant',
+      content: '',
+      tools: [{ toolCallId: 't1', name: 'search_docs', status: 'started' }],
+    }
+    render(
+      <ChatMessage message={calling} toolLabels={{ running: (name) => `Searching ${name}…` }} />,
+    )
+    expect(screen.getByText('Searching search_docs…')).toBeInTheDocument()
+  })
+
+  it('says a failed turn’s verdict and its retry button in your words', async () => {
+    const onRetry = vi.fn()
+    const failed: Message = {
+      id: 3,
+      role: 'assistant',
+      content: '',
+      error: { message: 'The server is down.' },
+      trace: { status: 'failed', startedAt: 0, ms: 900, steps: [] },
+    }
+    render(
+      <ChatMessage
+        message={failed}
+        onRetry={onRetry}
+        traceLabels={{ couldNotAnswer: 'No answer this time.', retry: 'Try again' }}
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('No answer this time.')
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledWith(3)
+  })
+
+  it('says the trace under an answer in your words, on the handle and in the panel', async () => {
+    const recovered: Message = {
+      ...answer,
+      trace: { status: 'recovered', startedAt: 0, ms: 6_200, steps: [] },
+    }
+    render(
+      <ChatMessage
+        message={recovered}
+        traceLabels={{
+          recovered: (time) => `${time}, after a hiccup`,
+          answered: (time) => `Done in ${time}`,
+        }}
+      />,
+    )
+    const handle = screen.getByRole('button', { name: '6.2s, after a hiccup' })
+    await userEvent.click(handle)
+    expect(screen.getByText('Done in 6.2s')).toBeInTheDocument()
+  })
+})
+
+describe('ChatMessage copy', () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  beforeEach(() => {
+    writeText.mockClear()
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  })
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'clipboard')
+  })
+
+  const cited: Message = {
+    id: 2,
+    role: 'assistant',
+    content: 'Refunds take five days [1].',
+    sources: [{ id: 1, title: 'Refund policy', markdown: '' }],
+  }
+  const choose = (item: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Copy response' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: item }))
+  }
+
+  it('offers a cited answer with its sources listed', () => {
+    render(<ChatMessage message={cited} />)
+    choose('Copy with citations')
+    expect(writeText).toHaveBeenCalledWith(
+      'Refunds take five days [1].\n\nSources:\n[1] Refund policy',
+    )
+  })
+
+  it('offers it without the numbers', () => {
+    render(<ChatMessage message={cited} />)
+    choose('Copy without citations')
+    expect(writeText).toHaveBeenCalledWith('Refunds take five days.')
+  })
+
+  it('takes your words for the two choices and the heading', () => {
+    render(
+      <ChatMessage
+        message={cited}
+        messageLabels={{ copyWithCitations: 'Cited', copiedSourcesHeading: 'From:' }}
+      />,
+    )
+    choose('Cited')
+    expect(writeText).toHaveBeenCalledWith(
+      'Refunds take five days [1].\n\nFrom:\n[1] Refund policy',
+    )
+  })
+
+  it('copies an answer without sources at once', () => {
+    render(<ChatMessage message={{ ...cited, sources: undefined }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy response' }))
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(writeText).toHaveBeenCalledWith(cited.content)
+  })
+})
+
+describe('ChatMessage feedback', () => {
+  const rated: Message = { id: 2, serverId: 'resp_1', role: 'assistant', content: 'Five days.' }
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+  it('hands over the answer’s id, the question, the answer and the vote', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={rated} question="How long?" onFeedback={onFeedback} />)
+    press('Good response')
+    expect(onFeedback).toHaveBeenCalledExactlyOnceWith({
+      serverId: 'resp_1',
+      vote: 'up',
+      question: 'How long?',
+      answer: 'Five days.',
+    })
+  })
+
+  it('reports a change of mind, and a vote taken back', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={rated} onFeedback={onFeedback} />)
+    press('Good response')
+    press('Poor response')
+    press('Poor response')
+    expect(onFeedback.mock.calls.map(([sent]) => sent.vote)).toEqual(['up', 'down', null])
+  })
+
+  it('still reports an answer the backend gave no id', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={{ ...rated, serverId: undefined }} onFeedback={onFeedback} />)
+    press('Poor response')
+    expect(onFeedback.mock.calls[0][0].serverId).toBeUndefined()
+  })
+
+  const pressed = (name: string) =>
+    screen.getByRole('button', { name }).getAttribute('aria-pressed')
+
+  it('opens with the thumb on record already pressed', () => {
+    render(<ChatMessage message={{ ...rated, vote: 'down' }} />)
+    expect(pressed('Poor response')).toBe('true')
+    expect(pressed('Good response')).toBe('false')
+  })
+
+  it('opens with neither thumb pressed when there is no record, or a taken-back one', () => {
+    const { rerender } = render(<ChatMessage message={rated} />)
+    expect(pressed('Good response')).toBe('false')
+    rerender(<ChatMessage message={{ ...rated, vote: null }} />)
+    expect(pressed('Good response')).toBe('false')
+    expect(pressed('Poor response')).toBe('false')
+  })
+
+  it('shows a thumb pressed at once, and takes a recorded one back on a press', () => {
+    const onFeedback = vi.fn()
+    render(<ChatMessage message={{ ...rated, vote: 'up' }} onFeedback={onFeedback} />)
+    press('Poor response')
+    expect(pressed('Poor response')).toBe('true')
+    expect(pressed('Good response')).toBe('false')
+    press('Poor response')
+    expect(pressed('Poor response')).toBe('false')
+    expect(onFeedback.mock.calls.map(([sent]) => sent.vote)).toEqual(['down', null])
+  })
+
+  it('follows the record when the host changes it, so a cancelled dialog can lift a thumb', () => {
+    const { rerender } = render(<ChatMessage message={rated} onFeedback={() => {}} />)
+    press('Poor response')
+    expect(pressed('Poor response')).toBe('true')
+    rerender(<ChatMessage message={{ ...rated, vote: null }} onFeedback={() => {}} />)
+    expect(pressed('Poor response')).toBe('false')
+    rerender(<ChatMessage message={{ ...rated, vote: 'up' }} onFeedback={() => {}} />)
+    expect(pressed('Good response')).toBe('true')
+  })
+
+  it('keeps what the reader pressed while the record says nothing new', () => {
+    const { rerender } = render(<ChatMessage message={rated} />)
+    press('Good response')
+    rerender(<ChatMessage message={{ ...rated, content: 'Five days, as of Monday.' }} />)
+    expect(pressed('Good response')).toBe('true')
+  })
+})
+
+describe('ChatMessage, with sources that were read but not cited', () => {
+  const read: Source = { id: 3, title: 'Old policy', markdown: 'One approval.', used: false }
+  const all = [...SOURCES, read]
+  const cited: Message = { ...answer, content: 'Two approvals [1].', sources: all }
+
+  it('lists only the cited ones under the answer, and hands the panel all of them', async () => {
+    const onCite = vi.fn()
+    render(
+      <CitationsProvider value={onCite}>
+        <ChatMessage message={cited} />
+      </CitationsProvider>,
+    )
+    expect(screen.queryByRole('button', { name: /Old policy/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Pricing/ }))
+    expect(onCite).toHaveBeenLastCalledWith(all, 2, undefined)
+  })
+
+  it('has no pills, tip or choice of copy when nothing is cited', () => {
+    render(<ChatMessage message={{ ...cited, sources: [read] }} showSourceTip />)
+    expect(screen.queryByRole('button', { name: /Old policy/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy response' })).not.toHaveAttribute(
+      'aria-haspopup',
+    )
+  })
+
+  it('leaves them out of a copy with citations', () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    render(<ChatMessage message={cited} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy response' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy with citations' }))
+    expect(writeText).toHaveBeenCalledWith(
+      'Two approvals [1].\n\nSources:\n[1] Policy\n[2] Pricing',
+    )
+    Reflect.deleteProperty(navigator, 'clipboard')
   })
 })

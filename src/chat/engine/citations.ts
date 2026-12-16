@@ -8,6 +8,14 @@ import type { Highlight, Source } from './types'
  * outside a provider. `highlights` (optional) carries the answer's supporting
  * passages so the reference frame can highlight them in each source doc.
  */
+/** Whether the answer cites a source: it does unless marked `used: false`. */
+export const isCited = (source: Source) => source.used !== false
+
+/** The sources an answer cites. */
+export function citedSources(sources: Source[] = []): Source[] {
+  return sources.filter(isCited)
+}
+
 export type CiteHandler = (sources: Source[], id: number, highlights?: Highlight[]) => void
 
 const CitationsContext = createContext<CiteHandler>(() => {})

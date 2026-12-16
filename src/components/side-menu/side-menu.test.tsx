@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { NavigateHandler } from '../../primitives/link'
 import { flattenMenu, matchDestination, parentOf } from './menu'
 import { SideMenu } from './side-menu'
 import { InSideMenu, SideMenuSlotProvider } from './slot'
@@ -150,6 +151,71 @@ describe('SideMenu below 1200px', () => {
     rerender(<SideMenu {...props} activeId="people" onPanelOpenChange={onPanelOpenChange} />)
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     expect(onPanelOpenChange).toHaveBeenLastCalledWith(false)
+  })
+})
+
+describe('SideMenu all apps', () => {
+  it('filters app tiles, keeps recent places reachable and returns to the current app', async () => {
+    viewport(false)
+    const user = userEvent.setup()
+    const onNavigate = vi.fn<NavigateHandler>((_href, event) => event.preventDefault())
+    render(
+      <SideMenu
+        {...props}
+        appsHeading="Acme apps"
+        places={[{ label: 'Recent run', href: '/runs/42', icon: <span /> }]}
+        onNavigate={onNavigate}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'All apps' }))
+    let panel = screen.getByRole('complementary', { name: 'All apps' })
+    expect(within(panel).getByText('Acme apps')).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'Home' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await user.click(within(panel).getByRole('link', { name: 'Recent run' }))
+    expect(onNavigate).toHaveBeenLastCalledWith('/runs/42', expect.anything())
+    const search = within(panel).getByRole('searchbox', { name: 'Jump to a page' })
+    await user.type(search, '  CHAT ')
+    expect(within(panel).queryByRole('link', { name: 'Home' })).not.toBeInTheDocument()
+    await user.click(within(panel).getByRole('link', { name: 'Chat' }))
+    expect(onNavigate).toHaveBeenLastCalledWith('/chat', expect.anything())
+    await user.clear(search)
+    await user.type(search, 'missing')
+    expect(within(panel).getByText('Nothing called “missing”.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close all apps' }))
+    expect(screen.getByRole('complementary', { name: 'Home' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'All apps' }))
+    panel = screen.getByRole('complementary', { name: 'All apps' })
+    expect(within(panel).getByRole('searchbox')).toHaveValue('')
+    onNavigate.mockClear()
+    await user.click(within(panel).getByRole('link', { name: 'Home' }))
+    expect(screen.getByRole('complementary', { name: 'Home' })).toBeInTheDocument()
+    expect(onNavigate).not.toHaveBeenCalled()
+  })
+
+  it('keeps footer links and footer commands distinct', async () => {
+    viewport(false)
+    const onHelp = vi.fn()
+    const onSettings = vi.fn()
+    const onNavigate = vi.fn<NavigateHandler>((_href, event) => event.preventDefault())
+    render(
+      <SideMenu
+        {...props}
+        onNavigate={onNavigate}
+        footLinks={[
+          { id: 'help', label: 'Help', href: '/help', icon: <span />, onSelect: onHelp },
+          { id: 'settings', label: 'Settings', icon: <span />, onSelect: onSettings },
+        ]}
+      />,
+    )
+    await userEvent.click(screen.getByRole('link', { name: 'Help' }))
+    expect(onHelp).toHaveBeenCalledOnce()
+    expect(onNavigate).toHaveBeenCalledWith('/help', expect.anything())
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(onSettings).toHaveBeenCalledOnce()
+    expect(onNavigate).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -6,14 +6,7 @@ import type { Node } from '@xyflow/react'
 export type StepKind = 'trigger' | 'agent' | 'tool' | 'human' | 'decision' | 'flow'
 
 export type StepStatus =
-  | 'done'
-  | 'running'
-  | 'waiting'
-  | 'queued'
-  | 'skipped'
-  | 'failed'
-  | 'approved'
-  | 'changes'
+  'done' | 'running' | 'waiting' | 'queued' | 'skipped' | 'failed' | 'approved' | 'changes'
 
 /**
  * Who does the work, in words. One copy, so the step node, its badges, the

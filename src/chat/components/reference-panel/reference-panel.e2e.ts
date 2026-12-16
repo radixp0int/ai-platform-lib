@@ -41,6 +41,45 @@ test.describe('ReferencePanel', () => {
     await expect(page.getByRole('button', { name: 'Close references' })).toBeVisible()
   })
 
+  test('sources read but not cited are dashed, and the filter narrows the list', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-referencepanel--read-but-not-cited')
+    const tabs = page.getByRole('tablist', { name: 'References' })
+    await expect(tabs.getByRole('tab')).toHaveCount(6)
+    await expect(tabs.getByRole('tab', { name: /not used/ }).first()).toHaveCSS(
+      'border-top-style',
+      'dashed',
+    )
+    await page.getByRole('button', { name: 'Filter references' }).click()
+    await page.getByRole('menuitemradio', { name: /^Not used/ }).click()
+    await expect(tabs.getByRole('tab')).toHaveCount(3)
+    await expect(tabs.getByRole('tab', { name: /^4/ })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('a number jumped to among 200 stops clear of the fade, and fits its badge', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-referencepanel--two-hundred-references')
+    const rail = page.getByRole('tablist', { name: 'References' })
+    const jump = page.getByRole('textbox', { name: 'Jump to reference number' })
+    await jump.fill('188')
+    await jump.press('Enter')
+    const chosen = rail.getByRole('tab', { selected: true })
+    await expect(chosen).toContainText('188')
+    // Long scrolls are smooth, so wait for it to settle 32px short of the edge.
+    await expect
+      .poll(async () => {
+        const [row, pill] = [await rail.boundingBox(), await chosen.boundingBox()]
+        return Math.round(row!.x + row!.width - (pill!.x + pill!.width))
+      })
+      .toBeGreaterThanOrEqual(31)
+    const badge = page.locator('[aria-label^="Reference 188"] span[aria-hidden]').first()
+    expect(await badge.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  })
+
   test('without popOut there is no pop-out button', async ({ story, page }) => {
     await story.open('chat-components-referencepanel--with-original')
     await expect(page.getByRole('tab', { name: 'Original' })).toBeVisible()

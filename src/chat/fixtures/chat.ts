@@ -16,6 +16,7 @@ import type {
   ToolCall,
   TurnTrace,
 } from '../engine/types'
+import { heatmapChartSource } from './charts'
 
 // ---------------------------------------------------------------------------
 // Sources and highlights
@@ -66,6 +67,42 @@ Refunds over $2,500 need two approvers from different teams. Same-day refunds cl
 1. Initiator submits in the support portal.
 2. First approver checks the order details.
 3. Second approver confirms against the call log.`,
+  },
+]
+
+/** Documents read while answering that the answer does not cite. */
+export const readSources: Source[] = [
+  {
+    id: 4,
+    title: 'Support response policy (2024)',
+    fileType: 'PDF',
+    pageCount: 9,
+    updatedLabel: 'Jan 2024',
+    markdown: `## Response policy
+
+Priority tickets must get a first reply within one business day.`,
+    used: false,
+  },
+  {
+    id: 5,
+    title: 'Holiday staffing plan',
+    fileType: 'DOCX',
+    pageCount: 3,
+    updatedLabel: 'Nov 2026',
+    markdown: `## Holiday cover
+
+Two agents cover the priority queue on public holidays.`,
+    used: false,
+  },
+  {
+    id: 6,
+    title: 'Escalation contacts',
+    fileType: 'XLSX',
+    updatedLabel: 'Sep 2026',
+    markdown: `## Contacts
+
+Each tier has a team lead and a named backup.`,
+    used: false,
   },
 ]
 
@@ -224,6 +261,7 @@ const question: Message = {
 
 const answer: Message = {
   id: 2,
+  serverId: 'resp_8f42c19b',
   role: 'assistant',
   content: answerMarkdown,
   thinking:
@@ -406,6 +444,12 @@ export const cannedTurns: CannedTurn[] = [
     followups: answer.followups,
     model: 'claude-sonnet-5',
     tokens: 812,
+  },
+  {
+    match: /chart|graph|heatmap|busiest|plot/i,
+    thinking: 'When the load arrives is a grid question: weekday by hour, shaded by volume.',
+    content: `Tickets arrive in a weekday-morning wave:\n\n\`\`\`chart\n${heatmapChartSource}\n\`\`\`\n\nTuesday from 10:00 to 12:00 is the busiest block of the week.`,
+    followups: ['Which team takes the Tuesday morning peak?'],
   },
   {
     match: /diagram|flow/i,

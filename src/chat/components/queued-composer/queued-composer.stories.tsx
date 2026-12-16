@@ -84,6 +84,7 @@ function Thread() {
     onSendNow: chat.sendNow,
     onSendQueuedNow: chat.sendQueuedNow,
     onEditQueued: chat.editQueued,
+    onEditingQueued: chat.setEditingQueued,
     onMoveQueued: chat.moveQueued,
     onRemoveQueued: chat.removeQueued,
     onHold: chat.hold,

@@ -1,5 +1,5 @@
-import { CheckIcon } from '../../../primitives/icons'
 import { SectionHeading } from '../section-heading'
+import { TileRadioGroup } from '../tile-radio-group'
 import type { PalettePickerProps } from '../types'
 
 /**
@@ -15,59 +15,47 @@ export function PalettePicker({
   options,
   value,
   onChange,
-  title = 'Dark palette',
-  description = 'Light mode looks the same with each. They change how much colour the dark page carries.',
+  title = 'Palette',
+  description = 'The colour of the app. Each card shows the palette on a dark page.',
 }: PalettePickerProps) {
   if (options.length === 0) return null
   const active = options.find((o) => o.id === value)
+  // Three to a row would strand a fourth card: four go in one row, or two by
+  // two where the picker is narrow.
+  const columns = options.length === 4 ? 'grid-cols-2 @md:grid-cols-4' : 'grid-cols-3'
 
   return (
-    <section>
+    <section className="@container">
       <SectionHeading title={title} description={description} />
-      <div role="radiogroup" aria-label={title} className="mt-3 grid grid-cols-3 gap-2.5">
-        {options.map(({ id, label, canvas, panel, action }) => {
-          const on = id === value
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => onChange(id)}
-              className={`flex min-w-0 flex-col gap-2 rounded-surface p-2 text-left transition ${
-                on ? 'ring-2 ring-accent' : 'ring-1 ring-line hover:ring-ink-soft/50'
-              }`}
+      <TileRadioGroup
+        label={title}
+        value={value}
+        onChange={onChange}
+        className={`mt-3 ${columns}`}
+        options={options.map(({ id, label, canvas, panel, action }) => ({
+          id,
+          label,
+          preview: (
+            <span
+              aria-hidden
+              style={{ background: canvas }}
+              className="relative block h-[52px] w-full overflow-hidden rounded-control"
             >
               <span
-                aria-hidden
-                style={{ background: canvas }}
-                className="relative block h-[52px] w-full overflow-hidden rounded-control"
-              >
-                <span
-                  style={{ background: panel }}
-                  className="absolute inset-x-2 top-2 h-2.5 rounded-[3px]"
-                />
-                <span
-                  style={{ background: action }}
-                  className="absolute right-2 bottom-2 size-3.5 rounded-full"
-                />
-              </span>
-              <span className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-ink-strong">
-                <span className="truncate">{label}</span>
-                {on && (
-                  <span
-                    aria-hidden
-                    className="grid size-4 shrink-0 place-items-center rounded-full bg-accent text-on-accent"
-                  >
-                    <CheckIcon width={10} height={10} />
-                  </span>
-                )}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      {active?.hint && <p className="mt-2.5 text-[12.5px] leading-snug text-ink">{active.hint}</p>}
+                style={{ background: panel }}
+                className="absolute inset-x-2 top-2 h-2.5 rounded-[3px]"
+              />
+              <span
+                style={{ background: action }}
+                className="absolute right-2 bottom-2 size-3.5 rounded-full"
+              />
+            </span>
+          ),
+        }))}
+      />
+      {active?.hint && (
+        <p className="mt-2.5 text-ui-compact leading-snug text-ink">{active.hint}</p>
+      )}
     </section>
   )
 }

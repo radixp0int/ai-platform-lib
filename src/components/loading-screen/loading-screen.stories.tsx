@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Suspense, lazy, useMemo } from 'react'
+import { Suspense, use, useMemo } from 'react'
 import { PageBand } from '../page-header'
 import { LoadingScreen } from './loading-screen'
 
@@ -58,19 +58,17 @@ function Remote() {
   )
 }
 
-/** Stands in for `import('insights/App')` in a host that loads a micro-frontend. */
-function arrives(after: number) {
-  return new Promise<{ default: typeof Remote }>((resolve) =>
-    setTimeout(() => resolve({ default: Remote }), after),
-  )
+function Insights({ ready }: { ready: Promise<void> }) {
+  use(ready)
+  return <Remote />
 }
 
 function Host({ after }: { after: number }) {
-  // A new `lazy` for each mount, so that the story shows the fallback every time.
-  const Insights = useMemo(() => lazy(() => arrives(after)), [after])
+  // Each visit simulates a fresh load. Keep the promise outside the suspended subtree.
+  const ready = useMemo(() => new Promise<void>((resolve) => setTimeout(resolve, after)), [after])
   return (
     <Suspense fallback={<LoadingScreen name="Insights" />}>
-      <Insights />
+      <Insights ready={ready} />
     </Suspense>
   )
 }

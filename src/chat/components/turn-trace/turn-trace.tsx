@@ -21,7 +21,23 @@ import { useState } from 'react'
 import { ChevronRightIcon } from '../../../primitives/icons'
 import { useUiSize } from '../../../lib/uiSize'
 import type { TurnStep, TurnTrace as Trace } from '../../engine/types'
-import type { TurnTraceFailureProps, TurnTraceHandleProps, TurnTracePanelProps } from './types'
+import type {
+  TurnTraceFailureProps,
+  TurnTraceHandleProps,
+  TurnTraceLabels,
+  TurnTracePanelProps,
+} from './types'
+
+const LABELS: TurnTraceLabels = {
+  answered: (time) => `Answered in ${time}`,
+  stoppedAfter: (time) => `Stopped after ${time}`,
+  failedAfter: (time) => `Failed after ${time}`,
+  recovered: (time) => `${time} · recovered`,
+  recoveredNote: 'The answer is complete.',
+  tokens: (count) => `${count} tokens`,
+  couldNotAnswer: 'Stopped before answering.',
+  retry: 'Retry',
+}
 
 /** One significant unit, always seconds — the timeline is read as a column, so
  *  the stamps have to line up rather than switch units row to row. */
@@ -31,9 +47,9 @@ const secs = (ms: number) => `${(ms / 1000).toFixed(1)}s`
  *  given status can't drift. Only 'recovered' earns a word: a stopped turn
  *  already says so above the row, and a clean one has nothing to report beyond
  *  the time. */
-function handleLabel(trace: Trace) {
+function handleLabel(trace: Trace, text: TurnTraceLabels) {
   const total = secs(trace.ms ?? 0)
-  return trace.status === 'recovered' ? `${total} · recovered` : total
+  return trace.status === 'recovered' ? text.recovered(total) : total
 }
 
 /** Never contradict what the message already shows — a stopped turn renders a
@@ -41,14 +57,15 @@ function handleLabel(trace: Trace) {
  *  "stopped" describes the reader's own action. ChatMessage routes failed turns
  *  to TurnTraceFailure rather than here, but the case is covered so the panel
  *  stays correct for any consumer that renders it directly. */
-function headlineFor(trace: Trace) {
+function headlineFor(trace: Trace, text: TurnTraceLabels) {
   const total = secs(trace.ms ?? 0)
-  if (trace.status === 'failed') return `Failed after ${total}`
-  if (trace.status === 'stopped') return `Stopped after ${total}`
-  return `Answered in ${total}`
+  if (trace.status === 'failed') return text.failedAfter(total)
+  if (trace.status === 'stopped') return text.stoppedAfter(total)
+  return text.answered(total)
 }
 
-export function TurnTraceHandle({ trace, open, onToggle }: TurnTraceHandleProps) {
+export function TurnTraceHandle({ trace, open, onToggle, labels }: TurnTraceHandleProps) {
+  const text = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
   // Nothing to show until the turn has finished timing itself.
   if (trace.ms === undefined) return null
@@ -62,7 +79,7 @@ export function TurnTraceHandle({ trace, open, onToggle }: TurnTraceHandleProps)
         compact ? 'text-[11px]' : 'text-xs'
       }`}
     >
-      <span>{handleLabel(trace)}</span>
+      <span>{handleLabel(trace, text)}</span>
       <ChevronRightIcon
         width={12}
         height={12}
@@ -73,11 +90,12 @@ export function TurnTraceHandle({ trace, open, onToggle }: TurnTraceHandleProps)
   )
 }
 
-export function TurnTracePanel({ trace, open }: TurnTracePanelProps) {
+export function TurnTracePanel({ trace, open, labels }: TurnTracePanelProps) {
+  const words = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
   const text = compact ? 'text-[11px]' : 'text-xs'
 
-  const detail = [trace.model, trace.tokens && `${trace.tokens.toLocaleString()} tokens`]
+  const detail = [trace.model, trace.tokens && words.tokens(trace.tokens.toLocaleString())]
     .filter(Boolean)
     .join(' · ')
 
@@ -90,11 +108,11 @@ export function TurnTracePanel({ trace, open }: TurnTracePanelProps) {
       <div className="overflow-hidden">
         <div className={`turn-rail mt-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
           <p className={`text-ink-soft ${text}`}>
-            <span className="font-medium">{headlineFor(trace)}</span>
+            <span className="font-medium">{headlineFor(trace, words)}</span>
             {detail && <span> · {detail}</span>}
           </p>
           {trace.status === 'recovered' && (
-            <p className={`text-ink-soft ${text}`}>The answer is complete.</p>
+            <p className={`text-ink-soft ${text}`}>{words.recoveredNote}</p>
           )}
 
           <TraceSteps steps={trace.steps} className="mt-1.5" />
@@ -121,7 +139,8 @@ export function TurnTracePanel({ trace, open }: TurnTracePanelProps) {
  * Exactly two things carry danger color — the frayed rail and the verdict. The
  * reason stays in ordinary ink, because it is information, not alarm.
  */
-export function TurnTraceFailure({ reason, trace, onRetry, busy }: TurnTraceFailureProps) {
+export function TurnTraceFailure({ reason, trace, onRetry, busy, labels }: TurnTraceFailureProps) {
+  const text = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
   const steps = trace?.steps ?? []
 
@@ -138,7 +157,7 @@ export function TurnTraceFailure({ reason, trace, onRetry, busy }: TurnTraceFail
 
       <div role="alert" className={steps.length > 0 ? 'mt-1.5' : ''}>
         <p className={`font-medium text-danger-fg ${compact ? 'text-xs' : 'text-sm'}`}>
-          Stopped before answering.
+          {text.couldNotAnswer}
         </p>
         <p className={`mt-0.5 text-ink-soft ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
           {reason}
@@ -154,7 +173,7 @@ export function TurnTraceFailure({ reason, trace, onRetry, busy }: TurnTraceFail
             compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-[13px]'
           }`}
         >
-          Retry
+          {text.retry}
         </button>
       )}
     </div>

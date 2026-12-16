@@ -108,3 +108,37 @@ test.describe('ColumnChart stacked', () => {
     await expect(root.locator('[data-tooltip]')).toHaveText('Nov 11: 47 answered, 6 not')
   })
 })
+
+test.describe('With nothing to draw', () => {
+  test('keeps its place, its name and says so, in light and dark', async ({ story, page }) => {
+    await story.open('components-column-chart--empty')
+    const empty = page.getByRole('group', { name: 'Errors per day' })
+    await expect(empty).toHaveText('No data to show')
+    const height = (await empty.boundingBox())!.height
+    expect(height).toBeGreaterThanOrEqual(90)
+    await page.evaluate(() => document.documentElement.classList.replace('light', 'dark'))
+    await expect(empty).toBeVisible()
+  })
+})
+
+test.describe('Filling its parent', () => {
+  test('takes the tile’s height, less its padding', async ({ story, page }) => {
+    await story.open('components-column-chart--fill')
+    const tile = page.locator('[data-tile]')
+    const chart = tile.locator('[data-chart]')
+    const inner = () =>
+      tile.evaluate((el) => el.clientHeight - parseFloat(getComputedStyle(el).paddingTop) * 2)
+    const height = async () => (await chart.boundingBox())!.height
+    // Polled: the first frame can land before the story has settled its layout.
+    await expect
+      .poll(async () => Math.abs((await height()) - (await inner())))
+      .toBeLessThanOrEqual(1)
+    // Grown taller, it follows. A style rule, not the tile's own style, so it
+    // holds if Storybook draws the story again.
+    await page.addStyleTag({ content: '[data-tile] { height: 400px !important }' })
+    await expect.poll(inner).toBeGreaterThan(300)
+    await expect
+      .poll(async () => Math.abs((await height()) - (await inner())))
+      .toBeLessThanOrEqual(1)
+  })
+})

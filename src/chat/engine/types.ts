@@ -96,6 +96,13 @@ export type Source = {
   pageCount?: number
   /** Human-readable "last updated" label, e.g. "Mar 2026". */
   updatedLabel?: string
+  /**
+   * `false` for a document the assistant read but the answer does not cite. The
+   * reference panel lists it with a dashed outline; the pills under the answer
+   * and a copy with citations leave it out. Left out, the source counts as
+   * used. It still needs a reference number of its own.
+   */
+  used?: boolean
 }
 
 /**
@@ -174,8 +181,35 @@ export type Suggestion = {
   reason?: string
 }
 
+/**
+ * A reader's verdict on an answer, with what a host needs to send it to its
+ * backend.
+ */
+export type MessageFeedback = {
+  /** The backend's id for the answer, `Message.serverId`. Absent when none was
+   *  given. */
+  serverId?: string
+  /** `null` when the reader takes their verdict back. */
+  vote: 'up' | 'down' | null
+  /** The question the answer replies to. Absent when none came before it. */
+  question?: string
+  /** The answer as it was received, `[n]` markers included. */
+  answer: string
+}
+
 export type Message = {
   id: number
+  /** The backend's own id for this answer, handed back with feedback on it.
+   *  Assistant messages only: a responder sends it as a `server-id` event. */
+  serverId?: string
+  /**
+   * The reader's recorded verdict on this answer, drawn as a pressed thumb.
+   * Set it when a saved chat is loaded, from what was sent with `onFeedback`.
+   * The thumbs follow it whenever it changes, so a host can also clear a thumb
+   * its own dialog cancelled with `null`. Left out, the thumbs start unpressed
+   * and keep what the reader presses. Assistant messages only.
+   */
+  vote?: MessageFeedback['vote']
   role: 'user' | 'assistant'
   content: string
   thinking?: string

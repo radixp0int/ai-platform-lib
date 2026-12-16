@@ -1,20 +1,19 @@
 // Puts each component story's usage code (generate.ts) behind "Show code" and
 // in the Code panel. It appends a few lines to the story file Storybook loads;
 // nothing is written to disk.
-import { format } from 'oxfmt'
+import { format } from 'prettier'
 import type { Plugin } from 'vite'
 import { createGenerator, isComponentStory, type Generator } from './generate.ts'
 
 /** The snippet laid out the way the library's own source is, a little narrower. */
 export async function tidy(code: string): Promise<string> {
-  const result = await format('example.tsx', code, {
+  return format(code, {
+    filepath: 'example.tsx',
     singleQuote: true,
     semi: false,
     trailingComma: 'all',
     printWidth: 90,
   })
-  if (result.errors.length) throw new Error(result.errors.map((e) => e.message).join('\n'))
-  return result.code
 }
 
 export function usageCode(root: string): Plugin {
@@ -62,7 +61,9 @@ export function usageCode(root: string): Plugin {
           '  }',
           '}',
         ]
-        return { code: [source, ...helper, ...lines].join('\n'), map: null }
+        // React's development refresh plugin appends imports directly to this
+        // module. End the last statement before that footer is attached.
+        return { code: [source, ...helper, ...lines, ''].join('\n'), map: null }
       },
     },
   }

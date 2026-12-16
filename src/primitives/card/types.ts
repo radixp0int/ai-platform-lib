@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from 'react'
+import type { DownloadControls } from '../download-button'
 
 export type CardAction = {
   /** Stable action identity. */
@@ -14,34 +15,53 @@ export type CardAction = {
 export type CardMove = { x: number; y: number }
 
 /** Movement is incremental CSS pixels. The parent owns position, bounds and persistence. */
-export type CardProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'draggable' | 'onMove'> & {
-  /** Heading for the content surface. */
-  title: ReactNode
-  /** A short brand-coloured label above the title that names the kind of card — "Security", "Last 30 days". */
-  eyebrow?: ReactNode
-  /** One line under the title. */
-  description?: ReactNode
-  /** A leading glyph, shown in a tinted tile. Decorative: the title names the card. */
-  icon?: ReactNode
-  /** Neutral muted tile by default. Use warning only for a caution explained by the card's text. */
-  iconTone?: 'neutral' | 'warning'
-  /** The heading's level. Defaults to 3. */
-  headingLevel?: 2 | 3 | 4
-  /** Controls beside the actions disclosure — a small button or a toggle. */
-  headerAction?: ReactNode
-  /** Pinned to the bottom of the card: a line of meta text, a link, or buttons. */
-  footer?: ReactNode
-  /**
-   * Makes the whole card one link to `href`: the title becomes a native
-   * anchor stretched over the card, so modified clicks open a new tab. Header
-   * controls and actions stay separately clickable above it.
-   */
-  href?: string
-  /** Omit or leave empty to hide the ellipsis. */
-  actions?: readonly CardAction[]
-  actionsLabel?: string
-  actionsMenuLabel?: string
-} & (
+export type CardProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'draggable' | 'onMove'> &
+  DownloadControls & {
+    /** Heading for the content surface. */
+    title: ReactNode
+    /** A short brand-coloured label above the title that names the kind of card — "Security", "Last 30 days". */
+    eyebrow?: ReactNode
+    /** One line under the title. */
+    description?: ReactNode
+    /** A leading glyph, shown in a tinted tile. Decorative: the title names the card. */
+    icon?: ReactNode
+    /** Neutral muted tile by default. Use warning only for a caution explained by the card's text. */
+    iconTone?: 'neutral' | 'warning'
+    /** The heading's level. Defaults to 3. */
+    headingLevel?: 2 | 3 | 4
+    /** Controls beside the actions disclosure — a small button or a toggle. */
+    headerAction?: ReactNode
+    /** Pinned to the bottom of the card: a line of meta text, a link, or buttons. */
+    footer?: ReactNode
+    /**
+     * Makes the whole card one link to `href`: the title becomes a native
+     * anchor stretched over the card, so modified clicks open a new tab. Header
+     * controls and actions stay separately clickable above it.
+     */
+    href?: string
+    /** Omit or leave empty to hide the ellipsis. */
+    actions?: readonly CardAction[]
+    actionsLabel?: string
+    actionsMenuLabel?: string
+    /**
+     * A file name, which puts a button in the header that saves the card as a
+     * PNG: its title, description and content, on the card's own surface, at
+     * twice its size. The card's controls are left out of the picture. `false`
+     * or leaving it out means no button. `onDownload` and its companions
+     * (`onDownloadError`, `downloadScale`, `downloadBackground`,
+     * `downloadExclude`) let the host act on the picture or change how it is
+     * made.
+     */
+    download?: string | false
+    /** Accessible name of the download button. Defaults to "Download as PNG". */
+    downloadLabel?: string
+    /** Announced when the file is saved. Defaults to "Downloaded". */
+    downloadedLabel?: string
+    /** Announced when the picture could not be made. Defaults to "Couldn’t save the image". */
+    downloadFailedLabel?: string
+    /** Keeps the download button visible but unavailable, for a card with nothing drawn yet. */
+    downloadDisabled?: boolean
+  } & (
     | {
         draggable?: false
         onMove?: never

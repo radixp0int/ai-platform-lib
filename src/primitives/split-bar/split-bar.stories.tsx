@@ -53,3 +53,14 @@ export const Formatted: Story = {
     format: (value) => `${value} GB`,
   },
 }
+
+/** Every part is zero: an empty track, and a sentence for the legend. */
+export const Empty: Story = {
+  args: {
+    parts: [
+      { label: 'Helpful', value: 0 },
+      { label: 'Not helpful', value: 0 },
+    ],
+    empty: 'No answers rated yet',
+  },
+}

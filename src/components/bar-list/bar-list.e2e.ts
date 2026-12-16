@@ -24,3 +24,15 @@ test.describe('BarList', () => {
     await expect(page.getByText('$48.2k')).toBeVisible()
   })
 })
+
+test.describe('With nothing to draw', () => {
+  test('keeps its place, its name and says so, in light and dark', async ({ story, page }) => {
+    await story.open('components-bar-list--empty')
+    const empty = page.getByRole('group', { name: 'Questions by topic' })
+    await expect(empty).toHaveText('No data to show')
+    const height = (await empty.boundingBox())!.height
+    expect(height).toBeGreaterThanOrEqual(90)
+    await page.evaluate(() => document.documentElement.classList.replace('light', 'dark'))
+    await expect(empty).toBeVisible()
+  })
+})

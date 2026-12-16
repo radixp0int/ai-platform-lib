@@ -1,0 +1,106 @@
+/* Sonner supplies the stack and transitions; these values follow our theme. */
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  --normal-bg: var(--panel-solid);
+  --normal-border: var(--line);
+  --normal-text: var(--ink-strong);
+  padding: 1rem;
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--ink-soft);
+}
+
+.ui-toaster--icon-start[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] {
+  align-self: flex-start;
+}
+
+.ui-toaster--icon-center[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] {
+  align-self: center;
+}
+
+/* Match Alert's neutral surface and semantic icon tiles. */
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-type='success'] {
+  --toast-tone: var(--success-fg);
+  --toast-tile: var(--success-surface);
+  --toast-tile-line: var(--success-line);
+}
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-type='warning'] {
+  --toast-tone: var(--caution);
+  --toast-tile: var(--caution-surface);
+  --toast-tile-line: var(--caution-line);
+}
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-type='error'] {
+  --toast-tone: var(--danger-fg);
+  --toast-tile: color-mix(in oklab, var(--danger) 10%, var(--panel-solid));
+  --toast-tile-line: color-mix(in oklab, var(--danger) 25%, transparent);
+}
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-type='info'] {
+  --toast-tone: var(--brand-fg);
+  --toast-tile: color-mix(in oklab, var(--brand-fg) 10%, var(--panel-solid));
+  --toast-tile-line: color-mix(in oklab, var(--brand-fg) 25%, transparent);
+}
+
+.ui-toaster[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']:is(
+    [data-type='success'],
+    [data-type='warning'],
+    [data-type='error'],
+    [data-type='info']
+  )
+  [data-icon] {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  justify-content: center;
+  color: var(--toast-tone, var(--ink-strong));
+  background: var(--toast-tile, transparent);
+  border-radius: 0.5rem;
+  box-shadow: inset 0 0 0 1px var(--toast-tile-line, transparent);
+}
+
+.ui-toaster[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']:is(
+    [data-type='success'],
+    [data-type='warning'],
+    [data-type='error'],
+    [data-type='info']
+  )
+  [data-icon]
+  svg {
+  margin-inline: 0;
+}
+
+.ui-toaster--compact[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']:is(
+    [data-type='success'],
+    [data-type='warning'],
+    [data-type='error'],
+    [data-type='info']
+  )
+  [data-icon] {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.ui-toaster--compact[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  padding: 0.625rem 0.75rem;
+  font-size: var(--text-ui-compact);
+}
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-close-button]) {
+  padding-inline-end: 2.5rem;
+}
+
+.ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button] {
+  inset-inline-start: auto;
+  inset-inline-end: 0.5rem;
+  top: 0.5rem;
+  transform: none;
+}

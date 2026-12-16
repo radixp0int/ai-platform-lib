@@ -10,6 +10,7 @@ import type {
   AskedOverScope,
   Highlight,
   Message,
+  MessageFeedback,
   Suggestion,
   ComposerFeatures,
   SidePanel,
@@ -67,6 +68,13 @@ export type WidgetContent = {
   useFeatures?: () => ComposerFeatures
   starters: string[]
   sidePanels: SidePanel[]
+  /** Called when the reader presses a thumb under an answer, or takes it back:
+   *  `{ serverId, vote, question, answer }`, for your backend. */
+  onFeedback?: (feedback: MessageFeedback) => void
+  /** Turns on the reference panel's filter button (all, used or not used) for
+   *  lists with at least this many sources. Left out, or `null`, there is none.
+   *  See `ReferencePanel`. */
+  filterMinSources?: number | null
   /**
    * The assistant's mark for this viewer, in the panel and on the launcher.
    * The host picks it, usually with `assistantAvatarFor`. Defaults to the Orb.
@@ -133,6 +141,8 @@ export function ChatWidget({
   useFeatures = useAllFeatures,
   starters,
   sidePanels,
+  onFeedback,
+  filterMinSources,
   launcherLabel,
   assistantAvatar = 'orb',
   useProfile,
@@ -166,6 +176,7 @@ export function ChatWidget({
     sendNow,
     sendQueuedNow,
     editQueued,
+    setEditingQueued,
     moveQueued,
     removeQueued,
     hold,
@@ -305,6 +316,7 @@ export function ChatWidget({
                   starters={starters}
                   profile={profile}
                   sidePanels={sidePanels}
+                  filterMinSources={filterMinSources}
                   onSelectCitation={(id) => setCitation((c) => c && { ...c, activeId: id })}
                   onCloseCitation={() => setCitation(null)}
                   queue={queue}
@@ -314,6 +326,7 @@ export function ChatWidget({
                   onSendNow={sendNow}
                   onSendQueuedNow={sendQueuedNow}
                   onEditQueued={editQueued}
+                  onEditingQueued={setEditingQueued}
                   onMoveQueued={moveQueued}
                   onRemoveQueued={removeQueued}
                   onHold={hold}
@@ -322,6 +335,10 @@ export function ChatWidget({
                   chain={chain}
                   features={features}
                   onRetry={retry}
+                  // The widget runs its own chat, so regenerate asks the turn
+                  // again the way Retry does.
+                  onRegenerate={retry}
+                  onFeedback={onFeedback}
                   onReset={newChat}
                   onToggleExpand={toggleExpand}
                   onMinimize={minimize}

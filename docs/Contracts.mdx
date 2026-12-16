@@ -19,6 +19,7 @@ this page covers the contracts that span modules.
 type Responder = (prompt: string, signal: AbortSignal) => AsyncGenerator<ChatEvent>
 
 type ChatEvent =
+  | { type: 'server-id'; serverId: string }
   | { type: 'thinking'; delta: string }
   | { type: 'thinking-done'; fullText?: string }
   | { type: 'content'; delta: string }
@@ -29,12 +30,60 @@ type ChatEvent =
   | { type: 'done'; fullText?: string; model?: string; tokens?: number; errors?: TurnFault[] }
 ```
 
+- Emit `server-id` as soon as your backend has named the answer. It comes back with the reader's feedback (below). Emitted again, the last one wins. `createWsResponder` sends each response's `streamId`, or reads the id from where you say (below).
 - Deltas carry their own whitespace; the consumer concatenates verbatim.
 - Emit `sources` **before** the content that cites them, so `[n]` markers are clickable the moment they stream in.
+- A document you read but did not cite goes in the same list with `used: false` and a reference number of its own. The reference panel shows it dashed, and the pills under the answer and a copy with citations leave it out. An answer that cites none of its sources has no pills to open the panel from.
 - A recoverable `error` puts a fault on the turn's trace and the answer carries on (`status: 'recovered'`). A fatal one ends the turn; only then does `Message.error` get set.
 - Aborting the `signal` is a cancel. Never throw — report failures as `error` events so they render in the conversation.
 
 Shipped: `createCannedResponder(turns)` (the stories and the demo), `createWsResponder(url)` (the mock WebSocket server). **Chat / Components / Conversation** runs `useChat` on the canned one; swapping in your own is one line.
+
+A server that names the answer on its `summary` frame, and not in `streamId`, says where the id sits with the `serverId` option of `createWsResponder`. It is called with every frame and returns the id, or nothing:
+
+```ts
+createWsResponder(url, connect, {
+  serverId: (frame) =>
+    frame.type === 'summary' ? (frame as { answerId?: string }).answerId : undefined,
+})
+```
+
+The id arrives ahead of the summary, so the finished answer carries it. A reader that names nothing until the summary leaves an answer the reader stops without an id; return `frame.streamId` for the other frames to give it one that a summary then replaces.
+
+---
+
+## `onFeedback` — the reader's verdict on an answer
+
+`src/chat/engine/types.ts`. Pass `onFeedback` to `Conversation`, `ChatMessage` or
+the widget, and send what it gives you to your backend.
+
+```ts
+type MessageFeedback = {
+  serverId?: string // Message.serverId
+  vote: 'up' | 'down' | null // null: the reader took it back
+  question?: string
+  answer: string
+}
+```
+
+`onFeedback` is called on the press itself, so a reason after a thumbs down is
+the host's own dialog, opened from it when `vote` is `'down'`. The library
+draws no slot for the form: a slot would only add positioning and focus the
+host's dialog already has.
+
+`Message.vote` (`'up'`, `'down'` or `null`) is the verdict on record. A saved
+chat sets it from what was sent, and the thumb opens pressed. The thumb shows a
+press at once, and follows `Message.vote` whenever it changes, so a host that
+cancels its dialog sets `vote: null` on the message to lift the thumb. A record
+that never changes leaves the thumb to the reader. `useChat` does not keep
+votes: a host that uses it and wants one to survive a remount holds the vote
+itself and sets it on the message it passes.
+
+**Regenerate** is drawn only when `onRegenerate` is passed to `ChatMessage` or
+`Conversation`. It is called with the answer's `id`, as `onRetry` is, and
+`useChat`'s `retry` fits both: it drops the answer and asks its question again.
+Leave it out and there is no regenerate button; copy and the thumbs stay. It
+waits while `busy`.
 
 ---
 
@@ -67,6 +116,40 @@ A list that grows instead of turning pages reads the same shape. `LoadMore`
 the reader nears it; the host fetches `page + 1` and appends until `last`.
 **Components / LoadMore**, the `Over pages` story, is the reference host.
 
+The chat's history lists take that state as one prop. `useInfinitePages`
+returns it as `paging`, so the wiring is one line, and the page size is the
+host's (`size: 10` loads ten at a time):
+
+```tsx
+const { items, paging } = useInfinitePages(fetchChats, { size: 10, getId: (c) => c.id })
+
+<RecentChatsPanel chats={items} activeId={id} onSelect={open} paging={paging} />
+<ChatMenu recentChats={items} recentPaging={paging} {...rest} />
+```
+
+With no chats yet and `paging.loading`, they draw placeholders; with chats and
+`hasMore`, they ask for the next page as the reader scrolls to the end, with a
+button and a Retry for whoever does not. `Conversation` takes `loading` for a
+past conversation on its way: placeholders in place of the thread and the
+greeting, and a composer that takes a draft but holds its send. **Chat /
+Components / RecentChatsPanel**, **Chat menu body** and **Conversation** each
+have a story for every state.
+
+`Conversation` takes `conversationMap` (`'outline'`, `'corner'` or `false`) for a
+long chat: a way back to an earlier question. It measures the thread itself and
+finds each question by the `data-message-id` that `ChatMessage` puts on its
+element, so a host that renders its own messages inside the thread marks them
+the same way. Both styles sit at the right edge: the outline as a panel, and the
+hover corner as a handle in the thread's top right corner, so a reader who
+changes style does not look for it somewhere else. It shows once the chat runs
+past two screens and the window is 1024px wide or more, and it needs no data
+from the host: the questions, what
+answered each (text, table, chart, code, list or quote) and the time (from the
+turn's trace, when there is one) are read from `messages`. Whether it is on, and
+which style, is the host's setting; the demo keeps the switch in Settings,
+off until someone turns it on. **Chat / Components / Conversation → Map hover
+corner** and **Map outline**.
+
 ---
 
 ## Facet filters — given, never fetched
@@ -98,8 +181,10 @@ implementation.
 No component imports a router. Anything that navigates takes an `href`, so
 open-in-new-tab and copy-link keep working, plus an optional `onNavigate(href,
 event)`. A host with a client-side router prevents the default there and pushes
-the route; a host without one passes nothing and gets ordinary links. The
-tenant switcher, pinned pages and the side menu all follow this.
+the route; a host without one passes nothing and gets ordinary links. A link
+with `target="_blank"` is never handed to `onNavigate`: it leaves the app, so
+the browser opens it. The tenant switcher, pinned pages, the side menu, the
+footer and the platform banner's action all follow this.
 
 ---
 
@@ -129,12 +214,12 @@ the subscription is torn down and, for the socket, a new run starts.
 Import `Link`, `ButtonLink`, and `NavigateProvider` from `ai-platform-lib`.
 Anchors keep their `href`; a plain click calls the supplied navigation handler.
 The host prevents the default action when it handles navigation. Modified clicks
-keep native browser behavior.
+and links with a `target` other than `_self` keep native browser behavior.
 
 `AccountMenu` accepts a user, action items, and an optional footer; choose its
 `avatar` or `row` trigger. `TenantSwitcher` accepts loaded tenant options and
 optional paging/edit callbacks. `PinnedPages` reports a complete next list and
-refuses additions at its maximum. `SideMenu` takes the destinations, the ids that
+refuses additions at its maximum. `TopBar` is the bar across the page: a logo that goes home and slots for the rest, with the host's `environment` (nothing is drawn for `prod`), `favorites` (a `PinnedPages`) and `search` (the host's query and results) as options. The bar owns no persistence, no router and no search index. `SideMenu` takes the destinations, the ids that
 get a place in its rail, and a panel for each app that has one; the panel can be
 controlled open or folded, and neither component owns persistence. A panel can
 list destinations as data (`sections`), each with an optional description and
@@ -147,16 +232,61 @@ button at the end of the panel's heading.
 a Details strip, and a body that lifts over its lower edge. `PageHeader`,
 `RecordList`, `DescriptionList`, and `StatTile` (without a `size`) keep an open
 layout through explicit class props; a `StatTile` with a `size` is a card.
+`Footer` is the foot of a page: the small print with its rights line, three or
+four links, and the UI's and the API's builds. A link takes an `href` like any
+other, or a `modal` that opens a dialog in place, so Support can open its FAQs.
+It knows nothing of who is signed in: a link for admins only, such as Status, is
+the host's to include or leave out. Under `density="auto"` it is one row at or
+under `compactMaxWidth` and two rows wider, and its column is `pageContainer`,
+so it follows the Wide content width with the page.
+`PlatformBanner` is a notice for the whole platform, edge to edge above the top
+bar, for a release, a maintenance window, an incident or the all-clear. It holds
+no copy and no clock: the host passes the tone, the kind in words, the message,
+the time as text and one action, a link or a button. The host also decides when
+it shows and remembers that someone closed it; `onDismiss` adds the ×, and an
+incident leaves it off. Put it before the `TopBar` in a column that does not
+scroll. `Alert` and `Notice` are for a page's own content, not for this.
 `SideDialog` uses a native modal dialog for focus trapping and Escape.
 `SlideOver` owns keyboard focus inside a contained drawer and returns focus to
 its trigger.
+
+## Loading a route or section
+
+Keep the shell outside the boundary. The host loads the content and React
+unmounts the fallback when it is ready.
+
+```tsx
+import { Suspense } from 'react'
+import { LoadingScreen } from 'ai-platform-lib'
+
+function InsightsRoute() {
+  return (
+    <Suspense fallback={<LoadingScreen name="Insights" />}>
+      <Insights />
+    </Suspense>
+  )
+}
+```
+
+`LoadingScreen` marks its wrapper busy immediately. It also sets `aria-busy="true"`
+on the closest `main` or `[role="main"]` if that element has no `aria-busy`
+attribute, then removes the attribute it added on unmount. The host keeps control
+of any existing value. The delay applies to the band, status and skeleton.
+Without a `name`, the title is “Loading” and the status is “Getting things ready…”.
+Use `label` to supply your own status text.
 
 ## Settings and feedback
 
 `SettingsDialog` takes its sections as data, each with its content and an
 optional reset, and can control the open one. `useThemeMode(options)` keeps the
 light, dark or match-system choice under the `storageKey` the host passes.
-`Toast` draws one short message with an optional action; `useToast` times it.
+
+`useContentWidth(options)` keeps Standard or Wide the same way and sets
+`data-content-width="wide"` on `<html>`. Columns answer through the `wide:`
+variant in `brand/tokens.css`, so nothing is passed down: add `wideColumn` to a
+centred column of your own. `ContentWidthPicker` is the choice for a settings
+dialog and `ContentWidthToggle` the button for a page, such as a chat.
+`Toaster` hosts notifications sent with `toast`, including actions and promise states.
 
 ## Workflows
 

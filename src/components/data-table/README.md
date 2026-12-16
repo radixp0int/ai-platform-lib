@@ -126,3 +126,77 @@ it. `RowTone` and `ROW_TONE_EDGE` are exported for rows a table draws itself.
 With `expandToggle="button"` the chevron is named by `labels.expandRow`, and an open row has a
 rail only if `rowTone` gives it one. Use it for rows full of links, where a click on the row
 should open nothing.
+
+# DataTable loading
+
+`loading` means two things, depending on whether there is anything to keep.
+
+- **A refresh** (rows are on screen: a new page, sort or filter). The rows stay exactly as they
+  are, unblurred and unmoved, and two orange lines run left to right: one under the header, one
+  under the last row. The footer dims. The lines sit on the table's own borders, so nothing
+  shifts, and they follow the last row, not the foot of the frame.
+- **The first load** (`rows` is empty). Skeleton rows hold the header and the frame
+  (`skeletonRows`, match your page size). Pass `rows={[]}` while the first page loads. After an
+  error, a retry is a first load too: the old rows are not shown.
+
+Either way the table is `aria-busy`. The lines are decoration, in two `aria-hidden` rows, so
+screen readers still count the header and the real rows only. With reduced motion the light does
+not travel: each line is lit evenly and softly. The colours are `--loading-line` and
+`--loading-line-hi` (brand tokens, with a brighter pair for dark).
+
+## Loading from a query (TanStack Query)
+
+`rows` and `loading` are all the table needs, so a query library maps straight onto them. With
+TanStack Query v5, keep the last page on screen while the next one loads:
+
+```tsx
+const { data, isFetching, isError, refetch } = useQuery({
+  queryKey: ['tenants', { page, sort }],
+  queryFn: () => fetchTenants({ page, sort }),
+  placeholderData: keepPreviousData, // the previous result stays in `data` while the next loads
+})
+
+<DataTable
+  caption="Tenants"
+  columns={columns}
+  rows={data?.rows ?? []} // [] until the first result, so the first load draws placeholders
+  rowId={(tenant) => tenant.id}
+  loading={isFetching}
+  error={isError}
+  onRetry={() => refetch()}
+  pagination={{ page, size, totalElements: data?.total ?? 0, onPageChange: setPage }}
+/>
+```
+
+- **The first load:** `data` is undefined, so `rows` is `[]` and `isFetching` is true: skeleton rows.
+- **A new page, sort or filter:** `keepPreviousData` leaves the old result in `data`, so the rows stay
+  and the two lines run until the new result lands. Without it `data` is undefined on every key
+  change, and each change looks like a first load.
+- **Background refetches** (window focus, reconnect) set `isFetching` too. To run the lines only
+  when the query key changes, use `loading={isPending || isPlaceholderData}` instead.
+- **A failed refetch** keeps the old `data` but sets `isError`, and `error` replaces the rows with the
+  error state. Pass `error={isError && !data}` to leave the last good rows on screen instead.
+
+`DataGrid` takes the same props.
+
+## Loading with React 19 transitions
+
+`useTransition` gives a pending flag for an async action, and the old rows stay on screen until the
+new state commits. No effect or extra state is needed:
+
+```tsx
+const [rows, setRows] = useState(firstPage)
+const [isPending, startTransition] = useTransition()
+
+const goTo = (page: number) =>
+  startTransition(async () => {
+    const next = await fetchPage(page)
+    startTransition(() => setRows(next)) // an update after an `await` needs its own transition
+  })
+
+<DataTable rows={rows} loading={isPending} /* ... */ />
+```
+
+For a search box, `loading={query !== deferredQuery}` with `useDeferredValue` does the same. The table
+adds no state, effects or refs of its own for loading, so it renders the same under `StrictMode`
+and concurrent rendering.

@@ -4,10 +4,8 @@ import {
   FACET_ROW_HEIGHT,
   FACET_SEARCH_THRESHOLD,
   countLabel,
-  filterRows,
   isHeavyLoad,
   isSearchable,
-  orderRows,
   remainingOf,
   resolveMode,
   selectableOf,
@@ -149,65 +147,6 @@ describe('singularOf', () => {
     ['  Regions ', 'region'],
   ])('reads "%s" as "%s"', (label, expected) => {
     expect(singularOf(label)).toBe(expected)
-  })
-})
-
-describe('orderRows', () => {
-  it('preserves host order regardless of selection and counts', () => {
-    const rows = toRows(
-      group({
-        values: [
-          { value: 'b', count: 2 },
-          { value: 'a', count: 2 },
-          { value: 'big', count: 90 },
-          { value: 'unknown', count: null },
-          { value: 'picked', count: 1 },
-        ],
-      }),
-      ['picked'],
-    )
-    expect(orderRows(rows).map((r) => r.value)).toEqual(['b', 'a', 'big', 'unknown', 'picked'])
-  })
-
-  it('does not reorder the list it was given', () => {
-    const rows = toRows(
-      group({
-        values: [
-          { value: 'a', count: 1 },
-          { value: 'b', count: 2 },
-        ],
-      }),
-      [],
-    )
-    const before = rows.map((r) => r.value)
-    orderRows(rows)
-    expect(rows.map((r) => r.value)).toEqual(before)
-  })
-})
-
-describe('filterRows', () => {
-  const rows = toRows(
-    group({
-      values: [
-        { value: 'acme', label: 'Acme Logistics' },
-        { value: 'nw', label: 'Northwind' },
-        { value: 'contoso', label: 'Contoso' },
-      ],
-    }),
-    ['contoso'],
-  )
-
-  it('matches the label or the value, ignoring case', () => {
-    expect(filterRows(rows, 'LOGI').map((r) => r.value)).toContain('acme')
-    expect(filterRows(rows, 'nw').map((r) => r.value)).toContain('nw')
-  })
-
-  it('never filters out a selected row', () => {
-    expect(filterRows(rows, 'north').map((r) => r.value)).toEqual(['nw', 'contoso'])
-  })
-
-  it('returns everything for a blank query', () => {
-    expect(filterRows(rows, '   ')).toBe(rows)
   })
 })
 

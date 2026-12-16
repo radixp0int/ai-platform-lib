@@ -1,6 +1,28 @@
 import { expect, test } from '../../../tests/story'
 
 test.describe('Alert', () => {
+  test('shared typography tokens preserve the default and compact sizes', async ({
+    story,
+    page,
+  }) => {
+    const body = 'You can continue reading while the source documents are prepared.'
+    await story.open('primitives-alert--playground')
+    await expect(page.getByText(body)).toHaveCSS('font-size', '13.5px')
+    await expect(page.getByText('References are still loading')).toHaveCSS('font-size', '14px')
+    await page.locator('html').evaluate((root) => {
+      root.style.fontSize = '20px'
+    })
+    await expect(page.getByText(body)).toHaveCSS('font-size', '16.875px')
+    await expect(page.getByText('References are still loading')).toHaveCSS('font-size', '17.5px')
+    await story.open('primitives-alert--playground', { density: 'compact' })
+    await expect(page.getByText(body)).toHaveCSS('font-size', '12.5px')
+    await expect(page.getByText('References are still loading')).toHaveCSS('font-size', '13px')
+    await page.locator('html').evaluate((root) => {
+      root.style.fontSize = '20px'
+    })
+    await expect(page.getByText(body)).toHaveCSS('font-size', '15.625px')
+    await expect(page.getByText('References are still loading')).toHaveCSS('font-size', '16.25px')
+  })
   test('only the danger tone interrupts: it is an alert, the rest are status', async ({
     story,
     page,

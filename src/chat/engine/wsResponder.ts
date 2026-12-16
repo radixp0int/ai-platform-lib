@@ -62,6 +62,33 @@ export type ChatSocket = Pick<
   'readyState' | 'send' | 'close' | 'onopen' | 'onmessage' | 'onerror' | 'onclose'
 >
 
+export type WsResponderOptions = {
+  /**
+   * What the turn says when the server cannot be reached, as a string or from
+   * the URL tried. The default is a note for whoever runs the demo server
+   * (it names `npm run dev` in `chat-ws-server`), which a product should
+   * replace with words for its own readers.
+   */
+  unreachableMessage?: string | ((url: string) => string)
+  /**
+   * Where the answer's id sits in a frame, for `Message.serverId` and the
+   * feedback on it. Called with every frame the server sends; return the id, or
+   * nothing for a frame that has none. The default is the frame's `streamId`,
+   * which every frame carries.
+   *
+   * A server that names the answer on its `summary` frame, rather than in
+   * `streamId`, says so here, and the id arrives with the summary:
+   *
+   *     serverId: (frame) =>
+   *       frame.type === 'summary' ? (frame as { answerId?: string }).answerId : undefined
+   *
+   * An id is announced when it first appears and again if a later frame gives
+   * a different one, so the last one named wins. A reader that names nothing
+   * until the summary leaves a stopped answer without an id.
+   */
+  serverId?: (frame: WSEvent) => string | undefined
+}
+
 /**
  * @param connect Opens the socket. Defaults to the browser's `WebSocket`;
  *   pass your own to add auth to the handshake, or to stand in for the server.
@@ -69,6 +96,10 @@ export type ChatSocket = Pick<
 export function createWsResponder(
   url: string,
   connect: (url: string) => ChatSocket = (to) => new WebSocket(to),
+  {
+    unreachableMessage,
+    serverId: readServerId = (frame) => frame.streamId,
+  }: WsResponderOptions = {},
 ): Responder {
   return async function* respond(prompt, signal) {
     const socket = connect(url)
@@ -76,6 +107,7 @@ export function createWsResponder(
     // Push queue bridging socket callbacks to the pull-based generator.
     const queue: ChatEvent[] = []
     let finished = false
+    let named: string | undefined
     let wake = () => {}
     const push = (...events: ChatEvent[]) => {
       queue.push(...events)
@@ -93,6 +125,15 @@ export function createWsResponder(
       } catch {
         return
       }
+      // Hand the answer's id over ahead of the frame that carries it, to go
+      // back with feedback on the answer. By default that is every frame's
+      // `streamId`, so once, ahead of the first. A different id from a later
+      // frame replaces it.
+      const id = readServerId(event)
+      if (id && id !== named) {
+        named = id
+        push({ type: 'server-id', serverId: id })
+      }
       push(...translate(event))
       // summary and fatal error both end the response.
       if (event.type === 'summary' || (event.type === 'error' && !event.recoverable)) finish()
@@ -102,7 +143,11 @@ export function createWsResponder(
         push({
           type: 'error',
           fault: {
-            message: `Demo server not reachable at ${url}. Start it with \`npm run dev\` in chat-ws-server.`,
+            message:
+              typeof unreachableMessage === 'function'
+                ? unreachableMessage(url)
+                : (unreachableMessage ??
+                  `Demo server not reachable at ${url}. Start it with \`npm run dev\` in chat-ws-server.`),
             code: 'SOCKET_UNREACHABLE',
             source: 'transport',
           },

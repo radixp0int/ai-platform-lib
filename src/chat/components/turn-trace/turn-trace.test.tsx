@@ -223,3 +223,78 @@ describe('TurnTraceFailure', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toHaveClass('text-xs')
   })
 })
+
+describe('TurnTrace, your own words', () => {
+  it('says a recovered turn on the handle in your words, and leaves other turns as the time', () => {
+    const labels = { recovered: (time: string) => `${time}, with a hiccup` }
+    const { rerender } = render(
+      <TurnTraceHandle
+        trace={trace({ status: 'recovered' })}
+        open={false}
+        onToggle={() => {}}
+        labels={labels}
+      />,
+    )
+    expect(screen.getByRole('button')).toHaveTextContent('4.2s, with a hiccup')
+    rerender(<TurnTraceHandle trace={trace()} open={false} onToggle={() => {}} labels={labels} />)
+    expect(screen.getByRole('button')).toHaveTextContent(/^4\.2s$/)
+  })
+
+  it('says the headline for each outcome from the time', () => {
+    const labels = {
+      answered: (time: string) => `Done in ${time}`,
+      stoppedAfter: (time: string) => `Cut off at ${time}`,
+      failedAfter: (time: string) => `Gave up after ${time}`,
+    }
+    const { rerender } = render(<TurnTracePanel trace={trace()} open labels={labels} />)
+    expect(screen.getByText('Done in 4.2s')).toBeInTheDocument()
+    rerender(<TurnTracePanel trace={trace({ status: 'stopped' })} open labels={labels} />)
+    expect(screen.getByText('Cut off at 4.2s')).toBeInTheDocument()
+    rerender(<TurnTracePanel trace={trace({ status: 'failed' })} open labels={labels} />)
+    expect(screen.getByText('Gave up after 4.2s')).toBeInTheDocument()
+  })
+
+  it('says the note under a recovered turn, and how many tokens, in your words', () => {
+    render(
+      <TurnTracePanel
+        trace={trace({ status: 'recovered', model: 'atlas-1', tokens: 1204 })}
+        open
+        labels={{
+          recoveredNote: 'It got there in the end.',
+          tokens: (count) => `${count} tokens used`,
+        }}
+      />,
+    )
+    expect(screen.getByText('It got there in the end.')).toBeInTheDocument()
+    expect(screen.getByText(/atlas-1 · 1,204 tokens used/)).toBeInTheDocument()
+    expect(screen.queryByText('The answer is complete.')).not.toBeInTheDocument()
+  })
+
+  it('says the verdict on a turn with no answer, and the button that runs it again', async () => {
+    const onRetry = vi.fn()
+    render(
+      <TurnTraceFailure
+        reason="The server is down."
+        onRetry={onRetry}
+        labels={{ couldNotAnswer: 'No answer this time.', retry: 'Try again' }}
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('No answer this time.')
+    expect(screen.getByRole('alert')).toHaveTextContent('The server is down.')
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Stopped before answering.')).not.toBeInTheDocument()
+  })
+
+  it('keeps the library wording for whatever is left out', () => {
+    render(
+      <>
+        <TurnTracePanel trace={trace()} open labels={{ failedAfter: () => 'x' }} />
+        <TurnTraceFailure reason="Down" onRetry={() => {}} labels={{ retry: 'Again' }} />
+      </>,
+    )
+    expect(screen.getByText('Answered in 4.2s')).toBeInTheDocument()
+    expect(screen.getByText('Stopped before answering.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Again' })).toBeInTheDocument()
+  })
+})

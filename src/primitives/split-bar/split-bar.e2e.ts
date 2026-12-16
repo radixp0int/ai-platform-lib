@@ -20,3 +20,11 @@ test.describe('SplitBar', () => {
     await expect(page.getByRole('img', { name: '38 GB used, 12 GB free' })).toBeVisible()
   })
 })
+
+test.describe('With nothing to split', () => {
+  test('draws an empty track and says so', async ({ story, page }) => {
+    await story.open('primitives-split-bar--empty')
+    await expect(page.locator('[data-empty]')).toHaveText('No answers rated yet')
+    await expect(page.locator('[data-part]')).toHaveCount(0)
+  })
+})

@@ -218,7 +218,7 @@ test.describe('DataGrid, export', () => {
 })
 
 test.describe('DataGrid, states', () => {
-  const states = ['Loading', 'Nothing yet', 'No match', 'Error'] as const
+  const states = ['Loading', 'Refreshing', 'Nothing yet', 'No match', 'Error'] as const
 
   for (const name of states) {
     test(`${name} keeps the rows area at least 22rem tall`, async ({ story, page }) => {
@@ -229,6 +229,27 @@ test.describe('DataGrid, states', () => {
       expect(body.height - head.height).toBeGreaterThanOrEqual(22 * 16 - 1)
     })
   }
+
+  test('loading is placeholders, and refreshing keeps the rows and runs two lines', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('states'))
+    const lines = page.locator('[data-loading-line]')
+    await page.getByRole('button', { name: 'Loading', exact: true }).click()
+    await expect(table(page)).toHaveAttribute('aria-busy', 'true')
+    await expect(lines).toHaveCount(0)
+    await expect(table(page).getByText('Bayshore Foods')).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Refreshing', exact: true }).click()
+    await expect(table(page)).toHaveAttribute('aria-busy', 'true')
+    await expect(lines).toHaveCount(2)
+    await expect(table(page).getByText('Bayshore Foods')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Nothing yet', exact: true }).click()
+    await expect(lines).toHaveCount(0)
+    await expect(table(page)).not.toHaveAttribute('aria-busy')
+  })
 
   test('nothing yet offers the host’s action', async ({ story, page }) => {
     await story.open(id('states'))
@@ -253,5 +274,44 @@ test.describe('DataGrid, states', () => {
     await expect(page.getByRole('alert')).toContainText('Couldn’t load tenants')
     await page.getByRole('button', { name: 'Try again' }).click()
     await expect(page.getByText('Try again pressed 1×')).toBeVisible()
+  })
+})
+
+test.describe('DataGrid, the search shortcut', () => {
+  const platforms = [
+    ['Win32', 'Ctrl+K', 'Control+k'],
+    ['MacIntel', '⌘K', 'Meta+k'],
+  ] as const
+
+  for (const [platform, label, keys] of platforms) {
+    test(`on ${platform} the badge says ${label}, and that key jumps to the search box`, async ({
+      story,
+      page,
+    }) => {
+      await page.addInitScript((name) => {
+        Object.defineProperty(Navigator.prototype, 'platform', { get: () => name })
+      }, platform)
+      await story.open(id('everything'))
+      await expect(page.getByText(label, { exact: true })).toBeVisible()
+      // The listener is attached just after the first paint, so keep pressing until it is there.
+      await expect(async () => {
+        await page.keyboard.press(keys)
+        await expect(search(page)).toBeFocused({ timeout: 300 })
+      }).toPass()
+    })
+  }
+
+  test('searchShortcut="/" jumps on a slash, and a slash typed in the box stays text', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('search-shortcut'))
+    await expect(page.getByText('/', { exact: true })).toBeVisible()
+    await expect(async () => {
+      await page.keyboard.press('/')
+      await expect(search(page)).toBeFocused({ timeout: 300 })
+    }).toPass()
+    await page.keyboard.type('a/b')
+    await expect(search(page)).toHaveValue('a/b')
   })
 })

@@ -36,4 +36,25 @@ test.describe('MermaidBlock', () => {
     await story.open('components-mermaidblock--invalid')
     await expect(page.getByRole('figure')).toBeVisible()
   })
+
+  for (const [id, kind] of [
+    ['class', 'Class diagram'],
+    ['state', 'State diagram'],
+    ['entity-relationship', 'Entity relationship diagram'],
+    ['bar-chart', 'Chart'],
+    ['horizontal-bar-chart', 'Chart'],
+  ]) {
+    test(`draws a ${kind.toLowerCase()}: ${id}`, async ({ story, page }) => {
+      await story.open(`components-mermaidblock--${id}`)
+      await expect(page.getByRole('img', { name: kind }).locator('svg')).toBeVisible()
+    })
+  }
+
+  test('a kind it knows but cannot draw is shown as source, said plainly', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-mermaidblock--unsupported')
+    await expect(page.getByRole('figure')).toContainText('This pie chart can’t be drawn here yet')
+  })
 })

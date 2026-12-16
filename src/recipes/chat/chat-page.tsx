@@ -7,6 +7,7 @@ import { applyFeatureGate } from '../../chat/engine/featureGate'
 import { useChat } from '../../chat/engine/useChat'
 import { InSideMenu, useSideMenuHeadingShown } from '../../components/side-menu'
 import { PageBand } from '../../components/page-header'
+import { ContentWidthToggle } from '../../components/settings/content-width-toggle'
 import {
   CHAT_SUGGESTIONS,
   CONVERSATIONS,
@@ -14,6 +15,7 @@ import {
   whenLabel,
 } from '../../fixtures/platform/conversations'
 import { DEMO_USER } from '../../fixtures/platform/user'
+import { wideAsk } from '../../lib/columns'
 import { Alert } from '../../primitives/alert'
 import { Button } from '../../primitives/button'
 import { ComposeIcon, DotsIcon } from '../../primitives/icons'
@@ -50,6 +52,8 @@ export type ChatPageProps = {
   base: string
   /** A past conversation to open, by id. Leave out for a new chat. */
   conversationId?: string
+  /** The past conversation is still being fetched: the thread shows placeholders. */
+  loading?: boolean
   /** Where answers come from. Must keep its identity between renders. */
   responder?: Responder
   /** Asked for by New chat on a past conversation: go to the empty chat. */
@@ -75,6 +79,7 @@ export type ChatPageProps = {
 export function ChatPage({
   base,
   conversationId,
+  loading = false,
   responder = cannedResponder,
   onNewChat,
   initialQuestion,
@@ -132,6 +137,15 @@ export function ChatPage({
     />
   )
 
+  // The room matters while reading a thread, so the width is a button here too.
+  const widthButton = (
+    <ContentWidthToggle
+      variant="inverse"
+      value={demo.contentWidth}
+      onChange={demo.setContentWidth}
+    />
+  )
+
   const title = past?.title ?? firstQuestion
   const meta = past
     ? `${dayOf(past) === 'Today' ? 'Today' : whenLabel(past)}, ${past.time} · Reading from ${past.sources.join(' and ')}`
@@ -172,6 +186,7 @@ export function ChatPage({
               meta={meta}
               actions={
                 <>
+                  {widthButton}
                   {/* On a phone it keeps to its pen, so the title has room. */}
                   <Button
                     variant="inverse"
@@ -192,6 +207,7 @@ export function ChatPage({
           )}
           <Conversation
             messages={shown}
+            loading={loading}
             busy={chat.busy}
             queue={chat.queue}
             held={chat.held}
@@ -200,15 +216,18 @@ export function ChatPage({
             onSendNow={chat.sendNow}
             onSendQueuedNow={chat.sendQueuedNow}
             onEditQueued={chat.editQueued}
+            onEditingQueued={chat.setEditingQueued}
             onMoveQueued={chat.moveQueued}
             onRemoveQueued={chat.removeQueued}
             onHold={chat.hold}
             onResume={chat.resume}
             onClearQueue={chat.clearQueue}
             onRetry={chat.retry}
+            onRegenerate={chat.retry}
             chain={chat.chain}
             features={{ suggestions: demo.flags.suggestions, queue: demo.flags.queue }}
             suggestions={CHAT_SUGGESTIONS.map((text) => ({ text }))}
+            conversationMap={demo.flags.map ? demo.mapStyle : false}
             showActions={demo.flags.actions}
             disclaimer={CHAT_BRANDING.disclaimer}
             quote={QUOTE}
@@ -241,13 +260,12 @@ export function ChatPage({
             }
             landing={(composer) => (
               <div className="relative flex flex-1 flex-col">
-                {settingsButton && (
-                  // It sits on the navy band, so like the band's own buttons
-                  // it stays white in dark mode.
-                  <div className="absolute top-3.5 right-3.5 z-10 [--on-brand-solid:#ffffff]">
-                    {settingsButton}
-                  </div>
-                )}
+                {/* It sits on the navy band, so like the band's own buttons
+                it stays white in dark mode. */}
+                <div className="absolute top-3.5 right-3.5 z-10 flex gap-2 [--on-brand-solid:#ffffff]">
+                  {widthButton}
+                  {settingsButton}
+                </div>
                 <PageBand
                   align="center"
                   placement="middle"
@@ -262,7 +280,7 @@ export function ChatPage({
                       : 'It reads everything this tenant has connected: 14 sources, 1,171 documents.'
                   }
                 >
-                  <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col">
+                  <div className={`mx-auto flex w-full max-w-[760px] flex-1 flex-col ${wideAsk}`}>
                     <div className="flex flex-col gap-7 [@media(max-height:760px)]:gap-4">
                       {/* Lifted over the band, the glass would show the navy
                       through; here it is the solid panel. */}

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { SYNC_QUESTION } from '../../fixtures/platform/conversations'
-import { AppShell } from '../app-shell/app-shell'
+import { AppShell, type SpacePageProps } from '../app-shell/app-shell'
+import { ChatSpace } from './chat-space'
 import { PORTRAIT, SCREEN_VIEWPORTS, TABLET } from '../story-viewports'
 
 const base = `/t/${DEFAULT_TENANT_ID}`
@@ -42,4 +43,15 @@ export const ConversationDark: Story = {
 /** A question asked on arrival — a follow-up picked on the History page — as it streams. */
 export const Answering: Story = {
   args: { initialPath: `${base}/chat/new?q=${encodeURIComponent(SYNC_QUESTION)}` },
+}
+
+/** A past chat while it is fetched: placeholders where the thread will be, the composer waiting. */
+export const LoadingConversation: Story = {
+  args: {
+    initialPath: `${base}/chat/c/failed-syncs`,
+    renderSpace: ({ space, path, base: tenantBase }: SpacePageProps) =>
+      space === 'chat' ? (
+        <ChatSpace path={path} base={tenantBase} conversationLoading />
+      ) : undefined,
+  },
 }

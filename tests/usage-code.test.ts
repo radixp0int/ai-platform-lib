@@ -6,10 +6,12 @@
 // that is not shown, and type-checks.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import react from '@vitejs/plugin-react'
 import ts from 'typescript'
+import { createServer } from 'vite'
 import { describe, expect, it } from 'vitest'
 import { createGenerator, type Usage } from '../.storybook/usage-code/generate'
-import { tidy } from '../.storybook/usage-code/plugin'
+import { tidy, usageCode } from '../.storybook/usage-code/plugin'
 
 const root = path.resolve(import.meta.dirname, '..')
 const generator = createGenerator(root)
@@ -74,6 +76,25 @@ function typeErrors(): string[] {
 }
 
 describe('the code a component story shows', () => {
+  it('loads interactive stories with React development refresh enabled', async () => {
+    const server = await createServer({
+      root,
+      configFile: false,
+      plugins: [usageCode(root), react()],
+      server: { middlewareMode: true, watch: null },
+      optimizeDeps: { noDiscovery: true, include: [] },
+    })
+    try {
+      const result = await server.transformRequest('/src/primitives/toast/toast.stories.tsx')
+      expect(result).not.toBeNull()
+      // Parse the final development module, including the refresh imports that
+      // the React plugin appends after the generated usage examples.
+      await expect(tidy(result!.code)).resolves.toContain('RefreshRuntime')
+    } finally {
+      await server.close()
+    }
+  })
+
   it('is built for every component', () => {
     expect(results.length).toBeGreaterThan(100)
     expect(results.filter((r) => Object.keys(r.stories).length === 0).map((r) => r.file)).toEqual(

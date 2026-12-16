@@ -22,6 +22,8 @@ export type TenantSwitcherLabels = {
 }
 
 export type TenantSwitcherProps = {
+  /** Keep the tenant initials as a 44px target on narrow top bars. */
+  compactOnMobile?: boolean
   labels?: Partial<TenantSwitcherLabels>
   popoverWidth?: number
   className?: string

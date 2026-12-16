@@ -22,7 +22,7 @@ import { Skeleton } from '../../primitives/skeleton'
 import { usePlatform } from '../app-shell/platform-context'
 import { ChatPanel } from '../chat/chat-panel'
 import { SectionLabel } from '../../primitives/section-label'
-import { Toast, useToast } from '../../primitives/toast'
+import { toast, Toaster } from '../../primitives/toast'
 import { plural } from '../../lib/plural'
 
 /** How the page's list came back. The stories show each one. */
@@ -103,10 +103,8 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
   const [deleted, setDeleted] = useState<Record<string, boolean>>({})
   const [selectedId, setSelectedId] = useState(CONVERSATIONS[0].id)
   const [paneOpen, setPaneOpen] = useState(false)
-  const toast = useToast<{ text: string; undo?: string }>(5000)
   const narrow = useMediaQuery('(max-width: 899px)')
   const { go } = usePlatform()
-  const undo = toast.message?.undo
 
   const live = CONVERSATIONS.filter((c) => !deleted[c.id])
   const titleOf = (c: PastConversation) => titles[c.id] ?? c.title
@@ -359,38 +357,32 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                   onTogglePin={() => {
                     const next = !pins[current.id]
                     setPins((all) => ({ ...all, [current.id]: next }))
-                    toast.show({ text: next ? 'Pinned to the top' : 'Unpinned' })
+                    toast(next ? 'Pinned to the top' : 'Unpinned', {
+                      id: 'history-feedback',
+                      action: undefined,
+                    })
                   }}
                   onRename={(title) => {
                     setTitles((all) => ({ ...all, [current.id]: title }))
-                    toast.show({ text: 'Renamed' })
+                    toast('Renamed', { id: 'history-feedback', action: undefined })
                   }}
                   onDelete={() => {
                     setDeleted((all) => ({ ...all, [current.id]: true }))
                     setPaneOpen(false)
-                    toast.show({ text: 'Chat deleted', undo: current.id })
+                    toast('Chat deleted', {
+                      id: 'history-feedback',
+                      action: {
+                        label: 'Undo',
+                        onClick: () => setDeleted((all) => ({ ...all, [current.id]: false })),
+                      },
+                    })
                   }}
                 />
               )}
             </div>
           )}
 
-          <Toast
-            placement="bottom"
-            action={
-              undo
-                ? {
-                    label: 'Undo',
-                    onClick: () => {
-                      setDeleted((all) => ({ ...all, [undo]: false }))
-                      toast.dismiss()
-                    },
-                  }
-                : undefined
-            }
-          >
-            {toast.message?.text}
-          </Toast>
+          <Toaster position="bottom-center" duration={5000} />
         </div>
       </PageBand>
     </>

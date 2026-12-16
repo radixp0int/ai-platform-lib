@@ -21,13 +21,17 @@
   const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
   document.documentElement.classList.toggle('dark', dark)
   document.documentElement.classList.toggle('light', !dark)
+  // Content width, so a wide page does not load narrow and then jump.
+  // Same key as CONTENT_WIDTH_KEY in src/lib/settings/content-width.
+  if (localStorage.getItem('acme-content-width') === 'wide')
+    document.documentElement.setAttribute('data-content-width', 'wide')
   // The brand palette goes on this same element. A real app hardcodes one
   // `chat-theme-*` class here and is done; the demo lets a presenter switch
   // between them (see the Palette picker in Demo features), so it reads the
   // stored choice — and does it here rather than in React so a reload does
-  // not flash the default navy before the chosen palette lands.
+  // not flash Navy before the chosen palette lands.
   const palette = localStorage.getItem('acme-brand-theme')
   document.documentElement.classList.add(
-    'chat-theme-' + (['default', 'deep', 'graphite'].includes(palette) ? palette : 'default'),
+    'chat-theme-' + (['navy', 'deep', 'graphite', 'indigo'].includes(palette) ? palette : 'navy'),
   )
 </script>

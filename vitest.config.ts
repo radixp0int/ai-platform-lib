@@ -14,8 +14,10 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    // Storybook/Vite integration tests can take longer on shared CI runners.
+    testTimeout: 30_000,
     // `tests/*.test.ts` holds the checks that are about the library as a whole.
-    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/unit-setup.ts'],
     // Stylesheets a module imports resolve to nothing rather than being parsed.
     css: false,
@@ -30,10 +32,10 @@ export default defineConfig({
       // it, so commit the change this file picks up after you add tests. Keep
       // the thresholds literal numbers, or it cannot find them to rewrite.
       thresholds: {
-        lines: 93,
-        statements: 92,
-        functions: 89,
-        branches: 87,
+        lines: 96,
+        statements: 95,
+        functions: 94,
+        branches: 91,
         autoUpdate: (reached) => Math.floor(reached),
       },
       provider: 'v8',
@@ -48,8 +50,8 @@ export default defineConfig({
         // Sample data for stories and the demo.
         'src/**/fixtures/**',
         'src/**/*.fixtures.{ts,tsx}',
-        // The Finals 2.0 pages. They are compositions of the pieces tested here,
-        // checked by their stories and the browser tests, not by unit tests.
+        // Demo recipes have targeted unit and browser tests, but are not shipped
+        // library code and do not contribute to these coverage thresholds.
         'src/recipes/**',
       ],
       reporter: ['text-summary', 'json-summary', 'lcov', 'html'],

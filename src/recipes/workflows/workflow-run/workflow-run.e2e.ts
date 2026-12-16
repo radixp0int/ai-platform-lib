@@ -3,7 +3,7 @@ import { expect, test } from '../../../../tests/story'
 
 const id = (name: string) => `recipes-workflow-run--${name}`
 /** The page's toast: the last live region, after the bars that are status regions too. */
-const toast = (page: Page) => page.getByRole('status').last()
+const toast = (page: Page) => page.locator('[data-sonner-toast] [data-title]').first()
 const views = (page: Page) => page.getByRole('group', { name: 'View' })
 const view = (page: Page, name: 'Canvas' | 'Details') => views(page).getByRole('button', { name })
 const steps = (page: Page) => page.getByRole('complementary', { name: 'Steps' })

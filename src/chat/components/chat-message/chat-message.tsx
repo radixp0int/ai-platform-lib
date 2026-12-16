@@ -1,38 +1,78 @@
 import { useState } from 'react'
-import { useCite } from '../../engine/citations'
+import { citedSources, useCite } from '../../engine/citations'
 import { BulbIcon, RefreshIcon, ThumbDownIcon, ThumbUpIcon } from '../../../primitives/icons'
 import { IconButton } from '../../../primitives/icon-button'
 import { CopyButton } from '../../../primitives/copy-button'
+import { CopyMenuButton } from '../../../primitives/copy-menu-button'
 import { InlineTip } from '../../../primitives/inline-tip'
 import { useDismissableTip } from '../../../hooks/useDismissableTip'
+import { wideAnswer, wideBubble } from '../../../lib/columns'
 import { useUiSize } from '../../../lib/uiSize'
 import { AskedOverStrip } from '../asked-over'
 import { AssistantAvatar } from '../assistant-avatar'
 import { MessageActions } from '../message-actions'
 import { Markdown } from '../markdown'
+import { PendingLine } from '../pending-line'
 import { FollowupChips } from '../followup-chips'
 import { SourceStrip } from '../source-strip'
 import { ThinkingBlock } from '../thinking-block'
 import { ToolCallChip } from '../tool-call-chip'
+import { withCitations, withoutCitations } from './citation-text'
 import { TurnTraceFailure, TurnTraceHandle, TurnTracePanel } from '../turn-trace'
-import type { TurnTrace as Trace } from '../../engine/types'
-import type { ChatMessageProps } from './types'
+import type { MessageFeedback, Source, TurnTrace as Trace } from '../../engine/types'
+import type { ChatMessageLabels, ChatMessageProps } from './types'
+
+const answerWidth = `max-w-[68ch] ${wideAnswer}`
+
+const LABELS: ChatMessageLabels = {
+  stopped: 'Stopped',
+  copyQuestion: 'Copy question',
+  copyResponse: 'Copy response',
+  copyWithCitations: 'Copy with citations',
+  copyWithoutCitations: 'Copy without citations',
+  copiedSourcesHeading: 'Sources:',
+  regenerate: 'Regenerate response',
+  regenerateTip: 'Regenerate',
+  goodResponse: 'Good response',
+  poorResponse: 'Poor response',
+  sourceTip: (id) => (
+    <>
+      Numbered citations like <b className="font-semibold">[{id}]</b>, and the sources below, open
+      the original — click one to see exactly where this answer comes from.
+    </>
+  ),
+}
 
 export function ChatMessage({
   message,
   onFollowup,
   onRetry,
   busy,
+  onRegenerate,
+  onFeedback,
+  question,
   showActions = true,
   scopeChips,
   onRestoreScope,
   scopeUnit,
   showSourceTip = false,
   quote,
+  chart,
+  sourcesLabel,
+  thinkingLabels,
+  awaiting,
+  pendingLabel,
+  messageLabels,
+  toolLabels,
+  traceLabels,
 }: ChatMessageProps) {
+  const text = { ...LABELS, ...messageLabels }
   const compact = useUiSize() === 'compact'
   const cite = useCite()
   const sourceTip = useDismissableTip('citation-discovery')
+  // What sits under the answer lists only what it cites. The reference panel
+  // still gets every source, so the reader can see what else was read.
+  const cited = citedSources(message.sources)
   // Opening a citation carries the message's highlights so the reference frame
   // can highlight the supporting passages inside the source doc. Also counts
   // as having discovered the feature, so the tip (if showing) won't return.
@@ -50,7 +90,10 @@ export function ChatMessage({
       // `group/turn` is what the actions row reveals against: the target is
       // the whole turn, not the button, which would otherwise only appear
       // once the pointer had already found it.
-      <div className="group/turn flex flex-col items-end gap-1 animate-fade-up">
+      <div
+        data-message-id={message.id}
+        className="group/turn flex flex-col items-end gap-1 animate-fade-up"
+      >
         {/* Above the bubble, because it qualifies the question rather than
             following from it — and outside it, because nothing gets to
             reflow the sentence the person wrote. */}
@@ -67,7 +110,7 @@ export function ChatMessage({
           className={`${
             compact
               ? 'max-w-[85%] rounded-control rounded-br-xs bg-bubble px-3.5 py-2 text-sm leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble)'
-              : 'max-w-[78%] rounded-surface rounded-br-sm bg-bubble px-5 py-3 text-[15px] leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble)'
+              : `max-w-[78%] rounded-surface rounded-br-sm bg-bubble px-5 py-3 text-[15px] leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble) ${wideBubble}`
           }`}
         >
           {message.content}
@@ -76,7 +119,7 @@ export function ChatMessage({
           <MessageActions reveal>
             <CopyButton
               text={message.content}
-              label="Copy question"
+              label={text.copyQuestion}
               size={compact ? 'sm' : 'md'}
               iconSize={compact ? 13 : 14}
             />
@@ -86,8 +129,21 @@ export function ChatMessage({
     )
   }
 
+  // The turn has started and nothing has come back yet. Anything arriving
+  // ends it, whichever it is: reasoning, a tool call, words, a fault or a stop.
+  const waiting =
+    (awaiting ?? !!message.thinkingActive) &&
+    !message.content &&
+    !message.thinking &&
+    !message.tools?.length &&
+    !message.error &&
+    !message.stopped
+
   return (
-    <div className={`flex animate-fade-up ${compact ? 'gap-2.5' : 'gap-3.5'}`}>
+    <div
+      data-message-id={message.id}
+      className={`flex animate-fade-up ${compact ? 'gap-2.5' : 'gap-3.5'}`}
+    >
       {/* Thinking until the first words arrive, then talking while they stream. */}
       <AssistantAvatar
         size={compact ? 24 : 28}
@@ -101,29 +157,28 @@ export function ChatMessage({
         className="mt-1"
       />
       <div className="min-w-0 flex-1 pt-0.5">
+        {waiting && <PendingLine label={pendingLabel} />}
+
         {message.thinking && (
           <ThinkingBlock
             text={message.thinking}
             active={!!message.thinkingActive}
             durationSec={message.thinkingSec}
+            labels={thinkingLabels}
           />
         )}
 
         {message.tools && message.tools.length > 0 && (
           <div className="mb-3 flex flex-col items-start gap-1.5">
             {message.tools.map((tool) => (
-              <ToolCallChip key={tool.toolCallId} tool={tool} />
+              <ToolCallChip key={tool.toolCallId} tool={tool} labels={toolLabels} />
             ))}
           </div>
         )}
 
         {message.content && (
           <div
-            className={
-              compact
-                ? 'max-w-[68ch] text-sm leading-[1.65] text-ink'
-                : 'max-w-[68ch] text-[15px] leading-[1.75] text-ink'
-            }
+            className={`${answerWidth} text-ink ${compact ? 'text-sm leading-[1.65]' : 'text-[15px] leading-[1.75]'}`}
           >
             <Markdown
               text={message.content}
@@ -138,32 +193,27 @@ export function ChatMessage({
               // text at source-document offsets.
               highlights={message.highlights}
               {...quote}
+              chart={chart}
             />
           </div>
         )}
 
-        {showSourceTip &&
-          !message.streaming &&
-          !sourceTip.dismissed &&
-          message.sources &&
-          message.sources.length > 0 && (
-            <div className="mt-3 max-w-[68ch]">
-              <InlineTip icon={<BulbIcon width={16} height={16} />} onDismiss={sourceTip.dismiss}>
-                Numbered citations like <b className="font-semibold">[{message.sources[0].id}]</b>,
-                and the sources below, open the original — click one to see exactly where this
-                answer comes from.
-              </InlineTip>
-            </div>
-          )}
+        {showSourceTip && !message.streaming && !sourceTip.dismissed && cited.length > 0 && (
+          <div className="mt-3 max-w-[68ch]">
+            <InlineTip icon={<BulbIcon width={16} height={16} />} onDismiss={sourceTip.dismiss}>
+              {text.sourceTip(cited[0].id)}
+            </InlineTip>
+          </div>
+        )}
 
         {message.stopped && (
           <p className={`mt-2 italic text-ink-soft ${compact ? 'text-[11px]' : 'text-xs'}`}>
-            Stopped
+            {text.stopped}
           </p>
         )}
 
-        {!message.streaming && message.sources && message.sources.length > 0 && (
-          <SourceStrip sources={message.sources} onCite={onCite} />
+        {!message.streaming && cited.length > 0 && (
+          <SourceStrip sources={cited} onCite={onCite} label={sourcesLabel} />
         )}
 
         {/* Only a turn that produced no answer lands here — a recoverable
@@ -175,6 +225,7 @@ export function ChatMessage({
             trace={message.trace}
             onRetry={onRetry && (() => onRetry(message.id))}
             busy={busy}
+            labels={traceLabels}
           />
         )}
 
@@ -187,7 +238,28 @@ export function ChatMessage({
           !message.thinkingActive &&
           !message.error &&
           message.content && (
-            <ActionRow content={message.content} trace={message.trace} buttons={showActions} />
+            <ActionRow
+              content={message.content}
+              sources={cited}
+              trace={message.trace}
+              buttons={showActions}
+              // Held with the turn, as Retry is: a regenerate would only queue.
+              onRegenerate={onRegenerate && (() => onRegenerate(message.id))}
+              regenerateDisabled={busy}
+              recordedVote={message.vote}
+              onVote={
+                onFeedback &&
+                ((vote) =>
+                  onFeedback({
+                    serverId: message.serverId,
+                    vote,
+                    question,
+                    answer: message.content,
+                  }))
+              }
+              labels={text}
+              traceLabels={traceLabels}
+            />
           )}
 
         {onFollowup && !message.streaming && message.followups && message.followups.length > 0 && (
@@ -200,16 +272,47 @@ export function ChatMessage({
 
 function ActionRow({
   content,
+  sources,
   trace,
   buttons,
+  onRegenerate,
+  regenerateDisabled,
+  recordedVote,
+  onVote,
+  labels,
+  traceLabels,
 }: {
   content: string
+  sources?: Source[]
   trace?: Trace
   /** Copy, regenerate and the vote. The turn's details show either way. */
   buttons: boolean
+  /** Regenerate is drawn only when the host can act on it. */
+  onRegenerate?: () => void
+  regenerateDisabled?: boolean
+  /** The verdict the host has on record, `Message.vote`. */
+  recordedVote?: MessageFeedback['vote']
+  onVote?: (vote: MessageFeedback['vote']) => void
+  labels: ChatMessageLabels
+  traceLabels?: ChatMessageProps['traceLabels']
 }) {
   const compact = useUiSize() === 'compact'
-  const [vote, setVote] = useState<'up' | 'down' | null>(null)
+  // The thumb shows what was pressed at once, without waiting for the host. It
+  // starts from the record, and follows the record whenever that changes: a
+  // saved chat opens with its thumb down, and a host that cancels its own
+  // dialog can lift it. A record that never changes leaves it to the reader.
+  const [vote, setVote] = useState<MessageFeedback['vote']>(recordedVote ?? null)
+  const [seenRecord, setSeenRecord] = useState(recordedVote)
+  if (seenRecord !== recordedVote) {
+    setSeenRecord(recordedVote)
+    setVote(recordedVote ?? null)
+  }
+  // Pressing the thumb that is already down takes it back.
+  const press = (thumb: 'up' | 'down') => {
+    const next = vote === thumb ? null : thumb
+    setVote(next)
+    onVote?.(next)
+  }
   // Held here rather than inside TurnTrace so the handle can sit at the row's
   // right edge while its panel expands full-width underneath.
   const [traceOpen, setTraceOpen] = useState(false)
@@ -224,28 +327,53 @@ function ActionRow({
       <div className="flex items-center gap-1">
         {buttons && (
           <>
-            <CopyButton
-              text={content}
-              label="Copy response"
-              size={actionSize}
-              iconSize={iconSize}
-            />
-            <IconButton
-              shape="rounded"
-              size={actionSize}
-              aria-label="Regenerate response"
-              title="Regenerate"
-            >
-              <RefreshIcon width={iconSize} height={iconSize} />
-            </IconButton>
+            {/* A cited answer asks which copy; any other has only the one. */}
+            {sources?.length ? (
+              <CopyMenuButton
+                choices={[
+                  {
+                    label: labels.copyWithCitations,
+                    text: withCitations(content, sources, labels.copiedSourcesHeading),
+                  },
+                  {
+                    label: labels.copyWithoutCitations,
+                    text: withoutCitations(content, sources),
+                  },
+                ]}
+                label={labels.copyResponse}
+                size={actionSize}
+                iconSize={iconSize}
+                // The row sits just above the composer on the last turn.
+                menuAlign="above"
+              />
+            ) : (
+              <CopyButton
+                text={content}
+                label={labels.copyResponse}
+                size={actionSize}
+                iconSize={iconSize}
+              />
+            )}
+            {onRegenerate && (
+              <IconButton
+                shape="rounded"
+                size={actionSize}
+                onClick={onRegenerate}
+                disabled={regenerateDisabled}
+                aria-label={labels.regenerate}
+                title={labels.regenerateTip}
+              >
+                <RefreshIcon width={iconSize} height={iconSize} />
+              </IconButton>
+            )}
             <IconButton
               shape="rounded"
               size={actionSize}
               active={vote === 'up'}
-              onClick={() => setVote(vote === 'up' ? null : 'up')}
-              aria-label="Good response"
+              onClick={() => press('up')}
+              aria-label={labels.goodResponse}
               aria-pressed={vote === 'up'}
-              title="Good response"
+              title={labels.goodResponse}
             >
               <ThumbUpIcon width={iconSize} height={iconSize} />
             </IconButton>
@@ -253,10 +381,10 @@ function ActionRow({
               shape="rounded"
               size={actionSize}
               active={vote === 'down'}
-              onClick={() => setVote(vote === 'down' ? null : 'down')}
-              aria-label="Poor response"
+              onClick={() => press('down')}
+              aria-label={labels.poorResponse}
               aria-pressed={vote === 'down'}
-              title="Poor response"
+              title={labels.poorResponse}
             >
               <ThumbDownIcon width={iconSize} height={iconSize} />
             </IconButton>
@@ -269,12 +397,13 @@ function ActionRow({
               trace={trace}
               open={traceOpen}
               onToggle={() => setTraceOpen((o) => !o)}
+              labels={traceLabels}
             />
           </div>
         )}
       </div>
 
-      {trace && <TurnTracePanel trace={trace} open={traceOpen} />}
+      {trace && <TurnTracePanel trace={trace} open={traceOpen} labels={traceLabels} />}
     </div>
   )
 }

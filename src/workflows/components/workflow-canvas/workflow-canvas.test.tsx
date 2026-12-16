@@ -27,7 +27,7 @@ vi.mock('@xyflow/react', async (importOriginal) => {
       zoomOut: flow.zoomOut,
     }),
     useNodesInitialized: () => flow.initialized,
-    useStore: (select: (state: { transform: number[] }) => unknown) =>
+    useViewportStore: (select: (state: { transform: number[] }) => unknown) =>
       select({ transform: [0, 0, flow.zoom] }),
     Handle: () => null,
     Background: () => null,

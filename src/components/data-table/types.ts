@@ -163,9 +163,18 @@ export type DataTableProps<T> = {
    */
   actionsWidth?: string
 
-  /** Skeleton rows instead of content. Keeps the header and the frame. */
+  /**
+   * The list is being fetched. With rows on screen (a refresh: new page, sort or
+   * filter) they stay as they are, and two orange lines run left to right, one
+   * under the header and one under the last row. With no rows yet (the first load)
+   * skeleton rows stand in, keeping the header and the frame. Pass `rows={[]}`
+   * while the first page loads. Either way the table is `aria-busy`.
+   *
+   * With TanStack Query: `rows={data?.rows ?? []}`, `loading={isFetching}` and
+   * `placeholderData: keepPreviousData`. With React 19: `loading={isPending}` from `useTransition`.
+   */
   loading?: boolean
-  /** How many skeleton rows to draw. Match your page size. */
+  /** How many skeleton rows to draw when there are no rows yet. Match your page size. */
   skeletonRows?: number
 
   /** Single-column sort, in the `paging` model's shape. */

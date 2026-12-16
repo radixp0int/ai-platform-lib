@@ -71,3 +71,6 @@ export const Selectable: Story = {
   args: { onSelect: fn() },
   render: (args) => <Picking {...args} />,
 }
+
+/** No rows: the list's place says so. */
+export const Empty: Story = { args: { rows: [] } }

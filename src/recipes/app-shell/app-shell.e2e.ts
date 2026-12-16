@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
 
 test.describe('App shell — the Finals 2.0 frame', () => {
@@ -51,7 +52,7 @@ test.describe('App shell — the Finals 2.0 frame', () => {
     )
   })
 
-  test('the tenant switcher sits beside the logo and there are no pinned tabs', async ({
+  test('the tenant switcher sits beside the logo before any favorites are saved', async ({
     story,
     page,
   }) => {
@@ -61,6 +62,63 @@ test.describe('App shell — the Finals 2.0 frame', () => {
     const switcher = (await bar.getByRole('button', { name: /Alderfinch Group/ }).boundingBox())!
     expect(switcher.x).toBeGreaterThan(logo.x + logo.width)
     expect(switcher.x).toBeLessThan(logo.x + logo.width + 60)
-    await expect(bar.getByRole('navigation', { name: /pinned/i })).toHaveCount(0)
+    await expect(bar.getByRole('navigation', { name: 'Favorite pages' })).toHaveCount(0)
+  })
+})
+
+test.describe('App shell — content width', () => {
+  test.use({ viewport: { width: 1600, height: 1000 } })
+
+  const root = (page: Page) => page.locator('html')
+  const widthOf = async (locator: Locator) => Math.round((await locator.boundingBox())!.width)
+
+  /** Avatar, User settings, a width, Done: the way the setting is meant to be found. */
+  async function choose(page: Page, width: 'Standard' | 'Wide') {
+    await page.getByRole('button', { name: /account/i }).click()
+    await page.getByRole('menuitem', { name: /User settings/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'Settings' })
+    await dialog.getByRole('radio', { name: width }).click()
+    await dialog.getByRole('button', { name: 'Done' }).click()
+  }
+
+  test('set once from the avatar, it widens every page and survives a reload', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-tenants--default')
+    const card = page.getByRole('table').first()
+    const standard = await widthOf(card)
+    await choose(page, 'Wide')
+    await expect(root(page)).toHaveAttribute('data-content-width', 'wide')
+    await expect.poll(() => widthOf(card)).toBeGreaterThan(standard + 100)
+
+    // The same setting on another page, which has no button of its own.
+    await page.getByRole('link', { name: /^Ingestion/ }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Ingestion' })).toBeVisible()
+    await expect(root(page)).toHaveAttribute('data-content-width', 'wide')
+    await expect(page.getByRole('button', { name: /every page$/ })).toHaveCount(0)
+
+    await page.reload()
+    await expect(root(page)).toHaveAttribute('data-content-width', 'wide')
+
+    await choose(page, 'Standard')
+    await expect(root(page)).not.toHaveAttribute('data-content-width', 'wide')
+  })
+
+  test('the chat’s button widens the thread and the box, and the menu stays', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-chat--default')
+    const menu = page.getByRole('complementary', { name: 'Chat' })
+    const menuWidth = await widthOf(menu)
+    const box = page.getByRole('textbox').first()
+    const standard = await widthOf(box)
+    await page.getByRole('button', { name: 'Wide content · every page' }).click()
+    await expect.poll(() => widthOf(box)).toBeGreaterThan(standard + 100)
+    expect(await widthOf(menu)).toBe(menuWidth)
+
+    await page.getByRole('button', { name: 'Standard width · every page' }).click()
+    await expect.poll(() => widthOf(box)).toBe(standard)
   })
 })

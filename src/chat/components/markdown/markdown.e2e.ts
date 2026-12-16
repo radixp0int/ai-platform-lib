@@ -23,6 +23,31 @@ test.describe('Markdown', () => {
     await expect(page.getByRole('button', { name: /^Open reference/ })).toHaveCount(0)
   })
 
+  test('a json fence is read-only code with a copy button', async ({ story, page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await story.open('chat-components-markdown--json')
+    const code = page.getByRole('textbox', { name: 'JSON code' })
+    await expect(code).toHaveValue(/"order": "SO-10442"/)
+    await code.click()
+    await page.keyboard.type('x')
+    await expect(code).toHaveValue(/^\{\n {2}"order"/)
+    await page.getByRole('button', { name: 'Copy JSON' }).click()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"SO-10442"')
+  })
+
+  test('a long json fence scrolls inside its block, not down the answer', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-markdown--json')
+    const block = page
+      .getByRole('textbox', { name: 'JSON code' })
+      .locator('xpath=ancestor::div[contains(@class, "rounded-surface")][1]')
+    const box = (await block.boundingBox())!
+    expect(box.height).toBeLessThanOrEqual(386)
+    await expect(page.getByText('on track for Tuesday')).toBeVisible()
+  })
+
   test('a mermaid fence becomes a diagram', async ({ story, page }) => {
     await story.open('chat-components-markdown--mermaid')
     await expect(page.getByRole('img', { name: 'Flowchart' }).first()).toBeVisible()

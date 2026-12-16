@@ -189,7 +189,7 @@ test.describe('LoadingScreen', () => {
       .locator('header')
       .first()
       .evaluate((node) => getComputedStyle(node).backgroundImage)
-    expect(fill).toMatch(/^linear-gradient\(112deg, rgb\(10, 36, 64\)/)
+    expect(fill).toMatch(/^linear-gradient\(rgb\(10, 36, 64\)/)
     await expect(page.locator('header [data-glass-dots]')).toHaveAttribute('data-pace', 'busy')
   })
 

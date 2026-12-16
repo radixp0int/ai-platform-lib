@@ -47,10 +47,23 @@ export const SearchIcon = (p: IconProps) => (
   </svg>
 )
 
+export const StarIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2-4.5-4.4 6.3-.9Z" />
+  </svg>
+)
+
 export const LibraryIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M4 19.5V5a1 1 0 0 1 1-1h3v16.5M12 4h3a1 1 0 0 1 1 1v14.5" />
     <path d="m18.5 5.5 2 14" />
+  </svg>
+)
+
+export const DocumentIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h6" />
   </svg>
 )
 
@@ -78,6 +91,14 @@ export const ImageIcon = (p: IconProps) => (
 export const SparkleIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />
+  </svg>
+)
+
+/** A four-point star with a small plus: something new. `SparkleIcon` is the burst of rays. */
+export const SparklesIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M11 3.5 12.9 9l5.6 1.9-5.6 1.9L11 18.3l-1.9-5.5-5.6-1.9L9.1 9z" />
+    <path d="M19 3v4M17 5h4" />
   </svg>
 )
 
@@ -344,6 +365,20 @@ export const PencilIcon = (p: IconProps) => (
   </svg>
 )
 
+/** Content pushed out to the window's edges: content width "Wide". */
+export const WidenIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M2.5 5v14M21.5 5v14M11 12H5.5M8.5 9l-3 3 3 3M13 12h5.5M15.5 9l3 3-3 3" />
+  </svg>
+)
+
+/** Content drawn back to a centred column: content width "Standard". */
+export const NarrowIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 5v14M3 12h6M6.5 9l3 3-3 3M21 12h-6M17.5 9l-3 3 3 3" />
+  </svg>
+)
+
 /** New chat: a pen on the line it is about to write. */
 export const ComposeIcon = (p: IconProps) => (
   <svg {...base(p)}>
@@ -550,5 +585,13 @@ export const UsersIcon = (p: IconProps) => (
 export const SwitchIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M4 7h13l-3-3M20 17H7l3 3" />
+  </svg>
+)
+
+/** A column of ticks with a bracket on the first two: a map of a long thread. */
+export const MinimapIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M13 5h7M10 9.5h10M13 14h7M10 18.5h10" />
+    <path d="M4.5 6.5v11" />
   </svg>
 )

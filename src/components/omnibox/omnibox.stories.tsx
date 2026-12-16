@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { shortcutLabel } from '../../lib/keyLabels'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Omnibox } from './omnibox'
 import type { OmniboxChip, OmniboxGroup, OmniboxProps } from './types'
@@ -11,7 +12,7 @@ const FIELDS = [
 
 const kbd = (
   <kbd className="shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-[11px] font-bold text-ink-soft">
-    ⌘K
+    {shortcutLabel('mod+k')}
   </kbd>
 )
 
@@ -161,7 +162,7 @@ export const ManyChips: Story = { render: () => <Host initialChips={MANY} /> }
 export const QuickPicks: Story = {
   render: () => (
     <Host
-      shortcut="k"
+      shortcut="mod+k"
       quick={({ close }) => (
         <div className="flex flex-col gap-2 p-1">
           <div className="flex items-center gap-1.5">

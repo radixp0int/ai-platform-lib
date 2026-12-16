@@ -12,16 +12,48 @@ of the three entry points at every merge to `main`.
 
 Take the first row that is true of your copy.
 
-| Your copy                          | Taken           | Do these sections                   |
-| ---------------------------------- | --------------- | ----------------------------------- |
-| `Select` takes `<option>` children | before 22 Oct   | all of them, from **Before 22 Oct** |
-| `SideMenu` takes `mode`            | before 23 Oct   | from **Before 23 Oct**              |
-| `src/components/filter-bar` exists | before 14 Nov   | from **Before 27 Oct**              |
-| `package.json` says `0.0.0`        | before v1.0.0   | from **14 to 29 Nov**               |
-| `package.json` says `1.0.0`        | before v1.1.0   | from **v1.0.0 to v1.1.0**           |
-| `package.json` says `1.1.0`        | before v1.2.0   | from **v1.1.0 to v1.2.0**           |
-| `package.json` says `1.2.0`        | before v1.3.0   | from **v1.2.0 to v1.3.0**           |
-| `package.json` says `1.3.0`        | v1.3.0 or later | **Since v1.3.0**                    |
+| Your copy                          | Taken            | Do these sections                   |
+| ---------------------------------- | ---------------- | ----------------------------------- |
+| `Select` takes `<option>` children | before 22 Oct    | all of them, from **Before 22 Oct** |
+| `SideMenu` takes `mode`            | before 23 Oct    | from **Before 23 Oct**              |
+| `src/components/filter-bar` exists | before 14 Nov    | from **Before 27 Oct**              |
+| `package.json` says `0.0.0`        | before v1.0.0    | from **14 to 29 Nov**               |
+| `package.json` says `1.0.0`        | before v1.1.0    | from **v1.0.0 to v1.1.0**           |
+| `package.json` says `1.1.0`        | before v1.2.0    | from **v1.1.0 to v1.2.0**           |
+| `package.json` says `1.2.0`        | before v1.3.0    | from **v1.2.0 to v1.3.0**           |
+| `package.json` says `1.3.0`        | before v1.4.0    | from **v1.3.0 to v1.4.0**           |
+| `package.json` says `1.4.0`        | before v1.5.0    | from **v1.4.0 to v1.5.0**           |
+| `package.json` says `1.5.0`        | before v1.5.1    | from **v1.5.0 to v1.5.1**           |
+| `package.json` says `1.5.1`        | before v1.5.2    | from **v1.5.1 to v1.5.2**           |
+| `package.json` says `1.5.2`        | before v1.6.0    | from **v1.5.2 to v1.6.0**           |
+| `package.json` says `1.6.0`        | before v1.7.0    | from **v1.6.0 to v1.7.0**           |
+| `package.json` says `1.7.0`        | before v1.8.0    | from **v1.7.0 to v1.8.0**           |
+| `package.json` says `1.8.0`        | before v1.8.1    | from **v1.8.0 to v1.8.1**           |
+| `package.json` says `1.8.1`        | before v1.9.0    | from **v1.8.1 to v1.9.0**           |
+| `package.json` says `1.9.0`        | before v1.9.1    | from **v1.9.0 to v1.9.1**           |
+| `package.json` says `1.9.1`        | before v1.9.2    | from **v1.9.1 to v1.9.2**           |
+| `package.json` says `1.9.2`        | before v1.9.3    | from **v1.9.2 to v1.9.3**           |
+| `package.json` says `1.9.3`        | before v1.9.4    | from **v1.9.3 to v1.9.4**           |
+| `package.json` says `1.9.4`        | before v1.10.0   | from **v1.9.4 to v1.10.0**          |
+| `package.json` says `1.10.0`       | before v1.10.1   | from **v1.10.0 to v1.10.1**         |
+| `package.json` says `1.10.1`       | before v1.10.2   | from **v1.10.1 to v1.10.2**         |
+| `package.json` says `1.10.2`       | before v1.10.3   | from **v1.10.2 to v1.10.3**         |
+| `package.json` says `1.10.3`       | before v1.10.4   | from **v1.10.3 to v1.10.4**         |
+| `package.json` says `1.10.4`       | before v1.11.0   | from **v1.10.4 to v1.11.0**         |
+| `package.json` says `1.11.0`       | before v1.12.0   | from **v1.11.0 to v1.12.0**         |
+| `package.json` says `1.12.0`       | before v1.13.0   | from **v1.12.0 to v1.13.0**         |
+| `package.json` says `1.13.0`       | before v1.13.1   | from **v1.13.0 to v1.13.1**         |
+| `package.json` says `1.13.1`       | before v1.14.0   | from **v1.13.1 to v1.14.0**         |
+| `package.json` says `1.14.0`       | before v1.15.0   | from **v1.14.0 to v1.15.0**         |
+| `package.json` says `1.15.0`       | before v1.16.0   | from **v1.15.0 to v1.16.0**         |
+| `package.json` says `1.16.0`       | before v1.17.0   | from **v1.16.0 to v1.17.0**         |
+| `package.json` says `1.17.0`       | before v1.18.0   | from **v1.17.0 to v1.18.0**         |
+| `package.json` says `1.18.0`       | before v1.19.0   | from **v1.18.0 to v1.19.0**         |
+| `package.json` says `1.19.0`       | before v1.20.0   | from **v1.19.0 to v1.20.0**         |
+| `package.json` says `1.20.0`       | before v1.20.1   | from **v1.20.0 to v1.20.1**         |
+| `package.json` says `1.20.1`       | before v1.21.0   | from **v1.20.1 to v1.21.0**         |
+| `package.json` says `1.21.0`       | before v1.22.0   | from **v1.21.0 to v1.22.0**         |
+| `package.json` says `1.22.0`       | v1.22.0 or later | **Since v1.22.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -52,8 +84,8 @@ git fetch library --tags
   `src/chat/chat.css` or `src/workflows/workflows.css`, take the new versions
   with the components. See the tokens under **14 to 29 Nov**.
 
-The three entry points, the stylesheet paths and the package's dependencies are
-the same as in the first commit. You have nothing new to install.
+The three entry points and stylesheet paths remain unchanged. Install the
+updated dependencies after merging; the notification stack uses Sonner.
 
 ## Before 22 Oct
 
@@ -190,7 +222,7 @@ Nothing to change. `RunDock`, `ListIcon` and the new props on `RunTopBar` and
 `StepInspector` are additions, and a `RunBand` view’s `label` is now a
 `ReactNode`, which still takes a string.
 
-## Since v1.3.0
+## v1.3.0 to v1.4.0
 
 ### Behaviour to check
 
@@ -214,8 +246,600 @@ Taking all of it needs `primitives/glass-dots`, `hooks/useGlassLight` and
 `hooks/glassLight`, and `export * from './primitives/glass-dots'` and
 `export * from './hooks/useGlassLight'` in your barrel.
 
+## v1.4.0 to v1.5.0
+
+No exports or props were removed. Existing component calls keep working.
+
+### Upgrade checklist
+
+1. **A fork:** fetch the release and merge it: `git fetch library --tags`, then
+   `git merge v1.5.0`. **An app pinned to a Git tag:** change its library
+   reference from `v1.4.0` to `v1.5.0`, reinstall dependencies and commit the
+   app's updated lockfile. **Copied components:** copy the folders listed below
+   together with their imports; the top-bar features live in the recipes rather
+   than the package's public exports.
+2. In this library's checkout, run `npm ci`, `npm run typecheck` and
+   `npm run test:coverage`. To preview the changes, run `npm run storybook` and
+   open **Recipes / Overview** or **Recipes / App shell**.
+3. In your app, check search navigation, notification destinations, switching
+   between two favorites, tenant switching and the workflow retry view. Hosts
+   that supply `onNavigate` should prevent the link's default browser navigation
+   before handing the destination to their router.
+
+### What to copy or enable
+
+- **`Omnibox`:** `autoFocus` focuses a newly opened search, and
+  `menuPlacement="inline"` keeps suggestions inside a host popover's scrollable
+  panel. The default overlay spans the search field's full width.
+- **`TenantSwitcher`:** `compactOnMobile` keeps the initials as its trigger on
+  narrow screens. It is opt-in.
+- **`TopBar`:** `onNavigate` lets the host handle its home link, overriding a
+  surrounding `NavigateProvider`.
+- **Recipes:** copy `recipes/app-shell` and `recipes/overview` with their
+  dependencies to take the search, notifications, tenant favorites and updated
+  overview sections. These remain demo compositions; queued evaluations do not
+  execute a model or fabricate scores. Workflow drafts use session storage and
+  favorites use local storage, scoped by tenant.
+- **Workflow headers:** `RunBand`, `RunTopBar` in band mode and the workflow
+  loading view use the shared glass gradient and dots.
+- **Development:** run `npm ci` to take jsdom 31.0.1 from the updated lockfile.
+
+## v1.5.0 to v1.5.1
+
+No exports or props were removed. To upgrade a fork, fetch the tags and merge
+`v1.5.1`; for an app pinned to a Git tag, update the reference and lockfile.
+For copied components, take `brand/brand.css`, `primitives/glass-dots` and
+`components/page-header` together with the updated Overview or workflow bands
+if you use those recipes.
+
+- `PageBand` now defaults to `glass="waves"`. Set `glass="corner"` to retain
+  the previous corner pulse, or `glass={false}` for a flat band. Waves use a
+  canvas and respect reduced-motion settings.
+- Override `--glass-band-lift-light` (default `18%`) and
+  `--glass-band-lift-dark` (default `4%`) after the brand stylesheet to adjust
+  the gradient. It starts at the top bar colour in both modes.
+- The Overview tab reads “Flows” but remains named “Workflows” for assistive
+  technology, and its route and value do not change.
+- Run `npm ci`, `npm run typecheck` and `npm run test:coverage`, then check the
+  band in your palettes and in reduced-motion mode.
+
+## v1.5.1 to v1.5.2
+
+No application changes are needed. The default Vitest timeout is now 30 seconds
+for slower CI runners; individual tests can still specify their own timeout.
+
+## v1.5.2 to v1.6.0
+
+Run `npm install` after merging to install Sonner. Copy `src/styles.css` and
+the toast folder when bringing the component into a copied library. Mount one
+`Toaster` inside the app's theme and use the exported `toast` for stacked and
+promise-based notifications; set `density="compact"` where needed. The
+old `Toast`, `ToastProps`, and `useToast` exports have been removed. Replace
+`<Toast>{message}</Toast>` and `useToast().show(message)` with one mounted
+`<Toaster />` and `toast(message)`. Set `duration` on `Toaster` or individual
+calls, and pass an `action` to `toast` for Undo. Use `position="bottom-center"`
+for the old bottom placement; Sonner positions it relative to the viewport,
+not a containing panel. For a one-at-a-time message that replaces the previous
+one, pass the same `id` to each `toast` call.
+
+## v1.6.0 to v1.7.0
+
+`DataTable` and `DataGrid` no longer replace the rows with skeleton rows when
+`loading` is true and there are rows to show. They keep the rows and run two
+orange lines, one under the header and one under the last row. Skeleton rows are
+now only for a load with no rows: pass `rows={[]}` while the first page loads. A
+host that passed `loading` together with the previous page's rows, and wants
+skeletons there, passes `rows={[]}` too. A host that already passed no rows
+while it loaded changes nothing.
+
+A loading table is also `aria-busy`, and while it refreshes it holds two extra
+`aria-hidden` rows (the lines), one at the end of `thead` and one at the end of
+`tbody`. Tests that find rows by role are unaffected; a test that counts `tr`
+elements during a refresh sees two more.
+
+Copy the new tokens with the components. In `brand/brand.css`, add
+`--loading-line` and `--loading-line-hi` next to `--pill-orange-line`, once in
+the light block and once in the dark one. In `brand/tokens.css`, add
+`--color-loading-line` and `--color-loading-line-hi` to the colours, and
+`--animate-comet` with its `comet` keyframes beside `--animate-shimmer`. A fork
+with its own brand files adds the same two colours and the animation there. The
+component is `src/components/data-table/states/states.tsx` and
+`data-table.tsx`; `DataGrid` needs no change of its own.
+
+## v1.7.0 to v1.8.0
+
+No export or prop was removed or renamed. These change what existing code does:
+
+- **Chart sizes.** `ColumnChart` and `LineChart` given no height now draw
+  shorter when they are narrower than 24rem, or inside
+  `UiSizeProvider value="compact"` (the chat widget): 128px and 140px instead of
+  160 and 180. Pass `height` to keep a size.
+- **Chart labels.** `ColumnChart` and `LineChart` measure their labels and leave
+  some out when they would run together, keeping the last; before, seven or
+  fewer were all written. A test that reads every label of a narrow chart may
+  see fewer. `LineChart`'s labels are now placed under their points rather than
+  spread with `justify-between`.
+- **Empty charts.** With nothing to draw, `ColumnChart`, `LineChart`,
+  `BarList` and `SplitBar` show an empty state (`empty`, default "No data to
+  show") instead of an empty plot. `LineChart`'s is a `group` named by `label`,
+  not an `img`. A `SplitBar` whose parts are all zero is an empty dashed track.
+- **Touch.** A chart's tooltip opened by a tap stays when the finger lifts, until
+  a tap outside the chart.
+- **Grey for the rest.** `BarList` and `SplitBar` draw their rest in
+  `bg-series-other` instead of `bg-line`.
+- **Search shortcut.** `DataGrid`'s badge says Ctrl+K off a Mac and is
+  `aria-hidden`; the shortcut is announced by the field's `aria-keyshortcuts`.
+  `Omnibox`'s `shortcut="k"` behaves as before.
+- **`MermaidBlock`** is drawn in `SourceFigure`; its own `frame` folder is gone.
+  A copy of `mermaid-block` takes `src/components/source-figure` with it.
+
+Copy the new tokens with the charts. In `brand/brand.css`, add `--series-1` to
+`--series-10`, `--series-other`, `--chart-surface` and `--code-block-solid`,
+once in the light block and once in the dark one; in `brand/tokens.css`, add
+`--color-series-1` to `--color-series-10`, `--color-series-other` and
+`--color-chart-surface`. The charts share `src/components/chart-kit`,
+`src/hooks/useChartTooltip.ts` and `src/lib/numbers.ts`; copy those with any
+of them.
+
+## v1.8.0 to v1.8.1
+
+No export or prop was removed or renamed. One thing changes what existing code
+does:
+
+- **Popover focus.** `Popover` now moves focus into its panel when it opens: to
+  a child marked `autoFocus`, else the first control, else the panel itself. It
+  used to leave focus on the anchor. Tab past the last control closes the panel
+  and carries on to whatever follows the anchor, Shift+Tab from the first
+  control closes it and stops on the anchor, and a panel that closes while it
+  holds focus gives it back to the anchor. Every component that opens a
+  `Popover` behaves this way: `TenantSwitcher`, `AccountMenu`, `PinnedPages`,
+  `RangePicker`, `SourcePicker`, the `DataGrid` export menu and the `DataTable`
+  row menu. A test that opens one and then expects focus to still be on its
+  button, or presses Tab to reach the next control on the page, now finds focus
+  inside the panel.
+
+A copy of any of those takes `src/primitives/popover` with it.
+
+## v1.8.1 to v1.9.0
+
+No export or prop was removed or renamed. Two things change what existing code
+does:
+
+- **A line while a reply waits.** From a turn's start until its first reasoning,
+  tool or text arrives, `ChatMessage` (and so `Conversation` and the chat widget)
+  shows "Working on it…" under the orb, after 200 ms, then "Still working on
+  it…" at 5 s and "This is taking longer than usual…" at 10 s. It is a
+  `<p role="status">`, and it is gone once anything arrives. Pass
+  `pendingLabel={null}` to show nothing, or your own words. If you render
+  `ChatMessage` yourself for a reply that has not started, pass `awaiting` (left
+  out, the line shows while the message's `thinkingActive` is true). A test that
+  sends a message and asserts the reply is empty, or counts `role="status"`
+  regions, now finds the line.
+- **Placeholder with no suggestions.** `Conversation`'s opening composer is given
+  its typing suggestion only when `suggestions` has one to type, and that
+  suggestion takes the placeholder's place. With none, the box now shows its
+  placeholder ("Ask anything…", or `composerLabels.placeholder`); it used to be
+  blank.
+
+Everything else is new and off, or unchanged, until you use it. The label above
+the sources (`sourcesLabel`, `SourceStrip`'s `label`) shows only when you pass
+one, and the strip's markup is as it was without it; the wording props,
+`messageLabels`, `toolLabels`, `traceLabels`, `thinkingLabels`, `composerLabels`
+and `suggestionsLabels`, keep the English they had.
+
+A copy of `chat-message` takes `src/chat/components/pending-line` with it. To use
+the label, take `src/chat/components/source-strip` and `DocumentIcon` from
+`src/primitives/icons/icons.tsx`; a copy of `suggestions` also takes its new
+`labels.ts`.
+
+## v1.9.0 to v1.9.1
+
+No export or prop was removed or renamed. One thing changes what existing code
+does:
+
+- **`RecentChatsPanel` with no chats.** It used to draw nothing; it now draws
+  "No recent chats yet." in small grey text. Pass `emptyLabel=""` to keep it
+  blank, or your own words. A test that renders the panel with `chats={[]}` and
+  expects an empty element now finds the line.
+
+Everything else is new and off until you use it. A list that grows takes
+`paging` (`RecentChatsPanel`) or `recentPaging` (`ChatMenu`, `ChatMenuBody`);
+left out, the chat menu's Recent still stops at six chats. `Conversation` shows
+placeholders only for `loading`, and `QueuedComposer` is disabled only for
+`disabled`.
+
+A copy of `recent-chats-panel` or `chat-menu` takes `src/components/load-more`
+with it (`ListPaging` is new in its `types.ts`, and `useInfinitePages` returns
+`paging`). A copy of `conversation` takes its new `conversation-skeleton.tsx`,
+and one of `queued-composer` takes the `disabled` prop on both files.
+
+## v1.9.1 to v1.9.2
+
+No export or prop was removed or renamed. One thing changes what existing code
+does:
+
+- **Chart text follows the root font size.** The charts' small text was a fixed
+  11px; it is now `text-label` (0.6875rem), which is 11px at a 16px root and
+  scales with the root like the rest of the type scale. A host whose root font
+  size is not 16px sees chart labels change with it. In the Insights recipe the
+  "Last six runs" labels went from 10.5px to 11px. A test that expects the
+  `text-[11px]` class on a chart key now finds `text-label`.
+
+A copy of `chart-kit`, `column-chart`, `line-chart`, `scatter-chart`, `heatmap`
+or `pie-chart` needs the `text-label` utility. `brand/tokens.css` has had it
+since v1.7.0; a copy older than that takes `--text-label` from it and
+`--font-label` from `brand/brand.css`, or its chart text falls back to the size
+around it.
+
+## v1.9.2 to v1.9.3
+
+No export or prop was removed or renamed. Four things change what existing code
+does or what it has to type:
+
+- **Chart blocks have a download button.** `ChartBlock` shows a "Download chart
+  as PNG" button beside Copy on every drawn chart, so a chart in an answer has
+  one more button in its header. Leave it out with `download={false}` on
+  `ChartBlock`, or `chart={{ download: false }}` on `Conversation` or
+  `ChatMessage`. A test that lists the buttons in a chart block's header, or
+  counts them, finds one more.
+- **A column's hover target is the drawn column.** `data-column` moved from the
+  full-height slot to an element as tall as the column (never under 24px, and as
+  tall as the line's point when a line is over it), and the tooltip is now a
+  child of that element. A test that hovers `[data-column]` works as before; one
+  that measures its height, or expects the tooltip next to the slot, does not.
+- **A little more room around chart titles.** The scatter's y title is 8px
+  above its top tick label (was 0), its x title 12px from the tick labels (was
+  8), and a chart block's title 16px above its chart (was 12). A screenshot
+  test of a scatter plot or a chart block is a few pixels different.
+- **Two label types gained keys.** `SourceFigureLabels` and `ChartBlockLabels`
+  have `download`, `downloaded` and `downloadFailed`. A `labels` prop takes a
+  partial object, so passing one is unaffected; a host that builds a whole
+  `SourceFigureLabels` or `ChartBlockLabels` object, typed as the full type,
+  must add the three.
+
+A copy of `chart-block` or `source-figure` takes the new `download*` props with
+`primitives/download-button` and the three files it draws with, `src/lib/elementToPng.ts`,
+`src/lib/embedFonts.ts` and `src/lib/saveBlob.ts`. A copy of `card` takes the
+same, and the `data-export-skip` marks on its header tools and drag handle. A
+copy of `markdown`, `chat-message` or `conversation` takes the `chart` prop
+(`MarkdownChartOptions`, in `markdown/types.ts`) and passes it down to
+`ChartBlock`. A copy of `column-chart` or `scatter-chart` takes the whole file,
+since the hover target changed the markup. A browser test of the download takes
+`tests/png.ts`.
+
+## v1.9.3 to v1.9.4
+
+No export or prop was removed or renamed. Three things change what existing code does:
+
+- **A chart block's title is centred.** It was at the start. Set `titleAlign="start"` on
+  `ChartBlock` (or `chart={{ titleAlign: 'start' }}` on `Conversation`, `ChatMessage` or
+  `Markdown`) to keep it there. A screenshot test of a chart block differs.
+- **The scatter plot's y title is up the side.** It was a line above the plot (with an 8px
+  gap under it) and is now a vertical title left of the y labels, reading bottom to top, with
+  the plot inset 20px for it. A test that looks for the title above the plot, or measures the
+  plot's left edge, finds it moved. A plot with no y title is not inset.
+- **The plot's left edge follows its labels.** In `ColumnChart`, `LineChart` and `ScatterChart`
+  the plot sits right of the widest y label: 30px (40px for a line and a scatter plot) when the
+  labels are short, as before, and further right when one is wider, so a test that sets wide
+  y labels and expects the old `30px`/`40px` finds more. The y labels are `whitespace-nowrap` and
+  sized by their own measure in place of `w-6` / `w-[34px]`. A chart with no key over it gains
+  8px at its top (`pt-2`).
+
+A copy of `chart-block` takes `spec.ts`, `types.ts` and `chart-block.tsx` for the `x` and `y`
+titles of a fence and `titleAlign`; a copy of `markdown` takes `types.ts`, which adds
+`titleAlign` to `MarkdownChartOptions`. A copy of `column-chart`, `line-chart`, `scatter-chart`
+or `heatmap` takes the whole file, since the markup changed, and with it `chart-kit`'s
+`axis-title.tsx`, `use-gutter.ts`, `label-probe.tsx`, `label-step.ts` and `index.ts` (all of
+`chart-kit` is simplest). A browser test of the axes takes `chart-kit.e2e.ts` and its
+**Wide axis labels** story.
+
+## v1.9.4 to v1.10.0
+
+No export or prop was removed or renamed. Content width is new and starts at Standard, which
+looks as before. Three things to know:
+
+- **Columns answer to the content width.** `PageBand`, `PageSection`, `pageColumn` and the
+  chat's thread lose their cap under `data-content-width="wide"` on `<html>`. Nothing changes
+  until something sets it.
+- **A chat answer's width cap** is on the same element as before and reads the same in
+  Standard. Under Wide the answer takes the column and only its paragraphs, lists, quotes and
+  headings stop at 880px.
+- **`PalettePicker`'s cards** are drawn by a shared tile group. Each is still a `radio` named
+  by its label, now through `aria-labelledby`.
+
+A copy takes `brand/tokens.css` (the `wide` variant), `brand/head.html`, `lib/columns.ts`,
+`lib/settings` and `components/settings`, with `WidenIcon` and `NarrowIcon` from
+`primitives/icons`. For its pages to widen it also takes `components/page-header`,
+`components/page-section`, and `conversation` and `chat-message` from `chat/components`. Add
+`export * from './lib/columns'` to your barrel.
+
+## v1.10.0 to v1.10.1
+
+No export or prop was removed or renamed. Under Wide, pages keep 16px at their sides (it was
+12px) and the chat's column 24px (20px); Standard looks as before. A test that measures a Wide
+column against the window finds it 8px narrower. A copy takes `lib/columns.ts`. It has three new
+exports, `centredColumn`, `wideAnswer` and `wideBubble`, which `page-header`, `chat-message` and
+the Overview recipe now import, so take it whenever you take one of those.
+
+## v1.10.1 to v1.10.2
+
+Nothing to change. Only the accordion's browser test differs.
+
+## v1.10.2 to v1.10.3
+
+No export or prop was removed or renamed. `--ink-soft-light` is darker in the Navy, Classic and
+Graphite palettes. A copy takes `brand/brand.css`. A brand that sets its own `--ink-soft-light`
+keeps it, so check that value against your tinted panels. A screenshot comparison, or a test that
+expects the old grey, will differ.
+
+## v1.10.3 to v1.10.4
+
+Nothing to change in code that uses the library. A copy that wants the accessibility report takes
+`playwright.a11y.config.ts`, `tests/a11y.scan.ts`, `tests/a11y-reporter.ts`,
+`tests/built-storybook.ts`, the `test:a11y` script and the `accessibility` job in `ci.yml`. A copy
+that takes the paged chat stories also takes `src/chat/fixtures/waitForFirstChats.ts`.
+
+## v1.10.4 to v1.11.0
+
+The palettes are now `navy`, `deep`, `graphite` and `indigo`.
+
+- **`default` is renamed `navy`.** Change `chat-theme-default` to `chat-theme-navy`,
+  `data-chat-theme="default"` to `"navy"`, and a palette id of `'default'` to `'navy'`. A palette a
+  viewer had stored as `default` falls back to Navy by itself.
+- **`classic` is removed.** Choose `navy`, which has the same blue. A copy that needs Classic keeps
+  its block from the old `brand.css` in its own stylesheet. Either old class still draws Navy,
+  because Navy is also what `:root` holds.
+- **`indigo` is new.** A copy takes `brand/brand.css`, `brand/head.html`,
+  `lib/settings/appearance.ts` and `components/settings/palette-picker/`. An app that keeps its own
+  list of allowed palette ids adds it, to offer it.
+- **The palette picker is titled "Palette"** (it was "Dark palette"), with a new description. A test
+  that finds the group by its name needs the new one, and `title` still sets your own.
+- **Workflow lines follow the palette.** `--workflow-edge-done` and `--workflow-edge-active` in
+  `brand/tokens.css` now read the brand ramp, on the same selectors as the theme's own tokens. A copy
+  takes `brand/tokens.css`. To keep fixed colours, declare the two yourself after it, on those
+  selectors.
+- **A contrast test.** A copy that wants it takes `tests/palette-contrast.e2e.ts`, `tests/story.ts`,
+  the `test:contrast` script and the contrast step of the `accessibility` job in `ci.yml`.
+
+## v1.11.0 to v1.12.0
+
+- **The copy button under a cited answer opens a menu.** A press no longer copies by itself: the
+  reader picks **Copy with citations** or **Copy without citations**. A test of yours that presses
+  **Copy response** and reads the clipboard now has to pick one too. **Copy with citations** also
+  adds the source list under the answer, which the button did not do before.
+- **A whole `ChatMessageLabels` object** needs three more fields: `copyWithCitations`,
+  `copyWithoutCitations` and `copiedSourcesHeading`. The `messageLabels` prop takes any of them,
+  so what you pass there is fine as it is.
+- **A copy of `ChatMessage`** also takes `citation-text.ts` beside it,
+  `primitives/copy-menu-button`, all of `primitives/copy-button` (it has two new files),
+  `primitives/menu` and `primitives/popover`.
+
+## v1.12.0 to v1.13.0
+
+- **`createWsResponder` yields one more event:** `{ type: 'server-id', serverId }`, the response's
+  `streamId`, ahead of the first. Code that switches over every `ChatEvent` needs a case for it,
+  and a test that lists the events a turn yields needs it at the front. `useChat` handles it.
+- **Nothing else has to change.** `onFeedback`, `question` and `Message.serverId` are all
+  optional, and without `onFeedback` the thumbs behave as before. To get an id with each thumb
+  from a responder of your own, yield `server-id` in it.
+- **A copy of the chat** also takes `chat/engine/thread.ts`, with `useChat.ts`, `chatEngine.ts`,
+  `wsResponder.ts`, `types.ts` and the `chat-message`, `conversation` and `chat-widget` folders.
+
+## v1.13.0 to v1.13.1
+
+Nothing to change in code that uses the library. A copy that keeps the browser tests takes
+`tests/story.ts` and the three `.e2e.ts` files that changed with it: accordion, chat menu body and
+recent chats panel. A test of its own that looks at a story before its play function ends passes
+`{ whilePlaying: true }` as the third argument of `story.open`.
+
+## v1.13.1 to v1.14.0
+
+- **`TopBar` draws its hairline only when it has `children`.** A bar with nothing after the logo
+  used to show one. To keep it, pass it in `trailing` or give the bar `children`.
+- **A copy of `DataTable`** now also takes `primitives/progress-line`, and a copy of `LoadError`
+  takes `components/status-screen`, `primitives/progress-line`, `primitives/copy-button`,
+  `primitives/icon-button` and `primitives/icons`.
+
+## v1.14.0 to v1.15.0
+
+- **Nothing has to change.** `Source.used`, `filterMinSources` and `MenuItem`'s `checked` are
+  optional. Without `filterMinSources` the reference panel has no filter button.
+- **A copy of the chat** takes the `reference-panel` folder (two new files, `filter.ts` and
+  `source-filter.tsx`), `chat/engine/citations.ts` and `types.ts`, the `chat-message`,
+  `conversation` and `chat-widget` folders, and `primitives/menu` and `primitives/popover`, which
+  the panel now uses.
+
+## v1.15.0 to v1.16.0
+
+- **One behaviour changed.** A `Link` with `target="_blank"` (any target but `_self`) is no longer
+  handed to `onNavigate` or to `NavigateProvider`; the browser opens it. If your router relied on
+  catching a new-tab link, handle it in the link's own `onClick`. `followLink` does the same.
+- **Nothing else has to change.** `Footer` is new and every prop is optional but `appName` and
+  `copyright`.
+- **A copy of the footer** takes the `footer` folder, the `glass-dots`, `icons`, `link`, `modal`
+  and `orb` primitives, `hooks/useMediaQuery`, and `lib/columns.ts` and `lib/navy.ts`. A copy of
+  `PageBand`, `ThreadHeader` or `TopBar` takes `lib/navy.ts` too; it holds the navy they share.
+
+## v1.16.0 to v1.17.0
+
+- **Nothing has to change.** `PlatformBanner`, `SparklesIcon`, `Button size="xs"` and
+  `IconButton inverse` are optional. Nothing that exists changes how it looks.
+- **A copy of the banner** takes the `components/platform-banner` folder, and with it
+  `primitives/alert` (the new `tone.tsx`), `primitives/icon-button` (the new `dismiss-button.tsx`
+  and `inverse`), `primitives/button` (`xs`) and `primitives/link`. A copy that only has `Alert`
+  or `Notice` takes `primitives/alert` and `primitives/icon-button`, because they now share
+  `tone.tsx` and `dismiss-button.tsx`.
+
+## v1.17.0 to v1.18.0
+
+No export or prop was removed or renamed; the new props are optional. Four things change what
+existing code does:
+
+- **The logo's name folds at `md`, not `sm`.** Between 640px and 767px the bar now shows the
+  mark alone. A browser test of the bar at a width in that range, or a screenshot, differs.
+- **`PinnedPages` keeps its pin button on a small screen, and the manager's rows are links.**
+  The button was `max-lg:hidden` with the tabs, so the pinned pages could not be reached below
+  `lg`. A test that expects the button to be hidden there finds it; a test that looks for a
+  pinned page's link by name while the manager is open finds two (the tab and the row), so
+  scope it to the `Pinned pages` navigation or to the dialog.
+- **The app shell no longer hides the logo on a phone.** It passed
+  `max-sm:[&>a]:hidden max-sm:[&>span[aria-hidden]]:hidden` as the bar's `className`, which
+  assumed the bar's markup. A shell of your own that copied it should drop it, or it hides the
+  home link and the divider as before; the bar folds the logo itself.
+- **The shell's search is the bar's.** `PlatformSearchButton` is now a few lines that feed
+  `TopBar`'s `search` panel. The button's title reads "Search pages (Ctrl+K)" or "(⌘K)" for the
+  platform, where it read "(⌘K / Ctrl+K)" on both, and it now carries `aria-keyshortcuts`.
+
+A copy of `top-bar` takes the whole folder: `top-bar.tsx`, `types.ts`, `index.ts` and the new
+`environment-badge.tsx` and `top-bar-search.tsx`. It imports `pinned-pages` and `omnibox`, so a
+copy that has neither needs them, or leaves out `favorites` and `search` and the two imports
+with them. A copy of `pinned-pages` takes `pinned-pages.tsx`. A copy of the shell takes
+`app-shell.tsx` and `platform-search-button.tsx`. A browser test of the bar takes
+`top-bar.e2e.ts` and its stories (**Environments**, **Uat**, **Production**, **Compact**, **With
+favorites**, **With search**; **With tabs** is gone).
+
+To show the environment, pass it from your build: `<TopBar environment={import.meta.env.VITE_ENV} … />`
+with `VITE_ENV` one of `local`, `rnd`, `uat`, `qa` or `prod`. The library does not read it.
+
+## v1.18.0 to v1.19.0
+
+No export or prop was removed or renamed, and the new ones are optional. Two things change what
+existing code does:
+
+- **Every message carries `data-message-id`.** `ChatMessage` puts the message's `id` on its
+  root element, for both the question and the answer. A snapshot test of a thread, or a test
+  that compares a message's attributes, differs. A host that renders its own message component
+  inside `Conversation` and wants the map should put the same attribute on each message.
+- **`Conversation` wraps its thread and composer in one more flex row.** It makes room for the
+  map's outline on the right. The thread and the composer are the same size as before with no
+  map, but a copy that styled `Conversation`'s direct children, or tests its DOM depth, finds
+  one more `div`.
+
+The map is off unless you pass `conversationMap`, so nothing else changes. To add it:
+
+- A copy of `conversation` takes `conversation.tsx` and `types.ts`. It imports the new
+  `conversation-map` folder (all of it), `engine/conversation-map.ts` and
+  `lib/settings/conversation-map.ts`; `chat-message.tsx` takes its two `data-message-id` lines.
+  The map uses `icon-button` and the new `MinimapIcon` in `primitives/icons`.
+- A copy of the settings recipe takes `settings-state.ts` (the `map` feature, `defaultOn: false`,
+  and `mapStyle`), `settings-dialog.tsx` and the new `conversation-map-style-picker` folder with
+  its entry in `components/settings/types.ts` and `index.ts`. `chat-page.tsx` passes
+  `conversationMap={demo.flags.map ? demo.mapStyle : false}`.
+- `useFeatureFlags` treats a feature with no `defaultOn` as on. The map's catalogue row sets
+  `defaultOn: false`; a catalogue of your own that adds the row should do the same.
+
+## v1.19.0 to v1.20.0
+
+No export or prop was removed or renamed, and the new ones are optional. One thing changes what
+existing code does:
+
+- **Regenerate is drawn only when `onRegenerate` is passed.** It used to appear under every
+  finished answer and do nothing. A `ChatMessage` or `Conversation` that passes none now has no
+  regenerate button; copy and the thumbs stay. To keep one, pass `onRegenerate`, called with the
+  answer's `id`: `onRegenerate={chat.retry}` with `useChat`. A test that looks for **Regenerate
+  response** needs the prop. `ChatWidget` and `chat-page.tsx` already pass theirs.
+
+The rest is new, and nothing else has to change:
+
+- **`Message.vote`** is the verdict on record, `'up'`, `'down'` or `null`. Set it on a saved
+  chat's messages and the thumb opens pressed.
+- **`createWsResponder` takes `serverId`**, `(frame) => id`, for a server that names the answer on
+  its `summary` frame. Without it, each frame's `streamId` is the id, as before. A responder of
+  your own that yields `server-id` may yield it again; the last one wins.
+- **A copy of the chat** takes `chat-message.tsx` and `types.ts`, `conversation.tsx` and `types.ts`,
+  `chat-widget.tsx` and `widget-panel.tsx`, with `engine/types.ts`, `engine/wsResponder.ts` and the
+  comment in `engine/chatEngine.ts`.
+
+## v1.20.0 to v1.20.1
+
+No export or prop was removed or renamed. One thing changes what existing code does:
+
+- **The hover-corner map is at the top right, not the top left.** A test that hovers or measures
+  the left corner, or expects the chat to move right when the map is kept open, needs the right
+  edge instead: the chat now moves left. A kept-open map puts `lg:pr-[200px]` on the thread's
+  scroller where it put `lg:pl-[184px]`. The outline's folded handle and the corner's handle are
+  now 20px in from the edge (`right-5`), not 14px.
+
+A copy of the map takes `conversation.tsx`, `conversation-map/corner-map.tsx` and
+`conversation-map/mini-page.tsx`. A copy of Settings takes `lib/settings/conversation-map.ts`
+(its hint) and `conversation-map-style-picker.tsx` (its picture). A host that draws `CornerMap`
+itself puts it in the thread's top right corner; its open map and its card already face left.
+
+## v1.20.1 to v1.21.0
+
+No export or prop was removed or renamed. A copy takes the new `package.json` and lock file, runs
+`npm install`, and changes these:
+
+- **React Flow 13 has no `useStore`.** Read the zoom with `useViewportStore((s) => s.transform[2])`,
+  as `workflows/components/zoom.ts` does. A test that mocks `useStore` from `@xyflow/react` mocks
+  `useViewportStore` instead. Code of your own that uses other React Flow 12 APIs needs React
+  Flow's own migration notes. A copy that took only components, not the workflow canvas, has
+  nothing to change here.
+- **Keep TypeScript at `~6.0.3`.** The `typescript` package at 7.0 has no compiler API, and
+  `.storybook/usage-code` reads it to write the **Show code** examples.
+- **Prettier replaces oxfmt.** Take `.prettierrc.json` and `.prettierignore`; in `package.json`, the
+  `format` and `format:check` scripts, the two `lint-staged` entries, and the `prettier`
+  devDependency (3.10.3, exact) in place of `oxfmt`; and delete `.oxfmtrc.jsonc`.
+  `.storybook/usage-code/plugin.ts` imports `format` from `prettier`. Run `npm run format` once and
+  expect only union types to move onto one line.
+- **Lint.** Take `.oxlintrc.json`. With oxlint 1.98 and `--max-warnings=0`, `npm run lint` fails on
+  the React Compiler rules and on `_` names without it.
+- **Storybook 11.** Take `.storybook/main.ts` for `features: { docgenServer: false }`. Without it,
+  every **Show code** example lists all the imports of its story file and writes `fn()` as it
+  stands, and `tests/usage-code.e2e.ts` fails.
+- **Browser tests.** Run `npx playwright install chromium` once. A test that reads `align-self` on
+  Chromium 160 gets `flow-start` where older builds said `flex-start`; pass `flexStart` from
+  `tests/story.ts` to `toHaveCSS`, as the toast and platform banner tests do. Take the macOS
+  screenshots of `facet-scale.e2e.ts` again: the virtual list now scrolls a focused row 2px further.
+- **Unit tests.** jsdom 31.3 has pointer capture, and `setPointerCapture` throws for a pointer that
+  is not active, such as the one `fireEvent.pointerDown` makes. A test that presses something
+  which captures the pointer stubs it with `Element.prototype.setPointerCapture = vi.fn()`, as
+  `primitives/card/card.test.tsx` and `chat/components/conversation-map/conversation-map.test.tsx`
+  do.
+
+## v1.21.0 to v1.22.0
+
+No export was removed or renamed, and the one new prop is optional. Two things change what existing
+code does:
+
+- **A queued message has no pencil, and drags by a handle.** A test that clicks `Edit queued
+message N` clicks the message's text instead (`screen.getByText(...)`), or the Edit item in the
+  ⋯ menu. The grip on the left of the row is gone. The handle (title `Drag to reorder`) sits where
+  the pencil was, and a drag starts there, not on the row: a test that fires `dragStart` on the row
+  fires it on the handle. The row's `dragOver` and `drop` are unchanged.
+- **The ⋯ menu opens on Edit.** At full width it lists Edit, Move to front, Move down, Copy text
+  and, on the next row, Remove. Move to front and Move down carry `pointer-fine:hidden`, so only a
+  touch screen sees them; in the compact size they show always.
+
+To have the queue wait while the next message is being edited, pass `onEditingQueued` to
+`QueuedComposer` (or `onEditing` to `QueueDock`) from `useChat`'s new `setEditingQueued`. The widget
+and the chat recipe do already; a host that draws `Conversation` or `QueuedComposer` itself adds
+it. Without it, a reply that ends mid-edit still sends the saved text, as before.
+
+A copy takes `queue-dock/queue-row/queue-row.tsx`, `queue-dock/queue-dock.tsx`,
+`queue-dock/types.ts`, `queued-composer/types.ts`, `queued-composer/queued-composer.tsx` and
+`engine/useChat.ts`.
+
+## Since v1.22.0
+
+### Loading screen · [PR #46](https://github.com/radixp0int/ai-platform-lib/pull/46) · opened 2026-12-02
+
+- **Glass light.** Replace `useGlassLight(true)` with `useGlassLight('follow')`
+  or `useGlassLight()`. For a boolean variable use
+  `useGlassLight(enabled ? 'follow' : false)`. Passing `false` still disables
+  the effect. The new `'sweep'` mode ignores the pointer.
+- **App shell recipe.** A suspended route now marks the nearest main landmark
+  busy on mount if it has no `aria-busy` attribute. Tests that looked for
+  “Loading…” immediately should wait for the route's status, such as “Loading
+  Insights…”. A quick load can finish before the 300 ms delay expires.
+- **Copied folders.** Take `components/loading-screen`, `components/page-header`,
+  `primitives/glass-dots`, `hooks/useAfterDelay.ts`, `hooks/useGlassLight.ts` and
+  `hooks/glassLight.ts` together. Re-export the screen and `useAfterDelay` from
+  `src/index.ts`. The app shell also reads `AREAS` and `GROUPS` from
+  `recipes/overview/overview-data` for its trail.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.3.0**. At a release, give that section the
+code does, add it under **Since v1.22.0**. At a release, give that section the
 version it led to and start a new one.

@@ -59,6 +59,11 @@ chat page only. There the ⋯ in the Chat panel’s heading opens it, and moves 
 the page’s header while that panel is shut (`useSideMenuHeadingShown`).
 Everywhere else the dialog is Profile and look.
 
+**Content width** (Standard or Wide) is in Profile and look, so the account menu
+reaches it from any page, and is set once for all of them. The chat also has a
+button for it, from 1024px up. The side menu stays; only the margins go. The run
+canvas fills the window already and does not change.
+
 ## Using it in an app
 
 The package is source-only; the app's Vite compiles it. Three entry points, so
@@ -69,6 +74,67 @@ import { Button, DataTable } from 'ai-platform-lib'
 import { Composer, useChat } from 'ai-platform-lib/chat'
 import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 ```
+
+`Heading` keeps its semantic level separate from its appearance. Use
+`<Heading level={2} size="section">` for a section, or choose a standard
+size from `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl` and `3xl`. The page,
+section, control and body sizes are brand CSS variables in `brand/brand.css`;
+override them after the brand stylesheet to fit a host application. The
+`text-ui` is for interface text across controls, cards, panels and table rows;
+`text-ui-compact` is the smaller fixed size for compact interface text.
+`text-control` and `text-control-compact` remain compatible legacy aliases;
+new code should use the UI names. Plan to deprecate the control aliases after
+callers have migrated; no removal is scheduled. The
+`text-2xs`, `text-ui` and `text-body` utilities use a line-height ratio of 1.5
+by default. At a 16px root, UI text is 13.5px and compact UI text is 12.5px;
+both scale with the root font size. A fork using `0.8125rem` for normal UI text
+can override `--font-control`. Density-aware components can override this
+variable with `--font-control-compact` inside their compact container.
+Controls that need the existing 13px intermediate size can use `text-ui-small`
+(`--font-ui-small`); `text-label` (`--font-label`) is for the existing 11px
+small-label size. Both are rem-based and follow the root font size.
+
+For stacked notifications, mount `<Toaster />` once inside the themed app and
+call `toast` from event handlers. Set `density="compact"` for tighter layouts.
+This replaces the previous `Toast` and `useToast` APIs; see the upgrade notes.
+Success, warning, error and info notifications use Alert's semantic icon colors
+on the same neutral theme-aware panel surface.
+Icons align to the top by default; set `iconAlign="center"` on `Toaster` to
+center them vertically within the toast.
+
+```tsx
+import { toast, Toaster } from 'ai-platform-lib'
+
+// Render <Toaster /> inside the app's theme.
+toast.promise(() => saveDocument(), {
+  loading: 'Saving…',
+  success: 'Document saved',
+  error: 'Could not save document',
+})
+// Actions are available on all notification types.
+toast('Chat deleted', { action: { label: 'Undo', onClick: restoreChat } })
+```
+
+`Toaster` accepts Sonner's options: for example,
+`<Toaster duration={4000} position="bottom-right" visibleToasts={5} gap={12} />`
+sets a four-second default, placement, visible stack size, and gap in pixels.
+Additional notifications may remain queued or stacked beyond the visible limit.
+Set `toastOptions={{ style: { padding: '1rem' } }}` to change toast padding.
+Per-toast options override the default duration. For a persistent message with
+a title and description, use:
+
+```tsx
+toast.error('Upload failed', {
+  description: 'Check your connection and try again.',
+  duration: Infinity,
+  closeButton: true,
+})
+```
+
+The close button dismisses it. Infinite duration prevents automatic dismissal;
+Sonner also permits swipe or programmatic dismissal. To disable swiping for a
+toaster, set `swipeDirections={[]}`. See **Toast / Notification Settings** in
+Storybook for these options in action.
 
 ```css
 @import 'tailwindcss';
@@ -89,9 +155,9 @@ that draws it.
 ### The recipes' pieces
 
 Recipes are not exported; the pieces they are built from are. These came out of
-the recipes in v1.0.0, and `SourcePicker` and `RunDock` were built since. To
-copy one into another repository, take its folder, the folders it builds on and
-theirs in turn, with `brand/` for the tokens.
+the recipes in v1.0.0; `SourcePicker`, `RunDock` and the status screens were
+built since. To copy one into another repository, take its folder, the folders it
+builds on and theirs in turn, with `brand/` for the tokens.
 
 | Component                             | Import from                 | Folder under `src/`                      | Builds on                                                             |
 | ------------------------------------- | --------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
@@ -104,10 +170,16 @@ theirs in turn, with `brand/` for the tokens.
 | `RangePicker`                         | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
 | `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
 | `PageSection`                         | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                             |
-| `LoadError`                           | `ai-platform-lib`           | `components/load-error`                  | button, empty-state                                                   |
+| `Footer`                              | `ai-platform-lib`           | `components/footer`                      | glass-dots, icons, link, modal, orb, hooks/useMediaQuery              |
+| `PlatformBanner`                      | `ai-platform-lib`           | `components/platform-banner`             | alert (tone), button, glass-dots, icon-button, icons, link            |
+| `LoadError`                           | `ai-platform-lib`           | `components/load-error`                  | button, empty-state, icons, status-screen                             |
+| `StatusScreen`                        | `ai-platform-lib`           | `components/status-screen`               | button, copy-button, icons, progress-line                             |
+| The three session screens             | `ai-platform-lib`           | `components/session-screens`             | button, icons, link, status-screen, top-bar                           |
+| `ProgressLine`                        | `ai-platform-lib`           | `primitives/progress-line`               | nothing else                                                          |
 | `Meter`                               | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                          |
 | `SplitBar`                            | `ai-platform-lib`           | `primitives/split-bar`                   | nothing else                                                          |
 | `InfoLabel`                           | `ai-platform-lib`           | `primitives/info-label`                  | icons, tooltip                                                        |
+| `ConversationMap`                     | `ai-platform-lib/chat`      | `chat/components/conversation-map`       | icon-button, icons, chat engine conversation-map and lib settings     |
 | `ConversationPanel`                   | `ai-platform-lib/chat`      | `chat/components/conversation-panel`     | side-menu                                                             |
 | `ConversationPreview`                 | `ai-platform-lib/chat`      | `chat/components/conversation-preview`   | button, icons, pill, section-label, chat followup-chips and markdown  |
 | `ThreadHeader`                        | `ai-platform-lib/chat`      | `chat/components/thread-header`          | nothing else                                                          |
@@ -129,28 +201,45 @@ the code for each use, and `PageBand`’s `glass` shows it on a whole band.
 
 ## Scripts
 
-| Command                       | What it does                                                              |
-| ----------------------------- | ------------------------------------------------------------------------- |
-| `npm run storybook`           | Storybook dev server on port 6006                                         |
-| `npm run build-storybook`     | Static Storybook in `storybook-static/`                                   |
-| `npm run typecheck`           | The library alone, then everything including stories                      |
-| `npm run lint`                | oxlint                                                                    |
-| `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`        |
-| `npm run test:coverage`       | The same unit tests, with a coverage report in `coverage/`                |
-| `npm run test:watch`          | The unit tests again on every save                                        |
-| `npm run test:e2e`            | Every Playwright test, against the built Storybook                        |
-| `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)              |
-| `npm run test:e2e:stories`    | Stories render, three per component, and handbook tables draw             |
-| `npm run test:e2e:ui`         | Playwright's UI, for watching and debugging a test                        |
-| `npm run format:check`        | Check formatting                                                          |
-| `npm run format`              | oxfmt                                                                     |
-| `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current` |
-| `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`            |
-| `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass              |
+| Command                       | What it does                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `npm run storybook`           | Storybook dev server on port 6006                                            |
+| `npm run build-storybook`     | Static Storybook in `storybook-static/`                                      |
+| `npm run typecheck`           | The library alone, then everything including stories                         |
+| `npm run lint`                | oxlint                                                                       |
+| `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`           |
+| `npm run test:coverage`       | The same unit tests, with a coverage report in `coverage/`                   |
+| `npm run test:watch`          | The unit tests again on every save                                           |
+| `npm run test:e2e`            | Every Playwright test, against the built Storybook                           |
+| `npm run test:e2e:components` | Only the browser tests beside components (`src/**/*.e2e.ts`)                 |
+| `npm run test:e2e:stories`    | Stories render, three per component, handbook tables draw, palette contrast  |
+| `npm run test:contrast`       | Colour contrast of every palette, light and dark, in the built Storybook     |
+| `npm run test:e2e:ui`         | Playwright's UI, for watching and debugging a test                           |
+| `npm run test:a11y`           | The accessibility report: every story of the built Storybook, light and dark |
+| `npm run format:check`        | Check formatting with Prettier                                               |
+| `npm run format`              | Format every file with Prettier                                              |
+| `npm run screenshots`         | Screenshot every story of the built Storybook into `.screenshots/current`    |
+| `npm run screenshots:compare` | Compare `.screenshots/current` against `.screenshots/baseline`               |
+| `npm run serve-storybook`     | Serve the built Storybook on port 6007, or the port you pass                 |
 
-CI runs two jobs on every push (`.github/workflows/ci.yml`): the type-check, lint
-and formatting check, and the unit tests with coverage. The browser tests are not
-in it, since they need a built Storybook.
+The browser tests drive Playwright's own Chromium: run `npx playwright install chromium` once after
+`npm install`, and again after Playwright is updated.
+
+CI runs three independent jobs on every branch push (`.github/workflows/ci.yml`):
+typechecking, linting and formatting, and unit tests with coverage. Fork pull
+requests also run these checks. The browser tests need a built Storybook, so CI
+runs only the contrast test among them, beside the accessibility report.
+
+On a pull request and on `main`, CI also builds Storybook and runs the
+accessibility report, one job for light mode and one for dark. It opens every
+story and counts what Storybook's Accessibility panel finds under WCAG 2.0 and
+2.1, levels A and AA. The counts are in the run's summary and the full list in its
+`a11y-light` and `a11y-dark` artifacts. Findings do not fail the job; a story that
+could not be checked does. To run it yourself, after `npm run build-storybook`:
+`npm run test:a11y`, or `npm run test:a11y -- -g Button` for some of the stories.
+
+The same jobs then run the contrast test, `npm run test:contrast`, each for its own
+mode. It does fail the job, on a colour pair of any palette that is under its bar.
 
 The coverage target is 85% of lines, statements, functions and branches, and the
 library is past it. `vitest.config.ts` holds a floor for each, and a run fails

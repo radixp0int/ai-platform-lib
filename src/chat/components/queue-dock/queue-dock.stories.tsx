@@ -69,6 +69,7 @@ const meta = {
     busy: true,
     onSendNow: fn(),
     onEdit: fn(),
+    onEditing: fn(),
     onMove: fn(),
     onRemove: fn(),
     onHold: fn(),
@@ -80,7 +81,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The send queue, parked on the composer’s lip rather than in the transcript — so a streaming answer can’t push a queued message down the page. Next-up gets the full row (send now, edit, drag to reorder, menu); the rest collapse to a line. Nothing about the dock is persisted.',
+          'The send queue, parked on the composer’s lip rather than in the transcript — so a streaming answer can’t push a queued message down the page. Next-up gets the full row (send now, drag handle, menu); the rest collapse to a line. Click a message’s text to edit it in place; a reply that ends while the next message is open waits for Save or Cancel. Nothing about the dock is persisted.',
       },
     },
   },

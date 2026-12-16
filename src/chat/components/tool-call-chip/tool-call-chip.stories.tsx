@@ -36,3 +36,22 @@ export const AllStates: Story = {
     </div>
   ),
 }
+
+const labels = {
+  running: (name: string) => `Looking in ${name}…`,
+  input: 'What was asked',
+  output: 'What came back',
+}
+
+/**
+ * `labels`: the words on the chip — `running`, from the tool's name, and `input` and `output`
+ * over the opened call. Click the finished one to see them.
+ */
+export const CustomWording: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-2">
+      <ToolCallChip tool={tools.running} labels={labels} />
+      <ToolCallChip tool={tools.done} labels={labels} />
+    </div>
+  ),
+}

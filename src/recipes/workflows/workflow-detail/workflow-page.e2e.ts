@@ -8,7 +8,7 @@ const shape = (page: Page) =>
   page.getByRole('group', { name: 'How every run is built: 5 stages and 12 steps' })
 const detail = (page: Page) => page.getByRole('region', { name: 'Step details' })
 /** The page's toast: the last live region. */
-const toast = (page: Page) => page.getByRole('status').last()
+const toast = (page: Page) => page.locator('[data-sonner-toast] [data-title]').first()
 
 test.describe('Recipes/Workflow detail, the band and the live run', () => {
   test('names the workflow, with its facts and actions', async ({ story, page }) => {

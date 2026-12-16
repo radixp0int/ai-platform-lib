@@ -14,6 +14,7 @@ storybook-static
 # Playwright output
 test-results
 playwright-report
+a11y-report
 
 # Editor directories and files
 .vscode/*
@@ -24,3 +25,7 @@ playwright-report
 
 # Unit test coverage report
 coverage
+
+# Agent instruction files, kept out of the repo for now
+/AGENTS.md
+/CLAUDE.md

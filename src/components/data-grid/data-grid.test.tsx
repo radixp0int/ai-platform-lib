@@ -183,3 +183,69 @@ describe('DataGrid rowTone', () => {
     expect(screen.getByText('Marcus Webb').closest('tr')).not.toHaveAttribute('data-tone')
   })
 })
+
+describe('DataGrid loading', () => {
+  const lines = (container: HTMLElement) => container.querySelectorAll('[data-loading-line]')
+
+  it('keeps the rows it has while it refreshes, and runs the two lines', () => {
+    const { container } = render(<Host loading />)
+    for (const row of ROWS) expect(screen.getByText(row.name)).toBeInTheDocument()
+    expect(lines(container)).toHaveLength(2)
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('draws placeholders on a first load: no rows and no lines', () => {
+    const { container } = render(<Host rows={[]} loading skeletonRows={3} />)
+    expect(lines(container)).toHaveLength(0)
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+    // The header and three placeholder rows.
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 3)
+  })
+
+  it('does not say nothing matches while the answer is still on its way', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Host />)
+    await user.type(screen.getByRole('combobox'), 'zebra{Enter}')
+    expect(screen.getByText('Nothing matches')).toBeInTheDocument()
+    // The filter is on and no row has come back yet: that is a load, not an answer.
+    rerender(<Host loading />)
+    expect(screen.queryByText('Nothing matches')).not.toBeInTheDocument()
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('keeps export off while it loads, and turns it back on after', () => {
+    const { rerender } = render(<Host exportFormats={['csv']} onExport={vi.fn()} loading />)
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeDisabled()
+    rerender(<Host exportFormats={['csv']} onExport={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeEnabled()
+  })
+})
+
+describe('DataGrid search shortcut', () => {
+  const box = () => screen.getByRole('combobox', { name: 'Search tenants' })
+
+  it('is ⌘K or Ctrl+K by default, and the badge says it for the platform', () => {
+    render(<Host />)
+    // jsdom reports no platform, which reads as Windows or Linux.
+    expect(screen.getByText('Ctrl+K')).toBeInTheDocument()
+    expect(box()).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K')
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    expect(box()).toHaveFocus()
+  })
+
+  it('takes another key from searchShortcut, and draws that in the badge', () => {
+    render(<Host searchShortcut="/" />)
+    expect(screen.getByText('/')).toBeInTheDocument()
+    expect(screen.queryByText('Ctrl+K')).not.toBeInTheDocument()
+    fireEvent.keyDown(document.body, { key: '/' })
+    expect(box()).toHaveFocus()
+  })
+
+  it('turns the shortcut and its badge off with false', () => {
+    render(<Host searchShortcut={false} />)
+    expect(screen.queryByText('Ctrl+K')).not.toBeInTheDocument()
+    expect(box()).not.toHaveAttribute('aria-keyshortcuts')
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    expect(box()).not.toHaveFocus()
+  })
+})

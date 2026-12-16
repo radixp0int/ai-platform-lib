@@ -9,12 +9,34 @@
 @import './brand.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Content width "Wide": columns give up their side margins. `useContentWidth`
+   sets the attribute on <html>; src/lib/columns.ts is what answers to it. */
+@custom-variant wide (&:where([data-content-width='wide'], [data-content-width='wide'] *));
 
 /* Tailwind colour names → the semantic tokens in brand.css.
    `inline` matters: it makes `bg-accent` compile to `var(--accent)` instead of
    a `:root`-pinned `var(--color-accent)`, which is what lets a `chat-theme-*`
    class re-theme any subtree — including the widget's shadow root. */
 @theme inline {
+  /* Tailwind provides xs and up; add the missing extra-extra-small size. */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 1.5;
+  /* UI text is shared by controls, cards, panels and table rows. */
+  --text-ui: var(--font-control);
+  --text-ui--line-height: 1.5;
+  --text-ui-compact: var(--font-control-compact);
+  --text-ui-small: var(--font-ui-small);
+  --text-label: var(--font-label);
+  /* Legacy aliases; deprecate only after callers migrate to the UI names. */
+  --text-control: var(--font-control);
+  --text-control--line-height: 1.5;
+  --text-control-compact: var(--font-control-compact);
+  --text-label-small: 0.65625rem;
+  --text-body: var(--font-body);
+  --text-body--line-height: 1.5;
+  --text-control-heading: var(--font-control-heading);
+  --text-page-heading: var(--font-page-heading);
+  --text-section-heading: var(--font-section-heading);
   /* surfaces */
   --color-canvas: var(--canvas);
   --color-panel: var(--panel);
@@ -67,6 +89,18 @@
   --color-caution-surface: var(--caution-surface);
   --color-caution-line: var(--caution-line);
   --color-syntax-string: var(--syntax-string);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-series-8: var(--series-8);
+  --color-series-9: var(--series-9);
+  --color-series-10: var(--series-10);
+  --color-series-other: var(--series-other);
+  --color-chart-surface: var(--chart-surface);
   --color-success: var(--success);
   --color-success-fg: var(--success-fg);
   --color-success-surface: var(--success-surface);
@@ -90,6 +124,8 @@
   --color-pill-red-fg: var(--pill-red-fg);
   --color-pill-red-surface: var(--pill-red-surface);
   --color-pill-red-line: var(--pill-red-line);
+  --color-loading-line: var(--loading-line);
+  --color-loading-line-hi: var(--loading-line-hi);
 
   /* raw ramps — escape hatch; components should prefer the names above */
   --color-brand-50: var(--brand-50);
@@ -125,6 +161,7 @@
   --animate-orb-talk: orb-talk 0.9s ease-in-out infinite;
   --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-comet: comet 1.6s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
 
   @keyframes orb-drift {
     0%,
@@ -162,6 +199,17 @@
     }
     to {
       background-position: -200% center;
+    }
+  }
+  /* A light that crosses a 2px line. It is 36% as long as the line, so it starts wholly off
+     the left edge (-100% of its own width) and ends wholly off the right: 100% / 36% is 278%
+     to reach the right edge, 290% to clear it. The table's loading lines use it. */
+  @keyframes comet {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(290%);
     }
   }
 }
@@ -272,16 +320,23 @@
   }
 }
 
-/* Workflow edge state: opaque, contrast-checked on the lane surface. */
-:root {
-  --workflow-edge-done: #0069aa;
-  --workflow-edge-active: #004c97;
+/* Workflow edge state: opaque, contrast-checked on the lane surface. Done and
+   active follow the palette's ramp, so they need brand.css's theme selectors:
+   a var() is resolved where it is declared. */
+:root,
+:host,
+[class*='chat-theme'],
+[data-chat-theme] {
+  --workflow-edge-done: var(--brand-500);
+  --workflow-edge-active: var(--brand-600);
   --workflow-edge-pending: #6e7882;
   --workflow-edge-skipped: #828b93;
 }
-.dark {
-  --workflow-edge-done: #7dabdb;
-  --workflow-edge-active: #aecbe9;
+.dark,
+:host(.dark),
+.dark :is([class*='chat-theme'], [data-chat-theme]) {
+  --workflow-edge-done: var(--brand-300);
+  --workflow-edge-active: var(--brand-200);
   --workflow-edge-pending: #93a5b6;
   --workflow-edge-skipped: #6f8296;
 }

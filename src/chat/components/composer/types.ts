@@ -1,6 +1,17 @@
 import type { ReactNode } from 'react'
 import type { ChainControls, Suggestion } from '../../engine/types'
+import type { SuggestionsLabels } from '../suggestions'
 import type { GhostPrompt } from './use-ghost-prompt'
+
+/** What the empty box says. */
+export type ComposerLabels = {
+  /** The box at rest. Not shown while the assistant types a suggestion into it. */
+  placeholder: string
+  /** The box while Enter adds to the queue. */
+  queuePlaceholder: string
+  /** The box while the microphone is held. */
+  listeningPlaceholder: string
+}
 
 export type ComposerProps = {
   docked: boolean
@@ -44,4 +55,11 @@ export type ComposerProps = {
   /** Controls of your own in the row under the box, after the paperclip: a
    *  `SourcePicker`, say. */
   tools?: ReactNode
+  /** What the empty box says: `{ placeholder, queuePlaceholder,
+   *  listeningPlaceholder }`. Any you leave out keep the library wording:
+   *  `Ask anything…` and the others. */
+  labels?: Partial<ComposerLabels>
+  /** The words around the suggested questions the box offers: its sparkle menu
+   *  and suggest-as-you-type. */
+  suggestionsLabels?: Partial<SuggestionsLabels>
 }

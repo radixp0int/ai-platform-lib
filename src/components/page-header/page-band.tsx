@@ -1,10 +1,10 @@
 import { useId, useState } from 'react'
 import { useGlassLight } from '../../hooks/useGlassLight'
+import { pageContainer } from '../../lib/columns'
+import { navyFill, onNavy } from '../../lib/navy'
 import { Breadcrumbs } from '../../primitives/breadcrumbs'
 import { GlassDots, glassBand } from '../../primitives/glass-dots'
 import type { PageBandProps, PageBandStat } from './types'
-
-const column = 'mx-auto w-full max-w-[1180px] px-8 max-md:px-4'
 
 // The band's foot sits two fifths of the way down the page (the window, less the
 // app's top bar), and never closer to the top than the words need. The words keep
@@ -86,7 +86,7 @@ export function PageBand({
   details,
   align = 'start',
   placement = 'top',
-  glass = 'corner',
+  glass = 'waves',
   footer,
   children,
   className = '',
@@ -123,7 +123,7 @@ export function PageBand({
     >
       <header
         ref={light.bandRef}
-        className={`relative isolate pt-6 text-white [--on-brand-solid:#ffffff] dark:border-b dark:border-line ${glass ? glassBand : 'bg-brand-900 dark:bg-panel-solid'} ${place.band}`}
+        className={`relative isolate pt-6 ${onNavy} dark:border-b ${glass ? glassBand : navyFill} ${place.band}`}
         {...rest}
       >
         {glass && (
@@ -132,7 +132,7 @@ export function PageBand({
             pace={glass === 'loading' ? 'busy' : 'calm'}
           />
         )}
-        <div className={`${column} ${place.column}`}>
+        <div className={`${pageContainer} ${place.column}`}>
           {centred && trail}
           <div
             className={`${
@@ -219,7 +219,7 @@ export function PageBand({
           )}
         </div>
       </header>
-      {children && <div className={`relative ${place.body} ${column}`}>{children}</div>}
+      {children && <div className={`relative ${place.body} ${pageContainer}`}>{children}</div>}
     </div>
   )
 }

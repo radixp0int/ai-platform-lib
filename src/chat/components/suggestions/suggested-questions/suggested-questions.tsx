@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { ArrowRightIcon } from '../../../../primitives/icons'
+import { SUGGESTIONS_LABELS } from '../labels'
 import type { SuggestedQuestionsProps } from '../types'
 
 /**
@@ -17,7 +18,9 @@ export function SuggestedQuestions({
   limit = 4,
   compact,
   activeIndex = -1,
+  labels,
 }: SuggestedQuestionsProps) {
+  const heading = labels?.heading ?? SUGGESTIONS_LABELS.heading
   const headingId = useId()
   const shown = suggestions.slice(0, limit)
   if (shown.length === 0) return null
@@ -27,7 +30,7 @@ export function SuggestedQuestions({
         id={headingId}
         className="mb-1.5 px-1 text-[11px] font-bold tracking-wider text-ink-soft uppercase"
       >
-        Suggested for today
+        {heading}
       </h2>
       <ul className="border-b border-line">
         {shown.map((s, i) => {

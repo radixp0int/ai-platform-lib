@@ -45,8 +45,20 @@
   /* typography */
   --font-brand: var(--font-brand-family);
   --font-display: var(--font-display-family, var(--font-brand-family));
+  --font-control: 0.84375rem;
+  --font-control-compact: 0.78125rem;
+  --font-ui-small: 0.8125rem;
+  --font-label: 0.6875rem;
+  --font-control-heading: 0.875rem;
+  --font-control-heading-compact: 0.8125rem;
+  --font-body: 0.9375rem;
+  --font-page-heading: 1.75rem;
+  --font-section-heading: 1.125rem;
 
   /* surfaces */
+  /* Amount of brand colour at the foot of a glass band, by appearance. */
+  --glass-band-lift-light: 18%;
+  --glass-band-lift-dark: 4%;
   --canvas: var(--canvas-light);
   --panel: var(--panel-light);
   --panel-solid: var(--panel-solid-light);
@@ -187,6 +199,33 @@
      brand note instead of inheriting semantic warning whenever that hue moves. */
   --syntax-string: var(--ember-600, var(--accent-600));
 
+  /* Chart series: one hue per category, for charts whose parts are things,
+     not amounts — a stack's layers, a pie's slices, a scatter's groups. Ten
+     slots in a fixed order, and the order is what keeps neighbours apart for
+     colour-blind readers (every adjacent pair checked, light on white and
+     dark on navy and graphite: CVD ΔE ≥ 10.1, normal vision ≥ 20.5). Never
+     cycle them or make up an eleventh: fold extra parts into "Other". Stacks
+     and pies use up to six; a scatter the first three, the most that stay
+     apart when every pair can meet. Four light steps sit under 3:1 on white,
+     so a chart using them shows each value in words too (a key or a table). */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --series-9: #0f9fc2;
+  --series-10: #a8692c;
+  /* What is left over: "Other", "Everything else". A grey, not an eleventh hue. */
+  --series-other: color-mix(in oklab, var(--ink-soft) 45%, var(--panel-solid));
+  /* What a chart's gaps and rings are painted in, so marks that touch stay
+     apart. The panel by default; a frame with its own background sets it. */
+  --chart-surface: var(--panel-solid);
+  /* A code block's tint over the panel, opaque: the surface its charts sit on. */
+  --code-block-solid: color-mix(in oklab, var(--brand-950) 4%, var(--panel-solid));
+
   /* status */
   /* Success is deliberately semantic rather than part of the brand or chip
      palettes. The rail/icon step clears 4.5:1 against every shipped light
@@ -215,6 +254,11 @@
   --pill-orange-fg: oklch(48% 0.15 55);
   --pill-orange-surface: oklch(92% 0.07 65);
   --pill-orange-line: oklch(65% 0.16 55);
+  /* The two lines that run along a table which is loading with its rows still on
+     screen. A notch deeper than the orange pill's line, so a 2px stroke holds 3:1
+     on a white panel. The brighter one is the head of the light. */
+  --loading-line: oklch(62% 0.17 52);
+  --loading-line-hi: oklch(72% 0.18 58);
   --pill-yellow-fg: oklch(43% 0.11 90);
   --pill-yellow-surface: oklch(94% 0.09 95);
   --pill-yellow-line: oklch(72% 0.15 90);
@@ -323,7 +367,7 @@
      goes ember, the only saturated fill on the whole surface. Same inversion
      logic as --marker — bright fill, deep glyph — and checked the same way,
      because both of its ratios are tight in the other direction to light mode.
-     Across the three shipped themes: 5.5-6.0:1 for the fill on the canvas and
+     Across the four shipped themes: 5.5-6.0:1 for the fill on the canvas and
      5.0-5.7:1 on the panel it actually sits on (3:1 is the bar for a control,
      SC 1.4.11), and 5.7:1 for the glyph on the fill (4.5:1 bar).
 
@@ -355,6 +399,21 @@
 
   --syntax-string: var(--ember-300, var(--accent-300));
 
+  /* The same ten hues, stepped for a dark panel (all ≥ 3:1 on navy). */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  --series-9: #1ba5c8;
+  --series-10: #c0844a;
+  --series-other: color-mix(in oklab, var(--ink-soft) 45%, var(--panel-solid));
+  --chart-surface: var(--panel-solid);
+  --code-block-solid: color-mix(in oklab, #ffffff 5%, var(--panel-solid));
+
   /* Bright green lifts cleanly from all navy and graphite panels (8.9:1+);
      the deep glyph colour inverts for a future solid success control. */
   --success: #4ade80;
@@ -375,6 +434,8 @@
   --pill-orange-fg: oklch(82% 0.12 65);
   --pill-orange-surface: color-mix(in oklab, oklch(72% 0.15 55) 18%, var(--panel-solid));
   --pill-orange-line: oklch(69% 0.14 55);
+  --loading-line: oklch(76% 0.165 58);
+  --loading-line-hi: oklch(86% 0.13 72);
   --pill-yellow-fg: oklch(86% 0.12 95);
   --pill-yellow-surface: color-mix(in oklab, oklch(80% 0.14 95) 18%, var(--panel-solid));
   --pill-yellow-line: oklch(76% 0.13 90);
@@ -387,7 +448,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   §3  DEFAULT THEME — Navy (brand blue, used for accent too)
+   §3  NAVY — the default theme (brand blue, used for accent too)
    Also the fallback for `:root` and `:host` when no theme class is set.
 
    Values marked ✔ are the anchor values. The rest are tints/shades derived
@@ -395,8 +456,8 @@
    ------------------------------------------------------------------------ */
 :root,
 :host,
-.chat-theme-default,
-[data-chat-theme='default'] {
+.chat-theme-navy,
+[data-chat-theme='navy'] {
   --font-brand-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
 
   --brand-50: #eef4fb;
@@ -439,7 +500,7 @@
   --panel-solid-light: #ffffff;
   --ink-strong-light: #1c2733;
   --ink-light: #2d3943; /* ✔ body ink */
-  --ink-soft-light: #64727e; /* ✔ secondary ink */
+  --ink-soft-light: #5b6770; /* ✔ secondary ink: dark enough to read on tinted panels */
 
   /* Dark deliberately does NOT reuse --brand-950/-900 the way light reuses the
      brand ink. Those are the identity blue at full chroma, and a whole surface
@@ -462,65 +523,7 @@
    Each is a single block. Nothing else in this file (or the library) changes.
    ------------------------------------------------------------------------ */
 
-/* Classic — the palette this library shipped with before the default was
-   realigned to the current brand values. Same blue, a slightly desaturated
-   navy. (Its lighter orange went the way of the default's — see the accent
-   block below.) */
-.chat-theme-classic,
-[data-chat-theme='classic'] {
-  --font-brand-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
-
-  --brand-50: #eef4fb;
-  --brand-100: #d9e6f5;
-  --brand-200: #aecbe9;
-  --brand-300: #7dabdb;
-  --brand-400: #3d7fc4;
-  --brand-500: #0069aa;
-  --brand-600: #004c97;
-  --brand-700: #003d7a;
-  --brand-800: #0d2f56;
-  --brand-900: #0e2238;
-  --brand-950: #0a1828;
-
-  /* accent — the action hue. Aliased to the brand blue: this product runs one
-     hue, and the orange it replaced failed 4.5:1 as text and behind a white
-     glyph (~3.1:1 both). var() rather than copied hex so the two can't drift. */
-  --accent-200: var(--brand-200); /* dark-mode solid fill (see §2) */
-  --accent-300: var(--brand-300);
-  --accent-400: var(--brand-400);
-  --accent-500: var(--brand-500);
-  --accent-600: var(--brand-600);
-  --accent-700: var(--brand-700);
-  /* The warm ramp. 300/500 are decoration — the orb's two blooms (--orb-1 /
-     --orb-2 in §1) and the activity count's fill; 600 is not, it backs the
-     demo shell's bookmark (--marker) behind a white label, so it is picked for
-     contrast rather than for looks. */
-  --ember-300: #ffc48a;
-  --ember-500: #f7841f;
-  --ember-600: #b45309;
-
-  --danger-300: oklch(80.8% 0.114 19.571);
-  --danger-400: oklch(70.4% 0.191 22.216);
-  --danger-500: oklch(63.7% 0.237 25.331);
-  --danger-600: oklch(57.7% 0.245 27.325);
-  --danger-700: oklch(50.5% 0.213 27.518);
-
-  --canvas-light: #f3f6fa;
-  --panel-light: rgba(255, 255, 255, 0.62);
-  --panel-solid-light: #ffffff;
-  --ink-strong-light: #1c2733;
-  --ink-light: #2d3943;
-  --ink-soft-light: #64727e;
-
-  --canvas-dark: #0a1828;
-  --panel-dark: rgba(14, 34, 56, 0.55);
-  --panel-solid-dark: #0e2238;
-  --ink-strong-dark: #f2f6fa;
-  --ink-dark: #e5ebf2;
-  --ink-soft-dark: #93a5b6;
-}
-
-/* Deep — a corporate deep navy. Deeper and cooler than the default's brand
+/* Deep — a corporate deep navy. Deeper and cooler than Navy's brand
    blue. Values marked ✔ are the anchor values. */
 .chat-theme-deep,
 [data-chat-theme='deep'] {
@@ -576,7 +579,7 @@
   --ink-soft-dark: #8fa6b8;
 }
 
-/* Graphite — the near-neutral dark. Same blue identity as the default (it
+/* Graphite — the near-neutral dark. Same blue identity as Navy (it
    reuses that ramp verbatim, so light mode is indistinguishable from it), but
    the dark field drops to oklch chroma 0.006 — effectively grey.
 
@@ -586,7 +589,7 @@
    copying actually does: the surface is neutral and the whole colour budget
    goes to one or two small elements. Here that is the ember send button
    (--action, §2) and the ambient bloom, which is why this theme reads as warm
-   rather than cold despite having the least colour of the three.
+   rather than cold despite having the least colour of the palettes.
 
    Only the dark surfaces are declared as neutrals — the ramps stay blue, so
    --brand-fg links, --chip fills and --line hairlines keep the identity hue on
@@ -627,14 +630,14 @@
   --danger-600: oklch(57.7% 0.245 27.325);
   --danger-700: oklch(50.5% 0.213 27.518);
 
-  /* Light is the default theme's, value for value — the brief was that light
+  /* Light is Navy's, value for value — the brief was that light
      stays put and only dark gets a choice. */
   --canvas-light: #f5f7f9;
   --panel-light: rgba(255, 255, 255, 0.62);
   --panel-solid-light: #ffffff;
   --ink-strong-light: #1c2733;
   --ink-light: #2d3943;
-  --ink-soft-light: #64727e;
+  --ink-soft-light: #5b6770;
 
   /* The neutrals carry a few degrees of blue rather than none: a true grey
      next to the blue links and chips above reads as a rendering fault, and at
@@ -646,6 +649,55 @@
   --ink-strong-dark: #ffffff;
   --ink-dark: #dfe3e6;
   --ink-soft-dark: #949ca3;
+}
+
+/* Indigo — a violet blue, near to Navy. It has its own ramp,
+   so light mode changes with it as well as dark. */
+.chat-theme-indigo,
+[data-chat-theme='indigo'] {
+  --font-brand-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --brand-50: #eff0fd;
+  --brand-100: #e0e3fa;
+  --brand-200: #bfc4f3;
+  --brand-300: #979de9;
+  --brand-400: #6e73d9;
+  --brand-500: #5254c3;
+  --brand-600: #4243a4;
+  --brand-700: #373887;
+  --brand-800: #2d2d6c;
+  --brand-900: #222252;
+  --brand-950: #141436;
+
+  --accent-200: var(--brand-200);
+  --accent-300: var(--brand-300);
+  --accent-400: var(--brand-400);
+  --accent-500: var(--brand-500);
+  --accent-600: var(--brand-600);
+  --accent-700: var(--brand-700);
+  --ember-300: #ffb27a;
+  --ember-500: #ef6a00;
+  --ember-600: #c2410c;
+
+  --danger-300: oklch(80.8% 0.114 19.571);
+  --danger-400: oklch(70.4% 0.191 22.216);
+  --danger-500: oklch(63.7% 0.237 25.331);
+  --danger-600: oklch(57.7% 0.245 27.325);
+  --danger-700: oklch(50.5% 0.213 27.518);
+
+  --canvas-light: #f6f6fb;
+  --panel-light: rgba(255, 255, 255, 0.63);
+  --panel-solid-light: #ffffff;
+  --ink-strong-light: #1c1d33;
+  --ink-light: #2f3048;
+  --ink-soft-light: #5d5f77;
+
+  --canvas-dark: #0f0f26;
+  --panel-dark: rgba(26, 26, 60, 0.58);
+  --panel-solid-dark: #1a1a3c;
+  --ink-strong-dark: #f3f3fd;
+  --ink-dark: #e1e2f3;
+  --ink-soft-dark: #9a9dbb;
 }
 
 /* ---------------------------------------------------------------------------
@@ -666,8 +718,8 @@
    navy and vice versa. The light value is the deeper step.
 
    ON PICKING ONE. None of these is a contrast failure: each was checked
-   against all three shipped themes in both modes, and --ink-strong on the wash
-   lands between 5.7:1 and 13.5:1 everywhere — the wash strengths in §1/§2 and
+   against all four shipped themes in both modes, and --ink-strong on the wash
+   lands between 5.9:1 and 15.2:1 everywhere — the wash strengths in §1/§2 and
    in the blocks below are what hold that line, so change a hue and you have to
    re-check its strength.
 

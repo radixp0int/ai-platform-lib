@@ -76,7 +76,9 @@ test.describe('Recipes/Chat history', () => {
     const preview = page.getByRole('region', { name: 'Conversation preview' })
 
     await preview.getByRole('button', { name: 'Pin', exact: true }).click()
-    await expect(page.getByRole('status').filter({ hasText: 'Pinned to the top' })).toBeVisible()
+    await expect(
+      page.locator('[data-sonner-toast] [data-title]').filter({ hasText: 'Pinned to the top' }),
+    ).toBeVisible()
     await expect(
       page
         .getByRole('region', { name: 'Chat list' })
@@ -97,6 +99,19 @@ test.describe('Recipes/Chat history', () => {
     await expect(page.getByRole('button', { name: /Travel limits, 2026/ })).toHaveCount(0)
     await page.getByRole('button', { name: 'Undo' }).click()
     await expect(page.getByRole('button', { name: /Travel limits, 2026/ })).toBeVisible()
+  })
+
+  test('a new notification clears the previous delete action', async ({ story, page }) => {
+    await story.open('recipes-chat-history--default')
+    const preview = page.getByRole('region', { name: 'Conversation preview' })
+    await preview.getByRole('button', { name: 'Delete', exact: true }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Confirm delete' })
+      .getByRole('button', { name: 'Delete chat' })
+      .click()
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+    await preview.getByRole('button', { name: 'Pin', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
   })
 
   test('a follow-up starts a new chat with that question', async ({ story, page }) => {

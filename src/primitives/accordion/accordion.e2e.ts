@@ -31,6 +31,8 @@ test.describe('Accordion', () => {
 
   test('a host can open and close every panel at once', async ({ story, page }) => {
     await story.open('primitives-accordion--controlled')
+    // Its play function presses both buttons too, and ends with all three closed.
+    await expect(page.getByText('0 of 3 open')).toBeVisible()
     await page.getByRole('button', { name: 'Expand all' }).click()
     await expect(page.getByText('3 of 3 open')).toBeVisible()
     await page.getByRole('button', { name: 'Collapse all' }).click()
