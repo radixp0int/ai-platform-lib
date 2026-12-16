@@ -161,7 +161,7 @@ export function MiniPage({ turns, geometry, current, onJump, onScrub, labels }: 
         <div
           role="tooltip"
           style={{ top: `${cardPos}%`, transform: `translateY(-${cardPos}%)` }}
-          className="pointer-events-none absolute left-full z-20 ml-5 flex w-72 flex-col gap-0.5 rounded-control border border-line bg-panel-solid px-3.5 py-2.5 shadow-lg shadow-(color:--shadow-bubble)"
+          className="pointer-events-none absolute right-full z-20 mr-5 flex w-72 flex-col gap-0.5 rounded-control border border-line bg-panel-solid px-3.5 py-2.5 shadow-lg shadow-(color:--shadow-bubble)"
         >
           <span className="text-xs font-bold tracking-wide text-brand-fg">
             {[labels.question((hover ?? 0) + 1, turns.length), timeOf(card.at)]

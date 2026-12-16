@@ -101,6 +101,15 @@ describe('MiniPage', () => {
     fireEvent.pointerLeave(page)
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
+
+  it('opens the question card toward the chat, away from the right edge', () => {
+    render(<MiniPage {...view()} />)
+    const page = screen.getByRole('group', { name: 'Conversation map' })
+    page.getBoundingClientRect = () => ({ top: 0, height: 100 }) as DOMRect
+    fireEvent.pointerMove(page, { clientY: 40 })
+    expect(screen.getByRole('tooltip')).toHaveClass('right-full')
+    expect(screen.getByRole('tooltip')).not.toHaveClass('left-full')
+  })
 })
 
 function Corner() {
@@ -119,6 +128,14 @@ describe('CornerMap', () => {
     expect(screen.getByText('Click to keep open')).toBeTruthy()
     fireEvent.pointerLeave(group)
     expect(screen.queryByText('Click to keep open')).toBeNull()
+  })
+
+  it('hangs its open map from the handle’s right edge, so it stays on screen', () => {
+    render(<Corner />)
+    fireEvent.focus(handle())
+    const panel = screen.getByText('Click to keep open').parentElement!.parentElement!
+    expect(panel).toHaveClass('right-0')
+    expect(panel).not.toHaveClass('left-0')
   })
 
   it('stays open on click, until its minus is pressed', async () => {

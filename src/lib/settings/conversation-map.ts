@@ -2,7 +2,7 @@
  * How the conversation map is drawn, once someone has turned it on.
  *
  *  - `outline`: the questions as a list in a panel beside the chat.
- *  - `corner`: a handle at the top left; pointing at it opens the chat in
+ *  - `corner`: a handle at the top right; pointing at it opens the chat in
  *    miniature, and a click keeps it open.
  */
 export type ConversationMapStyle = 'outline' | 'corner'
@@ -20,7 +20,7 @@ export const CONVERSATION_MAP_STYLES: {
   {
     value: 'corner',
     label: 'Hover corner',
-    hint: 'Point at the top left to see it. Click to keep it open.',
+    hint: 'Point at the top right to see it. Click to keep it open.',
   },
 ]
 

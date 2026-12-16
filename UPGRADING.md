@@ -50,7 +50,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.17.0`       | before v1.18.0   | from **v1.17.0 to v1.18.0**         |
 | `package.json` says `1.18.0`       | before v1.19.0   | from **v1.18.0 to v1.19.0**         |
 | `package.json` says `1.19.0`       | before v1.20.0   | from **v1.19.0 to v1.20.0**         |
-| `package.json` says `1.20.0`       | v1.20.0 or later | **Since v1.20.0**                   |
+| `package.json` says `1.20.0`       | before v1.20.1   | from **v1.20.0 to v1.20.1**         |
+| `package.json` says `1.20.1`       | v1.20.1 or later | **Since v1.20.1**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -747,12 +748,27 @@ The rest is new, and nothing else has to change:
   `chat-widget.tsx` and `widget-panel.tsx`, with `engine/types.ts`, `engine/wsResponder.ts` and the
   comment in `engine/chatEngine.ts`.
 
-## Since v1.20.0
+## v1.20.0 to v1.20.1
+
+No export or prop was removed or renamed. One thing changes what existing code does:
+
+- **The hover-corner map is at the top right, not the top left.** A test that hovers or measures
+  the left corner, or expects the chat to move right when the map is kept open, needs the right
+  edge instead: the chat now moves left. A kept-open map puts `lg:pr-[200px]` on the thread's
+  scroller where it put `lg:pl-[184px]`. The outline's folded handle and the corner's handle are
+  now 20px in from the edge (`right-5`), not 14px.
+
+A copy of the map takes `conversation.tsx`, `conversation-map/corner-map.tsx` and
+`conversation-map/mini-page.tsx`. A copy of Settings takes `lib/settings/conversation-map.ts`
+(its hint) and `conversation-map-style-picker.tsx` (its picture). A host that draws `CornerMap`
+itself puts it in the thread's top right corner; its open map and its card already face left.
+
+## Since v1.20.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.20.0**. At a release, give that section the
+code does, add it under **Since v1.20.1**. At a release, give that section the
 version it led to and start a new one.

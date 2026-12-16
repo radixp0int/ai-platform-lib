@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useMemo, useState } from 'react'
-import { fn } from 'storybook/test'
+import { fn, userEvent, within } from 'storybook/test'
 import { CitationsProvider } from '../../engine/citations'
 import type { Message, QueuedMessage } from '../../engine/types'
 import { createCannedResponder, type Responder } from '../../engine/chatEngine'
@@ -355,7 +355,7 @@ const LONG_CHAT: Message[] = Array.from({ length: 14 }, (_, n) => [
 ]).flat()
 
 /**
- * The conversation map as a handle at the top left. Point at it and the chat
+ * The conversation map as a handle at the top right. Point at it and the chat
  * opens in miniature; click it to keep it open, and its minus (or Escape) folds
  * it back. The chat slides over while it is kept open, so nothing is covered.
  * Needs a window 1024px wide, and a chat longer than two screens.
@@ -364,8 +364,54 @@ export const MapHoverCorner: Story = {
   render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'corner' }} />,
 }
 
+/**
+ * The hover corner after a click: the map stays open and the chat slides left to
+ * make room, so no answer is covered. Its minus (or Escape) folds it back.
+ */
+export const MapHoverCornerKeptOpen: Story = {
+  render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'corner' }} />,
+  play: async ({ canvasElement }) => {
+    const handle = await within(canvasElement).findByRole('button', { name: /Conversation map/ })
+    await userEvent.click(handle)
+  },
+}
+
 /** The conversation map as a list of questions in a panel on the right. The
  *  question being read is marked, and the list follows the chat as it scrolls. */
 export const MapOutline: Story = {
   render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'outline' }} />,
+}
+
+/**
+ * The outline folded to its handle. It sits in the same corner as the hover
+ * corner's handle, so the style never changes where the map is.
+ */
+export const MapOutlineFolded: Story = {
+  render: () => <Static transcript={LONG_CHAT} extra={{ conversationMap: 'outline' }} />,
+  play: async ({ canvasElement }) => {
+    const fold = await within(canvasElement).findByRole('button', {
+      name: 'Minimize the outline',
+    })
+    await userEvent.click(fold)
+  },
+}
+
+/** A scrollbar that takes room, as on Windows or with a mouse on a Mac set to always show them. */
+const CLASSIC_SCROLLBAR = `
+  .classic-scrollbar *::-webkit-scrollbar { width: 17px; background: #e5e5e5; }
+  .classic-scrollbar *::-webkit-scrollbar-thumb { background: #9a9a9a; }
+`
+
+/**
+ * The hover corner beside a 17px scrollbar. The handle is 20px in from the edge,
+ * so it clears the bar rather than sitting on it. The same goes for the
+ * outline's folded handle.
+ */
+export const MapWithClassicScrollbar: Story = {
+  render: () => (
+    <div className="classic-scrollbar">
+      <style>{CLASSIC_SCROLLBAR}</style>
+      <Static transcript={LONG_CHAT} extra={{ conversationMap: 'corner' }} />
+    </div>
+  ),
 }
