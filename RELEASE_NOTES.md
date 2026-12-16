@@ -12,12 +12,13 @@ entry names the modules it touches so the sidebar entry is easy to find.
   from the side menu, then **Conversation export**. You can hide the whole
   menu or individual options. The avatar’s **Feature toggles** opens Answer
   features directly. The Chat panel and header no longer have a settings ellipsis.
-- **Recipes / Chat / Export Admin.** Under **Tenant exports**, admins can
-  disable the menu or allow selected formats. This story keeps changes in
+- **Recipes / Chat / Export Admin.** Under **Export permissions**, admins can
+  hide the menu or individual options and lock visible switches on or off. This story keeps changes in
   memory. The host supplies the tenant policy and saves authorized updates.
 - **Chat / Components / Conversation export.** Place `ConversationExport` in
   a thread header or the new `ConversationPreview.actions` slot. Existing
-  Share handlers still work. See **Docs / Contracts** for the data included.
+  Share handlers still work. Use `ConversationExportSettings` and
+  `useExportPreferences` with a host store to load and save preferences. See **Docs / Contracts** for the data included.
 
 ## v1.22.2 — 2026-12-16
 

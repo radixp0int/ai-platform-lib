@@ -103,7 +103,7 @@ export function AppShell({
     setLastTenantId(routeTenant.id)
   }, [routeTenant])
 
-  const demo = useDemoFeatureState(conversationExports(tenant.id), tenant.name)
+  const demo = useDemoFeatureState(conversationExports(tenant.id), tenant.id)
   const base = `/t/${tenant.id}`
   const rest = routeTenantId ? pathname.slice(base.length) : ''
   const runs = useMemo(() => runsFor(tenant), [tenant])

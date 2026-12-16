@@ -201,9 +201,9 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
  *  — which needs the flags in its own render as well as providing them below. */
 export function useDemoFeatureState(
   exports: TenantExportSettings,
-  tenantName: string,
+  tenantId: string,
 ): DemoFeaturesValue {
-  const conversationExport = useExportSettings(exports, tenantName)
+  const conversationExport = useExportSettings(exports, tenantId)
   const features = useFeatureFlags<DemoFeatureId>({
     catalogue: DEMO_CATALOGUE,
     storageKey: FEATURES_KEY,

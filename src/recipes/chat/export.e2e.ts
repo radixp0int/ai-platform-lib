@@ -5,7 +5,7 @@ import { expect, test } from '../../../tests/story'
 const trigger = (page: Page) => page.getByRole('button', { name: 'Export conversation' })
 const settings = (page: Page) => page.getByRole('button', { name: 'Settings', exact: true })
 const userTab = (page: Page) => page.getByRole('tab', { name: 'Conversation export' })
-const adminTab = (page: Page) => page.getByRole('tab', { name: 'Tenant exports' })
+const adminTab = (page: Page) => page.getByRole('tab', { name: 'Export permissions' })
 const done = (page: Page) => page.getByRole('button', { name: 'Done', exact: true })
 
 test('switching tenants applies the new policy to the same saved chat', async ({ story, page }) => {
@@ -162,4 +162,31 @@ test('printing isolates the transcript and clears it after printing', async ({ s
   await expect(frame.getByRole('button')).toHaveCount(0)
   await frame.locator('body').evaluate(() => window.dispatchEvent(new Event('afterprint')))
   await expect(page.locator('iframe[title="Print conversation"]')).toHaveCount(0)
+})
+
+test('permissions can lock options on and off without hiding their switches', async ({
+  story,
+  page,
+}) => {
+  await story.open('recipes-chat--export-admin')
+  await settings(page).click()
+  await adminTab(page).click()
+  for (const [label, mode] of [
+    ['Print / Save as PDF', 'Locked on'],
+    ['Download diagnostics', 'Locked off'],
+  ]) {
+    await page.getByRole('combobox', { name: label + ' permission' }).click()
+    await page.getByRole('option', { name: mode }).click()
+  }
+  await userTab(page).click()
+  const diagnostics = page.getByRole('switch', { name: /Download diagnostics/ })
+  await expect(diagnostics).toBeDisabled()
+  await expect(diagnostics).not.toBeChecked()
+  await expect(page.getByRole('switch', { name: /Print/ })).toBeDisabled()
+  await page.getByRole('button', { name: 'Reset export options' }).click()
+  await expect(diagnostics).not.toBeChecked()
+  await done(page).click()
+  await trigger(page).click()
+  await expect(page.getByRole('menuitem')).toHaveCount(2)
+  await expect(page.getByRole('menuitem', { name: /diagnostics/ })).toHaveCount(0)
 })

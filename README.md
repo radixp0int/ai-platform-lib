@@ -208,7 +208,7 @@ with cited source titles and `diagnostics` for a JSON file with identifiers,
 timing, model, token counts, tool names, statuses and error codes. Diagnostics
 exclude message text, source contents, tool payloads and raw error messages.
 
-In **Recipes / Chat / Export Admin**, open **Settings → Tenant exports** to try
+In **Recipes / Chat / Export Admin**, open **Settings → Export permissions** to try
 the policy controls. The example keeps tenant changes in memory. In your app,
 load and save the policy on the server and authorize updates there. The
 `AppShell` recipe takes a `conversationExports(tenantId)` callback that returns
@@ -217,7 +217,11 @@ allows just printing and copying. Supply an `onChange` alongside `policy` only
 for authorized admins. Keep export disabled until the policy loads.
 
 Viewers can hide permitted options under **Settings → Conversation export**.
-These preferences are local to the device. The policy controls the app's menu.
+Use `policy.locked` to enforce values such as `{ pdf: true, diagnostics: false }`.
+Managed switches stay visible and disabled. Omit a format to hide it.
+`useExportPreferences` takes a host store for fetching and saving settings.
+See **Docs / Configuration** for a complete example. The demo defaults to
+device preferences scoped to each organization.
 Browser print and copy commands remain available.
 
 ## Scripts

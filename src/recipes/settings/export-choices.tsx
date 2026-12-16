@@ -1,54 +1,79 @@
-import type { ConversationExportFormat } from '../../chat/components/conversation-export'
+import {
+  EXPORT_FORMATS,
+  type ConversationExportPolicy,
+  type ExportPreference,
+} from '../../chat/components/conversation-export'
 import { EXPORT_OPTIONS } from '../../chat/components/conversation-export/options'
+import { Select } from '../../primitives/select'
 import { Switch } from '../../primitives/switch'
-import type { ConversationExportPolicy } from './export-settings'
 
 export function ExportChoices({
   value,
-  available,
-  onToggle,
-  admin,
+  onChange,
 }: {
   value: ConversationExportPolicy
-  available: readonly ConversationExportFormat[]
-  onToggle: (id: 'enabled' | ConversationExportFormat, on: boolean) => void
-  admin?: boolean
+  onChange: (policy: ConversationExportPolicy) => void
 }) {
+  function permission(id: ExportPreference, name: string) {
+    const forced = value.locked?.[id]
+    return (
+      <Select
+        aria-label={name + ' permission'}
+        className="w-40 shrink-0"
+        size="sm"
+        value={forced === undefined ? 'choice' : forced ? 'on' : 'off'}
+        options={[
+          { value: 'choice', label: 'User choice' },
+          { value: 'on', label: 'Locked on' },
+          { value: 'off', label: 'Locked off' },
+        ]}
+        onChange={(mode) => {
+          const locked = { ...value.locked }
+          if (mode === 'choice') delete locked[id]
+          else locked[id] = mode === 'on'
+          onChange({ ...value, locked })
+        }}
+      />
+    )
+  }
   return (
     <div className="divide-y divide-line">
-      <Switch
-        className="flex-row-reverse justify-between pb-4"
-        label={
-          <span className="text-sm font-bold">
-            {admin ? 'Allow conversation export' : 'Show Export'}
-          </span>
-        }
-        description={
-          admin
-            ? 'Turn off to hide Export and its settings for everyone.'
-            : 'Turn off to hide the menu without losing your choices.'
-        }
-        checked={value.enabled}
-        onChange={(on) => onToggle('enabled', on)}
-      />
+      <div className="flex items-center gap-4 pb-4">
+        <Switch
+          className="flex-1"
+          label="Allow conversation export"
+          description="Turn off to hide Export and its settings for everyone."
+          checked={value.enabled}
+          onChange={(enabled) => onChange({ ...value, enabled })}
+        />
+        {value.enabled && permission('enabled', 'Show Export')}
+      </div>
       {value.enabled && (
         <div className="space-y-5 pt-5">
-          {available.map((id) => {
-            const { label, hint, icon: Icon } = EXPORT_OPTIONS[id]
+          {EXPORT_FORMATS.map((id) => {
+            const { label, hint } = EXPORT_OPTIONS[id]
+            const allowed = value.formats.includes(id)
             return (
-              <div key={id} className="flex items-start gap-3">
-                <Icon className="mt-1 shrink-0 text-ink-soft" width={18} height={18} />
+              <div key={id} className="flex items-center gap-4">
                 <Switch
-                  className="flex-1 flex-row-reverse justify-between"
-                  label={<span className="text-ui font-semibold">{label}</span>}
-                  description={hint}
-                  checked={value.formats.includes(id)}
-                  onChange={(on) => onToggle(id, on)}
+                  className="flex-1"
+                  label={label}
+                  description={allowed ? hint : 'Hidden from users'}
+                  checked={allowed}
+                  onChange={(on) =>
+                    onChange({
+                      ...value,
+                      formats: EXPORT_FORMATS.filter((format) =>
+                        format === id ? on : value.formats.includes(format),
+                      ),
+                    })
+                  }
                 />
+                {allowed && permission(id, label)}
               </div>
             )
           })}
-          {!available.some((id) => value.formats.includes(id)) && (
+          {!value.formats.length && (
             <p role="status" className="text-ui text-ink-soft">
               Export stays hidden until you select an option.
             </p>

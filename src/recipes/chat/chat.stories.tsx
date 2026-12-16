@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { EXPORT_FORMATS } from '../../chat/components/conversation-export'
-import type { ConversationExportPolicy } from '../settings/export-settings'
+import type { ConversationExportPolicy } from '../../chat/components/conversation-export'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { SYNC_QUESTION } from '../../fixtures/platform/conversations'
@@ -55,7 +55,7 @@ function ExportAdminDemo() {
   )
 }
 
-/** Open Settings and choose Tenant exports. Turn off the menu or choose any subset of formats. */
+/** Open Settings and choose Export permissions. Turn off the menu or choose any subset of formats. */
 export const ExportAdmin: Story = { render: () => <ExportAdminDemo /> }
 
 /** A tenant that allows printing and copying, without diagnostics. */

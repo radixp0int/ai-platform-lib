@@ -1,89 +1,69 @@
+import { useState } from 'react'
 import {
-  EXPORT_FORMATS,
-  type ConversationExportFormat,
+  ConversationExportSettings,
+  resolveConversationExports,
+  type ConversationExportSettingsProps,
+  type ConversationExportPolicy,
+  type ExportPreferences,
 } from '../../chat/components/conversation-export'
-import { useFeatureFlags } from '../../lib/settings/useFeatureFlags'
+import { readJSON, resolveStorage, write } from '../../lib/settings/safeStorage'
 import { DownloadIcon, SlidersIcon } from '../../primitives/icons'
-import { EXPORT_OPTIONS } from '../../chat/components/conversation-export/options'
 import { ExportChoices } from './export-choices'
 
-export type ConversationExportPolicy = {
-  enabled: boolean
-  formats: readonly ConversationExportFormat[]
-}
-
 export type TenantExportSettings = {
-  policy: ConversationExportPolicy
-  /** Only supply for an administrator of this tenant. The host saves the policy. */
+  policy: ConversationExportPolicy | null
+  /** Supply controlled data for a host store. Omit for local demo preferences. */
+  preferences?: Omit<ConversationExportSettingsProps, 'policy'>
+  /** Only supply for an administrator. The host saves the policy. */
   onChange?: (policy: ConversationExportPolicy) => void
 }
 
-function permittedFormats(policy: ConversationExportPolicy, preferences: ConversationExportPolicy) {
-  if (!policy.enabled || !preferences.enabled) return []
-  return EXPORT_FORMATS.filter(
-    (id) => policy.formats.includes(id) && preferences.formats.includes(id),
-  )
-}
-
-// Preferences can only narrow the current tenant's policy. Never hydrate that
-// policy from the viewer's settings, even briefly when switching tenants.
-export function useExportSettings({ policy, onChange }: TenantExportSettings, tenantName: string) {
-  const { flags, setFlag, reset } = useFeatureFlags<'enabled' | ConversationExportFormat>({
-    storageKey: 'demo-conversation-exports',
-    catalogue: [
-      {
-        id: 'exports',
-        title: 'Conversation export',
-        features: [
-          { id: 'enabled', label: 'Show Export' },
-          ...EXPORT_FORMATS.map((id) => ({ id, label: EXPORT_OPTIONS[id].label })),
-        ],
+export function useExportSettings(
+  { policy, preferences, onChange }: TenantExportSettings,
+  tenantId: string,
+) {
+  const key = 'demo-conversation-exports:' + tenantId
+  const [local, setLocal] = useState<Record<string, ExportPreferences>>({})
+  const current =
+    local[key] ?? (preferences ? {} : (readJSON<ExportPreferences>(resolveStorage(), key) ?? {}))
+  const props: ConversationExportSettingsProps = {
+    policy,
+    ...(preferences ?? {
+      values: current,
+      onChange: (changes: ExportPreferences) => {
+        const next = { ...current, ...changes }
+        write(resolveStorage(), key, JSON.stringify(next))
+        setLocal((old) => ({ ...old, [key]: next }))
       },
-    ],
-  })
-  const preferences = { enabled: flags.enabled, formats: EXPORT_FORMATS.filter((id) => flags[id]) }
-  const allowed = policy.enabled ? EXPORT_FORMATS.filter((id) => policy.formats.includes(id)) : []
+    }),
+  }
+  const state = resolveConversationExports(props)
   return {
-    formats: permittedFormats(policy, preferences),
+    formats: state.formats,
     sections: [
-      ...(allowed.length
+      ...(state.available.length
         ? [
             {
               id: 'exports',
               label: 'Conversation export',
               icon: <DownloadIcon />,
-              description: 'Choose which options appear in Chat and Chat history on this device.',
-              reset: { label: 'Reset export options', onReset: reset },
-              content: <ExportChoices value={preferences} available={allowed} onToggle={setFlag} />,
+              description: 'Choose which options appear in Chat and Chat history.',
+              reset: state.reset
+                ? { label: 'Reset export options', onReset: state.reset }
+                : undefined,
+              content: <ConversationExportSettings {...props} />,
             },
           ]
         : []),
-      ...(onChange
+      ...(policy && onChange
         ? [
             {
               id: 'tenant-exports',
-              label: 'Tenant exports',
+              label: 'Export permissions',
               icon: <SlidersIcon />,
-              description: `Choose which options people at ${tenantName} can use in Chat and Chat history.`,
-              content: (
-                <ExportChoices
-                  admin
-                  value={policy}
-                  available={EXPORT_FORMATS}
-                  onToggle={(id, on) =>
-                    onChange(
-                      id === 'enabled'
-                        ? { ...policy, enabled: on }
-                        : {
-                            ...policy,
-                            formats: EXPORT_FORMATS.filter((format) =>
-                              format === id ? on : policy.formats.includes(format),
-                            ),
-                          },
-                    )
-                  }
-                />
-              ),
+              description:
+                'Turn off a switch to hide an option. For visible options, let users choose or lock the setting on or off.',
+              content: <ExportChoices value={policy} onChange={onChange} />,
             },
           ]
         : []),

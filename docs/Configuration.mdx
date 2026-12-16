@@ -57,10 +57,15 @@ chip limits, keyboard navigation, and verification.
 ## Conversation export permissions
 
 The **Recipes / Chat / Export Admin** story shows the controls for one
-organization. Open **Settings → Tenant exports**. Turn off **Allow conversation
+organization. Open **Settings → Export permissions**. Turn off **Allow conversation
 export** to hide the menu and its personal settings. Otherwise, select any
 combination of **Print / Save as PDF**, **Copy conversation** and **Download
 diagnostics**. Clearing every format also hides the menu.
+
+For each visible switch, **User choice** allows edits. **Locked on** or
+**Locked off** displays the value with a disabled switch labeled **Managed by
+your organization**. Lock **Show Export** on as well if the menu must stay
+visible. The master switch controls the entire menu.
 
 The recipe’s `AppShell` calls
 `conversationExports` with the active tenant ID. Supply `onChange` only when
@@ -82,8 +87,62 @@ memory. Browser print and copy commands remain available independently.
 
 In Chat and Chat history, open **User settings** from the avatar menu or
 **Settings** from the rail, then choose **Conversation export**. **Show Export**
-hides the menu without losing individual choices. The recipe saves preferences
-on this device. A reset restores only options the tenant permits.
+hides the menu without losing individual choices. By default, the recipe saves choices locally for each organization. Reset
+only changes editable options. To use host data, return `preferences` with
+`values` and `onChange` alongside `policy` from `conversationExports`. The
+top-level `onChange` saves admin policy, while `preferences.onChange` saves
+personal preferences.
+
+### Loading and saving preferences
+
+Use a stable store with your own API client. Scope requests to both the viewer
+and organization. Both methods return a snapshot with `policy` and `values`.
+
+```tsx
+import {
+  ConversationExport,
+  ConversationExportSettings,
+  useExportPreferences,
+  type ExportPreferenceStore,
+} from 'ai-platform-lib/chat'
+
+const store: ExportPreferenceStore = {
+  load: (scope, signal) => api.readExportSettings(scope, signal),
+  save: (scope, changes, signal) => api.updateExportSettings(scope, changes, signal),
+}
+
+function ChatExports({ scope, transcript }) {
+  const settings = useExportPreferences(scope, store)
+  if (settings.status === 'error') {
+    return <button onClick={settings.reload}>Retry loading export settings</button>
+  }
+  return (
+    <>
+      <ConversationExport {...transcript} formats={settings.formats} />
+      <ConversationExportSettings {...settings.props} />
+    </>
+  )
+}
+```
+
+For example, a response can lock printing on and diagnostics off while leaving
+copy editable.
+
+```json
+{
+  "policy": {
+    "enabled": true,
+    "formats": ["pdf", "copy", "diagnostics"],
+    "locked": { "pdf": true, "diagnostics": false }
+  },
+  "values": { "enabled": true, "copy": true }
+}
+```
+
+Omit `save` for a read-only view. The hook hides exports during loading or after
+a failed request and disables edits while saving. It uses the returned snapshot
+after each save. The API must validate permissions and reject changes to managed
+fields. Call `reload` when the host learns that a policy has changed.
 
 ## Other configurable defaults
 

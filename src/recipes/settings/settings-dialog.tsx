@@ -59,10 +59,12 @@ export function DemoSettingsDialog({
       onSectionChange={(id) => onSectionChange?.(id as DemoSettingsSection)}
       footnote={
         section === 'tenant-exports'
-          ? 'Applies to the current tenant.'
-          : features
-            ? 'Saved on this device. Your admin can turn some features off for everyone.'
-            : 'Saved on this device.'
+          ? 'Applies to this organization.'
+          : section === 'exports'
+            ? 'Your organization can manage these options.'
+            : features
+              ? 'Saved on this device. Your admin can turn some features off for everyone.'
+              : 'Saved on this device.'
       }
       sections={[
         {
