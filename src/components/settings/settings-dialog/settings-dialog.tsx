@@ -56,6 +56,7 @@ export function SettingsDialog({
   defaultSection,
   onSectionChange,
   title = 'Settings',
+  sectionsLabel,
   footnote,
   status = 'Saved',
   doneLabel = 'Done',
@@ -137,7 +138,7 @@ export function SettingsDialog({
       }
     >
       <nav
-        aria-label={`${title} sections`}
+        aria-label={sectionsLabel ?? `${title} sections`}
         className="col-start-1 row-start-2 flex flex-col border-b border-line bg-tint/4 px-3 pb-2.5 min-[900px]:row-span-2 min-[900px]:border-r min-[900px]:border-b-0 min-[900px]:px-2.5 min-[900px]:pb-4"
       >
         <div

@@ -41,6 +41,9 @@ export type DemoFeatureId =
   | 'trace'
   | 'map'
 
+/** The catalogue's groups, as `DEMO_CATALOGUE` names them. */
+export type DemoGroupId = 'long' | 'composer' | 'before' | 'during' | 'after'
+
 /**
  * What this viewer may switch, grouped by where the feature lands in a
  * streamed turn — the order a presenter narrates it, which is also the order
@@ -135,6 +138,34 @@ export const DEMO_CATALOGUE: FeatureCatalogue<DemoFeatureId> = [
     ],
   },
 ]
+
+/**
+ * New words for the catalogue, keyed by id. A field left out keeps the text in
+ * `DEMO_CATALOGUE`; which switches exist and their defaults are not copy and
+ * stay where they are.
+ */
+export type DemoCatalogueCopy = {
+  groups?: Partial<Record<DemoGroupId, { title?: string; description?: string }>>
+  features?: Partial<Record<DemoFeatureId, { label?: string; hint?: string }>>
+}
+
+/** `DEMO_CATALOGUE` with `copy` laid over its words. */
+export function withCatalogueCopy(
+  catalogue: FeatureCatalogue<DemoFeatureId>,
+  copy: DemoCatalogueCopy | undefined,
+): FeatureCatalogue<DemoFeatureId> {
+  if (!copy) return catalogue
+  return catalogue.map((group) => ({
+    ...group,
+    title: copy.groups?.[group.id as DemoGroupId]?.title ?? group.title,
+    description: copy.groups?.[group.id as DemoGroupId]?.description ?? group.description,
+    features: group.features.map((feature) => ({
+      ...feature,
+      label: copy.features?.[feature.id]?.label ?? feature.label,
+      hint: copy.features?.[feature.id]?.hint ?? feature.hint,
+    })),
+  }))
+}
 
 /**
  * The appearance sections, which are optional per surface.
