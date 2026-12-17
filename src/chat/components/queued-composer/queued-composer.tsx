@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { resolveReplySendOptions } from '../../engine/reply-send-options'
 import { Composer, type ComposerProps } from '../composer'
 import { QueueDock, QueueDraft, type QueueDockHandle } from '../queue-dock'
+import type { QueueStyle } from '../../../lib/settings/queue-style'
 import type { QueuedComposerProps } from './types'
 
 /**
@@ -39,6 +40,11 @@ export function QueuedComposer({
 }: QueuedComposerProps) {
   const dockRef = useRef<QueueDockHandle>(null)
   const queueOn = features.queue !== false
+  // `true`, or left out, is the full dock: what the flag meant before styles.
+  const queueStyle: QueueStyle = features.queue === 'simple' ? 'simple' : 'advanced'
+  const simple = queueOn && queueStyle === 'simple'
+  // A message pulled back out of the simple strip, on its way to the box.
+  const [pulled, setPulled] = useState<{ id: number; text: string }>()
   const suggestOn = features.suggestions !== false
   const { action: replySendAction } = resolveReplySendOptions(
     features.replySendAction,
@@ -67,11 +73,12 @@ export function QueuedComposer({
 
   if (opening) return <Composer {...shared} {...opening} docked={false} />
 
-  const dockedChain = queueOn ? chain : undefined
-  // Keep the controls available until the reader can finish or cancel a queue they started.
+  // A simple queue has no chains: nothing in the strip could show one, so the
+  // composer has no Queue button either.
+  const dockedChain = queueOn && !simple ? chain : undefined
   const planning = dockedChain?.state?.phase === 'planning'
-  const canBuild = features.queueBuilder === true || planning
-  const queuesDraft = queueOn && (planning || replySendAction === 'queue')
+  // The simple strip has no draft preview row, so it is never handed a draft.
+  const queuesDraft = queueOn && !simple && (planning || replySendAction === 'queue')
   return (
     <QueueDraft>
       {(draft, onDraftChange) => (
@@ -91,13 +98,25 @@ export function QueuedComposer({
             onResume={onResume}
             onClear={onClearQueue}
             chain={dockedChain}
+            queueStyle={queueStyle}
+            onPull={
+              simple
+                ? (id) => {
+                    const item = queue.find((q) => q.id === id)
+                    if (!item) return
+                    setPulled((p) => ({ id: (p?.id ?? 0) + 1, text: item.text }))
+                    onRemoveQueued(id)
+                  }
+                : undefined
+            }
           />
           <Composer
             {...shared}
             docked
             onDraftChange={onDraftChange}
+            insert={pulled}
             suggestions={suggestOn ? suggestions : undefined}
-            chain={canBuild ? dockedChain : undefined}
+            chain={dockedChain}
           />
         </>
       )}

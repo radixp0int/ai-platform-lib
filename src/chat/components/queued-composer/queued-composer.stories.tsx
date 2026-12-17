@@ -63,6 +63,14 @@ export const Queued: Story = { args: { busy: true, queue } }
 /** A paused queue: nothing sends until the reader resumes it. */
 export const Held: Story = { args: { queue, held: true } }
 
+/** `features.queue: 'simple'`: the Up next strip. Click a message to edit it in the box. */
+export const SimpleQueue: Story = { args: { busy: true, queue, features: { queue: 'simple' } } }
+
+/** Simple, after Stop: nothing sends until Send them. */
+export const SimpleStopped: Story = {
+  args: { busy: true, queue, held: true, features: { queue: 'simple' } },
+}
+
 /** `opening`, for the page before the first message: undocked, with no queue,
  *  chains or sparkle menu. */
 export const BeforeTheFirstMessage: Story = { args: { opening: {} } }
@@ -91,7 +99,6 @@ function Thread() {
     onResume: chat.resume,
     onClearQueue: chat.clearQueue,
     chain: chat.chain,
-    features: { queueBuilder: true },
     suggestions,
     typeaheadPool,
   })

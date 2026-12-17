@@ -3,6 +3,7 @@ import type { FeatureCatalogue, FeatureFlags } from '../../lib/settings/types'
 import type { HighlightOption, PaletteOption } from '../../lib/settings/appearance'
 import type { ContentWidth } from '../../lib/settings/content-width'
 import type { ConversationMapStyle } from '../../lib/settings/conversation-map'
+import type { QueueStyle } from '../../lib/settings/queue-style'
 import type { ThemeMode } from '../../lib/settings/theme-mode'
 import type { ButtonProps } from '../../primitives/button'
 
@@ -73,6 +74,16 @@ export type ConversationMapStylePickerProps = SectionCopy & {
 export type ConversationMapStyleLabels = Partial<
   Record<ConversationMapStyle, { label?: string; hint?: string }>
 >
+
+export type QueueStylePickerProps = SectionCopy & {
+  value: QueueStyle
+  onChange: (style: QueueStyle) => void
+  /** The name and the line under it for either style. A field left out keeps
+   *  the English. */
+  labels?: QueueStyleLabels
+}
+
+export type QueueStyleLabels = Partial<Record<QueueStyle, { label?: string; hint?: string }>>
 
 export type ContentWidthToggleProps = Omit<
   ButtonProps,

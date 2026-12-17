@@ -62,26 +62,63 @@ describe('QueueRow', () => {
     expect(registerRef).toHaveBeenLastCalledWith(7, null)
   })
 
-  it('marks the one that runs next, and says what it is waiting for', () => {
+  it('marks the one that runs next with the edge, and no longer writes what it waits for', () => {
     const { rerenderWith } = setup({ next: true, index: 0 })
-    expect(screen.getByText('Sends when this reply finishes')).toBeInTheDocument()
-    rerenderWith({ next: true, index: 0, busy: false })
-    expect(screen.getByText('Sending…')).toBeInTheDocument()
-    rerenderWith({ next: true, index: 0, held: true })
-    expect(screen.getByText('Paused — this one is next')).toBeInTheDocument()
-    rerenderWith({ next: true, index: 0, planning: true })
-    expect(screen.getByText('Runs first when you start the queue')).toBeInTheDocument()
+    for (const gone of [
+      'Sends when this reply finishes',
+      'Sending…',
+      'Paused — this one is next',
+      'Runs first when you start the queue',
+    ]) {
+      expect(screen.queryByText(gone)).not.toBeInTheDocument()
+    }
+    rerenderWith({ next: true, index: 0, busy: false, held: true })
+    expect(screen.queryByText('Paused — this one is next')).not.toBeInTheDocument()
   })
 
-  it('gives the others one line only, and the next one two when there is room', () => {
+  it('gives every row one line, the next one included', () => {
     const { rerenderWith } = setup()
     expect(screen.getByText(item.text)).toHaveClass('truncate')
     rerenderWith({ next: true, index: 0 })
-    expect(screen.getByText(item.text)).toHaveClass('line-clamp-2')
-    rerenderWith({ next: true, index: 0, compact: true })
     expect(screen.getByText(item.text)).toHaveClass('truncate')
-    rerenderWith({ next: true, index: 0, minimized: true })
-    expect(screen.getByText(item.text)).toHaveClass('truncate')
+    expect(screen.getByText(item.text)).not.toHaveClass('line-clamp-2')
+  })
+
+  describe('simple', () => {
+    it('hands a click to onPull instead of opening the editor', async () => {
+      const onPull = vi.fn()
+      setup({ simple: true, onPull })
+      await clickText()
+      expect(onPull).toHaveBeenCalledWith(7)
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    })
+
+    it('does the same from the keyboard, Enter on the row', async () => {
+      const onPull = vi.fn()
+      const { row } = setup({ simple: true, onPull })
+      row().focus()
+      await userEvent.keyboard('{Enter}')
+      expect(onPull).toHaveBeenCalledWith(7)
+    })
+
+    it('has a remove button on every row, the first included, and no drag handle, menu or send now', async () => {
+      const { onRemove, rerenderWith } = setup({ simple: true, next: true, index: 0 })
+      expect(screen.queryByTitle('Drag to reorder')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /more options/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /send message/i })).not.toBeInTheDocument()
+      await userEvent.click(button('Remove queued message 1'))
+      expect(onRemove).toHaveBeenCalledWith(7)
+      rerenderWith({ next: false, index: 1 })
+      expect(button('Remove queued message 2')).toBeInTheDocument()
+    })
+
+    it('does not reorder with Alt+arrow, and drops no dragged row', () => {
+      const { row, onMove } = setup({ simple: true })
+      row().focus()
+      fireEvent.keyDown(row(), { key: 'ArrowUp', altKey: true })
+      expect(onMove).not.toHaveBeenCalled()
+      expect(row()).toHaveAttribute('aria-keyshortcuts', 'Enter Backspace')
+    })
   })
 
   it('dims its text while the queue is held', () => {

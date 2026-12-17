@@ -208,8 +208,7 @@ export function ChatPage({
             chain={chat.chain}
             features={{
               suggestions: demo.flags.suggestions,
-              queue: demo.flags.queue,
-              queueBuilder: demo.flags.queueBuilder,
+              queue: demo.flags.queue ? demo.queueStyle : false,
               replySendAction: demo.replySendAction,
               disabledReplySendActions: demo.disabledReplySendActions,
             }}

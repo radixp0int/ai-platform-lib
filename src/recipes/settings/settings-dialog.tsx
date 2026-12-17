@@ -4,6 +4,7 @@ import {
   ContentWidthPicker,
   ConversationMapStylePicker,
   FeatureToggles,
+  QueueStylePicker,
   HighlightPicker,
   PalettePicker,
   ProfileCard,
@@ -11,6 +12,7 @@ import {
   ThemeModePicker,
   type AnswerPreviewLabels,
   type ConversationMapStyleLabels,
+  type QueueStyleLabels,
 } from '../../components/settings'
 import { DEMO_USER } from '../../fixtures/platform/user'
 import { SHIPPED_HIGHLIGHTS, SHIPPED_PALETTES } from '../../lib/settings/appearance'
@@ -47,6 +49,8 @@ export type DemoSettingsCopy = {
   /** The line under the map-style tiles. */
   mapStyleDescription: string
   replySendActionLabel?: string
+  /** The line under the queue-style tiles. */
+  queueStyleDescription: string
   /** The foot of the section list on the chat page. */
   footnoteFeatures: string
   /** The foot of the section list away from the chat page. */
@@ -64,6 +68,7 @@ export type DemoSettingsCopy = {
   previewTitle: string
   preview: Partial<AnswerPreviewLabels>
   mapStyles: ConversationMapStyleLabels
+  queueStyles: QueueStyleLabels
 }
 
 const DEFAULT_SETTINGS_COPY = {
@@ -76,6 +81,7 @@ const DEFAULT_SETTINGS_COPY = {
   resetFeatures: 'Reset to defaults',
   mapStyleDescription: 'Where the map goes, and how it opens.',
   replySendActionLabel: 'Default while replying',
+  queueStyleDescription: 'How much the queue lets you do.',
   footnoteFeatures: 'Saved on this device. Your admin can turn some features off for everyone.',
   footnote: 'Saved on this device.',
   footnoteExports: 'Your organization can manage these options.',
@@ -121,7 +127,8 @@ export function DemoSettingsDialog({
   const replyAction = demo.replySendActions.find(({ id }) => id === demo.replySendAction)
   const hasDisabledActions = demo.replySendActions.some(({ disabled }) => disabled)
   const t = { ...DEFAULT_SETTINGS_COPY, ...copy }
-  // Keep each choice beside the feature it controls.
+  // Keep each choice beside the feature it controls: the map's and the queue's
+  // styles under their own switches.
   const { longChat, composerFeatures, turnFeatures } = useMemo(() => {
     const catalogue = withCatalogueCopy(DEMO_CATALOGUE, copy?.catalogue)
     return {
@@ -217,45 +224,48 @@ export function DemoSettingsDialog({
                           labels={copy?.mapStyles}
                         />
                       )}
-                      <div className="flex flex-col gap-3 border-t border-line pt-4">
+                      <div className="flex flex-col gap-4 border-t border-line pt-4">
                         <FeatureToggles
-                          catalogue={composerFeatures.map((section) => ({
-                            ...section,
-                            features: section.features.filter(
-                              (feature) => demo.flags.queue || feature.id !== 'queueBuilder',
-                            ),
-                          }))}
+                          catalogue={composerFeatures}
                           flags={demo.flags}
                           onChange={demo.setFlag}
                         />
                         {demo.flags.queue && (
-                          <div className="space-y-1">
-                            <Select
-                              label={t.replySendActionLabel}
-                              value={replyAction?.id ?? null}
-                              disabled={!replyAction}
-                              placeholder="No actions available"
-                              aria-describedby={replyHelpId}
-                              options={demo.replySendActions.map(({ id, label, disabled }) => ({
-                                value: id,
-                                label,
-                                disabled,
-                              }))}
-                              onChange={(value) => {
-                                const choice = demo.replySendActions.find(
-                                  ({ id, disabled }) => id === value && !disabled,
-                                )
-                                if (choice) demo.setReplySendAction(choice.id)
-                              }}
+                          <>
+                            <QueueStylePicker
+                              value={demo.queueStyle}
+                              onChange={demo.setQueueStyle}
+                              description={t.queueStyleDescription}
+                              labels={copy?.queueStyles}
                             />
-                            <p id={replyHelpId} className="text-xs text-ink-soft">
-                              {replyAction?.hint ??
-                                'You can send your draft once the current reply finishes.'}
-                              {replyAction &&
-                                hasDisabledActions &&
-                                ' Your organization has disabled some actions.'}
-                            </p>
-                          </div>
+                            <div className="space-y-1">
+                              <Select
+                                label={t.replySendActionLabel}
+                                value={replyAction?.id ?? null}
+                                disabled={!replyAction}
+                                placeholder="No actions available"
+                                aria-describedby={replyHelpId}
+                                options={demo.replySendActions.map(({ id, label, disabled }) => ({
+                                  value: id,
+                                  label,
+                                  disabled,
+                                }))}
+                                onChange={(value) => {
+                                  const choice = demo.replySendActions.find(
+                                    ({ id, disabled }) => id === value && !disabled,
+                                  )
+                                  if (choice) demo.setReplySendAction(choice.id)
+                                }}
+                              />
+                              <p id={replyHelpId} className="text-xs text-ink-soft">
+                                {replyAction?.hint ??
+                                  'You can send your draft once the current reply finishes.'}
+                                {replyAction &&
+                                  hasDisabledActions &&
+                                  ' Your organization has disabled some actions.'}
+                              </p>
+                            </div>
+                          </>
                         )}
                       </div>
                       <div className="border-t border-line pt-4">

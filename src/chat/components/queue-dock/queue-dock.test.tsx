@@ -278,4 +278,48 @@ describe('QueueDock chain', () => {
     setup({ items: [], chain: chain({ phase: 'running', total: 3 }) })
     expect(screen.getByRole('status')).toHaveTextContent('3 of 3')
   })
+
+  describe('simple', () => {
+    const simple = (props: Partial<QueueDockProps> = {}) =>
+      setup({ queueStyle: 'simple', onPull: vi.fn(), ...props })
+
+    it('is an Up next strip with a count and the one hint', () => {
+      simple()
+      expect(screen.getByRole('status')).toHaveTextContent('Up next')
+      expect(screen.getByRole('status')).toHaveTextContent('2')
+      expect(screen.getByText('Click a message to edit it')).toBeInTheDocument()
+    })
+
+    it('leaves out pause, minimize, clear all and the draft preview', () => {
+      simple({ draft: 'Something I am typing' })
+      for (const name of [/pause/i, /minimize/i, /clear all/i]) {
+        expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+      }
+      expect(screen.queryByText('Something I am typing')).not.toBeInTheDocument()
+    })
+
+    it('says Stopped and offers Clear and Send them when held', async () => {
+      const { onClear, onResume } = simple({ held: true })
+      expect(screen.getByRole('status')).toHaveTextContent('Stopped')
+      expect(screen.getByRole('status')).toHaveTextContent('waiting')
+      expect(screen.queryByText('Click a message to edit it')).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
+      expect(onClear).toHaveBeenCalledTimes(1)
+      await userEvent.click(screen.getByRole('button', { name: 'Send them' }))
+      expect(onResume).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows three rows, then counts the rest', () => {
+      simple({ items: msgs(5) })
+      expect(rows()).toHaveLength(3)
+      expect(screen.getByRole('button', { name: '2 more queued' })).toBeInTheDocument()
+    })
+
+    it('takes a click on a message to onPull', async () => {
+      const onPull = vi.fn()
+      simple({ onPull })
+      await userEvent.click(screen.getByText('Question 2'))
+      expect(onPull).toHaveBeenCalledWith(2)
+    })
+  })
 })

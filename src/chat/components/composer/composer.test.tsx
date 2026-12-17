@@ -87,6 +87,18 @@ describe('Composer writing and sending', () => {
     expect(onDraftChange).toHaveBeenLastCalledWith('')
   })
 
+  it('takes text put in from outside once per request, keeping what was typed', async () => {
+    const view = setup({ insert: { id: 1, text: 'pulled back' } })
+    expect(box()).toHaveValue('')
+    view.rerender(<Composer docked onSubmit={() => {}} insert={{ id: 1, text: 'pulled back' }} />)
+    expect(box()).toHaveValue('')
+    view.rerender(<Composer docked onSubmit={() => {}} insert={{ id: 2, text: 'pulled back' }} />)
+    expect(box()).toHaveValue('pulled back')
+    await userEvent.type(box(), '!')
+    view.rerender(<Composer docked onSubmit={() => {}} insert={{ id: 3, text: 'and more' }} />)
+    expect(box()).toHaveValue('pulled back!\nand more')
+  })
+
   it('hands an up-arrow on an empty box to the host, but not on a written one', async () => {
     const onArrowUp = vi.fn()
     setup({ onArrowUp })

@@ -1,3 +1,4 @@
+import type { QueueStyle } from '../../../lib/settings/queue-style'
 import type { ChainControls, QueueMove, QueuedMessage } from '../../engine/types'
 
 export type QueueDockProps = {
@@ -20,12 +21,23 @@ export type QueueDockProps = {
   onEditing?: (id: number | null) => void
   onMove: (id: number, to: QueueMove) => void
   onRemove: (id: number) => void
+  /** Simple only: the reader clicked a message, so put its text back in the
+   *  composer (and take it out of the queue). Given, it replaces the in-place
+   *  editor. */
+  onPull?: (id: number) => void
   onHold: () => void
   onResume: () => void
   onClear: () => void
   /** The chain being built or run. Building, the dock shows even when empty —
    *  it is where the questions go — and offers Run in place of Pause. */
   chain?: ChainControls
+  /**
+   * `'advanced'` (the default) is the full dock. `'simple'` is the Up next
+   * strip: queue, remove, click a message to edit it, and after Stop only Clear
+   * or Send them. It has no reordering, pause, minimize, send now, draft
+   * preview or chains, so leave `chain` out with it.
+   */
+  queueStyle?: QueueStyle
 }
 
 /** Lets the composer hand focus to the queue (Up arrow on an empty draft). */
@@ -43,6 +55,9 @@ export type QueueRowProps = {
   busy: boolean
   /** Part of a queue still being built: nothing runs until it is started. */
   planning?: boolean
+  /** The simple strip: no send now, drag handle or menu, and a remove button on
+   *  every row, the first included. */
+  simple?: boolean
   /** Compact density shows no inline actions — everything is in the menu. */
   compact: boolean
   /** Folded dock: one line, no controls but the menu. */
@@ -52,6 +67,9 @@ export type QueueRowProps = {
   onEditing?: (id: number | null) => void
   onMove: (id: number, to: QueueMove) => void
   onRemove: (id: number) => void
+  /** Simple only: click a message to take it back into the composer. Given,
+   *  it replaces the in-place editor. */
+  onPull?: (id: number) => void
   /** Move focus to the row above or below — arrow keys walk the queue. */
   onFocusSibling: (from: number, delta: -1 | 1) => void
   registerRef: (id: number, el: HTMLLIElement | null) => void

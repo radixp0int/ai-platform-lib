@@ -51,6 +51,13 @@ export type ComposerProps = {
    *  it will land. Omitted, nothing watches the draft. */
   onDraftChange?: (text: string) => void
   /**
+   * Put text in the box from outside: a queued message pulled back to be
+   * edited. Give a new `id` each time (a counter); the text goes in when the id
+   * changes. An empty box takes it as is, and one with a draft keeps the draft
+   * and adds the text on a new line, so nothing typed is lost.
+   */
+  insert?: { id: number; text: string }
+  /**
    * The assistant typing a suggested question into the empty box, from
    * `useGhostPrompt`. Shown in place of the placeholder while the draft is
    * empty; once the whole question is there, Tab or → puts it in the draft.

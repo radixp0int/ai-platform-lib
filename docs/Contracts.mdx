@@ -107,6 +107,32 @@ and removes the message if it is empty. Cancel keeps the saved text. Both
 let automatic sending resume when the queue is ready. Without the editing
 callback, automatic sending can use the saved text during an edit.
 
+## The queue's style — `features.queue`
+
+`Conversation` and `QueuedComposer` take `features={{ queue }}`:
+
+| `queue`                           | What the reader gets                                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `'advanced'`, `true`, or left out | The full dock: edit in place, drag to reorder, send one now, pause, clear all, minimize, and chains.      |
+| `'simple'`                        | An **Up next** strip: Enter queues, ✕ removes, and clicking a message takes it back into the box to edit. |
+| `false`                           | No queue. While an answer runs the box only offers Stop, and the draft waits.                             |
+
+Simple has no reordering, pause, send now, draft preview or chains, and
+`chain` is ignored with it. Stop holds the queue as it does in the full dock;
+the strip turns amber, says **Stopped** with the count, and offers **Clear** and
+**Send them** (which resumes, first message first). Clicking a message removes
+it from the queue and puts its text in the composer; if the box already holds a
+draft, the text goes on a new line after it, so nothing typed is lost.
+Cmd/Ctrl+Enter still sends now.
+
+The style is the host's setting. A host that fixes it passes the value; one
+that lets the viewer choose keeps the choice (the demo uses `QueueStylePicker`,
+`QUEUE_STYLES` and `QUEUE_STYLE_KEY`) and passes `queue ? style : false`. Start
+a basic role on `'simple'` and everyone else on `'advanced'`. A standalone
+`QueueDock` takes `queueStyle` and, for Simple, `onPull(id)` in place of the
+editor; `QueuedComposer` wires that to the box for you. **Chat / Components /
+QueueDock → Simple**, **Simple stopped** and **Simple long**.
+
 ---
 
 ## `Message` — one turn, as the transcript records it
