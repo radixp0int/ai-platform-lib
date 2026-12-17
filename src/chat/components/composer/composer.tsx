@@ -68,6 +68,7 @@ export function Composer({
   typeaheadPool,
   typeaheadStorageKey,
   onDraftChange,
+  insert,
   ghostPrompt,
   leading,
   tools,
@@ -108,6 +109,16 @@ export function Composer({
     setValue(text)
     textareaRef.current?.focus()
   }
+
+  // A request from outside to put text in the box. The id it arrives with is
+  // remembered, so a re-render with the same request does not add it twice.
+  const inserted = useRef(insert?.id)
+  useEffect(() => {
+    if (!insert || insert.id === inserted.current) return
+    inserted.current = insert.id
+    setValue((v) => (v.trim() ? `${v}\n${insert.text}` : insert.text))
+    textareaRef.current?.focus()
+  }, [insert, textareaRef])
 
   const typeahead = useTypeahead({
     value,

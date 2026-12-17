@@ -12,6 +12,7 @@ import {
   useContentWidth,
   type ContentWidth,
 } from '../../lib/settings/content-width'
+import { QUEUE_STYLES, QUEUE_STYLE_KEY, type QueueStyle } from '../../lib/settings/queue-style'
 import {
   CONVERSATION_MAP_STYLES,
   CONVERSATION_MAP_STYLE_KEY,
@@ -36,7 +37,6 @@ import { THEME_MODE_KEY } from '../../primitives/theme-toggle'
 export type DemoFeatureId =
   | 'suggestions'
   | 'queue'
-  | 'queueBuilder'
   | 'thinking'
   | 'tools'
   | 'sources'
@@ -87,12 +87,6 @@ export const DEMO_CATALOGUE: FeatureCatalogue<DemoFeatureId> = [
         id: 'queue',
         label: 'Send follow-ups during a reply',
         hint: 'Queue a message or send it while the current reply is running.',
-      },
-      {
-        id: 'queueBuilder',
-        label: 'Queue builder',
-        hint: 'Show a Queue button to build a sequence before running it.',
-        defaultOn: false,
       },
     ],
   },
@@ -226,6 +220,10 @@ const REPLY_SEND_ACTIONS = [
   },
 ] as const
 
+/** Advanced for everyone; a host with a basic role starts that role on Simple
+ *  by passing `defaultQueueStyle` to `useDemoFeatureState`. */
+const DEFAULT_QUEUE_STYLE: QueueStyle = 'advanced'
+
 export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
   conversationExport: ReturnType<typeof useExportSettings>
   highlight: string
@@ -253,6 +251,9 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
   replySendAction?: ReplySendAction
   disabledReplySendActions?: readonly ReplySendAction[]
   setReplySendAction: (action: ReplySendAction) => void
+  /** The queue's look once Queueing and steering is on: full dock or strip. */
+  queueStyle: QueueStyle
+  setQueueStyle: (style: QueueStyle) => void
 }
 
 /** Owns the settings state and its persistence. Called once, by the app shell
@@ -263,9 +264,12 @@ export function useDemoFeatureState(
   {
     canSteer,
     disabledReplySendActions,
+    defaultQueueStyle = DEFAULT_QUEUE_STYLE,
   }: {
     canSteer?: boolean
     disabledReplySendActions?: readonly ReplySendAction[]
+    /** What the queue style is until the viewer picks one. */
+    defaultQueueStyle?: QueueStyle
   } = {},
 ): DemoFeaturesValue {
   const conversationExport = useExportSettings(exports, tenantId)
@@ -306,6 +310,12 @@ export function useDemoFeatureState(
     return option ? [{ ...action, disabled: option.disabled }] : []
   })
 
+  const [queueStyle, setQueueStyle] = useStoredChoice<QueueStyle>({
+    options: QUEUE_STYLES.map(({ value }) => ({ id: value })),
+    fallback: defaultQueueStyle,
+    storageKey: QUEUE_STYLE_KEY,
+  })
+
   // On <html>, next to dark/light: `body` paints var(--canvas), which resolves
   // at :root. index.html applies the same stored value before first paint so
   // a reload does not flash the default palette.
@@ -324,6 +334,7 @@ export function useDemoFeatureState(
       features.reset()
       setMapStyle(DEFAULT_MAP_STYLE)
       setReplySendAction(DEFAULT_REPLY_SEND_ACTION)
+      setQueueStyle(defaultQueueStyle)
     },
     mapStyle,
     setMapStyle,
@@ -331,6 +342,8 @@ export function useDemoFeatureState(
     replySendAction,
     disabledReplySendActions,
     setReplySendAction,
+    queueStyle,
+    setQueueStyle,
     palette,
     setPalette,
     highlight,

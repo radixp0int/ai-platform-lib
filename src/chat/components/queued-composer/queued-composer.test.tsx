@@ -37,6 +37,8 @@ function props(over: Partial<QueuedComposerProps> = {}): QueuedComposerProps {
 const box = () => screen.getByRole('textbox')
 const dock = () => screen.queryByRole('list', { name: 'Queued messages' })
 const queueButton = () => screen.queryByRole('button', { name: /queue/i })
+/** The chain button, by its own name: a queue's rows have "queued" in theirs. */
+const chainButton = () => screen.queryByRole('button', { name: 'Queue a question' })
 const sparkle = () => screen.queryByRole('button', { name: /suggested questions/i })
 
 describe('QueuedComposer', () => {
@@ -84,21 +86,69 @@ describe('QueuedComposer', () => {
     expect(screen.getByText('4th · on Enter')).toBeInTheDocument()
   })
 
-  it('hides the builder in simple queuing', () => {
-    render(<QueuedComposer {...props()} />)
-    expect(queueButton()).not.toBeInTheDocument()
+  it('shows the Queue button with the advanced queue, and not with the simple one', () => {
+    const { unmount } = render(<QueuedComposer {...props()} />)
+    expect(chainButton()).toBeInTheDocument()
+    unmount()
+    render(<QueuedComposer {...props({ features: { queue: 'simple' } })} />)
+    expect(chainButton()).not.toBeInTheDocument()
   })
 
   it('offers no chain when the queue is switched off', () => {
-    render(<QueuedComposer {...props({ features: { queue: false, queueBuilder: true } })} />)
+    render(<QueuedComposer {...props({ features: { queue: false } })} />)
     expect(queueButton()).not.toBeInTheDocument()
     expect(sparkle()).toBeInTheDocument()
   })
 
   it('offers no sparkle menu when suggestions are switched off', () => {
-    render(<QueuedComposer {...props({ features: { suggestions: false, queueBuilder: true } })} />)
+    render(<QueuedComposer {...props({ features: { suggestions: false } })} />)
     expect(sparkle()).not.toBeInTheDocument()
     expect(queueButton()).toBeInTheDocument()
+  })
+
+  it('is the full dock for true and for a queue style left out', () => {
+    for (const features of [{ queue: true as const }, { queue: 'advanced' as const }, {}]) {
+      const { unmount } = render(<QueuedComposer {...props({ queue, features })} />)
+      expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+      expect(chainButton()).toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  describe('with the simple queue', () => {
+    const simple = (over: Partial<QueuedComposerProps> = {}) =>
+      props({ busy: true, queue, features: { queue: 'simple' }, ...over })
+
+    it('draws the Up next strip, with no pause, clear all or chain button', () => {
+      render(<QueuedComposer {...simple()} />)
+      expect(screen.getByRole('status')).toHaveTextContent('Up next')
+      expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /clear all/i })).not.toBeInTheDocument()
+      expect(chainButton()).not.toBeInTheDocument()
+    })
+
+    it('puts a clicked message back in the box and takes it out of the queue', async () => {
+      const given = simple()
+      render(<QueuedComposer {...given} />)
+      await userEvent.click(screen.getByText(queue[1].text))
+      expect(given.onRemoveQueued).toHaveBeenCalledWith(queue[1].id)
+      expect(box()).toHaveValue(queue[1].text)
+    })
+
+    it('keeps what was typed when a message is pulled back, adding it on a new line', async () => {
+      render(<QueuedComposer {...simple()} />)
+      await userEvent.type(box(), 'half a thought')
+      await userEvent.click(screen.getByText(queue[0].text))
+      expect(box()).toHaveValue(`half a thought\n${queue[0].text}`)
+    })
+
+    it('removes a message with its ✕', async () => {
+      const given = simple()
+      render(<QueuedComposer {...given} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Remove queued message 3' }))
+      expect(given.onRemoveQueued).toHaveBeenCalledWith(queue[2].id)
+      expect(box()).toHaveValue('')
+    })
   })
 
   it('stands alone before the first message: no queue, chain or sparkle menu', () => {

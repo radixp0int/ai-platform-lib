@@ -49,4 +49,28 @@ test.describe('QueueDock', () => {
     await expect(page.getByRole('button', { name: 'Run queue' })).toBeDisabled()
     await expect(page.getByRole('status')).toContainText('Nothing runs until you start it')
   })
+
+  test('simple is an Up next strip: remove, or click to edit, and nothing else', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-queuedock--simple')
+    await expect(page.getByRole('status')).toContainText('Up next')
+    await expect(page.getByText('Click a message to edit it')).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Pause/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /clear all/i })).toHaveCount(0)
+    await expect(page.getByTitle('Drag to reorder')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Remove queued message 1' }).click()
+    await expect(
+      page.getByRole('list', { name: 'Queued messages' }).getByRole('listitem'),
+    ).toHaveCount(2)
+  })
+
+  test('simple, stopped, says so and offers Clear and Send them', async ({ story, page }) => {
+    await story.open('chat-components-queuedock--simple-stopped')
+    await expect(page.getByRole('status')).toContainText('Stopped')
+    await expect(page.getByRole('button', { name: 'Clear', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Send them' }).click()
+    await expect(page.getByRole('status')).toContainText('Up next')
+  })
 })

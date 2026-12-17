@@ -52,6 +52,12 @@ function Host({ chainPhase, ...props }: Partial<QueueDockProps> & { chainPhase?:
       }
       onMove={(id, to) => setItems((i) => move(i, id, to))}
       onRemove={(id) => setItems((i) => i.filter((x) => x.id !== id))}
+      // Standing in for the composer: the host puts the text back in its box.
+      onPull={
+        props.queueStyle === 'simple'
+          ? (id) => setItems((i) => i.filter((x) => x.id !== id))
+          : undefined
+      }
       onHold={() => setHeld(true)}
       onResume={() => setHeld(false)}
       onClear={() => setItems([])}
@@ -95,6 +101,26 @@ export const Queued: Story = { render: () => <Host /> }
 
 /** Paused: nothing dispatches until Resume — the one filled way out. */
 export const Held: Story = { render: () => <Host held /> }
+
+/** `queueStyle="simple"`: the Up next strip. Remove a message, or click it to take it back to the composer. */
+export const Simple: Story = { render: () => <Host queueStyle="simple" /> }
+
+/** Simple, after Stop: the strip turns amber and offers Clear or Send them. */
+export const SimpleStopped: Story = { render: () => <Host queueStyle="simple" held /> }
+
+/** Simple shows three rows, then counts the rest. */
+export const SimpleLong: Story = {
+  render: () => (
+    <Host
+      queueStyle="simple"
+      items={[
+        ...initialQueue,
+        { id: 104, text: 'Which regions are affected?' },
+        { id: 105, text: 'Is there a workaround for the weekend?' },
+      ]}
+    />
+  ),
+}
 
 export const Single: Story = { render: () => <Host items={initialQueue.slice(0, 1)} /> }
 

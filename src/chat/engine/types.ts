@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { QueueStyle } from '../../lib/settings/queue-style'
 
 /** One tool call made by the assistant while producing a response. */
 export type ToolCall = {
@@ -173,10 +174,14 @@ export type ReplySendAction = 'queue' | 'steer' | 'stop-and-send'
 export type ComposerFeatures = {
   /** The sparkle drop-up of today's suggestions, and suggest-as-you-type. */
   suggestions?: boolean
-  /** Accept follow-up messages while an answer runs. */
-  queue?: boolean
-  /** Show the control for building a sequence. Defaults to off. */
-  queueBuilder?: boolean
+  /**
+   * Accept follow-up messages while an answer runs. `'advanced'` (or `true`, or
+   * leaving it out) is the full dock with reordering, pause and the Queue
+   * button for planning a sequence; `'simple'` is the Up next strip, with none
+   * of those. `false` is no queue: the box only offers Stop while an answer
+   * runs.
+   */
+  queue?: boolean | QueueStyle
   /** The action on Send and plain Enter during a reply. Defaults to queue. */
   replySendAction?: ReplySendAction
   /** Actions unavailable in the composer while a reply runs. */

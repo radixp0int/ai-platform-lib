@@ -10,7 +10,9 @@ import { SlidersIcon, UserIcon } from '../../primitives/icons'
 import { AnswerPreview } from './answer-preview'
 import { ContentWidthPicker } from './content-width-picker'
 import { ContentWidthToggle } from './content-width-toggle'
+import type { QueueStyle } from '../../lib/settings/queue-style'
 import { ConversationMapStylePicker } from './conversation-map-style-picker'
+import { QueueStylePicker } from './queue-style-picker'
 import { FeatureToggles } from './feature-toggles'
 import { HighlightPicker } from './highlight-picker'
 import { PalettePicker } from './palette-picker'
@@ -154,6 +156,18 @@ export const ContentWidthStory: Story = {
   render: function ContentWidthRender() {
     const [value, setValue] = useState<ContentWidth>('standard')
     return <ContentWidthPicker value={value} onChange={setValue} />
+  },
+}
+
+/**
+ * Advanced or Simple. Show it under the Queueing and steering switch, once the
+ * switch is on.
+ */
+export const QueueStyleStory: Story = {
+  name: 'Queue style',
+  render: function QueueStyleRender() {
+    const [value, setValue] = useState<QueueStyle>('simple')
+    return <QueueStylePicker value={value} onChange={setValue} />
   },
 }
 

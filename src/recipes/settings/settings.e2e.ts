@@ -179,6 +179,29 @@ test.describe('Recipes/Settings, Answer features', () => {
     await expect(styles.getByRole('radio', { name: 'Hover corner' })).toBeChecked()
   })
 
+  test('the queue style sits under Queueing and steering, and goes with its switch and Reset', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-settings--features')
+    const dialog = settings(page)
+    const queue = dialog.getByRole('switch', { name: /^Queueing and steering/ })
+    const styles = dialog.getByRole('radiogroup', { name: 'Queue style' })
+    await expect(queue).toBeChecked()
+    await expect(styles.getByRole('radio', { name: 'Advanced' })).toBeChecked()
+
+    await styles.getByRole('radio', { name: 'Simple' }).click()
+    await expect(styles.getByRole('radio', { name: 'Simple' })).toBeChecked()
+
+    await queue.click()
+    await expect(styles).toHaveCount(0)
+    await queue.click()
+    await expect(styles.getByRole('radio', { name: 'Simple' })).toBeChecked()
+
+    await dialog.getByRole('button', { name: 'Reset to defaults' }).click()
+    await expect(styles.getByRole('radio', { name: 'Advanced' })).toBeChecked()
+  })
+
   test('switching section swaps the pane and the reset', async ({ story, page }) => {
     await story.open('recipes-settings--default')
     const dialog = settings(page)

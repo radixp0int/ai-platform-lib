@@ -104,7 +104,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.24.1`       | before v1.24.2   | from **v1.24.1 to v1.24.2**         |
 | `package.json` says `1.24.2`       | before v1.24.3   | from **v1.24.2 to v1.24.3**         |
 | `package.json` says `1.24.3`       | before v1.25.0   | from **v1.24.3 to v1.25.0**         |
-| `package.json` says `1.25.0`       | v1.25.0 or later | **Since v1.25.0**                   |
+| `package.json` says `1.25.0`       | before v1.26.0   | from **v1.25.0 to v1.26.0**         |
+| `package.json` says `1.26.0`       | v1.26.0 or later | **Since v1.26.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -981,12 +982,44 @@ The legacy `onSubmit` flag remains supported. To enable live steering, provide
 `onSteer` or use `useChat(responder).steer` with a compatible responder. See
 **Docs / Configuration** for the responder contract.
 
-## Since v1.25.0
+## v1.25.0 to v1.26.0
+
+`features.queue` was a boolean and still accepts one; the new values are
+`'advanced'` (the same as `true`) and `'simple'`.
+
+- **The Queue builder switch is gone.** v1.25.0 hid the Queue button unless
+  `features.queueBuilder` was `true`. That prop is removed, along with the demo's
+  Queue builder switch and the `queueBuilder` feature id. The button now follows
+  the queue style: the Advanced style (what `queue: true` or leaving it out
+  gives) shows it, and Simple does not. If you set `queueBuilder: true`, delete
+  it. If you relied on the v1.25.0 default of no button, pass
+  `features={{ queue: 'simple' }}`; the widget's `useFeatures` hook can return
+  the same. A host that only ever wanted the button off should use Simple.
+
+- **The next message's second line is gone.** The queue row no longer prints
+  "Sends when this reply finishes", "Paused — this one is next", "Sending…" or
+  "Runs first when you start the queue" under the first message. A test that
+  looks for one of them should drop the check; the first row is one line, and
+  the text now has the `truncate` class (it had `line-clamp-2`). If you copied
+  `queue-row.tsx`, take the new file.
+- **To offer the Simple queue**, pass `features={{ queue: 'simple' }}` to
+  `Conversation` or `QueuedComposer`. Copy `queue-dock`, `queued-composer`,
+  `composer` (it gained `insert`) and `lib/settings/queue-style.ts`. For a
+  Settings choice, copy `components/settings/queue-style-picker` and its type
+  in `types.ts`, keep the choice with `useStoredChoice` and
+  `QUEUE_STYLE_KEY`, and pass `queue ? style : false`. The demo's wiring is in
+  `recipes/settings` and `recipes/chat/chat-page.tsx`.
+- **`useDemoFeatureState`** returns `queueStyle` and `setQueueStyle`, and takes
+  an optional third argument, `defaultQueueStyle`.
+- **Add the picker's words** to a localized Settings dialog: `copy` takes
+  `queueStyleDescription` and `queueStyles`.
+
+## Since v1.26.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.25.0**. At a release, give that section the
+code does, add it under **Since v1.26.0**. At a release, give that section the
 version it led to and start a new one.

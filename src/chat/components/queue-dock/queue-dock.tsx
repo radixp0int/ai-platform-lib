@@ -56,10 +56,13 @@ export function QueueDock({
   onHold,
   onResume,
   onClear,
+  onPull,
   chain,
+  queueStyle = 'advanced',
   ref,
 }: QueueDockProps & { ref?: Ref<QueueDockHandle> }) {
   const compact = useUiSize() === 'compact'
+  const simple = queueStyle === 'simple'
   // Collapsed is this session's business: nothing about the queue outlives a
   // reload, so neither does the way it was folded.
   const [minimized, setMinimized] = useState(false)
@@ -115,8 +118,9 @@ export function QueueDock({
   const hidden = items.length - shown.length
   // Folded, the dock is a glance at what runs next; a preview of something
   // not written yet is not that, so the ghost row waits until it is open.
-  const ghost = minimized ? '' : draft.trim()
-  const label = compact ? 'In queue' : 'In the queue'
+  // The simple strip has no preview row: it is the short list, nothing more.
+  const ghost = minimized || simple ? '' : draft.trim()
+  const label = simple ? 'Up next' : compact ? 'In queue' : 'In the queue'
   // Building a queue is a pause, but not one the reader has to be warned
   // about: it looks like a draft, not like something stuck.
   const caution = held && !planning
@@ -162,7 +166,7 @@ export function QueueDock({
                 )}
               </span>
               <span className="text-xs font-bold text-ink-strong">
-                {caution ? 'Paused' : running ? 'Running' : label}
+                {caution ? (simple ? 'Stopped' : 'Paused') : running ? 'Running' : label}
               </span>
               {running ? (
                 <>
@@ -196,7 +200,7 @@ export function QueueDock({
               )}
               {caution && (
                 <span className={`truncate text-label text-ink-soft ${compact ? 'sr-only' : ''}`}>
-                  Nothing sends until you resume
+                  {simple ? 'waiting' : 'Nothing sends until you resume'}
                 </span>
               )}
             </>
@@ -205,54 +209,80 @@ export function QueueDock({
 
         <span className="flex-1" />
 
-        {/* Paused, the way out is the only filled thing in the dock: a queue
-            that has stopped should say so and offer one obvious exit. */}
-        {planning ? null : held ? (
-          <HeaderButton
-            icon={<PlayIcon width={12} height={12} />}
-            label="Resume"
-            title="Resume sending — the queue picks up where it stopped"
-            onClick={onResume}
-            filled
-            iconOnly={compact}
-          />
-        ) : (
-          <HeaderButton
-            icon={<PauseIcon width={12} height={12} />}
-            label="Pause"
-            title="Pause sending — the queue waits until you press Resume"
-            onClick={onHold}
-            iconOnly={compact}
-          />
+        {/* Simple: while it runs, the one hint the strip carries; after Stop, the
+            two ways out and nothing else. The advanced controls below are what
+            this style leaves out. */}
+        {simple && !held && (
+          <span className={`truncate text-label text-ink-soft ${compact ? 'sr-only' : ''}`}>
+            Click a message to edit it
+          </span>
+        )}
+        {simple && held && (
+          <>
+            <HeaderButton label="Clear" title="Remove every queued message" onClick={onClear} />
+            <HeaderButton
+              icon={<PlayIcon width={12} height={12} />}
+              label="Send them"
+              title="Send the queue again, starting with the first message"
+              onClick={onResume}
+              filled
+              iconOnly={compact}
+            />
+          </>
         )}
 
-        {items.length > 0 && (
-          <HeaderButton
-            icon={<TrashIcon width={12} height={12} />}
-            label="Clear all"
-            title="Remove every queued message"
-            onClick={onClear}
-            iconOnly={compact}
-          />
-        )}
+        {!simple && (
+          <>
+            {/* Paused, the way out is the only filled thing in the dock: a queue
+                that has stopped should say so and offer one obvious exit. */}
+            {planning ? null : held ? (
+              <HeaderButton
+                icon={<PlayIcon width={12} height={12} />}
+                label="Resume"
+                title="Resume sending — the queue picks up where it stopped"
+                onClick={onResume}
+                filled
+                iconOnly={compact}
+              />
+            ) : (
+              <HeaderButton
+                icon={<PauseIcon width={12} height={12} />}
+                label="Pause"
+                title="Pause sending — the queue waits until you press Resume"
+                onClick={onHold}
+                iconOnly={compact}
+              />
+            )}
 
-        {/* Beside Clear, and the last control in the row: the one that changes
-            how much room the dock takes rather than what is in it. */}
-        <IconButton
-          size="sm"
-          shape="rounded"
-          onClick={() => setMinimized((m) => !m)}
-          aria-expanded={!minimized}
-          aria-controls={listId}
-          aria-label={minimized ? 'Expand the queue' : 'Minimize the next message'}
-          title={minimized ? 'Expand' : 'Minimize'}
-        >
-          {minimized ? (
-            <ExpandVerticalIcon width={13} height={13} />
-          ) : (
-            <CollapseVerticalIcon width={13} height={13} />
-          )}
-        </IconButton>
+            {items.length > 0 && (
+              <HeaderButton
+                icon={<TrashIcon width={12} height={12} />}
+                label="Clear all"
+                title="Remove every queued message"
+                onClick={onClear}
+                iconOnly={compact}
+              />
+            )}
+
+            {/* Beside Clear, and the last control in the row: the one that changes
+                how much room the dock takes rather than what is in it. */}
+            <IconButton
+              size="sm"
+              shape="rounded"
+              onClick={() => setMinimized((m) => !m)}
+              aria-expanded={!minimized}
+              aria-controls={listId}
+              aria-label={minimized ? 'Expand the queue' : 'Minimize the next message'}
+              title={minimized ? 'Expand' : 'Minimize'}
+            >
+              {minimized ? (
+                <ExpandVerticalIcon width={13} height={13} />
+              ) : (
+                <CollapseVerticalIcon width={13} height={13} />
+              )}
+            </IconButton>
+          </>
+        )}
 
         {planning && chain && (
           <>
@@ -304,6 +334,7 @@ export function QueueDock({
             held={caution}
             busy={busy}
             planning={planning}
+            simple={simple}
             compact={compact}
             minimized={minimized}
             onSendNow={onSendNow}
@@ -311,6 +342,7 @@ export function QueueDock({
             onEditing={onEditing}
             onMove={onMove}
             onRemove={onRemove}
+            onPull={onPull}
             onFocusSibling={focusSibling}
             registerRef={registerRef}
           />
@@ -362,7 +394,7 @@ function HeaderButton({
   filled = false,
   iconOnly = false,
 }: {
-  icon: ReactNode
+  icon?: ReactNode
   label: string
   title?: string
   onClick: () => void

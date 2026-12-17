@@ -88,6 +88,35 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.26.0 — 2026-12-17
+
+- **Two queue styles: Advanced and Simple.** `features.queue` on `Conversation`
+  and `QueuedComposer` now takes `'advanced'`, `'simple'` or `false`, and
+  `true` (or leaving it out) is still the full dock. **Simple** is an
+  **Up next** strip: Enter queues, ✕ removes, and clicking a message takes it
+  back into the box to edit. It has no reordering, pause, send now, draft
+  preview or chains. After Stop the strip turns amber, says **Stopped** with
+  the count, and offers **Clear** or **Send them**.
+- **A Queue style row in Settings.** Under Queueing and steering, once it is on:
+  two pictures, Advanced and Simple, kept on the device like the map's style
+  (`QueueStylePicker`, `QUEUE_STYLES`, `QUEUE_STYLE_KEY`, `QueueStyle`). The
+  demo starts everyone on Advanced; `useDemoFeatureState` takes
+  `defaultQueueStyle`, so a host with a basic role can start that role on
+  Simple. **Reset to defaults** puts it back.
+- **The Queue button follows the style; the Queue builder switch is gone.**
+  v1.25.0 hid the Queue button behind `features.queueBuilder` and a Queue
+  builder switch in Settings. Both are removed. Advanced shows the button
+  (planning a sequence is part of it) and Simple does not, so the choice is one
+  setting instead of two.
+- **The next message's second line is gone.** "Sends when this reply finishes",
+  "Paused — this one is next", "Sending…" and "Runs first when you start the
+  queue" no longer appear under the first row. The amber edge and the dock's
+  header already say it, and every row is now one line.
+- **`Composer` takes `insert`.** `{ id, text }` puts text in the box from
+  outside; give a new `id` each time. An empty box takes it as is, and a box
+  with a draft keeps it and adds the text on a new line. The simple queue uses
+  it to take a message back.
+
 ## v1.25.0 — 2026-12-17
 
 - **Composer defaults.** Choose **Default while replying** in Chat Settings to

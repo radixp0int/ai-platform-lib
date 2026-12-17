@@ -270,14 +270,19 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(avatar(page)).toBeFocused()
   })
 
-  test('simple queuing uses the saved send default without a queue builder button', async ({
+  test('the saved send default is used, and the Queue button follows the queue style', async ({
     story,
     page,
   }) => {
     await story.open('recipes-chat--conversation')
     const builder = page.getByRole('button', { name: 'Queue a question' })
-    await expect(builder).toHaveCount(0)
+    // Advanced is the demo's default, and it has the button.
+    await expect(builder).toBeVisible()
     await openFeatures(page)
+    await dialog(page)
+      .getByRole('radiogroup', { name: 'Queue style' })
+      .getByRole('radio', { name: 'Simple' })
+      .click()
     const choice = dialog(page).getByRole('combobox', { name: 'Default while replying' })
     await expect(choice).toHaveText('Queue')
     await choice.click()
@@ -304,7 +309,8 @@ test.describe('Recipes/Chat, chat settings', () => {
 
     await openFeatures(page)
     await dialog(page)
-      .getByRole('switch', { name: /^Queue builder/ })
+      .getByRole('radiogroup', { name: 'Queue style' })
+      .getByRole('radio', { name: 'Advanced' })
       .click()
     await dialog(page).getByRole('button', { name: 'Done' }).click()
     await expect(builder).toBeVisible()

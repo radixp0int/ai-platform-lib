@@ -8,6 +8,7 @@ import {
   PencilIcon,
   SendIcon,
   TrashIcon,
+  XIcon,
 } from '../../../../primitives/icons'
 import { IconButton } from '../../../../primitives/icon-button'
 import { keyLabels } from '../../../../lib/keyLabels'
@@ -27,6 +28,7 @@ export function QueueRow({
   next,
   held,
   planning = false,
+  simple = false,
   busy,
   compact,
   minimized,
@@ -35,6 +37,7 @@ export function QueueRow({
   onEditing,
   onMove,
   onRemove,
+  onPull,
   onFocusSibling,
   registerRef,
 }: QueueRowProps) {
@@ -89,6 +92,12 @@ export function QueueRow({
   }, [item.text, editing])
 
   const startEdit = () => {
+    // Simple edits in the composer: the message goes back to the box and out of
+    // the queue, and sending it queues it again.
+    if (simple && onPull) {
+      onPull(item.id)
+      return
+    }
     setDraft(item.text)
     setEditing(true)
     setMenuOpen(false)
@@ -162,10 +171,6 @@ export function QueueRow({
     )
   }
 
-  // The next-up row earns its second line; everything else stays one line so
-  // the dock's height is a function of the queue, not of what people wrote.
-  const expanded = next && !minimized && !compact
-
   return (
     <li
       ref={(el) => {
@@ -174,15 +179,16 @@ export function QueueRow({
       }}
       tabIndex={0}
       aria-label={`Queued message ${index + 1} of ${total}: ${item.text}`}
-      aria-keyshortcuts="Enter Backspace Alt+ArrowUp Alt+ArrowDown"
+      aria-keyshortcuts={simple ? 'Enter Backspace' : 'Enter Backspace Alt+ArrowUp Alt+ArrowDown'}
       onDragOver={(e) => {
-        if (!e.dataTransfer.types.includes('text/queued-id')) return
+        if (simple || !e.dataTransfer.types.includes('text/queued-id')) return
         e.preventDefault()
         setDropping(true)
       }}
       onDragLeave={() => setDropping(false)}
       onDrop={(e) => {
         setDropping(false)
+        if (simple) return
         const dragged = Number(e.dataTransfer.getData('text/queued-id'))
         if (!dragged || dragged === item.id) return
         e.preventDefault()
@@ -202,15 +208,17 @@ export function QueueRow({
         } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
           e.preventDefault()
           const up = e.key === 'ArrowUp'
-          if (e.altKey) onMove(item.id, up ? 'up' : 'down')
-          else onFocusSibling(index, up ? -1 : 1)
+          // Simple has nothing to reorder with, so Alt+arrow does nothing there.
+          if (e.altKey) {
+            if (!simple) onMove(item.id, up ? 'up' : 'down')
+          } else onFocusSibling(index, up ? -1 : 1)
         } else if (e.key === 'Escape') {
           rowRef.current?.blur()
         }
       }}
-      className={`group/row relative flex gap-1.5 rounded-control outline-none transition-colors focus-visible:ring-3 focus-visible:ring-accent/25 ${
-        expanded ? 'items-start py-1.5' : 'items-center py-1'
-      } ${dropping ? 'bg-chip' : 'hover:bg-tint/5 focus-visible:bg-tint/5'}`}
+      className={`group/row relative flex items-center gap-1.5 rounded-control py-1 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-accent/25 ${
+        dropping ? 'bg-chip' : 'hover:bg-tint/5 focus-visible:bg-tint/5'
+      }`}
     >
       {/* The ember edge is the promise that this one runs next. */}
       <span
@@ -230,27 +238,16 @@ export function QueueRow({
           title="Click to edit"
           className={`cursor-text text-ui-small leading-snug hover:underline hover:decoration-ink-soft hover:decoration-dotted hover:underline-offset-3 ${
             next ? 'font-semibold text-ink-strong' : 'text-ink'
-          } ${expanded ? 'line-clamp-2' : 'truncate'}`}
+          } truncate`}
         >
           {item.text}
         </p>
-        {expanded && (
-          <span className="mt-0.5 block text-2xs font-bold tracking-wider text-marker uppercase">
-            {planning
-              ? 'Runs first when you start the queue'
-              : held
-                ? 'Paused — this one is next'
-                : busy
-                  ? 'Sends when this reply finishes'
-                  : 'Sending…'}
-          </span>
-        )}
       </div>
 
       {/* Inline actions are the full-width app's affordance. Compact gets the
           same actions one tap deeper, in the menu — at the widget's 440px a
           row of three buttons still leaves nothing for the message itself. */}
-      {!compact && !minimized && (
+      {!compact && !minimized && !simple && (
         <span
           className={`flex shrink-0 items-center gap-0.5 transition-opacity ${
             next
@@ -296,7 +293,7 @@ export function QueueRow({
           inline control compact density can afford. The row that runs next is
           the exception — a one-click remove has no business sitting beside
           Send now, so there it stays in the menu. */}
-      {!next && !minimized && (
+      {(simple || !next) && !minimized && (
         <IconButton
           size="sm"
           shape="rounded"
@@ -305,11 +302,11 @@ export function QueueRow({
           title={`Remove (${keyLabels.backspace})`}
           className="opacity-60 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 hover:text-danger-fg"
         >
-          <TrashIcon width={13} height={13} />
+          {simple ? <XIcon width={13} height={13} /> : <TrashIcon width={13} height={13} />}
         </IconButton>
       )}
 
-      {!minimized && (
+      {!minimized && !simple && (
         <div ref={menuRef} className="relative shrink-0">
           <IconButton
             ref={menuTriggerRef}
