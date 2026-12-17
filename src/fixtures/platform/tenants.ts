@@ -190,7 +190,27 @@ export const INITIAL_TENANTS: Tenant[] = [
   },
 ]
 
+// The tenants the demo, its stories and its browser tests name. A fork that
+// swaps in its own list changes these ids (and keeps the shapes described);
+// nothing else in the repo spells a tenant out.
+
+/** Where the demo opens: every space, and the full export policy. */
 export const DEFAULT_TENANT_ID = 'alderfinch-group'
+/** A smaller tenant: Chat only, and a limited export policy (PDF and copy). */
+export const LIMITED_TENANT_ID = 'alderfinch-retail'
+/** A third tenant, for "some other tenant": Chat and Workflows, and no export at all. */
+export const OTHER_TENANT_ID = 'harbor-street'
+
+/** A demo tenant's display name, for the stories and tests that name one. */
+export function tenantName(id: string): string {
+  const tenant = INITIAL_TENANTS.find((t) => t.id === id)
+  if (!tenant) throw new Error(`No demo tenant has the id "${id}"`)
+  return tenant.name
+}
+
+export const DEFAULT_TENANT_NAME = tenantName(DEFAULT_TENANT_ID)
+export const LIMITED_TENANT_NAME = tenantName(LIMITED_TENANT_ID)
+export const OTHER_TENANT_NAME = tenantName(OTHER_TENANT_ID)
 
 /** "Chat, Workflows" — the one-line summary under a tenant's name. */
 export function describeSpaces(spaces: SpaceId[]): string {

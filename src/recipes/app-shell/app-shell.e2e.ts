@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
+import { DEFAULT_TENANT_NAME } from '../../fixtures/platform/tenants'
 
 test.describe('App shell — the Finals 2.0 frame', () => {
   test('Home opens with its panel listing every area, Overview marked', async ({ story, page }) => {
@@ -59,7 +60,7 @@ test.describe('App shell — the Finals 2.0 frame', () => {
     await story.open('recipes-overview--default')
     const bar = page.getByRole('banner').first()
     const logo = (await bar.getByRole('link', { name: /go to Home/ }).boundingBox())!
-    const switcher = (await bar.getByRole('button', { name: /Alderfinch Group/ }).boundingBox())!
+    const switcher = (await bar.getByRole('button', { name: DEFAULT_TENANT_NAME }).boundingBox())!
     expect(switcher.x).toBeGreaterThan(logo.x + logo.width)
     expect(switcher.x).toBeLessThan(logo.x + logo.width + 60)
     await expect(bar.getByRole('navigation', { name: 'Favorite pages' })).toHaveCount(0)

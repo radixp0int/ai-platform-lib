@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
-import { APP_NAME } from '../../fixtures/platform/user'
+import { APP_NAME, DEMO_USER } from '../../fixtures/platform/user'
 
 const settings = (page: Page) => page.getByRole('dialog', { name: 'Settings' })
 
@@ -55,7 +55,7 @@ test.describe('Recipes/Settings, away from the chat page', () => {
     await expect(dialog.getByRole('switch')).toHaveCount(0)
     await expect(dialog.getByText('Saved on this device.', { exact: true })).toBeVisible()
     await dialog.getByRole('button', { name: 'Done' }).click()
-    await page.getByRole('button', { name: /John Ozzo/ }).click()
+    await page.getByRole('button', { name: DEMO_USER.name }).click()
     await expect(page.getByRole('menuitem', { name: /User settings/ })).toBeVisible()
     await expect(page.getByRole('menuitem', { name: /Feature toggles/ })).toHaveCount(0)
   })
@@ -79,7 +79,7 @@ test.describe('Recipes/Settings, Profile and look', () => {
   }) => {
     await story.open('recipes-settings--default')
     const dialog = settings(page)
-    await expect(dialog.getByText('Tenant User', { exact: true })).toBeVisible()
+    await expect(dialog.getByText(DEMO_USER.plan, { exact: true })).toBeVisible()
     await expect(dialog.getByRole('link', { name: /Manage account/ })).toBeVisible()
     await expect(dialog.getByRole('group', { name: 'Theme' })).toBeVisible()
     await expect(dialog.getByRole('radiogroup', { name: 'Palette' })).toBeVisible()

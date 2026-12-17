@@ -23,6 +23,7 @@ import { buildHomePanel, buildMenu } from '../../fixtures/platform/menu'
 import {
   DEFAULT_TENANT_ID,
   INITIAL_TENANTS,
+  LIMITED_TENANT_ID,
   SPACE_ORDER,
   describeSpaces,
   type SpaceId,
@@ -71,7 +72,7 @@ export type SpacePageProps = {
 /** The demo shows full, limited and disabled export policies across tenants. */
 function demoExports(id: string): TenantExportSettings {
   if (id === DEFAULT_TENANT_ID) return { policy: { enabled: true, formats: EXPORT_FORMATS } }
-  if (id === 'alderfinch-retail') return { policy: { enabled: true, formats: ['pdf', 'copy'] } }
+  if (id === LIMITED_TENANT_ID) return { policy: { enabled: true, formats: ['pdf', 'copy'] } }
   return { policy: { enabled: false, formats: [] } }
 }
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { EXPORT_FORMATS } from '../../chat/components/conversation-export'
 import type { ConversationExportPolicy } from '../../chat/components/conversation-export'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
+import { DEFAULT_TENANT_ID, LIMITED_TENANT_ID } from '../../fixtures/platform/tenants'
 import { SYNC_QUESTION } from '../../fixtures/platform/conversations'
 import { AppShell, type SpacePageProps } from '../app-shell/app-shell'
 import { ChatSpace } from './chat-space'
@@ -66,7 +66,7 @@ export const ExportAdmin: Story = { render: () => <ExportAdminDemo /> }
 
 /** A tenant that allows printing and copying, without diagnostics. */
 export const ExportLimited: Story = {
-  args: { initialPath: '/t/alderfinch-retail/chat/c/failed-syncs' },
+  args: { initialPath: `/t/${LIMITED_TENANT_ID}/chat/c/failed-syncs` },
 }
 
 /** Export and its user preferences disappear together. */

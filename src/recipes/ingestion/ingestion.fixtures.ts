@@ -1,6 +1,7 @@
 // The sources the Ingestion recipe lists: the rows of the Finals 2.0
 // Ingestion board, with their sync dates moved up to today.
 import { asOfToday } from '../../fixtures/as-of-today'
+import { DEMO_USER } from '../../fixtures/platform/user'
 
 export type SourceKind = 'upload' | 'api' | 'drive' | 'web'
 export type SourceStatus = 'indexed' | 'syncing' | 'failing' | 'queued'
@@ -46,11 +47,11 @@ export const ADDED_THIS_WEEK = 42
 
 const rows: [string, SourceKind, SourceStatus, number, string, string][] = [
   ['Pricing sheets API', 'api', 'failing', 86, 'Dana Whitfield', '2026-11-23'],
-  ['Policy manual v7', 'upload', 'indexed', 1, 'John Ozzo', '2026-11-20'],
+  ['Policy manual v7', 'upload', 'indexed', 1, DEMO_USER.name, '2026-11-20'],
   ['Vendor contracts', 'drive', 'syncing', 412, 'Priya Raman', '2026-11-24'],
   ['Support playbook', 'drive', 'indexed', 64, 'Marcus Webb', '2026-11-24'],
   ['Help centre articles', 'web', 'indexed', 238, 'Helen Park', '2026-11-22'],
-  ['Expense policy 2026', 'upload', 'indexed', 1, 'John Ozzo', '2026-11-18'],
+  ['Expense policy 2026', 'upload', 'indexed', 1, DEMO_USER.name, '2026-11-18'],
   ['Product catalogue feed', 'api', 'syncing', 157, 'Tomas Alvarez', '2026-11-24'],
   ['Security standards', 'drive', 'indexed', 39, 'Nia Coleman', '2026-11-21'],
   ['Release notes', 'web', 'queued', 0, 'Owen Fitzgerald', '2026-11-24'],

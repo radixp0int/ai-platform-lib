@@ -5,7 +5,7 @@
 // They belong to one tenant. Every other tenant has none, which is what the
 // empty states are for — the same three approvals turning up in every tenant
 // would be the fixture showing through.
-import type { Tenant } from './tenants'
+import { DEFAULT_TENANT_ID, type Tenant } from './tenants'
 
 export type Run = {
   id: string
@@ -58,9 +58,8 @@ const TASKS: Task[] = [
   { id: 'elevated-access', title: 'Approve elevated access', run: RUNS[1], stage: 'Compliance' },
 ]
 
-const OWNER = 'alderfinch-group'
-
-const owns = (tenant: Tenant) => tenant.id === OWNER && tenant.spaces.includes('workflows')
+const owns = (tenant: Tenant) =>
+  tenant.id === DEFAULT_TENANT_ID && tenant.spaces.includes('workflows')
 
 export const runsFor = (tenant: Tenant): Run[] => (owns(tenant) ? RUNS : [])
 

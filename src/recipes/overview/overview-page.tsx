@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Omnibox } from '../../components/omnibox'
 import { RecordList } from '../../components/record-list'
 import { SectionCard } from '../../components/section-card'
-import { APP_NAME, DEMO_USER } from '../../fixtures/platform/user'
+import { APP_NAME, DEMO_USER_FIRST_NAME } from '../../fixtures/platform/user'
 import { centredColumn, wideAsk } from '../../lib/columns'
 import { Button, ButtonLink } from '../../primitives/button'
 import { DownloadButton } from '../../primitives/download-button'
@@ -116,7 +116,6 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
   const showSummary = !['chat', 'ingestion', 'chatconfig', 'workflows', 'evaluations'].includes(
     current,
   )
-  const first = DEMO_USER.name.split(' ')[0]
   const masked = (value: string) => (hide ? HIDDEN : value)
 
   // Number keys open a section, as the Sections card says; never while typing.
@@ -191,7 +190,9 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
           <SectionLabel size="sm" tone="inherit" className="text-brand-200">
             Home
           </SectionLabel>
-          <h1 className="text-4xl leading-tight font-light tracking-tight">Where to, {first}?</h1>
+          <h1 className="text-4xl leading-tight font-light tracking-tight">
+            Where to, {DEMO_USER_FIRST_NAME}?
+          </h1>
           <Omnibox
             tone="inverse"
             label={`Ask ${APP_NAME}, or jump to a section`}

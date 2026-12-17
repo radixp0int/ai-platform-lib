@@ -7,6 +7,7 @@
  * Ages are stored as days and a clock time, not dates, so the list never goes
  * stale: "Yesterday" is always yesterday.
  */
+import { DEMO_USER_FIRST_NAME } from './user'
 
 /** A label a conversation can carry; the history page filters on them. */
 export type ConversationTag = 'draft' | 'flow' | 'shared' | 'flag'
@@ -61,7 +62,7 @@ The pricing sheets API has returned an authentication error since 04:10 on Nov 2
 /** The second answer: a draft note, as a quote. */
 export const OWNER_ANSWER = `Dana Whitfield owns the pricing sheets API. Here's a draft you can send her:
 
-> Hi Dana, the pricing sheets API has failed to sync since 04:10 on Nov 23 with an authentication error. Its 86 documents are still searchable but won't update until it reconnects. Could you renew the key in Ingestion when you have a moment? Thanks, John
+> Hi Dana, the pricing sheets API has failed to sync since 04:10 on Nov 23 with an authentication error. Its 86 documents are still searchable but won't update until it reconnects. Could you renew the key in Ingestion when you have a moment? Thanks, ${DEMO_USER_FIRST_NAME}
 
 Once Dana renews the key, the next sync picks up every change made since Nov 23, and answers that cite pricing sheets switch to the new figures.`
 

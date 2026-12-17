@@ -11,6 +11,7 @@ import { placeRun, type LogEntry, type RunGraph } from '../../../workflows/engin
 import type { RunDetail, WireStage, WireStep } from '../../../workflows/engine/wireProtocol'
 import type { RunRecord } from '../fixtures/runs'
 import { plural } from '../../../lib/plural'
+import { DEMO_USER } from '../../../fixtures/platform/user'
 
 /** The kit's stage states: done, the one the run is on, and those still to come. */
 export function stageStates(trace: RunTrace): WireStage['status'][] {
@@ -201,7 +202,7 @@ export function graphOf(run: RunRecord): { graph: RunGraph; statuses: StatusMap 
     variantId: run.workflowId,
     title: trace.workflow,
     header: { primary: run.subject, secondary: trace.workflow, tertiary: `Run ${trace.id}` },
-    actor: { initials: 'JO', name: 'You', role: '' },
+    actor: { initials: DEMO_USER.initials, name: 'You', role: '' },
     stages: stages.map((s) => ({ id: s.id, name: s.name, sub: s.sub, status: s.status })),
     steps: placed.steps,
     stepById: new Map(placed.steps.map((s) => [s.id, s])),

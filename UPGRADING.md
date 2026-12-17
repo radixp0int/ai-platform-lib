@@ -102,7 +102,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.23.x`       | before v1.24.0   | from **v1.23.x to v1.24.0**         |
 | `package.json` says `1.24.0`       | before v1.24.1   | from **v1.24.0 to v1.24.1**         |
 | `package.json` says `1.24.1`       | before v1.24.2   | from **v1.24.1 to v1.24.2**         |
-| `package.json` says `1.24.2`       | v1.24.2 or later | **Since v1.24.2**                   |
+| `package.json` says `1.24.2`       | before v1.24.3   | from **v1.24.2 to v1.24.3**         |
+| `package.json` says `1.24.3`       | v1.24.3 or later | **Since v1.24.3**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -931,12 +932,48 @@ copies the library's tests.
   version, or the tests keep looking for `Acme`. A test whose story supplies
   its own name, such as Footer or Top bar, needs no change.
 
-## Since v1.24.2
+## v1.24.2 to v1.24.3
+
+No exports or props changed, and the stored keys keep their values. This
+matters to a fork that renames the product, the demo tenants or the package, or
+that copies the library's tests. To rename each, change one place:
+
+- **The demo viewer.** `DEMO_USER` in `src/fixtures/platform/user.ts`, and
+  `DEMO_USER_FIRST_NAME` below it for the greetings ("Where to, John?"). The
+  ingestion sample data (`src/recipes/ingestion/ingestion.fixtures.ts`), the
+  workflow run page and its graph, the Chat and Overview greetings, and the
+  account menu, Chat, Overview, Settings and top bar tests and stories read
+  them. Before, they typed `John Ozzo`, `JO` or `John`.
+- **The demo tenants.** `DEFAULT_TENANT_ID`, `LIMITED_TENANT_ID` and
+  `OTHER_TENANT_ID` in `src/fixtures/platform/tenants.ts`, with their
+  `…_NAME` twins. Keep the shapes the ids stand for: the first has every space
+  and full export, the second is Chat only with a limited export policy, and
+  the third has no export. The app shell, the work fixtures, the recipe stories
+  and the Tenant switcher, Tenants, App shell, Overview and Chat export tests
+  read them. The Tenants recipe's current organisation takes its name from
+  `DEFAULT_TENANT_NAME`.
+- **Storage keys.** `STORAGE_PREFIX` in `src/lib/settings/storage-prefix.ts`
+  builds `acme-theme`, `acme-content-width`, `acme-brand-theme` and
+  `acme-conversation-map-style`. Changing it drops anyone's saved choices
+  under the old prefix. Change the three keys in `brand/head.html` to match;
+  `tests/head-script-keys.test.ts` fails until you do.
+- **The package name.** `name` in `package.json`. The "Show code" examples
+  (`.storybook/usage-code/generate.ts`) and their browser test read it. One
+  example still spells it: the `SAMPLE_CODE` string in
+  `src/components/article-preview/article-preview.stories.tsx`, which has to be
+  a plain string. `tests/usage-code.test.ts` names it if you forget.
+
+If you copied one of those files or tests earlier, take the new version, or the
+tests keep looking for the old names. Tests whose story supplies its own names
+(Page header, Record list, Link, Breadcrumbs and the like) need no change. The
+docs and README still say `ai-platform-lib` in their import examples.
+
+## Since v1.24.3
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.24.2**. At a release, give that section the
+code does, add it under **Since v1.24.3**. At a release, give that section the
 version it led to and start a new one.

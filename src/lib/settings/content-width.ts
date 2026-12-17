@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { StorageLike } from './safeStorage'
+import { STORAGE_PREFIX } from './storage-prefix'
 import { useStoredChoice } from './useStoredChoice'
 
 /** How much of the window a page's content uses. The menu is the same in both. */
@@ -15,7 +16,7 @@ export const CONTENT_WIDTHS: { value: ContentWidth; label: string; hint: string 
 ]
 
 /** Where the choice is kept. brand/head.html reads the same key before first paint. */
-export const CONTENT_WIDTH_KEY = 'acme-content-width'
+export const CONTENT_WIDTH_KEY = `${STORAGE_PREFIX}-content-width`
 
 export type UseContentWidthOptions = {
   /** Where the choice persists. Pass `CONTENT_WIDTH_KEY`, or a key of your own
