@@ -61,7 +61,7 @@ export function LoadMore({
   return (
     <div
       {...rest}
-      className={`relative flex min-h-11 flex-wrap items-center justify-center gap-x-3 gap-y-2 py-4 text-[13px] text-ink-soft ${className}`}
+      className={`relative flex min-h-11 flex-wrap items-center justify-center gap-x-3 gap-y-2 py-4 text-ui-small text-ink-soft ${className}`}
     >
       {/* Reaches `lead` pixels back up the list, so "near the end" is simply
           "this is on screen" — true in the page and in any panel that scrolls. */}

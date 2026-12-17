@@ -96,8 +96,8 @@ export function SuggestionsMenu({
           }`}
         >
           <div className="flex items-baseline gap-2 px-2.5 pt-1.5">
-            <span className="text-[13px] font-bold text-ink-strong">{text.heading}</span>
-            <span className="ml-auto text-[11px] font-semibold text-ink-soft">{today}</span>
+            <span className="text-ui-small font-bold text-ink-strong">{text.heading}</span>
+            <span className="ml-auto text-label font-semibold text-ink-soft">{today}</span>
           </div>
           {!compact && <p className="px-2.5 pb-1 text-xs text-ink-soft">{text.menuHint}</p>}
 
@@ -115,17 +115,17 @@ export function SuggestionsMenu({
                     }}
                     className="flex min-w-0 flex-1 items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition hover:bg-tint/8"
                   >
-                    <span className="grid size-5 shrink-0 place-items-center rounded-control bg-chip text-[10.5px] font-bold text-chip-fg">
+                    <span className="grid size-5 shrink-0 place-items-center rounded-control bg-chip text-label-small font-bold text-chip-fg">
                       {i + 1}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span
-                        className={`block font-semibold text-ink-strong ${compact ? 'text-[12.5px]' : 'text-[13px]'}`}
+                        className={`block font-semibold text-ink-strong ${compact ? 'text-ui-compact' : 'text-ui-small'}`}
                       >
                         {s.text}
                       </span>
                       {s.reason && (
-                        <span className="block text-[11px] text-ink-soft">{s.reason}</span>
+                        <span className="block text-label text-ink-soft">{s.reason}</span>
                       )}
                     </span>
                   </button>
@@ -152,10 +152,10 @@ export function SuggestionsMenu({
           <div className="mx-1 my-1.5 h-px bg-line" />
           <div className="flex items-center gap-3 px-2.5 pb-1">
             <label htmlFor={switchId} className="min-w-0 flex-1 cursor-pointer">
-              <span className="block text-[13px] font-semibold text-ink-strong">
+              <span className="block text-ui-small font-semibold text-ink-strong">
                 Suggest as I type
               </span>
-              <span className="block text-[11px] text-ink-soft">
+              <span className="block text-label text-ink-soft">
                 {compact
                   ? 'Shown above the box while you write'
                   : 'Matching questions float above the box while you write'}

@@ -52,10 +52,8 @@ export function Switch({
       </button>
 
       <span id={labelId} className={hideLabel ? 'sr-only' : 'flex min-w-0 flex-col gap-0.5'}>
-        <span className="text-[13px] text-ink">{label}</span>
-        {description && !hideLabel && (
-          <span className="text-[11.5px] text-ink-soft">{description}</span>
-        )}
+        <span className="text-ui-small text-ink">{label}</span>
+        {description && !hideLabel && <span className="text-xs text-ink-soft">{description}</span>}
       </span>
     </div>
   )

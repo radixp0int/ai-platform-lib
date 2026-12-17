@@ -60,7 +60,7 @@ export function StageProgress({
               className={`h-1.5 rounded-[3px] ${fill(status, index)}`}
             />
             <span
-              className={`truncate text-[11.5px] font-bold ${
+              className={`truncate text-xs font-bold ${
                 tone === 'inverse'
                   ? status === 'current'
                     ? 'text-white'

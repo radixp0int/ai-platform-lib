@@ -139,7 +139,7 @@ export function TasksPage() {
                 <XIcon width={18} height={18} />
               </button>
             </div>
-            <h2 className="mt-1 text-[26px] leading-tight font-normal text-ink-strong">
+            <h2 className="mt-1 text-display-sm leading-tight font-normal text-ink-strong">
               {selected.title}
             </h2>
 
@@ -189,7 +189,7 @@ export function TasksPage() {
             />
 
             {!decided[selected.id] && (
-              <label className="mt-3.5 flex flex-col gap-1.5 text-[13px] font-semibold text-ink">
+              <label className="mt-3.5 flex flex-col gap-1.5 text-ui-small font-semibold text-ink">
                 Note for {selected.run.startedBy.name.split(' ')[0]}
                 <Textarea rows={3} placeholder="Optional. Sent with your decision." />
               </label>

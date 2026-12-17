@@ -52,7 +52,7 @@ export const WithRichDetails: Story = {
       ],
       [
         'Reference',
-        <code key="reference" className="font-mono text-[12.5px]">
+        <code key="reference" className="font-mono text-ui-compact">
           PO-2291
         </code>,
       ],

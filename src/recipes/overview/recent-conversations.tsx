@@ -40,7 +40,7 @@ export function RecentConversations({ base }: { base: string }) {
                 <span className="block truncate text-sm font-bold text-ink-strong">
                   {conversation.title}
                 </span>
-                <span className="mt-1 block truncate text-[13px] text-ink-soft">
+                <span className="mt-1 block truncate text-ui-small text-ink-soft">
                   {conversation.lastAnswer}
                 </span>
                 <span className="mt-1.5 block text-xs text-ink-soft">

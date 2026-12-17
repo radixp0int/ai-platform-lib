@@ -89,12 +89,12 @@ export function ChoiceCard({
         <span className="flex min-w-0 flex-col items-center gap-1">
           <span
             id={labelId}
-            className={`text-[15px] font-extrabold ${checked ? 'text-brand-fg' : 'text-ink-strong'}`}
+            className={`text-body font-extrabold ${checked ? 'text-brand-fg' : 'text-ink-strong'}`}
           >
             {label}
           </span>
           {description && (
-            <span id={descriptionId} className="text-[12px] leading-relaxed text-ink-soft">
+            <span id={descriptionId} className="text-xs leading-relaxed text-ink-soft">
               {description}
             </span>
           )}

@@ -74,7 +74,7 @@ describe('Card', () => {
       </UiSizeProvider>,
     )
     expect(screen.getByTestId('c')).toHaveClass('p-4')
-    expect(screen.getByRole('heading')).toHaveClass('text-[15px]')
+    expect(screen.getByRole('heading')).toHaveClass('text-body')
   })
 })
 

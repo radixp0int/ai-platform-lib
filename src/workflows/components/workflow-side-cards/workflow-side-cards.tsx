@@ -8,7 +8,7 @@ import type { WorkflowApproversProps, WorkflowStatsProps, WorkflowSystemsProps }
 // whatever column it is put in.
 
 const CARD = 'flex flex-col rounded-dialog border border-line px-4.5 py-4'
-const HEADING = 'm-0 text-[15px] font-bold text-ink-strong'
+const HEADING = 'm-0 text-body font-bold text-ink-strong'
 
 export function WorkflowApprovers({ approvers, className = '' }: WorkflowApproversProps) {
   const id = useId()
@@ -35,8 +35,8 @@ export function WorkflowApprovers({ approvers, className = '' }: WorkflowApprove
             )}
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-sm font-bold text-ink-strong">{approver.step}</span>
-              <span className="text-[13px] text-ink">{approver.who}</span>
-              <span className="text-[12.5px] text-ink-soft">{approver.when}</span>
+              <span className="text-ui-small text-ink">{approver.who}</span>
+              <span className="text-ui-compact text-ink-soft">{approver.when}</span>
             </span>
           </li>
         ))}
@@ -81,12 +81,12 @@ export function WorkflowStats({
       <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
         {stats.map(([label, value]) => (
           <div key={label} className="flex flex-col gap-0.5">
-            <dt className="text-[12.5px] text-ink-soft">{label}</dt>
+            <dt className="text-ui-compact text-ink-soft">{label}</dt>
             <dd className="m-0 text-xl font-bold text-ink-strong">{value}</dd>
           </div>
         ))}
       </dl>
-      {note && <p className="m-0 text-[12.5px] leading-snug text-ink-soft">{note}</p>}
+      {note && <p className="m-0 text-ui-compact leading-snug text-ink-soft">{note}</p>}
     </section>
   )
 }

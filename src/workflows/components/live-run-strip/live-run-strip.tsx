@@ -32,7 +32,7 @@ export function LiveRunStrip({
             current={needsYou ? 'waiting' : 'running'}
             className="w-44"
           />
-          <span className="text-[12.5px]">{line}</span>
+          <span className="text-ui-compact">{line}</span>
         </span>
         {needsYou && reviewHref && (
           <ButtonLink variant="primary" size="sm" href={reviewHref}>

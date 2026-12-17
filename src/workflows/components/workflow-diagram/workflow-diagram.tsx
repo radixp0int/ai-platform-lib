@@ -115,13 +115,13 @@ export function WorkflowDiagram({
                   width: `${(stage.columns.length / total) * 100}%`,
                 }}
               >
-                <span className="truncate text-[12.5px] font-extrabold text-ink-strong">
-                  <i className="mr-1 font-mono text-[11.5px] font-semibold text-ink-soft not-italic">
+                <span className="truncate text-ui-compact font-extrabold text-ink-strong">
+                  <i className="mr-1 font-mono text-xs font-semibold text-ink-soft not-italic">
                     {String(index + 1).padStart(2, '0')}
                   </i>
                   {stage.name}
                 </span>
-                <small className="text-[11px] text-ink-soft">{stage.typicalTime}</small>
+                <small className="text-label text-ink-soft">{stage.typicalTime}</small>
               </div>
             )
           })}

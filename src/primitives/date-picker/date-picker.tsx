@@ -112,7 +112,7 @@ export function DatePicker(props: DatePickerProps) {
     >
       {props.mode === 'range' && (
         <div
-          className="mb-3 flex justify-between gap-2 border-b border-line pb-3 text-[13px]"
+          className="mb-3 flex justify-between gap-2 border-b border-line pb-3 text-ui-small"
           aria-live="polite"
         >
           <span aria-label={labels.startDate}>{readable(range.from) ?? labels.startDate}</span>

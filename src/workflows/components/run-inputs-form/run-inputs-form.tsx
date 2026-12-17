@@ -52,7 +52,7 @@ function FileInput({ id, value, describedBy, onChange }: InputProps) {
       <Button type="button" variant="secondary" size="sm" onClick={() => ref.current?.click()}>
         Choose file
       </Button>
-      <span className={`truncate text-[13px] ${value ? 'text-ink-strong' : 'text-ink-soft'}`}>
+      <span className={`truncate text-ui-small ${value ? 'text-ink-strong' : 'text-ink-soft'}`}>
         {value || 'No file chosen'}
       </span>
     </span>
@@ -150,7 +150,9 @@ export function RunInputsForm({
       }}
     >
       {inputs.length === 0 ? (
-        <p className="text-[13px] leading-5 text-ink-soft">This workflow needs nothing to start.</p>
+        <p className="text-ui-small leading-5 text-ink-soft">
+          This workflow needs nothing to start.
+        </p>
       ) : (
         <FieldGroup>
           {inputs.map((spec) => {
@@ -162,7 +164,7 @@ export function RunInputsForm({
                 <span className="flex items-center gap-1.5">
                   <FieldLabel htmlFor={id}>{inputLabel(spec.name)}</FieldLabel>
                   <IoTypePill type={spec.type} />
-                  {!spec.required && <span className="text-[11.5px] text-ink-soft">Optional</span>}
+                  {!spec.required && <span className="text-xs text-ink-soft">Optional</span>}
                 </span>
                 <InputFor
                   spec={spec}
@@ -181,7 +183,7 @@ export function RunInputsForm({
       )}
 
       <div className="flex items-center gap-3 border-t border-line pt-4">
-        <span aria-live="polite" className="text-[12.5px] text-ink-soft">
+        <span aria-live="polite" className="text-ui-compact text-ink-soft">
           {missing.length === 0
             ? 'Ready to start'
             : `${missing.length} required ${missing.length === 1 ? 'field' : 'fields'} left`}

@@ -21,12 +21,12 @@ import type { TraceInspectorProps, TraceInspectorTab } from './types'
 // or a person shows what it was asked and what it returned.
 
 const code =
-  'm-0 overflow-x-auto rounded-control bg-code px-3.5 py-3 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words text-ink-strong'
+  'm-0 overflow-x-auto rounded-control bg-code px-3.5 py-3 font-mono text-ui-small leading-relaxed whitespace-pre-wrap break-words text-ink-strong'
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex min-w-0 flex-col gap-1.5">
-      <h3 className="m-0 text-[13px] font-bold text-ink-strong">{title}</h3>
+      <h3 className="m-0 text-ui-small font-bold text-ink-strong">{title}</h3>
       {children}
     </section>
   )
@@ -180,7 +180,7 @@ export function TraceInspector({
               ))}
               {step.reasoning && (
                 <Block title="Agent’s reasoning, summarized">
-                  <p className="m-0 max-w-[68ch] border-l-2 border-accent/60 pl-3.5 text-[15px] leading-relaxed text-ink-strong">
+                  <p className="m-0 max-w-[68ch] border-l-2 border-accent/60 pl-3.5 text-body leading-relaxed text-ink-strong">
                     {step.reasoning}
                   </p>
                 </Block>
@@ -194,7 +194,7 @@ export function TraceInspector({
                 <Block title="History">
                   <ol className="m-0 flex list-none flex-col gap-1 p-0">
                     {step.history.map((event, i) => (
-                      <li key={i} className="flex gap-3 text-[13px] text-ink">
+                      <li key={i} className="flex gap-3 text-ui-small text-ink">
                         <span className="w-14 shrink-0 text-ink-soft tabular-nums">{event.at}</span>
                         {event.text}
                       </li>
@@ -212,7 +212,7 @@ export function TraceInspector({
             )}
             {step.reasoning && !hasSummary && (
               <Block title="Agent’s reasoning, summarized">
-                <p className="m-0 max-w-[68ch] border-l-2 border-accent/60 pl-3.5 text-[15px] leading-relaxed text-ink-strong">
+                <p className="m-0 max-w-[68ch] border-l-2 border-accent/60 pl-3.5 text-body leading-relaxed text-ink-strong">
                   {step.reasoning}
                 </p>
               </Block>

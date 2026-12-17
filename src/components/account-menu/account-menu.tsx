@@ -48,7 +48,7 @@ export function AccountMenu({
           <>
             <Avatar variant="text" text={user.initials} size={32} tone="brand" aria-hidden />
             <span
-              className={`min-w-0 flex-1 text-[13px] leading-tight ${collapsed ? 'lg:hidden' : ''}`}
+              className={`min-w-0 flex-1 text-ui-small leading-tight ${collapsed ? 'lg:hidden' : ''}`}
             >
               <span className="block truncate font-semibold text-ink-strong">{user.name}</span>
               <span className="block truncate text-ink-soft">{caption ?? user.detail}</span>
@@ -71,7 +71,7 @@ export function AccountMenu({
       >
         <div className="flex items-center gap-3 px-2.5 pt-2 pb-3">
           <Avatar variant="text" text={user.initials} size={36} tone="brand" aria-hidden />
-          <span className="min-w-0 text-[13px] leading-tight">
+          <span className="min-w-0 text-ui-small leading-tight">
             <span className="block truncate font-semibold text-ink-strong">{user.name}</span>
             {user.detail && <span className="block truncate text-ink-soft">{user.detail}</span>}
           </span>

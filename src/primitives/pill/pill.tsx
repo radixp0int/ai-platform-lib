@@ -59,22 +59,22 @@ function plainText(value: PillProps['children']): string | undefined {
 
 const sizes = {
   sm: {
-    root: 'h-6 gap-1.5 px-2.5 text-[11.5px]',
-    avatar: '-ml-1.5 size-4 text-[9px]',
+    root: 'h-6 gap-1.5 px-2.5 text-xs',
+    avatar: '-ml-1.5 size-4 text-2xs',
     leading: '-ml-1 size-3.5',
     close: '-mr-2 size-6',
     icon: 10,
   },
   md: {
-    root: 'h-8 gap-2 px-3 text-[13px]',
-    avatar: '-ml-2 size-6 text-[11px]',
+    root: 'h-8 gap-2 px-3 text-ui-small',
+    avatar: '-ml-2 size-6 text-label',
     leading: '-ml-1.5 size-4',
     close: '-mr-2 size-6',
     icon: 12,
   },
   lg: {
-    root: 'h-9 gap-2 px-3.5 text-[13px]',
-    avatar: '-ml-2.5 size-7 text-[12px]',
+    root: 'h-9 gap-2 px-3.5 text-ui-small',
+    avatar: '-ml-2.5 size-7 text-xs',
     leading: '-ml-1.5 size-4',
     close: '-mr-2.5 size-7',
     icon: 13,

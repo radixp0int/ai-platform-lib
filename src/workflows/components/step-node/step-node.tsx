@@ -56,7 +56,7 @@ function StepContentBlock({ content }: { content: StepContent }) {
       {facts && facts.length > 0 && (
         <dl className="flex flex-col gap-0.5">
           {facts.map(([label, value]) => (
-            <div key={label} className="flex h-[18px] items-center gap-2 text-[11.5px]">
+            <div key={label} className="flex h-[18px] items-center gap-2 text-xs">
               <dt className="w-[58px] shrink-0 truncate text-ink-soft">{label}</dt>
               <dd className="min-w-0 truncate font-semibold text-ink-strong">{value}</dd>
             </div>
@@ -68,7 +68,7 @@ function StepContentBlock({ content }: { content: StepContent }) {
           {branches.map((branch) => (
             <li
               key={`${branch.when}-${branch.to}`}
-              className={`flex h-[18px] items-center gap-1.5 text-[11.5px] ${
+              className={`flex h-[18px] items-center gap-1.5 text-xs ${
                 branch.taken ? 'text-ink-strong' : 'text-ink-soft'
               }`}
             >
@@ -97,7 +97,7 @@ function StepContentBlock({ content }: { content: StepContent }) {
               i < progress.done ? 'done' : 'upcoming',
             )}
           />
-          <span className="truncate text-[11.5px] leading-4 text-ink">{progress.label}</span>
+          <span className="truncate text-xs leading-4 text-ink">{progress.label}</span>
         </div>
       )}
       {tools && tools.length > 0 && (
@@ -105,14 +105,14 @@ function StepContentBlock({ content }: { content: StepContent }) {
           {tools.map((tool) => (
             <span
               key={tool}
-              className="inline-flex h-[22px] shrink-0 items-center rounded-control bg-tint/8 px-1.5 font-mono text-[10.5px] text-ink"
+              className="inline-flex h-[22px] shrink-0 items-center rounded-control bg-tint/8 px-1.5 font-mono text-label-small text-ink"
             >
               {tool}
             </span>
           ))}
         </div>
       )}
-      {note && <p className="h-4 truncate text-[11.5px] leading-4 text-ink">{note}</p>}
+      {note && <p className="h-4 truncate text-xs leading-4 text-ink">{note}</p>}
     </>
   )
 }
@@ -137,7 +137,7 @@ function StepNodeView({ data, selected }: StepNodeProps) {
           <div className="flex h-5 items-center gap-1.5">
             <KindIcon kind={kind} initials={initials} size={20} />
             <span
-              className={`inline-flex h-5 items-center rounded-control px-2 text-[11px] font-bold whitespace-nowrap ${KIND_CHIP[kind]}`}
+              className={`inline-flex h-5 items-center rounded-control px-2 text-label font-bold whitespace-nowrap ${KIND_CHIP[kind]}`}
             >
               {STEP_KIND_LABEL[kind]}
             </span>
@@ -146,22 +146,20 @@ function StepNodeView({ data, selected }: StepNodeProps) {
           <div className="flex min-w-0 flex-col gap-0.5">
             <span
               className={`truncate leading-[18px] ${
-                mono ? 'font-mono text-[12.5px] font-medium' : 'text-[13.5px] font-bold'
+                mono ? 'font-mono text-ui-compact font-medium' : 'text-ui font-bold'
               } ${dim ? 'text-ink' : 'text-ink-strong'}`}
             >
               {title}
             </span>
-            <span className="truncate text-[11.5px] leading-4 text-ink-soft">{meta}</span>
+            <span className="truncate text-xs leading-4 text-ink-soft">{meta}</span>
           </div>
           {status === 'waiting' && (
             <div className="mt-0.5 flex items-center gap-2">
-              <span className="inline-flex h-[22px] items-center rounded-control bg-notify px-2.5 text-[11px] font-bold whitespace-nowrap text-on-notify">
+              <span className="inline-flex h-[22px] items-center rounded-control bg-notify px-2.5 text-label font-bold whitespace-nowrap text-on-notify">
                 Needs approval
               </span>
               {assignee && (
-                <span className="truncate text-[11.5px] font-semibold text-ink-soft">
-                  {assignee}
-                </span>
+                <span className="truncate text-xs font-semibold text-ink-soft">{assignee}</span>
               )}
             </div>
           )}
@@ -176,7 +174,7 @@ function StepNodeView({ data, selected }: StepNodeProps) {
           {tier === 'simplified' && (
             <span
               className={`min-w-0 truncate leading-[22px] ${
-                mono ? 'font-mono text-[15px] font-medium' : 'text-[17px] font-bold'
+                mono ? 'font-mono text-body font-medium' : 'text-section-heading font-bold'
               } ${dim ? 'text-ink' : 'text-ink-strong'}`}
             >
               {title}

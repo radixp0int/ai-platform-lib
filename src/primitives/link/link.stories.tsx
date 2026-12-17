@@ -34,7 +34,7 @@ export const Playground: Story = {
 
 export const WithTrailingIcon: Story = {
   args: {
-    className: 'text-[13px]',
+    className: 'text-ui-small',
     children: (
       <>
         Open Tasks <ChevronRightIcon width={14} height={14} />
@@ -73,7 +73,7 @@ export const UnderAProvider: Story = {
           setPath(href)
         }}
       >
-        <div className="flex flex-col gap-3 text-[13px]">
+        <div className="flex flex-col gap-3 text-ui-small">
           <span className="text-ink-soft">
             Current address: <code className="text-ink-strong">{path}</code>
           </span>

@@ -29,8 +29,8 @@ export function CountBadge({
 
   const shape =
     placement === 'corner'
-      ? 'pointer-events-none absolute -top-1.5 left-1/2 z-20 ml-px h-4 min-w-4 px-1 text-[10px]'
-      : 'h-[18px] min-w-[18px] px-1.5 text-[11px]'
+      ? 'pointer-events-none absolute -top-1.5 left-1/2 z-20 ml-px h-4 min-w-4 px-1 text-2xs'
+      : 'h-[18px] min-w-[18px] px-1.5 text-label'
 
   return (
     <span

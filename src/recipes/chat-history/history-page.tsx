@@ -299,14 +299,14 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                             }`}
                           >
                             <span className="flex items-baseline gap-2.5">
-                              <b className="min-w-0 flex-1 truncate text-[13.5px] font-extrabold text-ink-strong">
+                              <b className="min-w-0 flex-1 truncate text-ui font-extrabold text-ink-strong">
                                 {titleOf(c)}
                               </b>
-                              <span className="text-[11.5px] whitespace-nowrap text-ink-soft">
+                              <span className="text-xs whitespace-nowrap text-ink-soft">
                                 {whenLabel(c)}
                               </span>
                             </span>
-                            <span className="mt-0.5 block truncate text-[12.5px] text-ink-soft max-[1000px]:hidden max-[899px]:block">
+                            <span className="mt-0.5 block truncate text-ui-compact text-ink-soft max-[1000px]:hidden max-[899px]:block">
                               {c.lastAnswer}
                             </span>
                             {c.tags.length > 0 && (
@@ -326,7 +326,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                     </section>
                   ))}
                   {shown.length === 0 && (
-                    <p className="px-4 py-10 text-center text-[13.5px] text-ink-soft">
+                    <p className="px-4 py-10 text-center text-ui text-ink-soft">
                       No conversations match.{' '}
                       <button
                         type="button"
@@ -454,7 +454,7 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
         <TriangleAlertIcon width={22} height={22} />
       </span>
       <h3 className="text-lg font-extrabold text-ink-strong">Couldn’t load your history</h3>
-      <p className="max-w-[420px] text-[13.5px] leading-normal text-ink-soft">
+      <p className="max-w-[420px] text-ui leading-normal text-ink-soft">
         The connection dropped before your chats came back. Nothing is lost; try again in a moment.
       </p>
       <Button variant="primary" onClick={onRetry}>
@@ -472,7 +472,7 @@ function EmptyHistory({ base }: { base: string }) {
         <ChatIcon width={22} height={22} />
       </span>
       <h3 className="text-lg font-extrabold text-ink-strong">No chats yet</h3>
-      <p className="max-w-[420px] text-[13.5px] leading-normal text-ink-soft">
+      <p className="max-w-[420px] text-ui leading-normal text-ink-soft">
         Questions you ask the assistant show up here, grouped by day, so you can pick any of them
         back up.
       </p>

@@ -60,7 +60,7 @@ export function PendingLine({ label }: PendingLineProps) {
           beat the delay never says anything. */}
       <p
         role="status"
-        className={`px-1.5 py-1 font-medium ${compact ? 'min-h-6 text-xs' : 'min-h-[27.5px] text-[13px]'}`}
+        className={`px-1.5 py-1 font-medium ${compact ? 'min-h-6 text-xs' : 'min-h-[27.5px] text-ui-small'}`}
       >
         {shown && (
           <span className="flex items-center gap-1.5 animate-fade-up">

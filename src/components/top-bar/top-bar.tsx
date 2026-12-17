@@ -51,7 +51,9 @@ export function TopBar({
         className="ml-2.5 flex h-11 shrink-0 items-center gap-2.5 rounded-control px-2 transition hover:bg-white/10 max-md:ml-1 max-md:px-2.5"
       >
         <Orb aria-hidden className="orb block size-6 rounded-full" />
-        <span className="text-[17px] font-bold tracking-tight max-md:hidden">{appName}</span>
+        <span className="text-section-heading font-bold tracking-tight max-md:hidden">
+          {appName}
+        </span>
       </Link>
       {environment && <EnvironmentBadge environment={environment} />}
       {(favorites || children) && (

@@ -19,7 +19,7 @@ export function ThinkingBlock({ text, active, durationSec, labels }: ThinkingBlo
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`flex items-center gap-1.5 rounded-control px-1.5 py-1 font-medium transition hover:bg-tint/6 ${compact ? 'text-xs' : 'text-[13px]'}`}
+        className={`flex items-center gap-1.5 rounded-control px-1.5 py-1 font-medium transition hover:bg-tint/6 ${compact ? 'text-xs' : 'text-ui-small'}`}
       >
         <ChevronRightIcon
           width={14}
@@ -48,7 +48,7 @@ export function ThinkingBlock({ text, active, durationSec, labels }: ThinkingBlo
         <div className="overflow-hidden">
           <div className={`turn-rail mt-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
             <p
-              className={`leading-relaxed whitespace-pre-line text-ink-soft italic ${compact ? 'text-xs' : 'text-[13px]'}`}
+              className={`leading-relaxed whitespace-pre-line text-ink-soft italic ${compact ? 'text-xs' : 'text-ui-small'}`}
             >
               {text}
               {active && <span className="not-italic">▍</span>}

@@ -27,7 +27,7 @@ export const WithAction: Story = {
     className:
       'flex max-w-xl flex-col items-start gap-3 rounded-xl border border-dashed border-line px-6 py-8',
     titleClassName: 'text-lg font-semibold text-ink-strong',
-    bodyClassName: 'text-[15px] leading-relaxed text-ink',
+    bodyClassName: 'text-body leading-relaxed text-ink',
     children: <Button variant="primary">Add a source</Button>,
   },
 }
@@ -48,7 +48,7 @@ export const CentredInAPanel: Story = {
       <EmptyState
         className="flex flex-1 flex-col items-center justify-center gap-2 px-8 text-center"
         body="Select a step on the canvas to see what it produced and what it is waiting on."
-        bodyClassName="text-[13px] leading-5 text-ink-soft"
+        bodyClassName="text-ui-small leading-5 text-ink-soft"
       >
         <Orb className="order-first block size-8 opacity-40" />
       </EmptyState>

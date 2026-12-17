@@ -340,7 +340,7 @@ export function DataTableView<T>({
                 const canSort = isColumnSortable(c, sortable && Boolean(onSortChange))
                 const dir = canSort ? directionFor(c.sortKey, sort) : null
                 const head = (
-                  <span className="min-w-0 truncate text-[10.5px] font-extrabold tracking-[0.07em] uppercase">
+                  <span className="min-w-0 truncate text-label-small font-extrabold tracking-[0.07em] uppercase">
                     {c.header}
                   </span>
                 )
@@ -390,7 +390,7 @@ export function DataTableView<T>({
                     style={{ width: actionsWidth }}
                     className="h-11 truncate px-3 text-right align-middle whitespace-nowrap text-ink-soft"
                   >
-                    <span className="text-[10.5px] font-extrabold tracking-[0.07em] uppercase">
+                    <span className="text-label-small font-extrabold tracking-[0.07em] uppercase">
                       Actions
                     </span>
                   </th>
@@ -503,7 +503,7 @@ export function DataTableView<T>({
 
                       <td
                         className={[
-                          'h-13 overflow-hidden px-4 text-[13.5px] text-ink',
+                          'h-13 overflow-hidden px-4 text-ui text-ink',
                           alignClass(first.align),
                           hideClass(first),
                           first.cellClassName ?? '',
@@ -530,7 +530,7 @@ export function DataTableView<T>({
                         <td
                           key={c.id}
                           className={[
-                            'h-13 overflow-hidden px-4 text-[13.5px] text-ink',
+                            'h-13 overflow-hidden px-4 text-ui text-ink',
                             alignClass(c.align),
                             hideClass(c),
                             c.cellClassName ?? '',

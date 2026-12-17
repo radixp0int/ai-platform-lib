@@ -97,7 +97,7 @@ export function RunStepGroups({
             placeholder="Find a step"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="w-full min-w-0 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-soft"
+            className="w-full min-w-0 bg-transparent text-ui-small text-ink outline-none placeholder:text-ink-soft"
           />
         </label>
         <div role="group" aria-label="Show" className="flex flex-wrap gap-1">
@@ -110,7 +110,7 @@ export function RunStepGroups({
                 type="button"
                 aria-pressed={on}
                 onClick={() => setFilter(f.id)}
-                className={`inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[11.5px] font-extrabold transition ${
+                className={`inline-flex h-7 items-center gap-1 rounded-full border px-2 text-xs font-extrabold transition ${
                   on
                     ? 'border-brand-900 bg-brand-900 text-white dark:border-brand-200 dark:bg-brand-200 dark:text-brand-950'
                     : 'border-line bg-panel-solid text-ink hover:bg-tint/5'
@@ -160,7 +160,7 @@ export function RunStepGroups({
                     aria-hidden
                     className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`}
                   />
-                  <b className="truncate text-[12.5px] font-extrabold text-ink-strong">
+                  <b className="truncate text-ui-compact font-extrabold text-ink-strong">
                     {stage.name}
                   </b>
                   <span className={`shrink-0 font-bold ${STATE_TEXT[stage.state]}`}>{label}</span>
@@ -207,19 +207,19 @@ export function RunStepGroups({
                           <span className="flex min-w-0 flex-col gap-0.5">
                             <span className="flex min-w-0 items-center gap-2">
                               <b
-                                className={`truncate text-[13px] text-ink-strong ${
+                                className={`truncate text-ui-small text-ink-strong ${
                                   step.mono ? 'font-mono font-semibold' : 'font-bold'
                                 }`}
                               >
                                 {step.title}
                               </b>
-                              <span className="shrink-0 rounded-[4px] bg-chip px-1.5 text-[9.5px] leading-[18px] font-extrabold tracking-[0.06em] text-ink-soft uppercase">
+                              <span className="shrink-0 rounded-[4px] bg-chip px-1.5 text-2xs leading-[18px] font-extrabold tracking-[0.06em] text-ink-soft uppercase">
                                 {STEP_KIND_LABEL[step.kind]}
                               </span>
                             </span>
                             <small className="truncate text-xs text-ink-soft">{step.summary}</small>
                           </span>
-                          <span className="pt-px text-[11.5px] whitespace-nowrap text-ink-soft tabular-nums">
+                          <span className="pt-px text-xs whitespace-nowrap text-ink-soft tabular-nums">
                             {timeOf(step)}
                           </span>
                         </button>
@@ -232,7 +232,7 @@ export function RunStepGroups({
           )
         })}
         {narrowed && trace.steps.filter(shows).length === 0 && (
-          <p className="px-3.5 py-6 text-[13px] text-ink-soft">
+          <p className="px-3.5 py-6 text-ui-small text-ink-soft">
             No steps match.{' '}
             <button
               type="button"

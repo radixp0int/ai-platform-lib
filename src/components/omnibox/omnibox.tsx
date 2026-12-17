@@ -212,7 +212,7 @@ export function Omnibox({
           <span
             key={chip.id}
             title={chip.title}
-            className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-control bg-chip py-0.5 pr-1 pl-2 text-[12.5px] font-bold text-chip-fg"
+            className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-control bg-chip py-0.5 pr-1 pl-2 text-ui-compact font-bold text-chip-fg"
           >
             {chip.prefix && (
               <span className="shrink-0 font-semibold opacity-65">{chip.prefix}</span>
@@ -316,13 +316,13 @@ export function Omnibox({
                       .join(' ')}
                   >
                     {item.icon && (
-                      <span className="inline-grid size-[22px] shrink-0 place-items-center rounded-control bg-chip text-[10px] font-extrabold text-chip-fg">
+                      <span className="inline-grid size-[22px] shrink-0 place-items-center rounded-control bg-chip text-2xs font-extrabold text-chip-fg">
                         {item.icon}
                       </span>
                     )}
-                    <span className="grow truncate text-[13.5px] text-ink">{item.label}</span>
+                    <span className="grow truncate text-ui text-ink">{item.label}</span>
                     {item.hint && (
-                      <span className="shrink-0 text-[11px] font-semibold text-ink-soft">
+                      <span className="shrink-0 text-label font-semibold text-ink-soft">
                         {item.hint}
                       </span>
                     )}
@@ -333,7 +333,7 @@ export function Omnibox({
           ))}
 
           {hints && (
-            <div className="mt-1.5 flex items-center gap-3.5 border-t border-line px-2.5 pt-2 pb-1 text-[11px] text-ink-soft">
+            <div className="mt-1.5 flex items-center gap-3.5 border-t border-line px-2.5 pt-2 pb-1 text-label text-ink-soft">
               {hints}
             </div>
           )}

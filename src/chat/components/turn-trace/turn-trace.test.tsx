@@ -53,7 +53,7 @@ describe('TurnTraceHandle', () => {
         <TurnTraceHandle trace={trace()} open={false} onToggle={() => {}} />
       </UiSizeProvider>,
     )
-    expect(screen.getByRole('button')).toHaveClass('text-[11px]')
+    expect(screen.getByRole('button')).toHaveClass('text-label')
   })
 })
 
@@ -101,7 +101,7 @@ describe('TurnTracePanel', () => {
       </UiSizeProvider>,
     )
     expect(container.firstElementChild).toHaveClass('grid-rows-[1fr]')
-    expect(screen.getByText('Answered in 4.2s').parentElement).toHaveClass('text-[11px]')
+    expect(screen.getByText('Answered in 4.2s').parentElement).toHaveClass('text-label')
   })
 
   it('lists the steps as a timeline, with a header over it', () => {

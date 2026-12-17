@@ -49,7 +49,7 @@ export function Gutter({
   return (
     <span
       aria-hidden="true"
-      className={`${width} shrink-0 pr-2.5 text-right text-[12px] tabular-nums select-none ${tone[kind].gutter}`}
+      className={`${width} shrink-0 pr-2.5 text-right text-xs tabular-nums select-none ${tone[kind].gutter}`}
     >
       {num}
     </span>

@@ -81,7 +81,7 @@ export function RunLog({ entries, trimmed, open, stepTitles, onSelectStep, onClo
                   </li>
                 )}
                 {entries.length === 0 && (
-                  <li className="px-2 py-1 text-[13px] text-ink-soft">
+                  <li className="px-2 py-1 text-ui-small text-ink-soft">
                     Nothing has happened in this run yet.
                   </li>
                 )}
@@ -102,7 +102,7 @@ export function RunLog({ entries, trimmed, open, stepTitles, onSelectStep, onClo
                         </span>
                       )}
                       <span
-                        className={`min-w-0 flex-1 text-[13px] leading-5 ${
+                        className={`min-w-0 flex-1 text-ui-small leading-5 ${
                           entry.level === 'error' ? 'text-danger-fg' : 'text-ink-soft'
                         }`}
                       >

@@ -43,7 +43,7 @@ export function OverviewEvaluations({
       cell: (item) => (
         <span
           title={item.question}
-          className="block whitespace-normal text-[13px] font-semibold text-ink-strong"
+          className="block whitespace-normal text-ui-small font-semibold text-ink-strong"
         >
           {item.question}
         </span>

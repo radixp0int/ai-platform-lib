@@ -35,7 +35,7 @@ export const Headline: Story = {
     value: 2,
     label: 'approvals across Workflows',
     className: 'flex items-baseline gap-2.5',
-    valueClassName: 'text-[40px] leading-none font-normal text-ink-strong tabular-nums',
+    valueClassName: 'text-display-xl leading-none font-normal text-ink-strong tabular-nums',
     labelClassName: 'text-sm text-ink-soft',
   },
 }
@@ -50,7 +50,7 @@ export const Compact: Story = {
     label: 'Median response',
     className: 'flex flex-col-reverse',
     valueClassName: 'text-sm font-bold text-ink-strong tabular-nums',
-    labelClassName: 'text-[11px] text-ink-soft',
+    labelClassName: 'text-label text-ink-soft',
   },
 }
 

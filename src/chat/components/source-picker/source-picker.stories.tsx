@@ -99,7 +99,9 @@ export const WithAllFilters: Story = {
       return (
         <div className="flex flex-col items-start gap-3">
           <Picker initial={value} {...args} onAllFilters={() => setOpened(true)} />
-          {opened && <p className="text-[13px] text-ink-soft">The app’s full filters open here.</p>}
+          {opened && (
+            <p className="text-ui-small text-ink-soft">The app’s full filters open here.</p>
+          )}
         </div>
       )
     }

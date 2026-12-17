@@ -22,7 +22,7 @@ const holds = (item: MenuDestination, id?: string): boolean =>
   (item.id === id || (item.children?.some((child) => holds(child, id)) ?? false))
 
 const railLink =
-  'relative flex w-13 flex-col items-center gap-[3px] rounded-control pt-[7px] pb-1.5 text-[10.5px] font-bold transition'
+  'relative flex w-13 flex-col items-center gap-[3px] rounded-control pt-[7px] pb-1.5 text-label-small font-bold transition'
 const railOn = 'bg-chip text-chip-fg'
 const railOff = 'text-ink-soft hover:bg-tint/5 hover:text-ink-strong'
 const quiet =
@@ -211,7 +211,7 @@ export function SideMenu({
               {item.badge !== undefined && item.badge > 0 && (
                 <span
                   aria-hidden
-                  className="absolute top-0.5 right-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-notify px-1 text-[10px] leading-none font-bold text-on-notify ring-2 ring-panel-solid"
+                  className="absolute top-0.5 right-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-notify px-1 text-2xs leading-none font-bold text-on-notify ring-2 ring-panel-solid"
                 >
                   {item.badge}
                 </span>
@@ -297,7 +297,7 @@ export function SideMenu({
           }`}
         >
           <div className="flex min-h-8 items-center gap-1.5 pt-0.5 pr-0 pb-2.5 pl-1.5">
-            <h2 className="flex-1 truncate text-[15px] font-extrabold text-ink-strong">{title}</h2>
+            <h2 className="flex-1 truncate text-body font-extrabold text-ink-strong">{title}</h2>
             {!inApps && panel?.action && (
               <PanelAction action={panel.action} onNavigate={onNavigate} />
             )}
@@ -454,7 +454,7 @@ function AppsView({
               aria-current={current ? 'page' : undefined}
               onNavigate={onNavigate}
               onClick={(event) => onPick(item, event)}
-              className={`flex flex-col items-start gap-2 rounded-surface border p-3 text-[13px] font-bold text-ink-strong transition focus-visible:-outline-offset-2 ${
+              className={`flex flex-col items-start gap-2 rounded-surface border p-3 text-ui-small font-bold text-ink-strong transition focus-visible:-outline-offset-2 ${
                 current
                   ? 'border-accent bg-chip'
                   : 'border-line hover:border-ink-soft/40 hover:bg-tint/5'
@@ -474,7 +474,7 @@ function AppsView({
         })}
       </div>
       {tiles.length === 0 && (
-        <p className="px-2 py-3 text-[13px] text-ink-soft">Nothing called “{query}”.</p>
+        <p className="px-2 py-3 text-ui-small text-ink-soft">Nothing called “{query}”.</p>
       )}
       {places.length > 0 && (
         <>

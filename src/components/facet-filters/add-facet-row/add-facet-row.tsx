@@ -44,7 +44,7 @@ export function AddFacetRow({
         className="flex w-full items-center gap-2 rounded-surface border border-dashed border-line bg-panel px-2.5 py-1.5 text-left transition hover:bg-tint/8"
       >
         <PlusIcon width={13} height={13} className="shrink-0 text-accent" />
-        <span className="flex-1 text-[11.5px] font-semibold text-ink">{title}</span>
+        <span className="flex-1 text-xs font-semibold text-ink">{title}</span>
       </button>
     )
   }
@@ -62,7 +62,7 @@ export function AddFacetRow({
           id={`${id}-type`}
           value={currentType}
           onChange={(event) => setType(event.target.value)}
-          className="w-24 shrink-0 rounded-control border border-line bg-panel-solid px-1.5 py-1.5 text-[12px] font-medium text-ink"
+          className="w-24 shrink-0 rounded-control border border-line bg-panel-solid px-1.5 py-1.5 text-xs font-medium text-ink"
         >
           {types.map((option) => (
             <option key={option} value={option}>
@@ -87,7 +87,7 @@ export function AddFacetRow({
             if (event.key === 'Escape') setValue('')
           }}
           placeholder={meta.placeholder}
-          className="min-w-0 flex-1 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-[12px] text-ink placeholder:text-ink-soft/70 focus-visible:-outline-offset-2"
+          className="min-w-0 flex-1 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-xs text-ink placeholder:text-ink-soft/70 focus-visible:-outline-offset-2"
         />
 
         <button
@@ -101,7 +101,7 @@ export function AddFacetRow({
           <PlusIcon width={15} height={15} />
         </button>
       </div>
-      {meta.hint && <p className="mt-1.5 text-[11px] leading-snug text-ink-soft">{meta.hint}</p>}
+      {meta.hint && <p className="mt-1.5 text-label leading-snug text-ink-soft">{meta.hint}</p>}
     </div>
   )
 }

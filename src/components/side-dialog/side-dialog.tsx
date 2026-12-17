@@ -39,7 +39,7 @@ export function SideDialog({
               {title}
             </h2>
             {description && (
-              <p className="mt-1 text-[13px] leading-snug text-ink-soft">{description}</p>
+              <p className="mt-1 text-ui-small leading-snug text-ink-soft">{description}</p>
             )}
           </div>
           <IconButton size="md" onClick={onClose} aria-label={closeLabel} title={closeLabel}>

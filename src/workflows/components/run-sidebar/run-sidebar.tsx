@@ -47,7 +47,7 @@ export function RunSidebar({
     // Sized by the collapsing wrapper in WorkflowDemoPage, not by itself.
     <aside className="glass flex h-full w-full flex-col rounded-surface">
       <div className="flex items-center gap-3 px-6 pt-5 pb-4">
-        <h2 className="text-[17px] font-bold tracking-tight text-ink-strong">Run</h2>
+        <h2 className="text-section-heading font-bold tracking-tight text-ink-strong">Run</h2>
         <IconButton
           shape="rounded"
           onClick={onCollapse}
@@ -73,7 +73,7 @@ export function RunSidebar({
               <select
                 value={variantId}
                 onChange={(e) => onVariant(e.target.value)}
-                className="h-9 w-full appearance-none rounded-control border border-line bg-panel-solid pr-9 pl-3 text-[13px] font-semibold text-ink outline-none focus-visible:border-accent"
+                className="h-9 w-full appearance-none rounded-control border border-line bg-panel-solid pr-9 pl-3 text-ui-small font-semibold text-ink outline-none focus-visible:border-accent"
               >
                 {variants.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -98,8 +98,8 @@ export function RunSidebar({
       <div className="px-5">
         <div className="rounded-surface bg-panel-solid px-4 py-3.5 shadow-sm ring-1 ring-line">
           <div className="text-sm leading-5 font-bold text-ink-strong">{header.primary}</div>
-          <div className="text-[12.5px] leading-[17px] text-ink-soft">{header.secondary}</div>
-          <div className="text-[12.5px] leading-[17px] text-ink-soft tabular-nums">
+          <div className="text-ui-compact leading-[17px] text-ink-soft">{header.secondary}</div>
+          <div className="text-ui-compact leading-[17px] text-ink-soft tabular-nums">
             {header.tertiary}
           </div>
         </div>
@@ -155,7 +155,7 @@ export function RunSidebar({
           <div className="mb-2 flex items-baseline justify-between gap-2 px-2.5">
             <SectionLabel>Stages</SectionLabel>
             {onToggleFold && (
-              <span className="text-[11.5px] text-ink-soft tabular-nums">
+              <span className="text-xs text-ink-soft tabular-nums">
                 {stages.length - foldedStageIds.length} of {stages.length} shown
               </span>
             )}
@@ -234,7 +234,7 @@ export function RunSidebar({
       <div className={`shrink-0 px-5 pt-5 pb-5 ${showRecent ? 'hidden' : ''}`}>
         <div className="mb-2 flex items-center gap-2 px-2.5">
           <SectionLabel>Needs you</SectionLabel>
-          <span className="grid h-[17px] min-w-[17px] place-items-center rounded-full bg-notify px-1.5 text-[10px] font-bold text-on-notify">
+          <span className="grid h-[17px] min-w-[17px] place-items-center rounded-full bg-notify px-1.5 text-2xs font-bold text-on-notify">
             {needs.length}
           </span>
         </div>
@@ -260,7 +260,7 @@ export function RunSidebar({
                     aria-hidden
                   />
                   <span className="flex min-w-0 flex-col">
-                    <span className="text-[13px] leading-5 font-bold text-ink-strong">
+                    <span className="text-ui-small leading-5 font-bold text-ink-strong">
                       {item.title}
                     </span>
                     <span className="text-xs leading-[17px] text-ink-soft">{item.sub}</span>
@@ -270,7 +270,7 @@ export function RunSidebar({
             })}
           </div>
         ) : (
-          <p className="px-2.5 text-[13px] leading-5 text-ink-soft">
+          <p className="px-2.5 text-ui-small leading-5 text-ink-soft">
             Nothing waiting on you in this run.
           </p>
         )}

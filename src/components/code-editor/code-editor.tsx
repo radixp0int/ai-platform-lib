@@ -31,7 +31,7 @@ import type { CodeEditorProps } from './types'
  * underneath is what you read, so any difference in font, size, line height,
  * padding, tab size or ligatures slides the caret off the glyphs it sits in.
  */
-const metrics = 'font-mono text-[13px] leading-5 [font-variant-ligatures:none] py-3 pr-8 pl-4'
+const metrics = 'font-mono text-ui-small leading-5 [font-variant-ligatures:none] py-3 pr-8 pl-4'
 
 /** Line height in px — `leading-5`. The gutter rows depend on it. */
 const LINE = 20
@@ -294,7 +294,7 @@ export function CodeEditor({
         .join(' ')}
     >
       <div className="flex min-h-11 shrink-0 items-center gap-2 border-b border-line py-1.5 pr-1.5 pl-4">
-        <div className="flex min-w-0 grow items-center gap-2 text-[13px] font-bold text-ink-strong">
+        <div className="flex min-w-0 grow items-center gap-2 text-ui-small font-bold text-ink-strong">
           {title}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
@@ -344,7 +344,7 @@ export function CodeEditor({
           {showLineNumbers && (
             <div
               aria-hidden="true"
-              className="sticky left-0 z-10 shrink-0 bg-panel-solid py-3 font-mono text-[12px] leading-5 tabular-nums select-none"
+              className="sticky left-0 z-10 shrink-0 bg-panel-solid py-3 font-mono text-xs leading-5 tabular-nums select-none"
             >
               {lines.map((_, i) => {
                 const n = i + 1
@@ -481,7 +481,7 @@ export function CodeEditor({
       </div>
 
       {showStatusBar && (
-        <div className="flex h-8 shrink-0 items-center gap-4 border-t border-line px-4 text-[12px] text-ink-soft">
+        <div className="flex h-8 shrink-0 items-center gap-4 border-t border-line px-4 text-xs text-ink-soft">
           <div className="flex min-w-0 grow items-center gap-1.5">
             {diagnostic ? (
               <span id={problemId} className="truncate text-danger-fg">

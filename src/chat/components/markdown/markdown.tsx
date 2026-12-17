@@ -124,7 +124,7 @@ function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
 
   return (
     <pre
-      className={`my-3 overflow-x-auto rounded-surface border border-line bg-code-block p-3.5 font-mono leading-relaxed [&>code]:bg-transparent [&>code]:p-0 ${compact ? 'text-xs' : 'text-[13px]'}`}
+      className={`my-3 overflow-x-auto rounded-surface border border-line bg-code-block p-3.5 font-mono leading-relaxed [&>code]:bg-transparent [&>code]:p-0 ${compact ? 'text-xs' : 'text-ui-small'}`}
     >
       {children}
     </pre>
@@ -143,7 +143,7 @@ function JsonBlock({ code }: { code: string }) {
     <CodeEditor
       label={`${name} code`}
       title={
-        <span className="text-[11px] font-semibold tracking-wide text-ink-soft uppercase">
+        <span className="text-label font-semibold tracking-wide text-ink-soft uppercase">
           {name}
         </span>
       }
@@ -241,7 +241,7 @@ export function Markdown({
     pre: Pre,
     table: ({ children }) => (
       <div className="my-3 overflow-x-auto rounded-surface border border-line">
-        <table className={`w-full border-collapse ${compact ? 'text-[13px]' : 'text-sm'}`}>
+        <table className={`w-full border-collapse ${compact ? 'text-ui-small' : 'text-sm'}`}>
           {children}
         </table>
       </div>

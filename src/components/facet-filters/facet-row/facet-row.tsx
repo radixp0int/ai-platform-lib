@@ -51,7 +51,7 @@ export function FacetRow({
           onChange={() => onToggle(row.value)}
         />
         <span
-          className={`min-w-0 flex-1 truncate text-[12.5px] ${
+          className={`min-w-0 flex-1 truncate text-ui-compact ${
             row.selected ? 'font-semibold text-ink-strong' : 'text-ink'
           }`}
         >
@@ -63,7 +63,7 @@ export function FacetRow({
           ) : (
             <span
               aria-hidden
-              className={`shrink-0 text-[11.5px] tabular-nums ${
+              className={`shrink-0 text-xs tabular-nums ${
                 row.selected ? 'font-semibold text-chip-fg' : 'text-ink-soft'
               }`}
             >

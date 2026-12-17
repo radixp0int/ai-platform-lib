@@ -18,7 +18,7 @@ export function CitationPreviewCard({
   onOpenReference?: () => void
 }) {
   const compact = useUiSize() === 'compact'
-  const body = compact ? 'text-xs' : 'text-[13px]'
+  const body = compact ? 'text-xs' : 'text-ui-small'
 
   return (
     <div className="overflow-hidden rounded-control border border-line bg-panel-solid shadow-xl shadow-(color:--shadow-menu)">
@@ -27,11 +27,11 @@ export function CitationPreviewCard({
       <div
         className={`flex items-center gap-1.5 border-b border-line px-3 ${compact ? 'py-1.5' : 'py-2'}`}
       >
-        <span className="grid size-4 shrink-0 place-items-center rounded bg-chip text-[10px] font-semibold text-chip-fg">
+        <span className="grid size-4 shrink-0 place-items-center rounded bg-chip text-2xs font-semibold text-chip-fg">
           {preview.sourceId}
         </span>
         <span
-          className={`truncate font-semibold text-ink-strong ${compact ? 'text-xs' : 'text-[13px]'}`}
+          className={`truncate font-semibold text-ink-strong ${compact ? 'text-xs' : 'text-ui-small'}`}
         >
           {preview.title}
         </span>
@@ -65,14 +65,14 @@ export function CitationPreviewCard({
         )}
 
         {preview.more > 0 && (
-          <p className={`mt-2 text-ink-soft ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
+          <p className={`mt-2 text-ink-soft ${compact ? 'text-2xs' : 'text-label'}`}>
             +{preview.more} more {preview.more === 1 ? 'passage' : 'passages'}
           </p>
         )}
       </div>
 
       <div
-        className={`flex items-center gap-2 border-t border-line px-3 py-1.5 ${compact ? 'text-[10px]' : 'text-[11px]'}`}
+        className={`flex items-center gap-2 border-t border-line px-3 py-1.5 ${compact ? 'text-2xs' : 'text-label'}`}
       >
         <button
           type="button"

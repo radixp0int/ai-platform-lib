@@ -39,7 +39,7 @@ export const Gallery: Story = {
             onChange={(e) => setQuery(e.target.value)}
             className="w-64"
           />
-          <label className="flex items-center gap-2 text-[12px] text-ink-soft">
+          <label className="flex items-center gap-2 text-xs text-ink-soft">
             Size
             <input
               type="range"
@@ -58,7 +58,7 @@ export const Gallery: Story = {
               className="flex flex-col items-center gap-2 rounded-control border border-line bg-panel-solid px-2 py-3 text-ink"
             >
               <Icon width={size} height={size} aria-hidden />
-              <code className="truncate text-[11px] text-ink-soft">{name}</code>
+              <code className="truncate text-label text-ink-soft">{name}</code>
             </li>
           ))}
         </ul>
@@ -76,7 +76,7 @@ export const Sizes: Story = {
     <div className="flex flex-col gap-4 text-ink">
       {[14, 16, 18, 20, 24].map((size) => (
         <div key={size} className="flex items-center gap-4">
-          <span className="w-10 text-[12px] text-ink-soft tabular-nums">{size}px</span>
+          <span className="w-10 text-xs text-ink-soft tabular-nums">{size}px</span>
           {sample.map(([name, Icon]) => (
             <Icon key={name} width={size} height={size} />
           ))}
@@ -101,7 +101,7 @@ export const Tinted: Story = {
           {sample.map(([name, Icon]) => (
             <Icon key={name} width={20} height={20} />
           ))}
-          <span className="text-[12px]">{label}</span>
+          <span className="text-xs">{label}</span>
         </div>
       ))}
     </div>
@@ -115,7 +115,7 @@ export const WithAndWithoutALabel: Story = {
     const Search = ALL.find(([name]) => name === 'SearchIcon')![1]
     return (
       <div className="flex items-center gap-4 text-ink">
-        <span className="inline-flex items-center gap-2 text-[13px] font-semibold">
+        <span className="inline-flex items-center gap-2 text-ui-small font-semibold">
           <Search width={16} height={16} /> Search chat
         </span>
         <button

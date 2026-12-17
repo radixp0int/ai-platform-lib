@@ -86,7 +86,7 @@ function PickOneHost() {
           </Button>
         }
       />
-      <p className="text-[13px] text-ink-soft" data-testid="picked">
+      <p className="text-ui-small text-ink-soft" data-testid="picked">
         Picked: <b className="text-ink-strong">{name ?? 'nothing yet'}</b>
       </p>
     </div>
@@ -135,7 +135,7 @@ function StatesHost() {
         }
         initialStatuses={state === 'nomatch' ? ['active'] : undefined}
       />
-      {retries > 0 && <p className="text-[12.5px] text-ink-soft">Try again pressed {retries}×</p>}
+      {retries > 0 && <p className="text-ui-compact text-ink-soft">Try again pressed {retries}×</p>}
     </div>
   )
 }

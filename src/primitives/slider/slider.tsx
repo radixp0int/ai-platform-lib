@@ -55,7 +55,7 @@ export function Slider({
         }}
       />
       {showValue && (
-        <output htmlFor={id} aria-hidden="true" className="text-[11.5px] font-bold text-ink-soft">
+        <output htmlFor={id} aria-hidden="true" className="text-xs font-bold text-ink-soft">
           {formatValue(displayed)}
         </output>
       )}

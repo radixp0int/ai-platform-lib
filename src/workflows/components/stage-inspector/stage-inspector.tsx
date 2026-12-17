@@ -61,7 +61,7 @@ export function StageInspector({
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-5 items-center gap-1.5 rounded-control bg-chip px-2 text-[11px] font-bold text-chip-fg">
+            <span className="inline-flex h-5 items-center gap-1.5 rounded-control bg-chip px-2 text-label font-bold text-chip-fg">
               <StageMarker status={stage.status} />
               Stage
             </span>
@@ -69,16 +69,16 @@ export function StageInspector({
               {STAGE_STATUS_LABEL[stage.status]}
             </span>
           </div>
-          <h2 className="text-[19px] leading-[26px] font-bold tracking-tight text-ink-strong">
+          <h2 className="text-section-heading leading-[26px] font-bold tracking-tight text-ink-strong">
             {stage.name}
           </h2>
-          <p className="text-[13px] leading-[21px] text-pretty text-ink-soft">{stage.sub}</p>
+          <p className="text-ui-small leading-[21px] text-pretty text-ink-soft">{stage.sub}</p>
         </div>
 
         <div className="flex flex-col gap-2.5">
           <SectionLabel>{plural(steps.length, 'step')}</SectionLabel>
           {steps.length > 0 && (
-            <p className="text-[12.5px] leading-[18px] text-ink-soft">{tally(steps, statuses)}</p>
+            <p className="text-ui-compact leading-[18px] text-ink-soft">{tally(steps, statuses)}</p>
           )}
           <div className="flex flex-col gap-0.5">
             {steps.map((step) => {
@@ -98,7 +98,7 @@ export function StageInspector({
                 >
                   <KindIcon kind={step.kind} initials={step.initials} size={20} />
                   <span
-                    className={`min-w-0 flex-1 truncate text-[12.5px] ${
+                    className={`min-w-0 flex-1 truncate text-ui-compact ${
                       step.mono ? 'font-mono' : 'font-semibold'
                     } ${selected ? 'text-ink-strong' : 'text-ink'}`}
                   >

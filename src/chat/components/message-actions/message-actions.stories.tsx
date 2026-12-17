@@ -39,7 +39,7 @@ export const RevealOnHover: Story = {
   args: { reveal: true },
   render: (args) => (
     <div className="group/turn max-w-md rounded-surface border border-dashed border-line p-4">
-      <p className="text-[14px] text-ink">Hover this turn to reveal its actions.</p>
+      <p className="text-sm text-ink">Hover this turn to reveal its actions.</p>
       <MessageActions {...args} />
     </div>
   ),
@@ -49,7 +49,7 @@ export const RevealOnHover: Story = {
 export const UnderAnAnswer: Story = {
   render: (args) => (
     <div className="max-w-md">
-      <p className="text-[14px] leading-relaxed text-ink">
+      <p className="text-sm leading-relaxed text-ink">
         The priority queue is within policy: a 2h 48m first reply against a 4-hour target.
       </p>
       <MessageActions {...args} className="mt-2">

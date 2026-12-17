@@ -125,7 +125,7 @@ export function FlowBlueprint({
           >
             <div className="flex items-center gap-1.5 px-2" style={{ height: LABEL_H }}>
               {definition ? (
-                <span className="shrink-0 font-mono text-[11px] text-ink-soft">
+                <span className="shrink-0 font-mono text-label text-ink-soft">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               ) : (

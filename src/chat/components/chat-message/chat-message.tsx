@@ -110,7 +110,7 @@ export function ChatMessage({
           className={`${
             compact
               ? 'max-w-[85%] rounded-control rounded-br-xs bg-bubble px-3.5 py-2 text-sm leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble)'
-              : `max-w-[78%] rounded-surface rounded-br-sm bg-bubble px-5 py-3 text-[15px] leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble) ${wideBubble}`
+              : `max-w-[78%] rounded-surface rounded-br-sm bg-bubble px-5 py-3 text-body leading-relaxed text-on-bubble shadow-md shadow-(color:--shadow-bubble) ${wideBubble}`
           }`}
         >
           {message.content}
@@ -178,7 +178,7 @@ export function ChatMessage({
 
         {message.content && (
           <div
-            className={`${answerWidth} text-ink ${compact ? 'text-sm leading-[1.65]' : 'text-[15px] leading-[1.75]'}`}
+            className={`${answerWidth} text-ink ${compact ? 'text-sm leading-[1.65]' : 'text-body leading-[1.75]'}`}
           >
             <Markdown
               text={message.content}
@@ -207,7 +207,7 @@ export function ChatMessage({
         )}
 
         {message.stopped && (
-          <p className={`mt-2 italic text-ink-soft ${compact ? 'text-[11px]' : 'text-xs'}`}>
+          <p className={`mt-2 italic text-ink-soft ${compact ? 'text-label' : 'text-xs'}`}>
             {text.stopped}
           </p>
         )}

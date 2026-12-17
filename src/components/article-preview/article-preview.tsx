@@ -144,17 +144,19 @@ export function ArticlePreview({
           style={{ zoom }}
           // `contain-paint` clips to the sheet: whatever an author's inline
           // styles do — a negative margin, a transform — stays inside it.
-          className="article-preview @container bg-white p-7 text-[15px] leading-relaxed text-(--article-ink) shadow-sm ring-1 ring-line contain-paint"
+          className="article-preview @container bg-white p-7 text-body leading-relaxed text-(--article-ink) shadow-sm ring-1 ring-line contain-paint"
         >
           <header className="border-b border-(--article-line) pb-5">
             {article.type && (
-              <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-(--article-soft) uppercase">
+              <p className="mb-1.5 text-label font-semibold tracking-wider text-(--article-soft) uppercase">
                 {article.type}
               </p>
             )}
-            <h2 className="text-[22px] leading-tight font-bold text-balance">{article.title}</h2>
+            <h2 className="text-display-xs leading-tight font-bold text-balance">
+              {article.title}
+            </h2>
             {facts.length > 0 && (
-              <p className="mt-2 text-[12.5px] text-(--article-soft)">{facts.join(' · ')}</p>
+              <p className="mt-2 text-ui-compact text-(--article-soft)">{facts.join(' · ')}</p>
             )}
             {article.summary && <p className="mt-3 whitespace-pre-line">{article.summary}</p>}
           </header>
@@ -162,7 +164,7 @@ export function ArticlePreview({
           {blocks.map((block) =>
             block.wide ? (
               <section key={block.item.field.name} className="mt-6">
-                <h3 className="mb-1.5 text-[12.5px] font-semibold text-(--article-soft)">
+                <h3 className="mb-1.5 text-ui-compact font-semibold text-(--article-soft)">
                   {block.item.field.label}
                 </h3>
                 {/* Rich text brings its own blocks; anything else is one paragraph. */}
@@ -175,7 +177,7 @@ export function ArticlePreview({
               >
                 {block.items.map((item) => (
                   <div key={item.field.name} className="min-w-0">
-                    <dt className="text-[12.5px] font-semibold text-(--article-soft)">
+                    <dt className="text-ui-compact font-semibold text-(--article-soft)">
                       {item.field.label}
                     </dt>
                     <dd className="mt-0.5">{value(item)}</dd>

@@ -140,6 +140,6 @@ describe('CitationPreviewCard', () => {
         <CitationPreviewCard preview={{ ...PREVIEW, more: 2 }} />
       </UiSizeProvider>,
     )
-    expect(screen.getByText('+2 more passages')).toHaveClass('text-[10px]')
+    expect(screen.getByText('+2 more passages')).toHaveClass('text-2xs')
   })
 })

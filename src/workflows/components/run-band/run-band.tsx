@@ -72,7 +72,7 @@ export function RunBand({
         <div className="flex items-center justify-end gap-2 max-md:col-span-2">{actions}</div>
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h1 className="m-0 min-w-0 truncate text-[22px] leading-tight font-light tracking-tight max-md:text-lg">
+        <h1 className="m-0 min-w-0 truncate text-display-xs leading-tight font-light tracking-tight max-md:text-lg">
           {title}
         </h1>
         {status && (
@@ -84,7 +84,7 @@ export function RunBand({
           </span>
         )}
       </div>
-      {facts != null && <p className="mt-1 text-[12.5px] text-brand-100">{facts}</p>}
+      {facts != null && <p className="mt-1 text-ui-compact text-brand-100">{facts}</p>}
       {progress && (
         <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <StageProgress
@@ -101,7 +101,7 @@ export function RunBand({
             }
           />
           {progress.caption && (
-            <span className="text-[12.5px] font-bold text-white">{progress.caption}</span>
+            <span className="text-ui-compact font-bold text-white">{progress.caption}</span>
           )}
           <span className="flex-1" />
           {counters.map((counter) => (

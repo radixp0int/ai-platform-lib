@@ -76,7 +76,7 @@ export function TurnTraceHandle({ trace, open, onToggle, labels }: TurnTraceHand
       onClick={onToggle}
       aria-expanded={open}
       className={`flex items-center gap-1 rounded-control px-1.5 py-1 tabular-nums text-ink-soft transition hover:bg-tint/6 ${
-        compact ? 'text-[11px]' : 'text-xs'
+        compact ? 'text-label' : 'text-xs'
       }`}
     >
       <span>{handleLabel(trace, text)}</span>
@@ -93,7 +93,7 @@ export function TurnTraceHandle({ trace, open, onToggle, labels }: TurnTraceHand
 export function TurnTracePanel({ trace, open, labels }: TurnTracePanelProps) {
   const words = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
-  const text = compact ? 'text-[11px]' : 'text-xs'
+  const text = compact ? 'text-label' : 'text-xs'
 
   const detail = [trace.model, trace.tokens && words.tokens(trace.tokens.toLocaleString())]
     .filter(Boolean)
@@ -159,7 +159,7 @@ export function TurnTraceFailure({ reason, trace, onRetry, busy, labels }: TurnT
         <p className={`font-medium text-danger-fg ${compact ? 'text-xs' : 'text-sm'}`}>
           {text.couldNotAnswer}
         </p>
-        <p className={`mt-0.5 text-ink-soft ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+        <p className={`mt-0.5 text-ink-soft ${compact ? 'text-label' : 'text-ui-small'}`}>
           {reason}
         </p>
       </div>
@@ -170,7 +170,7 @@ export function TurnTraceFailure({ reason, trace, onRetry, busy, labels }: TurnT
           onClick={onRetry}
           disabled={busy}
           className={`mt-2.5 rounded-control border border-line font-medium text-ink-soft transition hover:bg-tint/6 disabled:cursor-not-allowed disabled:opacity-50 ${
-            compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-[13px]'
+            compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-small'
           }`}
         >
           {text.retry}
@@ -196,7 +196,7 @@ function TraceSteps({ steps, className = '' }: { steps: TurnStep[]; className?: 
   return (
     <div className={className}>
       {steps.length > 1 && <ColumnHeader />}
-      <ol className={`space-y-1 ${compact ? 'text-[11px]' : 'text-xs'}`}>
+      <ol className={`space-y-1 ${compact ? 'text-label' : 'text-xs'}`}>
         {steps.map((step) => (
           <StepRow key={step.id} step={step} />
         ))}
@@ -215,7 +215,7 @@ function ColumnHeader() {
   return (
     <div
       aria-hidden
-      className="mb-1 flex items-baseline gap-2.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase"
+      className="mb-1 flex items-baseline gap-2.5 text-2xs font-semibold tracking-wide text-ink-soft uppercase"
     >
       <span className="w-9 shrink-0">Start</span>
       <span className="min-w-0 flex-1">Step</span>

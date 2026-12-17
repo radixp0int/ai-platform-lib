@@ -28,7 +28,7 @@ import { DEFAULT_GRID_LABELS } from './labels'
 import type { DataGridLabels, DataGridProps } from './types'
 
 const kbd =
-  'shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-[11px] font-bold text-ink-soft'
+  'shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-label font-bold text-ink-soft'
 
 /**
  * A table with its search, filters, selection and export, as one component.
@@ -277,7 +277,7 @@ export function DataGrid<T>({
             >
               {t.filters}
               {active > 0 && (
-                <span className="ml-1 inline-grid min-w-[18px] place-items-center rounded-control bg-on-brand-solid/20 px-1.5 text-[11px] font-extrabold tabular-nums">
+                <span className="ml-1 inline-grid min-w-[18px] place-items-center rounded-control bg-on-brand-solid/20 px-1.5 text-label font-extrabold tabular-nums">
                   {active}
                 </span>
               )}

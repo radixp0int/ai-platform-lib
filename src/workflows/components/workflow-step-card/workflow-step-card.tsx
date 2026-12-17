@@ -33,7 +33,7 @@ export function WorkflowStepCard({
         <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 @max-[44rem]:grid-cols-1">
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold tracking-[0.04em] text-ink-soft uppercase">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.04em] text-ink-soft uppercase">
                 <KindIcon kind={step.kind} size={16} />
                 {STEP_KIND_LABEL[step.kind]}
               </span>
@@ -43,18 +43,18 @@ export function WorkflowStepCard({
               )}
             </div>
             <h3
-              className={`m-0 text-[19px] leading-snug font-extrabold break-words text-ink-strong ${
+              className={`m-0 text-section-heading leading-snug font-extrabold break-words text-ink-strong ${
                 step.kind === 'tool' ? 'font-mono' : ''
               }`}
             >
               {step.title}
             </h3>
-            <p className="m-0 text-[13.5px] leading-normal text-ink">{step.does}</p>
+            <p className="m-0 text-ui leading-normal text-ink">{step.does}</p>
             {step.facts && step.facts.length > 0 && (
               <DescriptionList
                 rows={step.facts}
                 className="m-0 mt-1 flex flex-col gap-1.5 rounded-surface border border-line bg-panel-solid px-3.5 py-3"
-                rowClassName="flex justify-between gap-3 text-[13px]"
+                rowClassName="flex justify-between gap-3 text-ui-small"
                 termClassName="text-ink-soft"
                 detailClassName="m-0 text-right font-bold text-ink-strong"
               />
@@ -67,7 +67,7 @@ export function WorkflowStepCard({
               {inputs.map((input) => (
                 <span key={input.name} className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[12.5px] font-medium break-all text-ink-strong">
+                    <span className="font-mono text-ui-compact font-medium break-all text-ink-strong">
                       {input.name}
                     </span>
                     <IoTypePill type={input.type} />
@@ -76,21 +76,21 @@ export function WorkflowStepCard({
                 </span>
               ))}
               {inputs.length === 0 && (
-                <p className="m-0 text-[12.5px] text-ink-soft">Nothing: it starts the run.</p>
+                <p className="m-0 text-ui-compact text-ink-soft">Nothing: it starts the run.</p>
               )}
             </div>
             <div role="group" aria-label="Produces" className="flex min-w-0 flex-col gap-2">
               <SectionLabel>Produces</SectionLabel>
               {outputs.map((output) => (
                 <span key={output.name} className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[12.5px] font-medium break-all text-ink-strong">
+                  <span className="font-mono text-ui-compact font-medium break-all text-ink-strong">
                     {output.name}
                   </span>
                   <IoTypePill type={output.type} />
                 </span>
               ))}
               {outputs.length === 0 && (
-                <p className="m-0 text-[12.5px] text-ink-soft">
+                <p className="m-0 text-ui-compact text-ink-soft">
                   Nothing new: it sends what it was given.
                 </p>
               )}
@@ -110,11 +110,11 @@ export function WorkflowStepCard({
       <header className="flex min-w-0 items-center gap-2">
         <KindIcon kind={step.kind} size={18} />
         <span className="flex min-w-0 flex-col">
-          <span className="text-[11.5px] font-bold tracking-[0.04em] text-ink-soft uppercase">
+          <span className="text-xs font-bold tracking-[0.04em] text-ink-soft uppercase">
             {STEP_KIND_LABEL[step.kind]}
           </span>
           <h3
-            className={`m-0 text-[14.5px] leading-5 font-bold break-words text-ink-strong ${
+            className={`m-0 text-sm leading-5 font-bold break-words text-ink-strong ${
               step.kind === 'tool' ? 'font-mono' : ''
             }`}
           >
@@ -129,7 +129,7 @@ export function WorkflowStepCard({
         )}
       </header>
 
-      <p className="m-0 text-[13.5px] leading-normal text-ink">{step.does}</p>
+      <p className="m-0 text-ui leading-normal text-ink">{step.does}</p>
 
       {(inputs.length > 0 || outputs.length > 0) && (
         <div className="grid grid-cols-2 gap-x-3.5 gap-y-2.5 border-t border-line pt-2.5 max-sm:grid-cols-1">
@@ -138,7 +138,7 @@ export function WorkflowStepCard({
             {inputs.map((input) => (
               <span key={input.name} className="flex min-w-0 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[12.5px] font-medium text-ink-strong">
+                  <span className="font-mono text-ui-compact font-medium text-ink-strong">
                     {input.name}
                   </span>
                   <IoTypePill type={input.type} />
@@ -151,7 +151,7 @@ export function WorkflowStepCard({
             <SectionLabel>Outputs</SectionLabel>
             {outputs.map((output) => (
               <span key={output.name} className="flex min-h-5 flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[12.5px] font-medium text-ink-strong">
+                <span className="font-mono text-ui-compact font-medium text-ink-strong">
                   {output.name}
                 </span>
                 <IoTypePill type={output.type} />
@@ -165,7 +165,7 @@ export function WorkflowStepCard({
         <DescriptionList
           rows={step.facts}
           className="m-0 flex flex-col gap-1.5 border-t border-line pt-2.5"
-          rowClassName="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-2.5 text-[13px]"
+          rowClassName="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-2.5 text-ui-small"
           termClassName="text-ink-soft"
           detailClassName="m-0 font-semibold text-ink-strong"
         />

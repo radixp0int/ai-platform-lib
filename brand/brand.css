@@ -54,6 +54,14 @@
   --font-body: 0.9375rem;
   --font-page-heading: 1.75rem;
   --font-section-heading: 1.125rem;
+  /* Display sizes, for greetings, stat figures and large headings. These are
+     sizes; --font-display above is the face. */
+  --font-display-xs: 1.375rem;
+  --font-display-sm: 1.625rem;
+  --font-display-md: 1.875rem;
+  --font-display-lg: 2.125rem;
+  --font-display-xl: 2.625rem;
+  --font-display-2xl: 3.125rem;
 
   /* surfaces */
   /* Amount of brand colour at the foot of a glass band, by appearance. */

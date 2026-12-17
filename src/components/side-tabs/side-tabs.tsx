@@ -64,7 +64,9 @@ export function SideTabPanel({
   return (
     <>
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-strong">{title}</p>
+        <p className="min-w-0 flex-1 truncate text-ui-small font-semibold text-ink-strong">
+          {title}
+        </p>
         <IconButton onClick={onClose} aria-label={closeLabel} title={closeLabel}>
           <XIcon width={14} height={14} />
         </IconButton>

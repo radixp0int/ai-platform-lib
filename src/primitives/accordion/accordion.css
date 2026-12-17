@@ -118,14 +118,14 @@
     background: transparent;
     color: var(--ink-strong);
     font: inherit;
-    font-size: 14.5px;
+    font-size: var(--font-control-heading);
     font-weight: 600;
     text-align: left;
     cursor: pointer;
     transition: background-color 0.15s;
   }
   .ui-accordion[data-density='compact'] .ui-accordion__trigger {
-    font-size: 13px;
+    font-size: var(--font-control-heading-compact);
   }
   .ui-accordion__trigger:hover:not(:disabled) {
     background: color-mix(in srgb, var(--tint) 4%, transparent);
@@ -171,7 +171,7 @@
     flex: none;
     overflow: hidden;
     color: var(--ink-soft);
-    font-size: 13px;
+    font-size: var(--font-ui-small);
     font-weight: 400;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -208,7 +208,7 @@
     border-radius: 50%;
     background: var(--panel-solid);
     color: var(--ink-soft);
-    font-size: 11px;
+    font-size: var(--font-label);
     font-variant-numeric: tabular-nums;
     font-weight: 800;
     transition:
@@ -303,12 +303,12 @@
   .ui-accordion__body {
     padding: 2px 20px 22px calc(var(--acc-pad-x) + var(--acc-indent));
     color: var(--ink-soft);
-    font-size: 13.5px;
+    font-size: var(--font-control);
     line-height: 1.6;
   }
   .ui-accordion[data-density='compact'] .ui-accordion__body {
     padding-right: 14px;
     padding-bottom: 16px;
-    font-size: 12.5px;
+    font-size: var(--font-control-compact);
   }
 }

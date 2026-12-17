@@ -39,7 +39,7 @@ export function HighlightPicker({
               role="radio"
               aria-checked={on}
               onClick={() => onChange(id)}
-              className={`inline-flex h-8 items-center gap-2 rounded-full pr-3 pl-2 text-[12.5px] font-semibold transition ${
+              className={`inline-flex h-8 items-center gap-2 rounded-full pr-3 pl-2 text-ui-compact font-semibold transition ${
                 on
                   ? 'text-ink-strong ring-2 ring-accent'
                   : 'text-ink ring-1 ring-line hover:ring-ink-soft/50'
@@ -61,7 +61,7 @@ export function HighlightPicker({
         // against the swatch scope the mark actually sits in.
         <p
           data-chat-highlight={value}
-          className="mt-3 text-[13px] leading-relaxed text-ink [&_mark]:rounded-[3px] [&_mark]:bg-[color-mix(in_oklab,var(--highlight)_var(--highlight-strength,25%),transparent)] [&_mark]:px-0.5 [&_mark]:text-ink-strong [&_mark]:shadow-[inset_0_-2px_0_var(--highlight)]"
+          className="mt-3 text-ui-small leading-relaxed text-ink [&_mark]:rounded-[3px] [&_mark]:bg-[color-mix(in_oklab,var(--highlight)_var(--highlight-strength,25%),transparent)] [&_mark]:px-0.5 [&_mark]:text-ink-strong [&_mark]:shadow-[inset_0_-2px_0_var(--highlight)]"
         >
           {preview}
         </p>

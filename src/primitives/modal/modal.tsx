@@ -120,7 +120,7 @@ export function Modal({
               {title}
             </h2>
             {description && (
-              <p id={descriptionId} className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+              <p id={descriptionId} className="mt-1 text-ui-small leading-relaxed text-ink-soft">
                 {description}
               </p>
             )}
@@ -157,7 +157,7 @@ export function Modal({
         </header>
 
         {children && (
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5 text-[13px] leading-relaxed text-ink">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5 text-ui-small leading-relaxed text-ink">
             {children}
           </div>
         )}

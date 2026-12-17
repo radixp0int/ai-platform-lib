@@ -247,13 +247,13 @@ export function WorkflowPage({
               <div className="flex min-w-0 flex-col gap-3 px-5.5 pt-5 pb-5.5 max-md:px-3.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
                   <div>
-                    <h2 className="m-0 text-[15px] font-extrabold text-ink-strong">Shape</h2>
-                    <p className="m-0 text-[12.5px] text-ink-soft">
+                    <h2 className="m-0 text-body font-extrabold text-ink-strong">Shape</h2>
+                    <p className="m-0 text-ui-compact text-ink-soft">
                       Pick a step to see what it does, what it needs and who is involved.
                     </p>
                   </div>
                   {liveStage && (
-                    <p className="m-0 text-[12.5px] text-ink-soft">
+                    <p className="m-0 text-ui-compact text-ink-soft">
                       The live run is at {liveStage.name}
                       {live?.needsYou ? ', waiting on you.' : '.'}
                     </p>
@@ -325,7 +325,7 @@ export function WorkflowPage({
               ) : (
                 <EmptyState className="flex flex-col items-center gap-3 rounded-dialog border border-dashed border-line px-6 py-12 text-center">
                   <h2 className="text-base font-bold text-ink-strong">No runs yet</h2>
-                  <p className="text-[13px] text-ink-soft">
+                  <p className="text-ui-small text-ink-soft">
                     Runs show here once the workflow has started.
                   </p>
                   <Button

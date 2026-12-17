@@ -121,7 +121,7 @@ export function Heatmap(props: HeatmapProps) {
   return (
     <div className="relative flex flex-col gap-3" data-chart="heatmap">
       {legend && (
-        <div className="flex items-center gap-2 text-[12px] text-ink-soft" data-scale>
+        <div className="flex items-center gap-2 text-xs text-ink-soft" data-scale>
           <span className="tabular-nums">{format(domain[0])}</span>
           <span
             aria-hidden="true"

@@ -105,7 +105,7 @@ export function RangePicker({
         <div className="flex flex-col gap-3 p-4">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-sm font-extrabold text-ink-strong">{text.title}</span>
-            {hint != null && <span className="text-[11.5px] text-ink-soft">{hint}</span>}
+            {hint != null && <span className="text-xs text-ink-soft">{hint}</span>}
           </div>
           {pair ? (
             <div className="grid grid-cols-2 gap-2.5">

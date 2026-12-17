@@ -40,7 +40,7 @@ export function SortableColumnExample({
   }
   return (
     <div className="w-full">
-      <p className="mb-4 text-[13px] text-ink-soft">
+      <p className="mb-4 text-ui-small text-ink-soft">
         Drag a handle to reorder. Use ↑ / ↓ for one position at a time.
       </p>
       <ol aria-label="Dashboard cards" className="flex list-none flex-col gap-3 p-0">
@@ -111,9 +111,9 @@ export function SortableColumnExample({
                   },
                 ]}
               >
-                <p className="text-[13px] text-ink-soft">{card.body}</p>
+                <p className="text-ui-small text-ink-soft">{card.body}</p>
                 {variableHeight && id === 'reports' && (
-                  <ul className="mt-3 space-y-3 border-t border-line pt-3 text-[13px] text-ink">
+                  <ul className="mt-3 space-y-3 border-t border-line pt-3 text-ui-small text-ink">
                     <li>Monthly usage summary</li>
                     <li>New tenant onboarding</li>
                     <li>Permissions audit</li>
@@ -124,7 +124,7 @@ export function SortableColumnExample({
           )
         })}
       </ol>
-      <p role="status" className="mt-4 min-h-5 text-[12px] text-ink-soft">
+      <p role="status" className="mt-4 min-h-5 text-xs text-ink-soft">
         {announcement ||
           `Order: ${order.map((id) => cards.find((card) => card.id === id)!.title).join(' → ')}`}
       </p>

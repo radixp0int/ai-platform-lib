@@ -7,13 +7,13 @@ describe('SectionLabel', () => {
     render(<SectionLabel>Recent</SectionLabel>)
     const label = screen.getByText('Recent')
     expect(label.tagName).toBe('SPAN')
-    expect(label).toHaveClass('uppercase', 'text-ink-soft', 'text-[11px]')
+    expect(label).toHaveClass('uppercase', 'text-ink-soft', 'text-label')
   })
 
   it.each([
-    ['sm', 'text-[10.5px]'],
-    ['xs', 'text-[10px]'],
-    ['md', 'text-[11px]'],
+    ['sm', 'text-label-small'],
+    ['xs', 'text-2xs'],
+    ['md', 'text-label'],
   ] as const)('draws the %s size', (size, cls) => {
     render(<SectionLabel size={size}>Label</SectionLabel>)
     expect(screen.getByText('Label')).toHaveClass(cls)

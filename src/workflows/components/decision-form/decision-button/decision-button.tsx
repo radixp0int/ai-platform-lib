@@ -5,7 +5,7 @@ import type { DecisionButtonProps } from './types'
    declared once here rather than written out three times at the call site.
    Weight lives per-decision: two Tailwind font utilities on one element resolve
    by stylesheet order, not by the order they appear in the string. */
-const BUTTON_BASE = 'h-9 rounded-control text-[13px] transition disabled:opacity-50'
+const BUTTON_BASE = 'h-9 rounded-control text-ui-small transition disabled:opacity-50'
 
 const DECISION_BUTTON: Record<Decision, { label: string; className: string }> = {
   declined: { label: 'Decline', className: 'px-2.5 font-semibold text-danger-fg hover:bg-tint/8' },

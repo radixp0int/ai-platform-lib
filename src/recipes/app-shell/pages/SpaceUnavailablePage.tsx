@@ -31,7 +31,7 @@ export function SpaceUnavailablePage({ space }: { space: SpaceId }) {
         <h1 className="text-2xl leading-tight font-bold tracking-tight text-ink-strong">
           {label} isn't part of {tenant.name}
         </h1>
-        <p className="mt-2.5 text-[15px] leading-relaxed text-ink">
+        <p className="mt-2.5 text-body leading-relaxed text-ink">
           The link you followed opens {label}, and this tenant has{' '}
           {describeSpaces(tenant.spaces) || 'no spaces'} only.
           {other ? ` You do have ${label} in another tenant.` : ''}
@@ -45,9 +45,8 @@ export function SpaceUnavailablePage({ space }: { space: SpaceId }) {
               shape="square"
               size={36}
               tone="brand"
-              style={{ fontSize: 13 }}
               aria-hidden
-              className="grid size-9 shrink-0 place-items-center rounded-control bg-brand-solid text-[13px] font-extrabold text-on-brand-solid"
+              className="grid size-9 shrink-0 place-items-center rounded-control bg-brand-solid text-ui-small font-extrabold text-on-brand-solid"
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold text-ink-strong">{other.name}</span>
@@ -66,7 +65,7 @@ export function SpaceUnavailablePage({ space }: { space: SpaceId }) {
             Stay in {tenant.name}
           </Link>
           <span className="flex-1" />
-          <span className="text-[13px] text-ink-soft">
+          <span className="text-ui-small text-ink-soft">
             A tenant admin decides which spaces a tenant has.
           </span>
         </div>

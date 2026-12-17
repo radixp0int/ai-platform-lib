@@ -54,7 +54,7 @@ export function StepDetail({
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-1 rounded-control px-2 py-1 text-[13px] font-semibold text-ink-soft transition hover:bg-tint/6 hover:text-ink-strong"
+          className="flex items-center gap-1 rounded-control px-2 py-1 text-ui-small font-semibold text-ink-soft transition hover:bg-tint/6 hover:text-ink-strong"
         >
           <ChevronLeftIcon width={16} height={16} />
           {runTitle}
@@ -73,7 +73,7 @@ export function StepDetail({
         <div className="mx-auto flex max-w-5xl flex-col gap-7 px-10 py-8">
           <div className="flex flex-col gap-2.5">
             <StepBadges step={step} status={status} />
-            <h1 className="text-[28px] leading-9 font-bold tracking-tight text-ink-strong">
+            <h1 className="text-page-heading leading-9 font-bold tracking-tight text-ink-strong">
               {step.title}
             </h1>
             <p className="max-w-2xl text-sm leading-[22px] text-pretty text-ink-soft">

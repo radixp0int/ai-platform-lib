@@ -155,7 +155,7 @@ export function PresetList<T>({
       aria-label={label}
       className="flex w-40 shrink-0 flex-col gap-0.5 border-r border-line bg-tint/3 p-2.5 max-sm:w-auto max-sm:flex-row max-sm:flex-wrap max-sm:border-r-0 max-sm:border-b"
     >
-      <span className="px-2 pt-1 pb-1.5 text-[11px] max-sm:w-full font-extrabold tracking-[0.08em] text-ink-soft uppercase">
+      <span className="px-2 pt-1 pb-1.5 text-label max-sm:w-full font-extrabold tracking-[0.08em] text-ink-soft uppercase">
         {label}
       </span>
       {presets.map((preset) => {
@@ -166,7 +166,7 @@ export function PresetList<T>({
             type="button"
             aria-pressed={on}
             onClick={() => onPick(preset.value)}
-            className={`rounded-control px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+            className={`rounded-control px-2.5 py-1.5 text-left text-ui-small transition-colors ${
               on
                 ? 'bg-panel-solid font-extrabold text-chip-fg shadow-sm shadow-(color:--shadow-soft)'
                 : 'text-ink hover:bg-tint/6'

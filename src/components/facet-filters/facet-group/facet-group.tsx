@@ -175,14 +175,14 @@ export function FacetGroupSection({
           ) : (
             <ChevronRightIcon width={13} height={13} className="shrink-0 text-ink-soft" />
           )}
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-strong">
+          <span className="min-w-0 flex-1 truncate text-ui-compact font-semibold text-ink-strong">
             {group.label}
           </span>
           {mode === 'lookup' && (
             <SearchIcon width={11} height={11} className="shrink-0 text-ink-soft" />
           )}
           <span
-            className={`shrink-0 text-[10.5px] font-semibold tabular-nums ${
+            className={`shrink-0 text-label-small font-semibold tabular-nums ${
               selected.length ? 'text-brand-fg' : 'text-ink-soft'
             }`}
           >
@@ -217,14 +217,14 @@ export function FacetGroupSection({
                 onChange={(event) => setQuery(event.target.value)}
                 aria-label={labels.filterOptions(group.label)}
                 placeholder={labels.searchPlaceholder(total, mode)}
-                className="w-full rounded-control border border-line bg-panel py-1.5 pr-2 pl-7 text-[11.5px] text-ink placeholder:text-ink-soft/70 focus-visible:-outline-offset-2"
+                className="w-full rounded-control border border-line bg-panel py-1.5 pr-2 pl-7 text-xs text-ink placeholder:text-ink-soft/70 focus-visible:-outline-offset-2"
               />
             </div>
           )}
 
           {tooMany && (
             <div className="mb-1.5 rounded-control border border-caution-line bg-caution-surface px-2.5 py-2">
-              <p className="text-[11px] leading-relaxed text-ink-soft">
+              <p className="text-label leading-relaxed text-ink-soft">
                 <strong className="font-semibold text-ink-strong tabular-nums">
                   {labels.matches(matchCount)}
                 </strong>{' '}
@@ -243,13 +243,13 @@ export function FacetGroupSection({
                     // keep offering the thing that just happened.
                     setQuery('')
                   }}
-                  className="mt-1.5 rounded-control bg-brand-solid px-2.5 py-1 text-[11px] font-semibold text-on-brand-solid"
+                  className="mt-1.5 rounded-control bg-brand-solid px-2.5 py-1 text-label font-semibold text-on-brand-solid"
                 >
                   {labels.useSearch}
                 </button>
               )}
               {!onAddQuery && (
-                <p className="mt-1 text-[11px] text-ink-soft">{labels.narrowSearchHint}</p>
+                <p className="mt-1 text-label text-ink-soft">{labels.narrowSearchHint}</p>
               )}
             </div>
           )}
@@ -264,20 +264,20 @@ export function FacetGroupSection({
                 onSetGroup(group.key, Array.from(new Set([...selected, ...values])))
                 if (added.length > 1) onBulkAdd?.(group.key, added)
               }}
-              className="mb-1 px-1 text-[11px] font-semibold text-brand-fg transition hover:text-brand-fg-hover"
+              className="mb-1 px-1 text-label font-semibold text-brand-fg transition hover:text-brand-fg-hover"
             >
               {labels.selectAll(matchCount)}
             </button>
           )}
 
           {showSelectionHints && !searching && selectable.length > selectAllCap && (
-            <p className="mb-1 px-2 text-[11px] text-ink-soft">{labels.bulkLimitHint}</p>
+            <p className="mb-1 px-2 text-label text-ink-soft">{labels.bulkLimitHint}</p>
           )}
 
           {group.loading && rendered.length === 0 ? (
-            <p className="px-2 py-1.5 text-[11.5px] text-ink-soft">{labels.searching}</p>
+            <p className="px-2 py-1.5 text-xs text-ink-soft">{labels.searching}</p>
           ) : rendered.length === 0 ? (
-            <p className="px-2 py-1.5 text-[11.5px] text-ink-soft">
+            <p className="px-2 py-1.5 text-xs text-ink-soft">
               {mode === 'lookup' && !searching ? labels.lookupEmpty : labels.noMatches}
             </p>
           ) : virtual ? (
@@ -318,7 +318,7 @@ export function FacetGroupSection({
           )}
 
           {showSelectionHints && state === 'all' && !group.nullable && selectable.length > 1 && (
-            <p className="mt-1 px-2 text-[11px] leading-relaxed text-ink-soft">
+            <p className="mt-1 px-2 text-label leading-relaxed text-ink-soft">
               {labels.allSelectedHint(selectable.length, group.label)}
             </p>
           )}
@@ -327,7 +327,7 @@ export function FacetGroupSection({
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="mt-0.5 px-2 py-1 text-[11.5px] font-semibold text-brand-fg transition hover:text-brand-fg-hover"
+              className="mt-0.5 px-2 py-1 text-xs font-semibold text-brand-fg transition hover:text-brand-fg-hover"
             >
               {labels.showMore(visible.length - spec.listPreview)}
             </button>
@@ -337,7 +337,7 @@ export function FacetGroupSection({
             <button
               type="button"
               onClick={() => setShowDead((v) => !v)}
-              className="mt-0.5 px-2 py-1 text-[11.5px] font-semibold text-brand-fg transition hover:text-brand-fg-hover"
+              className="mt-0.5 px-2 py-1 text-xs font-semibold text-brand-fg transition hover:text-brand-fg-hover"
             >
               {showDead ? labels.hideUnavailable : labels.showUnavailable(deadCount)}
             </button>

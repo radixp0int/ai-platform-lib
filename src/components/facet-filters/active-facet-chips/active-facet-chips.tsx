@@ -80,7 +80,7 @@ export function ActiveFacetChips({
   if (count === 0)
     return (
       <div style={{ height: regionHeight }} className="shrink-0">
-        <p className="py-1 text-[11.5px] text-ink-soft">{emptyHint}</p>
+        <p className="py-1 text-xs text-ink-soft">{emptyHint}</p>
       </div>
     )
 
@@ -115,7 +115,7 @@ export function ActiveFacetChips({
               )
             }
             aria-expanded={expanded}
-            className="flex items-center gap-1 rounded-control bg-chip py-1 pr-2 pl-2.5 text-[11.5px] font-semibold text-chip-fg transition hover:bg-chip-hover"
+            className="flex items-center gap-1 rounded-control bg-chip py-1 pr-2 pl-2.5 text-xs font-semibold text-chip-fg transition hover:bg-chip-hover"
           >
             {labels.groupSummary(
               group.label,
@@ -128,7 +128,7 @@ export function ActiveFacetChips({
             type="button"
             onClick={() => onClearGroup(group.key)}
             aria-label={labels.clearGroup(group.label)}
-            className="px-1 text-[11px] font-semibold text-brand-fg"
+            className="px-1 text-label font-semibold text-brand-fg"
           >
             {labels.clear}
           </button>
@@ -153,7 +153,7 @@ export function ActiveFacetChips({
     }
     if (summarized && expanded && values.length > previewLimit) {
       addChip(() => (
-        <p key={`${group.key}:preview`} className="w-full text-[11px] text-ink-soft">
+        <p key={`${group.key}:preview`} className="w-full text-label text-ink-soft">
           {labels.chipPreviewHint(previewLimit, group.label)}
         </p>
       ))
@@ -200,7 +200,7 @@ export function ActiveFacetChips({
           <button
             type="button"
             onClick={onClearAll}
-            className="text-[11px] font-semibold text-brand-fg transition hover:text-brand-fg-hover"
+            className="text-label font-semibold text-brand-fg transition hover:text-brand-fg-hover"
           >
             {clearAllLabel}
           </button>
@@ -213,13 +213,13 @@ export function ActiveFacetChips({
           <button
             type="button"
             onClick={() => setShowAll(true)}
-            className="rounded-control bg-panel px-2 py-1 text-[11px] font-semibold text-brand-fg transition hover:text-brand-fg-hover"
+            className="rounded-control bg-panel px-2 py-1 text-label font-semibold text-brand-fg transition hover:text-brand-fg-hover"
           >
             {labels.moreChips(chipCount - budget)}
           </button>
         )}
         {overflow && showAll && (
-          <p className="w-full text-[11px] text-ink-soft">{labels.moreFiltersHint}</p>
+          <p className="w-full text-label text-ink-soft">{labels.moreFiltersHint}</p>
         )}
       </div>
     </div>

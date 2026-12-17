@@ -77,11 +77,11 @@ export function FindReplaceBar({
           onKeyDown={navigate}
           aria-label={labels.find}
           placeholder={labels.find}
-          className="h-8 min-w-28 grow rounded-control border border-line bg-panel-solid px-2.5 text-[12.5px] text-ink outline-none placeholder:text-ink-soft focus:border-accent focus:ring-3 focus:ring-accent/20"
+          className="h-8 min-w-28 grow rounded-control border border-line bg-panel-solid px-2.5 text-ui-compact text-ink outline-none placeholder:text-ink-soft focus:border-accent focus:ring-3 focus:ring-accent/20"
         />
         <span
           aria-live="polite"
-          className="min-w-14 text-center text-[12px] text-ink-soft tabular-nums"
+          className="min-w-14 text-center text-xs text-ink-soft tabular-nums"
         >
           {labels.results(current, total, !!query)}
         </span>
@@ -115,7 +115,7 @@ export function FindReplaceBar({
             onChange={(event) => onReplacementChange(event.target.value)}
             aria-label={labels.replaceWith}
             placeholder={labels.replaceWith}
-            className="h-8 min-w-28 grow rounded-control border border-line bg-panel-solid px-2.5 text-[12.5px] text-ink outline-none placeholder:text-ink-soft focus:border-accent focus:ring-3 focus:ring-accent/20"
+            className="h-8 min-w-28 grow rounded-control border border-line bg-panel-solid px-2.5 text-ui-compact text-ink outline-none placeholder:text-ink-soft focus:border-accent focus:ring-3 focus:ring-accent/20"
           />
           <Button size="sm" variant="ghost" disabled={!canReplaceCurrent} onClick={onReplace}>
             {labels.replace}

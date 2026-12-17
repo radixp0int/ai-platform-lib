@@ -18,7 +18,7 @@ export function Greeting({
   question = 'What are we working on?',
 }: GreetingProps) {
   return (
-    <h1 className="text-[30px] leading-[1.08] font-extrabold tracking-[-0.025em] text-balance text-ink-strong sm:text-[42px] lg:text-[50px]">
+    <h1 className="text-display-md leading-[1.08] font-extrabold tracking-[-0.025em] text-balance text-ink-strong sm:text-display-xl lg:text-display-2xl">
       {salutation}, {name}.
       <br />
       <span className="text-ink-soft">{question}</span>

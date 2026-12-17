@@ -59,7 +59,7 @@ describe('PendingLine, when it speaks', () => {
 
   it('is the roomier size otherwise', () => {
     render(<PendingLine />)
-    expect(status()).toHaveClass('text-[13px]', 'min-h-[27.5px]')
+    expect(status()).toHaveClass('text-ui-small', 'min-h-[27.5px]')
   })
 })
 

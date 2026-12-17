@@ -27,7 +27,7 @@ const DEFAULT_LABELS = {
 /** The shell every date field draws: TextInput's box, plus an open state. */
 function shell(open: boolean, invalid: boolean, disabled: boolean) {
   return [
-    'flex h-9 min-w-0 items-center gap-2 rounded-control border bg-panel-solid pr-1 pl-3 text-[13px] transition',
+    'flex h-9 min-w-0 items-center gap-2 rounded-control border bg-panel-solid pr-1 pl-3 text-ui-small transition',
     invalid
       ? 'border-danger focus-within:ring-3 focus-within:ring-danger/15'
       : open
@@ -48,7 +48,7 @@ function FieldLabel({
   visible: boolean
   children: ReactNode
 }) {
-  const cls = visible ? 'text-[12px] font-bold text-ink-soft' : 'sr-only'
+  const cls = visible ? 'text-xs font-bold text-ink-soft' : 'sr-only'
   return htmlFor ? (
     <label id={id} htmlFor={htmlFor} className={cls}>
       {children}
@@ -62,7 +62,7 @@ function FieldLabel({
 
 function ErrorLine({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <span id={id} className="flex items-start gap-1.5 text-[12px] font-semibold text-danger-fg">
+    <span id={id} className="flex items-start gap-1.5 text-xs font-semibold text-danger-fg">
       <CircleXIcon width={14} height={14} className="mt-px shrink-0" />
       {children}
     </span>
@@ -100,7 +100,7 @@ function CalendarButton({
 }
 
 const presetChip =
-  'inline-flex h-[22px] shrink-0 items-center rounded-full bg-chip px-2 text-[12px] font-extrabold text-chip-fg'
+  'inline-flex h-[22px] shrink-0 items-center rounded-full bg-chip px-2 text-xs font-extrabold text-chip-fg'
 
 /**
  * One date. Type it ("Sep 30, 2026", "9/30/2026", "2026-09-30") or open the
@@ -343,7 +343,7 @@ export function DateRangeField({
               {value.from ? formatValue(value) : (placeholder ?? labels.dateRange)}
             </span>
             {showDayCount && complete && !active && (
-              <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-line bg-tint/5 px-2 text-[11px] font-bold text-ink-soft">
+              <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-line bg-tint/5 px-2 text-label font-bold text-ink-soft">
                 {labels.days(daysBetween(value.from!, value.to!))}
               </span>
             )}

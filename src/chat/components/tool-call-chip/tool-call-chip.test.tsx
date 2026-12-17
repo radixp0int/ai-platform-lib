@@ -77,7 +77,7 @@ describe('ToolCallChip', () => {
     )
     expect(screen.getByRole('button')).toHaveClass('text-xs')
     await userEvent.click(screen.getByRole('button'))
-    expect(screen.getByText('Input')).toHaveClass('text-[11px]')
+    expect(screen.getByText('Input')).toHaveClass('text-label')
   })
 })
 

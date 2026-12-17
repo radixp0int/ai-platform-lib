@@ -24,7 +24,7 @@ export const Combination: Story = {
 /** Where it is used: the hint row under a list the keyboard can drive. */
 export const HintRow: Story = {
   render: () => (
-    <p className="flex items-center gap-3 text-[11px] text-ink-soft">
+    <p className="flex items-center gap-3 text-label text-ink-soft">
       <span>
         <Kbd>↑</Kbd> <Kbd>↓</Kbd> move
       </span>

@@ -121,11 +121,11 @@ export function ChatMenuBody({
             ) : (
               <ChevronRightIcon width={13} height={13} className="shrink-0 text-ink-soft" />
             )}
-            <span className="flex-1 text-[11px] font-semibold tracking-[0.14em] text-ink-soft uppercase">
+            <span className="flex-1 text-label font-semibold tracking-[0.14em] text-ink-soft uppercase">
               Recent
             </span>
             {!starting && (
-              <span className="text-[11px] text-ink-soft tabular-nums">
+              <span className="text-label text-ink-soft tabular-nums">
                 {recentChats.length}
                 {paged && hasMore ? '+' : ''}
               </span>
@@ -156,10 +156,10 @@ export function ChatMenuBody({
                       onClick={() => onSelectChat?.(id)}
                       className="group flex w-full items-baseline gap-2 rounded-control px-2 py-1.5 text-left transition hover:bg-panel"
                     >
-                      <span className="min-w-0 flex-1 truncate text-[13px] text-ink-soft transition group-hover:text-ink">
+                      <span className="min-w-0 flex-1 truncate text-ui-small text-ink-soft transition group-hover:text-ink">
                         {title}
                       </span>
-                      <span className="shrink-0 text-[11px] text-ink-soft/70">{when}</span>
+                      <span className="shrink-0 text-label text-ink-soft/70">{when}</span>
                     </button>
                   </li>
                 ))}

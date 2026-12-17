@@ -22,8 +22,8 @@ export const BehindAPage: Story = {
   render: () => (
     <div className="relative isolate flex h-[420px] gap-4 overflow-hidden bg-canvas p-4">
       <AmbientGlow />
-      <div className="glass w-64 rounded-surface p-5 text-[13px] text-ink-soft">A side panel</div>
-      <div className="glass flex-1 rounded-surface p-5 text-[13px] text-ink-soft">
+      <div className="glass w-64 rounded-surface p-5 text-ui-small text-ink-soft">A side panel</div>
+      <div className="glass flex-1 rounded-surface p-5 text-ui-small text-ink-soft">
         The main surface. Both panels are glass, so the glow shows through them.
       </div>
     </div>
@@ -45,10 +45,10 @@ export const BehindSolidPanels: Story = {
   render: () => (
     <div className="relative isolate flex h-[420px] gap-4 overflow-hidden bg-canvas p-4">
       <AmbientGlow />
-      <div className="w-64 rounded-surface border border-line bg-panel-solid p-5 text-[13px] text-ink-soft">
+      <div className="w-64 rounded-surface border border-line bg-panel-solid p-5 text-ui-small text-ink-soft">
         A solid panel
       </div>
-      <div className="flex-1 rounded-surface border border-line bg-panel-solid p-5 text-[13px] text-ink-soft">
+      <div className="flex-1 rounded-surface border border-line bg-panel-solid p-5 text-ui-small text-ink-soft">
         Solid panels cover the glow; only the 16px gutters let it through.
       </div>
     </div>

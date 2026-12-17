@@ -4,7 +4,7 @@ import type { QuickFiltersProps } from './types'
 import { SectionLabel } from '../../../primitives/section-label'
 
 const pick =
-  'inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-control border px-2.5 text-[12px] font-bold whitespace-nowrap transition'
+  'inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-control border px-2.5 text-xs font-bold whitespace-nowrap transition'
 
 function Pick({ item }: { item: QuickPick }) {
   return (
@@ -56,7 +56,7 @@ export function QuickFilters({
       aria-label={row.label}
       className="flex min-h-9 items-start gap-3 px-2.5 py-1 max-sm:flex-col max-sm:gap-1.5"
     >
-      <span className="w-24 shrink-0 pt-[3px] text-[13px] font-bold text-ink-strong">
+      <span className="w-24 shrink-0 pt-[3px] text-ui-small font-bold text-ink-strong">
         {row.kind === 'boolean' ? (row.id === firstFlag ? onlyLabel : '') : row.label}
       </span>
       <div className="flex min-w-0 grow flex-wrap items-center gap-1.5">
@@ -81,9 +81,7 @@ export function QuickFilters({
         )}
       </div>
       {row.detail && (
-        <span className="shrink-0 pt-[5px] text-[11.5px] text-ink-soft tabular-nums">
-          {row.detail}
-        </span>
+        <span className="shrink-0 pt-[5px] text-xs text-ink-soft tabular-nums">{row.detail}</span>
       )}
     </div>
   )
@@ -105,7 +103,7 @@ export function QuickFilters({
           {rest.map(render)}
         </>
       )}
-      <div className="mt-1.5 flex items-center gap-3.5 border-t border-line px-2.5 pt-2 pb-1 text-[11px] text-ink-soft">
+      <div className="mt-1.5 flex items-center gap-3.5 border-t border-line px-2.5 pt-2 pb-1 text-label text-ink-soft">
         <span>{hint}</span>
         <span>
           <kbd className="font-bold text-ink">⌫</kbd> remove last chip
@@ -114,7 +112,7 @@ export function QuickFilters({
           <button
             type="button"
             onClick={onSwitch}
-            className="ml-auto rounded px-1.5 py-0.5 text-[11.5px] font-bold text-brand-fg hover:bg-tint/5"
+            className="ml-auto rounded px-1.5 py-0.5 text-xs font-bold text-brand-fg hover:bg-tint/5"
           >
             {switchLabel}
           </button>

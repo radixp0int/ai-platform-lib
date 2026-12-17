@@ -25,7 +25,7 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {
   args: {
     children: (
-      <div className="flex-1 overflow-y-auto px-6 py-5 text-[13px] leading-5 text-ink-soft">
+      <div className="flex-1 overflow-y-auto px-6 py-5 text-ui-small leading-5 text-ink-soft">
         The body owns its padding and its scrolling.
       </div>
     ),
@@ -41,7 +41,7 @@ export const WithActions: Story = {
       </IconButton>
     ),
     children: (
-      <div className="flex-1 overflow-y-auto px-6 py-5 text-[13px] leading-5 text-ink-soft">
+      <div className="flex-1 overflow-y-auto px-6 py-5 text-ui-small leading-5 text-ink-soft">
         Expanding is navigation, so it lives up here rather than beside the decision buttons.
       </div>
     ),
@@ -53,7 +53,7 @@ export const WithPinnedFooter: Story = {
   args: {
     children: (
       <>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 text-[13px] leading-6 text-ink-soft">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 text-ui-small leading-6 text-ink-soft">
           {Array.from({ length: 14 }, (_, index) => (
             <p key={index}>A line of detail about the selected item.</p>
           ))}

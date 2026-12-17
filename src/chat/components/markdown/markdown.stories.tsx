@@ -103,7 +103,7 @@ export const StreamingReplay: Story = {
       <div className="flex flex-col gap-3">
         <button
           type="button"
-          className="self-start rounded-control border border-line px-3 py-1 text-[12px] text-ink"
+          className="self-start rounded-control border border-line px-3 py-1 text-xs text-ink"
           onClick={() => {
             setN(0)
             const id = setInterval(
@@ -195,7 +195,7 @@ function QuoteLooksGrid() {
           className="flex flex-col gap-3 rounded-surface border border-line bg-panel-solid p-4"
         >
           <header className="flex flex-col gap-0.5">
-            <h3 className="text-[13px] font-semibold text-ink-strong">{title}</h3>
+            <h3 className="text-ui-small font-semibold text-ink-strong">{title}</h3>
             <span className="text-xs text-ink-soft">{note}</span>
           </header>
           <div className="text-sm text-ink">

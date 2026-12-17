@@ -20,7 +20,7 @@ export const WithStatus: Story = {
     title: 'Tasks',
     className: 'flex items-center gap-3',
     children: (
-      <span className="inline-flex h-6 items-center rounded-control border border-pill-yellow-line bg-pill-yellow-surface px-2 text-[11.5px] font-bold text-pill-yellow-fg">
+      <span className="inline-flex h-6 items-center rounded-control border border-pill-yellow-line bg-pill-yellow-surface px-2 text-xs font-bold text-pill-yellow-fg">
         2 waiting
       </span>
     ),
@@ -34,7 +34,7 @@ export const BesideAnAction: Story = {
       <PageHeader {...args} />
       <button
         type="button"
-        className="inline-flex h-9 items-center rounded-control bg-brand-solid px-4 text-[13px] font-bold text-on-brand-solid"
+        className="inline-flex h-9 items-center rounded-control bg-brand-solid px-4 text-ui-small font-bold text-on-brand-solid"
       >
         Add a source
       </button>
@@ -48,6 +48,6 @@ export const Greeting: Story = {
   args: {
     title: 'Welcome, Joe',
     description: 'One run is waiting on your approval.',
-    descriptionClassName: 'text-[15px] text-ink-soft',
+    descriptionClassName: 'text-body text-ink-soft',
   },
 }
