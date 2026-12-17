@@ -16,7 +16,7 @@ import {
   dayOf,
   whenLabel,
 } from '../../fixtures/platform/conversations'
-import { DEMO_USER } from '../../fixtures/platform/user'
+import { APP_NAME, DEMO_USER } from '../../fixtures/platform/user'
 import { wideAsk } from '../../lib/columns'
 import { Alert } from '../../primitives/alert'
 import { Button } from '../../primitives/button'
@@ -230,7 +230,7 @@ export function ChatPage({
                 <Alert
                   variant="bar"
                   tone="warning"
-                  title="Acme can make mistakes."
+                  title={`${APP_NAME} can make mistakes.`}
                   secondaryAction={{ label: 'How answers are checked', onClick: noop }}
                   onDismiss={() => setNoticeOpen(false)}
                   dismissLabel="Dismiss this notice"

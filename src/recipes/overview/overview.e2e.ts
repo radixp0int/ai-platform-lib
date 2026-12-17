@@ -1,5 +1,6 @@
 import { lookAtPng } from '../../../tests/png'
 import { expect, test } from '../../../tests/story'
+import { APP_NAME } from '../../fixtures/platform/user'
 
 test.describe('Recipes/Overview', () => {
   test('a section tab narrows the page to that section, and Overview comes back', async ({
@@ -111,18 +112,18 @@ test.describe('Recipes/Overview', () => {
       'aria-selected',
       'true',
     )
-    await page.getByRole('combobox', { name: 'Ask Acme, or jump to a section' }).fill('7')
+    await page.getByRole('combobox', { name: `Ask ${APP_NAME}, or jump to a section` }).fill('7')
     await expect(tabs.getByRole('tab', { name: /^Workflows/ })).toHaveAttribute(
       'aria-selected',
       'true',
     )
   })
 
-  test('the search asks Acme or jumps to an action', async ({ story, page }) => {
+  test('the search asks the assistant or jumps to an action', async ({ story, page }) => {
     await story.open('recipes-overview--default')
-    const box = page.getByRole('combobox', { name: 'Ask Acme, or jump to a section' })
+    const box = page.getByRole('combobox', { name: `Ask ${APP_NAME}, or jump to a section` })
     await box.fill('upload')
-    await expect(page.getByRole('option', { name: /Ask Acme: “upload”/ })).toBeVisible()
+    await expect(page.getByRole('option', { name: `Ask ${APP_NAME}: “upload”` })).toBeVisible()
     await page.getByRole('option', { name: /Upload documents/ }).click()
     await expect(page.getByRole('button', { name: 'Close and discard this source' })).toBeVisible()
   })
@@ -140,9 +141,9 @@ test.describe('Recipes/Overview', () => {
             mode,
           },
         )
-        const box = page.getByRole('combobox', { name: 'Ask Acme, or jump to a section' })
+        const box = page.getByRole('combobox', { name: `Ask ${APP_NAME}, or jump to a section` })
         await box.fill('upload')
-        const menu = page.getByRole('listbox', { name: 'Ask Acme, or jump to a section' })
+        const menu = page.getByRole('listbox', { name: `Ask ${APP_NAME}, or jump to a section` })
         await expect(menu).toBeVisible()
         const field = (await page.locator('[data-tone="inverse"]').boundingBox())!
         const dropdown = (await menu.boundingBox())!

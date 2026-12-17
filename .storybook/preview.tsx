@@ -5,6 +5,7 @@ import type { Decorator, Preview } from '@storybook/react-vite'
 import { SHIPPED_HIGHLIGHTS } from '../src/lib/settings/appearance'
 import { UiSizeProvider, type UiSize } from '../src/lib/uiSize'
 import { BrandingProvider, type Branding } from '../src/chat/engine/branding'
+import { APP_NAME } from '../src/fixtures/platform/user'
 import { ThemeScope } from './theme-scope'
 import './storybook.css'
 
@@ -19,8 +20,8 @@ const PALETTES = [
 ]
 
 const branding: Branding = {
-  appName: 'Acme',
-  modelName: 'Acme',
+  appName: APP_NAME,
+  modelName: APP_NAME,
   disclaimer: 'AI can make mistakes. Verify important details.',
 }
 

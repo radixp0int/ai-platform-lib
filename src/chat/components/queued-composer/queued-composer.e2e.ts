@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../../../tests/story'
+import { APP_NAME } from '../../../fixtures/platform/user'
 
-const box = (page: Page) => page.getByRole('textbox', { name: 'Message Acme' })
+const box = (page: Page) => page.getByRole('textbox', { name: `Message ${APP_NAME}` })
 const queued = (page: Page) => page.getByRole('list', { name: 'Queued messages' })
 
 async function send(page: Page, text: string) {
