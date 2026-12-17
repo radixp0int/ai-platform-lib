@@ -105,7 +105,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.24.2`       | before v1.24.3   | from **v1.24.2 to v1.24.3**         |
 | `package.json` says `1.24.3`       | before v1.25.0   | from **v1.24.3 to v1.25.0**         |
 | `package.json` says `1.25.0`       | before v1.26.0   | from **v1.25.0 to v1.26.0**         |
-| `package.json` says `1.26.0`       | v1.26.0 or later | **Since v1.26.0**                   |
+| `package.json` says `1.26.0`       | before v1.26.1   | from **v1.26.0 to v1.26.1**         |
+| `package.json` says `1.26.1`       | v1.26.1 or later | **Since v1.26.1**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1014,12 +1015,29 @@ The legacy `onSubmit` flag remains supported. To enable live steering, provide
 - **Add the picker's words** to a localized Settings dialog: `copy` takes
   `queueStyleDescription` and `queueStyles`.
 
-## Since v1.26.0
+## v1.26.0 to v1.26.1
+
+Words only: no props, ids or storage keys changed. What to check:
+
+- **Tests that find a control by its name** need the new words. The Settings
+  switches are now "Write while it answers", "Steps the assistant took",
+  "Suggested next questions" and "Answer details"; the pane and its tab are
+  "Chat features"; and the groups are "While you write" and "While it works".
+- **The send button and menu** are named "Send after the reply finishes" (was
+  "Queue this message"), "Add this to the reply" (was "Steer this reply") and
+  "Stop and send this message" (unchanged). The menu items read "Wait for the
+  reply", "Add to the reply" and "Stop and send". If you copied
+  `composer.tsx`, take the new `SEND_OPTIONS`.
+- **A fork that passes its own words** through `copy.catalogue` keeps them. Check
+  that it does not still say "Queue" or "Steer" for the two send actions, so
+  Settings and the send menu use the same words.
+
+## Since v1.26.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.26.0**. At a release, give that section the
+code does, add it under **Since v1.26.1**. At a release, give that section the
 version it led to and start a new one.

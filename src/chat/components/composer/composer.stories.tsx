@@ -42,7 +42,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Auto-growing textarea, expand toggle, attachments, hold-to-speak mic, send/stop. While an answer runs, the primary button and Enter use `replySendAction`. The menu offers Queue, Stop and send, and Steer when the responder supports it. Suggestions add the sparkle drop-up and suggest-as-you-type.',
+          'Auto-growing textarea, expand toggle, attachments, hold-to-speak mic, send/stop. While an answer runs, the primary button and Enter use `replySendAction`. The menu offers Wait for the reply, Stop and send, and Add to the reply when the responder supports it. Suggestions add the sparkle drop-up and suggest-as-you-type.',
       },
     },
   },
@@ -59,7 +59,7 @@ export const Centered: Story = {
   decorators: [(Story) => <div className="-mt-60">{Story()}</div>],
 }
 
-/** Send becomes Stop; type something to see Queue / Stop and send. */
+/** Send becomes Stop; type something to see Wait for the reply / Stop and send. */
 export const Streaming: Story = { args: { streaming: true } }
 
 /** Queueing off: while streaming the box only offers Stop, and the draft waits. */

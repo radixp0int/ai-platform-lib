@@ -56,7 +56,7 @@ stories, plus its own states. The demo tenant is Alderfinch Group.
 
 Open Settings from the rail or choose **User settings** from the avatar menu.
 Both open **Profile and look**. In Chat, the avatar menu also offers **Feature
-toggles** to open **Answer features** directly. Chat and Chat history show the
+toggles** to open **Chat features** directly. Chat and Chat history show the
 export options allowed by the tenant.
 
 **Content width** (Standard or Wide) is in Profile and look, so the account menu

@@ -250,7 +250,7 @@ test.describe('Recipes/Chat, chat settings', () => {
     await page.getByRole('menuitem', { name: /Feature toggles/ }).click()
   }
 
-  test('the avatar opens Answer features and the Chat panel has no settings shortcut', async ({
+  test('the avatar opens Chat features and the Chat panel has no settings shortcut', async ({
     story,
     page,
   }) => {
@@ -259,7 +259,7 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(panel.getByRole('button', { name: 'New chat' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Chat settings' })).toHaveCount(0)
     await openFeatures(page)
-    await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
+    await expect(dialog(page).getByRole('heading', { name: 'Chat features' })).toBeVisible()
     await expect(
       dialog(page).getByRole('combobox', { name: 'Default while replying' }),
     ).toBeVisible()
@@ -284,9 +284,9 @@ test.describe('Recipes/Chat, chat settings', () => {
       .getByRole('radio', { name: 'Simple' })
       .click()
     const choice = dialog(page).getByRole('combobox', { name: 'Default while replying' })
-    await expect(choice).toHaveText('Queue')
+    await expect(choice).toHaveText('Wait for the reply')
     await choice.click()
-    await expect(page.getByRole('option', { name: 'Steer' })).toHaveCount(0)
+    await expect(page.getByRole('option', { name: 'Add to the reply' })).toHaveCount(0)
     await page.getByRole('option', { name: 'Stop and send' }).click()
     await dialog(page).getByRole('button', { name: 'Done' }).click()
     await page.reload()
@@ -316,7 +316,7 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(builder).toBeVisible()
   })
 
-  test('Steer redirects the active reply when the responder supports it', async ({
+  test('Add to the reply redirects the active reply when the responder supports it', async ({
     story,
     page,
   }) => {
@@ -324,7 +324,7 @@ test.describe('Recipes/Chat, chat settings', () => {
     await openFeatures(page)
     const choice = dialog(page).getByRole('combobox', { name: 'Default while replying' })
     await choice.click()
-    await page.getByRole('option', { name: 'Steer' }).click()
+    await page.getByRole('option', { name: 'Add to the reply' }).click()
     await dialog(page).getByRole('button', { name: 'Done' }).click()
 
     const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
@@ -332,7 +332,7 @@ test.describe('Recipes/Chat, chat settings', () => {
     await box.press('Enter')
     await expect(page.getByText('I’m preparing your summary.')).toBeVisible()
     await box.fill('The latest result')
-    await expect(page.getByRole('button', { name: 'Steer this reply' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Add this to the reply' })).toBeVisible()
     await box.press('Enter')
     await expect(
       page.getByText('I’m preparing your summary. I’ll focus this reply on: The latest result'),
@@ -354,7 +354,7 @@ test.describe('Recipes/Chat, chat settings', () => {
 
     await story.open('recipes-chat--reply-actions-restricted')
     await openFeatures(page)
-    await expect(choice).toHaveText('Queue')
+    await expect(choice).toHaveText('Wait for the reply')
     await choice.click()
     await expect(page.getByRole('option', { name: 'Stop and send' })).toBeDisabled()
     await choice.press('Escape')
@@ -365,7 +365,7 @@ test.describe('Recipes/Chat, chat settings', () => {
     await box.press('Enter')
     await expect(page.getByRole('button', { name: 'Stop response' })).toBeVisible()
     await box.fill('Summarize the most recent result.')
-    await page.getByRole('button', { name: 'Queue this message' }).hover()
+    await page.getByRole('button', { name: 'Send after the reply finishes' }).hover()
     await expect(page.getByRole('menuitem', { name: 'Stop and send' })).toBeDisabled()
     await box.press('Control+Enter')
     await expect(box).toHaveValue('Summarize the most recent result.')
@@ -412,15 +412,15 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(
       page.getByRole('button', { name: /Thought for/, includeHidden: true }),
     ).toHaveCount(0)
-    await flip(/^Tool calls/)
+    await flip(/^Steps the assistant took/)
     await flip(/^Message actions/)
     await dialog(page).getByRole('button', { name: 'Done' }).click()
     await expect(tool).toHaveCount(0)
     await expect(rating).toHaveCount(0)
-    // Turn details are their own switch.
+    // Answer details are their own switch.
     await expect(timing).toHaveCount(2)
     await openFeatures(page)
-    await flip(/^Turn details/)
+    await flip(/^Answer details/)
     await dialog(page).getByRole('button', { name: 'Done' }).click()
     await expect(timing).toHaveCount(0)
   })
@@ -455,7 +455,7 @@ test.describe('Recipes/Chat, chat settings', () => {
       await expect(dialog(page).getByRole('heading', { name: 'Profile and look' })).toBeVisible()
       await page.keyboard.press('Escape')
       await openFeatures(page)
-      await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
+      await expect(dialog(page).getByRole('heading', { name: 'Chat features' })).toBeVisible()
     })
   }
 })

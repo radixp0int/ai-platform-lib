@@ -62,7 +62,7 @@ export type DemoSettingsCopy = {
   /** The note beside Done. `null` leaves it out. */
   status: string | null
   doneLabel: string
-  /** The titles, descriptions, labels and hints of the Answer features pane. */
+  /** The titles, descriptions, labels and hints of the Chat features pane. */
   catalogue: DemoCatalogueCopy
   /** The sample answer beside the switches. */
   previewTitle: string
@@ -76,12 +76,12 @@ const DEFAULT_SETTINGS_COPY = {
   lookLabel: 'Profile and look',
   lookDescription: 'Your profile and how the app looks.',
   resetAppearance: 'Reset appearance',
-  featuresLabel: 'Answer features',
-  featuresDescription: 'Choose what an answer shows. The preview updates as you go.',
+  featuresLabel: 'Chat features',
+  featuresDescription: 'Choose what the chat shows and does. The preview updates as you go.',
   resetFeatures: 'Reset to defaults',
   mapStyleDescription: 'Where the map goes, and how it opens.',
   replySendActionLabel: 'Default while replying',
-  queueStyleDescription: 'How much the queue lets you do.',
+  queueStyleDescription: 'Pick how your waiting messages appear.',
   footnoteFeatures: 'Saved on this device. Your admin can turn some features off for everyone.',
   footnote: 'Saved on this device.',
   footnoteExports: 'Your organization can manage these options.',
@@ -96,7 +96,7 @@ const DEFAULT_SETTINGS_COPY = {
  * what an answer shows. It is this app's arrangement of `components/settings`
  * — which sections, in what order, with which copy — and owns no control.
  *
- * Centred rather than docked to an edge: the Answer features pane carries its
+ * Centred rather than docked to an edge: the Chat features pane carries its
  * own preview answer, so the conversation behind the dialog no longer has to
  * stay in view for a switch to make sense.
  *
@@ -116,7 +116,7 @@ export function DemoSettingsDialog({
   /** Controlled. Leave it out to let the dialog keep its own. */
   section?: DemoSettingsSection
   onSectionChange?: (section: DemoSettingsSection) => void
-  /** Whether it has the Answer features section. Defaults to true. */
+  /** Whether it has the Chat features section. Defaults to true. */
   features?: boolean
   showExports?: boolean
   /** Any of the dialog's words. A field left out keeps the English. */
@@ -232,12 +232,6 @@ export function DemoSettingsDialog({
                         />
                         {demo.flags.queue && (
                           <>
-                            <QueueStylePicker
-                              value={demo.queueStyle}
-                              onChange={demo.setQueueStyle}
-                              description={t.queueStyleDescription}
-                              labels={copy?.queueStyles}
-                            />
                             <div className="space-y-1">
                               <Select
                                 label={t.replySendActionLabel}
@@ -259,12 +253,18 @@ export function DemoSettingsDialog({
                               />
                               <p id={replyHelpId} className="text-xs text-ink-soft">
                                 {replyAction?.hint ??
-                                  'You can send your draft once the current reply finishes.'}
+                                  'No actions are available, so your draft sends once the reply finishes.'}
                                 {replyAction &&
                                   hasDisabledActions &&
                                   ' Your organization has disabled some actions.'}
                               </p>
                             </div>
+                            <QueueStylePicker
+                              value={demo.queueStyle}
+                              onChange={demo.setQueueStyle}
+                              description={t.queueStyleDescription}
+                              labels={copy?.queueStyles}
+                            />
                           </>
                         )}
                       </div>

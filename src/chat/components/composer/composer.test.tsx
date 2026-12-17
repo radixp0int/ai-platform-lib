@@ -235,7 +235,9 @@ describe('Composer while an answer runs', () => {
     setup({ streaming: true, onStop })
     await userEvent.click(screen.getByRole('button', { name: 'Stop response' }))
     expect(onStop).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('button', { name: 'Queue this message' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Send after the reply finishes' }),
+    ).not.toBeInTheDocument()
   })
 
   it('offers Stop beside Queue once something is written', async () => {
@@ -244,7 +246,9 @@ describe('Composer while an answer runs', () => {
     await userEvent.type(box(), 'next')
     await userEvent.click(screen.getByRole('button', { name: 'Stop the reply' }))
     expect(onStop).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Queue this message' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Send after the reply finishes' }),
+    ).toBeInTheDocument()
   })
 
   it('queues on Enter and the Queue button, and interrupts on Stop and send', async () => {
@@ -253,10 +257,10 @@ describe('Composer while an answer runs', () => {
     await userEvent.type(box(), 'a{Enter}')
     expect(onSubmit).toHaveBeenLastCalledWith('a', { steer: false })
     await userEvent.type(box(), 'b')
-    await userEvent.click(screen.getByRole('button', { name: 'Queue this message' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Send after the reply finishes' }))
     expect(onSubmit).toHaveBeenLastCalledWith('b', undefined)
     await userEvent.type(box(), 'c')
-    await userEvent.hover(screen.getByRole('button', { name: 'Queue this message' }))
+    await userEvent.hover(screen.getByRole('button', { name: 'Send after the reply finishes' }))
     await userEvent.click(screen.getByRole('menuitem', { name: /Stop and send/ }))
     expect(onSubmit).toHaveBeenLastCalledWith('c', { steer: true })
   })
@@ -269,7 +273,7 @@ describe('Composer while an answer runs', () => {
     await userEvent.type(box(), 'Use source two{Enter}')
     expect(box()).toHaveValue('Use source two')
     expect(screen.getByRole('alert')).toHaveTextContent('Your draft is still here.')
-    await userEvent.click(screen.getByRole('button', { name: 'Steer this reply' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add this to the reply' }))
     expect(box()).toHaveValue('')
     expect(onSteer.mock.calls).toEqual([['Use source two'], ['Use source two']])
     expect(onSubmit).not.toHaveBeenCalled()
@@ -317,7 +321,10 @@ describe('Composer send options', () => {
     const onSubmit = vi.fn()
     setup({ streaming: true, onSubmit, ...props })
     await userEvent.type(box(), 'draft')
-    return { onSubmit, button: screen.getByRole('button', { name: 'Queue this message' }) }
+    return {
+      onSubmit,
+      button: screen.getByRole('button', { name: 'Send after the reply finishes' }),
+    }
   }
   const menu = () => screen.queryByRole('menu', { name: 'Send options' })
 
@@ -334,7 +341,7 @@ describe('Composer send options', () => {
   it('queues from its first item', async () => {
     const { onSubmit, button } = await start()
     await userEvent.hover(button)
-    await userEvent.click(screen.getByRole('menuitem', { name: /Queue/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Wait for the reply/ }))
     expect(onSubmit).toHaveBeenLastCalledWith('draft', undefined)
     expect(menu()).not.toBeInTheDocument()
   })
@@ -361,7 +368,9 @@ describe('Composer send options', () => {
   it('closes when focus leaves it, but not when it moves inside', async () => {
     const { button } = await start()
     act(() => button.focus())
-    fireEvent.blur(button, { relatedTarget: screen.getByRole('menuitem', { name: /Queue/ }) })
+    fireEvent.blur(button, {
+      relatedTarget: screen.getByRole('menuitem', { name: /Wait for the reply/ }),
+    })
     expect(menu()).toBeInTheDocument()
     fireEvent.blur(button, { relatedTarget: document.body })
     expect(menu()).not.toBeInTheDocument()
@@ -370,8 +379,10 @@ describe('Composer send options', () => {
   it('walks the items with the arrow keys, wrapping', async () => {
     const { button } = await start()
     fireEvent.keyDown(button, { key: 'ArrowDown' })
-    await waitFor(() => expect(screen.getByRole('menuitem', { name: /Queue/ })).toHaveFocus())
-    const first = screen.getByRole('menuitem', { name: /Queue/ })
+    await waitFor(() =>
+      expect(screen.getByRole('menuitem', { name: /Wait for the reply/ })).toHaveFocus(),
+    )
+    const first = screen.getByRole('menuitem', { name: /Wait for the reply/ })
     fireEvent.keyDown(first, { key: 'ArrowDown' })
     await waitFor(() =>
       expect(screen.getByRole('menuitem', { name: /Stop and send/ })).toHaveFocus(),
@@ -397,7 +408,7 @@ describe('Composer send options', () => {
     const onSubmit = vi.fn()
     setup({ streaming: true, onSubmit })
     fireEvent.change(box(), { target: { value: 'draft' } })
-    const button = screen.getByRole('button', { name: 'Queue this message' })
+    const button = screen.getByRole('button', { name: 'Send after the reply finishes' })
     fireEvent.pointerDown(button, { pointerType: 'touch' })
     act(() => {
       vi.advanceTimersByTime(200)

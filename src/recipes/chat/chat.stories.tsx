@@ -122,7 +122,7 @@ function LiveSteeringDemo() {
   return <AppShell initialPath={`${base}/chat`} chatResponder={() => responder} />
 }
 
-/** Select Steer under Answer features, start a question, then send guidance during its reply. */
+/** Select Add to the reply under Chat features, start a question, then send guidance during its reply. */
 export const LiveSteering: Story = { render: () => <LiveSteeringDemo /> }
 
 /** Stop and send is disabled by the tenant in Settings and the composer. */

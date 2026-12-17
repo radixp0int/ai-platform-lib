@@ -15,7 +15,7 @@ async function fromRail({ canvasElement }: { canvasElement: HTMLElement }) {
   await page.findByRole('dialog', { name: 'Settings' })
 }
 
-/** Opens Settings from the account menu's Feature toggles, on Answer features. */
+/** Opens Settings from the account menu's Feature toggles, on Chat features. */
 async function fromAccountMenu({ canvasElement }: { canvasElement: HTMLElement }) {
   const page = within(canvasElement.ownerDocument.body)
   await userEvent.click(await page.findByRole('button', { name: ACCOUNT }))
@@ -23,7 +23,7 @@ async function fromAccountMenu({ canvasElement }: { canvasElement: HTMLElement }
   await page.findByRole('dialog', { name: 'Settings' })
 }
 
-/** The Answer features pane with every word replaced: titles, switches, preview, buttons. */
+/** The Chat features pane with every word replaced: titles, switches, preview, buttons. */
 async function rewordedFeatures({ canvasElement }: { canvasElement: HTMLElement }) {
   const page = within(canvasElement.ownerDocument.body)
   await userEvent.click(await page.findByRole('button', { name: ACCOUNT }))
@@ -47,7 +47,7 @@ async function fromChat({ canvasElement }: { canvasElement: HTMLElement }) {
 
 /**
  * The rail’s Settings button and the avatar’s User settings open Profile and look.
- * In Chat the avatar also offers Feature toggles, which opens Answer features.
+ * In Chat the avatar also offers Feature toggles, which opens Chat features.
  * Chat and Chat history also show the export options allowed by the tenant.
  */
 const meta = {
@@ -62,7 +62,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-/** Answer features, opened from the account menu. */
+/** Chat features, opened from the account menu. */
 export const Features: Story = { play: fromAccountMenu }
 
 /**
@@ -97,7 +97,7 @@ export const Reworded: Story = {
 /** Conversation export, opened from the avatar in Chat. */
 export const FromChat: Story = { play: fromChat }
 
-/** On Home: no Answer features, from the rail or the account menu. */
+/** On Home: no Chat features, from the rail or the account menu. */
 export const AwayFromChat: Story = { args: { initialPath: `/t/${DEFAULT_TENANT_ID}/home` } }
 
 export const Dark: Story = { globals: { mode: 'dark' } }

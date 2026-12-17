@@ -160,7 +160,7 @@ export const ContentWidthStory: Story = {
 }
 
 /**
- * Advanced or Simple. Show it under the "Send follow-ups during a reply" switch, once the
+ * Advanced or Simple. Show it under the "Write while it answers" switch, once the
  * switch is on.
  */
 export const QueueStyleStory: Story = {
