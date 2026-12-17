@@ -1,4 +1,5 @@
 import { expect, test } from '../../../tests/story'
+import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { APP_NAME } from '../../fixtures/platform/user'
 
 test.describe('Overview workflow management', () => {
@@ -112,7 +113,7 @@ test.describe('Overview workflow management', () => {
       row.getByRole('link', { name: 'Open live run for Vendor contract review vNext' }),
     ).toHaveAttribute(
       'href',
-      '/t/alderfinch-group/workflows/vendor-contract-review/runs/4821?view=canvas',
+      `/t/${DEFAULT_TENANT_ID}/workflows/vendor-contract-review/runs/4821?view=canvas`,
     )
     await row.getByRole('link', { name: 'Open live run for Vendor contract review vNext' }).click()
     await page

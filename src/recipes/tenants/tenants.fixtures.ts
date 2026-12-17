@@ -2,6 +2,7 @@
 // Tenants board, with their created dates moved up to today. One of them is
 // the tenant you are in.
 import { asOfToday } from '../../fixtures/as-of-today'
+import { DEFAULT_TENANT_NAME } from '../../fixtures/platform/tenants'
 
 export type Plan = 'Enterprise' | 'Growth' | 'Starter'
 export type Region = 'US East' | 'US Central' | 'US West' | 'UK' | 'EU West' | 'EU Central'
@@ -29,7 +30,7 @@ type Row = [string, string, Plan, Region, string, string, number, number, string
 
 // prettier-ignore
 const rows: Row[] = [
-  ['Alderfinch Group', 'alderfinch.example', 'Enterprise', 'US East', 'Dana Whitfield', 'dana.w@example.com', 820, 1000, '2025-03-02'],
+  [DEFAULT_TENANT_NAME, 'alderfinch.example', 'Enterprise', 'US East', 'Dana Whitfield', 'dana.w@example.com', 820, 1000, '2025-03-02'],
   ['Bayshore Foods', 'bayshore.example', 'Enterprise', 'US East', 'Marcus Webb', 'marcus.w@example.com', 182, 200, '2026-01-11'],
   ['Capstone Travel', 'capstonetravel.example', 'Growth', 'EU West', 'Jessica Nguyen', 'jessica.n@example.com', 31, 50, '2026-02-21'],
   ['Crestview Builders', 'crestview.example', 'Growth', 'US West', 'Sarah Johnson', 'sarah.j@example.com', 41, 50, '2026-03-14'],
@@ -61,8 +62,10 @@ export const ORGS: Org[] = rows.map(
   }),
 )
 
-/** The tenant you are in: Alderfinch Group. */
+/** The tenant you are in: the demo's default tenant. */
 export const CURRENT_ORG_ID = 'org_01'
+
+export const CURRENT_ORG_NAME = ORGS.find((org) => org.id === CURRENT_ORG_ID)!.name
 
 /** "BF" for Bayshore Foods. */
 export const initialsOf = (name: string) =>

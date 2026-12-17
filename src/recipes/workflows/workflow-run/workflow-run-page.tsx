@@ -67,6 +67,7 @@ import { RunTopBar } from '../../../workflows/components/run-top-bar'
 import { StepInspector } from '../../../workflows/components/step-inspector'
 import { plural } from '../../../lib/plural'
 import { LoadError } from '../../../components/load-error'
+import { DEMO_USER } from '../../../fixtures/platform/user'
 
 export type RunView = 'canvas' | 'details'
 
@@ -90,10 +91,10 @@ export type WorkflowRunPageProps = {
 /** Past this many stages the band's bar drops the names and says where the run is. */
 const NAMED_STAGES = 6
 
-/** "Dana Whitfield" → "DW". The viewer is John Ozzo, whom a run calls "You". */
+/** "Dana Whitfield" → "DW". The viewer is the demo user, whom a run calls "You". */
 const initialsOf = (name: string) =>
   name === 'You'
-    ? 'JO'
+    ? DEMO_USER.initials
     : name
         .split(' ')
         .map((part) => part.charAt(0))

@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
 import { AppShell } from '../app-shell'
 import { InsightsPage } from './insights-page'
 import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../story-viewports'
 
-const base = '/t/alderfinch-group'
+const base = `/t/${DEFAULT_TENANT_ID}`
 
 const meta = {
   title: 'Recipes/Insights',

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_TENANT_NAME } from '../../fixtures/platform/tenants'
 import { CURRENT_ORG_ID, ORGS, PLANS, initialsOf } from './tenants.fixtures'
 
 describe('tenants fixtures', () => {
-  it('has fifteen tenants, and you are in Alderfinch Group', () => {
+  it('has fifteen tenants, and you are in the default tenant', () => {
     expect(ORGS).toHaveLength(15)
-    expect(ORGS.find((o) => o.id === CURRENT_ORG_ID)?.name).toBe('Alderfinch Group')
+    expect(ORGS.find((o) => o.id === CURRENT_ORG_ID)?.name).toBe(DEFAULT_TENANT_NAME)
   })
 
   it('splits the plans six, six and three', () => {

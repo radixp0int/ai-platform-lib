@@ -14,3 +14,6 @@ export const DEMO_USER = {
   email: 'john.ozzo@alderfinch.example',
   plan: 'Tenant User',
 }
+
+/** What the greetings call the viewer: "Where to, John?". */
+export const DEMO_USER_FIRST_NAME = DEMO_USER.name.split(' ')[0]

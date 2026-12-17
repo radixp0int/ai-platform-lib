@@ -1,6 +1,12 @@
 import { readFile } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
+import { startsWith } from '../../../tests/regexp'
 import { expect, test } from '../../../tests/story'
+import {
+  DEFAULT_TENANT_NAME,
+  LIMITED_TENANT_NAME,
+  OTHER_TENANT_NAME,
+} from '../../fixtures/platform/tenants'
 
 const trigger = (page: Page) => page.getByRole('button', { name: 'Export conversation' })
 const settings = (page: Page) => page.getByRole('button', { name: 'Settings', exact: true })
@@ -22,12 +28,12 @@ test('switching tenants applies the new policy to the same saved chat', async ({
       .first()
       .click()
   }
-  await switchTenant(/^Alderfinch Retail/)
+  await switchTenant(startsWith(LIMITED_TENANT_NAME))
   await trigger(page).click()
   await expect(page.getByRole('menuitem')).toHaveCount(2)
   await expect(page.getByRole('menuitem', { name: /diagnostics/i })).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await switchTenant(/^Harbor Street Supply/)
+  await switchTenant(startsWith(OTHER_TENANT_NAME))
   await expect(trigger(page)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0)
   await settings(page).click()
@@ -35,7 +41,7 @@ test('switching tenants applies the new policy to the same saved chat', async ({
   await expect(userTab(page)).toHaveCount(0)
   await expect(adminTab(page)).toHaveCount(0)
   await done(page).click()
-  await switchTenant(/^Alderfinch Group/)
+  await switchTenant(startsWith(DEFAULT_TENANT_NAME))
   await trigger(page).click()
   await expect(page.getByRole('menuitem')).toHaveCount(3)
 })

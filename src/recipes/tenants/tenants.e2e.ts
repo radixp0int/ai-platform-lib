@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
 import { findCutOff } from '../../../tests/layout'
+import { CURRENT_ORG_ID, CURRENT_ORG_NAME } from './tenants.fixtures'
 
 const id = (name: string) => `recipes-tenants--${name}`
 const table = (page: Page) => page.getByRole('table', { name: 'Tenants' })
@@ -19,7 +20,7 @@ test.describe('Recipes/Tenants, the band', () => {
     await details(page).click()
     await expect(details(page)).toHaveText(/^Hide details/)
     const strip = page.getByRole('group', { name: 'Tenants details' })
-    await expect(strip).toContainText('Tenants15You are in Alderfinch Group')
+    await expect(strip).toContainText(`Tenants15You are in ${CURRENT_ORG_NAME}`)
     await expect(strip).toContainText('Seats in use2,080 of 2,655')
     await expect(strip).toContainText('78% of paid seats in use')
     await expect(strip).toContainText('Plans6 · 6 · 3Enterprise · Growth · Starter')
@@ -58,7 +59,7 @@ test.describe('Recipes/Tenants, the grid', () => {
     await story.open(id('default'))
     await expect(bodyRows(page)).toHaveCount(8)
     await expect(table(page).getByText('Active', { exact: true })).toHaveCount(1)
-    await expect(row(page, 'Alderfinch Group')).toContainText('Active')
+    await expect(row(page, CURRENT_ORG_NAME)).toContainText('Active')
     await expect(row(page, 'Bayshore Foods')).toContainText('—')
     await expect(row(page, 'Bayshore Foods')).not.toContainText('Active')
     await expect(page.getByText(/Pending|Suspended|Resend invite|Reactivate/)).toHaveCount(0)
@@ -88,20 +89,20 @@ test.describe('Recipes/Tenants, the grid', () => {
 
     // It ends where the ⋯ button below it does.
     const wordBox = (await word.boundingBox())!
-    const dotsBox = (await more(page, 'Alderfinch Group').boundingBox())!
+    const dotsBox = (await more(page, CURRENT_ORG_NAME).boundingBox())!
     expect(Math.abs(wordBox.x + wordBox.width - (dotsBox.x + dotsBox.width))).toBeLessThanOrEqual(
       1.5,
     )
     // And it is over the buttons, not over the tenant name.
     const eye = (await page
-      .getByRole('button', { name: 'View details for Alderfinch Group' })
+      .getByRole('button', { name: `View details for ${CURRENT_ORG_NAME}` })
       .boundingBox())!
     expect(wordBox.x).toBeGreaterThan(eye.x - 40)
   })
 
   test('sorts by name, then by created, newest first', async ({ story, page }) => {
     await story.open(id('default'))
-    await expect(bodyRows(page).first()).toContainText('Alderfinch Group')
+    await expect(bodyRows(page).first()).toContainText(CURRENT_ORG_NAME)
     await table(page).getByRole('button', { name: 'Tenant', exact: true }).click()
     await expect(bodyRows(page).first()).toContainText('Pinecrest Retail')
     await table(page).getByRole('button', { name: 'Created', exact: true }).click()
@@ -203,7 +204,7 @@ test.describe('Recipes/Tenants, the grid', () => {
       'You are in Crestview Builders now',
     )
     await expect(row(page, 'Crestview Builders')).toContainText('Active')
-    await expect(row(page, 'Alderfinch Group')).not.toContainText('Active')
+    await expect(row(page, CURRENT_ORG_NAME)).not.toContainText('Active')
   })
 
   test('on the tenant you are in, there is no Switch and Delete is disabled', async ({
@@ -211,15 +212,15 @@ test.describe('Recipes/Tenants, the grid', () => {
     page,
   }) => {
     await story.open(id('default'))
-    await more(page, 'Alderfinch Group').click()
-    const list = menu(page, 'Alderfinch Group')
+    await more(page, CURRENT_ORG_NAME).click()
+    const list = menu(page, CURRENT_ORG_NAME)
     await expect(list.getByRole('menuitem', { name: 'Switch to this tenant' })).toHaveCount(0)
     const remove = list.getByRole('menuitem', { name: /Delete tenant…/ })
     await expect(remove).toBeDisabled()
     await expect(remove).toContainText('You are in it')
     await list.getByRole('menuitem', { name: 'Copy tenant ID' }).click()
     await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
-      'Copied Alderfinch Group’s tenant ID, org_01',
+      `Copied ${CURRENT_ORG_NAME}’s tenant ID, ${CURRENT_ORG_ID}`,
     )
   })
 

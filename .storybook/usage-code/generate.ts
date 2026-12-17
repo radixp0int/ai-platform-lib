@@ -1,13 +1,14 @@
 // The code a story shows under "Show code": what an app would write to draw the
 // same thing. It is built from the story's own source, so it cannot drift:
 //
-//   - library names are imported from the package (`ai-platform-lib`, `/chat`,
-//     `/workflows`);
+//   - library names are imported from the package (its name is read from
+//     package.json; the root, `/chat` and `/workflows` entry points);
 //   - everything else the story leans on (its host component, its sample data)
 //     is written out underneath, from the stories and fixtures files;
 //   - `{...args}` becomes the props themselves, and `fn()` an empty function.
 //
 // `tests/usage-code.test.ts` type-checks every result against the package.
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 
@@ -29,10 +30,17 @@ export type FileUsage = {
   problems: string[]
 }
 
+/** What an example imports from: the package's own name, so a fork that renames it changes one line. */
+const PACKAGE_NAME = (
+  JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+    name: string
+  }
+).name
+
 const ENTRIES = [
-  ['src/index.ts', 'ai-platform-lib'],
-  ['src/chat/index.ts', 'ai-platform-lib/chat'],
-  ['src/workflows/index.ts', 'ai-platform-lib/workflows'],
+  ['src/index.ts', PACKAGE_NAME],
+  ['src/chat/index.ts', `${PACKAGE_NAME}/chat`],
+  ['src/workflows/index.ts', `${PACKAGE_NAME}/workflows`],
 ] as const
 
 /** Files an example may be copied from: they are written to be read, not imported. */
@@ -50,7 +58,7 @@ function useSimulatedResponder(_condition?: string) {
 }`,
     imports: [
       ['react', 'useMemo'],
-      ['ai-platform-lib/chat', 'createWsResponder'],
+      [`${PACKAGE_NAME}/chat`, 'createWsResponder'],
     ],
   },
 }
@@ -90,13 +98,12 @@ export type Generator = {
 export function createGenerator(root: string): Generator {
   // Files the package exports by name, such as its stylesheets.
   const manifest = JSON.parse(ts.sys.readFile(path.join(root, 'package.json'))!) as {
-    name: string
     exports: Record<string, string>
   }
   const subpaths = new Map(
     Object.entries(manifest.exports).map(([name, file]) => [
       path.join(root, file),
-      manifest.name + name.slice(1),
+      PACKAGE_NAME + name.slice(1),
     ]),
   )
   let program: ts.Program | undefined
@@ -987,7 +994,7 @@ function fn(parts: string[]): string {
   return `export default function Example() {\n${indent(body, 2)}\n}`
 }
 
-const ORDER = ['react', 'ai-platform-lib', 'ai-platform-lib/chat', 'ai-platform-lib/workflows']
+const ORDER = ['react', ...ENTRIES.map(([, from]) => from)]
 
 function printImports(imports: Map<string, Map<string, Imported>>): string {
   const rank = (from: string) => (ORDER.indexOf(from) + 1 || 1.5) as number

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
-import { APP_NAME } from '../../fixtures/platform/user'
+import { APP_NAME, DEMO_USER, DEMO_USER_FIRST_NAME } from '../../fixtures/platform/user'
 
 test.describe('Recipes/Chat', () => {
   test('lands on the greeting band with the composer lifted over it, suggestions and pick-up', async ({
@@ -8,7 +8,10 @@ test.describe('Recipes/Chat', () => {
     page,
   }) => {
     await story.open('recipes-chat--default')
-    const heading = page.getByRole('heading', { level: 1, name: /What should we work on, John\?/ })
+    const heading = page.getByRole('heading', {
+      level: 1,
+      name: `What should we work on, ${DEMO_USER_FIRST_NAME}?`,
+    })
     const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     await expect(heading).toBeVisible()
     const band = (await page.locator('header').filter({ has: heading }).boundingBox())!
@@ -104,7 +107,10 @@ test.describe('Recipes/Chat', () => {
     // Chat panel sits beside the page rather than over it.
     await page.setViewportSize({ width: 1280, height: 420 })
     await story.open('recipes-chat--default')
-    const heading = page.getByRole('heading', { level: 1, name: /What should we work on, John\?/ })
+    const heading = page.getByRole('heading', {
+      level: 1,
+      name: `What should we work on, ${DEMO_USER_FIRST_NAME}?`,
+    })
     await expect(heading).toBeInViewport()
     // The page's scroller, held on to: the thread takes the greeting's place in it.
     const scroller = (await heading
@@ -238,7 +244,7 @@ test.describe('Recipes/Chat', () => {
 
 test.describe('Recipes/Chat, chat settings', () => {
   const dialog = (page: Page) => page.getByRole('dialog', { name: 'Settings' })
-  const avatar = (page: Page) => page.getByRole('button', { name: /John Ozzo/ })
+  const avatar = (page: Page) => page.getByRole('button', { name: DEMO_USER.name })
   const openFeatures = async (page: Page) => {
     await avatar(page).click()
     await page.getByRole('menuitem', { name: /Feature toggles/ }).click()

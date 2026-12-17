@@ -1,5 +1,7 @@
+import { literal, startsWith } from '../../../tests/regexp'
 import { expect, test } from '../../../tests/story'
-import { APP_NAME } from '../../fixtures/platform/user'
+import { OTHER_TENANT_NAME } from '../../fixtures/platform/tenants'
+import { APP_NAME, DEMO_USER_FIRST_NAME } from '../../fixtures/platform/user'
 
 test.describe('Top bar features', () => {
   test('global search reuses the overview actions, navigates, and returns focus on Escape', async ({
@@ -22,7 +24,9 @@ test.describe('Top bar features', () => {
     await expect(box).toBeFocused()
     await box.fill('overview')
     await search.getByRole('option', { name: 'Overview', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Where to, John?' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: `Where to, ${DEMO_USER_FIRST_NAME}?` }),
+    ).toBeVisible()
     await trigger.click()
     await box.press('Escape')
     await expect(search).toHaveCount(0)
@@ -97,7 +101,9 @@ test.describe('Top bar features', () => {
     const tabs = bar.getByRole('navigation', { name: 'Favorite pages' })
     await expect(tabs.getByRole('link')).toHaveCount(2)
     await tabs.getByRole('link', { name: 'Overview', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Where to, John?' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: `Where to, ${DEMO_USER_FIRST_NAME}?` }),
+    ).toBeVisible()
     await tabs.getByRole('link', { name: 'Ingestion', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Ingestion' })).toBeVisible()
     await story.open('recipes-overview--default')
@@ -154,12 +160,12 @@ test.describe('Top bar features', () => {
     await page.keyboard.press('Enter')
     const tenants = page.getByRole('dialog', { name: /^Switch tenant/ })
     await expect(tenants.getByRole('textbox')).toBeFocused()
-    await page.keyboard.type('Harbor')
+    await page.keyboard.type(OTHER_TENANT_NAME.split(' ')[0])
     await page.keyboard.press('Tab')
-    await expect(tenants.getByRole('button', { name: /^Harbor Street Supply/ })).toBeFocused()
+    await expect(tenants.getByRole('button', { name: startsWith(OTHER_TENANT_NAME) })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(tenants).toHaveCount(0)
-    await expect(switcher).toHaveAccessibleName(/Harbor Street Supply/)
+    await expect(switcher).toHaveAccessibleName(literal(OTHER_TENANT_NAME))
     await expect(switcher).toBeFocused()
 
     // Search and notifications start fresh for the new tenant, and still

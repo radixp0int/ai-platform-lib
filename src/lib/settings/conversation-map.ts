@@ -1,3 +1,5 @@
+import { STORAGE_PREFIX } from './storage-prefix'
+
 /**
  * How the conversation map is drawn, once someone has turned it on.
  *
@@ -25,4 +27,4 @@ export const CONVERSATION_MAP_STYLES: {
 ]
 
 /** Where the style is kept. Scope it per viewer in a real app. */
-export const CONVERSATION_MAP_STYLE_KEY = 'acme-conversation-map-style'
+export const CONVERSATION_MAP_STYLE_KEY = `${STORAGE_PREFIX}-conversation-map-style`

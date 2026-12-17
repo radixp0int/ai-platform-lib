@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
+import { DEMO_USER } from '../../fixtures/platform/user'
 import { AppShell } from '../app-shell/app-shell'
 import { PORTRAIT, SCREEN_VIEWPORTS, TABLET } from '../story-viewports'
+
+/** The account button's name holds the viewer's name. */
+const ACCOUNT = new RegExp(DEMO_USER.name)
 
 /** Opens Settings from the rail's Settings item, on Profile and look. */
 async function fromRail({ canvasElement }: { canvasElement: HTMLElement }) {
@@ -14,7 +18,7 @@ async function fromRail({ canvasElement }: { canvasElement: HTMLElement }) {
 /** Opens Settings from the account menu's Feature toggles, on Answer features. */
 async function fromAccountMenu({ canvasElement }: { canvasElement: HTMLElement }) {
   const page = within(canvasElement.ownerDocument.body)
-  await userEvent.click(await page.findByRole('button', { name: /John Ozzo/ }))
+  await userEvent.click(await page.findByRole('button', { name: ACCOUNT }))
   await userEvent.click(await page.findByRole('menuitem', { name: /Feature toggles/ }))
   await page.findByRole('dialog', { name: 'Settings' })
 }
@@ -22,7 +26,7 @@ async function fromAccountMenu({ canvasElement }: { canvasElement: HTMLElement }
 /** The Answer features pane with every word replaced: titles, switches, preview, buttons. */
 async function rewordedFeatures({ canvasElement }: { canvasElement: HTMLElement }) {
   const page = within(canvasElement.ownerDocument.body)
-  await userEvent.click(await page.findByRole('button', { name: /John Ozzo/ }))
+  await userEvent.click(await page.findByRole('button', { name: ACCOUNT }))
   await userEvent.click(await page.findByRole('menuitem', { name: /Feature toggles/ }))
   await page.findByRole('dialog', { name: 'Preferencias' })
   await expect(await page.findByText('Finding your place')).toBeInTheDocument()
@@ -36,7 +40,7 @@ async function rewordedFeatures({ canvasElement }: { canvasElement: HTMLElement 
 /** Open the avatar menu's User settings, then select Conversation export. */
 async function fromChat({ canvasElement }: { canvasElement: HTMLElement }) {
   const page = within(canvasElement.ownerDocument.body)
-  await userEvent.click(await page.findByRole('button', { name: /John Ozzo/ }))
+  await userEvent.click(await page.findByRole('button', { name: ACCOUNT }))
   await userEvent.click(await page.findByRole('menuitem', { name: /User settings/ }))
   await userEvent.click(await page.findByRole('tab', { name: 'Conversation export' }))
 }

@@ -1,6 +1,7 @@
 import { lookAtPng } from '../../../tests/png'
 import { expect, test } from '../../../tests/story'
-import { APP_NAME } from '../../fixtures/platform/user'
+import { DEFAULT_TENANT_ID } from '../../fixtures/platform/tenants'
+import { APP_NAME, DEMO_USER_FIRST_NAME } from '../../fixtures/platform/user'
 
 test.describe('Recipes/Overview', () => {
   test('a section tab narrows the page to that section, and Overview comes back', async ({
@@ -54,7 +55,7 @@ test.describe('Recipes/Overview', () => {
     await expect(data.getByRole('row', { name: /Pricing sheets API/ })).toContainText('Failing')
     await expect(page.getByRole('link', { name: 'View all ingestion data ›' })).toHaveAttribute(
       'href',
-      '/t/alderfinch-group/ingestion',
+      `/t/${DEFAULT_TENANT_ID}/ingestion`,
     )
     await page.getByRole('link', { name: 'Upload documents', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Close and discard this source' })).toBeVisible()
@@ -86,11 +87,11 @@ test.describe('Recipes/Overview', () => {
     await expect(recent.getByRole('listitem').nth(1)).toContainText('Expense policy: travel limits')
     await expect(recent.getByRole('link', { name: 'New chat', exact: true })).toHaveAttribute(
       'href',
-      '/t/alderfinch-group/chat',
+      `/t/${DEFAULT_TENANT_ID}/chat`,
     )
     await expect(recent.getByRole('link', { name: 'View all conversations ›' })).toHaveAttribute(
       'href',
-      '/t/alderfinch-group/chat/history',
+      `/t/${DEFAULT_TENANT_ID}/chat/history`,
     )
     await expect(page.getByText('Conversations today', { exact: true })).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Pick up where you left off' })).toHaveCount(0)
@@ -106,7 +107,7 @@ test.describe('Recipes/Overview', () => {
   }) => {
     await story.open('recipes-overview--default')
     const tabs = page.getByRole('tablist', { name: 'Sections' })
-    await page.getByRole('heading', { name: 'Where to, John?' }).click()
+    await page.getByRole('heading', { name: `Where to, ${DEMO_USER_FIRST_NAME}?` }).click()
     await page.keyboard.press('4')
     await expect(tabs.getByRole('tab', { name: /^Workflows/ })).toHaveAttribute(
       'aria-selected',
@@ -210,7 +211,9 @@ test.describe('Recipes/Overview', () => {
 
   test('the Dark and Portrait stories render', async ({ story, page }) => {
     await story.open('recipes-overview--dark', { mode: 'dark' })
-    await expect(page.getByRole('heading', { name: 'Where to, John?' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: `Where to, ${DEMO_USER_FIRST_NAME}?` }),
+    ).toBeVisible()
     await page.setViewportSize({ width: 834, height: 1194 })
     await story.open('recipes-overview--portrait', { mode: 'dark' })
     const tabs = page.getByRole('tablist', { name: 'Sections' })

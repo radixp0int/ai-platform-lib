@@ -88,6 +88,24 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.24.3 — 2026-12-17
+
+- **Fewer places to edit in a fork.** What v1.24.2 did for the product name is
+  now done for the rest of the demo's identity. The viewer (`DEMO_USER`) is
+  read by the ingestion sample data and the workflow run page, which each
+  typed "John Ozzo" or "JO" themselves, and the Chat and Overview greetings
+  share `DEMO_USER_FIRST_NAME` instead of each splitting the name. The tenants the demo names are
+  constants next to the data (`DEFAULT_TENANT_ID`, `LIMITED_TENANT_ID`,
+  `OTHER_TENANT_ID` and their names) and the shell, stories and tests
+  read them. The four `acme-…` storage keys are built from one
+  `STORAGE_PREFIX`, and the "Show code" examples take the package name from
+  `package.json`. Nothing looks different, no props or exports changed and the
+  stored keys keep their values.
+- **A test for `brand/head.html`.** The head script has to spell the storage
+  keys out, because it runs before any module loads. `tests/head-script-keys.test.ts`
+  now fails when its three keys differ from the ones the app writes, so a fork
+  that changes the prefix is told instead of seeing the wrong theme flash.
+
 ## v1.24.2 — 2026-12-17
 
 - **One place for the product name.** Storybook's preview, the chat recipe's

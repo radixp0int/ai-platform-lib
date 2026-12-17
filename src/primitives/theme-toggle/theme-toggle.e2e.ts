@@ -1,4 +1,5 @@
 import { expect, test } from '../../../tests/story'
+import { THEME_MODE_KEY } from './theme-toggle'
 
 test.describe('ThemeToggle', () => {
   test('it switches the page to dark and back, and its label says what pressing does', async ({
@@ -20,7 +21,7 @@ test.describe('ThemeToggle', () => {
   }) => {
     await story.open('primitives-themetoggle--in-a-bar')
     await page.getByRole('button', { name: 'Switch to dark mode' }).click()
-    expect(await page.evaluate(() => localStorage.getItem('acme-theme'))).toBe('dark')
+    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_MODE_KEY)).toBe('dark')
   })
 
   test('it works from the keyboard', async ({ story, page }) => {

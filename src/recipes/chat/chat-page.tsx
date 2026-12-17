@@ -16,7 +16,7 @@ import {
   dayOf,
   whenLabel,
 } from '../../fixtures/platform/conversations'
-import { APP_NAME, DEMO_USER } from '../../fixtures/platform/user'
+import { APP_NAME, DEMO_USER_FIRST_NAME } from '../../fixtures/platform/user'
 import { wideAsk } from '../../lib/columns'
 import { Alert } from '../../primitives/alert'
 import { Button } from '../../primitives/button'
@@ -44,8 +44,6 @@ const QUOTE: MarkdownQuoteStyle = { quoteRail: 'subtle', quoteFont: 'italic', qu
 
 /** The chats the landing page offers to pick back up. */
 const PICK_UP = CONVERSATIONS.filter((c) => c.daysAgo <= 1).slice(0, 3)
-
-const firstName = DEMO_USER.name.split(' ')[0]
 
 const noop = () => {}
 
@@ -254,7 +252,7 @@ export function ChatPage({
                   // the menu already leads Home.
                   className="max-sm:[&_header_nav]:hidden"
                   breadcrumbs={[{ label: 'Overview', href: `${base}/home` }, { label: 'Use' }]}
-                  title={`What should we work on, ${firstName}?`}
+                  title={`What should we work on, ${DEMO_USER_FIRST_NAME}?`}
                   description={
                     narrowed
                       ? `Your next question reads ${sourceScopePhrase(scope)}: ${documents}.`

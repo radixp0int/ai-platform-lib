@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { userEvent, within } from 'storybook/test'
+import { DEFAULT_TENANT_ID, LIMITED_TENANT_ID } from '../../fixtures/platform/tenants'
 import { AppShell } from '../app-shell'
 import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../story-viewports'
 
@@ -7,7 +8,7 @@ const meta = {
   title: 'Recipes/Overview',
   component: AppShell,
   parameters: { layout: 'fullscreen', viewport: PAGE_VIEWPORTS },
-  args: { initialPath: '/t/alderfinch-group/home' },
+  args: { initialPath: `/t/${DEFAULT_TENANT_ID}/home` },
 } satisfies Meta<typeof AppShell>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -88,5 +89,5 @@ export const Portrait: Story = {
  * tenant has). No Answer quality chart, and nothing from the other spaces.
  */
 export const ChatOnlyTenant: Story = {
-  args: { initialPath: '/t/alderfinch-retail/home' },
+  args: { initialPath: `/t/${LIMITED_TENANT_ID}/home` },
 }

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
+import { STORAGE_PREFIX } from '../../lib/settings/storage-prefix'
 import { MoonIcon, SunIcon } from '../icons'
 import type { ThemeToggleProps } from './types'
 
 /** Default shared with brand/head.html. Hosts using a different key must align their bootstrap. */
-export const THEME_MODE_KEY = 'acme-theme'
+export const THEME_MODE_KEY = `${STORAGE_PREFIX}-theme`
 
 export function ThemeToggle({
   dark: controlledDark,

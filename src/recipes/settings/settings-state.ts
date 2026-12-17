@@ -15,6 +15,7 @@ import {
   CONVERSATION_MAP_STYLE_KEY,
   type ConversationMapStyle,
 } from '../../lib/settings/conversation-map'
+import { STORAGE_PREFIX } from '../../lib/settings/storage-prefix'
 import { useThemeMode, type ThemeMode } from '../../lib/settings/theme-mode'
 import { type FeatureCatalogue } from '../../lib/settings/types'
 import { useFeatureFlags, type FeatureFlagsValue } from '../../lib/settings/useFeatureFlags'
@@ -194,7 +195,8 @@ export const DEMO_APPEARANCE: Record<
  * not inherit each other's settings.
  */
 const FEATURES_KEY = 'demo-features'
-const PALETTE_KEY = 'acme-brand-theme'
+/** Read before first paint by brand/head.html under the same name. */
+export const PALETTE_KEY = `${STORAGE_PREFIX}-brand-theme`
 const HIGHLIGHT_KEY = 'demo-highlight'
 
 /** Named once: these are both the hydration fallback and what "Reset
