@@ -194,6 +194,7 @@ export function ChatPage({
             onSubmit={chat.send}
             onStop={chat.stop}
             onSendNow={chat.sendNow}
+            onSteer={chat.steer}
             onSendQueuedNow={chat.sendQueuedNow}
             onEditQueued={chat.editQueued}
             onEditingQueued={chat.setEditingQueued}
@@ -205,7 +206,13 @@ export function ChatPage({
             onRetry={chat.retry}
             onRegenerate={chat.retry}
             chain={chat.chain}
-            features={{ suggestions: demo.flags.suggestions, queue: demo.flags.queue }}
+            features={{
+              suggestions: demo.flags.suggestions,
+              queue: demo.flags.queue,
+              queueBuilder: demo.flags.queueBuilder,
+              replySendAction: demo.replySendAction,
+              disabledReplySendActions: demo.disabledReplySendActions,
+            }}
             suggestions={CHAT_SUGGESTIONS.map((text) => ({ text }))}
             conversationMap={demo.flags.map ? demo.mapStyle : false}
             showActions={demo.flags.actions}

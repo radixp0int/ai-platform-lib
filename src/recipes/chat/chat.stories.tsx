@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Responder } from '../../chat/engine/chatEngine'
 import { EXPORT_FORMATS } from '../../chat/components/conversation-export'
 import type { ConversationExportPolicy } from '../../chat/components/conversation-export'
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -82,6 +83,54 @@ export const ConversationDark: Story = {
 /** A question asked on arrival — a follow-up picked on the History page — as it streams. */
 export const Answering: Story = {
   args: { initialPath: `${base}/chat/new?q=${encodeURIComponent(SYNC_QUESTION)}` },
+}
+
+function createSteeringDemo(): Responder {
+  let active: { signal: AbortSignal; finish: (guidance: string) => void } | undefined
+  const respond: Responder = async function* (_prompt, signal) {
+    const guidance = new Promise<string>((resolve) => {
+      const finish = (text: string) => {
+        clearTimeout(timer)
+        signal.removeEventListener('abort', onAbort)
+        if (active?.signal === signal) active = undefined
+        resolve(text)
+      }
+      const onAbort = () => finish('')
+      const timer = setTimeout(onAbort, 20_000)
+      signal.addEventListener('abort', onAbort, { once: true })
+      active = { signal, finish }
+    })
+    yield { type: 'content', delta: 'I’m preparing your summary. ' }
+    const text = await guidance
+    if (signal.aborted) return
+    yield {
+      type: 'content',
+      delta: text ? `I’ll focus this reply on: ${text}` : 'Here is the general summary.',
+    }
+    yield { type: 'done' }
+  }
+  respond.steer = (text, signal) => {
+    if (signal !== active?.signal) return false
+    active.finish(text)
+    return true
+  }
+  return respond
+}
+
+function LiveSteeringDemo() {
+  const [responder] = useState(createSteeringDemo)
+  return <AppShell initialPath={`${base}/chat`} chatResponder={() => responder} />
+}
+
+/** Select Steer under Answer features, start a question, then send guidance during its reply. */
+export const LiveSteering: Story = { render: () => <LiveSteeringDemo /> }
+
+/** Stop and send is disabled by the tenant in Settings and the composer. */
+export const ReplyActionsRestricted: Story = {
+  args: {
+    initialPath: `${base}/chat/c/failed-syncs`,
+    disabledReplySendActions: (id) => (id === DEFAULT_TENANT_ID ? ['stop-and-send'] : undefined),
+  },
 }
 
 /** A past chat while it is fetched: placeholders where the thread will be, the composer waiting. */

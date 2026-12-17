@@ -84,14 +84,19 @@ describe('QueuedComposer', () => {
     expect(screen.getByText('4th · on Enter')).toBeInTheDocument()
   })
 
+  it('hides the builder in simple queuing', () => {
+    render(<QueuedComposer {...props()} />)
+    expect(queueButton()).not.toBeInTheDocument()
+  })
+
   it('offers no chain when the queue is switched off', () => {
-    render(<QueuedComposer {...props({ features: { queue: false } })} />)
+    render(<QueuedComposer {...props({ features: { queue: false, queueBuilder: true } })} />)
     expect(queueButton()).not.toBeInTheDocument()
     expect(sparkle()).toBeInTheDocument()
   })
 
   it('offers no sparkle menu when suggestions are switched off', () => {
-    render(<QueuedComposer {...props({ features: { suggestions: false } })} />)
+    render(<QueuedComposer {...props({ features: { suggestions: false, queueBuilder: true } })} />)
     expect(sparkle()).not.toBeInTheDocument()
     expect(queueButton()).toBeInTheDocument()
   })

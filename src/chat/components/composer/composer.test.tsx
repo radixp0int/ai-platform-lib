@@ -235,7 +235,7 @@ describe('Composer while an answer runs', () => {
     expect(screen.getByRole('button', { name: 'Queue this message' })).toBeInTheDocument()
   })
 
-  it('queues on Enter and the Queue button, and steers on Send now', async () => {
+  it('queues on Enter and the Queue button, and interrupts on Stop and send', async () => {
     const onSubmit = vi.fn()
     setup({ streaming: true, onSubmit })
     await userEvent.type(box(), 'a{Enter}')
@@ -245,8 +245,22 @@ describe('Composer while an answer runs', () => {
     expect(onSubmit).toHaveBeenLastCalledWith('b', undefined)
     await userEvent.type(box(), 'c')
     await userEvent.hover(screen.getByRole('button', { name: 'Queue this message' }))
-    await userEvent.click(screen.getByRole('menuitem', { name: /Send now/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Stop and send/ }))
     expect(onSubmit).toHaveBeenLastCalledWith('c', { steer: true })
+  })
+
+  it('keeps rejected live guidance in the draft so it can be retried', async () => {
+    const onSubmit = vi.fn()
+    const onSteer = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
+    setup({ streaming: true, onSubmit, onSteer, replySendAction: 'steer' })
+
+    await userEvent.type(box(), 'Use source two{Enter}')
+    expect(box()).toHaveValue('Use source two')
+    expect(screen.getByRole('alert')).toHaveTextContent('Your draft is still here.')
+    await userEvent.click(screen.getByRole('button', { name: 'Steer this reply' }))
+    expect(box()).toHaveValue('')
+    expect(onSteer.mock.calls).toEqual([['Use source two'], ['Use source two']])
+    expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it('shows only Stop, and keeps the draft, when it cannot queue', async () => {
@@ -257,6 +271,25 @@ describe('Composer while an answer runs', () => {
     expect(box()).toHaveValue('wait')
     expect(screen.getByRole('button', { name: 'Stop response' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Stop the reply' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the draft while every follow-up action is disabled and sends it when idle', async () => {
+    const onSubmit = vi.fn()
+    const onSendNow = vi.fn()
+    const props: Partial<ComposerProps> = {
+      onSubmit,
+      onSendNow,
+      disabledReplySendActions: ['queue', 'steer', 'stop-and-send'],
+    }
+    const { rerender } = setup({ ...props, streaming: true })
+    await userEvent.type(box(), 'wait{Enter}')
+    expect(box()).toHaveValue('wait')
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Stop response' })).toBeInTheDocument()
+    rerender(<Composer docked {...props} onSubmit={onSubmit} />)
+    await userEvent.keyboard('{Enter}')
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith('wait')
+    expect(onSendNow).not.toHaveBeenCalled()
   })
 
   it('sends plainly, without steering, when it cannot queue and is idle', async () => {
@@ -328,17 +361,23 @@ describe('Composer send options', () => {
     await waitFor(() => expect(screen.getByRole('menuitem', { name: /Queue/ })).toHaveFocus())
     const first = screen.getByRole('menuitem', { name: /Queue/ })
     fireEvent.keyDown(first, { key: 'ArrowDown' })
-    await waitFor(() => expect(screen.getByRole('menuitem', { name: /Send now/ })).toHaveFocus())
-    fireEvent.keyDown(screen.getByRole('menuitem', { name: /Send now/ }), { key: 'ArrowDown' })
+    await waitFor(() =>
+      expect(screen.getByRole('menuitem', { name: /Stop and send/ })).toHaveFocus(),
+    )
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: /Stop and send/ }), { key: 'ArrowDown' })
     await waitFor(() => expect(first).toHaveFocus())
     fireEvent.keyDown(first, { key: 'ArrowUp' })
-    await waitFor(() => expect(screen.getByRole('menuitem', { name: /Send now/ })).toHaveFocus())
+    await waitFor(() =>
+      expect(screen.getByRole('menuitem', { name: /Stop and send/ })).toHaveFocus(),
+    )
   })
 
   it('goes to the last item first on ArrowUp', async () => {
     const { button } = await start()
     fireEvent.keyDown(button, { key: 'ArrowUp' })
-    await waitFor(() => expect(screen.getByRole('menuitem', { name: /Send now/ })).toHaveFocus())
+    await waitFor(() =>
+      expect(screen.getByRole('menuitem', { name: /Stop and send/ })).toHaveFocus(),
+    )
   })
 
   it('opens on a long touch, not a short one', async () => {

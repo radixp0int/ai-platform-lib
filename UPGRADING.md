@@ -103,7 +103,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.24.0`       | before v1.24.1   | from **v1.24.0 to v1.24.1**         |
 | `package.json` says `1.24.1`       | before v1.24.2   | from **v1.24.1 to v1.24.2**         |
 | `package.json` says `1.24.2`       | before v1.24.3   | from **v1.24.2 to v1.24.3**         |
-| `package.json` says `1.24.3`       | v1.24.3 or later | **Since v1.24.3**                   |
+| `package.json` says `1.24.3`       | before v1.25.0   | from **v1.24.3 to v1.25.0**         |
+| `package.json` says `1.25.0`       | v1.25.0 or later | **Since v1.25.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -968,12 +969,24 @@ tests keep looking for the old names. Tests whose story supplies its own names
 (Page header, Record list, Link, Breadcrumbs and the like) need no change. The
 docs and README still say `ai-platform-lib` in their import examples.
 
-## Since v1.24.3
+## v1.24.3 to v1.25.0
+
+`Conversation`, `QueuedComposer`, and the widget start with simple queuing.
+If your app offers planned sequences, set `features.queueBuilder` to `true`,
+or return `{ queueBuilder: true }` from the widget's `useFeatures` hook.
+
+Use `features.replySendAction` to set the action while a reply runs.
+A direct `Composer` can use the new `onSendNow` callback for Stop and send.
+The legacy `onSubmit` flag remains supported. To enable live steering, provide
+`onSteer` or use `useChat(responder).steer` with a compatible responder. See
+**Docs / Configuration** for the responder contract.
+
+## Since v1.25.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.24.3**. At a release, give that section the
+code does, add it under **Since v1.25.0**. At a release, give that section the
 version it led to and start a new one.

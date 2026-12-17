@@ -165,7 +165,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
   const [busy, setBusy] = useState(false)
   const [queue, setQueue] = useState<QueuedMessage[]>([])
   const [held, setHeld] = useState(false)
-  const abortRef = useRef<AbortController | null>(null)
+  const activeReply = useRef<{ controller: AbortController; responder: Responder } | null>(null)
   // Source of truth for the drain loop — the async pump can't read fresh React
   // state mid-flight, so every queue mutation goes through `writeQueue`.
   const queueRef = useRef<QueuedMessage[]>([])
@@ -206,7 +206,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
   const runTurn = useCallback(
     async (text: string, userId: number) => {
       const controller = new AbortController()
-      abortRef.current = controller
+      activeReply.current = { controller, responder }
       const { signal } = controller
 
       const assistantId = nextId++
@@ -359,7 +359,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
         }
       } finally {
         // Only the most recent turn owns the controller slot.
-        if (abortRef.current === controller) abortRef.current = null
+        if (activeReply.current?.controller === controller) activeReply.current = null
       }
     },
     [responder, patch],
@@ -426,11 +426,18 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
       leavePlanning()
       // A running pump picks this up as soon as the aborted turn unwinds; the
       // trailing pump() call covers the idle case and no-ops otherwise.
-      abortRef.current?.abort()
+      activeReply.current?.controller.abort()
       void pump()
     },
     [leavePlanning, pump, writeQueue],
   )
+
+  const steer = useCallback((text: string) => {
+    const active = activeReply.current
+    const body = text.trim()
+    if (!body || !active || active.controller.signal.aborted) return false
+    return active.responder.steer?.(body, active.controller.signal) ?? false
+  }, [])
 
   /** Stop the running turn and hold the queue. Both halves are deliberate: a
    *  reader who stops an answer to think is not asking for the next queued
@@ -438,7 +445,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
   const stop = useCallback(() => {
     heldRef.current = true
     setHeld(true)
-    abortRef.current?.abort()
+    activeReply.current?.controller.abort()
   }, [])
 
   /** Hold the queue without touching the answer in progress. */
@@ -582,7 +589,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
       setHeld(false)
       writeQueue([items[at], ...items.filter((q) => q.id !== id)])
       leavePlanning()
-      abortRef.current?.abort()
+      activeReply.current?.controller.abort()
       void pump()
     },
     [leavePlanning, pump, writeQueue],
@@ -603,8 +610,8 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     editingRef.current = null
     heldRef.current = false
     setHeld(false)
-    abortRef.current?.abort()
-    abortRef.current = null
+    activeReply.current?.controller.abort()
+    activeReply.current = null
     setMessages([])
     setBusy(false)
   }, [setChain, writeQueue])
@@ -617,7 +624,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
   useEffect(
     () => () => {
       queueRef.current = []
-      abortRef.current?.abort()
+      activeReply.current?.controller.abort()
     },
     [],
   )
@@ -642,6 +649,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     chain: chainControls,
     send,
     sendNow,
+    steer: responder.steer ? steer : undefined,
     stop,
     hold,
     resume,

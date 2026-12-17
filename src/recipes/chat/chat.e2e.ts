@@ -260,12 +260,117 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(page.getByRole('button', { name: 'Chat settings' })).toHaveCount(0)
     await openFeatures(page)
     await expect(dialog(page).getByRole('heading', { name: 'Answer features' })).toBeVisible()
-    await expect(dialog(page).getByRole('switch')).toHaveCount(9)
+    await expect(
+      dialog(page).getByRole('combobox', { name: 'Default while replying' }),
+    ).toBeVisible()
     await expect(dialog(page).getByRole('switch', { name: /^Conversation map/ })).toBeVisible()
     await expect(dialog(page).getByRole('tab', { name: 'Conversation export' })).toBeVisible()
     await dialog(page).getByRole('button', { name: 'Done' }).click()
     await expect(dialog(page)).toHaveCount(0)
     await expect(avatar(page)).toBeFocused()
+  })
+
+  test('simple queuing uses the saved send default without a queue builder button', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-chat--conversation')
+    const builder = page.getByRole('button', { name: 'Queue a question' })
+    await expect(builder).toHaveCount(0)
+    await openFeatures(page)
+    const choice = dialog(page).getByRole('combobox', { name: 'Default while replying' })
+    await expect(choice).toHaveText('Queue')
+    await choice.click()
+    await expect(page.getByRole('option', { name: 'Steer' })).toHaveCount(0)
+    await page.getByRole('option', { name: 'Stop and send' }).click()
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+    await page.reload()
+    await openFeatures(page)
+    await expect(choice).toHaveText('Stop and send')
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
+    await box.fill('Check the source status again.')
+    await box.press('Enter')
+    await expect(page.getByRole('button', { name: 'Stop response' })).toBeVisible()
+    await box.fill('Instead, summarize the most recent result.')
+    await expect(page.getByRole('button', { name: 'Stop and send this message' })).toBeVisible()
+    await expect(builder).toHaveCount(0)
+    await box.press('Enter')
+    await expect(
+      page.getByText('Instead, summarize the most recent result.', { exact: true }),
+    ).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Queued messages' })).toHaveCount(0)
+
+    await openFeatures(page)
+    await dialog(page)
+      .getByRole('switch', { name: /^Queue builder/ })
+      .click()
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+    await expect(builder).toBeVisible()
+  })
+
+  test('Steer redirects the active reply when the responder supports it', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-chat--live-steering')
+    await openFeatures(page)
+    const choice = dialog(page).getByRole('combobox', { name: 'Default while replying' })
+    await choice.click()
+    await page.getByRole('option', { name: 'Steer' }).click()
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
+    await box.fill('Summarize the results.')
+    await box.press('Enter')
+    await expect(page.getByText('I’m preparing your summary.')).toBeVisible()
+    await box.fill('The latest result')
+    await expect(page.getByRole('button', { name: 'Steer this reply' })).toBeVisible()
+    await box.press('Enter')
+    await expect(
+      page.getByText('I’m preparing your summary. I’ll focus this reply on: The latest result'),
+    ).toBeVisible()
+    await expect(page.getByText('The latest result', { exact: true })).toHaveCount(0)
+    await expect(page.getByRole('list', { name: 'Queued messages' })).toHaveCount(0)
+    await expect(box).toHaveValue('')
+  })
+
+  test('a tenant can disable a reply action without overwriting the saved preference', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-chat--conversation')
+    await openFeatures(page)
+    const choice = dialog(page).getByRole('combobox', { name: 'Default while replying' })
+    await choice.click()
+    await page.getByRole('option', { name: 'Stop and send' }).click()
+
+    await story.open('recipes-chat--reply-actions-restricted')
+    await openFeatures(page)
+    await expect(choice).toHaveText('Queue')
+    await choice.click()
+    await expect(page.getByRole('option', { name: 'Stop and send' })).toBeDisabled()
+    await choice.press('Escape')
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
+    await box.fill('Check the source status again.')
+    await box.press('Enter')
+    await expect(page.getByRole('button', { name: 'Stop response' })).toBeVisible()
+    await box.fill('Summarize the most recent result.')
+    await page.getByRole('button', { name: 'Queue this message' }).hover()
+    await expect(page.getByRole('menuitem', { name: 'Stop and send' })).toBeDisabled()
+    await box.press('Control+Enter')
+    await expect(box).toHaveValue('Summarize the most recent result.')
+    await box.press('Enter')
+    await expect(
+      page.getByRole('list', { name: 'Queued messages' }).getByRole('listitem'),
+    ).toHaveCount(1)
+
+    await story.open('recipes-chat--conversation')
+    await openFeatures(page)
+    await expect(choice).toHaveText('Stop and send')
   })
 
   test('switching suggested questions off takes them off the new chat', async ({ story, page }) => {

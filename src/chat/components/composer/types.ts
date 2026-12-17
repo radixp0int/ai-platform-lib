@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { ChainControls, Suggestion } from '../../engine/types'
+import type { ChainControls, ReplySendAction, Suggestion } from '../../engine/types'
 import type { SuggestionsLabels } from '../suggestions'
 import type { GhostPrompt } from './use-ghost-prompt'
 
@@ -17,17 +17,25 @@ export type ComposerProps = {
   docked: boolean
   disabled?: boolean
   /** A response is streaming: the send button becomes a stop button. With
-   *  `queueing` on, Enter queues and Cmd/Ctrl+Enter steers meanwhile. */
+   *  `queueing` on, Enter follows the configured action and Cmd/Ctrl+Enter stops and sends. */
   streaming?: boolean
   onStop?: () => void
+  /** Send or queue a message. Without `onSendNow`, the legacy `steer` flag
+   *  requests Stop and send. */
   onSubmit: (text: string, opts?: { steer?: boolean }) => void
+  /** Stop the active reply and send a new message. */
+  onSendNow?: (text: string) => void
+  /** Redirect the active reply. Return false to keep the draft available. */
+  onSteer?: (text: string) => boolean
   /** Up arrow on an empty draft — hands focus to the queue dock, when there
    *  is one. Omitted, the key does nothing. */
   onArrowUp?: () => void
-  /** Writing while an answer runs: Enter queues the message, Cmd/Ctrl+Enter
-   *  steers (interrupts and sends now). Off, the box only offers Stop until
-   *  the answer finishes, and the draft waits. Defaults to on. */
+  /** Accept a draft while an answer runs. Off, the draft waits for the answer to finish. */
   queueing?: boolean
+  /** The action on the button and plain Enter while a reply runs. Defaults to queue. */
+  replySendAction?: ReplySendAction
+  /** Actions the reader cannot choose while a reply runs. */
+  disabledReplySendActions?: readonly ReplySendAction[]
   /** The chain controls. Given, the Queue button appears; building a queue,
    *  Enter adds a step. Omitted, there are no chains. */
   chain?: ChainControls

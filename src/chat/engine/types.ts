@@ -163,15 +163,24 @@ export type ChainControls = {
   cancel: () => void
 }
 
+/** What Send does when the assistant is already replying. */
+export type ReplySendAction = 'queue' | 'steer' | 'stop-and-send'
+
 /**
  * Composer features a host can switch off — the data-free counterpart of the
- * message feature gate. Both default to on; a host passes what its flags say.
+ * message feature gate.
  */
 export type ComposerFeatures = {
   /** The sparkle drop-up of today's suggestions, and suggest-as-you-type. */
   suggestions?: boolean
-  /** Queueing and steering while an answer runs, and chains. */
+  /** Accept follow-up messages while an answer runs. */
   queue?: boolean
+  /** Show the control for building a sequence. Defaults to off. */
+  queueBuilder?: boolean
+  /** The action on Send and plain Enter during a reply. Defaults to queue. */
+  replySendAction?: ReplySendAction
+  /** Actions unavailable in the composer while a reply runs. */
+  disabledReplySendActions?: readonly ReplySendAction[]
 }
 
 /** One of the tenant's suggested questions for the day. */
