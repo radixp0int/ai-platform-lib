@@ -179,6 +179,8 @@ export type ComposerFeatures = {
   queueBuilder?: boolean
   /** The action on Send and plain Enter during a reply. Defaults to queue. */
   replySendAction?: ReplySendAction
+  /** Actions unavailable in the composer while a reply runs. */
+  disabledReplySendActions?: readonly ReplySendAction[]
 }
 
 /** One of the tenant's suggested questions for the day. */

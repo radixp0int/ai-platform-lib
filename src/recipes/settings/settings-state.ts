@@ -1,5 +1,6 @@
 import { useExportSettings, type TenantExportSettings } from './export-settings'
 import { createContext, useContext } from 'react'
+import { resolveReplySendOptions } from '../../chat/engine/reply-send-options'
 import type { ReplySendAction } from '../../chat/engine/types'
 import {
   SHIPPED_HIGHLIGHTS,
@@ -248,8 +249,9 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
   /** How the conversation map is drawn once its switch is on. */
   mapStyle: ConversationMapStyle
   setMapStyle: (style: ConversationMapStyle) => void
-  replySendActions: readonly (typeof REPLY_SEND_ACTIONS)[number][]
-  replySendAction: ReplySendAction
+  replySendActions: readonly ((typeof REPLY_SEND_ACTIONS)[number] & { disabled: boolean })[]
+  replySendAction?: ReplySendAction
+  disabledReplySendActions?: readonly ReplySendAction[]
   setReplySendAction: (action: ReplySendAction) => void
 }
 
@@ -258,7 +260,13 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
 export function useDemoFeatureState(
   exports: TenantExportSettings,
   tenantId: string,
-  canSteer = false,
+  {
+    canSteer,
+    disabledReplySendActions,
+  }: {
+    canSteer?: boolean
+    disabledReplySendActions?: readonly ReplySendAction[]
+  } = {},
 ): DemoFeaturesValue {
   const conversationExport = useExportSettings(exports, tenantId)
   const features = useFeatureFlags<DemoFeatureId>({
@@ -282,10 +290,20 @@ export function useDemoFeatureState(
     storageKey: CONVERSATION_MAP_STYLE_KEY,
   })
 
-  const [replySendAction, setReplySendAction] = useStoredChoice<ReplySendAction>({
+  const [preferredReplyAction, setReplySendAction] = useStoredChoice<ReplySendAction>({
     options: REPLY_SEND_ACTIONS,
     fallback: DEFAULT_REPLY_SEND_ACTION,
     storageKey: REPLY_SEND_ACTION_KEY,
+  })
+
+  const { options: replyOptions, action: replySendAction } = resolveReplySendOptions(
+    preferredReplyAction,
+    disabledReplySendActions,
+    canSteer,
+  )
+  const replySendActions = REPLY_SEND_ACTIONS.flatMap((action) => {
+    const option = replyOptions.find(({ id }) => id === action.id)
+    return option ? [{ ...action, disabled: option.disabled }] : []
   })
 
   // On <html>, next to dark/light: `body` paints var(--canvas), which resolves
@@ -309,11 +327,9 @@ export function useDemoFeatureState(
     },
     mapStyle,
     setMapStyle,
-    replySendActions: canSteer
-      ? REPLY_SEND_ACTIONS
-      : REPLY_SEND_ACTIONS.filter(({ id }) => id !== 'steer'),
-    replySendAction:
-      !canSteer && replySendAction === 'steer' ? DEFAULT_REPLY_SEND_ACTION : replySendAction,
+    replySendActions,
+    replySendAction,
+    disabledReplySendActions,
     setReplySendAction,
     palette,
     setPalette,

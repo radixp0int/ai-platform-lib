@@ -22,6 +22,7 @@ import { Pill } from '../../../primitives/pill'
 import { useSpeechRecognition } from '../../../hooks/useSpeechRecognition'
 import { QueueToggle } from '../queue-dock'
 import { SuggestionList, SuggestionsMenu, useTypeahead } from '../suggestions'
+import { resolveReplySendOptions, type ReplySendOption } from '../../engine/reply-send-options'
 import type { ReplySendAction } from '../../engine/types'
 import type { ComposerLabels, ComposerProps } from './types'
 
@@ -60,7 +61,8 @@ export function Composer({
   onSteer,
   onArrowUp,
   queueing = true,
-  replySendAction: preferredAction = 'queue',
+  replySendAction: preferredAction,
+  disabledReplySendActions,
   chain,
   suggestions = [],
   typeaheadPool,
@@ -92,10 +94,13 @@ export function Composer({
   const textareaRef = useAutoGrowTextarea(value, expandedHeight, sizing)
   const planning = chain?.state?.phase === 'planning'
   const hasSuggestions = suggestions.length > 0
-  const replySendAction = preferredAction === 'steer' && !onSteer ? 'queue' : preferredAction
-  // Writing while an answer runs only goes anywhere if it can queue — or,
-  // building a queue, if it is a question for later.
-  const canSend = hasDraft && !disabled && (!streaming || queueing || planning)
+  const { options: replyOptions, action: replySendAction } = resolveReplySendOptions(
+    preferredAction,
+    disabledReplySendActions,
+    !!onSteer,
+  )
+  const followUpAction = queueing ? replySendAction : undefined
+  const canSend = hasDraft && !disabled && (!streaming || !!followUpAction || planning)
 
   // A picked suggestion lands in the draft, never sends itself: the reader
   // may want to adjust it first.
@@ -143,6 +148,12 @@ export function Composer({
   function submit(action?: ReplySendAction) {
     const text = value.trim()
     if (!text || !canSend) return
+    if (
+      streaming &&
+      !planning &&
+      !replyOptions.some(({ id, disabled }) => id === (action ?? 'queue') && !disabled)
+    )
+      return
     if (!planning && action === 'steer' && !guideReply(text)) {
       setRejectedGuidance(text)
       textareaRef.current?.focus()
@@ -471,7 +482,7 @@ export function Composer({
             </>
           )}
 
-          {streaming && queueing && (hasDraft || planning) && (
+          {streaming && queueing && (planning || (followUpAction && hasDraft)) && (
             <button
               type="button"
               onClick={onStop}
@@ -499,7 +510,15 @@ export function Composer({
               <GlassDots scale="small" className="dark:hidden group-disabled:hidden" />
               <PlusIcon width={compact ? 16 : 18} height={compact ? 16 : 18} />
             </button>
-          ) : streaming && (!hasDraft || !queueing) ? (
+          ) : streaming && followUpAction && hasDraft ? (
+            <SendControl
+              compact={compact}
+              action={followUpAction}
+              disabled={!canSend}
+              options={replyOptions}
+              onChoose={(action) => submit(action === 'queue' ? undefined : action)}
+            />
+          ) : streaming ? (
             <button
               type="button"
               onClick={onStop}
@@ -511,14 +530,6 @@ export function Composer({
             >
               <StopIcon width={compact ? 16 : 18} height={compact ? 16 : 18} />
             </button>
-          ) : streaming ? (
-            <SendControl
-              compact={compact}
-              action={replySendAction}
-              disabled={!canSend}
-              canSteer={!!onSteer}
-              onChoose={(action) => submit(action === 'queue' ? undefined : action)}
-            />
           ) : (
             <button
               type="button"
@@ -560,20 +571,17 @@ function SendControl({
   compact,
   action,
   disabled,
-  canSteer,
+  options,
   onChoose,
 }: {
   compact: boolean
   action: ReplySendAction
   disabled: boolean
-  canSteer: boolean
+  options: ReplySendOption[]
   onChoose: (action: ReplySendAction) => void
 }) {
   const [open, setOpen] = useState(false)
   const { label, name, Icon } = SEND_OPTIONS[action]
-  const options: ReplySendAction[] = canSteer
-    ? ['queue', 'steer', 'stop-and-send']
-    : ['queue', 'stop-and-send']
   const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -591,7 +599,7 @@ function SendControl({
    *  from the draft the reader is still typing. */
   const step = (delta: 1 | -1) => {
     const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [],
+      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:enabled') ?? [],
     )
     if (items.length === 0) return
     const at = items.indexOf(document.activeElement as HTMLButtonElement)
@@ -664,7 +672,7 @@ function SendControl({
             aria-label="Send options"
             className="w-52 overflow-hidden rounded-control border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu)"
           >
-            {options.map((id) => {
+            {options.map(({ id, disabled: unavailable }) => {
               const { label, Icon } = SEND_OPTIONS[id]
               const selected = id === action
               return (
@@ -672,11 +680,12 @@ function SendControl({
                   key={id}
                   type="button"
                   role="menuitem"
+                  disabled={unavailable}
                   onClick={() => {
                     setOpen(false)
                     onChoose(id)
                   }}
-                  className={`flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left hover:bg-chip ${selected ? 'bg-chip/60 font-bold' : ''}`}
+                  className={`flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left enabled:hover:bg-chip disabled:opacity-40 ${selected ? 'bg-chip/60 font-bold' : ''}`}
                 >
                   {selected ? (
                     <CheckIcon width={14} height={14} className="shrink-0 text-accent" />
@@ -687,7 +696,7 @@ function SendControl({
                   <span className="text-label font-bold text-ink-soft">
                     {selected
                       ? keyLabels.enter
-                      : id === 'stop-and-send'
+                      : id === 'stop-and-send' && !unavailable
                         ? `${keyLabels.mod}${keyLabels.enter}`
                         : ''}
                   </span>

@@ -273,6 +273,25 @@ describe('Composer while an answer runs', () => {
     expect(screen.queryByRole('button', { name: 'Stop the reply' })).not.toBeInTheDocument()
   })
 
+  it('keeps the draft while every follow-up action is disabled and sends it when idle', async () => {
+    const onSubmit = vi.fn()
+    const onSendNow = vi.fn()
+    const props: Partial<ComposerProps> = {
+      onSubmit,
+      onSendNow,
+      disabledReplySendActions: ['queue', 'steer', 'stop-and-send'],
+    }
+    const { rerender } = setup({ ...props, streaming: true })
+    await userEvent.type(box(), 'wait{Enter}')
+    expect(box()).toHaveValue('wait')
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Stop response' })).toBeInTheDocument()
+    rerender(<Composer docked {...props} onSubmit={onSubmit} />)
+    await userEvent.keyboard('{Enter}')
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith('wait')
+    expect(onSendNow).not.toHaveBeenCalled()
+  })
+
   it('sends plainly, without steering, when it cannot queue and is idle', async () => {
     const onSubmit = vi.fn()
     setup({ queueing: false, onSubmit })

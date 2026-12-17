@@ -1,4 +1,5 @@
 import type { Responder } from '../../chat/engine/chatEngine'
+import type { ReplySendAction } from '../../chat/engine/types'
 import { EXPORT_FORMATS } from '../../chat/components/conversation-export'
 import type { TenantExportSettings } from '../settings/export-settings'
 import { SlideOver } from '../../components/slide-over'
@@ -85,6 +86,8 @@ export type AppShellProps = {
   initialPanelOpen?: boolean
   /** Resolve a stable responder for the active tenant's Chat space. */
   chatResponder?: (tenantId: string) => Responder | undefined
+  /** Resolve the reply actions disabled for the active tenant. */
+  disabledReplySendActions?: (tenantId: string) => readonly ReplySendAction[] | undefined
   renderSpace?: (props: SpacePageProps) => ReactNode
   /** Words for the Settings dialog, its switches and its preview. A field left
    *  out keeps the English. */
@@ -95,6 +98,7 @@ export function AppShell({
   initialPanelOpen = true,
   conversationExports = demoExports,
   chatResponder,
+  disabledReplySendActions,
   renderSpace,
   settingsCopy,
 }: AppShellProps) {
@@ -117,7 +121,10 @@ export function AppShell({
   }, [routeTenant])
 
   const responder = chatResponder?.(tenant.id)
-  const demo = useDemoFeatureState(conversationExports(tenant.id), tenant.id, !!responder?.steer)
+  const demo = useDemoFeatureState(conversationExports(tenant.id), tenant.id, {
+    canSteer: !!responder?.steer,
+    disabledReplySendActions: disabledReplySendActions?.(tenant.id),
+  })
   const base = `/t/${tenant.id}`
   const rest = routeTenantId ? pathname.slice(base.length) : ''
   const runs = useMemo(() => runsFor(tenant), [tenant])

@@ -34,6 +34,8 @@ export type ComposerProps = {
   queueing?: boolean
   /** The action on the button and plain Enter while a reply runs. Defaults to queue. */
   replySendAction?: ReplySendAction
+  /** Actions the reader cannot choose while a reply runs. */
+  disabledReplySendActions?: readonly ReplySendAction[]
   /** The chain controls. Given, the Queue button appears; building a queue,
    *  Enter adds a step. Omitted, there are no chains. */
   chain?: ChainControls

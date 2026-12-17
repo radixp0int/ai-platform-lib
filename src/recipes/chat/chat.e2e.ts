@@ -336,6 +336,43 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(box).toHaveValue('')
   })
 
+  test('a tenant can disable a reply action without overwriting the saved preference', async ({
+    story,
+    page,
+  }) => {
+    await story.open('recipes-chat--conversation')
+    await openFeatures(page)
+    const choice = dialog(page).getByRole('combobox', { name: 'Default while replying' })
+    await choice.click()
+    await page.getByRole('option', { name: 'Stop and send' }).click()
+
+    await story.open('recipes-chat--reply-actions-restricted')
+    await openFeatures(page)
+    await expect(choice).toHaveText('Queue')
+    await choice.click()
+    await expect(page.getByRole('option', { name: 'Stop and send' })).toBeDisabled()
+    await choice.press('Escape')
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
+    await box.fill('Check the source status again.')
+    await box.press('Enter')
+    await expect(page.getByRole('button', { name: 'Stop response' })).toBeVisible()
+    await box.fill('Summarize the most recent result.')
+    await page.getByRole('button', { name: 'Queue this message' }).hover()
+    await expect(page.getByRole('menuitem', { name: 'Stop and send' })).toBeDisabled()
+    await box.press('Control+Enter')
+    await expect(box).toHaveValue('Summarize the most recent result.')
+    await box.press('Enter')
+    await expect(
+      page.getByRole('list', { name: 'Queued messages' }).getByRole('listitem'),
+    ).toHaveCount(1)
+
+    await story.open('recipes-chat--conversation')
+    await openFeatures(page)
+    await expect(choice).toHaveText('Stop and send')
+  })
+
   test('switching suggested questions off takes them off the new chat', async ({ story, page }) => {
     await story.open('recipes-chat--default')
     const suggestions = page.getByRole('group', { name: 'Suggestions' })

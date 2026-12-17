@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import {
   AnswerPreview,
   ContentWidthPicker,
@@ -117,6 +117,9 @@ export function DemoSettingsDialog({
   copy?: Partial<DemoSettingsCopy>
 }) {
   const demo = useDemoFeatures()
+  const replyHelpId = useId()
+  const replyAction = demo.replySendActions.find(({ id }) => id === demo.replySendAction)
+  const hasDisabledActions = demo.replySendActions.some(({ disabled }) => disabled)
   const t = { ...DEFAULT_SETTINGS_COPY, ...copy }
   // Keep each choice beside the feature it controls.
   const { longChat, composerFeatures, turnFeatures } = useMemo(() => {
@@ -229,21 +232,28 @@ export function DemoSettingsDialog({
                           <div className="space-y-1">
                             <Select
                               label={t.replySendActionLabel}
-                              value={demo.replySendAction}
-                              options={demo.replySendActions.map(({ id, label }) => ({
+                              value={replyAction?.id ?? null}
+                              disabled={!replyAction}
+                              placeholder="No actions available"
+                              aria-describedby={replyHelpId}
+                              options={demo.replySendActions.map(({ id, label, disabled }) => ({
                                 value: id,
                                 label,
+                                disabled,
                               }))}
                               onChange={(value) => {
-                                const choice = demo.replySendActions.find(({ id }) => id === value)
+                                const choice = demo.replySendActions.find(
+                                  ({ id, disabled }) => id === value && !disabled,
+                                )
                                 if (choice) demo.setReplySendAction(choice.id)
                               }}
                             />
-                            <p className="text-xs text-ink-soft">
-                              {
-                                demo.replySendActions.find(({ id }) => id === demo.replySendAction)
-                                  ?.hint
-                              }
+                            <p id={replyHelpId} className="text-xs text-ink-soft">
+                              {replyAction?.hint ??
+                                'You can send your draft once the current reply finishes.'}
+                              {replyAction &&
+                                hasDisabledActions &&
+                                ' Your organization has disabled some actions.'}
                             </p>
                           </div>
                         )}

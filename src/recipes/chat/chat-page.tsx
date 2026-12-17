@@ -211,6 +211,7 @@ export function ChatPage({
               queue: demo.flags.queue,
               queueBuilder: demo.flags.queueBuilder,
               replySendAction: demo.replySendAction,
+              disabledReplySendActions: demo.disabledReplySendActions,
             }}
             suggestions={CHAT_SUGGESTIONS.map((text) => ({ text }))}
             conversationMap={demo.flags.map ? demo.mapStyle : false}

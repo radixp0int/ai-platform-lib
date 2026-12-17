@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { resolveReplySendOptions } from '../../engine/reply-send-options'
 import { Composer, type ComposerProps } from '../composer'
 import { QueueDock, QueueDraft, type QueueDockHandle } from '../queue-dock'
 import type { QueuedComposerProps } from './types'
@@ -39,8 +40,11 @@ export function QueuedComposer({
   const dockRef = useRef<QueueDockHandle>(null)
   const queueOn = features.queue !== false
   const suggestOn = features.suggestions !== false
-  const preferredAction = features.replySendAction ?? 'queue'
-  const replySendAction = preferredAction === 'steer' && !onSteer ? 'queue' : preferredAction
+  const { action: replySendAction } = resolveReplySendOptions(
+    features.replySendAction,
+    features.disabledReplySendActions,
+    !!onSteer,
+  )
 
   /** What the composer is given wherever it stands. */
   const shared = {
@@ -58,6 +62,7 @@ export function QueuedComposer({
     disabled,
     queueing: queueOn,
     replySendAction,
+    disabledReplySendActions: features.disabledReplySendActions,
   } satisfies Partial<ComposerProps>
 
   if (opening) return <Composer {...shared} {...opening} docked={false} />
@@ -66,7 +71,7 @@ export function QueuedComposer({
   // Keep the controls available until the reader can finish or cancel a queue they started.
   const planning = dockedChain?.state?.phase === 'planning'
   const canBuild = features.queueBuilder === true || planning
-  const queuesDraft = planning || replySendAction === 'queue'
+  const queuesDraft = queueOn && (planning || replySendAction === 'queue')
   return (
     <QueueDraft>
       {(draft, onDraftChange) => (

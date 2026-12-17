@@ -182,8 +182,17 @@ choice. The send menu lets you pick an action for one message. Enable
 **Queue builder** to show the separate Queue button for planning a sequence.
 
 Hosts can set `features.replySendAction` on `Conversation` or `QueuedComposer`
-and enable the sequence builder with `features.queueBuilder: true`. Use
-`AppShell.chatResponder(tenantId)` to supply a responder to the Chat recipe.
+and enable the sequence builder with `features.queueBuilder: true`.
+Set `features.disabledReplySendActions` to make individual composer actions
+unavailable while a reply runs. In the Chat recipe, provide
+`AppShell.disabledReplySendActions(tenantId)` to apply the tenant’s choices in
+Settings and the composer. For example, return `['stop-and-send']` to disable
+interrupting a reply and starting another in one action. Disabled choices are
+shown in Settings. If the saved action is unavailable, the first available
+action in the list is used until the saved action becomes available again.
+If every action is disabled, drafts can be sent once the active reply finishes.
+
+Use `AppShell.chatResponder(tenantId)` to supply a responder to the Chat recipe.
 To enable Steer, implement `Responder.steer(text, signal)`, using the same
 abort signal passed to the responder to identify the active reply. Return
 `true` when the guidance is accepted for delivery. If steering is rejected,
