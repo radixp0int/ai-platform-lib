@@ -100,7 +100,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.22.0`       | before v1.22.2   | from **v1.22.0 to v1.22.2**         |
 | `package.json` says `1.22.2`       | before v1.23.0   | from **v1.22.2 to v1.23.0**         |
 | `package.json` says `1.23.x`       | before v1.24.0   | from **v1.23.x to v1.24.0**         |
-| `package.json` says `1.24.0`       | v1.24.0 or later | **Since v1.24.0**                   |
+| `package.json` says `1.24.0`       | before v1.24.1   | from **v1.24.0 to v1.24.1**         |
+| `package.json` says `1.24.1`       | v1.24.1 or later | **Since v1.24.1**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -891,12 +892,37 @@ No migration is required. If you copy `AnswerPreview`, include its new
 pass the same optional `wording` object to `ConversationExport` and
 `ConversationExportSettings` to keep the menu and preferences consistent.
 
-## Since v1.24.0
+## v1.24.0 to v1.24.1
+
+No exports or props changed. Text sizes now come from the type scale, so take
+the new tokens with the components that use them.
+
+- **Display sizes.** Copy `brand/brand.css` and `brand/tokens.css` for the six
+  `--font-display-*` variables and the `text-display-xs` to `text-display-2xl`
+  classes built on them. A custom theme that replaced the size variables needs
+  those six and their `--text-display-*` mappings, or the greeting, `StatTile`,
+  page band, Overview page and run headings lose their size.
+- **Stylesheets.** `accordion.css` and `date-picker.css` read `--font-*`
+  variables, so they need `brand/brand.css` too. The accordion trigger is 14px,
+  not 14.5px.
+- **Your own `text-[Npx]` classes.** A component you copied earlier keeps its
+  old classes, which still work. To match, use 13px `text-ui-small`, 11px
+  `text-label`, 12.5px `text-ui-compact`, 12px and 11.5px `text-xs`, 15px
+  `text-body`, 13.5px `text-ui`, 10px and 9px `text-2xs`, 14px and 14.5px
+  `text-sm`, 17px and 19px `text-section-heading`. Tests that look for a size
+  class find the step name now.
+- **Avatar.** A numeric `size` sets its own font size. Drop a `style` that only
+  repeats it; to change it, use `style={{ fontSize: 'var(--font-label)' }}`.
+- **Check line height.** `text-xs` and `text-sm` carry their own line height
+  (16px and 20px), so a line that sets none is about 2px shorter than at 11.5px
+  or 12px before.
+
+## Since v1.24.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.24.0**. At a release, give that section the
+code does, add it under **Since v1.24.1**. At a release, give that section the
 version it led to and start a new one.

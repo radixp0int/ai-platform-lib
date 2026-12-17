@@ -91,7 +91,7 @@ are for greetings, stat figures and large headings, and each has a
 new code should use the UI names. Plan to deprecate the control aliases after
 callers have migrated; no removal is scheduled. The
 `text-2xs`, `text-ui` and `text-body` utilities use a line-height ratio of 1.5
-by default. At a 16px root, UI text is 13.5px and compact UI text is 12.5px;
+by default; `text-xs` and `text-sm` keep Tailwind's own (16px and 20px). At a 16px root, UI text is 13.5px and compact UI text is 12.5px;
 both scale with the root font size. A fork using `0.8125rem` for normal UI text
 can override `--font-control`. Density-aware components can override this
 variable with `--font-control-compact` inside their compact container.

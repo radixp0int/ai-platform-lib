@@ -88,6 +88,30 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.24.1 — 2026-12-17
+
+- **Type scale.** Every text size in the components, recipes and Storybook now
+  comes from the scale, and no `text-[Npx]` class is left. Sizes that matched a
+  step look as before. These moved to the nearest step: 11.5px is `text-xs`
+  (12px), 9px and 9.5px are `text-2xs` (10px), 14.5px is `text-sm` (14px),
+  15.5px is `text-body` (15px), 17px and 19px are `text-section-heading`
+  (18px), and the large avatar's 25px is `text-display-sm` (26px). Accordion
+  triggers are 14px, not 14.5px. `text-xs` and `text-sm` carry their own line
+  height (16px and 20px), so a line that sets none is about 2px shorter.
+- **Display sizes.** Six new steps, `text-display-xs` to `text-display-2xl`
+  (22, 26, 30, 34, 42 and 50px), cover greetings, stat figures and large
+  headings. Each has a `--font-display-*` variable in `brand/brand.css`, so a
+  host overrides them as it does the other sizes. The greeting, `StatTile`,
+  page band, Overview page and the run and article titles use them.
+- **Stylesheets.** The accordion and date picker stylesheets and the tenant
+  switcher's initials take their size from the `--font-*` variables, so a
+  host's override reaches them. `Avatar` already sets its font size from its
+  box, so callers no longer repeat it.
+- **Where to look.** **Brand / Typography** lists the whole scale with its
+  variables. `AGENTS.md` asks contributors to use a token rather than a
+  hardcoded value, unless the value has to be worked out from a box. No
+  component props or exports changed.
+
 ## v1.24.0 — 2026-12-16
 
 Developers can customize the Settings dialog, answer preview, feature switches
