@@ -179,13 +179,13 @@ test.describe('Recipes/Settings, Answer features', () => {
     await expect(styles.getByRole('radio', { name: 'Hover corner' })).toBeChecked()
   })
 
-  test('the queue style sits under Queueing and steering, and goes with its switch and Reset', async ({
+  test('the queue style sits under the queue switch, and goes with its switch and Reset', async ({
     story,
     page,
   }) => {
     await story.open('recipes-settings--features')
     const dialog = settings(page)
-    const queue = dialog.getByRole('switch', { name: /^Queueing and steering/ })
+    const queue = dialog.getByRole('switch', { name: /^Send follow-ups during a reply/ })
     const styles = dialog.getByRole('radiogroup', { name: 'Queue style' })
     await expect(queue).toBeChecked()
     await expect(styles.getByRole('radio', { name: 'Advanced' })).toBeChecked()

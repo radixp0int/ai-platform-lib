@@ -251,7 +251,7 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
   replySendAction?: ReplySendAction
   disabledReplySendActions?: readonly ReplySendAction[]
   setReplySendAction: (action: ReplySendAction) => void
-  /** The queue's look once Queueing and steering is on: full dock or strip. */
+  /** The queue's look once the queue switch is on: full dock or strip. */
   queueStyle: QueueStyle
   setQueueStyle: (style: QueueStyle) => void
 }

@@ -97,7 +97,7 @@ entry names the modules it touches so the sidebar entry is easy to find.
   back into the box to edit. It has no reordering, pause, send now, draft
   preview or chains. After Stop the strip turns amber, says **Stopped** with
   the count, and offers **Clear** or **Send them**.
-- **A Queue style row in Settings.** Under Queueing and steering, once it is on:
+- **A Queue style row in Settings.** Under "Send follow-ups during a reply", once it is on, above "Default while replying":
   two pictures, Advanced and Simple, kept on the device like the map's style
   (`QueueStylePicker`, `QUEUE_STYLES`, `QUEUE_STYLE_KEY`, `QueueStyle`). The
   demo starts everyone on Advanced; `useDemoFeatureState` takes
