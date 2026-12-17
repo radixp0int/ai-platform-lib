@@ -179,6 +179,7 @@ builds on and theirs in turn, with `brand/` for the tokens.
 | `PlatformBanner`                      | `ai-platform-lib`           | `components/platform-banner`             | alert (tone), button, glass-dots, icon-button, icons, link            |
 | `LoadError`                           | `ai-platform-lib`           | `components/load-error`                  | button, empty-state, icons, status-screen                             |
 | `StatusScreen`                        | `ai-platform-lib`           | `components/status-screen`               | button, copy-button, icons, progress-line                             |
+| `TopBar`                              | `ai-platform-lib`           | `components/top-bar`                     | link, orb, status-dot, popover, icons, pinned-pages, omnibox, lib/*   |
 | The three session screens             | `ai-platform-lib`           | `components/session-screens`             | button, icons, link, status-screen, top-bar                           |
 | `ProgressLine`                        | `ai-platform-lib`           | `primitives/progress-line`               | nothing else                                                          |
 | `Meter`                               | `ai-platform-lib`           | `primitives/meter`                       | nothing else                                                          |

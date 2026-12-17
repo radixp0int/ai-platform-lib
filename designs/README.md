@@ -8,7 +8,7 @@ plain HTML that opens in a browser, sharing `avatars.js`.
 
 The recipes are now built from the **Finals 2.0** pages of a later canvas, which
 is not saved here. [`pages/`](pages/README.md) has full-length screenshots of
-those designs.
+those designs, taken from Finals 2.8 for every page but the landings.
 
 | Folder                | What it is                                                                                                                                                                                       | Built as                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
