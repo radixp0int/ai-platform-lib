@@ -66,14 +66,33 @@ canvas fills the window already and does not change.
 
 ## Using it in an app
 
-The package is source-only; the app's Vite compiles it. Three entry points, so
-an app only loads the areas it uses.
+The library has three ESM entry points. Linked checkouts expose TypeScript
+source for the app's Vite to compile. A prebuilt package exposes the same
+imports with JavaScript and TypeScript declarations.
 
 ```ts
 import { Button, DataTable } from 'ai-platform-lib'
 import { Composer, useChat } from 'ai-platform-lib/chat'
 import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 ```
+
+To try the prebuilt package, run these commands in the library checkout.
+
+```sh
+npm ci
+npm run build
+npm pack ./dist
+```
+
+Install the generated tarball in the host with
+`npm install /path/to/ai-platform-lib-<version>.tgz`. Keep the stylesheet imports
+shown below. The host still runs Tailwind and bundles its own routes.
+
+Keep feature imports inside lazy routes to defer their JavaScript. For example,
+load a workflows page with `lazy(() => import('./WorkflowsPage'))` and import
+`ai-platform-lib/workflows` inside that page. A static import from the app shell
+loads the code used by that import at startup. The build keeps the package's
+module boundaries so the host can tree-shake unused exports from each entry.
 
 `Heading` keeps its semantic level separate from its appearance. Use
 `<Heading level={2} size="section">` for a section, or choose a standard
@@ -335,8 +354,8 @@ The sibling `chat-interfaces/apps/chat` demo consumes this source package with
 `file:../../../ai-platform-lib`. Its Vite configuration deduplicates React and
 React DOM; TypeScript resolves one React type identity across the linked source.
 The old library packages and Storybook setup have been removed from that repo.
-Its catalog commands forward here. The local dependency remains the selected
-setup; remote consumption and package publishing are deferred.
+Its catalog commands forward here. The demo also reads review boards from the
+source checkout's `designs/` directory. Package publishing is deferred.
 
 For visual comparisons, capture a baseline from the base revision, then capture
 the candidate with `npm run screenshots` and run `npm run screenshots:compare`.

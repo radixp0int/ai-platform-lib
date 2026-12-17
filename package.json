@@ -1,8 +1,8 @@
 {
   "name": "ai-platform-lib",
-  "version": "1.26.1",
+  "version": "1.27.0",
   "private": true,
-  "description": "The AI platform's component library: brand, primitives, components and recipes, with chat and workflows as their own areas. Source-only; each app's Vite compiles it. One Storybook shows all of it.",
+  "description": "The AI platform's component library with generic, chat and workflow entry points. Available as linked source or a prebuilt ESM package.",
   "type": "module",
   "engines": {
     "node": "22.x"
@@ -22,6 +22,7 @@
     "./brand/head.html": "./brand/head.html"
   },
   "scripts": {
+    "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/package-build.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc -p tsconfig.lib.json && tsc -p tsconfig.json",
@@ -49,9 +50,10 @@
     "beautiful-mermaid": "^1.1.3",
     "docx-preview": "^0.4.1",
     "dompurify": "^3.5.1",
+    "pdfjs-dist": "6.5.438",
     "react-datepicker": "^9.1.0",
     "react-markdown": "^10.1.0",
-    "react-pdf": "^11.1.0",
+    "react-pdf": "11.1.0",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
     "sonner": "^2.0.8"

@@ -44,8 +44,9 @@ Four globals, applied to `<html>` so portals follow them:
 
 ## Using the library in an app
 
-The package is source-only: the app's own Vite compiles it. There are three
-entry points, so an app that never draws a workflow never loads the canvas.
+The package has three entry points. A linked checkout exposes TypeScript
+source. To install a prebuilt copy, run `npm run build` and `npm pack ./dist`
+in the library checkout, then install the tarball in the host.
 
 ```ts
 import { Button, DataTable } from 'ai-platform-lib'

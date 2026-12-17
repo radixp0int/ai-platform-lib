@@ -2,9 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// Picked up by Storybook's Vite builder. The library is source-only, so these
-// two plugins are what turn its TSX and Tailwind classes into something a
-// browser runs — the same two a consuming app compiles it with.
+// Storybook renders directly from source. A host app uses these same plugins
+// when it consumes the linked source package.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   optimizeDeps: {
