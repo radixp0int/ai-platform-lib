@@ -5,4 +5,4 @@
    The @source line is what makes this area's class names reach the app's CSS:
    Tailwind only auto-scans the app's own Vite root, and this package is
    outside it. It resolves against this file's real path. */
-@source "./**/*.{ts,tsx}";
+@source "./**/*.{js,ts,tsx}";

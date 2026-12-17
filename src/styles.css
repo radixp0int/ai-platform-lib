@@ -14,10 +14,10 @@
    silently compile to nothing. They resolve against this file's real path, so
    they hold however the package is linked in. One line per folder rather than
    `./**`, so an app that leaves an area out does not get its classes. */
-@source "./primitives/**/*.{ts,tsx}";
-@source "./components/**/*.{ts,tsx}";
-@source "./hooks/**/*.{ts,tsx}";
-@source "./lib/**/*.{ts,tsx}";
+@source "./primitives/**/*.{js,ts,tsx}";
+@source "./components/**/*.{js,ts,tsx}";
+@source "./hooks/**/*.{js,ts,tsx}";
+@source "./lib/**/*.{js,ts,tsx}";
 
 @layer utilities {
   /* Native range input, painted only with the semantic brand contract. */

@@ -88,6 +88,14 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.27.0 — 2026-12-17
+
+`npm run build` produces an installable ESM package with the existing root,
+chat and workflow entry points. The package includes type declarations and
+styles. Hosts can defer feature code by importing it inside lazy routes.
+See [Using it in an app](README.md#using-it-in-an-app) for the build and install
+commands.
+
 ## v1.26.1 — 2026-12-17
 
 Plainer words in Settings and the send menu. No props, ids or storage keys

@@ -1,18 +1,14 @@
 import { useMemo, useState } from 'react'
+import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url&no-inline'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 import { PageColumn } from '../page-column'
 import type { DocumentRendererProps } from '../types'
 
-// pdf.js parses off the main thread and wants its worker as a URL. This is the
-// one bundler-specific line in the folder: Vite turns it into an emitted file.
-// pdfjs-dist arrives with react-pdf; under a strict installer (pnpm) it has to
-// be a direct dependency too, at the version react-pdf pins.
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url,
-).toString()
+// The host emits the worker as a separate asset. Keep pdfjs-dist at the
+// version pinned by react-pdf so the worker and API use the same protocol.
+pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
 
 /** `ratio` is the first page's height over its width; the rest are assumed to match. */
 type Sheets = { pages: number; ratio: number }
