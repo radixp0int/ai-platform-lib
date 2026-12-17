@@ -15,7 +15,7 @@ export function QueueToggle({ compact, pressed, onClick }: QueueToggleProps) {
   const label = pressed ? 'Stop building the queue' : 'Queue a question'
   const title = pressed
     ? 'Stop building — questions you added stay queued and paused'
-    : 'Queue a question — it runs after this reply. Send interrupts instead.'
+    : 'Build a sequence of questions to run in order'
   return (
     <Pill
       size={compact ? 'md' : 'lg'}

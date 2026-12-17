@@ -7,6 +7,7 @@ import {
   ExpandVerticalIcon,
   MicIcon,
   PaperclipIcon,
+  PencilIcon,
   PlusIcon,
   SendIcon,
   SendToQueueIcon,
@@ -21,6 +22,7 @@ import { Pill } from '../../../primitives/pill'
 import { useSpeechRecognition } from '../../../hooks/useSpeechRecognition'
 import { QueueToggle } from '../queue-dock'
 import { SuggestionList, SuggestionsMenu, useTypeahead } from '../suggestions'
+import type { ReplySendAction } from '../../engine/types'
 import type { ComposerLabels, ComposerProps } from './types'
 
 // Textarea growth behavior per density. `expandThreshold` is the draft length
@@ -54,8 +56,11 @@ export function Composer({
   streaming = false,
   onStop,
   onSubmit,
+  onSendNow,
+  onSteer,
   onArrowUp,
   queueing = true,
+  replySendAction: preferredAction = 'queue',
   chain,
   suggestions = [],
   typeaheadPool,
@@ -76,6 +81,7 @@ export function Composer({
   const [value, setValue] = useState('')
   const [attachments, setAttachments] = useState<string[]>([])
   const [expanded, setExpanded] = useState(false)
+  const [rejectedGuidance, setRejectedGuidance] = useState('')
 
   const hasDraft = value.trim().length > 0
   const canExpand = value.length >= sizing.expandThreshold
@@ -86,6 +92,7 @@ export function Composer({
   const textareaRef = useAutoGrowTextarea(value, expandedHeight, sizing)
   const planning = chain?.state?.phase === 'planning'
   const hasSuggestions = suggestions.length > 0
+  const replySendAction = preferredAction === 'steer' && !onSteer ? 'queue' : preferredAction
   // Writing while an answer runs only goes anywhere if it can queue — or,
   // building a queue, if it is a question for later.
   const canSend = hasDraft && !disabled && (!streaming || queueing || planning)
@@ -133,9 +140,15 @@ export function Composer({
     textareaRef.current?.focus()
   }
 
-  function submit(opts?: { steer?: boolean }) {
+  function submit(action?: ReplySendAction) {
     const text = value.trim()
     if (!text || !canSend) return
+    if (!planning && action === 'steer' && !guideReply(text)) {
+      setRejectedGuidance(text)
+      textareaRef.current?.focus()
+      return
+    }
+    setRejectedGuidance('')
     speech.stop()
     setValue('')
     setAttachments([])
@@ -144,7 +157,19 @@ export function Composer({
     // Building a queue, Enter adds a question — and nothing steers, since
     // nothing in a queue being built is running yet.
     if (planning && chain) chain.add(text)
-    else onSubmit(text, queueing ? opts : undefined)
+    else if (action === 'stop-and-send' && queueing && onSendNow) onSendNow(text)
+    else if (action !== 'steer') {
+      if (onSendNow) onSubmit(text)
+      else onSubmit(text, queueing && action ? { steer: action === 'stop-and-send' } : undefined)
+    }
+  }
+
+  function guideReply(text: string) {
+    try {
+      return streaming && !!onSteer?.(text)
+    } catch {
+      return false
+    }
   }
 
   // The dock's ghost row shows this draft taking its place at the end of the
@@ -265,6 +290,7 @@ export function Composer({
           value={value}
           onChange={(e) => {
             setValue(e.target.value)
+            setRejectedGuidance('')
             typeahead.onInput()
           }}
           {...typeahead.inputProps}
@@ -281,10 +307,10 @@ export function Composer({
             if (typeahead.onKeyDown(e)) return
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()
-              // Cmd/Ctrl+Enter steers: interrupts the in-flight response and
-              // sends immediately. Plain Enter queues while streaming. With
-              // queueing off, Enter mid-answer does nothing; the draft waits.
-              submit({ steer: e.metaKey || e.ctrlKey })
+              // Cmd/Ctrl+Enter is the explicit shortcut to stop and send.
+              submit(
+                e.metaKey || e.ctrlKey ? 'stop-and-send' : streaming ? replySendAction : 'queue',
+              )
             } else if (e.key === 'ArrowUp' && value === '' && onArrowUp) {
               // Up on an empty box reaches for the last thing you wrote — here
               // that is the queue, not the history.
@@ -325,6 +351,12 @@ export function Composer({
           </button>
         )}
       </div>
+
+      {rejectedGuidance && rejectedGuidance === value.trim() && (
+        <p role="alert" className="px-3 pb-2 text-xs text-ink-soft">
+          Couldn’t steer this reply. Your draft is still here.
+        </p>
+      )}
 
       <div className={`flex items-center ${compact ? 'gap-1 px-2 pb-2' : 'gap-1.5 px-3 pb-3'}`}>
         <input
@@ -482,8 +514,10 @@ export function Composer({
           ) : streaming ? (
             <SendControl
               compact={compact}
-              onQueue={() => submit()}
-              onSendNow={() => submit({ steer: true })}
+              action={replySendAction}
+              disabled={!canSend}
+              canSteer={!!onSteer}
+              onChoose={(action) => submit(action === 'queue' ? undefined : action)}
             />
           ) : (
             <button
@@ -510,25 +544,36 @@ export function Composer({
   )
 }
 
+const SEND_OPTIONS = {
+  queue: { label: 'Queue', name: 'Queue this message', Icon: SendToQueueIcon },
+  steer: { label: 'Steer', name: 'Steer this reply', Icon: PencilIcon },
+  'stop-and-send': { label: 'Stop and send', name: 'Stop and send this message', Icon: SendIcon },
+} satisfies Record<ReplySendAction, { label: string; name: string; Icon: typeof SendIcon }>
+
 /**
  * The primary action while an answer is running.
  *
- * One button, not two. Queue and Send now are both real choices, but only one
- * of them is what you usually mean — so the button does that, and the other
- * sits a hover (or a focus, or a long press) away, named, with its key beside
- * it. Two buttons of equal weight made the row ask a question on every
- * keystroke; this one answers it and stays out of the way.
+ * The primary button uses the reader's default. The menu offers a choice for
+ * just this message, without changing their preference.
  */
 function SendControl({
   compact,
-  onQueue,
-  onSendNow,
+  action,
+  disabled,
+  canSteer,
+  onChoose,
 }: {
   compact: boolean
-  onQueue: () => void
-  onSendNow: () => void
+  action: ReplySendAction
+  disabled: boolean
+  canSteer: boolean
+  onChoose: (action: ReplySendAction) => void
 }) {
   const [open, setOpen] = useState(false)
+  const { label, name, Icon } = SEND_OPTIONS[action]
+  const options: ReplySendAction[] = canSteer
+    ? ['queue', 'steer', 'stop-and-send']
+    : ['queue', 'stop-and-send']
   const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -558,7 +603,7 @@ function SendControl({
   return (
     <div
       className="relative"
-      onMouseEnter={() => setOpen(true)}
+      onMouseEnter={() => !disabled && setOpen(true)}
       onMouseLeave={() => {
         dismissedRef.current = false
         setOpen(false)
@@ -583,7 +628,8 @@ function SendControl({
       <button
         ref={triggerRef}
         type="button"
-        onClick={onQueue}
+        disabled={disabled}
+        onClick={() => onChoose(action)}
         onFocus={() => {
           if (dismissedRef.current) {
             dismissedRef.current = false
@@ -600,16 +646,16 @@ function SendControl({
         onPointerCancel={cancelHold}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Queue this message"
-        title={`Queue (${keyLabels.enter}) · Send now (${keyLabels.mod}${keyLabels.enter})`}
+        aria-label={name}
+        title={`${label} (${keyLabels.enter})`}
         className={`group relative flex items-center justify-center rounded-full bg-action ${glassBlue} text-on-action shadow-md shadow-(color:--shadow-raised) transition hover:brightness-95 ${
           compact ? 'size-8' : 'size-9'
         }`}
       >
         <GlassDots scale="small" className="dark:hidden group-disabled:hidden" />
-        <SendToQueueIcon width={compact ? 16 : 18} height={compact ? 16 : 18} />
+        <Icon width={compact ? 16 : 18} height={compact ? 16 : 18} />
       </button>
-      {open && (
+      {open && !disabled && (
         // The wrapper carries the gap as padding so crossing from button to
         // menu never leaves the hover target.
         <div ref={menuRef} className="absolute right-0 bottom-full z-30 pb-2">
@@ -618,35 +664,36 @@ function SendControl({
             aria-label="Send options"
             className="w-52 overflow-hidden rounded-control border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu)"
           >
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false)
-                onQueue()
-              }}
-              className="flex w-full items-center gap-2.5 rounded-control bg-chip/60 px-2.5 py-2 text-left transition hover:bg-chip"
-            >
-              <CheckIcon width={14} height={14} className="shrink-0 text-accent" />
-              <span className="flex-1 text-ui-small font-bold text-ink-strong">Queue</span>
-              <span className="text-label font-bold text-ink-soft">{keyLabels.enter}</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false)
-                onSendNow()
-              }}
-              className="flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition hover:bg-tint/8"
-            >
-              <SendIcon width={14} height={14} className="shrink-0 text-ink-soft" />
-              <span className="flex-1 text-ui-small text-ink-strong">Send now</span>
-              <span className="text-label font-bold text-ink-soft">
-                {keyLabels.mod}
-                {keyLabels.enter}
-              </span>
-            </button>
+            {options.map((id) => {
+              const { label, Icon } = SEND_OPTIONS[id]
+              const selected = id === action
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false)
+                    onChoose(id)
+                  }}
+                  className={`flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left hover:bg-chip ${selected ? 'bg-chip/60 font-bold' : ''}`}
+                >
+                  {selected ? (
+                    <CheckIcon width={14} height={14} className="shrink-0 text-accent" />
+                  ) : (
+                    <Icon width={14} height={14} className="shrink-0 text-ink-soft" />
+                  )}
+                  <span className="flex-1 text-ui-small text-ink-strong">{label}</span>
+                  <span className="text-label font-bold text-ink-soft">
+                    {selected
+                      ? keyLabels.enter
+                      : id === 'stop-and-send'
+                        ? `${keyLabels.mod}${keyLabels.enter}`
+                        : ''}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </div>
       )}

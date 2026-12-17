@@ -34,7 +34,12 @@ export type ChatEvent =
   | { type: 'followups'; items: string[] }
   | { type: 'error'; fault: TurnFault; recoverable: boolean }
 
-export type Responder = (prompt: string, signal: AbortSignal) => AsyncGenerator<ChatEvent>
+export type Responder = {
+  (prompt: string, signal: AbortSignal): AsyncGenerator<ChatEvent>
+  /** Redirect the active reply identified by this signal. Return true when the
+   *  guidance has been accepted for delivery. Omit this for one-shot responders. */
+  steer?: (text: string, signal: AbortSignal) => boolean
+}
 
 export type CannedTurn = {
   thinking: string

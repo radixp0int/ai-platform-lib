@@ -25,6 +25,8 @@ export type QueueControls = {
   onStop: () => void
   /** A message that interrupts the running answer and runs at once. */
   onSendNow: (text: string) => void
+  /** Redirect the running answer when the host supports live steering. */
+  onSteer?: ComposerProps['onSteer']
   /** Run a queued message now, interrupting whatever is in flight. */
   onSendQueuedNow: (id: number) => void
   /** Rewrite a queued message. Empty text removes it. */

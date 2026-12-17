@@ -88,6 +88,16 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.25.0 — 2026-12-17
+
+- **Composer defaults.** Choose **Default while replying** in Chat Settings to
+  queue a follow-up, steer the active reply when supported, or stop and send a
+  new message. Send and Enter use the saved choice. Simple queuing uses the
+  Send button. Enable **Queue builder** to plan a sequence of questions.
+- **Live steering.** Responders can accept guidance for the active reply
+  through `Responder.steer`. If the responder rejects the guidance, the
+  composer keeps the draft available.
+
 ## v1.24.3 — 2026-12-17
 
 - **Fewer places to edit in a fork.** What v1.24.2 did for the product name is

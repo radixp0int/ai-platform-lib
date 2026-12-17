@@ -63,7 +63,7 @@ export type WidgetContent = {
   typeaheadPool?: Suggestion[]
   /**
    * Which composer features this viewer has. A hook, like `useScope`, so a
-   * settings change reaches the open widget. Omitted, everything is on.
+   * settings change reaches the open widget. Defaults to suggestions and simple queuing.
    */
   useFeatures?: () => ComposerFeatures
   starters: string[]
@@ -107,10 +107,10 @@ export type WidgetScope = {
   unit?: ScopeUnit
 }
 
-const ALL_FEATURES: ComposerFeatures = {}
+const DEFAULT_FEATURES: ComposerFeatures = {}
 /** Default so the hook call below is unconditional, as a hook must be. */
-function useAllFeatures(): ComposerFeatures {
-  return ALL_FEATURES
+function useDefaultFeatures(): ComposerFeatures {
+  return DEFAULT_FEATURES
 }
 
 const NO_SCOPE: WidgetScope = {}
@@ -138,7 +138,7 @@ export function ChatWidget({
   branding,
   suggestions,
   typeaheadPool,
-  useFeatures = useAllFeatures,
+  useFeatures = useDefaultFeatures,
   starters,
   sidePanels,
   onFeedback,
@@ -174,6 +174,7 @@ export function ChatWidget({
     send,
     stop,
     sendNow,
+    steer,
     sendQueuedNow,
     editQueued,
     setEditingQueued,
@@ -324,6 +325,7 @@ export function ChatWidget({
                   onSubmit={send}
                   onStop={stop}
                   onSendNow={sendNow}
+                  onSteer={steer}
                   onSendQueuedNow={sendQueuedNow}
                   onEditQueued={editQueued}
                   onEditingQueued={setEditingQueued}

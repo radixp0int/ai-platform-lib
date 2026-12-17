@@ -172,6 +172,24 @@ a failed request and disables edits while saving. It uses the returned snapshot
 after each save. The API must validate permissions and reject changes to managed
 fields. Call `reload` when the host learns that a policy has changed.
 
+## Sending while a chat reply is running
+
+In Chat, open **Settings → Answer features** and set **Default while replying**.
+**Queue** waits for the current reply. **Stop and send** stops it and starts the
+new message. **Steer** sends guidance to the same reply while it runs and is
+available with a compatible responder. The Send button and Enter use the saved
+choice. The send menu lets you pick an action for one message. Enable
+**Queue builder** to show the separate Queue button for planning a sequence.
+
+Hosts can set `features.replySendAction` on `Conversation` or `QueuedComposer`
+and enable the sequence builder with `features.queueBuilder: true`. Use
+`AppShell.chatResponder(tenantId)` to supply a responder to the Chat recipe.
+To enable Steer, implement `Responder.steer(text, signal)`, using the same
+abort signal passed to the responder to identify the active reply. Return
+`true` when the guidance is accepted for delivery. If steering is rejected,
+the composer keeps the draft. Custom chat surfaces can pass `useChat(responder).steer`
+as `onSteer`.
+
 ## Other configurable defaults
 
 | Surface                                      | Host configuration                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |

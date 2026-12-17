@@ -1,3 +1,4 @@
+import type { Responder } from '../../chat/engine/chatEngine'
 import { EXPORT_FORMATS } from '../../chat/components/conversation-export'
 import type { TenantExportSettings } from '../settings/export-settings'
 import { SlideOver } from '../../components/slide-over'
@@ -82,6 +83,8 @@ export type AppShellProps = {
   initialPath?: string
   /** Whether the app's panel beside the rail starts open. */
   initialPanelOpen?: boolean
+  /** Resolve a stable responder for the active tenant's Chat space. */
+  chatResponder?: (tenantId: string) => Responder | undefined
   renderSpace?: (props: SpacePageProps) => ReactNode
   /** Words for the Settings dialog, its switches and its preview. A field left
    *  out keeps the English. */
@@ -91,6 +94,7 @@ export function AppShell({
   initialPath = `/t/${DEFAULT_TENANT_ID}/home`,
   initialPanelOpen = true,
   conversationExports = demoExports,
+  chatResponder,
   renderSpace,
   settingsCopy,
 }: AppShellProps) {
@@ -112,7 +116,8 @@ export function AppShell({
     setLastTenantId(routeTenant.id)
   }, [routeTenant])
 
-  const demo = useDemoFeatureState(conversationExports(tenant.id), tenant.id)
+  const responder = chatResponder?.(tenant.id)
+  const demo = useDemoFeatureState(conversationExports(tenant.id), tenant.id, !!responder?.steer)
   const base = `/t/${tenant.id}`
   const rest = routeTenantId ? pathname.slice(base.length) : ''
   const runs = useMemo(() => runsFor(tenant), [tenant])
@@ -441,7 +446,7 @@ export function AppShell({
                       ) : space ? (
                         (renderSpace?.({ space, path: rest, base }) ??
                         (space === 'chat' ? (
-                          <ChatSpace path={rest} base={base} />
+                          <ChatSpace path={rest} base={base} responder={responder} />
                         ) : space === 'insights' ? (
                           <InsightsPage base={base} />
                         ) : space === 'workflows' ? (

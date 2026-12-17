@@ -16,6 +16,7 @@ export function QueuedComposer({
   onSubmit,
   onStop,
   onSendNow,
+  onSteer,
   onSendQueuedNow,
   onEditQueued,
   onEditingQueued,
@@ -38,15 +39,16 @@ export function QueuedComposer({
   const dockRef = useRef<QueueDockHandle>(null)
   const queueOn = features.queue !== false
   const suggestOn = features.suggestions !== false
+  const preferredAction = features.replySendAction ?? 'queue'
+  const replySendAction = preferredAction === 'steer' && !onSteer ? 'queue' : preferredAction
 
   /** What the composer is given wherever it stands. */
   const shared = {
     streaming: busy,
     onStop,
-    onSubmit: (text, opts) => {
-      if (opts?.steer) onSendNow(text)
-      else onSubmit(text)
-    },
+    onSteer,
+    onSubmit,
+    onSendNow,
     onArrowUp: () => dockRef.current?.focusLast(),
     typeaheadPool,
     typeaheadStorageKey,
@@ -55,11 +57,16 @@ export function QueuedComposer({
     suggestionsLabels,
     disabled,
     queueing: queueOn,
+    replySendAction,
   } satisfies Partial<ComposerProps>
 
   if (opening) return <Composer {...shared} {...opening} docked={false} />
 
   const dockedChain = queueOn ? chain : undefined
+  // Keep the controls available until the reader can finish or cancel a queue they started.
+  const planning = dockedChain?.state?.phase === 'planning'
+  const canBuild = features.queueBuilder === true || planning
+  const queuesDraft = planning || replySendAction === 'queue'
   return (
     <QueueDraft>
       {(draft, onDraftChange) => (
@@ -69,7 +76,7 @@ export function QueuedComposer({
             items={queue}
             held={held}
             busy={busy}
-            draft={draft}
+            draft={queuesDraft ? draft : ''}
             onSendNow={onSendQueuedNow}
             onEdit={onEditQueued}
             onEditing={onEditingQueued}
@@ -85,7 +92,7 @@ export function QueuedComposer({
             docked
             onDraftChange={onDraftChange}
             suggestions={suggestOn ? suggestions : undefined}
-            chain={dockedChain}
+            chain={canBuild ? dockedChain : undefined}
           />
         </>
       )}

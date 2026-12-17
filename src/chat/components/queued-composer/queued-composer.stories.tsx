@@ -91,6 +91,7 @@ function Thread() {
     onResume: chat.resume,
     onClearQueue: chat.clearQueue,
     chain: chat.chain,
+    features: { queueBuilder: true },
     suggestions,
     typeaheadPool,
   })

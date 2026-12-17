@@ -15,6 +15,7 @@ import {
 import { DEMO_USER } from '../../fixtures/platform/user'
 import { SHIPPED_HIGHLIGHTS, SHIPPED_PALETTES } from '../../lib/settings/appearance'
 import { SlidersIcon, UserIcon } from '../../primitives/icons'
+import { Select } from '../../primitives/select'
 import {
   DEMO_APPEARANCE,
   DEMO_CATALOGUE,
@@ -45,6 +46,7 @@ export type DemoSettingsCopy = {
   resetFeatures: string
   /** The line under the map-style tiles. */
   mapStyleDescription: string
+  replySendActionLabel?: string
   /** The foot of the section list on the chat page. */
   footnoteFeatures: string
   /** The foot of the section list away from the chat page. */
@@ -73,6 +75,7 @@ const DEFAULT_SETTINGS_COPY = {
   featuresDescription: 'Choose what an answer shows. The preview updates as you go.',
   resetFeatures: 'Reset to defaults',
   mapStyleDescription: 'Where the map goes, and how it opens.',
+  replySendActionLabel: 'Default while replying',
   footnoteFeatures: 'Saved on this device. Your admin can turn some features off for everyone.',
   footnote: 'Saved on this device.',
   footnoteExports: 'Your organization can manage these options.',
@@ -115,12 +118,15 @@ export function DemoSettingsDialog({
 }) {
   const demo = useDemoFeatures()
   const t = { ...DEFAULT_SETTINGS_COPY, ...copy }
-  // The catalogue in two parts, so the map's style can sit between them.
-  const { longChat, turnFeatures } = useMemo(() => {
+  // Keep each choice beside the feature it controls.
+  const { longChat, composerFeatures, turnFeatures } = useMemo(() => {
     const catalogue = withCatalogueCopy(DEMO_CATALOGUE, copy?.catalogue)
     return {
       longChat: catalogue.filter((section) => section.id === 'long'),
-      turnFeatures: catalogue.filter((section) => section.id !== 'long'),
+      composerFeatures: catalogue.filter((section) => section.id === 'composer'),
+      turnFeatures: catalogue.filter(
+        (section) => section.id !== 'long' && section.id !== 'composer',
+      ),
     }
   }, [copy?.catalogue])
 
@@ -208,6 +214,40 @@ export function DemoSettingsDialog({
                           labels={copy?.mapStyles}
                         />
                       )}
+                      <div className="flex flex-col gap-3 border-t border-line pt-4">
+                        <FeatureToggles
+                          catalogue={composerFeatures.map((section) => ({
+                            ...section,
+                            features: section.features.filter(
+                              (feature) => demo.flags.queue || feature.id !== 'queueBuilder',
+                            ),
+                          }))}
+                          flags={demo.flags}
+                          onChange={demo.setFlag}
+                        />
+                        {demo.flags.queue && (
+                          <div className="space-y-1">
+                            <Select
+                              label={t.replySendActionLabel}
+                              value={demo.replySendAction}
+                              options={demo.replySendActions.map(({ id, label }) => ({
+                                value: id,
+                                label,
+                              }))}
+                              onChange={(value) => {
+                                const choice = demo.replySendActions.find(({ id }) => id === value)
+                                if (choice) demo.setReplySendAction(choice.id)
+                              }}
+                            />
+                            <p className="text-xs text-ink-soft">
+                              {
+                                demo.replySendActions.find(({ id }) => id === demo.replySendAction)
+                                  ?.hint
+                              }
+                            </p>
+                          </div>
+                        )}
+                      </div>
                       <div className="border-t border-line pt-4">
                         <FeatureToggles
                           catalogue={turnFeatures}

@@ -1,5 +1,6 @@
 import { useExportSettings, type TenantExportSettings } from './export-settings'
 import { createContext, useContext } from 'react'
+import type { ReplySendAction } from '../../chat/engine/types'
 import {
   SHIPPED_HIGHLIGHTS,
   SHIPPED_PALETTES,
@@ -34,6 +35,7 @@ import { THEME_MODE_KEY } from '../../primitives/theme-toggle'
 export type DemoFeatureId =
   | 'suggestions'
   | 'queue'
+  | 'queueBuilder'
   | 'thinking'
   | 'tools'
   | 'sources'
@@ -82,8 +84,14 @@ export const DEMO_CATALOGUE: FeatureCatalogue<DemoFeatureId> = [
       },
       {
         id: 'queue',
-        label: 'Queueing and steering',
-        hint: 'Queue or interrupt while an answer runs, and chain questions to run in order.',
+        label: 'Send follow-ups during a reply',
+        hint: 'Queue a message or send it while the current reply is running.',
+      },
+      {
+        id: 'queueBuilder',
+        label: 'Queue builder',
+        hint: 'Show a Queue button to build a sequence before running it.',
+        defaultOn: false,
       },
     ],
   },
@@ -198,12 +206,24 @@ const FEATURES_KEY = 'demo-features'
 /** Read before first paint by brand/head.html under the same name. */
 export const PALETTE_KEY = `${STORAGE_PREFIX}-brand-theme`
 const HIGHLIGHT_KEY = 'demo-highlight'
+const REPLY_SEND_ACTION_KEY = `${STORAGE_PREFIX}-reply-send-action`
 
 /** Named once: these are both the hydration fallback and what "Reset
  *  appearance" restores, and the two drifting apart is a silent bug. */
 const DEFAULT_PALETTE = 'navy'
 const DEFAULT_HIGHLIGHT = 'orange'
 const DEFAULT_MAP_STYLE: ConversationMapStyle = 'corner'
+const DEFAULT_REPLY_SEND_ACTION: ReplySendAction = 'queue'
+
+const REPLY_SEND_ACTIONS = [
+  { id: 'queue', label: 'Queue', hint: 'Wait for the current reply to finish.' },
+  { id: 'steer', label: 'Steer', hint: 'Guide the current reply while it is running.' },
+  {
+    id: 'stop-and-send',
+    label: 'Stop and send',
+    hint: 'Stop the current reply and send this message now.',
+  },
+] as const
 
 export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
   conversationExport: ReturnType<typeof useExportSettings>
@@ -228,6 +248,9 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
   /** How the conversation map is drawn once its switch is on. */
   mapStyle: ConversationMapStyle
   setMapStyle: (style: ConversationMapStyle) => void
+  replySendActions: readonly (typeof REPLY_SEND_ACTIONS)[number][]
+  replySendAction: ReplySendAction
+  setReplySendAction: (action: ReplySendAction) => void
 }
 
 /** Owns the settings state and its persistence. Called once, by the app shell
@@ -235,6 +258,7 @@ export type DemoFeaturesValue = FeatureFlagsValue<DemoFeatureId> & {
 export function useDemoFeatureState(
   exports: TenantExportSettings,
   tenantId: string,
+  canSteer = false,
 ): DemoFeaturesValue {
   const conversationExport = useExportSettings(exports, tenantId)
   const features = useFeatureFlags<DemoFeatureId>({
@@ -258,6 +282,12 @@ export function useDemoFeatureState(
     storageKey: CONVERSATION_MAP_STYLE_KEY,
   })
 
+  const [replySendAction, setReplySendAction] = useStoredChoice<ReplySendAction>({
+    options: REPLY_SEND_ACTIONS,
+    fallback: DEFAULT_REPLY_SEND_ACTION,
+    storageKey: REPLY_SEND_ACTION_KEY,
+  })
+
   // On <html>, next to dark/light: `body` paints var(--canvas), which resolves
   // at :root. index.html applies the same stored value before first paint so
   // a reload does not flash the default palette.
@@ -275,9 +305,16 @@ export function useDemoFeatureState(
     reset: () => {
       features.reset()
       setMapStyle(DEFAULT_MAP_STYLE)
+      setReplySendAction(DEFAULT_REPLY_SEND_ACTION)
     },
     mapStyle,
     setMapStyle,
+    replySendActions: canSteer
+      ? REPLY_SEND_ACTIONS
+      : REPLY_SEND_ACTIONS.filter(({ id }) => id !== 'steer'),
+    replySendAction:
+      !canSteer && replySendAction === 'steer' ? DEFAULT_REPLY_SEND_ACTION : replySendAction,
+    setReplySendAction,
     palette,
     setPalette,
     highlight,
