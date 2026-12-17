@@ -567,8 +567,12 @@ export function Composer({
 }
 
 const SEND_OPTIONS = {
-  queue: { label: 'Queue', name: 'Queue this message', Icon: SendToQueueIcon },
-  steer: { label: 'Steer', name: 'Steer this reply', Icon: PencilIcon },
+  queue: {
+    label: 'Wait for the reply',
+    name: 'Send after the reply finishes',
+    Icon: SendToQueueIcon,
+  },
+  steer: { label: 'Add to the reply', name: 'Add this to the reply', Icon: PencilIcon },
   'stop-and-send': { label: 'Stop and send', name: 'Stop and send this message', Icon: SendIcon },
 } satisfies Record<ReplySendAction, { label: string; name: string; Icon: typeof SendIcon }>
 

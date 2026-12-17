@@ -88,6 +88,28 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.26.1 — 2026-12-17
+
+Plainer words in Settings and the send menu. No props, ids or storage keys
+changed.
+
+- **Settings pane.** "Answer features" is now **Chat features**, because it also
+  holds the message box, the queue and the conversation map. Its groups are
+  **While you write** and **While it works** (were "Before you ask" and "Before
+  the answer").
+- **Switches.** "Send follow-ups during a reply" is **Write while it answers**
+  (it no longer shares a word with the suggested follow-up questions). "Tool
+  calls" is **Steps the assistant took**, "Follow-up suggestions" is
+  **Suggested next questions** and "Turn details" is **Answer details**. The
+  hints say what the reader sees instead of how it is built.
+- **Default while replying.** The choices are **Wait for the reply** (was
+  Queue), **Stop and send** and **Add to the reply** (was Steer). The send menu
+  and the Send button's accessible names use the same words: "Send after the
+  reply finishes" and "Add this to the reply".
+- **After the answer.** Its line no longer says "turn" or "stream": "What you get once the answer has finished."
+- **Order.** Default while replying now sits above Queue style, and the queue
+  style line reads "Pick how your waiting messages appear."
+
 ## v1.26.0 — 2026-12-17
 
 - **Two queue styles: Advanced and Simple.** `features.queue` on `Conversation`

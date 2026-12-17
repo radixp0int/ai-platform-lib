@@ -19,13 +19,13 @@ test.describe('Recipes/Settings', () => {
     ).toBeAttached()
   })
 
-  test('the account menu opens it on Answer features, and the sections switch', async ({
+  test('the account menu opens it on Chat features, and the sections switch', async ({
     story,
     page,
   }) => {
     await story.open('recipes-settings--features')
     const dialog = settings(page)
-    await expect(dialog.getByRole('heading', { name: 'Answer features' })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Chat features' })).toBeVisible()
     await dialog.getByRole('tab', { name: /Profile and look/ }).click()
     await expect(dialog.getByRole('heading', { name: 'Profile and look' })).toBeVisible()
   })
@@ -88,7 +88,7 @@ test.describe('Recipes/Settings, Profile and look', () => {
     await expect(dialog.getByText('Saved', { exact: true })).toBeVisible()
 
     // Wide: the list is a column to the left of the pane.
-    const tab = await dialog.getByRole('tab', { name: 'Answer features' }).boundingBox()
+    const tab = await dialog.getByRole('tab', { name: 'Chat features' }).boundingBox()
     const heading = await dialog.getByRole('heading', { name: 'Profile and look' }).boundingBox()
     expect(tab!.x).toBeLessThan(heading!.x)
   })
@@ -135,7 +135,7 @@ test('the avatar’s User settings leads to Conversation export in Chat', async 
   await expect(settings(page).getByRole('heading', { name: 'Conversation export' })).toBeVisible()
 })
 
-test.describe('Recipes/Settings, Answer features', () => {
+test.describe('Recipes/Settings, Chat features', () => {
   test('the preview answer follows the feature switches', async ({ story, page }) => {
     await story.open('recipes-settings--features')
     const dialog = settings(page)
@@ -147,7 +147,7 @@ test.describe('Recipes/Settings, Answer features', () => {
     await expect(preview.getByText('Thought for 4s')).toHaveCount(0)
     await dialog.getByRole('switch', { name: /^Sources and citations/ }).click()
     await expect(preview.getByRole('group', { name: 'Sources' })).toHaveCount(0)
-    await dialog.getByRole('switch', { name: /^Follow-up suggestions/ }).click()
+    await dialog.getByRole('switch', { name: /^Suggested next questions/ }).click()
     await expect(preview.getByRole('list', { name: 'Suggested follow-ups' })).toHaveCount(0)
 
     await dialog.getByRole('button', { name: 'Reset to defaults' }).click()
@@ -185,7 +185,7 @@ test.describe('Recipes/Settings, Answer features', () => {
   }) => {
     await story.open('recipes-settings--features')
     const dialog = settings(page)
-    const queue = dialog.getByRole('switch', { name: /^Send follow-ups during a reply/ })
+    const queue = dialog.getByRole('switch', { name: /^Write while it answers/ })
     const styles = dialog.getByRole('radiogroup', { name: 'Queue style' })
     await expect(queue).toBeChecked()
     await expect(styles.getByRole('radio', { name: 'Advanced' })).toBeChecked()
@@ -205,8 +205,8 @@ test.describe('Recipes/Settings, Answer features', () => {
   test('switching section swaps the pane and the reset', async ({ story, page }) => {
     await story.open('recipes-settings--default')
     const dialog = settings(page)
-    await dialog.getByRole('tab', { name: 'Answer features' }).click()
-    await expect(dialog.getByRole('heading', { name: 'Answer features' })).toBeVisible()
+    await dialog.getByRole('tab', { name: 'Chat features' }).click()
+    await expect(dialog.getByRole('heading', { name: 'Chat features' })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Reset to defaults' })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Reset appearance' })).toHaveCount(0)
   })
@@ -216,8 +216,8 @@ test.describe('Recipes/Settings, Answer features', () => {
     await story.open('recipes-settings--features')
     const dialog = settings(page)
     const look = await dialog.getByRole('tab', { name: 'Profile and look' }).boundingBox()
-    const features = await dialog.getByRole('tab', { name: 'Answer features' }).boundingBox()
-    const heading = await dialog.getByRole('heading', { name: 'Answer features' }).boundingBox()
+    const features = await dialog.getByRole('tab', { name: 'Chat features' }).boundingBox()
+    const heading = await dialog.getByRole('heading', { name: 'Chat features' }).boundingBox()
     expect(Math.abs(look!.y - features!.y)).toBeLessThan(2)
     expect(features!.x).toBeGreaterThan(look!.x)
     expect(heading!.y).toBeGreaterThan(features!.y + features!.height)

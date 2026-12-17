@@ -75,24 +75,24 @@ export const DEMO_CATALOGUE: FeatureCatalogue<DemoFeatureId> = [
   },
   {
     id: 'composer',
-    title: 'Before you ask',
-    description: 'What the message box offers while you write.',
+    title: 'While you write',
+    description: 'What the message box offers.',
     features: [
       {
         id: 'suggestions',
         label: 'Suggested questions',
-        hint: 'The sparkle drop-up of today’s suggestions, and suggest-as-you-type.',
+        hint: 'Ideas for what to ask, from the sparkle button and as you type.',
       },
       {
         id: 'queue',
-        label: 'Send follow-ups during a reply',
-        hint: 'Queue a message or send it while the current reply is running.',
+        label: 'Write while it answers',
+        hint: 'Type your next message before the reply finishes. It waits or goes straight in. Turn on to choose how waiting messages appear.',
       },
     ],
   },
   {
     id: 'before',
-    title: 'Before the answer',
+    title: 'While it works',
     description: 'What the assistant shows while it is still working.',
     features: [
       {
@@ -102,8 +102,8 @@ export const DEMO_CATALOGUE: FeatureCatalogue<DemoFeatureId> = [
       },
       {
         id: 'tools',
-        label: 'Tool calls',
-        hint: 'Status chips for each tool, expandable to their input and output.',
+        label: 'Steps the assistant took',
+        hint: 'Shows each lookup or action it ran, with what it sent and got back.',
       },
     ],
   },
@@ -122,12 +122,12 @@ export const DEMO_CATALOGUE: FeatureCatalogue<DemoFeatureId> = [
   {
     id: 'after',
     title: 'After the answer',
-    description: 'What a finished turn offers once the stream has stopped.',
+    description: 'What you get once the answer has finished.',
     features: [
       {
         id: 'followups',
-        label: 'Follow-up suggestions',
-        hint: 'Suggested next prompts branching off the newest answer.',
+        label: 'Suggested next questions',
+        hint: 'Ideas for what to ask next, under the latest answer.',
       },
       {
         id: 'actions',
@@ -136,8 +136,8 @@ export const DEMO_CATALOGUE: FeatureCatalogue<DemoFeatureId> = [
       },
       {
         id: 'trace',
-        label: 'Turn details',
-        hint: 'The answer’s duration, opening onto a timeline of what the turn did.',
+        label: 'Answer details',
+        hint: 'How long it took, and a step-by-step timeline.',
       },
     ],
   },
@@ -211,8 +211,12 @@ const DEFAULT_MAP_STYLE: ConversationMapStyle = 'corner'
 const DEFAULT_REPLY_SEND_ACTION: ReplySendAction = 'queue'
 
 const REPLY_SEND_ACTIONS = [
-  { id: 'queue', label: 'Queue', hint: 'Wait for the current reply to finish.' },
-  { id: 'steer', label: 'Steer', hint: 'Guide the current reply while it is running.' },
+  {
+    id: 'queue',
+    label: 'Wait for the reply',
+    hint: 'Your message is sent when the current reply finishes.',
+  },
+  { id: 'steer', label: 'Add to the reply', hint: 'Guide the answer while it is still writing.' },
   {
     id: 'stop-and-send',
     label: 'Stop and send',
