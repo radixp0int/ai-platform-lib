@@ -7,11 +7,12 @@ import {
   SYNC_ANSWER,
   type PastConversation,
 } from '../../fixtures/platform/conversations'
+import { APP_NAME } from '../../fixtures/platform/user'
 
 export const CHAT_BRANDING: Branding = {
-  appName: 'Acme',
-  modelName: 'Acme',
-  disclaimer: 'Acme can make mistakes. Check sources before you act on an answer.',
+  appName: APP_NAME,
+  modelName: APP_NAME,
+  disclaimer: `${APP_NAME} can make mistakes. Check sources before you act on an answer.`,
 }
 
 const SYNC_SOURCES: Source[] = [

@@ -101,7 +101,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.22.2`       | before v1.23.0   | from **v1.22.2 to v1.23.0**         |
 | `package.json` says `1.23.x`       | before v1.24.0   | from **v1.23.x to v1.24.0**         |
 | `package.json` says `1.24.0`       | before v1.24.1   | from **v1.24.0 to v1.24.1**         |
-| `package.json` says `1.24.1`       | v1.24.1 or later | **Since v1.24.1**                   |
+| `package.json` says `1.24.1`       | before v1.24.2   | from **v1.24.1 to v1.24.2**         |
+| `package.json` says `1.24.2`       | v1.24.2 or later | **Since v1.24.2**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -917,12 +918,25 @@ the new tokens with the components that use them.
   (16px and 20px), so a line that sets none is about 2px shorter than at 11.5px
   or 12px before.
 
-## Since v1.24.1
+## v1.24.1 to v1.24.2
+
+No exports or props changed. This matters to a fork that renames the product or
+copies the library's tests.
+
+- **The product name.** Storybook's preview (`.storybook/preview.tsx`), the chat
+  recipe (`src/recipes/chat/chat-turns.ts` and `chat-page.tsx`) and the tests
+  that look for the name now read `APP_NAME` from
+  `src/fixtures/platform/user.ts`. To rename the product in a fork, change that
+  constant. If you copied one of those files or tests earlier, take the new
+  version, or the tests keep looking for `Acme`. A test whose story supplies
+  its own name, such as Footer or Top bar, needs no change.
+
+## Since v1.24.2
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.24.1**. At a release, give that section the
+code does, add it under **Since v1.24.2**. At a release, give that section the
 version it led to and start a new one.

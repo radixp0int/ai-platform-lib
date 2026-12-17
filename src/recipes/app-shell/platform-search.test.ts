@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Tenant } from '../../fixtures/platform/tenants'
 import { buildPlatformSearchGroups } from './platform-search'
+import { APP_NAME } from '../../fixtures/platform/user'
 
 const tenant: Tenant = {
   id: 'example',
@@ -58,7 +59,7 @@ describe('shared platform search', () => {
   it('offers Ask only when Chat is available, with the trimmed query', () => {
     const { groups, go } = search('  source ownership  ')
     const ask = groups.find((group) => group.id === 'ask')!.items[0]
-    expect(ask.label).toBe('Ask Acme: “source ownership”')
+    expect(ask.label).toBe(`Ask ${APP_NAME}: “source ownership”`)
     ask.onSelect()
     expect(go).toHaveBeenCalledWith(`${base}/chat`)
     expect(search('unmatched phrase', { spaces: [] }).items).toEqual([])

@@ -88,6 +88,17 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.24.2 — 2026-12-17
+
+- **One place for the product name.** Storybook's preview, the chat recipe's
+  branding and its "can make mistakes" notice, and the tests that look for the
+  name now read `APP_NAME` from `src/fixtures/platform/user.ts` instead of
+  repeating `Acme`. A fork renames the product by changing that one line.
+  Nothing looks different, and no props or exports changed. The Composer,
+  Conversation, Queued composer, Chat, Overview, Settings and App shell tests
+  take the name from the constant. Tests whose own story supplies the name
+  (Footer, Top bar, Alert, Orb, Omnibox, Chat widget) keep it and need no edit.
+
 ## v1.24.1 — 2026-12-17
 
 - **Type scale.** Every text size in the components, recipes and Storybook now

@@ -1,4 +1,5 @@
 import { expect, test } from '../../../tests/story'
+import { APP_NAME } from '../../fixtures/platform/user'
 
 test.describe('Overview workflow management', () => {
   test('filters workflows and opens the selected run live or in details', async ({
@@ -114,7 +115,11 @@ test.describe('Overview workflow management', () => {
       '/t/alderfinch-group/workflows/vendor-contract-review/runs/4821?view=canvas',
     )
     await row.getByRole('link', { name: 'Open live run for Vendor contract review vNext' }).click()
-    await page.getByRole('banner').first().getByRole('link', { name: 'Acme, go to Home' }).click()
+    await page
+      .getByRole('banner')
+      .first()
+      .getByRole('link', { name: `${APP_NAME}, go to Home` })
+      .click()
     await page
       .getByRole('tablist', { name: 'Sections' })
       .getByRole('tab', { name: /^Workflows/ })

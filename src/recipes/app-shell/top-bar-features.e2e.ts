@@ -1,4 +1,5 @@
 import { expect, test } from '../../../tests/story'
+import { APP_NAME } from '../../fixtures/platform/user'
 
 test.describe('Top bar features', () => {
   test('global search reuses the overview actions, navigates, and returns focus on Escape', async ({
@@ -12,7 +13,7 @@ test.describe('Top bar features', () => {
     const box = search.getByRole('combobox', { name: 'Search pages and actions' })
     await expect(box).toBeFocused()
     await box.fill('upload')
-    await expect(search.getByRole('option', { name: /Ask Acme: “upload”/ })).toBeVisible()
+    await expect(search.getByRole('option', { name: `Ask ${APP_NAME}: “upload”` })).toBeVisible()
     await search.getByRole('option', { name: /Upload documents/ }).click()
     await expect(search).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Close and discard this source' })).toBeVisible()
@@ -135,7 +136,7 @@ test.describe('Top bar features', () => {
 
     // Tab walks the bar in the order it reads.
     await page.keyboard.press('Tab')
-    await expect(bar.getByRole('link', { name: 'Acme, go to Home' })).toBeFocused()
+    await expect(bar.getByRole('link', { name: `${APP_NAME}, go to Home` })).toBeFocused()
     for (const next of [switcher, control('Favorite pages'), search]) {
       await page.keyboard.press('Tab')
       await expect(next).toBeFocused()

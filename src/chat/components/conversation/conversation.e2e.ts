@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../../../tests/story'
+import { APP_NAME } from '../../../fixtures/platform/user'
 
 async function ask(page: Page, prompt: string) {
-  const box = page.getByRole('textbox', { name: 'Message Acme' })
+  const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
   await box.fill(prompt)
   await box.press('Enter')
 }
@@ -21,7 +22,7 @@ test.describe('Conversation', () => {
   test('empty, it greets, then the composer, then the suggestions', async ({ story, page }) => {
     await story.open('chat-components-conversation--empty')
     const heading = page.getByRole('heading', { name: 'Good morning, Joe' })
-    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     const rows = page.getByRole('region', { name: 'Suggested for today' })
     await expect(heading).toBeVisible()
     const [h, b, r] = await Promise.all(
@@ -47,7 +48,7 @@ test.describe('Conversation', () => {
   test('Tab takes the suggestion without sending it', async ({ story, page }) => {
     await story.open('chat-components-conversation--empty')
     await expect(page.getByText('Tab to use', { exact: true })).toBeVisible()
-    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     await box.focus()
     await box.press('Tab')
     await expect(box).toHaveValue('What changed in the support queue since Friday?')
@@ -62,7 +63,7 @@ test.describe('Conversation', () => {
     page,
   }) => {
     await story.open('chat-components-conversation--empty')
-    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     const before = (await box.boundingBox())!.y
     await box.fill('Is the priority queue within the response policy right now?')
     await box.press('Enter')
@@ -70,7 +71,7 @@ test.describe('Conversation', () => {
     await expect(
       page.getByText('Is the priority queue within the response policy right now?'),
     ).toBeVisible()
-    const docked = page.getByRole('textbox', { name: 'Message Acme' })
+    const docked = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     await expect.poll(async () => (await docked.boundingBox())!.y).toBeGreaterThan(before)
   })
 
@@ -94,7 +95,9 @@ test.describe('Conversation', () => {
     await story.open('chat-components-conversation--with-queued-questions')
     const dock = page.getByRole('list', { name: 'Queued messages' })
     await expect(dock.getByRole('listitem')).toHaveCount(3)
-    const composer = (await page.getByRole('textbox', { name: 'Message Acme' }).boundingBox())!
+    const composer = (await page
+      .getByRole('textbox', { name: `Message ${APP_NAME}` })
+      .boundingBox())!
     expect((await dock.boundingBox())!.y).toBeLessThan(composer.y)
     await expect(page.getByRole('button', { name: 'Stop response' })).toBeVisible()
   })
@@ -108,7 +111,7 @@ test.describe('Conversation', () => {
   test('`landing` lays out the empty page around the composer', async ({ story, page }) => {
     await story.open('chat-components-conversation--landing')
     const heading = page.getByRole('heading', { name: 'What should we work on?' })
-    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     await expect(heading).toBeVisible()
     await expect(box).toBeVisible()
     // The library's own empty state steps aside.
@@ -122,7 +125,7 @@ test.describe('Conversation', () => {
   }) => {
     await story.open('chat-components-conversation--with-notice')
     const notice = page.getByText('Acme can make mistakes.', { exact: true })
-    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     await expect(notice).toBeVisible()
     expect((await box.boundingBox())!.y).toBeGreaterThan((await notice.boundingBox())!.y)
     await expect(page.getByText('AI can make mistakes. Verify important details.')).toHaveCount(0)
@@ -228,7 +231,7 @@ test.describe('Conversation over a simulated network', () => {
     await expect(page.getByRole('alert')).toContainText(unreachable)
     await expect(page.getByRole('button', { name: 'Copy response' })).toHaveCount(0)
     // The failure stays with the turn: the next question can still be written.
-    await expect(page.getByRole('textbox', { name: 'Message Acme' })).toBeEnabled()
+    await expect(page.getByRole('textbox', { name: `Message ${APP_NAME}` })).toBeEnabled()
   })
 
   test('Retry gets through when the second connection is accepted', async ({ story, page }) => {
@@ -263,7 +266,7 @@ test.describe('Conversation over a simulated network', () => {
     await story.open('chat-components-conversation--custom-wording')
     await expect(page.getByText('You stopped this reply')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Copy answer' })).toBeAttached()
-    await expect(page.getByRole('textbox', { name: 'Message Acme' })).toHaveAttribute(
+    await expect(page.getByRole('textbox', { name: `Message ${APP_NAME}` })).toHaveAttribute(
       'placeholder',
       'Ask about your contracts…',
     )
@@ -283,7 +286,7 @@ test.describe('Conversation over a simulated network', () => {
 
   test('while it loads the composer takes a draft and holds the send', async ({ story, page }) => {
     await story.open('chat-components-conversation--loading')
-    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     await box.fill('is this the one with the invoices?')
     await box.press('Enter')
     await expect(box).toHaveValue('is this the one with the invoices?')

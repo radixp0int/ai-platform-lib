@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
+import { APP_NAME } from '../../fixtures/platform/user'
 
 const settings = (page: Page) => page.getByRole('dialog', { name: 'Settings' })
 
@@ -36,7 +37,7 @@ test.describe('Recipes/Settings', () => {
     await story.open('recipes-settings--default')
     await settings(page).getByRole('button', { name: 'Done' }).click()
     await expect(settings(page)).toHaveCount(0)
-    await expect(page.getByRole('textbox', { name: 'Message Acme' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: `Message ${APP_NAME}` })).toBeVisible()
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await expect(settings(page)).toBeVisible()
   })

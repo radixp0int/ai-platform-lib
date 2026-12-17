@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../../tests/story'
+import { APP_NAME } from '../../fixtures/platform/user'
 
 test.describe('Recipes/Chat', () => {
   test('lands on the greeting band with the composer lifted over it, suggestions and pick-up', async ({
@@ -8,7 +9,7 @@ test.describe('Recipes/Chat', () => {
   }) => {
     await story.open('recipes-chat--default')
     const heading = page.getByRole('heading', { level: 1, name: /What should we work on, John\?/ })
-    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     await expect(heading).toBeVisible()
     const band = (await page.locator('header').filter({ has: heading }).boundingBox())!
     const composer = (await box.boundingBox())!
@@ -34,7 +35,7 @@ test.describe('Recipes/Chat', () => {
     }) => {
       await page.setViewportSize({ width, height })
       await story.open('recipes-chat--default')
-      const box = page.getByRole('textbox', { name: 'Message Acme' })
+      const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
       await expect(box).toBeVisible()
       // The composer's card, which the textbox fills the top of.
       const card = (await box
@@ -134,9 +135,9 @@ test.describe('Recipes/Chat', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: 'Which sources failed to sync this week?' }),
     ).toBeVisible()
-    const notice = page.getByText('Acme can make mistakes.', { exact: true })
+    const notice = page.getByText(`${APP_NAME} can make mistakes.`, { exact: true })
     await expect(notice).toBeVisible()
-    const box = page.getByRole('textbox', { name: 'Message Acme' })
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
     expect((await box.boundingBox())!.y).toBeGreaterThan((await notice.boundingBox())!.y)
     // The new chat is listed first under Today, and marked.
     const panel = page.getByRole('complementary', { name: 'Chat' })
@@ -177,9 +178,9 @@ test.describe('Recipes/Chat', () => {
   test('dismissing the notice brings back the disclaimer line', async ({ story, page }) => {
     await story.open('recipes-chat--conversation')
     await page.getByRole('button', { name: 'Dismiss this notice' }).click()
-    await expect(page.getByText('Acme can make mistakes.', { exact: true })).toHaveCount(0)
+    await expect(page.getByText(`${APP_NAME} can make mistakes.`, { exact: true })).toHaveCount(0)
     await expect(
-      page.getByText('Acme can make mistakes. Check sources before you act on an answer.'),
+      page.getByText(`${APP_NAME} can make mistakes. Check sources before you act on an answer.`),
     ).toBeVisible()
   })
 
