@@ -20,7 +20,7 @@ export function ZoomCluster() {
           <span className="text-xs leading-[15px] font-bold text-ink-strong tabular-nums">
             {pct}%
           </span>
-          <span className="text-[10px] leading-[13px] font-semibold text-ink-soft">
+          <span className="text-2xs leading-[13px] font-semibold text-ink-soft">
             {TIER_LABEL[tier]}
           </span>
         </div>

@@ -4,7 +4,7 @@ import { expect, userEvent, within } from 'storybook/test'
 import { ChatIcon, HomeIcon, SearchIcon, SlidersIcon, UserIcon } from '../icons'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs'
 
-const panel = 'rounded-control border border-line bg-code p-4 text-[13px] text-ink'
+const panel = 'rounded-control border border-line bg-code p-4 text-ui-small text-ink'
 
 const meta = {
   title: 'Primitives/Tabs',
@@ -111,7 +111,7 @@ export const Segmented: Story = {
         <TabsTrigger value="ytd">Year to date</TabsTrigger>
       </TabsList>
       {['d7', 'd30', 'd90', 'ytd'].map((range) => (
-        <TabsContent key={range} value={range} className="pt-1 text-[13px] text-ink-soft">
+        <TabsContent key={range} value={range} className="pt-1 text-ui-small text-ink-soft">
           Questions asked over the selected range.
         </TabsContent>
       ))}
@@ -200,7 +200,7 @@ export const IconRail: Story = {
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-ui-small text-ink-soft">
           Selected: <code>{String(tab)}</code>
         </p>
       </div>

@@ -143,7 +143,7 @@ export function Tooltip({
               id={id}
               role="tooltip"
               style={{ position: 'absolute', top: 0, left: 0, visibility: 'hidden' }}
-              className="pointer-events-none z-10 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-[11.5px] leading-snug font-semibold text-ink shadow-lg shadow-(color:--shadow-menu)"
+              className="pointer-events-none z-10 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-xs leading-snug font-semibold text-ink shadow-lg shadow-(color:--shadow-menu)"
             >
               {content}
             </div>,

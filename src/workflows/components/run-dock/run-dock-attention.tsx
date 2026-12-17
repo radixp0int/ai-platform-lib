@@ -17,7 +17,7 @@ export function RunDockAttention({ groups }: RunDockAttentionProps) {
           const { box, Glyph } = ICON[group.tone]
           return (
             <div key={group.title} className="flex flex-col gap-1.5 pb-2 last:pb-0">
-              <h3 className="m-0 flex items-center gap-1.5 px-1 pt-1 text-[10.5px] font-extrabold tracking-[0.08em] text-ink-soft uppercase">
+              <h3 className="m-0 flex items-center gap-1.5 px-1 pt-1 text-label-small font-extrabold tracking-[0.08em] text-ink-soft uppercase">
                 {group.title}
                 <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-tint/8 px-1.5 tracking-normal text-ink-strong">
                   {group.items.length}
@@ -36,12 +36,12 @@ export function RunDockAttention({ groups }: RunDockAttentionProps) {
                       <Glyph width={15} height={15} />
                     </span>
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <h4 className="m-0 truncate text-[13.5px] font-extrabold text-ink-strong">
+                      <h4 className="m-0 truncate text-ui font-extrabold text-ink-strong">
                         {item.title}
                       </h4>
                       {item.meta && <p className="m-0 text-xs text-ink-soft">{item.meta}</p>}
                       {item.note && (
-                        <p className="m-0 mt-0.5 text-[12.5px] leading-[1.45] text-ink">
+                        <p className="m-0 mt-0.5 text-ui-compact leading-[1.45] text-ink">
                           {item.note}
                         </p>
                       )}

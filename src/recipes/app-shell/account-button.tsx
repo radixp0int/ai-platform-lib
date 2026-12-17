@@ -36,7 +36,7 @@ export function AccountButton({
       ]}
       footer={
         <>
-          <span className="flex-1 text-[13px] font-semibold text-ink-strong">Light or dark</span>
+          <span className="flex-1 text-ui-small font-semibold text-ink-strong">Light or dark</span>
           <ThemeToggle />
         </>
       }

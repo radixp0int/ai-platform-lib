@@ -23,7 +23,7 @@ const DOT: Record<RecentRun['state'], string> = {
 export function RecentRuns({ runs, activeId, onOpen, className = '' }: RecentRunsProps) {
   if (runs.length === 0) {
     return (
-      <p className={`px-2.5 text-[13px] leading-5 text-ink-soft ${className}`}>No recent runs.</p>
+      <p className={`px-2.5 text-ui-small leading-5 text-ink-soft ${className}`}>No recent runs.</p>
     )
   }
   return (
@@ -35,7 +35,7 @@ export function RecentRuns({ runs, activeId, onOpen, className = '' }: RecentRun
           <section key={state} aria-label={label} className="flex flex-col gap-0.5">
             <div className="mb-1 flex items-center gap-2 px-2.5">
               <SectionLabel>{label}</SectionLabel>
-              <span className="text-[11px] font-bold text-ink-soft tabular-nums">
+              <span className="text-label font-bold text-ink-soft tabular-nums">
                 {group.length}
               </span>
             </div>
@@ -53,18 +53,18 @@ export function RecentRuns({ runs, activeId, onOpen, className = '' }: RecentRun
                 >
                   <StatusDot className={`size-2 shrink-0 rounded-full ${DOT[state]}`} aria-hidden />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13.5px] leading-5 font-bold text-ink-strong">
+                    <span className="truncate text-ui leading-5 font-bold text-ink-strong">
                       {run.title}
                     </span>
                     <span className="truncate text-xs leading-[17px] text-ink-soft">{run.sub}</span>
                   </span>
                   {run.trailing &&
                     (state === 'waiting' ? (
-                      <span className="inline-flex h-5 shrink-0 items-center rounded-control bg-notify px-1.5 text-[11px] font-bold text-on-notify">
+                      <span className="inline-flex h-5 shrink-0 items-center rounded-control bg-notify px-1.5 text-label font-bold text-on-notify">
                         {run.trailing}
                       </span>
                     ) : (
-                      <span className="shrink-0 text-[11.5px] font-semibold text-ink-soft">
+                      <span className="shrink-0 text-xs font-semibold text-ink-soft">
                         {run.trailing}
                       </span>
                     ))}

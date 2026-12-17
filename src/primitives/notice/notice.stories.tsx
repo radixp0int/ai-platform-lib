@@ -124,7 +124,7 @@ export const Tip: Story = {
 export const InConversation: Story = {
   decorators: [(Story) => <div className="w-[36rem] max-w-full">{Story()}</div>],
   render: () => (
-    <div className="flex flex-col gap-3 text-[13.5px]">
+    <div className="flex flex-col gap-3 text-ui">
       <div className="ml-auto max-w-[80%] rounded-surface bg-chip px-3.5 py-2.5 text-ink-strong">
         What changed in the support queue since Friday?
       </div>

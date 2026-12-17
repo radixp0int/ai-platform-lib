@@ -180,7 +180,7 @@ export function FilterPanel({
             : 'flex items-center gap-1.5'
         }
       >
-        <span className="grow text-[11px] font-extrabold tracking-[0.07em] text-ink-soft uppercase">
+        <span className="grow text-label font-extrabold tracking-[0.07em] text-ink-soft uppercase">
           {title}
           {activeCount != null && activeCount > 0 && (
             <span className="ml-1.5 text-accent-fg tabular-nums">{activeCount}</span>
@@ -188,11 +188,7 @@ export function FilterPanel({
         </span>
 
         {onReset && (
-          <button
-            type="button"
-            onClick={onReset}
-            className="px-1 text-[12px] font-bold text-brand-fg"
-          >
+          <button type="button" onClick={onReset} className="px-1 text-xs font-bold text-brand-fg">
             {labels.reset}
           </button>
         )}
@@ -249,14 +245,14 @@ export function FilterPanel({
                   <label
                     id={`${field.id}-label`}
                     htmlFor={`${field.id}-control`}
-                    className="text-[12.5px] font-extrabold text-ink-strong"
+                    className="text-ui-compact font-extrabold text-ink-strong"
                   >
                     {field.label}
                   </label>
                 ) : (
                   <span
                     id={`${field.id}-label`}
-                    className="text-[12.5px] font-extrabold text-ink-strong"
+                    className="text-ui-compact font-extrabold text-ink-strong"
                   >
                     {field.label}
                   </span>
@@ -271,7 +267,7 @@ export function FilterPanel({
                   />
                 )}
               </div>
-              {field.hint && <span className="text-[11.5px] text-ink-soft">{field.hint}</span>}
+              {field.hint && <span className="text-xs text-ink-soft">{field.hint}</span>}
               {field.type !== 'boolean' && <Field field={field} labels={labels} />}
             </div>
           )

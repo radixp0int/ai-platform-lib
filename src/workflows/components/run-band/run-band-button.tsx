@@ -4,7 +4,7 @@ import type { RunBandButtonProps } from './types'
 // element are settled by stylesheet order, not by which was written last, so
 // each shape adds its own.
 const base =
-  'inline-flex h-8 items-center gap-1.5 rounded-control border border-white/25 bg-white/6 text-[13px] font-extrabold text-white transition hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40'
+  'inline-flex h-8 items-center gap-1.5 rounded-control border border-white/25 bg-white/6 text-ui-small font-extrabold text-white transition hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40'
 
 /** A button drawn for the navy band over a run. */
 export function RunBandButton({

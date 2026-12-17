@@ -95,10 +95,10 @@ const iconActions = (t: Tenant) => (
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[10.5px] font-extrabold tracking-[0.06em] text-ink-soft uppercase">
+      <span className="text-label-small font-extrabold tracking-[0.06em] text-ink-soft uppercase">
         {label}
       </span>
-      <span className="text-[13.5px] text-ink">{children}</span>
+      <span className="text-ui text-ink">{children}</span>
     </div>
   )
 }
@@ -314,7 +314,7 @@ function ActionListTable({
   return (
     <div className="flex flex-col gap-3">
       <DataTable {...props} rowActions={rowActionList(setSaid).slice(0, only)} />
-      <p role="status" className="text-[13px] text-ink-soft">
+      <p role="status" className="text-ui-small text-ink-soft">
         {said}
       </p>
     </div>
@@ -598,9 +598,9 @@ function SortingHost() {
         sort={sort}
         onSortChange={setSort}
       />
-      <p className="text-[12.5px] text-ink-soft">
+      <p className="text-ui-compact text-ink-soft">
         Request:{' '}
-        <output aria-label="Sort request" className="rounded bg-code px-1 py-0.5 text-[11.5px]">
+        <output aria-label="Sort request" className="rounded bg-code px-1 py-0.5 text-xs">
           {param ? `?sort=${param}` : '(no sort parameter)'}
         </output>
       </p>

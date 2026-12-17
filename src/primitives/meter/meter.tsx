@@ -18,7 +18,7 @@ export function Meter({
 }: MeterProps) {
   const share = max ? value / max : 0
   return (
-    <span className={`flex min-w-0 flex-col gap-1.5 text-[12.5px] ${className}`}>
+    <span className={`flex min-w-0 flex-col gap-1.5 text-ui-compact ${className}`}>
       <span className="truncate tabular-nums">
         {format(value, max)}
         {note != null && share >= warnAt && (

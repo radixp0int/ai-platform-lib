@@ -142,13 +142,13 @@ export function QueueDock({
               <span className="text-brand-fg" aria-hidden>
                 <QueueIcon width={13} height={13} />
               </span>
-              <span className="text-[11.5px] font-bold text-ink-strong">
+              <span className="text-xs font-bold text-ink-strong">
                 {compact ? 'Building' : 'Building a queue'}
               </span>
-              <span className="rounded-control bg-chip px-1.5 text-[10.5px] font-bold text-chip-fg">
+              <span className="rounded-control bg-chip px-1.5 text-label-small font-bold text-chip-fg">
                 {items.length}
               </span>
-              <span className={`truncate text-[11px] text-ink-soft ${compact ? 'sr-only' : ''}`}>
+              <span className={`truncate text-label text-ink-soft ${compact ? 'sr-only' : ''}`}>
                 Nothing runs until you start it
               </span>
             </>
@@ -161,12 +161,12 @@ export function QueueDock({
                   <ClockIcon width={13} height={13} />
                 )}
               </span>
-              <span className="text-[11.5px] font-bold text-ink-strong">
+              <span className="text-xs font-bold text-ink-strong">
                 {caution ? 'Paused' : running ? 'Running' : label}
               </span>
               {running ? (
                 <>
-                  <span className="text-[11px] font-bold text-ink-soft tabular-nums">
+                  <span className="text-label font-bold text-ink-soft tabular-nums">
                     {step} of {running.total}
                   </span>
                   {!compact && (
@@ -187,7 +187,7 @@ export function QueueDock({
                 </>
               ) : (
                 <span
-                  className={`rounded-control px-1.5 text-[10.5px] font-bold ${
+                  className={`rounded-control px-1.5 text-label-small font-bold ${
                     caution ? 'bg-caution/15 text-caution' : 'bg-chip text-chip-fg'
                   }`}
                 >
@@ -195,7 +195,7 @@ export function QueueDock({
                 </span>
               )}
               {caution && (
-                <span className={`truncate text-[11px] text-ink-soft ${compact ? 'sr-only' : ''}`}>
+                <span className={`truncate text-label text-ink-soft ${compact ? 'sr-only' : ''}`}>
                   Nothing sends until you resume
                 </span>
               )}
@@ -272,7 +272,7 @@ export function QueueDock({
               aria-label={compact ? 'Run the queue' : undefined}
               title="Run every question in order"
               className={`ml-0.5 flex items-center gap-1 rounded-control bg-brand-solid font-bold text-on-brand-solid transition hover:brightness-110 disabled:bg-tint/15 disabled:text-ink-soft ${
-                compact ? 'p-1.5' : 'px-2 py-1 text-[11.5px]'
+                compact ? 'p-1.5' : 'px-2 py-1 text-xs'
               }`}
             >
               <PlayIcon width={12} height={12} />
@@ -283,7 +283,7 @@ export function QueueDock({
       </div>
 
       {planning && items.length === 0 && (
-        <p className="px-3 py-2.5 text-[12px] text-ink-soft">
+        <p className="px-3 py-2.5 text-xs text-ink-soft">
           Type a question below and press Enter to add the first one. They run in order, in this
           chat.
         </p>
@@ -324,7 +324,7 @@ export function QueueDock({
             if (minimized) setMinimized(false)
             else setShowAll(true)
           }}
-          className="w-full px-3 pb-1.5 text-left text-[11px] font-semibold text-ink-soft transition hover:text-ink-strong"
+          className="w-full px-3 pb-1.5 text-left text-label font-semibold text-ink-soft transition hover:text-ink-strong"
         >
           {hidden} more queued
         </button>
@@ -340,8 +340,8 @@ export function QueueDock({
           aria-hidden
           className="mx-1.5 mb-1.5 flex items-center gap-2 rounded-control border border-dashed border-line bg-tint/4 py-1.5 pr-2 pl-3"
         >
-          <span className="min-w-0 flex-1 truncate text-[13px] text-ink-soft">{ghost}</span>
-          <span className="shrink-0 text-[10px] font-bold tracking-wider text-marker uppercase">
+          <span className="min-w-0 flex-1 truncate text-ui-small text-ink-soft">{ghost}</span>
+          <span className="shrink-0 text-2xs font-bold tracking-wider text-marker uppercase">
             {ordinal(items.length + 1)}
             {compact ? '' : ' · on Enter'}
           </span>
@@ -388,7 +388,7 @@ function HeaderButton({
       type="button"
       onClick={onClick}
       title={title ?? label}
-      className={`flex items-center gap-1 rounded-control px-1.5 py-1 text-[11.5px] font-semibold transition ${
+      className={`flex items-center gap-1 rounded-control px-1.5 py-1 text-xs font-semibold transition ${
         filled
           ? 'bg-brand-solid text-on-brand-solid hover:brightness-110'
           : 'text-ink-soft hover:bg-tint/8 hover:text-ink-strong'

@@ -63,9 +63,8 @@ function AdapterExplorer({
   const [size, setSize] = useState(10)
   const wire = useMemo(() => envelope(backend, page, size), [backend, page, size])
   const normalized = useMemo(() => ADAPTERS[backend]<unknown>(wire), [backend, wire])
-  const pre =
-    'overflow-x-auto rounded-control bg-code-block p-3 text-[12px] leading-relaxed text-ink'
-  const label = 'text-[11px] font-extrabold tracking-[0.07em] text-ink-soft uppercase'
+  const pre = 'overflow-x-auto rounded-control bg-code-block p-3 text-xs leading-relaxed text-ink'
+  const label = 'text-label font-extrabold tracking-[0.07em] text-ink-soft uppercase'
   return (
     <div className="flex flex-col gap-4">
       <Tabs value={backend} onValueChange={(v) => v && setBackend(v as Backend)}>
@@ -98,7 +97,7 @@ function AdapterExplorer({
         <div className="flex flex-col gap-2">
           <span className={label}>Normalised — Page</span>
           <pre className={pre}>{JSON.stringify(pick(normalized), null, 2)}</pre>
-          <span className="text-[12.5px] text-ink">
+          <span className="text-ui-compact text-ink">
             <code className="rounded bg-code px-1.5 py-0.5">
               sort={formatSort(normalized.sort)}
             </code>

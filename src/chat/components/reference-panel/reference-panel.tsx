@@ -367,7 +367,7 @@ export function ReferencePanel({
         <div
           ref={bodyRef}
           className={`min-h-0 flex-1 overflow-y-auto text-ink ${
-            compact ? 'px-4 py-3.5 text-sm leading-[1.65]' : 'px-5 py-4 text-[15px] leading-[1.75]'
+            compact ? 'px-4 py-3.5 text-sm leading-[1.65]' : 'px-5 py-4 text-body leading-[1.75]'
           }`}
         >
           <Markdown text={active.markdown} highlights={highlights} activeRef={active.id} />

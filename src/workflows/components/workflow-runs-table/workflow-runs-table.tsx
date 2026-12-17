@@ -70,7 +70,7 @@ export function WorkflowRunsTable({
               <span className="truncate text-sm font-bold text-ink-strong">{run.name}</span>
               <span className="text-xs text-ink-soft">{run.startedBy}</span>
             </span>
-            <span className="flex items-center gap-2 text-[13px] font-bold text-ink-strong">
+            <span className="flex items-center gap-2 text-ui-small font-bold text-ink-strong">
               <span aria-hidden className={`size-2 shrink-0 rounded-full ${DOT[run.state]}`} />
               {run.result}
             </span>
@@ -82,8 +82,8 @@ export function WorkflowRunsTable({
               />
               <span className="text-xs text-ink">{run.progress}</span>
             </span>
-            <span className="text-[13px]">{run.started}</span>
-            <span className="text-right text-[13px] tabular-nums">{run.took ?? '—'}</span>
+            <span className="text-ui-small">{run.started}</span>
+            <span className="text-right text-ui-small tabular-nums">{run.took ?? '—'}</span>
           </>
         )
         // A run with nowhere to open is a plain row, not a dead link.
@@ -103,7 +103,7 @@ export function WorkflowRunsTable({
           </div>
         )
       })}
-      <div className="flex min-h-13 items-center justify-between gap-3 border-t border-line px-4.5 text-[13px] text-ink-soft">
+      <div className="flex min-h-13 items-center justify-between gap-3 border-t border-line px-4.5 text-ui-small text-ink-soft">
         <span>
           Showing the latest {runs.length} of {total} runs
         </span>

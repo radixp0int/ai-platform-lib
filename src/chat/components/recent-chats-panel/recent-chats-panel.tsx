@@ -77,11 +77,11 @@ export function RecentChatsPanel({
             }`}
           >
             <span className="flex items-baseline justify-between gap-2">
-              <span className="truncate text-[13px] font-semibold text-ink-strong">
+              <span className="truncate text-ui-small font-semibold text-ink-strong">
                 {chat.title}
               </span>
               <span
-                className={`shrink-0 text-[10px] ${
+                className={`shrink-0 text-2xs ${
                   active ? 'font-medium text-accent-fg' : 'text-ink-soft'
                 }`}
               >

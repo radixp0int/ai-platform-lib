@@ -32,13 +32,13 @@ function Demo({
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
   const { open, anchorProps, cardProps } = useHoverCard()
   return (
-    <p className="max-w-lg text-[14px] leading-relaxed text-ink">
+    <p className="max-w-lg text-sm leading-relaxed text-ink">
       Margin cover held at 1.38× over three years{' '}
       <button
         ref={setAnchor}
         type="button"
         {...anchorProps}
-        className="rounded-control bg-chip px-1.5 text-[12px] font-bold text-chip-fg"
+        className="rounded-control bg-chip px-1.5 text-xs font-bold text-chip-fg"
       >
         [2]
       </button>
@@ -50,7 +50,7 @@ function Demo({
         maxHeight={maxHeight}
         {...cardProps}
       >
-        <div className="flex flex-col gap-1.5 p-3 text-[12.5px] leading-relaxed text-ink">
+        <div className="flex flex-col gap-1.5 p-3 text-ui-compact leading-relaxed text-ink">
           <strong className="text-ink-strong">2025 supplier review · p. 4</strong>
           <span>
             Operating margin of $512,400 against committed costs of $371,300 gives a margin cover of

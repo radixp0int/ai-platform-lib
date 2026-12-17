@@ -71,14 +71,14 @@ export function Checkbox({
 
   return (
     <label
-      className={['flex cursor-pointer items-center gap-2.5 text-[13px] text-ink', className]
+      className={['flex cursor-pointer items-center gap-2.5 text-ui-small text-ink', className]
         .filter(Boolean)
         .join(' ')}
     >
       {box}
       <span className="grow">{label}</span>
       {meta != null && (
-        <span className="shrink-0 text-[11.5px] font-bold text-ink-soft tabular-nums">{meta}</span>
+        <span className="shrink-0 text-xs font-bold text-ink-soft tabular-nums">{meta}</span>
       )}
     </label>
   )

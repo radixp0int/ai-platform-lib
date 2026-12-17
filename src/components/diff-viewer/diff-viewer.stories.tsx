@@ -116,7 +116,7 @@ export const Editable: Story = {
             Reset text
           </Button>
           {copied && (
-            <span className="text-[12.5px] text-ink-soft" aria-live="polite">
+            <span className="text-ui-compact text-ink-soft" aria-live="polite">
               {copied}
             </span>
           )}

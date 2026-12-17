@@ -33,7 +33,7 @@ export const Chip: Story = {}
 /** Hover or tab to a chip. Source 2 has a highlight; open it for the passage. */
 export const InProseWithPreview: Story = {
   render: (args) => (
-    <p className="max-w-xl pt-40 text-[14.5px] leading-relaxed text-ink">
+    <p className="max-w-xl pt-40 text-sm leading-relaxed text-ink">
       The policy asks for a first reply in 4 hours{' '}
       <CitationChip {...args} n={1} preview={preview} />, and the Q2 report puts the median at 2h
       48m <CitationChip {...args} n={2} preview={preview} />, inside the target. Large refunds need

@@ -21,7 +21,7 @@ export function SplitBar({
           aria-hidden="true"
           className="block h-3.5 rounded-[4px] border border-dashed border-ink-soft/35"
         />
-        <p className="text-[12.5px] text-ink-soft">{empty}</p>
+        <p className="text-ui-compact text-ink-soft">{empty}</p>
       </div>
     )
   }
@@ -45,7 +45,7 @@ export function SplitBar({
           />
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-ink">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-ui-compact text-ink">
         {parts.map((p) => (
           <li key={p.label} className="flex items-center gap-1.5">
             <span

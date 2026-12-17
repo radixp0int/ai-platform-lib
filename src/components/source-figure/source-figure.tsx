@@ -115,7 +115,7 @@ export function SourceFigure({
                 type="button"
                 onClick={() => setShown(showing ? null : view.id)}
                 aria-label={showing ? labels.showDrawn : view.showLabel}
-                className="rounded-control px-2 py-1 text-[11px] font-semibold tracking-wide text-ink-soft uppercase transition hover:bg-tint/8 hover:text-ink-strong"
+                className="rounded-control px-2 py-1 text-label font-semibold tracking-wide text-ink-soft uppercase transition hover:bg-tint/8 hover:text-ink-strong"
               >
                 {showing ? labels.drawn : view.label}
               </button>
@@ -171,7 +171,7 @@ function Frame({
       aria-busy={busy || undefined}
       className="@container my-3 overflow-hidden rounded-surface border border-line bg-code-block [--chart-surface:var(--code-block-solid)]"
     >
-      <figcaption className="flex h-9 items-center gap-1 border-b border-line pr-1 pl-3.5 text-[11px] font-semibold tracking-wide text-ink-soft uppercase">
+      <figcaption className="flex h-9 items-center gap-1 border-b border-line pr-1 pl-3.5 text-label font-semibold tracking-wide text-ink-soft uppercase">
         <span className="flex-1 truncate">{label}</span>
         {actions}
       </figcaption>
@@ -183,7 +183,7 @@ function Frame({
 function Source({ code, compact }: { code: string; compact: boolean }) {
   return (
     <pre
-      className={`overflow-x-auto p-3.5 font-mono leading-relaxed text-ink-strong ${compact ? 'text-xs' : 'text-[13px]'}`}
+      className={`overflow-x-auto p-3.5 font-mono leading-relaxed text-ink-strong ${compact ? 'text-xs' : 'text-ui-small'}`}
     >
       <code>{code}</code>
     </pre>

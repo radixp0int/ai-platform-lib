@@ -37,6 +37,12 @@
   --text-control-heading: var(--font-control-heading);
   --text-page-heading: var(--font-page-heading);
   --text-section-heading: var(--font-section-heading);
+  --text-display-xs: var(--font-display-xs);
+  --text-display-sm: var(--font-display-sm);
+  --text-display-md: var(--font-display-md);
+  --text-display-lg: var(--font-display-lg);
+  --text-display-xl: var(--font-display-xl);
+  --text-display-2xl: var(--font-display-2xl);
   /* surfaces */
   --color-canvas: var(--canvas);
   --color-panel: var(--panel);

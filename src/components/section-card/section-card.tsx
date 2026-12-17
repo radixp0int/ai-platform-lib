@@ -26,16 +26,16 @@ export function SectionCard({
     >
       <div className="flex min-h-15 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-2 pr-3 pl-5">
         <div className="flex min-w-[min(100%,16rem)] flex-1 flex-col">
-          <Heading id={id} className="m-0 text-[15px] font-bold text-ink-strong">
+          <Heading id={id} className="m-0 text-body font-bold text-ink-strong">
             {title}
           </Heading>
-          {description && <span className="text-[12.5px] text-ink-soft">{description}</span>}
+          {description && <span className="text-ui-compact text-ink-soft">{description}</span>}
         </div>
         {action}
       </div>
       <div className={bodyClassName}>{children}</div>
       {footer && (
-        <div className="border-t border-line px-5 py-3 text-[12.5px] text-ink">{footer}</div>
+        <div className="border-t border-line px-5 py-3 text-ui-compact text-ink">{footer}</div>
       )}
     </section>
   )

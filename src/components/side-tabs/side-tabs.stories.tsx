@@ -41,13 +41,13 @@ export const RailAndPanel: Story = {
         {tab ? (
           <div className="flex min-w-0 flex-1 flex-col">
             <SideTabPanel title={tab.label} onClose={() => setActive(null)}>
-              <p className="text-[13px] text-ink-soft">
+              <p className="text-ui-small text-ink-soft">
                 The host supplies this body for the <strong>{tab.label}</strong> tab.
               </p>
             </SideTabPanel>
           </div>
         ) : (
-          <div className="grid flex-1 place-items-center text-[13px] text-ink-soft">
+          <div className="grid flex-1 place-items-center text-ui-small text-ink-soft">
             Chat column
           </div>
         )}
@@ -64,12 +64,12 @@ export const PanelWithPinnedFooter: Story = {
   render: () => (
     <div className="flex h-80 w-80 flex-col overflow-hidden rounded-surface border border-line bg-panel-solid">
       <SideTabPanel title="Filters" onClose={fn()} fill>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-[13px] leading-6 text-ink-soft">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-ui-small leading-6 text-ink-soft">
           {Array.from({ length: 16 }, (_, index) => (
             <p key={index}>Filter option {index + 1}</p>
           ))}
         </div>
-        <div className="border-t border-line px-4 py-3 text-right text-[13px] font-bold text-accent-fg">
+        <div className="border-t border-line px-4 py-3 text-right text-ui-small font-bold text-accent-fg">
           Done
         </div>
       </SideTabPanel>

@@ -124,7 +124,7 @@ export function WidgetPanel({
         <div className="flex min-w-0 flex-col">
           <span className="text-sm leading-tight font-semibold text-ink-strong">{appName}</span>
           {name && (
-            <span className="truncate text-[11px] leading-tight text-ink-soft">
+            <span className="truncate text-label leading-tight text-ink-soft">
               {name}
               {loginId ? ` · ${loginId}` : ''}
             </span>
@@ -227,7 +227,7 @@ export function WidgetPanel({
 
           <div className="px-3 pb-2">
             <QueuedComposer {...controls} typeaheadStorageKey="composer-typeahead:widget" />
-            <p className="mt-1.5 text-center text-[10px] text-ink-soft/70">{disclaimer}</p>
+            <p className="mt-1.5 text-center text-2xs text-ink-soft/70">{disclaimer}</p>
           </div>
 
           {/* Side-tab panel — slides over the chat column, next to the rail. */}

@@ -17,20 +17,20 @@ const LABEL_SIZE: Record<
   { text: string; textCompact: string; icon: number; iconCompact: number }
 > = {
   sm: {
-    text: 'text-[11px] leading-4',
-    textCompact: 'text-[10px] leading-4',
+    text: 'text-label leading-4',
+    textCompact: 'text-2xs leading-4',
     icon: 13,
     iconCompact: 12,
   },
   md: {
     text: 'text-xs leading-4',
-    textCompact: 'text-[11px] leading-4',
+    textCompact: 'text-label leading-4',
     icon: 14,
     iconCompact: 13,
   },
   lg: {
     text: 'text-sm leading-5',
-    textCompact: 'text-[13px] leading-5',
+    textCompact: 'text-ui-small leading-5',
     icon: 16,
     iconCompact: 15,
   },
@@ -77,10 +77,10 @@ export function SourceStrip({ sources, onCite, label }: SourceStripProps) {
             onClick={() => onCite(source.id)}
             title={source.title}
             className={`flex items-center gap-1.5 font-medium text-ink-soft transition hover:bg-tint/6 hover:text-ink-strong ${
-              compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-[13px]'
+              compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-small'
             }`}
           >
-            <span className="grid size-4 shrink-0 place-items-center rounded bg-chip text-[10px] font-semibold text-chip-fg">
+            <span className="grid size-4 shrink-0 place-items-center rounded bg-chip text-2xs font-semibold text-chip-fg">
               {source.id}
             </span>
             <span className="max-w-[18ch] truncate">{source.title}</span>
@@ -104,7 +104,7 @@ export function SourceStrip({ sources, onCite, label }: SourceStripProps) {
           type="button"
           onClick={() => setShowAll((s) => !s)}
           className={`rounded-control border border-dashed border-line font-medium text-ink-soft transition hover:bg-tint/6 hover:text-ink-strong ${
-            compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-[13px]'
+            compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-small'
           }`}
         >
           {showAll ? 'Show fewer' : `+${overflow} more`}

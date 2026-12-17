@@ -79,9 +79,7 @@ export const WithChain: Story = {
     return (
       <div className="flex flex-col gap-2">
         <Composer {...args} chain={chain} />
-        <code className="text-[12px] text-ink-soft">
-          chain.state = {JSON.stringify(chain.state)}
-        </code>
+        <code className="text-xs text-ink-soft">chain.state = {JSON.stringify(chain.state)}</code>
       </div>
     )
   },

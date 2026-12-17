@@ -1,10 +1,10 @@
 import type { AvatarProps, AvatarSize, AvatarTone } from './types'
 
 const sizes: Record<Exclude<AvatarSize, number>, string> = {
-  xs: 'size-5 text-[9px]',
-  sm: 'size-7 text-[11px]',
-  md: 'size-9 text-[13px]',
-  lg: 'size-16 text-[25px]',
+  xs: 'size-5 text-2xs',
+  sm: 'size-7 text-label',
+  md: 'size-9 text-ui-small',
+  lg: 'size-16 text-display-sm',
 }
 
 const tones: Record<AvatarTone, string> = {
@@ -33,7 +33,7 @@ export function Avatar(props: AvatarProps) {
   } = props
   const numericSize = typeof size === 'number' ? Math.max(onClick ? 24 : 16, size) : undefined
   const sizeClass =
-    typeof size === 'number' ? '' : onClick && size === 'xs' ? 'size-6 text-[9px]' : sizes[size]
+    typeof size === 'number' ? '' : onClick && size === 'xs' ? 'size-6 text-2xs' : sizes[size]
   const rootStyle = numericSize
     ? {
         width: numericSize,

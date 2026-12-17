@@ -15,7 +15,7 @@ export function ChartEmpty({ label, height = 160, children }: ChartEmptyProps) {
       aria-roledescription="chart"
       aria-label={label}
       data-empty
-      className={`flex flex-col items-center justify-center gap-1.5 rounded-control border border-dashed border-ink-soft/35 px-4 text-center text-[13px] text-ink-soft ${height === 'fill' ? 'h-full min-h-24' : ''}`}
+      className={`flex flex-col items-center justify-center gap-1.5 rounded-control border border-dashed border-ink-soft/35 px-4 text-center text-ui-small text-ink-soft ${height === 'fill' ? 'h-full min-h-24' : ''}`}
       style={height === 'fill' ? undefined : { minHeight: height }}
     >
       <InsightsIcon width={20} height={20} className="opacity-70" />

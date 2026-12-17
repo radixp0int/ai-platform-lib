@@ -163,7 +163,7 @@ export function SettingsDialog({
                 aria-controls={panelId}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => select(s.id)}
-                className={`flex h-9 items-center gap-2.5 rounded-control px-2.5 text-left text-[13.5px] font-semibold transition [&>svg]:size-4 [&>svg]:shrink-0 ${
+                className={`flex h-9 items-center gap-2.5 rounded-control px-2.5 text-left text-ui font-semibold transition [&>svg]:size-4 [&>svg]:shrink-0 ${
                   selected
                     ? 'bg-panel-solid text-ink-strong shadow-sm ring-1 ring-line dark:bg-tint/10 dark:shadow-none dark:ring-0'
                     : 'text-ink hover:bg-accent/8'
@@ -176,7 +176,7 @@ export function SettingsDialog({
           })}
         </div>
         {footnote && (
-          <p className="mt-auto hidden px-2.5 pt-4 text-[11.5px] leading-snug text-ink-soft min-[900px]:block">
+          <p className="mt-auto hidden px-2.5 pt-4 text-xs leading-snug text-ink-soft min-[900px]:block">
             {footnote}
           </p>
         )}
@@ -191,7 +191,7 @@ export function SettingsDialog({
         <div className="border-b border-line px-6 pt-5 pb-4 min-[900px]:pr-14">
           <h3 className="text-lg font-extrabold tracking-tight text-ink-strong">{active.label}</h3>
           {active.description && (
-            <p className="mt-0.5 text-[13px] text-ink-soft">{active.description}</p>
+            <p className="mt-0.5 text-ui-small text-ink-soft">{active.description}</p>
           )}
         </div>
         <div

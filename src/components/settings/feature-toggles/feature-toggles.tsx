@@ -59,9 +59,7 @@ export function FeatureToggles<Id extends string = string>({
                   checked={flags[id] === true}
                   onChange={(on) => onChange(id, on)}
                   disabled={locked}
-                  label={
-                    <span className="text-[13.5px] font-semibold text-ink-strong">{label}</span>
-                  }
+                  label={<span className="text-ui font-semibold text-ink-strong">{label}</span>}
                   // The reason is part of the switch's name rather than a
                   // tooltip: "why can't I change this" is the question a
                   // locked switch provokes, and a tooltip does not answer it

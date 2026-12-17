@@ -21,14 +21,14 @@ function Row({
   return (
     <li className="flex flex-col gap-1 border-b border-line py-3 last:border-b-0">
       <span className="flex min-w-0 items-center gap-1.5">
-        <span className="truncate font-mono text-[12.5px] leading-5 font-medium text-ink-strong">
+        <span className="truncate font-mono text-ui-compact leading-5 font-medium text-ink-strong">
           {name}
         </span>
         <IoTypePill type={type} />
         <span className="flex-1" />
         {badge}
       </span>
-      <span className="text-[13px] leading-5 text-pretty text-ink-soft">{children}</span>
+      <span className="text-ui-small leading-5 text-pretty text-ink-soft">{children}</span>
     </li>
   )
 }
@@ -39,7 +39,7 @@ export function RunContract({ inputs, outputs }: RunContractProps) {
       <div className="flex flex-col gap-2.5">
         <SectionLabel>Inputs</SectionLabel>
         {inputs.length === 0 ? (
-          <p className="text-[13px] text-ink-soft">Needs nothing to start.</p>
+          <p className="text-ui-small text-ink-soft">Needs nothing to start.</p>
         ) : (
           <ul aria-label="Inputs" className="rounded-surface border border-line px-3.5">
             {inputs.map((input) => (

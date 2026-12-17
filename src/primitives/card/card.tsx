@@ -162,13 +162,13 @@ export function Card({
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {eyebrow != null && (
-            <span className="text-[11px] font-extrabold tracking-[0.08em] text-brand-fg uppercase">
+            <span className="text-label font-extrabold tracking-[0.08em] text-brand-fg uppercase">
               {eyebrow}
             </span>
           )}
           <Heading
             id={heading}
-            className={`m-0 leading-snug font-extrabold text-ink-strong ${compact ? 'text-[15px]' : 'text-[17px]'}`}
+            className={`m-0 leading-snug font-extrabold text-ink-strong ${compact ? 'text-body' : 'text-section-heading'}`}
           >
             {href ? (
               <a
@@ -182,7 +182,9 @@ export function Card({
               title
             )}
           </Heading>
-          {description != null && <p className="m-0 text-[12.5px] text-ink-soft">{description}</p>}
+          {description != null && (
+            <p className="m-0 text-ui-compact text-ink-soft">{description}</p>
+          )}
         </div>
         {hasTools && (
           <div
@@ -229,7 +231,7 @@ export function Card({
                     key={action.id}
                     type="button"
                     disabled={action.disabled}
-                    className="block w-full rounded-control px-3 py-2 text-left text-[13px] hover:bg-tint/8 disabled:opacity-40"
+                    className="block w-full rounded-control px-3 py-2 text-left text-ui-small hover:bg-tint/8 disabled:opacity-40"
                     onClick={() => {
                       setOpen(false)
                       trigger.current?.focus()
@@ -246,7 +248,7 @@ export function Card({
       </header>
       {children != null && <div className="min-w-0">{children}</div>}
       {footer != null && (
-        <footer className="mt-auto flex min-w-0 flex-wrap items-center gap-2 text-[12.5px] text-ink-soft">
+        <footer className="mt-auto flex min-w-0 flex-wrap items-center gap-2 text-ui-compact text-ink-soft">
           {footer}
         </footer>
       )}

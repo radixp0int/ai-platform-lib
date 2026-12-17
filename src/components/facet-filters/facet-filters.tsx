@@ -200,14 +200,14 @@ export function FacetFilters({
         >
           {showTotal && typeof total === 'number' && (
             <div className="flex min-h-5 items-center gap-2">
-              <p className="flex-1 text-[12px] font-semibold text-ink-strong">
+              <p className="flex-1 text-xs font-semibold text-ink-strong">
                 <span className="tabular-nums">{labels.itemsInScope(total)}</span>
               </p>
               {showReset && activeCount > 0 && (
                 <button
                   type="button"
                   onClick={clearEverything}
-                  className="text-[11px] font-semibold text-brand-fg transition hover:text-brand-fg-hover"
+                  className="text-label font-semibold text-brand-fg transition hover:text-brand-fg-hover"
                 >
                   {labels.reset}
                 </button>
@@ -217,12 +217,12 @@ export function FacetFilters({
 
           {error && (
             <div className="rounded-surface border border-caution-line bg-caution-surface px-2.5 py-2">
-              <p className="text-[11.5px] font-semibold text-ink-strong">{error}</p>
+              <p className="text-xs font-semibold text-ink-strong">{error}</p>
               {onRetry && (
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="mt-1 text-[11.5px] font-semibold text-brand-fg transition hover:text-brand-fg-hover"
+                  className="mt-1 text-xs font-semibold text-brand-fg transition hover:text-brand-fg-hover"
                 >
                   {labels.retry}
                 </button>
@@ -243,7 +243,7 @@ export function FacetFilters({
                 id={scopeId}
                 value={scope.value}
                 onChange={(event) => scope.onChange(event.target.value)}
-                className="min-w-0 flex-1 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-[12px] font-medium text-ink"
+                className="min-w-0 flex-1 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-xs font-medium text-ink"
               >
                 {scope.options.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -303,7 +303,7 @@ export function FacetFilters({
                   onChange={(event) => setFind(event.target.value)}
                   aria-label={labels.findPlaceholder}
                   placeholder={labels.findPlaceholder}
-                  className="w-full rounded-control border border-line bg-panel py-1.5 pr-2 pl-7 text-[12px] text-ink placeholder:text-ink-soft/70 focus-visible:-outline-offset-2"
+                  className="w-full rounded-control border border-line bg-panel py-1.5 pr-2 pl-7 text-xs text-ink placeholder:text-ink-soft/70 focus-visible:-outline-offset-2"
                 />
               </div>
             )}
@@ -348,7 +348,7 @@ export function FacetFilters({
           </div>
 
           {lastBulk && lastBulk.values.length > 1 && (
-            <p className="flex items-center gap-1.5 text-[11px] text-ink-soft">
+            <p className="flex items-center gap-1.5 text-label text-ink-soft">
               <span className="flex-1 tabular-nums">
                 {labels.bulkAdded(lastBulk.values.length)}
               </span>
@@ -371,11 +371,11 @@ export function FacetFilters({
           not in effect. This bar says so, and gets out of the way. */}
       {bodyOpen && onDone && (
         <div className="-mx-4 mt-1 flex shrink-0 items-center gap-2.5 border-t border-line bg-panel px-4 py-2">
-          <span className="min-w-0 flex-1 text-[11.5px] text-ink-soft">{labels.appliedHint}</span>
+          <span className="min-w-0 flex-1 text-xs text-ink-soft">{labels.appliedHint}</span>
           <button
             type="button"
             onClick={onDone}
-            className="shrink-0 rounded-control bg-brand-solid px-4 py-1.5 text-[12px] font-bold text-on-brand-solid"
+            className="shrink-0 rounded-control bg-brand-solid px-4 py-1.5 text-xs font-bold text-on-brand-solid"
           >
             {labels.done}
           </button>

@@ -23,7 +23,7 @@ export const Default: Story = {}
 export const InABar: Story = {
   render: () => (
     <div className="flex h-14 w-full max-w-xl items-center gap-3 rounded-surface border border-line bg-panel-solid px-4">
-      <span className="text-[13px] font-bold text-ink-strong">Vendor contract review</span>
+      <span className="text-ui-small font-bold text-ink-strong">Vendor contract review</span>
       <span className="flex-1" />
       <ThemeToggle />
     </div>
@@ -34,7 +34,7 @@ export const InABar: Story = {
 export const InAMenuRow: Story = {
   render: () => (
     <div className="flex w-64 items-center gap-3 rounded-surface border border-line bg-panel-solid px-3 py-2.5">
-      <span className="flex-1 text-[13px] font-semibold text-ink-strong">Light or dark</span>
+      <span className="flex-1 text-ui-small font-semibold text-ink-strong">Light or dark</span>
       <ThemeToggle />
     </div>
   ),

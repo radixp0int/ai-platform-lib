@@ -44,7 +44,7 @@ const meta = {
     eyebrow: 'Your history',
     description: 'Pages you opened this week',
     children: (
-      <ul className="divide-y divide-line text-[13px] text-brand-fg">
+      <ul className="divide-y divide-line text-ui-small text-brand-fg">
         <li className="py-3">Role: Technology Analyst</li>
         <li className="py-3">User Management: User</li>
         <li className="py-3">Tenant Setup</li>
@@ -200,8 +200,8 @@ export const Anatomy: Story = {
     children: (
       <div>
         <div className="flex items-baseline gap-2.5">
-          <b className="text-[32px] font-extrabold tabular-nums text-ink-strong">1,284</b>
-          <span className="text-[12px] font-bold text-success-fg">+12% vs August</span>
+          <b className="text-display-md font-extrabold tabular-nums text-ink-strong">1,284</b>
+          <span className="text-xs font-bold text-success-fg">+12% vs August</span>
         </div>
         <div aria-hidden="true" className="mt-3.5 flex h-16 items-end gap-1.5">
           {heights.map((h, i) => (
@@ -246,7 +246,7 @@ export const AsLink: Story = {
     icon: <PinIcon width={16} height={16} />,
     footer: <span>Updated Sep 12 · 4 min read</span>,
     children: (
-      <p className="m-0 text-[13px] text-ink-soft">
+      <p className="m-0 text-ui-small text-ink-soft">
         How long questions, answers and uploaded files are kept, and who can export them before they
         are deleted.
       </p>
@@ -269,8 +269,8 @@ export const EmptyState: Story = {
         <span className="mb-1.5 grid size-12 place-items-center rounded-surface bg-chip text-chip-fg">
           <CircleCheckIcon width={22} height={22} />
         </span>
-        <strong className="text-[14px] text-ink-strong">Nothing flagged this week</strong>
-        <span className="max-w-[30ch] text-[13px] text-ink-soft">
+        <strong className="text-sm text-ink-strong">Nothing flagged this week</strong>
+        <span className="max-w-[30ch] text-ui-small text-ink-soft">
           Answers that members mark as wrong land here for review.
         </span>
         <Button size="sm" className="mt-2">
@@ -300,7 +300,7 @@ export const WithFooterActions: Story = {
       </>
     ),
     children: (
-      <p className="m-0 text-[13px] text-ink-soft">
+      <p className="m-0 text-ui-small text-ink-soft">
         Members without an Okta account lose access at their next sign-in.
       </p>
     ),
@@ -313,11 +313,11 @@ export const Grid: Story = {
   render: () => (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-5">
       <Card eyebrow="Plan" title="Seats in use" footer={<span>88 seats free</span>}>
-        <b className="text-[32px] font-extrabold tabular-nums text-ink-strong">412</b>
+        <b className="text-display-md font-extrabold tabular-nums text-ink-strong">412</b>
         <span className="ml-2 text-ink-soft">of 500</span>
       </Card>
       <Card eyebrow="Quality" title="Flag rate" description="Answers marked as wrong">
-        <b className="text-[32px] font-extrabold tabular-nums text-ink-strong">0.7%</b>
+        <b className="text-display-md font-extrabold tabular-nums text-ink-strong">0.7%</b>
       </Card>
       <Card
         eyebrow="Guide"
@@ -325,7 +325,7 @@ export const Grid: Story = {
         href="#onboarding"
         footer={<span>6 steps · 10 min</span>}
       >
-        <p className="m-0 text-[13px] text-ink-soft">Everything a new tenant admin sets up.</p>
+        <p className="m-0 text-ui-small text-ink-soft">Everything a new tenant admin sets up.</p>
       </Card>
     </div>
   ),

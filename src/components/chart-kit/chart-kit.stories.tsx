@@ -63,7 +63,7 @@ type Story = StoryObj<typeof meta>
 /** The ten series colours in order, then the grey of "Other". Switch the mode to see their dark steps. */
 export const Palette: Story = {
   render: () => (
-    <ol className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 text-[12px]">
+    <ol className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 text-xs">
       {[...SERIES_COLORS, OTHER_COLOR].map((color, k) => (
         <li key={color} className="flex items-center gap-2" data-slot={k + 1}>
           <span
@@ -73,7 +73,7 @@ export const Palette: Story = {
           />
           <span className="flex flex-col">
             <b className="font-semibold text-ink-strong">{HUES[k] ?? 'Other'}</b>
-            <code className="text-[11px] text-ink-soft">
+            <code className="text-label text-ink-soft">
               {k < SERIES_COLORS.length ? `series-${k + 1}` : 'series-other'}
             </code>
           </span>
@@ -140,7 +140,7 @@ function Tile({ title, children }: { title: string; children: ReactNode }) {
       className="flex min-w-0 flex-col gap-3 rounded-surface border border-line bg-panel-solid p-4"
       data-tile={title}
     >
-      <h3 className="text-[13px] font-bold text-ink-strong">{title}</h3>
+      <h3 className="text-ui-small font-bold text-ink-strong">{title}</h3>
       <div className="min-h-0 flex-1">{children}</div>
     </section>
   )
@@ -151,7 +151,7 @@ function Dashboard() {
   const [width, setWidth] = useState(1000)
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-x-8 gap-y-3 text-[12px] text-ink-soft">
+      <div className="flex flex-wrap gap-x-8 gap-y-3 text-xs text-ink-soft">
         <div className="flex w-64 flex-col gap-1">
           Tile height
           <Slider

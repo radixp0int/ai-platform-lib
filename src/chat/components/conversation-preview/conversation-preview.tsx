@@ -68,7 +68,7 @@ export function ConversationPreview({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex h-8 items-center gap-1.5 self-start rounded-control pr-2.5 pl-1.5 text-[13px] font-extrabold text-accent-fg hover:bg-chip"
+          className="inline-flex h-8 items-center gap-1.5 self-start rounded-control pr-2.5 pl-1.5 text-ui-small font-extrabold text-accent-fg hover:bg-chip"
         >
           <ChevronLeftIcon width={15} height={15} />
           {text.back}
@@ -103,7 +103,7 @@ export function ConversationPreview({
             autoFocus
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            className="h-10 flex-[1_1_320px] rounded-control border border-accent bg-panel-solid px-3 text-[17px] font-extrabold text-ink-strong outline-none focus:ring-2 focus:ring-accent/30"
+            className="h-10 flex-[1_1_320px] rounded-control border border-accent bg-panel-solid px-3 text-section-heading font-extrabold text-ink-strong outline-none focus:ring-2 focus:ring-accent/30"
           />
           <Button type="submit" size="sm" variant="primary">
             {text.save}
@@ -113,7 +113,7 @@ export function ConversationPreview({
           </Button>
         </form>
       ) : (
-        <h2 className="text-[22px] leading-tight font-extrabold tracking-tight text-ink-strong max-[1000px]:text-[19px]">
+        <h2 className="text-display-xs leading-tight font-extrabold tracking-tight text-ink-strong max-[1000px]:text-section-heading">
           {title}
         </h2>
       )}
@@ -162,7 +162,7 @@ export function ConversationPreview({
           aria-label={text.confirmName}
           className="flex animate-fade-up flex-wrap items-center gap-2 bg-danger-fg/5 px-3 py-2.5 shadow-[inset_3px_0_0_var(--danger-fg),0_0_0_1px_color-mix(in_srgb,var(--danger-fg)_20%,transparent)]"
         >
-          <p className="flex-[1_1_240px] text-[13px] text-ink">{text.confirm(title)}</p>
+          <p className="flex-[1_1_240px] text-ui-small text-ink">{text.confirm(title)}</p>
           <Button size="sm" variant="destructive" onClick={onDelete}>
             {text.confirmDelete}
           </Button>

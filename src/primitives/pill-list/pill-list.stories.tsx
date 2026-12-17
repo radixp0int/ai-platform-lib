@@ -42,7 +42,7 @@ export const MaxPills: Story = {
     <div className="flex flex-col gap-3 pt-4">
       {[0, 1, 3, Infinity].map((max) => (
         <div key={String(max)} className="flex items-center gap-4">
-          <code className="w-20 text-[12px] text-ink-soft">max={String(max)}</code>
+          <code className="w-20 text-xs text-ink-soft">max={String(max)}</code>
           <PillList {...args} max={max} />
         </div>
       ))}
@@ -56,7 +56,7 @@ export const LargeCounts: Story = {
     <div className="flex flex-col gap-3 pt-4">
       {[2, 12, 99, 100, 250, 2048].map((n) => (
         <div key={n} className="flex items-center gap-4">
-          <span className="w-20 text-[12px] text-ink-soft tabular-nums">{n} items</span>
+          <span className="w-20 text-xs text-ink-soft tabular-nums">{n} items</span>
           <PillList {...args} items={many(n + 2)} max={2} />
         </div>
       ))}
@@ -102,6 +102,6 @@ export const InANarrowCell: Story = {
 export const Empty: Story = {
   args: {
     items: [],
-    empty: <span className="text-[13px] text-ink-soft">No tags</span>,
+    empty: <span className="text-ui-small text-ink-soft">No tags</span>,
   },
 }

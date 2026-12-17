@@ -128,7 +128,7 @@ export const ActionAndDetails: Story = {
     action: { label: 'Try again', onClick: fn() },
     detailsLabel: 'Show API response',
     details: (
-      <pre className="overflow-x-auto rounded-control border border-line bg-code-block p-3 font-mono text-[11.5px] leading-relaxed text-ink">
+      <pre className="overflow-x-auto rounded-control border border-line bg-code-block p-3 font-mono text-xs leading-relaxed text-ink">
         {JSON.stringify({ status: 422, code: 'invalid_source', requestId: 'req_7f91a2' }, null, 2)}
       </pre>
     ),
@@ -202,7 +202,7 @@ function LooksGrid() {
     <div className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
       {(['panel', 'bar'] as const).map((variant) => (
         <div key={variant} className="flex min-w-0 flex-col gap-2.5">
-          <p className="m-0 font-mono text-[11px] text-ink-soft">variant="{variant}"</p>
+          <p className="m-0 font-mono text-label text-ink-soft">variant="{variant}"</p>
           {toneSamples.map(({ tone, title, body }) => (
             <Alert
               key={tone}

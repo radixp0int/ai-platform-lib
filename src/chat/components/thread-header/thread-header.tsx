@@ -9,7 +9,7 @@ export function ThreadHeader({ title, meta, actions }: ThreadHeaderProps) {
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <h2 className="truncate text-lg leading-snug font-semibold">{title}</h2>
-        {meta != null && <span className="truncate text-[12.5px] text-brand-100">{meta}</span>}
+        {meta != null && <span className="truncate text-ui-compact text-brand-100">{meta}</span>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </header>

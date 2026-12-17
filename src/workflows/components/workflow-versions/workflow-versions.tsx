@@ -18,11 +18,10 @@ export function WorkflowVersions({
     <section aria-label="Versions" className={`flex max-w-[51rem] flex-col gap-3.5 ${className}`}>
       <div className="flex flex-wrap items-center gap-x-4.5 gap-y-3 rounded-dialog border-[1.5px] border-dashed border-accent/45 bg-chip/40 px-4.5 py-4">
         <span className="flex min-w-[min(100%,22rem)] flex-1 flex-col gap-0.5">
-          <span className="text-[14.5px] font-bold text-ink-strong">
-            Changes start as a draft of{' '}
-            <span className="font-mono text-[13.5px]">{nextVersion}</span>
+          <span className="text-sm font-bold text-ink-strong">
+            Changes start as a draft of <span className="font-mono text-ui">{nextVersion}</span>
           </span>
-          <span className="text-[13px] leading-snug text-ink">{draftNote}</span>
+          <span className="text-ui-small leading-snug text-ink">{draftNote}</span>
         </span>
         <Button
           variant="primary"
@@ -47,7 +46,7 @@ export function WorkflowVersions({
                 <span className="text-sm font-bold text-ink-strong">{version.change}</span>
                 {version.current && <Pill size="sm">In use</Pill>}
               </span>
-              <span className="text-[12.5px] text-ink-soft">{version.meta}</span>
+              <span className="text-ui-compact text-ink-soft">{version.meta}</span>
             </span>
             {!version.current && (
               <Button

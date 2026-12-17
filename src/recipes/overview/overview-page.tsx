@@ -56,7 +56,7 @@ function Key({ children, inverse = false }: { children: ReactNode; inverse?: boo
   return (
     <kbd
       aria-hidden="true"
-      className={`inline-grid h-5 min-w-5 shrink-0 place-items-center rounded-[5px] border px-1.5 font-sans text-[10.5px] font-extrabold ${
+      className={`inline-grid h-5 min-w-5 shrink-0 place-items-center rounded-[5px] border px-1.5 font-sans text-label-small font-extrabold ${
         inverse
           ? 'border-white/25 bg-white/10 text-brand-100'
           : 'border-line bg-tint/4 text-ink-soft'
@@ -243,7 +243,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                           ? accessibleLabel
                           : undefined
                     }
-                    className={`relative flex min-w-[84px] flex-col items-center gap-1.5 rounded-[10px] px-2.5 pt-[11px] pb-[9px] text-[12.5px] font-extrabold transition-colors @max-[1000px]:min-w-[62px] @max-[1000px]:px-1 @max-[1000px]:text-[11.5px] ${
+                    className={`relative flex min-w-[84px] flex-col items-center gap-1.5 rounded-[10px] px-2.5 pt-[11px] pb-[9px] text-ui-compact font-extrabold transition-colors @max-[1000px]:min-w-[62px] @max-[1000px]:px-1 @max-[1000px]:text-xs ${
                       current === id
                         ? `bg-brand-solid text-on-brand-solid ${glassBlue}`
                         : 'text-ink-soft hover:bg-tint/6 hover:text-ink-strong'
@@ -257,7 +257,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     {waiting > 0 && current !== id && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-1.5 right-2.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-notify px-1 text-[10.5px] leading-none font-extrabold text-on-notify"
+                        className="absolute top-1.5 right-2.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-notify px-1 text-label-small leading-none font-extrabold text-on-notify"
                       >
                         {waiting}
                       </span>
@@ -268,7 +268,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
             })}
           </TabsList>
         </div>
-        <p className="mt-3 text-center text-[12.5px] text-ink-soft">
+        <p className="mt-3 text-center text-ui-compact text-ink-soft">
           {area
             ? `Showing ${area.name} only.`
             : `${areas.length} sections, grouped by what they are for.`}
@@ -340,7 +340,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                   }
                   description={area.line}
                   action={
-                    <Link href={hrefFor(base, area.path)} className="text-[13px]">
+                    <Link href={hrefFor(base, area.path)} className="text-ui-small">
                       Open {area.name} ›
                     </Link>
                   }
@@ -352,14 +352,14 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     labelClassName="text-xs font-semibold text-ink-soft"
                     value={masked(area.headline.value)}
                     unit={hide ? undefined : area.headline.unit}
-                    valueClassName="text-[34px] leading-none font-semibold tracking-tight text-ink-strong tabular-nums"
+                    valueClassName="text-display-lg leading-none font-semibold tracking-tight text-ink-strong tabular-nums"
                   />
                   <dl className="grid grid-cols-2 gap-4 border-t border-line px-5 py-4">
                     {area.stats.map((s) => (
                       <div key={s.label} className="flex flex-col gap-1">
                         <dt className="text-xs font-semibold text-ink-soft">{s.label}</dt>
                         <dd
-                          className={`text-[17px] font-bold tabular-nums ${s.tone ? statTone[s.tone] : 'text-ink-strong'}`}
+                          className={`text-section-heading font-bold tabular-nums ${s.tone ? statTone[s.tone] : 'text-ink-strong'}`}
                         >
                           {area.id === 'workflows' && s.label === 'Waiting on you'
                             ? masked(String(tasks.length))
@@ -392,7 +392,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                       ))}
                     </ul>
                   ) : (
-                    <p className="px-5 py-4 text-[13px] text-ink-soft">
+                    <p className="px-5 py-4 text-ui-small text-ink-soft">
                       Nothing in {area.name} is waiting on you.
                     </p>
                   )}
@@ -407,13 +407,13 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                         <div className="flex flex-col gap-2">
                           <h2
                             id="overview-quality"
-                            className="text-[15px] font-extrabold text-ink-strong"
+                            className="text-body font-extrabold text-ink-strong"
                           >
                             Answer quality
                           </h2>
-                          <span className="text-[34px] leading-none font-semibold tracking-tight text-ink-strong tabular-nums">
+                          <span className="text-display-lg leading-none font-semibold tracking-tight text-ink-strong tabular-nums">
                             {masked(quality.feedback.helpfulAvg.toFixed(1))}
-                            {!hide && <span className="text-[17px]">%</span>}
+                            {!hide && <span className="text-section-heading">%</span>}
                           </span>
                         </div>
                         {/* The picture is of the card; its link and button are for the screen. */}
@@ -424,12 +424,12 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                               name="Answer quality"
                             />
                           )}
-                          <Link href={`${base}/insights`} className="text-[13px]">
+                          <Link href={`${base}/insights`} className="text-ui-small">
                             Insights ›
                           </Link>
                         </div>
                       </div>
-                      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-[18px] pt-2.5 text-[12.5px] font-bold">
+                      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-[18px] pt-2.5 text-ui-compact font-bold">
                         <span className="text-ink-soft">Rated helpful, last 30 days</span>
                         <span className="text-danger-fg">
                           Lowest {lowestDay}: {masked(`${lowest.toFixed(1)}%`)}
@@ -437,7 +437,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                       </div>
                       <div className="px-[18px] pt-3.5 pb-4">
                         {hide ? (
-                          <p className="py-16 text-center text-[13px] text-ink-soft">
+                          <p className="py-16 text-center text-ui-small text-ink-soft">
                             Numbers are hidden.
                           </p>
                         ) : (
@@ -459,11 +459,11 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     <section aria-labelledby="overview-welcome" className={`${card} p-[18px]`}>
                       <h2
                         id="overview-welcome"
-                        className="text-[15px] font-extrabold text-ink-strong"
+                        className="text-body font-extrabold text-ink-strong"
                       >
                         Answer quality
                       </h2>
-                      <p className="mt-2 text-[13px] text-ink-soft">
+                      <p className="mt-2 text-ui-small text-ink-soft">
                         {tenant.name} doesn’t have Insights. Ask your tenant admin to add it to see
                         how answers are rated.
                       </p>
@@ -474,7 +474,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     <div className="flex items-center justify-between gap-3 px-[18px] pt-4">
                       <h2
                         id="overview-sections"
-                        className="text-[15px] font-extrabold text-ink-strong"
+                        className="text-body font-extrabold text-ink-strong"
                       >
                         Sections
                       </h2>
@@ -499,7 +499,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                               >
                                 <Key>{areas.findIndex((x) => x.id === id) + 1}</Key>
                                 <Coin id={id} />
-                                <span className="min-w-0 flex-1 text-[13.5px] font-semibold">
+                                <span className="min-w-0 flex-1 text-ui font-semibold">
                                   {a.name}
                                   {a.alert && (
                                     <span
@@ -509,7 +509,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                                     />
                                   )}
                                 </span>
-                                <span className="text-[13.5px] font-bold whitespace-nowrap text-ink-strong tabular-nums">
+                                <span className="text-ui font-bold whitespace-nowrap text-ink-strong tabular-nums">
                                   {masked(
                                     id === 'chatconfig'
                                       ? String(chatSetup.configurations.length)
@@ -520,7 +520,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                                           : a.value,
                                   )}
                                   {!hide && (
-                                    <small className="ml-1 text-[11.5px] font-semibold text-ink-soft">
+                                    <small className="ml-1 text-xs font-semibold text-ink-soft">
                                       {a.unit}
                                     </small>
                                   )}
@@ -536,7 +536,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
 
                 <section aria-labelledby="overview-needs" className={`${card} overflow-hidden`}>
                   <div className="flex items-center justify-between gap-3 px-[18px] pt-4">
-                    <h2 id="overview-needs" className="text-[15px] font-extrabold text-ink-strong">
+                    <h2 id="overview-needs" className="text-body font-extrabold text-ink-strong">
                       Needs you
                     </h2>
                     <span className="text-xs text-ink-soft">
@@ -550,7 +550,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                       ))}
                     </ul>
                   ) : (
-                    <p className="px-[18px] py-4 text-[13px] text-ink-soft">
+                    <p className="px-[18px] py-4 text-ui-small text-ink-soft">
                       Nothing in {tenant.name} is waiting on you.
                     </p>
                   )}
@@ -586,7 +586,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                       variant="plain"
                       key={r.name}
                       href={hrefFor(base, AREAS[r.area].path)}
-                      className="grid min-h-12 grid-cols-[100px_minmax(0,2.4fr)_minmax(0,1.2fr)_130px] items-center gap-4 border-b border-line/60 text-[13.5px] text-ink transition hover:bg-tint/4 @max-[700px]:grid-cols-[minmax(0,1fr)_auto] @max-[700px]:py-2"
+                      className="grid min-h-12 grid-cols-[100px_minmax(0,2.4fr)_minmax(0,1.2fr)_130px] items-center gap-4 border-b border-line/60 text-ui text-ink transition hover:bg-tint/4 @max-[700px]:grid-cols-[minmax(0,1fr)_auto] @max-[700px]:py-2"
                     >
                       <span className="text-ink-soft @max-[700px]:hidden">{r.when}</span>
                       <span className="truncate font-bold text-ink-strong">{r.name}</span>
@@ -598,7 +598,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                   )}
                   empty={
                     rows.length === 0 && (
-                      <p className="py-4 text-[13px] text-ink-soft">Nothing recent here.</p>
+                      <p className="py-4 text-ui-small text-ink-soft">Nothing recent here.</p>
                     )
                   }
                 />
@@ -634,7 +634,7 @@ function NeedItem({
       <span className="text-sm font-extrabold text-ink-strong">{need.title}</span>
       <span className="flex items-center justify-between gap-2 text-xs text-ink-soft">
         {need.meta}
-        <Link href={href} className="text-[13px] whitespace-nowrap">
+        <Link href={href} className="text-ui-small whitespace-nowrap">
           {need.action} ›
         </Link>
       </span>

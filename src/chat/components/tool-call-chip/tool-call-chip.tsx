@@ -30,7 +30,7 @@ export function ToolCallChip({ tool, labels }: ToolCallChipProps) {
         onClick={() => expandable && setOpen((o) => !o)}
         aria-expanded={expandable ? open : undefined}
         className={`flex items-center gap-1.5 rounded-control border font-medium transition ${
-          compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-[13px]'
+          compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-small'
         } ${
           failed ? 'border-danger/30 bg-danger/8 text-danger-fg-soft' : 'border-line text-ink-soft'
         } ${expandable ? 'cursor-pointer hover:bg-tint/6' : 'cursor-default'}`}
@@ -60,7 +60,7 @@ export function ToolCallChip({ tool, labels }: ToolCallChipProps) {
       </button>
 
       {failed && tool.error && (
-        <p className={`mt-1 pl-1 text-danger-fg-soft/90 ${compact ? 'text-xs' : 'text-[13px]'}`}>
+        <p className={`mt-1 pl-1 text-danger-fg-soft/90 ${compact ? 'text-xs' : 'text-ui-small'}`}>
           {tool.error}
         </p>
       )}
@@ -79,11 +79,11 @@ function ToolPayload({ label, value }: { label: ReactNode; value: unknown }) {
   const compact = useUiSize() === 'compact'
   return (
     <div>
-      <span className={`font-medium text-ink-soft ${compact ? 'text-[11px]' : 'text-xs'}`}>
+      <span className={`font-medium text-ink-soft ${compact ? 'text-label' : 'text-xs'}`}>
         {label}
       </span>
       <pre
-        className={`overflow-x-auto font-mono whitespace-pre-wrap text-ink-soft ${compact ? 'text-[11px]' : 'text-xs'}`}
+        className={`overflow-x-auto font-mono whitespace-pre-wrap text-ink-soft ${compact ? 'text-label' : 'text-xs'}`}
       >
         {JSON.stringify(value, null, 2)}
       </pre>

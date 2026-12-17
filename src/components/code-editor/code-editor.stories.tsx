@@ -72,7 +72,7 @@ export const Languages: Story = {
           <>
             <span className="truncate">{codeSamples[lang].file}</span>
             {doc !== codeSamples[lang].text && (
-              <span className="shrink-0 text-[12px] font-normal text-ink-soft">· Edited</span>
+              <span className="shrink-0 text-xs font-normal text-ink-soft">· Edited</span>
             )}
           </>
         }
@@ -164,10 +164,10 @@ export const WizardGate: Story = {
         {step === 1 ? (
           <div className="flex flex-col gap-3">
             <div>
-              <div className="text-[13px] font-extrabold text-ink-strong">
+              <div className="text-ui-small font-extrabold text-ink-strong">
                 Step 1 of 2 · Configuration
               </div>
-              <div className="text-[12px] text-ink-soft">
+              <div className="text-xs text-ink-soft">
                 Correct the trailing comma, then try Next again.
               </div>
             </div>
@@ -202,8 +202,8 @@ export const WizardGate: Story = {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="text-[13px] font-extrabold text-ink-strong">Step 2 of 2 · Review</div>
-            <pre className="overflow-auto rounded-control bg-code-block p-3 text-[12px] text-ink">
+            <div className="text-ui-small font-extrabold text-ink-strong">Step 2 of 2 · Review</div>
+            <pre className="overflow-auto rounded-control bg-code-block p-3 text-xs text-ink">
               {code}
             </pre>
             <Button className="self-start" onClick={() => setStep(1)}>

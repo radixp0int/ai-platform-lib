@@ -61,7 +61,7 @@ export const SeveralSeries: Story = {
   },
   render: (args) => (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-wrap gap-4 text-[12.5px] text-ink">
+      <ul className="flex flex-wrap gap-4 text-ui-compact text-ink">
         {args.series.map((s) => (
           <li key={s.name} className="flex items-center gap-1.5">
             <LineKey dash={s.dash} />

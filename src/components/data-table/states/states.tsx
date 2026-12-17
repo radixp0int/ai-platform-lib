@@ -115,10 +115,8 @@ export function StateMessage({
           {icon}
         </IconTile>
       )}
-      <span className="text-[15.5px] font-extrabold text-ink-strong">{title}</span>
-      {body && (
-        <div className="max-w-[46ch] text-[13.5px] leading-relaxed text-ink-soft">{body}</div>
-      )}
+      <span className="text-body font-extrabold text-ink-strong">{title}</span>
+      {body && <div className="max-w-[46ch] text-ui leading-relaxed text-ink-soft">{body}</div>}
       {children}
       {actions && (
         <div className="mt-1 flex flex-wrap items-center justify-center gap-2">{actions}</div>

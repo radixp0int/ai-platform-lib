@@ -24,15 +24,15 @@ export function ProfileCard({
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span className="truncate text-sm font-bold text-ink-strong">{name}</span>
           {plan && (
-            <span className="inline-flex h-5 shrink-0 items-center rounded-[5px] bg-accent/10 px-1.5 text-[11px] font-bold text-accent-fg">
+            <span className="inline-flex h-5 shrink-0 items-center rounded-[5px] bg-accent/10 px-1.5 text-label font-bold text-accent-fg">
               {plan}
             </span>
           )}
         </div>
-        <div className="mt-1 truncate text-[12.5px] text-ink-soft">{email}</div>
+        <div className="mt-1 truncate text-ui-compact text-ink-soft">{email}</div>
       </div>
       {manageHref && (
-        <Link href={manageHref} className="shrink-0 text-[12.5px]">
+        <Link href={manageHref} className="shrink-0 text-ui-compact">
           {manageLabel} ›
         </Link>
       )}

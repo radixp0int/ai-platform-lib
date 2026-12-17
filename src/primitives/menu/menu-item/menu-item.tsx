@@ -28,7 +28,7 @@ export function MenuItem({
       )}
       <span className="min-w-0 flex-1">
         <span
-          className={`block text-[13px] font-semibold ${danger ? 'text-danger-fg' : 'text-ink-strong'}`}
+          className={`block text-ui-small font-semibold ${danger ? 'text-danger-fg' : 'text-ink-strong'}`}
         >
           {label}
         </span>

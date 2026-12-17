@@ -23,11 +23,11 @@ export function Recommendation({ rec }: RecommendationProps) {
           <KindIcon kind="agent" size={16} />
           <span className="text-xs text-ink-soft">{rec.from}</span>
         </div>
-        <p className="mt-3 text-[15px] leading-5 font-bold text-ink-strong">{rec.verdict}</p>
+        <p className="mt-3 text-body leading-5 font-bold text-ink-strong">{rec.verdict}</p>
         <div className="mt-3 grid grid-cols-3 gap-2.5 border-t border-line pt-3">
           {rec.figures.map(([k, v]) => (
             <div key={k} className="flex flex-col">
-              <span className="text-[11px] text-ink-soft">{k}</span>
+              <span className="text-label text-ink-soft">{k}</span>
               <span className="text-sm font-bold text-ink-strong tabular-nums">{v}</span>
             </div>
           ))}

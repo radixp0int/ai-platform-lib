@@ -57,7 +57,7 @@ export function DecisionForm({
             ? 'Add a note for the audit trail. Needed if you request changes.'
             : 'Add a note for the audit trail (optional)'
         }
-        className="w-full resize-none rounded-control border border-line bg-panel-solid px-3 py-2.5 text-[13px] text-ink-strong outline-none placeholder:text-ink-soft focus-visible:border-accent disabled:opacity-60"
+        className="w-full resize-none rounded-control border border-line bg-panel-solid px-3 py-2.5 text-ui-small text-ink-strong outline-none placeholder:text-ink-soft focus-visible:border-accent disabled:opacity-60"
       />
       {missing && (
         <p

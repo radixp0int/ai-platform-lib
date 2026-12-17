@@ -14,7 +14,7 @@ export const Sizes: Story = {
       {['size-5', 'size-6', 'size-7', 'size-[30px]', 'size-10', 'size-16'].map((size) => (
         <div key={size} className="flex flex-col items-center gap-2">
           <Orb className={`block ${size}`} />
-          <code className="text-[11px] text-ink-soft">{size}</code>
+          <code className="text-label text-ink-soft">{size}</code>
         </div>
       ))}
     </div>
@@ -26,7 +26,7 @@ export const BesideAName: Story = {
   render: () => (
     <div className="flex items-center gap-2.5">
       <Orb className="block size-6" />
-      <span className="text-[17px] font-bold tracking-tight text-ink-strong">Acme</span>
+      <span className="text-section-heading font-bold tracking-tight text-ink-strong">Acme</span>
     </div>
   ),
 }

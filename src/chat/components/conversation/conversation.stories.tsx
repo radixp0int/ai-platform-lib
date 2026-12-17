@@ -21,7 +21,7 @@ function Live({ responder, hint }: { responder: Responder; hint?: string }) {
   const chat = useChat(responder)
   return (
     <div className="flex h-[760px] flex-col">
-      {hint && <p className="mx-auto max-w-xl px-5 pt-3 text-center text-[13px]">{hint}</p>}
+      {hint && <p className="mx-auto max-w-xl px-5 pt-3 text-center text-ui-small">{hint}</p>}
       <Conversation
         greeting={<Greeting name="Joe" salutation="Good morning" />}
         disclaimer="AI can make mistakes. Verify important details."
@@ -170,7 +170,7 @@ export const Landing: Story = {
         landing: (composer) => (
           <>
             <div className="bg-brand-900 px-8 pt-16 pb-20 text-center text-white">
-              <h1 className="text-[34px] font-light">What should we work on?</h1>
+              <h1 className="text-display-lg font-light">What should we work on?</h1>
             </div>
             <div className="relative mx-auto -mt-11 max-w-[760px] px-8">{composer}</div>
           </>
@@ -310,7 +310,7 @@ function Reopens() {
         <button
           type="button"
           onClick={() => setLoading(true)}
-          className="rounded-control border border-line px-3 py-1 text-[13px]"
+          className="rounded-control border border-line px-3 py-1 text-ui-small"
         >
           Reopen
         </button>

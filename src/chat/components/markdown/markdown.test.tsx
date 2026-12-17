@@ -73,7 +73,7 @@ describe('Markdown blocks', () => {
       </UiSizeProvider>,
     )
     expect(container.querySelector('pre')).toHaveClass('text-xs')
-    expect(container.querySelector('table')).toHaveClass('text-[13px]')
+    expect(container.querySelector('table')).toHaveClass('text-ui-small')
   })
 
   it('opens an ordinary link in a new tab', () => {

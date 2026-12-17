@@ -135,7 +135,7 @@ export function QueueRow({
               cancel()
             }
           }}
-          className="w-full resize-none bg-transparent text-[13px] leading-snug text-ink-strong outline-none"
+          className="w-full resize-none bg-transparent text-ui-small leading-snug text-ink-strong outline-none"
         />
         <div className="mt-1.5 flex items-center gap-2">
           <span className="flex-1 text-label text-ink-soft">
@@ -146,14 +146,14 @@ export function QueueRow({
           <button
             type="button"
             onClick={cancel}
-            className="rounded-control px-2 py-1 text-[11px] font-semibold text-ink-soft transition hover:bg-tint/8 hover:text-ink-strong"
+            className="rounded-control px-2 py-1 text-label font-semibold text-ink-soft transition hover:bg-tint/8 hover:text-ink-strong"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={commit}
-            className="rounded-control bg-brand-solid px-2.5 py-1 text-[11px] font-bold text-on-brand-solid transition hover:brightness-95"
+            className="rounded-control bg-brand-solid px-2.5 py-1 text-label font-bold text-on-brand-solid transition hover:brightness-95"
           >
             Save
           </button>
@@ -235,7 +235,7 @@ export function QueueRow({
           {item.text}
         </p>
         {expanded && (
-          <span className="mt-0.5 block text-[10px] font-bold tracking-wider text-marker uppercase">
+          <span className="mt-0.5 block text-2xs font-bold tracking-wider text-marker uppercase">
             {planning
               ? 'Runs first when you start the queue'
               : held
@@ -467,11 +467,11 @@ function MenuItem({
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-medium">{label}</span>
-        {detail && <span className="block text-[11px] leading-tight text-ink-soft">{detail}</span>}
+        <span className="block text-ui-small font-medium">{label}</span>
+        {detail && <span className="block text-label leading-tight text-ink-soft">{detail}</span>}
       </span>
       {hint && (
-        <span className="shrink-0 text-[11px] font-bold whitespace-nowrap text-ink-soft">
+        <span className="shrink-0 text-label font-bold whitespace-nowrap text-ink-soft">
           {hint}
         </span>
       )}

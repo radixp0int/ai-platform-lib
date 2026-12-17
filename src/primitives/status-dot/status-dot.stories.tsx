@@ -20,7 +20,7 @@ export const Default: Story = {
 /** The dot is decoration: the word beside it carries the meaning. */
 export const WithLabels: Story = {
   render: () => (
-    <ul className="flex flex-col gap-2 text-[13px] text-ink">
+    <ul className="flex flex-col gap-2 text-ui-small text-ink">
       <li className="flex items-center gap-2">
         <StatusDot size={7} className="bg-accent" /> Running
       </li>

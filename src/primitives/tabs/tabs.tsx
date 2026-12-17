@@ -190,7 +190,7 @@ export function TabsTrigger({
   const base =
     variant === 'unstyled'
       ? 'shrink-0 disabled:pointer-events-none disabled:opacity-35'
-      : `inline-flex shrink-0 items-center gap-2 text-[13.5px] whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-35 ${selected ? 'font-extrabold' : 'font-semibold'} ${skin}`
+      : `inline-flex shrink-0 items-center gap-2 text-ui whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-35 ${selected ? 'font-extrabold' : 'font-semibold'} ${skin}`
 
   return (
     <button
@@ -228,7 +228,7 @@ export function TabsTrigger({
       <Label>{children}</Label>
       {count != null && (
         <span
-          className={`inline-grid h-[18px] min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-extrabold tabular-nums transition-colors ${
+          className={`inline-grid h-[18px] min-w-5 place-items-center rounded-full px-1.5 text-label font-extrabold tabular-nums transition-colors ${
             selected ? 'bg-chip text-chip-fg' : 'bg-tint/6 text-ink-soft'
           }`}
         >

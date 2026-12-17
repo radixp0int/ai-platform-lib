@@ -4,20 +4,20 @@ import type { StatTileChange, StatTileProps } from './types'
 const looks = {
   bare: {
     tile: '',
-    value: 'text-[28px] leading-tight font-normal text-ink-strong tabular-nums',
+    value: 'text-page-heading leading-tight font-normal text-ink-strong tabular-nums',
     label: 'mt-1 text-sm text-ink-soft',
   },
   large: {
     tile: 'flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-panel-solid px-[18px] py-4',
     value:
-      'text-[30px] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-strong tabular-nums',
-    label: 'text-[12.5px] font-bold text-ink-soft',
+      'text-display-md leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-strong tabular-nums',
+    label: 'text-ui-compact font-bold text-ink-soft',
   },
   small: {
     tile: 'flex min-w-0 flex-col gap-1.5 rounded-xl border border-line bg-panel-solid px-4 py-3.5',
     value:
-      'text-[22px] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-strong tabular-nums',
-    label: 'text-[12.5px] font-bold text-ink-soft',
+      'text-display-xs leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-strong tabular-nums',
+    label: 'text-ui-compact font-bold text-ink-soft',
   },
 }
 
@@ -43,7 +43,7 @@ export function StatTile({
     <span className={valueClassName ?? look.value}>
       {value}
       {unit != null && (
-        <small className="ml-1 text-[15px] font-bold tracking-normal text-ink-soft">{unit}</small>
+        <small className="ml-1 text-body font-bold tracking-normal text-ink-soft">{unit}</small>
       )}
     </span>
   )

@@ -53,8 +53,8 @@ const LOOK = {
   band: {
     root: `relative grid h-[52px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 border-y border-white/8 pr-3 text-white @max-[1040px]:grid-cols-[minmax(0,1fr)_auto_auto] ${glassBand}`,
     soft: 'text-brand-300',
-    title: 'text-[14.5px] text-white',
-    pill: 'ml-1.5 h-6 px-2.5 text-[11.5px] text-white',
+    title: 'text-sm text-white',
+    pill: 'ml-1.5 h-6 px-2.5 text-xs text-white',
     pillTone: {
       needs: 'bg-notify/25',
       failed: 'bg-danger-solid/30',
@@ -93,7 +93,7 @@ export function RunTopBar({
   const button = (pressed = false) => `${look.button} ${pressed ? look.pressed : ''}`
 
   /* First to go when the column gets tight — the page title says it anyway. */
-  const crumb = `shrink-0 text-[13px] ${look.soft} ${band ? '@max-[640px]:hidden' : '@max-[880px]:hidden'}`
+  const crumb = `shrink-0 text-ui-small ${look.soft} ${band ? '@max-[640px]:hidden' : '@max-[880px]:hidden'}`
   const pill = status?.tone ?? 'needs'
 
   const trail = (

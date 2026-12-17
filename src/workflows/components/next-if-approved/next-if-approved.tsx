@@ -24,7 +24,7 @@ export function NextIfApproved({ steps }: NextIfApprovedProps) {
         {steps.map((s) => (
           <div key={s.id} className="flex items-center gap-2.5">
             <span className="size-[7px] shrink-0 rounded-full bg-ink-soft/40" aria-hidden />
-            <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{s.title}</span>
+            <span className="min-w-0 flex-1 truncate text-ui-small text-ink">{s.title}</span>
             <span className="shrink-0 text-xs text-ink-soft">{s.meta}</span>
           </div>
         ))}

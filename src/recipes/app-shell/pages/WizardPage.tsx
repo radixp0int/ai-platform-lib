@@ -42,7 +42,7 @@ export function WizardPage() {
 
           {step === 0 ? (
             <>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+              <p className="mt-2 text-body leading-relaxed text-ink-soft">
                 Choose what to add. Sources stay inside {tenant.name}; other tenants never see them.
               </p>
               <div className="mt-6 flex flex-col gap-3">
@@ -65,7 +65,7 @@ export function WizardPage() {
                   description="Add files from your computer."
                 />
               </div>
-              <label className="mt-6 flex flex-col gap-1.5 text-[13px] font-semibold text-ink">
+              <label className="mt-6 flex flex-col gap-1.5 text-ui-small font-semibold text-ink">
                 Source name
                 <TextInput
                   value={name}
@@ -75,7 +75,7 @@ export function WizardPage() {
               </label>
             </>
           ) : (
-            <p className="mt-4 rounded-xl border border-dashed border-line px-5 py-6 text-[15px] leading-relaxed text-ink">
+            <p className="mt-4 rounded-xl border border-dashed border-line px-5 py-6 text-body leading-relaxed text-ink">
               This step has not been designed yet. It is here so the flow has its real length.
             </p>
           )}

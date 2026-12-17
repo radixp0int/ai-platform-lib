@@ -49,7 +49,7 @@ export const FromTheProvider: Story = {
         <AssistantAvatarProvider key={kind} value={kind}>
           <div className="flex flex-col items-center gap-2">
             <AssistantAvatar size={48} />
-            <code className="text-[11px] text-ink-soft">{kind}</code>
+            <code className="text-label text-ink-soft">{kind}</code>
           </div>
         </AssistantAvatarProvider>
       ))}
@@ -66,7 +66,7 @@ export const Sizes: Story = {
           {[24, 28, 30, 48].map((size) => (
             <div key={size} className="flex flex-col items-center gap-2">
               <AssistantAvatar size={size} kind={kind} />
-              <code className="text-[11px] text-ink-soft">{size}</code>
+              <code className="text-label text-ink-soft">{size}</code>
             </div>
           ))}
         </div>

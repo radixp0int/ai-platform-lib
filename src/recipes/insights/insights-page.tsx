@@ -170,12 +170,14 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
               </IconTile>
               <div className="flex flex-col">
                 <h2 className="text-lg font-extrabold text-white">Overview</h2>
-                <p className="text-[12.5px] text-brand-200">Every section at a glance, {w.short}</p>
+                <p className="text-ui-compact text-brand-200">
+                  Every section at a glance, {w.short}
+                </p>
               </div>
             </div>
             <nav
               aria-label="Sections on this page"
-              className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-[13px] font-bold"
+              className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-ui-small font-bold"
             >
               {(
                 [
@@ -191,7 +193,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
                   className="inline-flex items-center gap-1.5 text-brand-100 hover:text-white hover:underline hover:underline-offset-3"
                 >
                   {id === SECTION.errors && (
-                    <span className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-white/14 px-1.5 text-[11px] font-extrabold text-white">
+                    <span className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-white/14 px-1.5 text-label font-extrabold text-white">
                       {errors.total}
                     </span>
                   )}
@@ -334,7 +336,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
         description="How closely answers stick to the sources, scored on a sample by a second model"
         actions={
           <>
-            <Link href={`${base}/evaluations`} className="text-[13px]">
+            <Link href={`${base}/evaluations`} className="text-ui-small">
               Open Evaluations Manager ›
             </Link>
             <ExportButton what="evaluation scores" />
@@ -455,7 +457,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             download="Low-scoring answers by source"
             description="Groundedness under 80%"
             footer={
-              <p className="text-[12.5px] text-ink-soft">
+              <p className="text-ui-compact text-ink-soft">
                 One answer in ten is graded. A second model splits each answer into claims and
                 checks every claim against the passages retrieved for it.
               </p>
@@ -469,7 +471,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
                 ['Retrieval hit rate', `${evaluation.hitRate.toFixed(1)}%`],
               ].map(([label, value]) => (
                 <div key={label} className="flex flex-col gap-1">
-                  <dt className="text-[12.5px] font-bold text-ink-soft">{label}</dt>
+                  <dt className="text-ui-compact font-bold text-ink-soft">{label}</dt>
                   <dd className="text-2xl font-semibold text-ink-strong tabular-nums">{value}</dd>
                 </div>
               ))}
@@ -577,7 +579,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
                 { label: 'Not rated', value: feedback.unrated, tone: 'rest' },
               ]}
             />
-            <p className="text-[12.5px] text-ink-soft">
+            <p className="text-ui-compact text-ink-soft">
               {Math.round((feedback.up / Math.max(1, feedback.up + feedback.down)) * 100)}% of rated
               answers were helpful.
             </p>
@@ -659,14 +661,14 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
                       )}
                     </IconTile>
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <p className="text-[13.5px] text-ink">“{c.text}”</p>
+                      <p className="text-ui text-ink">“{c.text}”</p>
                       <span className="text-xs text-ink-soft">{c.meta}</span>
                     </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[12.5px] text-ink-soft">
+              <p className="text-ui-compact text-ink-soft">
                 No comments match.{' '}
                 <button
                   type="button"
@@ -693,7 +695,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
         description="Answers that went wrong, caught by checks or reported by people"
         actions={
           <>
-            <Link href={`${base}/audit`} className="text-[13px]">
+            <Link href={`${base}/audit`} className="text-ui-small">
               Review queue ›
             </Link>
             <ExportButton what="errors in responses" />
@@ -760,7 +762,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             }
           />
         </div>
-        <p className="-mt-1 text-[12.5px] text-ink-soft">{errorPeriod}.</p>
+        <p className="-mt-1 text-ui-compact text-ink-soft">{errorPeriod}.</p>
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-stretch gap-4 @max-[900px]:grid-cols-1">
           <Card
             headingLevel={3}
@@ -798,10 +800,10 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
                     </>
                   )}
                 />
-                <table className="w-full border-collapse text-[13px]">
+                <table className="w-full border-collapse text-ui-small">
                   <caption className="sr-only">Errors by type</caption>
                   <thead>
-                    <tr className="border-b border-line text-[10.5px] font-extrabold tracking-[0.07em] whitespace-nowrap text-ink-soft uppercase">
+                    <tr className="border-b border-line text-label-small font-extrabold tracking-[0.07em] whitespace-nowrap text-ink-soft uppercase">
                       <th className="px-2 py-2 text-left">Type</th>
                       <th className="px-2 py-2 text-right">Answers</th>
                       <th className="px-2 py-2 text-right">{vs}</th>
@@ -913,13 +915,13 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
                 </dd>
               </div>
             </dl>
-            <h3 className="text-[13.5px] font-extrabold text-ink-strong">Examples</h3>
+            <h3 className="text-ui font-extrabold text-ink-strong">Examples</h3>
             <ul className="flex flex-col">
               {ERROR_EXAMPLES[drawn.id].map((x) => (
                 <li key={x.question} className="flex flex-col gap-1 border-t border-line py-3">
-                  <p className="text-[13.5px] font-bold text-ink-strong">{x.question}</p>
-                  <p className="text-[13px] text-ink">“{x.answer}”</p>
-                  <p className="text-[12.5px] text-ink-soft">{x.why}</p>
+                  <p className="text-ui font-bold text-ink-strong">{x.question}</p>
+                  <p className="text-ui-small text-ink">“{x.answer}”</p>
+                  <p className="text-ui-compact text-ink-soft">{x.why}</p>
                   <span className="text-xs text-ink-soft">{x.source}</span>
                 </li>
               ))}
@@ -979,7 +981,7 @@ function SuiteList({ open, onToggle }: { open: number | null; onToggle: (i: numb
     <div className="flex flex-col">
       <div
         aria-hidden="true"
-        className={`${cols} border-b border-line px-2.5 py-2 text-[10.5px] font-extrabold tracking-[0.07em] text-ink-soft uppercase`}
+        className={`${cols} border-b border-line px-2.5 py-2 text-label-small font-extrabold tracking-[0.07em] text-ink-soft uppercase`}
       >
         <span>Suite</span>
         <span className="text-right">Cases</span>
@@ -997,12 +999,12 @@ function SuiteList({ open, onToggle }: { open: number | null; onToggle: (i: numb
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => onToggle(i)}
-                className={`${cols} w-full px-2.5 py-2.5 text-left text-[13px] text-ink transition hover:bg-tint/5 ${isOpen ? 'bg-tint/5' : ''}`}
+                className={`${cols} w-full px-2.5 py-2.5 text-left text-ui-small text-ink transition hover:bg-tint/5 ${isOpen ? 'bg-tint/5' : ''}`}
               >
                 <span className="flex min-w-0 flex-col">
                   <b className="font-bold text-ink-strong">{s.name}</b>
                   {below && (
-                    <span className="text-[11.5px] font-bold text-danger-fg">
+                    <span className="text-xs font-bold text-danger-fg">
                       Below the {SUITE_TARGET}% target
                     </span>
                   )}
@@ -1040,7 +1042,7 @@ function SuiteList({ open, onToggle }: { open: number | null; onToggle: (i: numb
               {isOpen && (
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-6 px-2.5 pt-2 pb-4 @max-[700px]:grid-cols-1">
                   <div className="flex flex-col gap-2">
-                    <span className="text-[12.5px] font-bold text-ink-soft">Last six runs</span>
+                    <span className="text-ui-compact font-bold text-ink-soft">Last six runs</span>
                     <div
                       role="img"
                       aria-label={`Pass rate in the last six runs: ${s.runs.map((r) => `${r.date} ${r.passing}%`).join(', ')}`}
@@ -1069,8 +1071,8 @@ function SuiteList({ open, onToggle }: { open: number | null; onToggle: (i: numb
                   </div>
                   <div className="flex min-w-0 flex-col gap-1.5">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-[12.5px] font-bold text-ink-soft">Failing cases</span>
-                      <span className="text-[12.5px] text-ink-soft">
+                      <span className="text-ui-compact font-bold text-ink-soft">Failing cases</span>
+                      <span className="text-ui-compact text-ink-soft">
                         {Math.round((s.cases * (100 - s.passing)) / 100)} in the last run
                       </span>
                     </div>
@@ -1080,8 +1082,8 @@ function SuiteList({ open, onToggle }: { open: number | null; onToggle: (i: numb
                           key={c.question}
                           className="flex flex-col gap-0.5 border-t border-line py-2"
                         >
-                          <p className="text-[13px] font-bold text-ink-strong">{c.question}</p>
-                          <span className="text-[12.5px] text-ink-soft">{c.why}</span>
+                          <p className="text-ui-small font-bold text-ink-strong">{c.question}</p>
+                          <span className="text-ui-compact text-ink-soft">{c.why}</span>
                           <Pill tone="neutral" size="sm" className="self-start">
                             {c.kind}
                           </Pill>

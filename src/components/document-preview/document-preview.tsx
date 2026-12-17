@@ -202,8 +202,10 @@ function Failed({
         </svg>
       </span>
       <div>
-        <p className="text-[15px] font-semibold text-ink-strong">{labels.failedTitle}</p>
-        <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{labels.failedBody(!!url)}</p>
+        <p className="text-body font-semibold text-ink-strong">{labels.failedTitle}</p>
+        <p className="mt-1 text-ui-small leading-relaxed text-ink-soft">
+          {labels.failedBody(!!url)}
+        </p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         {url && (
@@ -211,7 +213,7 @@ function Failed({
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-9 items-center rounded-control bg-brand-solid px-3.5 text-[13px] font-semibold text-on-brand-solid transition hover:brightness-95"
+            className="inline-flex min-h-9 items-center rounded-control bg-brand-solid px-3.5 text-ui-small font-semibold text-on-brand-solid transition hover:brightness-95"
           >
             {labels.openOriginal}
           </a>
@@ -219,7 +221,7 @@ function Failed({
         <button
           type="button"
           onClick={retry}
-          className="min-h-9 rounded-control border border-line bg-panel-solid px-3.5 text-[13px] font-semibold text-ink-strong transition hover:bg-tint/6"
+          className="min-h-9 rounded-control border border-line bg-panel-solid px-3.5 text-ui-small font-semibold text-ink-strong transition hover:bg-tint/6"
         >
           {labels.retry}
         </button>

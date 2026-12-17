@@ -45,7 +45,7 @@ function Stat({ stat, first }: { stat: PageBandStat; first: boolean }) {
   const body = (
     <>
       <span className="text-xs font-semibold text-brand-200">{stat.label}</span>
-      <span className="text-[26px] leading-none font-semibold tracking-tight text-white">
+      <span className="text-display-sm leading-none font-semibold tracking-tight text-white">
         {stat.value}
       </span>
       {stat.note && <span className="text-xs text-brand-100">{stat.note}</span>}
@@ -141,12 +141,12 @@ export function PageBand({
             >
               {!centred && trail}
               <h1
-                className={`leading-tight font-light tracking-tight ${centred ? 'text-[34px] text-balance max-md:text-[28px]' : 'text-[28px]'}`}
+                className={`leading-tight font-light tracking-tight ${centred ? 'text-display-lg text-balance max-md:text-page-heading' : 'text-page-heading'}`}
               >
                 {title}
               </h1>
               {(description || details) && (
-                <p className="text-[13.5px] text-brand-100">
+                <p className="text-ui text-brand-100">
                   {description}
                   {description && details && ' '}
                   {details && (
@@ -179,8 +179,8 @@ export function PageBand({
                 >
                   {facts.map((fact) => (
                     <div key={fact.label} className="flex flex-col gap-0.5">
-                      <dt className="text-[12.5px] text-brand-200">{fact.label}</dt>
-                      <dd className="m-0 text-[13.5px] font-bold text-white">{fact.value}</dd>
+                      <dt className="text-ui-compact text-brand-200">{fact.label}</dt>
+                      <dd className="m-0 text-ui font-bold text-white">{fact.value}</dd>
                     </div>
                   ))}
                 </dl>

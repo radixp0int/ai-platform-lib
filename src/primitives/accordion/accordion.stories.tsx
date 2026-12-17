@@ -65,7 +65,7 @@ const INBOXES = [
 function Body({ heading, children }: { heading: string; children: ReactNode }) {
   return (
     <>
-      <p className="mb-1.5 text-[14px] font-extrabold text-ink-strong">{heading}</p>
+      <p className="mb-1.5 text-sm font-extrabold text-ink-strong">{heading}</p>
       <p className="max-w-[60ch]">{children}</p>
     </>
   )
@@ -180,7 +180,7 @@ export const Controlled: Story = {
           <Button size="sm" onClick={() => setOpen([])} disabled={open.length === 0}>
             Collapse all
           </Button>
-          <span className="text-[12px] text-ink-soft" aria-live="polite">
+          <span className="text-xs text-ink-soft" aria-live="polite">
             {open.length} of {all.length} open
           </span>
         </div>
@@ -373,7 +373,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
             </AccordionTrigger>
             <AccordionContent className="flex flex-col gap-5">
               <fieldset className="grid gap-2.5 sm:grid-cols-3">
-                <legend className="mb-2 text-[12.5px] font-bold text-ink-strong">
+                <legend className="mb-2 text-ui-compact font-bold text-ink-strong">
                   Default role for new members
                 </legend>
                 {ROLES.map((r) => (
@@ -438,9 +438,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
                     <li key={inbox.value} className="flex items-center gap-3 py-3 first:pt-0">
                       <MailIcon width={18} height={18} className="shrink-0 text-ink-soft" />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-[13.5px] font-bold text-ink-strong">
-                          {inbox.title}
-                        </span>
+                        <span className="text-ui font-bold text-ink-strong">{inbox.title}</span>
                         <span className="text-xs">{inbox.address}</span>
                       </span>
                       <Pill size="sm" tone={on ? 'green' : 'neutral'}>
@@ -474,7 +472,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
               Review and create
             </AccordionTrigger>
             <AccordionContent>
-              <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13.5px]">
+              <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-ui">
                 {[
                   ['Workspace', 'Alder & Finch Operations'],
                   ['Region', 'US East (Virginia)'],
@@ -499,7 +497,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
 
       <aside className="flex flex-col gap-4 lg:pt-[4.75rem]" aria-label="Workspace summary">
         <Card title="Alder & Finch Operations">
-          <dl className="flex flex-col gap-2.5 text-[13px]">
+          <dl className="flex flex-col gap-2.5 text-ui-small">
             {[
               ['Region', 'US East'],
               ['Default role', roleName],

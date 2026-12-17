@@ -114,11 +114,11 @@ export function ExportMenu({
               ).map(([value, label, count]) => (
                 <label
                   key={value}
-                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-[13px] text-ink hover:bg-tint/5"
+                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-ui-small text-ink hover:bg-tint/5"
                 >
                   <RadioGroupItem value={value} />
                   <span className="grow">{label}</span>
-                  <span className="text-[12px] text-ink-soft tabular-nums">
+                  <span className="text-xs text-ink-soft tabular-nums">
                     {count.toLocaleString()}
                   </span>
                 </label>
@@ -133,7 +133,7 @@ export function ExportMenu({
               label={f.label}
               hint={f.hint}
               icon={
-                <span className="inline-grid size-7 place-items-center rounded-control bg-chip text-[10px] font-extrabold text-chip-fg">
+                <span className="inline-grid size-7 place-items-center rounded-control bg-chip text-2xs font-extrabold text-chip-fg">
                   {f.id === 'json' ? '{ }' : f.label.slice(0, 4).toUpperCase()}
                 </span>
               }

@@ -1,9 +1,9 @@
 import type { SectionLabelProps } from './types'
 
 const SIZE = {
-  md: 'text-[11px] font-bold tracking-[0.14em]',
-  sm: 'text-[10.5px] font-extrabold tracking-[0.08em]',
-  xs: 'text-[10px] font-semibold tracking-[0.12em]',
+  md: 'text-label font-bold tracking-[0.14em]',
+  sm: 'text-label-small font-extrabold tracking-[0.08em]',
+  xs: 'text-2xs font-semibold tracking-[0.12em]',
 }
 
 const TONE = { soft: 'text-ink-soft', caution: 'text-caution', inherit: '' }

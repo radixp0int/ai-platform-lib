@@ -22,13 +22,13 @@ export function TraceSequence({ calls, duration, className = '' }: TraceSequence
             <span className="text-ink-soft tabular-nums">{formatOffset(call.startedAt)}</span>
             <span className="flex">
               <span
-                className={`rounded-check px-1.5 py-0.5 text-[11px] leading-4 font-bold uppercase ${kind.tag}`}
+                className={`rounded-check px-1.5 py-0.5 text-label leading-4 font-bold uppercase ${kind.tag}`}
               >
                 {kind.word}
               </span>
             </span>
             <span
-              className={`text-[13px] break-words text-ink-strong sm:truncate ${
+              className={`text-ui-small break-words text-ink-strong sm:truncate ${
                 call.kind === 'tool' ? 'font-mono' : ''
               }`}
             >

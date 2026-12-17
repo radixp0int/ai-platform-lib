@@ -30,8 +30,8 @@ export const Corner: Story = {
   render: (args) => (
     <div className={`relative h-56 px-8 pt-8 text-white ${glassBand}`}>
       <GlassDots {...args} />
-      <h2 className="text-[28px] leading-tight font-light tracking-tight">Insights</h2>
-      <p className="mt-1.5 text-[13.5px] text-brand-100">The band is only a gradient at rest.</p>
+      <h2 className="text-page-heading leading-tight font-light tracking-tight">Insights</h2>
+      <p className="mt-1.5 text-ui text-brand-100">The band is only a gradient at rest.</p>
     </div>
   ),
 }
@@ -49,8 +49,8 @@ export const Pool: Story = {
       className={`relative h-56 px-8 pt-8 text-white ${glassBand}`}
     >
       <GlassDots {...args} />
-      <h2 className="text-[28px] leading-tight font-light tracking-tight">Insights</h2>
-      <p className="mt-1.5 text-[13.5px] text-brand-100">The pool sits at 68% across, 45% down.</p>
+      <h2 className="text-page-heading leading-tight font-light tracking-tight">Insights</h2>
+      <p className="mt-1.5 text-ui text-brand-100">The pool sits at 68% across, 45% down.</p>
     </div>
   ),
 }
@@ -70,8 +70,8 @@ function FollowingBand() {
     >
       <header ref={bandRef} className={`relative h-56 px-8 pt-8 text-white ${glassBand}`}>
         <GlassDots reveal="pool" />
-        <h2 className="text-[28px] leading-tight font-light tracking-tight">Insights</h2>
-        <p className="mt-1.5 text-[13.5px] text-brand-100">Move the pointer over the band.</p>
+        <h2 className="text-page-heading leading-tight font-light tracking-tight">Insights</h2>
+        <p className="mt-1.5 text-ui text-brand-100">Move the pointer over the band.</p>
       </header>
     </div>
   )
@@ -97,13 +97,13 @@ export const SmallRectangles: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-6 bg-canvas p-8">
       <span
-        className={`relative grid h-[62px] w-[92px] place-items-center rounded-[10px] text-[12.5px] font-extrabold text-white ${glassBlue}`}
+        className={`relative grid h-[62px] w-[92px] place-items-center rounded-[10px] text-ui-compact font-extrabold text-white ${glassBlue}`}
       >
         <GlassDots {...args} className="dark:hidden" />
         Overview
       </span>
       <span
-        className={`relative inline-flex h-10 items-center rounded-control px-4 text-[13px] font-bold text-white ${glassBlue}`}
+        className={`relative inline-flex h-10 items-center rounded-control px-4 text-ui-small font-bold text-white ${glassBlue}`}
       >
         <GlassDots {...args} className="dark:hidden" />
         New chat

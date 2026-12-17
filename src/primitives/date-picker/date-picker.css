@@ -3,7 +3,7 @@
   width: 100%;
   font-family: var(--font-brand);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--font-ui-small);
 }
 .ui-date-picker .react-datepicker__month-container {
   width: 100%;

@@ -208,7 +208,7 @@ export function WorkflowRunPage({
               <Skeleton className="h-1.5 w-[30rem] max-w-full !bg-white/10" />
             </div>
           ) : (
-            <h1 className="mt-2 text-[22px] font-light">Run unavailable</h1>
+            <h1 className="mt-2 text-display-xs font-light">Run unavailable</h1>
           )}
         </header>
         {state === 'loading' ? (
@@ -411,7 +411,7 @@ export function WorkflowRunPage({
       className="!border-0 !bg-transparent !shadow-none"
     />
   ) : (
-    <EmptyState className="grid h-full place-items-center p-8 text-center text-[13px] text-ink-soft">
+    <EmptyState className="grid h-full place-items-center p-8 text-center text-ui-small text-ink-soft">
       Pick a step to see what it did.
     </EmptyState>
   )
@@ -478,7 +478,7 @@ export function WorkflowRunPage({
           Details
           {/* Over the canvas the toggle says how much waits in the other view. */}
           {view === 'canvas' && toLook > 0 && (
-            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-notify px-1 text-[10px] text-white">
+            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-notify px-1 text-2xs text-white">
               <span aria-hidden>{toLook}</span>
               <span className="sr-only">, {toLook} to look at</span>
             </span>
@@ -530,7 +530,7 @@ export function WorkflowRunPage({
             value={view}
             onValueChange={(next) => setView(next as RunView)}
             options={viewOptions}
-            className="[&_button]:!h-[26px] [&_button]:!px-2.5 [&_button]:!text-[12.5px]"
+            className="[&_button]:!h-[26px] [&_button]:!px-2.5 [&_button]:!text-ui-compact"
           />
         }
         detailsOpen={inspect}
@@ -887,7 +887,7 @@ export function WorkflowRunPage({
         <div className="grid flex-1 place-items-center p-6">
           <EmptyState className="flex max-w-md flex-col items-center gap-2 rounded-surface border border-dashed border-line px-8 py-10 text-center">
             <h2 className="text-base font-bold text-ink-strong">No steps yet</h2>
-            <p className="text-[13px] leading-relaxed text-ink-soft">
+            <p className="text-ui-small leading-relaxed text-ink-soft">
               The run’s steps show here as they begin.
             </p>
           </EmptyState>
@@ -902,7 +902,7 @@ export function WorkflowRunPage({
                 type="button"
                 aria-label="Back to the steps"
                 onClick={() => setPushed(false)}
-                className="inline-flex items-center gap-1 self-start rounded-control px-2 py-1 text-[13px] font-bold text-brand-fg hover:bg-tint/5"
+                className="inline-flex items-center gap-1 self-start rounded-control px-2 py-1 text-ui-small font-bold text-brand-fg hover:bg-tint/5"
               >
                 <ChevronLeftIcon width={14} height={14} />
                 {selectedStage?.name} · {stepsInStage.length} step

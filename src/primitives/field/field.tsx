@@ -28,7 +28,7 @@ export function FieldLabel({ className = '', ...rest }: FieldLabelProps) {
   return (
     <label
       className={join(
-        'w-fit text-[12.5px] font-bold text-ink-strong',
+        'w-fit text-ui-compact font-bold text-ink-strong',
         'group-data-[invalid=true]/field:text-danger-fg',
         'group-data-[disabled=true]/field:cursor-not-allowed',
         className,
@@ -39,7 +39,7 @@ export function FieldLabel({ className = '', ...rest }: FieldLabelProps) {
 }
 
 export function FieldDescription({ className = '', ...rest }: FieldDescriptionProps) {
-  return <p className={join('text-[11.5px] leading-relaxed text-ink-soft', className)} {...rest} />
+  return <p className={join('text-xs leading-relaxed text-ink-soft', className)} {...rest} />
 }
 
 export function FieldError({ className = '', ...rest }: FieldErrorProps) {
@@ -47,7 +47,7 @@ export function FieldError({ className = '', ...rest }: FieldErrorProps) {
     <p
       role="alert"
       aria-live="polite"
-      className={join('text-[11.5px] font-medium leading-relaxed text-danger-fg', className)}
+      className={join('text-xs font-medium leading-relaxed text-danger-fg', className)}
       {...rest}
     />
   )
@@ -73,7 +73,7 @@ export function FieldSet({ className = '', ...rest }: FieldSetProps) {
 export function FieldLegend({ className = '', ...rest }: FieldLegendProps) {
   return (
     <legend
-      className={join('mb-1 text-[13px] font-extrabold text-ink-strong', className)}
+      className={join('mb-1 text-ui-small font-extrabold text-ink-strong', className)}
       {...rest}
     />
   )

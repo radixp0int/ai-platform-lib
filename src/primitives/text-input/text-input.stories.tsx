@@ -93,7 +93,7 @@ export const PrefixAndSuffix: Story = {
         </span>
       }
       suffix={
-        <kbd className="shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-[11px] font-bold text-ink-soft">
+        <kbd className="shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-label font-bold text-ink-soft">
           ⌘K
         </kbd>
       }

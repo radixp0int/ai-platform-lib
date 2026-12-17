@@ -38,7 +38,7 @@ export function SuggestionList({
     >
       <p
         id={`${id}-label`}
-        className="px-2.5 pt-1 pb-1 text-[10.5px] font-bold tracking-wider text-ink-soft uppercase"
+        className="px-2.5 pt-1 pb-1 text-label-small font-bold tracking-wider text-ink-soft uppercase"
       >
         {label}
       </p>
@@ -63,18 +63,18 @@ export function SuggestionList({
               className={`shrink-0 ${i === active ? 'text-accent' : 'text-ink-soft'}`}
             />
             <span
-              className={`min-w-0 flex-1 truncate text-ink ${compact ? 'text-[12.5px]' : 'text-[13px]'}`}
+              className={`min-w-0 flex-1 truncate text-ink ${compact ? 'text-ui-compact' : 'text-ui-small'}`}
             >
               {highlight(s.text, query)}
             </span>
             {s.reason && !compact && (
-              <span className="shrink-0 text-[11px] text-ink-soft">{s.reason}</span>
+              <span className="shrink-0 text-label text-ink-soft">{s.reason}</span>
             )}
           </li>
         ))}
       </ul>
       {!compact && (
-        <p className="flex items-center gap-3 px-2.5 pt-1.5 pb-0.5 text-[11px] text-ink-soft">
+        <p className="flex items-center gap-3 px-2.5 pt-1.5 pb-0.5 text-label text-ink-soft">
           <span>
             <Kbd>↑</Kbd> <Kbd>↓</Kbd> move
           </span>

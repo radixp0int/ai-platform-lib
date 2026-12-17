@@ -234,7 +234,7 @@ describe('ChatMessage answer parts', () => {
       </UiSizeProvider>,
     )
     expect(container.querySelector('.max-w-\\[68ch\\]')).toHaveClass('text-sm')
-    expect(screen.getByText('Stopped')).toHaveClass('text-[11px]')
+    expect(screen.getByText('Stopped')).toHaveClass('text-label')
   })
 
   it('takes the quote style it is given', () => {

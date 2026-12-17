@@ -59,13 +59,11 @@ export function AskedOverStrip({
         {/* The count and the overflow never truncate: they are the half that
             says whether the answer above is worth anything. Only the labels
             in the middle give way. */}
-        <span className="shrink-0 text-[11px] font-semibold text-ink tabular-nums">{counted}</span>
+        <span className="shrink-0 text-label font-semibold text-ink tabular-nums">{counted}</span>
         {preview.length > 0 && (
-          <span className="min-w-0 truncate text-[11px] text-ink-soft">
-            · {preview.join(' · ')}
-          </span>
+          <span className="min-w-0 truncate text-label text-ink-soft">· {preview.join(' · ')}</span>
         )}
-        {rest > 0 && <span className="shrink-0 text-[11px] text-ink-soft/70">+{rest}</span>}
+        {rest > 0 && <span className="shrink-0 text-label text-ink-soft/70">+{rest}</span>}
         {changed && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-caution" />}
         <ChevronDownIcon width={10} height={10} className="shrink-0 text-ink-soft/70" />
       </button>
@@ -82,11 +80,11 @@ export function AskedOverStrip({
     >
       <div className="mb-2 flex items-center gap-1.5">
         <FunnelIcon width={12} height={12} className="shrink-0 text-accent-fg" />
-        <span className="flex-1 text-[11.5px] font-semibold text-ink-strong">
+        <span className="flex-1 text-xs font-semibold text-ink-strong">
           Searched over <span className="tabular-nums">{counted}</span>
         </span>
         {changed && (
-          <span className="rounded-control border border-caution-line bg-caution-surface px-1.5 py-px text-[9.5px] font-bold tracking-wide text-caution uppercase">
+          <span className="rounded-control border border-caution-line bg-caution-surface px-1.5 py-px text-2xs font-bold tracking-wide text-caution uppercase">
             changed since
           </span>
         )}
@@ -117,12 +115,12 @@ export function AskedOverStrip({
         <button
           type="button"
           onClick={onRestore}
-          className="rounded-control bg-brand-solid px-2.5 py-1 text-[11px] font-semibold text-on-brand-solid"
+          className="rounded-control bg-brand-solid px-2.5 py-1 text-label font-semibold text-on-brand-solid"
         >
           Use these filters again
         </button>
       ) : (
-        <p className="text-[11px] text-ink-soft">These are the filters currently set.</p>
+        <p className="text-label text-ink-soft">These are the filters currently set.</p>
       )}
     </div>
   )

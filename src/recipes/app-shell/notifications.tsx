@@ -109,7 +109,7 @@ export function NotificationsButton({
         {unread > 0 && (
           <span
             aria-hidden
-            className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-notify px-1 text-[9px] font-bold text-on-notify"
+            className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-notify px-1 text-2xs font-bold text-on-notify"
           >
             {unread}
           </span>

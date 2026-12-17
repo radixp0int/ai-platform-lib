@@ -36,7 +36,7 @@ export function StepDetails({ step }: StepDetailsProps) {
               <Avatar variant="text" text={step.initials} size={30} tone="brand" aria-hidden />
             )}
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[13px] leading-[18px] font-bold text-ink-strong">
+              <span className="truncate text-ui-small leading-[18px] font-bold text-ink-strong">
                 {who}
               </span>
               {detail.due && (

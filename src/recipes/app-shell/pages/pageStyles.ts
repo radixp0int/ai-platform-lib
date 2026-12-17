@@ -8,6 +8,6 @@ export const card =
   'rounded-xl border border-line bg-panel-solid shadow-sm shadow-(color:--shadow-soft)'
 
 export const textLink =
-  'inline-flex items-center gap-0.5 text-[13px] font-semibold text-accent-fg hover:underline'
+  'inline-flex items-center gap-0.5 text-ui-small font-semibold text-accent-fg hover:underline'
 
 export const columnHead = 'text-xs font-semibold text-ink-soft'

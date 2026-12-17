@@ -507,7 +507,9 @@ export function DiffViewer({
       <div className="@container flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-1.5 pr-1.5 pl-4">
         <div className="flex min-w-0 grow items-center gap-2">
           {title && (
-            <span className="min-w-0 truncate text-[13px] font-bold text-ink-strong">{title}</span>
+            <span className="min-w-0 truncate text-ui-small font-bold text-ink-strong">
+              {title}
+            </span>
           )}
           <Pill tone="brand" className="font-mono tabular-nums">
             <span className="sr-only">{labels.added} </span>+{added}
@@ -520,7 +522,10 @@ export function DiffViewer({
         {!hideControls && (
           <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
             <div className="flex items-center gap-0.5">
-              <span aria-live="polite" className="mr-1.5 text-[12.5px] text-ink-soft tabular-nums">
+              <span
+                aria-live="polite"
+                className="mr-1.5 text-ui-compact text-ink-soft tabular-nums"
+              >
                 {labels.changes(current, changes)}
               </span>
               <IconButton
@@ -590,7 +595,7 @@ export function DiffViewer({
                   disabled={disabled}
                   onClick={() => setView(v)}
                   className={[
-                    'h-7 rounded-control px-3 text-[12.5px] font-bold capitalize transition',
+                    'h-7 rounded-control px-3 text-ui-compact font-bold capitalize transition',
                     view === v
                       ? 'bg-panel-solid text-ink-strong shadow-sm ring-1 ring-line'
                       : 'text-ink-soft hover:text-ink-strong',
@@ -654,7 +659,7 @@ export function DiffViewer({
       )}
 
       {showStatusBar && (
-        <div className="grid min-h-8 shrink-0 border-b border-line bg-code-block text-[12px]">
+        <div className="grid min-h-8 shrink-0 border-b border-line bg-code-block text-xs">
           {view === 'split' ? (
             <div className="grid grid-cols-2 pr-3.5">
               <div className="flex min-w-0 items-center gap-2 border-r border-line pl-4">
@@ -783,7 +788,7 @@ export function DiffViewer({
         ) : (
           <div
             ref={scroller}
-            className={`relative min-w-0 grow font-mono text-[13px] leading-5 [font-variant-ligatures:none] ${wordWrap ? 'overflow-y-auto' : 'overflow-auto'}`}
+            className={`relative min-w-0 grow font-mono text-ui-small leading-5 [font-variant-ligatures:none] ${wordWrap ? 'overflow-y-auto' : 'overflow-auto'}`}
           >
             <div ref={content}>
               {rows.map((row, i) => {
@@ -794,7 +799,7 @@ export function DiffViewer({
                       type="button"
                       disabled={disabled}
                       onClick={() => setExpanded((s) => new Set(s).add(row.block))}
-                      className="flex h-7 w-full items-center gap-2 border-y border-line bg-code-block pl-5 font-sans text-[12px] font-bold text-brand-fg transition hover:bg-tint/8"
+                      className="flex h-7 w-full items-center gap-2 border-y border-line bg-code-block pl-5 font-sans text-xs font-bold text-brand-fg transition hover:bg-tint/8"
                     >
                       <ExpandVerticalIcon width={14} height={14} />
                       {labels.unchanged(row.count)}
@@ -885,7 +890,7 @@ export function DiffViewer({
 /** Which side takes typing, on the label bar — the panes look alike otherwise. */
 function Access({ editable, labels }: { editable: boolean; labels: DiffViewerLabels }) {
   return (
-    <span className="pr-3 text-[11px] font-bold tracking-[0.06em] text-ink-soft uppercase">
+    <span className="pr-3 text-label font-bold tracking-[0.06em] text-ink-soft uppercase">
       {editable ? labels.editable : labels.readOnly}
     </span>
   )

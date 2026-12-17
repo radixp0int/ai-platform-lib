@@ -17,7 +17,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
     <section className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-bold text-ink-strong">{title}</h2>
-        {note && <p className="max-w-3xl text-[13px] leading-5 text-ink-soft">{note}</p>}
+        {note && <p className="max-w-3xl text-ui-small leading-5 text-ink-soft">{note}</p>}
       </div>
       {children}
     </section>
@@ -28,14 +28,14 @@ function Swatch({ token, note, on }: { token: string; note?: string; on?: string
   return (
     <div className="flex w-40 flex-col gap-1.5">
       <div
-        className="grid h-16 place-items-center rounded-surface border border-line text-[13px] font-bold"
+        className="grid h-16 place-items-center rounded-surface border border-line text-ui-small font-bold"
         style={{ background: `var(--${token})`, color: on ? `var(--${on})` : undefined }}
       >
         {on ? 'Aa' : null}
       </div>
-      <code className="text-[11.5px] text-ink-strong">--{token}</code>
-      {on && <code className="text-[11.5px] text-ink-soft">--{on}</code>}
-      {note && <span className="text-[11.5px] leading-4 text-ink-soft">{note}</span>}
+      <code className="text-xs text-ink-strong">--{token}</code>
+      {on && <code className="text-xs text-ink-soft">--{on}</code>}
+      {note && <span className="text-xs leading-4 text-ink-soft">{note}</span>}
     </div>
   )
 }
@@ -62,11 +62,11 @@ export const Surfaces: Story = {
       </Section>
       <Section title="Ink" note="Three steps of text. Nothing else is used for body copy.">
         <div className="flex flex-col gap-2 rounded-surface border border-line bg-panel-solid p-5">
-          <p className="text-[15px] font-bold text-ink-strong">
+          <p className="text-body font-bold text-ink-strong">
             --ink-strong · Headings and anything that must be read first
           </p>
-          <p className="text-[15px] text-ink">--ink · Body text</p>
-          <p className="text-[15px] text-ink-soft">--ink-soft · Labels, hints, secondary detail</p>
+          <p className="text-body text-ink">--ink · Body text</p>
+          <p className="text-body text-ink-soft">--ink-soft · Labels, hints, secondary detail</p>
         </div>
       </Section>
     </div>
@@ -86,7 +86,7 @@ export const Ramps: Story = {
           {BRAND_STEPS.map((step) => (
             <div key={step} className="flex min-w-0 flex-1 flex-col">
               <div className="h-16" style={{ background: `var(--brand-${step})` }} />
-              <code className="px-1.5 py-1.5 text-[11px] text-ink-soft">{step}</code>
+              <code className="px-1.5 py-1.5 text-label text-ink-soft">{step}</code>
             </div>
           ))}
         </div>
@@ -146,7 +146,7 @@ export const Meaning: Story = {
         title="Text colours on the page"
         note="The brand and accent hues as text, stepped so they clear 4.5:1 on the canvas in each mode."
       >
-        <div className="flex flex-col gap-2 rounded-surface border border-line bg-panel-solid p-5 text-[15px] font-semibold">
+        <div className="flex flex-col gap-2 rounded-surface border border-line bg-panel-solid p-5 text-body font-semibold">
           <span className="text-brand-fg">--brand-fg · Brand as text</span>
           <span className="text-accent-fg">--accent-fg · Links</span>
           <span className="text-danger-fg">--danger-fg · An error</span>
@@ -180,24 +180,26 @@ export const Palettes: Story = {
             key={palette.id}
             className={`chat-theme-${palette.id} flex flex-col gap-3 rounded-surface border border-line bg-canvas p-5`}
           >
-            <span className="text-[13px] font-bold text-ink-strong">{palette.label}</span>
+            <span className="text-ui-small font-bold text-ink-strong">{palette.label}</span>
             <div className="flex flex-col gap-3 rounded-surface border border-line bg-panel-solid p-4">
-              <span className="text-[15px] font-bold text-ink-strong">A panel on the canvas</span>
-              <span className="text-[13px] text-ink-soft">Secondary text, then the controls.</span>
+              <span className="text-body font-bold text-ink-strong">A panel on the canvas</span>
+              <span className="text-ui-small text-ink-soft">
+                Secondary text, then the controls.
+              </span>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex h-9 items-center rounded-control bg-brand-solid px-4 text-[13px] font-bold text-on-brand-solid">
+                <span className="inline-flex h-9 items-center rounded-control bg-brand-solid px-4 text-ui-small font-bold text-on-brand-solid">
                   Primary
                 </span>
-                <span className="inline-flex h-9 items-center rounded-control border border-line bg-panel-solid px-4 text-[13px] font-bold text-ink">
+                <span className="inline-flex h-9 items-center rounded-control border border-line bg-panel-solid px-4 text-ui-small font-bold text-ink">
                   Secondary
                 </span>
-                <span className="inline-flex h-6 items-center rounded-control bg-chip px-2 text-[11.5px] font-bold text-chip-fg">
+                <span className="inline-flex h-6 items-center rounded-control bg-chip px-2 text-xs font-bold text-chip-fg">
                   Chip
                 </span>
-                <span className="inline-flex h-6 items-center gap-1.5 rounded-control bg-notify px-2 text-[11.5px] font-bold text-on-notify">
+                <span className="inline-flex h-6 items-center gap-1.5 rounded-control bg-notify px-2 text-xs font-bold text-on-notify">
                   Needs you
                 </span>
-                <span className="text-[13px] font-semibold text-accent-fg">A link</span>
+                <span className="text-ui-small font-semibold text-accent-fg">A link</span>
               </div>
             </div>
           </div>
@@ -221,8 +223,8 @@ export const Highlights: Story = {
             key={swatch}
             className={`chat-highlight-${swatch} flex flex-col gap-2 rounded-surface border border-line bg-panel-solid p-4`}
           >
-            <code className="text-[11.5px] text-ink-soft">chat-highlight-{swatch}</code>
-            <p className="text-[13.5px] leading-6 text-ink">
+            <code className="text-xs text-ink-soft">chat-highlight-{swatch}</code>
+            <p className="text-ui leading-6 text-ink">
               The supplier shall keep{' '}
               <mark className="highlight-wash rounded-[3px] px-0.5 text-ink-strong">
                 an on-time delivery rate of at least 95 percent

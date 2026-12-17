@@ -11,7 +11,7 @@ const FIELDS = [
 ]
 
 const kbd = (
-  <kbd className="shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-[11px] font-bold text-ink-soft">
+  <kbd className="shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-label font-bold text-ink-soft">
     {shortcutLabel('mod+k')}
   </kbd>
 )
@@ -166,12 +166,12 @@ export const QuickPicks: Story = {
       quick={({ close }) => (
         <div className="flex flex-col gap-2 p-1">
           <div className="flex items-center gap-1.5">
-            <span className="w-16 text-[13px] font-bold text-ink-strong">Created</span>
+            <span className="w-16 text-ui-small font-bold text-ink-strong">Created</span>
             {['7D', '30D', '90D'].map((label) => (
               <button
                 key={label}
                 type="button"
-                className="h-[26px] rounded-control border border-line px-2.5 text-[12px] font-bold"
+                className="h-[26px] rounded-control border border-line px-2.5 text-xs font-bold"
               >
                 {label}
               </button>
@@ -180,7 +180,7 @@ export const QuickPicks: Story = {
           <button
             type="button"
             onClick={close}
-            className="self-start rounded px-1.5 py-0.5 text-[11.5px] font-bold text-brand-fg"
+            className="self-start rounded px-1.5 py-0.5 text-xs font-bold text-brand-fg"
           >
             Close
           </button>

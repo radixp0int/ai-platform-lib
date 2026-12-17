@@ -19,9 +19,9 @@ function TemplateLayer({ template }: { template: PromptTemplate }) {
     <li>
       <label
         htmlFor={bodyId}
-        className="mb-1.5 flex items-baseline gap-1.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase"
+        className="mb-1.5 flex items-baseline gap-1.5 text-2xs font-semibold tracking-wide text-ink-soft uppercase"
       >
-        <span className="grid size-4 shrink-0 place-items-center rounded bg-chip text-[9px] text-chip-fg">
+        <span className="grid size-4 shrink-0 place-items-center rounded bg-chip text-2xs text-chip-fg">
           {template.priority}
         </span>
         <span className="min-w-0 truncate">{template.label ?? 'Prompt template'}</span>
@@ -69,7 +69,7 @@ export function PersonaPanel({
       <div>
         <label
           htmlFor={selectId}
-          className="mb-1.5 block text-[10px] font-semibold tracking-wide text-ink-soft uppercase"
+          className="mb-1.5 block text-2xs font-semibold tracking-wide text-ink-soft uppercase"
         >
           Persona
         </label>
@@ -82,7 +82,7 @@ export function PersonaPanel({
             id={selectId}
             value={active?.id ?? ''}
             onChange={(e) => onPersonaChange(e.target.value)}
-            className="w-full appearance-none rounded-control border border-line bg-tint/5 py-2 pr-8 pl-3 text-[13px] font-semibold text-ink-strong transition hover:bg-tint/8"
+            className="w-full appearance-none rounded-control border border-line bg-tint/5 py-2 pr-8 pl-3 text-ui-small font-semibold text-ink-strong transition hover:bg-tint/8"
           >
             {personas.map((p) => (
               <option key={p.id} value={p.id}>
@@ -111,7 +111,7 @@ export function PersonaPanel({
         </ol>
       )}
 
-      <p className="text-[11px] leading-relaxed text-ink-soft/80">
+      <p className="text-label leading-relaxed text-ink-soft/80">
         The persona sets the voice; these layers set the standing instructions, applied in priority
         order. They're shown here for reference — edit them where they're defined.
       </p>

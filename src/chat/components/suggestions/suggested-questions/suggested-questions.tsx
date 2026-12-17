@@ -28,7 +28,7 @@ export function SuggestedQuestions({
     <section aria-labelledby={headingId}>
       <h2
         id={headingId}
-        className="mb-1.5 px-1 text-[11px] font-bold tracking-wider text-ink-soft uppercase"
+        className="mb-1.5 px-1 text-label font-bold tracking-wider text-ink-soft uppercase"
       >
         {heading}
       </h2>
@@ -46,14 +46,14 @@ export function SuggestedQuestions({
                 }`}
               >
                 <span
-                  className={`min-w-0 flex-1 transition-colors ${compact ? 'text-[13px]' : 'text-[15px]'} ${
+                  className={`min-w-0 flex-1 transition-colors ${compact ? 'text-ui-small' : 'text-body'} ${
                     active ? 'text-brand-fg' : 'text-ink-strong'
                   }`}
                 >
                   {s.text}
                 </span>
                 {s.reason && !compact && (
-                  <span className="hidden shrink-0 text-[12.5px] text-ink-soft sm:inline">
+                  <span className="hidden shrink-0 text-ui-compact text-ink-soft sm:inline">
                     {s.reason}
                   </span>
                 )}

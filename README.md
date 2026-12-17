@@ -78,8 +78,13 @@ import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 `Heading` keeps its semantic level separate from its appearance. Use
 `<Heading level={2} size="section">` for a section, or choose a standard
 size from `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl` and `3xl`. The page,
-section, control and body sizes are brand CSS variables in `brand/brand.css`;
-override them after the brand stylesheet to fit a host application. The
+section, control, body and display sizes are brand CSS variables in
+`brand/brand.css`; override them after the brand stylesheet to fit a host
+application. `text-display-xs` to `text-display-2xl` (22 to 50px at a 16px root)
+are for greetings, stat figures and large headings, and each has a
+`--font-display-*` variable. Take text size from these steps, not a fixed
+`text-[Npx]`; in a stylesheet use the variable, for example
+`font-size: var(--font-ui-small)`. The
 `text-ui` is for interface text across controls, cards, panels and table rows;
 `text-ui-compact` is the smaller fixed size for compact interface text.
 `text-control` and `text-control-compact` remain compatible legacy aliases;

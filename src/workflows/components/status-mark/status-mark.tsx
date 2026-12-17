@@ -13,7 +13,7 @@ export function StatusMark({ status, text, tier = 'detail' }: StatusMarkProps) {
   const bare = tier !== 'detail'
   const scale = tier === 'glyph' ? 1.35 : 1
   const label = (cls: string) =>
-    !bare && text ? <span className={`text-[11px] tabular-nums ${cls}`}>{text}</span> : null
+    !bare && text ? <span className={`text-label tabular-nums ${cls}`}>{text}</span> : null
 
   switch (status) {
     case 'done':
@@ -33,7 +33,7 @@ export function StatusMark({ status, text, tier = 'detail' }: StatusMarkProps) {
             aria-hidden
           />
           {!bare && (
-            <span className="shimmer-text text-[11px] font-semibold">{text ?? 'Running'}</span>
+            <span className="shimmer-text text-label font-semibold">{text ?? 'Running'}</span>
           )}
         </span>
       )

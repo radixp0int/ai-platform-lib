@@ -173,7 +173,7 @@ export function Composer({
   // behind it: they must sit on identical metrics or the ghost drifts off the
   // caret. A leading mark takes the start of the line.
   const padStart = leading ? (compact ? 'pl-11' : 'pl-[54px]') : compact ? 'pl-4' : 'pl-5'
-  const padTop = compact ? 'pt-3 text-sm' : 'pt-4 text-[15px]'
+  const padTop = compact ? 'pt-3 text-sm' : 'pt-4 text-body'
   const padEnd = canExpand ? (compact ? 'pr-10' : 'pr-12') : compact ? 'pr-4' : 'pr-5'
 
   return (
@@ -628,8 +628,8 @@ function SendControl({
               className="flex w-full items-center gap-2.5 rounded-control bg-chip/60 px-2.5 py-2 text-left transition hover:bg-chip"
             >
               <CheckIcon width={14} height={14} className="shrink-0 text-accent" />
-              <span className="flex-1 text-[13px] font-bold text-ink-strong">Queue</span>
-              <span className="text-[11px] font-bold text-ink-soft">{keyLabels.enter}</span>
+              <span className="flex-1 text-ui-small font-bold text-ink-strong">Queue</span>
+              <span className="text-label font-bold text-ink-soft">{keyLabels.enter}</span>
             </button>
             <button
               type="button"
@@ -641,8 +641,8 @@ function SendControl({
               className="flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition hover:bg-tint/8"
             >
               <SendIcon width={14} height={14} className="shrink-0 text-ink-soft" />
-              <span className="flex-1 text-[13px] text-ink-strong">Send now</span>
-              <span className="text-[11px] font-bold text-ink-soft">
+              <span className="flex-1 text-ui-small text-ink-strong">Send now</span>
+              <span className="text-label font-bold text-ink-soft">
                 {keyLabels.mod}
                 {keyLabels.enter}
               </span>

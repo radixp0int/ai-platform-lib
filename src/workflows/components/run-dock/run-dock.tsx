@@ -26,7 +26,7 @@ const SEGMENT: Record<RunDockSegment, { off: string; on: string }> = {
 const COUNT = { needs: 'bg-notify', error: 'bg-[#b4232a]' }
 
 const TAB =
-  'inline-flex h-9 min-w-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-extrabold whitespace-nowrap transition-colors'
+  'inline-flex h-9 min-w-0 items-center gap-2 rounded-full px-3.5 text-ui-small font-extrabold whitespace-nowrap transition-colors'
 const OFF = 'text-brand-100 hover:bg-white/10 hover:text-white'
 // The picked half turns white, in both modes: the pill itself stays navy.
 const ON = 'bg-white text-brand-900'
@@ -131,7 +131,7 @@ export function RunDock({
               {counts.map((c) => (
                 <span key={c.label} className="flex items-center gap-2 not-first:ml-1.5">
                   <span
-                    className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] text-white ${COUNT[c.tone]}`}
+                    className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-label text-white ${COUNT[c.tone]}`}
                   >
                     {c.count}
                   </span>
