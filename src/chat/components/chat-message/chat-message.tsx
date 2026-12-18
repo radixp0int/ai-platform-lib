@@ -45,6 +45,7 @@ const LABELS: ChatMessageLabels = {
 
 export function ChatMessage({
   message,
+  renderAssistantSurface,
   onFollowup,
   onRetry,
   busy,
@@ -129,11 +130,14 @@ export function ChatMessage({
     )
   }
 
-  // The turn has started and nothing has come back yet. Anything arriving
-  // ends it, whichever it is: reasoning, a tool call, words, a fault or a stop.
+  const surface = message.surfaceReferences?.length ? renderAssistantSurface?.(message) : null
+  const hasSurface = surface != null && typeof surface !== 'boolean'
+  const hasAnswer = Boolean(message.content) || hasSurface
+
+  // The turn waits until it has something to show.
   const waiting =
     (awaiting ?? !!message.thinkingActive) &&
-    !message.content &&
+    !hasAnswer &&
     !message.thinking &&
     !message.tools?.length &&
     !message.error &&
@@ -144,11 +148,11 @@ export function ChatMessage({
       data-message-id={message.id}
       className={`flex animate-fade-up ${compact ? 'gap-2.5' : 'gap-3.5'}`}
     >
-      {/* Thinking until the first words arrive, then talking while they stream. */}
+      {/* Thinking until the answer arrives, then talking while it streams. */}
       <AssistantAvatar
         size={compact ? 24 : 28}
         state={
-          message.thinkingActive || (message.streaming && !message.content)
+          message.thinkingActive || (message.streaming && !hasAnswer)
             ? 'thinking'
             : message.streaming
               ? 'talking'
@@ -198,6 +202,10 @@ export function ChatMessage({
           </div>
         )}
 
+        {hasSurface && (
+          <div className={message.content ? `${answerWidth} mt-3` : answerWidth}>{surface}</div>
+        )}
+
         {showSourceTip && !message.streaming && !sourceTip.dismissed && cited.length > 0 && (
           <div className="mt-3 max-w-[68ch]">
             <InlineTip icon={<BulbIcon width={16} height={16} />} onDismiss={sourceTip.dismiss}>
@@ -237,7 +245,7 @@ export function ChatMessage({
           !message.streaming &&
           !message.thinkingActive &&
           !message.error &&
-          message.content && (
+          hasAnswer && (
             <ActionRow
               content={message.content}
               sources={cited}
@@ -327,33 +335,33 @@ function ActionRow({
       <div className="flex items-center gap-1">
         {buttons && (
           <>
-            {/* A cited answer asks which copy; any other has only the one. */}
-            {sources?.length ? (
-              <CopyMenuButton
-                choices={[
-                  {
-                    label: labels.copyWithCitations,
-                    text: withCitations(content, sources, labels.copiedSourcesHeading),
-                  },
-                  {
-                    label: labels.copyWithoutCitations,
-                    text: withoutCitations(content, sources),
-                  },
-                ]}
-                label={labels.copyResponse}
-                size={actionSize}
-                iconSize={iconSize}
-                // The row sits just above the composer on the last turn.
-                menuAlign="above"
-              />
-            ) : (
-              <CopyButton
-                text={content}
-                label={labels.copyResponse}
-                size={actionSize}
-                iconSize={iconSize}
-              />
-            )}
+            {content &&
+              (sources?.length ? (
+                <CopyMenuButton
+                  choices={[
+                    {
+                      label: labels.copyWithCitations,
+                      text: withCitations(content, sources, labels.copiedSourcesHeading),
+                    },
+                    {
+                      label: labels.copyWithoutCitations,
+                      text: withoutCitations(content, sources),
+                    },
+                  ]}
+                  label={labels.copyResponse}
+                  size={actionSize}
+                  iconSize={iconSize}
+                  // The row sits just above the composer on the last turn.
+                  menuAlign="above"
+                />
+              ) : (
+                <CopyButton
+                  text={content}
+                  label={labels.copyResponse}
+                  size={actionSize}
+                  iconSize={iconSize}
+                />
+              ))}
             {onRegenerate && (
               <IconButton
                 shape="rounded"

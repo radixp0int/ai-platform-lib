@@ -1,10 +1,7 @@
-import { act } from '@testing-library/react'
+import { act, fireEvent, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ChatEvent } from '../../engine/chatEngine'
 import { mountWidget, type WidgetHandle } from './mount'
-
-// The panel has its own tests; mounting only has to put the widget in place.
-vi.mock('./widget-panel', () => ({ WidgetPanel: () => <div data-testid="panel" /> }))
 
 const handles: WidgetHandle[] = []
 afterEach(async () => {
@@ -26,10 +23,13 @@ const content = {
   useProfile: () => ({ name: 'Ada' }) as never,
 }
 
-async function mount(options: Partial<Parameters<typeof mountWidget>[1]> = {}) {
+async function mount(
+  options: Partial<Parameters<typeof mountWidget>[1]> = {},
+  widgetContent: Partial<Parameters<typeof mountWidget>[0]> = {},
+) {
   let handle!: WidgetHandle
   await act(async () => {
-    handle = mountWidget(content, { cssText: '.x{color:red}', ...options })
+    handle = mountWidget({ ...content, ...widgetContent }, { cssText: '.x{color:red}', ...options })
   })
   handles.push(handle)
   return handle
@@ -85,6 +85,39 @@ describe('mountWidget', () => {
   it('takes a theme to start in', async () => {
     await mount({ theme: 'dark' })
     expect(host().shadowRoot!.querySelector('[data-chat-overlay-root]')).toHaveClass('dark')
+  })
+
+  it('routes surface actions to the host and replaces the surface on regenerate', async () => {
+    const action = vi.fn()
+    let attempt = 0
+    const handle = await mount(
+      {},
+      {
+        responder: async function* () {
+          yield { type: 'assistant-surface', surface: { surfaceId: `form-${++attempt}` } }
+          yield { type: 'done' }
+        },
+        renderAssistantSurface: (message) =>
+          message.surfaceReferences?.map(({ surfaceId }) => (
+            <button type="button" key={surfaceId} onClick={() => action(surfaceId)}>
+              Submit {surfaceId}
+            </button>
+          )),
+      },
+    )
+    await act(async () => handle.open())
+    const panel = within(host().shadowRoot!.querySelector<HTMLElement>('[role="dialog"]')!)
+    fireEvent.change(panel.getByRole('textbox'), { target: { value: 'Show a form' } })
+    fireEvent.click(panel.getByRole('button', { name: 'Send message' }))
+
+    fireEvent.click(await panel.findByRole('button', { name: 'Submit form-1' }))
+    expect(action).toHaveBeenCalledExactlyOnceWith('form-1')
+    expect(panel.queryByRole('button', { name: 'Copy response' })).not.toBeInTheDocument()
+
+    fireEvent.click(panel.getByRole('button', { name: 'Regenerate response' }))
+    fireEvent.click(await panel.findByRole('button', { name: 'Submit form-2' }))
+    expect(panel.queryByRole('button', { name: 'Submit form-1' })).not.toBeInTheDocument()
+    expect(action.mock.calls).toEqual([['form-1'], ['form-2']])
   })
 
   it('removes itself from the page when it is destroyed, not before the current work is done', async () => {

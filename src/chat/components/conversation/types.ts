@@ -25,6 +25,8 @@ export type ConversationProps = QueueControls &
      *  message: a `SourcePicker`, say. */
     composerTools?: ReactNode
     messages: Message[]
+    /** Renders the host's surfaces in assistant messages with surface references. */
+    renderAssistantSurface?: ChatMessageProps['renderAssistantSurface']
     /**
      * A past conversation is being fetched. The thread shows placeholders in
      * place of `messages` — and in place of the greeting, which an empty list

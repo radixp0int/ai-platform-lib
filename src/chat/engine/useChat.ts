@@ -3,6 +3,7 @@ import type { Responder } from './chatEngine'
 import { questionBefore } from './thread'
 import type {
   AskedOverScope,
+  AssistantSurfaceReference,
   ChainControls,
   ChainState,
   Message,
@@ -35,6 +36,12 @@ function upsertTool(tools: ToolCall[] | undefined, call: ToolCall): ToolCall[] {
         }
       : t,
   )
+}
+
+function attachSurface(message: Message, surface: AssistantSurfaceReference): Partial<Message> {
+  const references = message.surfaceReferences ?? []
+  if (references.some((reference) => reference.surfaceId === surface.surfaceId)) return {}
+  return { surfaceReferences: [...references, surface] }
 }
 
 // --- Turn trace -------------------------------------------------------------
@@ -127,8 +134,8 @@ function traced(m: Message, fn: (t: TurnTrace) => TurnTrace): Partial<Message> {
 
 /**
  * Drives a conversation from any Responder: appends the user turn, streams the
- * assistant reply (thinking, tool calls, then content), and tracks the busy
- * state.
+ * assistant reply (thinking, tool calls, text and surface references), and
+ * tracks the busy state.
  *
  * Sends funnel through a FIFO queue drained by a single pump, so a message
  * written mid-stream waits its turn instead of being dropped. The queue is
@@ -257,8 +264,11 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
               }))
               break
             case 'content':
+            case 'assistant-surface':
               patch(assistantId, (m) => ({
-                content: m.content + event.delta,
+                ...(event.type === 'content'
+                  ? { content: m.content + event.delta }
+                  : attachSurface(m, event.surface)),
                 // A response with no thinking phase jumps straight to streaming.
                 thinkingActive: false,
                 streaming: true,

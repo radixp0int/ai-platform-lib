@@ -38,6 +38,7 @@ export function Conversation({
   greeting,
   composerTools,
   messages,
+  renderAssistantSurface,
   loading = false,
   loadingLabel,
   scopeChips,
@@ -160,6 +161,7 @@ export function Conversation({
                       <ChatMessage
                         key={m.id}
                         message={m}
+                        renderAssistantSurface={renderAssistantSurface}
                         question={questionBefore(messages, i)?.content}
                         onFeedback={onFeedback}
                         onRetry={onRetry}

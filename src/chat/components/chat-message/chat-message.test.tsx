@@ -505,6 +505,44 @@ describe('ChatMessage, while the turn waits for its first event', () => {
     expect(pending()).not.toBeInTheDocument()
   })
 
+  it('shows a streaming surface in place of the pending line and preserves its input as text arrives', () => {
+    const renderAssistantSurface = () => <input aria-label="Order name" />
+    const { container, rerender } = render(
+      <ChatMessage message={opening} awaiting renderAssistantSurface={renderAssistantSurface} />,
+    )
+    wait(200)
+    expect(pending()).toHaveTextContent('Working on it…')
+
+    const withSurface: Message = {
+      ...opening,
+      thinkingActive: false,
+      streaming: true,
+      surfaceReferences: [{ surfaceId: 'order-form' }],
+    }
+    rerender(
+      <ChatMessage
+        message={withSurface}
+        awaiting
+        renderAssistantSurface={renderAssistantSurface}
+      />,
+    )
+    const input = screen.getByRole('textbox', { name: 'Order name' })
+    expect(pending()).not.toBeInTheDocument()
+    expect(container.querySelector('[data-avatar]')).toHaveAttribute('data-state', 'talking')
+    fireEvent.change(input, { target: { value: 'December order' } })
+
+    rerender(
+      <ChatMessage
+        message={{ ...withSurface, content: 'Fill in your order name.' }}
+        awaiting
+        renderAssistantSurface={renderAssistantSurface}
+      />,
+    )
+    expect(screen.getByRole('textbox', { name: 'Order name' })).toBe(input)
+    expect(input).toHaveValue('December order')
+    expect(screen.getByText('Fill in your order name.')).toBeInTheDocument()
+  })
+
   it('hands over to the reasoning toggle when the first thinking arrives', () => {
     const { rerender } = render(<ChatMessage message={opening} />)
     wait(5_000)
@@ -536,6 +574,47 @@ describe('ChatMessage, while the turn waits for its first event', () => {
   it('is never on a question', () => {
     render(<ChatMessage message={user()} awaiting />)
     expect(pending()).not.toBeInTheDocument()
+  })
+})
+
+describe('ChatMessage, host-rendered surfaces', () => {
+  it.each([
+    { mode: 'without a renderer', renderer: undefined },
+    { mode: 'when the renderer returns null', renderer: () => null },
+    { mode: 'when the renderer returns false', renderer: () => false },
+  ])('keeps the Markdown $mode', ({ renderer }) => {
+    const message: Message = { ...answer, surfaceReferences: [{ surfaceId: 'report' }] }
+    render(<ChatMessage message={message} renderAssistantSurface={renderer} />)
+    expect(screen.getByText(answer.content)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy response' })).toBeInTheDocument()
+  })
+
+  it('calls the renderer only for assistant messages with references', () => {
+    const references = [{ surfaceId: 'report' }]
+    const renderAssistantSurface = vi.fn(() => <div>Report surface</div>)
+    const { rerender } = render(
+      <ChatMessage message={answer} renderAssistantSurface={renderAssistantSurface} />,
+    )
+    rerender(
+      <ChatMessage
+        message={user({ surfaceReferences: references })}
+        renderAssistantSurface={renderAssistantSurface}
+      />,
+    )
+    rerender(
+      <ChatMessage
+        message={{ ...answer, surfaceReferences: [] }}
+        renderAssistantSurface={renderAssistantSurface}
+      />,
+    )
+    expect(renderAssistantSurface).not.toHaveBeenCalled()
+
+    const withReferences = { ...answer, surfaceReferences: references }
+    rerender(
+      <ChatMessage message={withReferences} renderAssistantSurface={renderAssistantSurface} />,
+    )
+    expect(renderAssistantSurface).toHaveBeenCalledWith(withReferences)
+    expect(screen.getByText('Report surface')).toBeInTheDocument()
   })
 })
 

@@ -88,6 +88,24 @@ describe('Conversation, once the chat has begun', () => {
     expect(screen.getByText('Check the sources.')).toBeInTheDocument()
   })
 
+  it('renders a restored surface alongside the reply text and lets the host handle actions', async () => {
+    const savedAnswer: Message = { ...answer, surfaceReferences: [{ surfaceId: 'renewals' }] }
+    const openSurface = vi.fn()
+    const renderAssistantSurface = vi.fn((message: Message) => (
+      <button type="button" onClick={() => openSurface(message.surfaceReferences?.[0].surfaceId)}>
+        Review renewals
+      </button>
+    ))
+    render(
+      <Conversation {...props({ messages: [question, savedAnswer], renderAssistantSurface })} />,
+    )
+
+    expect(screen.getByText(/Renewals need two approvals/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Review renewals' }))
+    expect(renderAssistantSurface).toHaveBeenCalledExactlyOnceWith(savedAnswer)
+    expect(openSurface).toHaveBeenCalledExactlyOnceWith('renewals')
+  })
+
   it('passes the host’s chart controls on to the charts in its answers', () => {
     const chart = {
       type: 'column',

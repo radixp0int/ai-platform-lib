@@ -22,7 +22,7 @@ import type {
   Source,
   ScopeUnit,
 } from '../../../engine/types'
-import { ChatMessage } from '../../chat-message'
+import { ChatMessage, type ChatMessageProps } from '../../chat-message'
 import { citedSources } from '../../../engine/citations'
 import { questionBefore } from '../../../engine/thread'
 import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
@@ -33,6 +33,7 @@ export type WidgetProfile = { name: string; loginId?: string }
 
 type WidgetPanelProps = QueueControls & {
   messages: Message[]
+  renderAssistantSurface?: ChatMessageProps['renderAssistantSurface']
   expanded: boolean
   citation: { sources: Source[]; activeId: number; highlights?: Highlight[] } | null
   /** Suggested prompts shown on the empty greeting screen. */
@@ -65,6 +66,7 @@ type WidgetPanelProps = QueueControls & {
  *  Brand-agnostic: suggestions, starters, profile, and side panels are injected. */
 export function WidgetPanel({
   messages,
+  renderAssistantSurface,
   expanded,
   citation,
   starters,
@@ -176,6 +178,7 @@ export function WidgetPanel({
                       <ChatMessage
                         key={m.id}
                         message={m}
+                        renderAssistantSurface={renderAssistantSurface}
                         question={questionBefore(messages, i)?.content}
                         onFeedback={onFeedback}
                         onRetry={onRetry}
