@@ -22,6 +22,7 @@ import {
   AssistantAvatarProvider,
   type AssistantAvatarKind,
 } from '../assistant-avatar'
+import type { ChatMessageProps } from '../chat-message'
 import { useHostTheme, type ThemeMode } from './useHostTheme'
 import { WidgetPanel, type WidgetProfile } from './widget-panel'
 
@@ -56,6 +57,8 @@ export type WidgetController = {
 export type WidgetContent = {
   responder: Responder
   branding: Branding
+  /** Renders the host's surfaces in assistant messages with surface references. */
+  renderAssistantSurface?: ChatMessageProps['renderAssistantSurface']
   /** Today's suggested questions for the tenant — the composer's sparkle
    *  menu. Omit for no menu and no suggest-as-you-type. */
   suggestions?: Suggestion[]
@@ -136,6 +139,7 @@ type ChatWidgetProps = WidgetContent & {
 export function ChatWidget({
   responder,
   branding,
+  renderAssistantSurface,
   suggestions,
   typeaheadPool,
   useFeatures = useDefaultFeatures,
@@ -309,6 +313,7 @@ export function ChatWidget({
                   onRestoreScope={scope.onRestore}
                   scopeUnit={scope.unit}
                   messages={messages}
+                  renderAssistantSurface={renderAssistantSurface}
                   busy={busy}
                   expanded={expanded}
                   citation={citation}

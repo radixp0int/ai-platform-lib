@@ -23,6 +23,7 @@ type ChatEvent =
   | { type: 'thinking'; delta: string }
   | { type: 'thinking-done'; fullText?: string }
   | { type: 'content'; delta: string }
+  | { type: 'assistant-surface'; surface: AssistantSurfaceReference }
   | { type: 'tool'; toolCall: ToolCall }
   | { type: 'sources'; sources: Source[]; highlights?: Highlight[] }
   | { type: 'followups'; items: string[] }
@@ -49,6 +50,35 @@ createWsResponder(url, connect, {
 ```
 
 The id arrives ahead of the summary, so the finished answer carries it. A reader that names nothing until the summary leaves an answer the reader stops without an id; return `frame.streamId` for the other frames to give it one that a summary then replaces.
+
+---
+
+## Host-rendered assistant surfaces
+
+A host responder can attach an interactive surface to a reply by yielding
+`{ type: 'assistant-surface', surface: { surfaceId } }` once the surface is ready
+to mount. `useChat` appends the reference to the active assistant message's
+`surfaceReferences` in arrival order. Repeating an ID on the same reply keeps
+one reference. The event can arrive during streaming, and a reply can finish
+with surfaces alone.
+
+Pass `renderAssistantSurface` to `Conversation`, `ChatMessage`, or the widget
+(including the content passed to `mountWidget`). It receives each assistant
+message with references and renders below its Markdown, where present.
+
+```tsx
+const renderAssistantSurface: ChatMessageProps['renderAssistantSurface'] = (message) =>
+  message.surfaceReferences?.map(({ surfaceId }) => (
+    <HostSurface key={surfaceId} surfaceId={surfaceId} />
+  ))
+```
+
+`HostSurface` is your component. Your app processes A2UI messages, stores
+surface state, and sends action events back to the agent. For saved chats,
+persist the references on the reply and load the corresponding surface state
+when reopening it. Copy uses the reply's Markdown.
+
+For a full responder and renderer walkthrough, see [Integrate A2UI](?path=/docs/docs-integrate-a2ui--docs).
 
 ---
 

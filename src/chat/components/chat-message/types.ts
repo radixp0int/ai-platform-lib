@@ -49,6 +49,12 @@ export type ChatMessageLabels = {
 
 export type ChatMessageProps = {
   message: Message
+  /**
+   * Renders the host's surfaces after the reply text, including on replies
+   * without text. Called for assistant messages with surface references.
+   * Return null when there is nothing to mount.
+   */
+  renderAssistantSurface?: (message: Message) => ReactNode
   /** When provided, a finished answer's follow-up suggestions are offered.
    *  Callers opt out per message by omitting it — typically every message but
    *  the last, so branches don't stack up the thread. */
@@ -128,7 +134,7 @@ export type ChatMessageProps = {
    * which is when the pending line is shown (see `pendingLabel`). `Conversation`
    * sets it for the turn in flight. Left out, a message is waiting while its
    * reasoning is active and nothing has arrived, which is how `useChat` opens a
-   * turn. Either way a message that already has words, reasoning, a tool call,
+   * turn. A message with words, reasoning, a tool call, a rendered surface,
    * an error or a stop is never waiting.
    */
   awaiting?: boolean

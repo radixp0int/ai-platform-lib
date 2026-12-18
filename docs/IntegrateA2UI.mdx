@@ -1,0 +1,115 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Docs/Integrate A2UI" />
+
+# Integrate A2UI into a host app
+
+The host receives A2UI messages, keeps the renderer's surface state, and sends
+actions back to the agent. The chat library associates a surface ID with an
+assistant reply and calls the host renderer in that reply. Start in the host's
+existing chat responder and transcript setup.
+
+## 1. Set up the host renderer
+
+Choose the A2UI protocol version and catalog your agent supports. Install
+`@a2ui/react` and its companion packages in the host, then set up the message
+processor for the host's conversation session. Connect the processor's action
+handler to that session's transport so a button or form can send an A2UI action
+back to the agent. Apply the agent's subsequent updates to the same processor.
+[A2UI client setup for React](https://a2ui.org/guides/client-integration/)
+
+Give each surface a stable reference ID for as long as its reply is visible.
+You can use the A2UI surface ID if it is unique within the host's store. If the
+agent reuses IDs, namespace the reference by conversation and response attempt,
+and let the host resolve that reference to the corresponding protocol surface.
+
+## 2. Attach a surface from the host responder
+
+Keep yielding your existing chat events. Route A2UI frames to the host processor
+and emit an `assistant-surface` event as soon as each surface can be mounted.
+The adapter below takes your existing stream reader and a host function that
+processes A2UI frames. The frame shape is local to this example.
+
+```ts
+import type { AssistantSurfaceReference, ChatEvent, Responder } from 'ai-platform-lib/chat'
+
+type HostFrame = { kind: 'chat'; event: ChatEvent } | { kind: 'a2ui'; payload: unknown }
+
+export function createResponder(
+  readTurn: (prompt: string, signal: AbortSignal) => AsyncIterable<HostFrame>,
+  applyA2uiFrame: (payload: unknown) => readonly AssistantSurfaceReference[],
+): Responder {
+  return async function* (prompt, signal) {
+    for await (const frame of readTurn(prompt, signal)) {
+      if (signal.aborted) return
+
+      if (frame.kind === 'chat') {
+        yield frame.event
+        continue
+      }
+
+      for (const surface of applyA2uiFrame(frame.payload)) {
+        yield { type: 'assistant-surface', surface }
+      }
+    }
+  }
+}
+```
+
+`applyA2uiFrame` returns references for newly mountable surfaces, for example
+`[{ surfaceId: 'order-form' }]`. Subsequent component, data, and deletion updates
+go through the host processor. Have the host renderer subscribe to changes and
+return `null` for a deleted surface. Pass the abort signal to your transport,
+and send `done` after the initial references for the reply have been emitted.
+`useChat` keeps references in arrival order and deduplicates them per reply.
+`createWsResponder` speaks the library's demo protocol. Use the host responder
+for an A2UI stream.
+
+## 3. Mount the surfaces in the transcript
+
+```tsx
+import type { ChatMessageProps } from 'ai-platform-lib/chat'
+import { HostSurface } from './HostSurface'
+
+export const renderAssistantSurface: ChatMessageProps['renderAssistantSurface'] = (message) =>
+  message.surfaceReferences?.map(({ surfaceId }) => (
+    <HostSurface key={surfaceId} surfaceId={surfaceId} />
+  ))
+```
+
+`HostSurface` is the host's React component that subscribes to the processor
+and mounts the referenced surface. Use hooks inside that component. The render
+callback runs during React rendering and receives the current assistant message
+only when it has references. Keep keys stable so a Markdown delta or another
+surface arriving in the same reply preserves the first surface's local input.
+
+- **Page chat**. Give the responder to `useChat`, then pass its messages and
+  `renderAssistantSurface` to your existing `Conversation`. A host-owned
+  transcript can pass the same callback directly to each `ChatMessage`.
+- **Widget**. Pass the responder and callback in the first argument to
+  `mountWidget({ ...widgetContent, responder, renderAssistantSurface }, { cssText })`.
+  The widget creates its own React root and shadow DOM. Pass the renderer's
+  store or providers into that root through the returned subtree. Include
+  the renderer's styles in the widget's shadow-root stylesheet.
+
+The built-in reply displays surfaces after Markdown. A reply can contain
+surfaces alone. Copy uses the reply's Markdown when there is text.
+
+## 4. Restore replies and verify the integration
+
+Persist `surfaceReferences` with each saved assistant reply, along with enough
+host-owned surface state to recreate it. Restore that state and pass the saved
+messages to `Conversation`. Older messages can omit the references. Stopping a
+reply keeps the surfaces already attached. Regenerating creates a new assistant
+reply and attaches the references emitted for that attempt.
+
+1. Ask for a surface-only reply and a reply that streams both text and a surface.
+   Confirm the surface appears before the turn finishes and that text updates
+   preserve any input already entered.
+2. Activate a control and confirm the action reaches the same agent session and
+   the resulting A2UI update reaches the displayed surface.
+3. Stop, regenerate, and reopen a saved reply. Check that late frames from an
+   interrupted attempt stay out of the next reply and that saved references
+   resolve after reopening.
+
+[Responder contract](?path=/docs/docs-contracts--docs)

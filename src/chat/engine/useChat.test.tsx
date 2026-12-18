@@ -115,6 +115,38 @@ describe('useChat', () => {
       })
     })
 
+    it('attaches each surface once to a streaming reply and keeps them when it finishes', async () => {
+      const finish = gate()
+      const respond: Responder = async function* () {
+        yield { type: 'assistant-surface', surface: { surfaceId: 'filters' } }
+        yield { type: 'assistant-surface', surface: { surfaceId: 'results' } }
+        yield { type: 'assistant-surface', surface: { surfaceId: 'filters' } }
+        await finish.promise
+        yield { type: 'done' }
+      }
+      const { result } = setup(respond)
+      act(() => result.current.send('Find records'))
+      const references = [{ surfaceId: 'filters' }, { surfaceId: 'results' }]
+
+      await waitFor(() => {
+        expect(result.current.messages[1]).toMatchObject({
+          surfaceReferences: references,
+          thinkingActive: false,
+          streaming: true,
+        })
+      })
+      expect(result.current.messages[0].surfaceReferences).toBeUndefined()
+      finish.release()
+      await idle(result)
+
+      expect(result.current.messages[1]).toMatchObject({
+        content: '',
+        surfaceReferences: references,
+        streaming: false,
+        trace: { status: 'ok', steps: [{ kind: 'content', ms: expect.any(Number) }] },
+      })
+    })
+
     it('ignores empty text', () => {
       const respond = scripted()
       const { result } = setup(respond)
@@ -739,6 +771,60 @@ describe('useChat', () => {
       const { result } = setup(respond)
       act(() => result.current.retry(424242))
       expect(respond.calls).toEqual([])
+    })
+
+    it('keeps a stopped reply’s surfaces and gives its retry a fresh set', async () => {
+      const hold = gate()
+      let attempt = 0
+      const respond = scripted(() => ({
+        events: [{ type: 'assistant-surface', surface: { surfaceId: `result-${++attempt}` } }],
+        hold: attempt === 1 ? hold.promise : undefined,
+      }))
+      const { result } = setup(respond)
+      act(() => result.current.send('Try this'))
+      await waitFor(() => expect(result.current.messages[1]?.surfaceReferences).toHaveLength(1))
+
+      act(() => result.current.stop())
+      await idle(result)
+      const stopped = result.current.messages[1]
+      expect(stopped).toMatchObject({
+        stopped: true,
+        surfaceReferences: [{ surfaceId: 'result-1' }],
+      })
+      hold.release()
+
+      act(() => result.current.retry(stopped.id))
+      await idle(result)
+      expect(result.current.messages).toHaveLength(2)
+      expect(result.current.messages[1].id).not.toBe(stopped.id)
+      expect(result.current.messages[1].surfaceReferences).toEqual([{ surfaceId: 'result-2' }])
+    })
+
+    it('ignores a late surface from an interrupted stream while starting the next reply', async () => {
+      const late = gate()
+      const respond: Responder = async function* (prompt) {
+        if (prompt === 'first') {
+          yield { type: 'assistant-surface', surface: { surfaceId: 'first-form' } }
+          await late.promise
+          yield { type: 'assistant-surface', surface: { surfaceId: 'late-form' } }
+          return
+        }
+        yield { type: 'content', delta: 'Here is the new form.' }
+        yield { type: 'assistant-surface', surface: { surfaceId: 'second-form' } }
+        yield { type: 'done' }
+      }
+      const { result } = setup(respond)
+      act(() => result.current.send('first'))
+      await waitFor(() => expect(result.current.messages[1]?.surfaceReferences).toHaveLength(1))
+      act(() => result.current.sendNow('second'))
+      late.release()
+      await idle(result)
+
+      const replies = result.current.messages.filter((message) => message.role === 'assistant')
+      expect(replies).toMatchObject([
+        { content: '', stopped: true, surfaceReferences: [{ surfaceId: 'first-form' }] },
+        { content: 'Here is the new form.', surfaceReferences: [{ surfaceId: 'second-form' }] },
+      ])
     })
 
     it('clears the conversation, the queue and the chain', async () => {

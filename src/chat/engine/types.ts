@@ -211,6 +211,11 @@ export type MessageFeedback = {
   answer: string
 }
 
+/** A surface the host's renderer can look up by ID. */
+export type AssistantSurfaceReference = {
+  surfaceId: string
+}
+
 export type Message = {
   id: number
   /** The backend's own id for this answer, handed back with feedback on it.
@@ -226,6 +231,8 @@ export type Message = {
   vote?: MessageFeedback['vote']
   role: 'user' | 'assistant'
   content: string
+  /** Assistant messages only. The host owns the referenced surface state. */
+  surfaceReferences?: AssistantSurfaceReference[]
   thinking?: string
   thinkingActive?: boolean
   thinkingSec?: number

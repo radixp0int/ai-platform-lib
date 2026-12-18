@@ -7,7 +7,7 @@
 
 // Shared domain shapes live in ../types; this module owns the streaming
 // contract (events, responder) that consumes them.
-import type { Highlight, Source, ToolCall, TurnFault } from './types'
+import type { AssistantSurfaceReference, Highlight, Source, ToolCall, TurnFault } from './types'
 
 // Deltas carry their own whitespace — consumers concatenate them verbatim.
 // The optional fullText on thinking-done/done lets a server replace the
@@ -20,6 +20,8 @@ export type ChatEvent =
   | { type: 'thinking'; delta: string }
   | { type: 'thinking-done'; fullText?: string }
   | { type: 'content'; delta: string }
+  /** Attach a host-rendered surface to this reply. Repeated IDs attach once. */
+  | { type: 'assistant-surface'; surface: AssistantSurfaceReference }
   // `errors` are faults the responder only reports once the answer is
   // complete — they carry no timing, unlike a streamed 'error' event.
   | {

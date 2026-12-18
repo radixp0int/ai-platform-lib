@@ -76,6 +76,9 @@ import { Composer, useChat } from 'ai-platform-lib/chat'
 import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 ```
 
+To render agent-generated interfaces in chat replies, follow the
+[A2UI host integration walkthrough](docs/IntegrateA2UI.mdx).
+
 To try the prebuilt package, run these commands in the library checkout.
 
 ```sh

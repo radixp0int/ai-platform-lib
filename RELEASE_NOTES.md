@@ -88,6 +88,14 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.28.0 — host-rendered assistant surfaces
+
+A host responder can attach an interactive surface to an assistant reply with
+an `assistant-surface` event. `Conversation` and `ChatWidget` use the optional
+`renderAssistantSurface` callback to mount the host renderer. The host manages
+A2UI state and sends actions to the agent. See the
+[A2UI host integration walkthrough](docs/IntegrateA2UI.mdx).
+
 ## v1.27.0 — 2026-12-17
 
 `npm run build` produces an installable ESM package with the existing root,
