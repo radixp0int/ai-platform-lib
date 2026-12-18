@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { Button } from '../../primitives/button'
 import { SegmentedControl } from '../../primitives/segmented-control'
+import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../../recipes/story-viewports'
 import { DataGrid } from './data-grid'
 import { AddTenant, TenantsGrid } from './data-grid.example'
 import { ROWS } from './data-grid.fixtures'
@@ -16,7 +17,7 @@ export and pagination. Every story is live.
 | --- | --- | --- |
 | Rows | **DataTable** (\`DataTableView\`) | Columns, sorting, selection (\`maxSelections\`), expandable rows, row actions, and the loading, empty and error states at a 22rem floor. Every \`DataTable\` prop works on \`DataGrid\`. |
 | Search box | **Omnibox** + quick picks | Click it while empty for quick picks. Type for values from the data first ("bay" → Bayshore Foods in Name), then matching filters, then search or narrow. Each pick is a chip. |
-| Filters | **FilterPanel** (\`layout="fill"\`) | Draws \`fields\`. Floats under the toolbar, or, pinned, docks as the grid's first column at the table's exact height. |
+| Filters | **FilterPanel** + **SideDialog** | Draws \`fields\`. In a wide grid, floats or docks when pinned. In a narrow grid, opens in a dialog from the Filters button. |
 | Pages | **Pagination** | The \`pagination\` prop: pages, rows per page, and the range on show. Dims while loading, hidden with no rows. |
 | Selection | **BulkBar** | The count ("2 of 3 selected", "Crestview Builders selected") and the host's \`bulkActions\`. |
 | Export | **Button**, **Popover**, **Menu**, **RadioGroup** | A plain "Export CSV" button for one format; a menu for two, which asks for selected or all rows when some are selected. |
@@ -33,6 +34,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
+    viewport: PAGE_VIEWPORTS,
     docs: { description: { component: DOCS } },
   },
 } satisfies Meta<typeof DataGrid>
@@ -69,6 +71,12 @@ export const Everything: Story = render(
     }
   />,
 )
+
+/** The full table and its on-demand filters in landscape. */
+export const Tablet: Story = { ...Everything, globals: TABLET }
+
+/** The same grid in portrait and dark mode. */
+export const Portrait: Story = { ...Everything, globals: PORTRAIT }
 
 function PickOneHost() {
   const [picked, setPicked] = useState<string[]>([])

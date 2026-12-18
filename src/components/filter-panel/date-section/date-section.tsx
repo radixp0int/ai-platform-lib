@@ -6,7 +6,7 @@ import type { DateRangeFilterField } from '../types'
 import type { DateSectionProps } from './types'
 
 const toggle =
-  'inline-flex h-8 min-w-0 items-center justify-center rounded-control border px-2 text-ui-compact font-bold transition'
+  'inline-flex h-8 min-w-0 items-center justify-center rounded-control border px-2 text-ui-compact font-bold transition pointer-coarse:h-11'
 
 /** The picks and the exact range for one date. */
 function DateBody({ field }: { field: DateRangeFilterField }) {

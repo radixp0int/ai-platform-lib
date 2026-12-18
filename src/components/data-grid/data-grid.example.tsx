@@ -147,9 +147,8 @@ export function TenantsGrid({
       searchShortcut={searchShortcut}
       caption="Tenants"
       columns={COLUMNS}
-      // Sized so every header and date fits beside a docked panel; a narrower
-      // card scrolls sideways rather than clipping them.
-      minWidth="800px"
+      // The declared columns set the floor at each breakpoint, including on phones.
+      minWidth="none"
       rows={pageRows}
       rowId={(t) => t.id}
       rowLabel={(t) => t.name}

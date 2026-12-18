@@ -127,24 +127,34 @@ test.describe('Recipes/Tenants, the grid', () => {
     page,
   }) => {
     await story.open(id('default'))
-    await page.getByRole('button', { name: /^Filters/ }).click()
-    const panel = page.getByRole('region', { name: 'Filters' })
+    const filters = page.getByRole('button', { name: /^Filters/ })
+    await filters.click()
+    const panel = page.getByRole('dialog', { name: 'Filters' })
+    const done = panel.getByRole('button', { name: 'Done' })
     for (const name of ['Plan', 'Region', 'Created']) {
       await expect(panel.getByText(name, { exact: true }).first()).toBeVisible()
     }
     await expect(panel.getByText('Status', { exact: true })).toHaveCount(0)
     await panel.getByRole('checkbox', { name: /^Enterprise/ }).check()
+    await done.click()
     await expect(bodyRows(page)).toHaveCount(6)
+
+    await filters.click()
     await panel.getByRole('checkbox', { name: /^US West/ }).check()
+    await done.click()
     await expect(bodyRows(page)).toHaveCount(1)
     await expect(bodyRows(page).first()).toContainText('Ironwood Health')
+
+    await filters.click()
     await panel.getByRole('button', { name: 'Reset' }).click()
-
     await panel.getByRole('switch', { name: /Has active seats/ }).click()
+    await done.click()
     await expect(page.getByText('15 tenants · sorted by name, A to Z')).toBeVisible()
-    await panel.getByRole('switch', { name: /Has active seats/ }).click()
 
+    await filters.click()
+    await panel.getByRole('switch', { name: /Has active seats/ }).click()
     await panel.getByRole('button', { name: /Last 30 days/ }).click()
+    await done.click()
     await expect(page.getByText('3 of 15 tenants match', { exact: false })).toBeVisible()
   })
 

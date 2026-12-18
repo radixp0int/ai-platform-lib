@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { shortcutLabel } from '../../lib/keyLabels'
 import { withDefaults } from '../../lib/withDefaults'
 import { Button } from '../../primitives/button'
@@ -14,6 +14,7 @@ import {
 } from '../data-table'
 import { FilterPanel } from '../filter-panel'
 import { Omnibox, type OmniboxChip, type OmniboxGroup } from '../omnibox'
+import { SideDialog } from '../side-dialog'
 import { ExportMenu } from './export-menu'
 import {
   buildChips,
@@ -28,7 +29,10 @@ import { DEFAULT_GRID_LABELS } from './labels'
 import type { DataGridLabels, DataGridProps } from './types'
 
 const kbd =
-  'shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-label font-bold text-ink-soft'
+  'shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-label font-bold text-ink-soft pointer-coarse:hidden'
+
+// Leave room for the 17rem rail and a wide table before docking.
+const DOCK_MIN_WIDTH = 1120
 
 /**
  * A table with its search, filters, selection and export, as one component.
@@ -39,10 +43,9 @@ const kbd =
  * the filters and dates that match, then search every field or narrow to one.
  * Whatever is chosen becomes a chip; click the box again for the quick picks.
  *
- * **The panel** draws the same `fields`. It floats under the toolbar, or, when
- * pinned, docks as the grid's first column. Docked, it shares the table's frame
- * and its height: the table decides how tall the grid is, and the panel's
- * fields scroll inside. Below `lg` it sits above the table instead.
+ * **The panel** draws the same `fields`. In a wide grid it floats under the toolbar
+ * or docks beside the table when pinned. In a narrow grid it opens as a dialog
+ * so the table has the full width.
  *
  * **Selection** is the table's, with `maxSelections` for a limit, and the bulk
  * bar spans the grid. **Export** sits right of the search box.
@@ -77,18 +80,46 @@ export function DataGrid<T>({
 }: DataGridProps<T>) {
   const t = withDefaults<DataGridLabels>(DEFAULT_GRID_LABELS, overrides)
   const panelId = useId()
+  const gridRef = useRef<HTMLDivElement>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
+  const filtersRef = useRef<HTMLButtonElement>(null)
+  const desktopPanelRef = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState('')
   const [open, setOpen] = useState(defaultOpen)
   const [pinned, setPinned] = useState(defaultPinned)
+  const [compact, setCompact] = useState(false)
+  const [dialogOpen, setDialogOpen] = useState(false)
   const [expandedDate, setExpandedDate] = useState<string | undefined>()
 
   const hasPanel = showPanel && fields.length > 0
   // With no search box there is nothing to open or pin the panel with, so what is
   // left of it is a rail that is always docked and always open.
   const railOnly = hasPanel && !showSearch
-  const docked = railOnly || (hasPanel && open && pinned)
-  const floating = hasPanel && showSearch && open && !pinned
+  const docked = railOnly || (hasPanel && !compact && open && pinned)
+  const floating = hasPanel && showSearch && !compact && open && !pinned
+  const panelOpen = compact ? dialogOpen : open
+  const sideBySide = docked && !compact
+
+  // Watch the grid itself so a narrow card gets the dialog inside a wide viewport.
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!hasPanel || !grid) return
+    const measure = () => {
+      const width = grid.clientWidth
+      if (!width) return
+      const narrow = width < DOCK_MIN_WIDTH
+      if (narrow && desktopPanelRef.current?.matches(':focus-within')) {
+        filtersRef.current?.focus({ preventScroll: true })
+      }
+      if (!narrow) setDialogOpen(false)
+      setCompact(narrow)
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [hasPanel])
 
   // Floating only: a docked panel is part of the page and must not vanish when
   // you click the table it is filtering.
@@ -184,10 +215,21 @@ export function DataGrid<T>({
 
   const quickRows = buildQuickRows(fields, today)
 
+  const openFiltersDialog = () => {
+    // The native dialog returns focus here, including when opened from a quick pick.
+    filtersRef.current?.focus({ preventScroll: true })
+    setDialogOpen(true)
+  }
+  const closeFiltersDialog = () => setDialogOpen(false)
+
   const openCustom = (fieldId: string, close: () => void) => {
     setExpandedDate(fieldId)
-    setOpen(true)
     close()
+    if (compact) {
+      openFiltersDialog()
+    } else {
+      setOpen(true)
+    }
   }
 
   const clearAll = () => {
@@ -237,7 +279,7 @@ export function DataGrid<T>({
       </StateMessage>
     ) : undefined
 
-  const panel = hasPanel && (
+  const panel = (docked || floating) && (
     <FilterPanel
       title={panelTitle}
       fields={fields}
@@ -263,21 +305,28 @@ export function DataGrid<T>({
   const canExport = Boolean(onExport && exportFormats && exportFormats.length > 0)
 
   return (
-    <div className={['flex min-w-0 flex-col gap-3', className].filter(Boolean).join(' ')}>
+    <div
+      ref={gridRef}
+      className={['flex min-w-0 flex-col gap-3', className].filter(Boolean).join(' ')}
+    >
       {showSearch && (
         <div ref={anchorRef} className="relative flex flex-wrap items-start gap-2.5">
           {hasPanel && (
             <Button
-              variant={open ? 'primary' : 'secondary'}
+              ref={filtersRef}
+              variant={panelOpen ? 'primary' : 'secondary'}
               size="lg"
-              aria-expanded={open}
-              aria-controls={panelId}
-              onClick={() => setOpen((v) => !v)}
+              aria-expanded={panelOpen}
+              aria-controls={compact || open ? panelId : undefined}
+              aria-haspopup={compact ? 'dialog' : undefined}
+              onClick={compact ? openFiltersDialog : () => setOpen((value) => !value)}
               icon={<FunnelIcon width={15} height={15} />}
             >
               {t.filters}
               {active > 0 && (
-                <span className="ml-1 inline-grid min-w-[18px] place-items-center rounded-control bg-on-brand-solid/20 px-1.5 text-label font-extrabold tabular-nums">
+                <span
+                  className={`inline-grid min-w-5 place-items-center rounded-control px-1.5 text-label font-extrabold tabular-nums ${panelOpen ? 'bg-on-brand-solid/20' : 'bg-chip text-chip-fg'}`}
+                >
                   {active}
                 </span>
               )}
@@ -303,7 +352,7 @@ export function DataGrid<T>({
             }
             onRemoveLast={() => chipSpecs[chipSpecs.length - 1]?.remove()}
             onMenuChange={(shown) => {
-              if (shown && !pinned) setOpen(false)
+              if (shown && !compact && !pinned) setOpen(false)
             }}
             // Nothing to pick from (no dates, no small filters): typing is the only way in.
             quick={
@@ -338,6 +387,7 @@ export function DataGrid<T>({
 
           {floating && (
             <div
+              ref={desktopPanelRef}
               id={panelId}
               role="region"
               aria-label={panelTitle}
@@ -347,6 +397,37 @@ export function DataGrid<T>({
             </div>
           )}
         </div>
+      )}
+
+      {hasPanel && showSearch && (
+        <SideDialog
+          id={compact ? panelId : undefined}
+          open={compact && dialogOpen}
+          onClose={closeFiltersDialog}
+          title={panelTitle}
+          className="bg-panel-solid!"
+          footer={
+            <div className="flex justify-end gap-2">
+              {onReset && (
+                <Button size="lg" onClick={onReset}>
+                  {t.filterReset}
+                </Button>
+              )}
+              <Button variant="primary" size="lg" onClick={closeFiltersDialog}>
+                {t.filterDone}
+              </Button>
+            </div>
+          }
+        >
+          {compact && dialogOpen && (
+            <FilterPanel
+              fields={fields}
+              layout="bare"
+              expandedDate={expandedDate}
+              onExpandedDateChange={setExpandedDate}
+            />
+          )}
+        </SideDialog>
       )}
 
       {selectable && selected.length > 0 && (
@@ -369,22 +450,26 @@ export function DataGrid<T>({
       <div
         className={[
           'grid min-w-0 overflow-hidden rounded-surface border border-line bg-panel-solid',
-          docked ? 'lg:grid-cols-[17rem_minmax(0,1fr)]' : '',
+          sideBySide ? 'grid-cols-[auto_minmax(0,1fr)]' : '',
         ]
           .filter(Boolean)
           .join(' ')}
       >
         {docked && (
           <div
+            ref={desktopPanelRef}
             id={panelId}
             role="region"
             aria-label={panelTitle}
-            // At `lg` and up the panel is the grid's first column. Its content is taken out of
-            // the flow, so it adds no height: the table decides how tall the row is, and the
-            // panel fills it and scrolls. Below `lg` it sits above the table at its own height.
-            className="relative min-w-0 border-line max-lg:max-h-[28rem] max-lg:overflow-y-auto max-lg:border-b lg:border-r"
+            // In two columns the table sets the height. With no toolbar, the
+            // narrow layout keeps the filters reachable above the table.
+            className={
+              sideBySide
+                ? 'relative w-68 border-r border-line'
+                : 'max-h-112 min-w-0 overflow-y-auto border-b border-line'
+            }
           >
-            <div className="lg:absolute lg:inset-0">{panel}</div>
+            <div className={sideBySide ? 'absolute inset-0' : undefined}>{panel}</div>
           </div>
         )}
         <div className="flex min-w-0 flex-col">

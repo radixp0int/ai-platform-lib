@@ -101,7 +101,7 @@ test.describe('DataGrid, the docked panel', () => {
     })
   }
 
-  for (const width of [1280, 1024, 820, 390]) {
+  for (const width of [1280, 1440]) {
     test(`with the panel docked, nothing is cut off at ${width}px`, async ({ story, page }) => {
       await page.setViewportSize({ width, height: 900 })
       await story.open(id('everything'))
@@ -132,6 +132,92 @@ test.describe('DataGrid, the docked panel', () => {
     await expect(page.getByRole('button', { name: /^Unpin filters/ })).toBeVisible()
     await page.getByRole('button', { name: /^Unpin filters/ }).click()
     await expect(page.getByRole('button', { name: 'Close filters' })).toBeVisible()
+  })
+})
+
+test.describe('DataGrid, narrow layouts', () => {
+  test.use({ hasTouch: true })
+
+  for (const width of [1024, 820, 768, 390]) {
+    test(`keeps the table and toolbar usable at ${width}px`, async ({ story, page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await story.open(id('everything'))
+
+      await expect(page.getByRole('button', { name: 'Filters' })).toHaveAttribute(
+        'aria-haspopup',
+        'dialog',
+      )
+      await expect(page.getByRole('dialog', { name: 'Filters' })).toBeHidden()
+      await expect(page.getByRole('region', { name: 'Filters' })).toHaveCount(0)
+      await expect(search(page)).toBeInViewport()
+      await expect(page.getByRole('button', { name: 'Export' })).toBeInViewport()
+      await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport()
+      if (width >= 768) {
+        for (const header of ['Tier', 'Primary contact', 'Created']) {
+          await expect(table(page).getByRole('columnheader', { name: header })).toBeInViewport({
+            ratio: 1,
+          })
+        }
+      }
+      expect(await findCutOff(page)).toEqual([])
+      expect((await findTruncated(page)).filter((line) => line.startsWith('header'))).toEqual([])
+    })
+  }
+
+  test('a touch filter persists through dialog dismissal and resizing', async ({ story, page }) => {
+    await page.setViewportSize({ width: 820, height: 900 })
+    await story.open(id('everything'))
+    const trigger = page.getByRole('button', { name: /^Filters/ })
+    const dialog = page.getByRole('dialog', { name: 'Filters' })
+    await trigger.tap()
+    await expect(dialog).toBeVisible()
+    await dialog.getByText('Pending', { exact: true }).tap()
+    await dialog.getByRole('button', { name: 'Done' }).tap()
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+    await expect(page.getByTitle('status: Pending', { exact: true })).toBeVisible()
+    await expect(bodyRows(page)).toHaveCount(3)
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const docked = page.getByRole('region', { name: 'Filters' })
+    await expect(docked.getByRole('button', { name: /^Unpin filters/ })).toBeVisible()
+    await expect(docked.getByRole('checkbox', { name: /^Pending/ })).toBeChecked()
+
+    await docked.getByRole('checkbox', { name: /^Pending/ }).focus()
+    await page.setViewportSize({ width: 820, height: 900 })
+    await expect(trigger).toBeFocused()
+    await expect(dialog).toBeHidden()
+    await trigger.tap()
+    await dialog.getByRole('button', { name: 'Reset' }).tap()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+    await expect(bodyRows(page)).toHaveCount(8)
+  })
+
+  test('custom dates open the same dialog in a narrow host on a desktop', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('everything'))
+    await page.locator('#storybook-root').evaluate((root) => {
+      root.style.maxWidth = '800px'
+    })
+    const trigger = page.getByRole('button', { name: 'Filters', exact: true })
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    await search(page).click()
+    await quick(page).getByRole('button', { name: 'Custom Created' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Filters' })
+    await expect(dialog.getByRole('button', { name: 'Last 30 days' })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Open calendar' }).click()
+    const calendar = dialog.getByRole('dialog', { name: 'Created' })
+    await expect(calendar.getByRole('gridcell').and(calendar.locator(':focus'))).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(calendar).toBeHidden()
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Close filters' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
   })
 })
 

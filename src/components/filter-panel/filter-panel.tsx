@@ -54,6 +54,7 @@ function OptionsField({ field, labels }: { field: OptionsFilterField; labels: Fi
           label={o.label}
           meta={o.count?.toLocaleString()}
           checked={value.includes(o.value)}
+          className="pointer-coarse:min-h-11"
           onChange={(e) =>
             onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value))
           }
@@ -136,6 +137,7 @@ export function FilterPanel({
   labels: overrides,
 }: FilterPanelProps) {
   const fill = layout === 'fill'
+  const bare = layout === 'bare'
   const labels: FilterPanelLabels = withDefaults<FilterPanelLabels>(
     {
       reset: 'Reset',
@@ -167,58 +169,66 @@ export function FilterPanel({
       className={[
         fill
           ? 'flex h-full min-h-0 flex-col bg-panel-solid'
-          : 'flex flex-col gap-4 rounded-surface border border-line bg-panel-solid p-4',
+          : bare
+            ? ''
+            : 'flex flex-col gap-4 rounded-surface border border-line bg-panel-solid p-4',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      <div
-        className={
-          fill
-            ? 'flex h-11 shrink-0 items-center gap-1.5 border-b border-line bg-canvas pr-2 pl-4'
-            : 'flex items-center gap-1.5'
-        }
-      >
-        <span className="grow text-label font-extrabold tracking-[0.07em] text-ink-soft uppercase">
-          {title}
-          {activeCount != null && activeCount > 0 && (
-            <span className="ml-1.5 text-accent-fg tabular-nums">{activeCount}</span>
+      {!bare && (
+        <div
+          className={
+            fill
+              ? 'flex h-11 shrink-0 items-center gap-1.5 border-b border-line bg-canvas pr-2 pl-4'
+              : 'flex items-center gap-1.5'
+          }
+        >
+          <span className="grow text-label font-extrabold tracking-[0.07em] text-ink-soft uppercase">
+            {title}
+            {activeCount != null && activeCount > 0 && (
+              <span className="ml-1.5 text-accent-fg tabular-nums">{activeCount}</span>
+            )}
+          </span>
+
+          {onReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="px-1 text-xs font-bold text-brand-fg"
+            >
+              {labels.reset}
+            </button>
           )}
-        </span>
 
-        {onReset && (
-          <button type="button" onClick={onReset} className="px-1 text-xs font-bold text-brand-fg">
-            {labels.reset}
-          </button>
-        )}
+          {onPinnedChange && (
+            <IconButton
+              size="sm"
+              shape="rounded"
+              active={pinned}
+              aria-pressed={pinned}
+              onClick={() => onPinnedChange(!pinned)}
+              aria-label={pinned ? labels.unpin : labels.pin}
+              title={pinned ? labels.unpin : labels.pin}
+            >
+              <PinIcon width={14} height={14} />
+            </IconButton>
+          )}
 
-        {onPinnedChange && (
-          <IconButton
-            size="sm"
-            shape="rounded"
-            active={pinned}
-            aria-pressed={pinned}
-            onClick={() => onPinnedChange(!pinned)}
-            aria-label={pinned ? labels.unpin : labels.pin}
-            title={pinned ? labels.unpin : labels.pin}
-          >
-            <PinIcon width={14} height={14} />
-          </IconButton>
-        )}
-
-        {!pinned && onClose && (
-          <IconButton
-            size="sm"
-            shape="rounded"
-            onClick={onClose}
-            aria-label={labels.close}
-            title={labels.close}
-          >
-            <XIcon width={13} height={13} />
-          </IconButton>
-        )}
-      </div>
+          {!pinned && onClose && (
+            <IconButton
+              size="sm"
+              shape="rounded"
+              onClick={onClose}
+              aria-label={labels.close}
+              title={labels.close}
+            >
+              <XIcon width={13} height={13} />
+            </IconButton>
+          )}
+        </div>
+      )}
 
       <div
         className={
@@ -282,7 +292,7 @@ export function FilterPanel({
         )}
       </div>
 
-      {footer && (
+      {!bare && footer && (
         <div
           className={
             fill

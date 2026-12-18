@@ -60,10 +60,15 @@ for any shortcut.
 
 ## The panel
 
-Unpinned, it floats under the toolbar. Pinned, it is the grid's first column, in
-the same frame as the table and always the same height: its fields scroll
-inside, so the table alone decides how tall the grid is. Below `lg` it sits above
-the table.
+In a grid at least 1120px wide, the panel floats under the toolbar or docks
+beside the table when pinned. The docked panel scrolls within the table's height.
+In a narrower grid, the Filters button opens a dialog and the table uses
+the full grid width. Filters update immediately. Done, Escape, or the close
+button returns focus to the Filters button. Applied filters and the desktop
+pin preference persist when the grid changes width.
+
+With `showSearch={false}`, the grid keeps filters visible. They sit above the
+table in a narrow grid.
 
 ## Selection
 

@@ -4,6 +4,8 @@ import type { DataGridLabels } from './types'
 export const DEFAULT_GRID_LABELS: DataGridLabels = {
   ...DEFAULT_TABLE_LABELS,
   filters: 'Filters',
+  filterReset: 'Reset',
+  filterDone: 'Done',
   matches: 'Matches',
   searchEvery: 'Search every field',
   narrowToField: 'Narrow to a field',

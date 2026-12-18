@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 export type SideDialogProps = {
+  /** Dialog ID for a trigger's `aria-controls`. */
+  id?: string
   open: boolean
   onClose: () => void
   title: string
