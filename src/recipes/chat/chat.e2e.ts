@@ -316,6 +316,49 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(builder).toBeVisible()
   })
 
+  test('Simple sends the edited message once after resuming a stopped queue', async ({
+    story,
+    page,
+  }) => {
+    await page.clock.install()
+    await story.open('recipes-chat--conversation')
+    await openFeatures(page)
+    await dialog(page).getByRole('radio', { name: 'Simple', exact: true }).click()
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+
+    // Keep the first reply in flight until Stop holds the queued message.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000))
+    const box = page.getByRole('textbox', { name: `Message ${APP_NAME}` })
+    const stop = page.getByRole('button', { name: 'Stop response' })
+    const queue = page.getByRole('list', { name: 'Queued messages' })
+    const messages = page.locator('[data-message-id]')
+    const original = 'Check the source from last week.'
+    const edited = 'Check the source from this morning.'
+
+    await box.fill('Summarize the current status.')
+    await box.press('Enter')
+    await expect(stop).toBeVisible()
+    await box.fill(original)
+    await box.press('Enter')
+    await expect(queue.getByText(original, { exact: true })).toBeVisible()
+    await stop.click()
+
+    await queue.getByText(original, { exact: true }).click()
+    await expect(box).toHaveValue(original)
+    await expect(queue).toHaveCount(0)
+    await box.fill(edited)
+    await box.press('Enter')
+    await expect(queue.getByText(edited, { exact: true })).toBeVisible()
+    await expect(messages.getByText(edited, { exact: true })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Send them' }).click()
+    await page.clock.runFor(60_000)
+    await expect(stop).toHaveCount(0)
+    await expect(queue).toHaveCount(0)
+    await expect(messages.getByText(original, { exact: true })).toHaveCount(0)
+    await expect(messages.getByText(edited, { exact: true })).toHaveCount(1)
+  })
+
   test('Add to the reply redirects the active reply when the responder supports it', async ({
     story,
     page,
