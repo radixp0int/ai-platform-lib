@@ -54,6 +54,7 @@ function OptionsField({ field, labels }: { field: OptionsFilterField; labels: Fi
           label={o.label}
           meta={o.count?.toLocaleString()}
           checked={value.includes(o.value)}
+          className="pointer-coarse:min-h-11"
           onChange={(e) =>
             onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value))
           }
@@ -113,9 +114,7 @@ function Field({
  *
  * Fields are data. A host describes what can be filtered — a string, a set of
  * options, a boolean, a date, a range — and this decides how each one is
- * drawn. That is what keeps the two placements honest: floating over the
- * table on a narrow screen, docked beside it when pinned, same component
- * either way, so a field can never exist in one and be missing from the other.
+ * drawn. The same fields are available in the card, docked rail and inline panel.
  *
  * Inert, like the rest of core: it holds no filter state, counts nothing, and
  * every value and setter belongs to the host.
@@ -136,6 +135,7 @@ export function FilterPanel({
   labels: overrides,
 }: FilterPanelProps) {
   const fill = layout === 'fill'
+  const inline = layout === 'inline'
   const labels: FilterPanelLabels = withDefaults<FilterPanelLabels>(
     {
       reset: 'Reset',
@@ -167,62 +167,74 @@ export function FilterPanel({
       className={[
         fill
           ? 'flex h-full min-h-0 flex-col bg-panel-solid'
-          : 'flex flex-col gap-4 rounded-surface border border-line bg-panel-solid p-4',
+          : inline
+            ? '@container p-4'
+            : 'flex flex-col gap-4 rounded-surface border border-line bg-panel-solid p-4',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
+      {!inline && (
+        <div
+          className={
+            fill
+              ? 'flex h-11 shrink-0 items-center gap-1.5 border-b border-line bg-canvas pr-2 pl-4'
+              : 'flex items-center gap-1.5'
+          }
+        >
+          <span className="grow text-label font-extrabold tracking-[0.07em] text-ink-soft uppercase">
+            {title}
+            {activeCount != null && activeCount > 0 && (
+              <span className="ml-1.5 text-accent-fg tabular-nums">{activeCount}</span>
+            )}
+          </span>
+
+          {onReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="px-1 text-xs font-bold text-brand-fg"
+            >
+              {labels.reset}
+            </button>
+          )}
+
+          {onPinnedChange && (
+            <IconButton
+              size="sm"
+              shape="rounded"
+              active={pinned}
+              aria-pressed={pinned}
+              onClick={() => onPinnedChange(!pinned)}
+              aria-label={pinned ? labels.unpin : labels.pin}
+              title={pinned ? labels.unpin : labels.pin}
+            >
+              <PinIcon width={14} height={14} />
+            </IconButton>
+          )}
+
+          {!pinned && onClose && (
+            <IconButton
+              size="sm"
+              shape="rounded"
+              onClick={onClose}
+              aria-label={labels.close}
+              title={labels.close}
+            >
+              <XIcon width={13} height={13} />
+            </IconButton>
+          )}
+        </div>
+      )}
+
       <div
         className={
           fill
-            ? 'flex h-11 shrink-0 items-center gap-1.5 border-b border-line bg-canvas pr-2 pl-4'
-            : 'flex items-center gap-1.5'
-        }
-      >
-        <span className="grow text-label font-extrabold tracking-[0.07em] text-ink-soft uppercase">
-          {title}
-          {activeCount != null && activeCount > 0 && (
-            <span className="ml-1.5 text-accent-fg tabular-nums">{activeCount}</span>
-          )}
-        </span>
-
-        {onReset && (
-          <button type="button" onClick={onReset} className="px-1 text-xs font-bold text-brand-fg">
-            {labels.reset}
-          </button>
-        )}
-
-        {onPinnedChange && (
-          <IconButton
-            size="sm"
-            shape="rounded"
-            active={pinned}
-            aria-pressed={pinned}
-            onClick={() => onPinnedChange(!pinned)}
-            aria-label={pinned ? labels.unpin : labels.pin}
-            title={pinned ? labels.unpin : labels.pin}
-          >
-            <PinIcon width={14} height={14} />
-          </IconButton>
-        )}
-
-        {!pinned && onClose && (
-          <IconButton
-            size="sm"
-            shape="rounded"
-            onClick={onClose}
-            aria-label={labels.close}
-            title={labels.close}
-          >
-            <XIcon width={13} height={13} />
-          </IconButton>
-        )}
-      </div>
-
-      <div
-        className={
-          fill ? 'flex min-h-0 grow flex-col gap-4 overflow-y-auto p-4' : 'flex flex-col gap-4'
+            ? 'flex min-h-0 grow flex-col gap-4 overflow-y-auto p-4'
+            : inline
+              ? 'grid min-w-0 gap-x-6 gap-y-4 @sm:grid-cols-2 @2xl:grid-cols-3'
+              : 'flex flex-col gap-4'
         }
       >
         {fields.map((field) => {
@@ -239,7 +251,7 @@ export function FilterPanel({
             )
           }
           return (
-            <div key={field.id} className="flex flex-col gap-1.5">
+            <div key={field.id} className="flex min-w-0 flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-2">
                 {field.type === 'string' || field.type === 'options' ? (
                   <label
@@ -282,7 +294,7 @@ export function FilterPanel({
         )}
       </div>
 
-      {footer && (
+      {!inline && footer && (
         <div
           className={
             fill

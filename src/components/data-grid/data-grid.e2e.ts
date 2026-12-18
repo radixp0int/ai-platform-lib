@@ -101,7 +101,7 @@ test.describe('DataGrid, the docked panel', () => {
     })
   }
 
-  for (const width of [1280, 1024, 820, 390]) {
+  for (const width of [1280, 1440]) {
     test(`with the panel docked, nothing is cut off at ${width}px`, async ({ story, page }) => {
       await page.setViewportSize({ width, height: 900 })
       await story.open(id('everything'))
@@ -132,6 +132,107 @@ test.describe('DataGrid, the docked panel', () => {
     await expect(page.getByRole('button', { name: /^Unpin filters/ })).toBeVisible()
     await page.getByRole('button', { name: /^Unpin filters/ }).click()
     await expect(page.getByRole('button', { name: 'Close filters' })).toBeVisible()
+  })
+})
+
+test.describe('DataGrid, narrow layouts', () => {
+  test.use({ hasTouch: true })
+
+  for (const width of [1024, 820, 768, 390]) {
+    test(`keeps the table and toolbar usable at ${width}px`, async ({ story, page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await story.open(id('everything'))
+
+      const trigger = page.getByRole('button', { name: 'Filters', exact: true })
+      const panel = page.getByRole('region', { name: 'Filters' })
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      await expect(panel).toHaveCount(0)
+      await expect(search(page)).toBeInViewport()
+      await expect(page.getByRole('button', { name: 'Export' })).toBeInViewport()
+      await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport()
+      if (width >= 768) {
+        for (const header of ['Tier', 'Primary contact', 'Created']) {
+          await expect(table(page).getByRole('columnheader', { name: header })).toBeInViewport({
+            ratio: 1,
+          })
+        }
+      }
+      expect(await findCutOff(page)).toEqual([])
+      expect((await findTruncated(page)).filter((line) => line.startsWith('header'))).toEqual([])
+
+      if (width >= 768) {
+        await trigger.tap()
+        await expect(panel.getByRole('button', { name: 'Done' })).toBeInViewport()
+        const [filters, rows] = await Promise.all([box(panel), box(table(page))])
+        expect(filters.x).toBeCloseTo(rows.x, 0)
+        expect(filters.width).toBeCloseTo(rows.width, 0)
+        expect(filters.y + filters.height).toBeCloseTo(rows.y, 0)
+        expect(await findCutOff(page)).toEqual([])
+      }
+    })
+  }
+
+  test('a touch filter updates the table and persists through resizing', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 820, height: 900 })
+    await story.open(id('everything'))
+    const trigger = page.getByRole('button', { name: /^Filters/ })
+    const panel = page.getByRole('region', { name: 'Filters' })
+    await trigger.tap()
+    await panel.getByText('Pending', { exact: true }).tap()
+    await expect(bodyRows(page)).toHaveCount(3)
+    await table(page).getByRole('button', { name: 'Name', exact: true }).tap()
+    await expect(bodyRows(page).first()).toContainText('Pinnacle Studios')
+    await expect(panel).toBeVisible()
+    await panel.getByRole('button', { name: 'Done' }).tap()
+    await expect(panel).toBeHidden()
+    await expect(trigger).toBeFocused()
+    await expect(page.getByTitle('status: Pending', { exact: true })).toBeVisible()
+    await expect(bodyRows(page)).toHaveCount(3)
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await expect(panel.getByRole('button', { name: /^Unpin filters/ })).toBeVisible()
+    await expect(panel.getByRole('checkbox', { name: /^Pending/ })).toBeChecked()
+
+    await panel.getByRole('checkbox', { name: /^Pending/ }).focus()
+    await page.setViewportSize({ width: 820, height: 900 })
+    await expect(trigger).toBeFocused()
+    await expect(panel).toBeHidden()
+    await trigger.tap()
+    const reset = panel.getByRole('button', { name: 'Reset' })
+    await reset.tap()
+    await reset.focus()
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(trigger).toBeFocused()
+    await expect(bodyRows(page)).toHaveCount(8)
+  })
+
+  test('custom dates open the inline panel in a narrow host on a desktop', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('everything'))
+    await page.locator('#storybook-root').evaluate((root) => {
+      root.style.maxWidth = '800px'
+    })
+    const trigger = page.getByRole('button', { name: 'Filters', exact: true })
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await search(page).click()
+    await quick(page).getByRole('button', { name: 'Custom Created' }).click()
+    const panel = page.getByRole('region', { name: 'Filters' })
+    await expect(panel.getByRole('button', { name: 'Last 30 days' })).toBeVisible()
+    await panel.getByRole('button', { name: 'Open calendar' }).click()
+    const calendar = page.getByRole('dialog', { name: 'Created' })
+    await expect(calendar.getByRole('gridcell').and(calendar.locator(':focus'))).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(calendar).toBeHidden()
+    await expect(panel).toBeVisible()
+    await panel.getByRole('button', { name: 'Done' }).click()
+    await expect(panel).toBeHidden()
+    await expect(trigger).toBeFocused()
   })
 })
 

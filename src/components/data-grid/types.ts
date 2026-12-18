@@ -42,6 +42,9 @@ export type ExportScope = 'selected' | 'all'
 
 export type DataGridLabels = DataTableLabels & {
   filters: string
+  /** Actions in the inline filter panel. */
+  filterReset?: string
+  filterDone?: string
   /** Heading over values from the data while typing. */
   matches: string
   searchEvery: string
@@ -114,7 +117,7 @@ export type DataGridProps<T> = Omit<DataTableProps<T>, 'toolbar' | 'labels'> & {
   showSearch?: boolean
   /** Draws the filter panel and the button that opens it. Defaults to `true`. */
   showPanel?: boolean
-  /** Whether the panel is showing at first. */
+  /** Whether the panel is showing at first in a wide grid. The inline panel opens on demand. */
   defaultOpen?: boolean
   /** Whether it starts docked beside the table or floating over it. */
   defaultPinned?: boolean

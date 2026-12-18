@@ -140,7 +140,8 @@ export type FilterPanelProps = {
    * has no frame of its own and fills its parent's height: a header band, a
    * field list that scrolls, and the footer band pinned to the bottom. It is
    * how `DataGrid` docks the panel as its first column, as tall as the table.
+   * `inline` lays out the fields in columns as space allows. The host supplies any actions.
    */
-  layout?: 'card' | 'fill'
+  layout?: 'card' | 'fill' | 'inline'
   className?: string
 }
