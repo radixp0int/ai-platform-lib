@@ -197,16 +197,6 @@ describe('useChat', () => {
         followups: ['And then?'],
       })
     })
-
-    it('records what the question was asked over, at the moment the turn starts', async () => {
-      const scope: AskedOverScope = { total: 12, chips: [], capturedAt: '2026-12-01T00:00:00Z' }
-      const captureScope = vi.fn(() => scope)
-      const { result } = setup(scripted(), { captureScope })
-      act(() => result.current.send('q'))
-      await idle(result)
-      expect(captureScope).toHaveBeenCalledTimes(1)
-      expect(result.current.messages[0].askedOver).toBe(scope)
-    })
   })
 
   describe('faults', () => {
@@ -340,6 +330,35 @@ describe('useChat', () => {
         'A:two',
         'three',
         'A:three',
+      ])
+    })
+
+    it('captures the current scope when a queued question starts', async () => {
+      const first = gate()
+      const before: AskedOverScope = { total: 12, chips: [], capturedAt: '2026-12-01T00:00:00Z' }
+      const after: AskedOverScope = { ...before, total: 4 }
+      const beforeCapture = vi.fn(() => before)
+      const afterCapture = vi.fn(() => after)
+      const respond = scripted((prompt) => (prompt === 'one' ? { hold: first.promise } : {}))
+      const { result, rerender } = renderHook(
+        ({ captureScope }) => useChat(respond, { captureScope }),
+        { initialProps: { captureScope: beforeCapture } },
+      )
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      expect(result.current.queue.map((item) => item.text)).toEqual(['two'])
+
+      rerender({ captureScope: afterCapture })
+      expect(beforeCapture).toHaveBeenCalledTimes(1)
+      expect(afterCapture).not.toHaveBeenCalled()
+
+      first.release()
+      await idle(result)
+      expect(afterCapture).toHaveBeenCalledTimes(1)
+      expect(result.current.messages.filter((message) => message.role === 'user')).toMatchObject([
+        { content: 'one', askedOver: before },
+        { content: 'two', askedOver: after },
       ])
     })
 
@@ -612,6 +631,60 @@ describe('useChat', () => {
 
       act(() => result.current.sendQueuedNow(123456))
       expect(respond.calls).toEqual(['one', 'b', 'a'])
+    })
+  })
+
+  describe('steering', () => {
+    it('passes trimmed guidance and the active signal to the responder without changing the queue', async () => {
+      const first = gate()
+      const steer = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false)
+      const respond = Object.assign(
+        vi.fn(scripted((prompt) => (prompt === 'one' ? { hold: first.promise } : {}))),
+        { steer },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two'))
+      const signal = respond.mock.calls[0][1]
+
+      expect(result.current.steer?.('  Use the latest source  ')).toBe(true)
+      expect(result.current.steer?.('Use yesterday’s source')).toBe(false)
+      expect(steer.mock.calls).toEqual([
+        ['Use the latest source', signal],
+        ['Use yesterday’s source', signal],
+      ])
+      expect(signal.aborted).toBe(false)
+      expect(result.current.queue.map((item) => item.text)).toEqual(['two'])
+      expect(result.current.messages.filter((message) => message.role === 'user')).toMatchObject([
+        { content: 'one' },
+      ])
+
+      first.release()
+      await idle(result)
+      expect(respond.mock.calls.map(([prompt]) => prompt)).toEqual(['one', 'two'])
+    })
+
+    it('rejects guidance while idle, with blank text, and after Stop', async () => {
+      const pending = gate()
+      const steer = vi.fn(() => true)
+      const { result } = setup(
+        Object.assign(
+          scripted(() => ({ hold: pending.promise })),
+          { steer },
+        ),
+      )
+
+      expect(result.current.steer?.('Guide the reply')).toBe(false)
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      expect(result.current.steer?.('  ')).toBe(false)
+      act(() => {
+        result.current.stop()
+        expect(result.current.steer?.('Guide the reply')).toBe(false)
+      })
+      await idle(result)
+      expect(steer).not.toHaveBeenCalled()
     })
   })
 
