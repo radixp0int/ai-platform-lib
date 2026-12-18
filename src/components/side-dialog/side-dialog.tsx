@@ -3,7 +3,6 @@ import { IconButton } from '../../primitives/icon-button'
 import { XIcon } from '../../primitives/icons'
 import type { SideDialogProps } from './types'
 export function SideDialog({
-  id,
   open,
   onClose,
   title,
@@ -15,7 +14,7 @@ export function SideDialog({
   className = '',
 }: SideDialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
-  const titleId = useId()
+  const id = useId()
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -25,8 +24,7 @@ export function SideDialog({
   return (
     <dialog
       ref={ref}
-      id={id}
-      aria-labelledby={titleId}
+      aria-labelledby={id}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       className="fixed top-1/2 right-4 left-auto m-0 max-w-none -translate-y-1/2 border-0 bg-transparent p-0 backdrop:bg-scrim/25"
@@ -37,7 +35,7 @@ export function SideDialog({
       >
         <header className="flex items-start gap-3 px-5 pt-5 pb-4">
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-base font-semibold text-ink-strong">
+            <h2 id={id} className="text-base font-semibold text-ink-strong">
               {title}
             </h2>
             {description && (

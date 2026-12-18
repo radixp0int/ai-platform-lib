@@ -1,4 +1,11 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { shortcutLabel } from '../../lib/keyLabels'
 import { withDefaults } from '../../lib/withDefaults'
 import { Button } from '../../primitives/button'
@@ -14,7 +21,6 @@ import {
 } from '../data-table'
 import { FilterPanel } from '../filter-panel'
 import { Omnibox, type OmniboxChip, type OmniboxGroup } from '../omnibox'
-import { SideDialog } from '../side-dialog'
 import { ExportMenu } from './export-menu'
 import {
   buildChips,
@@ -44,8 +50,8 @@ const DOCK_MIN_WIDTH = 1120
  * Whatever is chosen becomes a chip; click the box again for the quick picks.
  *
  * **The panel** draws the same `fields`. In a wide grid it floats under the toolbar
- * or docks beside the table when pinned. In a narrow grid it opens as a dialog
- * so the table has the full width.
+ * or docks beside the table when pinned. In a narrow grid it expands above
+ * the rows and shares the table's frame.
  *
  * **Selection** is the table's, with `maxSelections` for a limit, and the bulk
  * bar spans the grid. **Export** sits right of the search box.
@@ -83,35 +89,38 @@ export function DataGrid<T>({
   const gridRef = useRef<HTMLDivElement>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
   const filtersRef = useRef<HTMLButtonElement>(null)
-  const desktopPanelRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState('')
   const [open, setOpen] = useState(defaultOpen)
   const [pinned, setPinned] = useState(defaultPinned)
   const [compact, setCompact] = useState(false)
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const [inlineOpen, setInlineOpen] = useState(false)
   const [expandedDate, setExpandedDate] = useState<string | undefined>()
 
   const hasPanel = showPanel && fields.length > 0
-  // With no search box there is nothing to open or pin the panel with, so what is
-  // left of it is a rail that is always docked and always open.
+  // With no toolbar, the filters stay visible at every width.
   const railOnly = hasPanel && !showSearch
   const docked = railOnly || (hasPanel && !compact && open && pinned)
   const floating = hasPanel && showSearch && !compact && open && !pinned
-  const panelOpen = compact ? dialogOpen : open
+  const inline = hasPanel && showSearch && compact && inlineOpen
+  const panelOpen = compact ? inlineOpen : open
   const sideBySide = docked && !compact
 
-  // Watch the grid itself so a narrow card gets the dialog inside a wide viewport.
+  // Watch the grid itself so the panel reflows even inside a narrow card on desktop.
   useLayoutEffect(() => {
     const grid = gridRef.current
     if (!hasPanel || !grid) return
+    let wasCompact: boolean | undefined
     const measure = () => {
       const width = grid.clientWidth
       if (!width) return
       const narrow = width < DOCK_MIN_WIDTH
-      if (narrow && desktopPanelRef.current?.matches(':focus-within')) {
+      if (narrow === wasCompact) return
+      if (panelRef.current?.matches(':focus-within')) {
         filtersRef.current?.focus({ preventScroll: true })
       }
-      if (!narrow) setDialogOpen(false)
+      wasCompact = narrow
+      if (!narrow) setInlineOpen(false)
       setCompact(narrow)
     }
     measure()
@@ -215,18 +224,23 @@ export function DataGrid<T>({
 
   const quickRows = buildQuickRows(fields, today)
 
-  const openFiltersDialog = () => {
-    // The native dialog returns focus here, including when opened from a quick pick.
+  const closeInlineFilters = () => {
+    setInlineOpen(false)
     filtersRef.current?.focus({ preventScroll: true })
-    setDialogOpen(true)
   }
-  const closeFiltersDialog = () => setDialogOpen(false)
+  const handleInlineEscape = (event: ReactKeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    event.preventDefault()
+    event.stopPropagation()
+    closeInlineFilters()
+  }
 
   const openCustom = (fieldId: string, close: () => void) => {
     setExpandedDate(fieldId)
     close()
     if (compact) {
-      openFiltersDialog()
+      setInlineOpen(true)
+      filtersRef.current?.focus({ preventScroll: true })
     } else {
       setOpen(true)
     }
@@ -317,9 +331,11 @@ export function DataGrid<T>({
               variant={panelOpen ? 'primary' : 'secondary'}
               size="lg"
               aria-expanded={panelOpen}
-              aria-controls={compact || open ? panelId : undefined}
-              aria-haspopup={compact ? 'dialog' : undefined}
-              onClick={compact ? openFiltersDialog : () => setOpen((value) => !value)}
+              aria-controls={panelOpen ? panelId : undefined}
+              onClick={
+                compact ? () => setInlineOpen((value) => !value) : () => setOpen((value) => !value)
+              }
+              onKeyDown={compact && inlineOpen ? handleInlineEscape : undefined}
               icon={<FunnelIcon width={15} height={15} />}
             >
               {t.filters}
@@ -387,7 +403,7 @@ export function DataGrid<T>({
 
           {floating && (
             <div
-              ref={desktopPanelRef}
+              ref={panelRef}
               id={panelId}
               role="region"
               aria-label={panelTitle}
@@ -397,37 +413,6 @@ export function DataGrid<T>({
             </div>
           )}
         </div>
-      )}
-
-      {hasPanel && showSearch && (
-        <SideDialog
-          id={compact ? panelId : undefined}
-          open={compact && dialogOpen}
-          onClose={closeFiltersDialog}
-          title={panelTitle}
-          className="bg-panel-solid!"
-          footer={
-            <div className="flex justify-end gap-2">
-              {onReset && (
-                <Button size="lg" onClick={onReset}>
-                  {t.filterReset}
-                </Button>
-              )}
-              <Button variant="primary" size="lg" onClick={closeFiltersDialog}>
-                {t.filterDone}
-              </Button>
-            </div>
-          }
-        >
-          {compact && dialogOpen && (
-            <FilterPanel
-              fields={fields}
-              layout="bare"
-              expandedDate={expandedDate}
-              onExpandedDateChange={setExpandedDate}
-            />
-          )}
-        </SideDialog>
       )}
 
       {selectable && selected.length > 0 && (
@@ -457,12 +442,12 @@ export function DataGrid<T>({
       >
         {docked && (
           <div
-            ref={desktopPanelRef}
+            ref={panelRef}
             id={panelId}
             role="region"
             aria-label={panelTitle}
-            // In two columns the table sets the height. With no toolbar, the
-            // narrow layout keeps the filters reachable above the table.
+            // In two columns the table sets the height of the panel. A narrow
+            // grid with no toolbar keeps the filters reachable above the table.
             className={
               sideBySide
                 ? 'relative w-68 border-r border-line'
@@ -470,6 +455,33 @@ export function DataGrid<T>({
             }
           >
             <div className={sideBySide ? 'absolute inset-0' : undefined}>{panel}</div>
+          </div>
+        )}
+        {inline && (
+          <div
+            ref={panelRef}
+            id={panelId}
+            role="region"
+            aria-label={panelTitle}
+            className="min-w-0 border-b border-line bg-canvas"
+            onKeyDown={handleInlineEscape}
+          >
+            <FilterPanel
+              fields={fields}
+              layout="inline"
+              expandedDate={expandedDate}
+              onExpandedDateChange={setExpandedDate}
+            />
+            <div className="flex flex-wrap justify-end gap-2 px-4 pb-3">
+              {onReset && (
+                <Button variant="ghost" className="pointer-coarse:h-11" onClick={onReset}>
+                  {t.filterReset}
+                </Button>
+              )}
+              <Button className="pointer-coarse:h-11" onClick={closeInlineFilters}>
+                {t.filterDone}
+              </Button>
+            </div>
           </div>
         )}
         <div className="flex min-w-0 flex-col">

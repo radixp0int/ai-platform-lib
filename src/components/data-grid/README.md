@@ -62,10 +62,11 @@ for any shortcut.
 
 In a grid at least 1120px wide, the panel floats under the toolbar or docks
 beside the table when pinned. The docked panel scrolls within the table's height.
-In a narrower grid, the Filters button opens a dialog and the table uses
-the full grid width. Filters update immediately. Done, Escape, or the close
-button returns focus to the Filters button. Applied filters and the desktop
-pin preference persist when the grid changes width.
+In a narrower grid, the Filters button expands the panel above the rows inside
+the table frame. Filters update immediately and the table stays interactive.
+Done or Escape from the panel closes it and returns focus to the Filters
+button. Applied filters and the desktop pin preference persist when the grid
+changes width.
 
 With `showSearch={false}`, the grid keeps filters visible. They sit above the
 table in a narrow grid.

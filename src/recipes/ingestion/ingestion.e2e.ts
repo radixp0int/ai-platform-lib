@@ -78,19 +78,15 @@ test.describe('Recipes/Ingestion, the grid', () => {
     page,
   }) => {
     await story.open(id('default'))
-    const filters = page.getByRole('button', { name: /^Filters/ })
-    await filters.click()
-    const panel = page.getByRole('dialog', { name: 'Filters' })
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    const panel = page.getByRole('region', { name: 'Filters' })
     await panel.getByRole('checkbox', { name: /^Failing/ }).check()
-    await panel.getByRole('button', { name: 'Done' }).click()
     await expect(bodyRows(page)).toHaveCount(1)
     await expect(bodyRows(page).first()).toContainText('Pricing sheets API')
     await expect(page.getByTitle('status: Failing', { exact: true })).toBeVisible()
 
-    await filters.click()
     await panel.getByRole('checkbox', { name: /^Failing/ }).uncheck()
     await panel.getByRole('checkbox', { name: /^Website/ }).check()
-    await panel.getByRole('button', { name: 'Done' }).click()
     await expect(bodyRows(page)).toHaveCount(3)
   })
 

@@ -114,9 +114,7 @@ function Field({
  *
  * Fields are data. A host describes what can be filtered — a string, a set of
  * options, a boolean, a date, a range — and this decides how each one is
- * drawn. That is what keeps the two placements honest: floating over the
- * table on a narrow screen, docked beside it when pinned, same component
- * either way, so a field can never exist in one and be missing from the other.
+ * drawn. The same fields are available in the card, docked rail and inline panel.
  *
  * Inert, like the rest of core: it holds no filter state, counts nothing, and
  * every value and setter belongs to the host.
@@ -137,7 +135,7 @@ export function FilterPanel({
   labels: overrides,
 }: FilterPanelProps) {
   const fill = layout === 'fill'
-  const bare = layout === 'bare'
+  const inline = layout === 'inline'
   const labels: FilterPanelLabels = withDefaults<FilterPanelLabels>(
     {
       reset: 'Reset',
@@ -169,15 +167,15 @@ export function FilterPanel({
       className={[
         fill
           ? 'flex h-full min-h-0 flex-col bg-panel-solid'
-          : bare
-            ? ''
+          : inline
+            ? '@container p-4'
             : 'flex flex-col gap-4 rounded-surface border border-line bg-panel-solid p-4',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      {!bare && (
+      {!inline && (
         <div
           className={
             fill
@@ -232,7 +230,11 @@ export function FilterPanel({
 
       <div
         className={
-          fill ? 'flex min-h-0 grow flex-col gap-4 overflow-y-auto p-4' : 'flex flex-col gap-4'
+          fill
+            ? 'flex min-h-0 grow flex-col gap-4 overflow-y-auto p-4'
+            : inline
+              ? 'grid min-w-0 gap-x-6 gap-y-4 @sm:grid-cols-2 @2xl:grid-cols-3'
+              : 'flex flex-col gap-4'
         }
       >
         {fields.map((field) => {
@@ -249,7 +251,7 @@ export function FilterPanel({
             )
           }
           return (
-            <div key={field.id} className="flex flex-col gap-1.5">
+            <div key={field.id} className="flex min-w-0 flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-2">
                 {field.type === 'string' || field.type === 'options' ? (
                   <label
@@ -292,7 +294,7 @@ export function FilterPanel({
         )}
       </div>
 
-      {!bare && footer && (
+      {!inline && footer && (
         <div
           className={
             fill
