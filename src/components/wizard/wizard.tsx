@@ -10,6 +10,7 @@ import {
 import { createPortal } from 'react-dom'
 import { Alert } from '../../primitives/alert'
 import { Button } from '../../primitives/button'
+import { navyFill, onNavy } from '../../lib/navy'
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from '../../primitives/icons'
 import { Stepper } from '../../primitives/stepper'
 import { toast } from '../../primitives/toast'
@@ -81,6 +82,21 @@ const panel = {
   },
 }
 
+/**
+ * Where the steps are drawn: in the foot of the page's title band when the wizard sits in a
+ * `PageBand`, otherwise in a band of the same navy across the top of the card. The bars look the
+ * same in both, so a wizard in a dialog reads like one on a page.
+ */
+function StepsBand({ slot, children }: { slot: HTMLElement | null; children: ReactNode }) {
+  return slot ? (
+    createPortal(children, slot)
+  ) : (
+    <div className={`${navyFill} ${onNavy} px-8 pt-6 pb-3 max-sm:px-4 dark:border-b`}>
+      {children}
+    </div>
+  )
+}
+
 type LoadState<Data> =
   { status: 'ready'; data: Data } | { status: 'loading' } | { status: 'error'; message: string }
 
@@ -112,34 +128,33 @@ export function Wizard<Data, Result>(props: WizardProps<Data, Result>) {
   if (load.status === 'ready') return <WizardForm {...props} initialData={load.data} />
 
   return (
-    <div
-      className={`${surface} flex min-h-80 flex-col items-center justify-center gap-4 p-6 ${className}`}
-    >
-      {/* The band's steps are drawn while the draft loads too, so it keeps its height and the card stays put. */}
-      {props.orientation === 'band' &&
-        bandSteps &&
-        createPortal(
-          <Stepper orientation="band" steps={props.steps.map((step) => step.title)} current={-1} />,
-          bandSteps,
-        )}
-      {load.status === 'loading' ? (
-        <p role="status" className="text-body text-ink-soft">
-          Loading…
-        </p>
-      ) : (
-        <div role="alert">
-          <LoadError
-            title="Could not load"
-            onRetry={() => {
-              setLoad({ status: 'loading' })
-              setAttempt((count) => count + 1)
-            }}
-          >
-            {load.message}
-          </LoadError>
-        </div>
+    <div className={`${surface} flex min-h-80 flex-col ${className}`}>
+      {/* The steps are drawn while the draft loads too, so the band keeps its height and the card stays put. */}
+      {props.orientation !== 'vertical' && (
+        <StepsBand slot={bandSteps}>
+          <Stepper orientation="band" steps={props.steps.map((step) => step.title)} current={-1} />
+        </StepsBand>
       )}
-      {onCancel && <Button onClick={onCancel}>Cancel</Button>}
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
+        {load.status === 'loading' ? (
+          <p role="status" className="text-body text-ink-soft">
+            Loading…
+          </p>
+        ) : (
+          <div role="alert">
+            <LoadError
+              title="Could not load"
+              onRetry={() => {
+                setLoad({ status: 'loading' })
+                setAttempt((count) => count + 1)
+              }}
+            >
+              {load.message}
+            </LoadError>
+          </div>
+        )}
+        {onCancel && <Button onClick={onCancel}>Cancel</Button>}
+      </div>
     </div>
   )
 }
@@ -147,7 +162,7 @@ export function Wizard<Data, Result>(props: WizardProps<Data, Result>) {
 function WizardForm<Data, Result>({
   steps,
   initialData,
-  orientation = 'horizontal',
+  orientation = 'band',
   sidePanel = false,
   stepNavigation = 'none',
   note,
@@ -325,8 +340,6 @@ function WizardForm<Data, Result>({
   }
 
   const rail = orientation === 'vertical'
-  // In the band the steps are drawn into the page's band; without one they stay a strip in the card.
-  const inBand = orientation === 'band' && bandSteps !== null
   const side = sidePanel ? panel.beside : panel.stacked
   const stepper = (
     <Stepper
@@ -338,7 +351,7 @@ function WizardForm<Data, Result>({
         error: position === index && Boolean(error),
       }))}
       current={index}
-      orientation={rail ? 'vertical' : inBand ? 'band' : 'horizontal'}
+      orientation={rail ? 'vertical' : 'band'}
       onSelect={
         stepNavigation === 'none' ? undefined : (position) => goTo(visibleSteps[position].id)
       }
@@ -347,7 +360,7 @@ function WizardForm<Data, Result>({
   )
   const intro = (
     <div className="flex flex-col gap-2">
-      {!inBand && (
+      {rail && (
         <p className="text-xs font-extrabold tracking-wider text-brand-fg uppercase">
           Step {index + 1} of {visibleSteps.length}
         </p>
@@ -386,9 +399,7 @@ function WizardForm<Data, Result>({
         else void submit()
       }}
     >
-      {inBand
-        ? createPortal(stepper, bandSteps)
-        : !rail && <div className="border-b border-line bg-tint/3">{stepper}</div>}
+      {!rail && <StepsBand slot={bandSteps}>{stepper}</StepsBand>}
 
       <div className={`grid min-h-80 ${rail ? 'lg:grid-cols-[15rem_minmax(0,1fr)]' : side.grid}`}>
         {/* The left column is the intro with the note at its foot (from xl, see `panel`), or the

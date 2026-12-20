@@ -3,11 +3,11 @@ import { expect, test } from '../../../tests/story'
 const open = (id: string) => `components-wizard--${id}`
 
 test.describe('Wizard', () => {
-  test('the stepper runs across the top, and the step sits beside its heading', async ({
+  test('the steps run across the band, and the step sits under it with its heading', async ({
     story,
     page,
   }) => {
-    await story.open(open('horizontal'))
+    await story.open(open('default'))
     const steps = page.getByRole('list', { name: 'Steps' })
     const [first, second] = [
       (await steps.getByRole('listitem').nth(0).boundingBox())!,
@@ -117,7 +117,7 @@ test.describe('Wizard', () => {
     expect(new Set(await heights()).size).toBe(1)
   })
 
-  test('the strip keeps its height when a step finishes and shows its summary', async ({
+  test('the steps keep their height when a step finishes and shows its summary', async ({
     story,
     page,
   }) => {
@@ -134,7 +134,7 @@ test.describe('Wizard', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await story.open(open('horizontal'))
+    await story.open(open('default'))
     const note = page.getByText('Records stay inside your tenant.')
     const fields = page.getByRole('textbox', { name: 'Name' })
     const heading = page.getByRole('heading', { name: 'Details' })
@@ -176,7 +176,7 @@ test.describe('Wizard', () => {
     const code = page.getByRole('textbox', { name: 'Code name' })
     const card = page.locator('form')
 
-    await story.open(open('workspace-full-width'))
+    await story.open(open('workspace-filled'))
     const [fullName, fullCode] = [(await name.boundingBox())!, (await code.boundingBox())!]
     expect(fullCode.y).toBe(fullName.y)
     expect(fullCode.x).toBeGreaterThan(fullName.x + fullName.width)
@@ -198,11 +198,26 @@ test.describe('Wizard', () => {
     expect(steps.width).toBe(compactCard.width)
   })
 
+  test('with no page band the steps are a band across the top of the card', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('on-its-own'))
+    const card = page.locator('form')
+    const steps = card.getByRole('list', { name: 'Steps' })
+    const [cardBox, stepsBox] = [(await card.boundingBox())!, (await steps.boundingBox())!]
+    expect(stepsBox.x).toBeGreaterThanOrEqual(cardBox.x)
+    expect(stepsBox.y).toBeLessThan(cardBox.y + 120)
+    const heading = (await page.getByRole('heading', { name: 'Details' }).boundingBox())!
+    expect(heading.y).toBeGreaterThan(stepsBox.y + stepsBox.height)
+    await expect(page.getByRole('banner')).toHaveCount(0)
+  })
+
   test('in the band the steps sit above the card, finished ones read differently, and a failed save turns the step red', async ({
     story,
     page,
   }) => {
-    await story.open(open('in-band-submit-fails'))
+    await story.open(open('submit-fails'))
     const steps = page.getByRole('list', { name: 'Steps' })
     const card = page.locator('form')
     expect(
@@ -269,7 +284,7 @@ test.describe('Wizard', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 800 })
-    await story.open(open('in-band'))
+    await story.open(open('default'))
     await expect(page.getByText('Step 1 of 3')).toBeVisible()
     const items = page.getByRole('list', { name: 'Steps' }).getByRole('listitem')
     await expect(items).toHaveCount(3)

@@ -74,27 +74,42 @@ function DraftWizard({ initialData = { name: '', owner: '' }, loading, ...props 
   )
 }
 
+/**
+ * Where a story sits. By default every story is inside a page's title band, as the wizard is on a
+ * titled page, and its steps are drawn there. `page: false` leaves the band out, to show the
+ * wizard on its own; an object sets the band's words or its `width`.
+ */
+type PageParameter = false | { width?: 'full' | 'compact'; title?: string; description?: string }
+
 const meta = {
   title: 'Components/Wizard',
   component: DraftWizard,
   tags: ['autodocs'],
   parameters: { layout: 'fullscreen' },
   decorators: [
-    (Story, { parameters }) =>
-      // A story in a band brings its own page, so it needs no padded frame.
-      parameters.band ? (
-        <div className="min-h-dvh bg-canvas">
-          <Story />
-          <Toaster />
-        </div>
-      ) : (
+    (Story, { parameters }) => {
+      const page = parameters.page as PageParameter | undefined
+      return page === false ? (
         <div className="min-h-dvh bg-canvas px-8 py-10 max-sm:px-4">
           <div className="mx-auto max-w-[1116px]">
             <Story />
           </div>
           <Toaster />
         </div>
-      ),
+      ) : (
+        // The band brings its own page, so it needs no padded frame.
+        <div className="min-h-dvh bg-canvas">
+          <PageBand
+            title={page?.title ?? 'Add record'}
+            description={page?.description ?? 'Name the record, say who owns it, then check it.'}
+            width={page?.width ?? 'full'}
+          >
+            <Story />
+          </PageBand>
+          <Toaster />
+        </div>
+      )
+    },
   ],
   args: {
     steps,
@@ -108,47 +123,31 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The stepper runs across the top of the card. Use it for flows of three to six steps. */
-export const Horizontal: Story = {}
-
-/** The stepper runs down the side. It suits a short flow, and gives way to the strip on a narrow screen. */
-export const Vertical: Story = { args: { orientation: 'vertical' } }
-
-/** The wizard inside a page's title band, as a titled page does. Used by the band stories. */
-const inBand =
-  (
-    width: 'full' | 'compact' = 'full',
-    title = 'Add record',
-    description = 'Name the record, say who owns it, then check it.',
-  ) =>
-  (Story: () => React.ReactElement) => (
-    <PageBand title={title} description={description} width={width}>
-      <Story />
-    </PageBand>
-  )
-
 /**
- * The steps move up into the page's band as a row of bars: green once finished, white for the
- * step in view, dim for those to come. The card then holds only the step. It needs a
- * `PageBand` around the wizard, and falls back to the strip anywhere else. The step's
- * heading and description are a bar across the top of the card, and the note sits under
- * the fields.
+ * The steps are a row of bars in the page's title band: green once finished, white for the step
+ * in view, dim for those to come. The card then holds only the step. Its heading and description
+ * are a bar across the top, and the note sits under the fields.
  */
-export const InBand: Story = {
+export const Default: Story = {
   args: {
-    orientation: 'band',
     stepNavigation: 'visited',
     initialData: { name: 'Quarterly report', owner: '' },
     onSaveProgress: pause,
   },
-  parameters: { band: true },
-  decorators: [inBand()],
 }
 
+/**
+ * With no `PageBand` around it, such as in a dialog, the wizard draws the same band across
+ * the top of its own card, so it looks the same.
+ */
+export const OnItsOwn: Story = { parameters: { page: false } }
+
+/** The stepper runs down the side. It suits a short flow, and gives way to a strip on a narrow screen. */
+export const Vertical: Story = { args: { orientation: 'vertical' } }
+
 /** If the save fails, the step in view turns red in the band and the reason shows above the fields. */
-export const InBandSubmitFails: Story = {
+export const SubmitFails: Story = {
   args: {
-    orientation: 'band',
     stepNavigation: 'visited',
     initialData: { name: 'Quarterly report', owner: 'Priya Raman' },
     onSubmit: async () => {
@@ -158,8 +157,6 @@ export const InBandSubmitFails: Story = {
     // The reason already shows above the fields, so no toast repeats it.
     onError: fn(),
   },
-  parameters: { band: true },
-  decorators: [inBand()],
 }
 
 /**
@@ -271,17 +268,14 @@ const filledWorkspace: WorkspaceDraft = {
 function WorkspaceWizard({
   initialData = emptyWorkspace,
   taken = false,
-  orientation,
 }: {
   initialData?: WorkspaceDraft
   taken?: boolean
-  orientation?: WizardProps<WorkspaceDraft, void>['orientation']
 }) {
   return (
     <Wizard<WorkspaceDraft, void>
       steps={useMemo(() => workspaceSteps(), [])}
       initialData={initialData}
-      orientation={orientation}
       stepNavigation="visited"
       note="Workspaces stay private to your organisation until you share them."
       validate={checkWorkspace}
@@ -304,34 +298,36 @@ function WorkspaceWizard({
   )
 }
 
+const workspacePage = {
+  title: 'Add workspace',
+  description: 'Name it, connect its data, then choose templates.',
+}
+
 /**
  * Four steps with real content. Try pressing Next on each one empty to see the
  * checks: a required name, a connector that is not valid JSON, no template chosen.
  * The Data connectors step shows an empty page, and Templates warns, without
  * blocking, when one needs a connector that has not been added.
  */
-export const Workspace: Story = { render: () => <WorkspaceWizard /> }
+export const Workspace: Story = {
+  render: () => <WorkspaceWizard />,
+  parameters: { page: workspacePage },
+}
 
-/** Everything filled in, with every step open for picking, to read the Review. */
+/**
+ * Everything filled in, with every step open for picking, to read the Review. On a full-width
+ * page the Basics step puts the name and the code name side by side with `WizardFields`, and the
+ * description takes the whole row.
+ */
 export const WorkspaceFilled: Story = {
   render: () => <WorkspaceWizard initialData={filledWorkspace} />,
+  parameters: { page: workspacePage },
 }
 
 /** The final button holds its place and spins while the workspace is created; everything else goes quiet. Here the save then fails. */
 export const WorkspaceCodeTaken: Story = {
   render: () => <WorkspaceWizard initialData={filledWorkspace} taken />,
-}
-
-/**
- * The workspace flow on a full-width page. The Basics step puts the name and the code name
- * side by side with `WizardFields`, and the description takes the whole row.
- */
-export const WorkspaceFullWidth: Story = {
-  render: () => <WorkspaceWizard orientation="band" initialData={filledWorkspace} />,
-  parameters: { band: true },
-  decorators: [
-    inBand('full', 'Add workspace', 'Name it, connect its data, then choose templates.'),
-  ],
+  parameters: { page: workspacePage },
 }
 
 /**
@@ -339,9 +335,6 @@ export const WorkspaceFullWidth: Story = {
  * and the card narrow together to about 900px, and the fields fall to one column.
  */
 export const WorkspaceCompact: Story = {
-  render: () => <WorkspaceWizard orientation="band" initialData={filledWorkspace} />,
-  parameters: { band: true },
-  decorators: [
-    inBand('compact', 'Add workspace', 'Name it, connect its data, then choose templates.'),
-  ],
+  render: () => <WorkspaceWizard initialData={filledWorkspace} />,
+  parameters: { page: { ...workspacePage, width: 'compact' } },
 }

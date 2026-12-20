@@ -71,32 +71,29 @@ Place it on a page's canvas, or in a `PageBand` as the Add source page does.
 The page owns the `h1`; the wizard heads each step with an `h2` and moves focus
 to it when the step changes.
 
-- `orientation="horizontal"` (default) runs the stepper across the top of the card
-  as a strip of equal cells, with the step's heading and description in a bar under
-  it. Use it for flows of three to six steps.
-- `orientation="vertical"` runs the stepper down the side. It suits a short flow,
-  and gives way to the strip on a narrow screen.
-- `orientation="band"` carries the steps in the page's title band instead, as a row
-  of bars with "Step n", the name, and what was chosen under each. The card then
-  holds only the step, so the page reads as one piece. The wizard must sit inside a
-  `PageBand`; anywhere else it falls back to the strip. The Add source page uses it.
-- On a phone the strip keeps only the current step's label, so four steps still fit,
-  and the band keeps its bars with one line, "Step 2 of 4 · Connect", under them.
+- `orientation="band"` (default) draws the steps as a row of bars on navy, with "Step n",
+  the name, and what was chosen under each. Inside a `PageBand` they sit in the foot of
+  the page's title band, so the card holds only the step and the page reads as one piece;
+  the Add source page does this. With no `PageBand` around it, such as in a dialog, the
+  wizard draws the same band across the top of its own card.
+- `orientation="vertical"` runs the stepper down the side. It suits a short flow, and
+  gives way to a strip of cells on a narrow screen.
+- On a phone the band keeps its bars with one line, "Step 2 of 4 · Connect", under them.
 
 In the band, a finished step is green, the step in view is white, and what is still
 to come is a dim rule. If saving or a step's check fails, the step in view turns
 red and says "Needs attention" under its name, until the draft changes or the
-person moves on. The same red marks a failed step in the strip and the rail. The
-steps are drawn while a draft loads too, so the band keeps its height.
+person moves on. The same red marks a failed step in the rail. The steps are drawn
+while a draft loads too, so the band keeps its height. Every line of a step has a
+fixed height, so the band does not grow when the first step finishes.
 
 Each step opens with a header bar across the top of the card: its heading and
-description, with "Step n of N" above them when the steps are not in the band. The
+description, with "Step n of N" above them when the steps are in the `vertical` rail. The
 fields follow, and the `note` sits under them behind a hairline. The `sidePanel`
 prop moves the heading, description and `note` into a column beside the fields
 instead, from `xl` (1280px) up; below that they stack as above. The column needs
 the full page width, so leave it off on a compact page. The `vertical` stepper is
-its own column and ignores it. The strip's cells keep one height whether or not a
-step has a summary, so the card does not grow when the first step finishes.
+its own column and ignores it.
 
 ### Full width and compact
 
@@ -138,7 +135,7 @@ const basics: WizardStep<Draft> = {
 }
 
 <PageBand title="Add workspace" width="compact">
-  <Wizard steps={[basics]} orientation="band" initialData={emptyDraft} onSubmit={save} />
+  <Wizard steps={[basics]} initialData={emptyDraft} onSubmit={save} />
 </PageBand>
 ```
 

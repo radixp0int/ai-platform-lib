@@ -189,12 +189,13 @@ describe('Wizard', () => {
         onSubmit={vi.fn()}
       />,
     )
-    expect(screen.getByText('Step 1 of 2')).toBeVisible()
+    const items = () => within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')
+    expect(items()[0]).toHaveAttribute('aria-current', 'step')
     expect(screen.getByText('Name the record.')).toBeVisible()
     expect(screen.getByText('Only your team can see this.')).toBeVisible()
 
     fireEvent.click(button('Next'))
-    expect(screen.getByText('Step 2 of 2')).toBeVisible()
+    expect(items()[1]).toHaveAttribute('aria-current', 'step')
     expect(screen.getByText('Quarterly', { selector: 'span' })).toBeVisible()
   })
 
@@ -224,11 +225,10 @@ describe('Wizard', () => {
 
       fireEvent.click(button('Next'))
       fireEvent.click(button('Next'))
-      expect(
-        stepper()
-          .getAllByRole('button')
-          .map((b) => b.textContent),
-      ).toEqual(['One, completed', 'Two, completed'])
+      const reached = stepper().getAllByRole('button')
+      expect(reached).toHaveLength(2)
+      expect(reached[0]).toHaveTextContent('One, completed')
+      expect(reached[1]).toHaveTextContent('Two, completed')
 
       fireEvent.click(stepper().getByRole('button', { name: /One/ }))
       expect(screen.getByText('First step')).toBeVisible()
@@ -339,14 +339,41 @@ describe('Wizard', () => {
       expect(within(container.querySelector('form')!).queryByText('Step 1 of 2')).toBeNull()
     })
 
-    it('keeps the strip in the card when there is no band to draw in', () => {
+    it('draws a band of its own across the top of the card when there is no page band', () => {
       const { container } = render(
-        <Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} orientation="band" />,
+        <Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} />,
       )
-      expect(container.querySelector('form')).toContainElement(
+      const form = container.querySelector('form')!
+      const list = screen.getByRole('list', { name: 'Steps' })
+      // The same bars as in a page's band, on the navy, ahead of the step.
+      expect(form.firstElementChild).toContainElement(list)
+      expect(form.firstElementChild).toHaveClass('bg-brand-900')
+      expect(within(list).getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'step')
+    })
+
+    it('draws the own band while the draft loads, so the card keeps its height', () => {
+      const { container } = render(
+        <Wizard
+          steps={steps}
+          loadData={() => new Promise<Draft>(() => undefined)}
+          onSubmit={vi.fn()}
+        />,
+      )
+      expect(container.firstElementChild).toContainElement(
         screen.getByRole('list', { name: 'Steps' }),
       )
-      expect(screen.getByText('Step 1 of 2')).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent('Loading…')
+    })
+
+    it('makes the band the default, with no orientation given', () => {
+      render(
+        <PageBand title="Add record">
+          {<Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} />}
+        </PageBand>,
+      )
+      expect(screen.getByRole('banner').querySelector('[data-page-band-steps]')).toContainElement(
+        screen.getByRole('list', { name: 'Steps' }),
+      )
     })
 
     it('moves on and back through the band like any stepper', () => {

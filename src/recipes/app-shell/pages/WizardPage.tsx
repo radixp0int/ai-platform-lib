@@ -192,7 +192,6 @@ export function WizardPage({
     >
       <Wizard<Draft, Source>
         steps={steps}
-        orientation="band"
         stepNavigation="visited"
         note={`Sources stay inside ${tenant.name}; other tenants never see them.`}
         {...(sourceId

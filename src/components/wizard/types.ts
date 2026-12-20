@@ -63,13 +63,12 @@ export type WizardProps<Data, Result = void> = {
   /** Unique step ids, in order. At least one step must always be visible. */
   steps: readonly WizardStep<Data>[]
   /**
-   * `horizontal` puts the stepper across the top of the card, for flows of three
-   * to six steps. `vertical` puts it down the side, which suits short flows.
-   * `band` draws it as a row of progress bars in the foot of the page's title
-   * band, so the card holds only the step. It needs the wizard to sit inside a
-   * `PageBand`, and falls back to `horizontal` anywhere else.
+   * `band` (the default) draws the steps as a row of progress bars on navy: in the
+   * foot of the page's title band when the wizard sits inside a `PageBand`, and in a
+   * band of its own across the top of the card anywhere else. `vertical` puts the
+   * stepper down the side of the card, which suits short flows.
    */
-  orientation?: 'horizontal' | 'vertical' | 'band'
+  orientation?: 'band' | 'vertical'
   /**
    * Whether the step's heading, description and `note` sit in a column beside the
    * fields, from `xl` (1280px) up. By default they stack at every width: the heading
