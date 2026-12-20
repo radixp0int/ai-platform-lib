@@ -1,0 +1,325 @@
+import { expect, test } from '../../../tests/story'
+
+const open = (id: string) => `components-wizard--${id}`
+
+test.describe('Wizard', () => {
+  test('the stepper runs across the top, and the step sits beside its heading', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('horizontal'))
+    const steps = page.getByRole('list', { name: 'Steps' })
+    const [first, second] = [
+      (await steps.getByRole('listitem').nth(0).boundingBox())!,
+      (await steps.getByRole('listitem').nth(1).boundingBox())!,
+    ]
+    expect(second.x).toBeGreaterThan(first.x)
+    expect(second.y).toBe(first.y)
+    const heading = (await page.getByRole('heading', { name: 'Details' }).boundingBox())!
+    expect(heading.y).toBeGreaterThan(first.y + first.height)
+  })
+
+  test('the vertical stepper runs down the side of a wide card', async ({ story, page }) => {
+    await story.open(open('vertical'))
+    const items = page.getByRole('list', { name: 'Steps' }).getByRole('listitem')
+    const [first, second] = [
+      (await items.nth(0).boundingBox())!,
+      (await items.nth(1).boundingBox())!,
+    ]
+    expect(second.y).toBeGreaterThan(first.y)
+    expect(second.x).toBe(first.x)
+    const heading = (await page.getByRole('heading', { name: 'Details' }).boundingBox())!
+    expect(heading.x).toBeGreaterThan(first.x + first.width)
+  })
+
+  test('on a phone the vertical stepper gives way to the strip', async ({ story, page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await story.open(open('vertical'))
+    const items = page.getByRole('list', { name: 'Steps' }).getByRole('listitem')
+    expect((await items.nth(1).boundingBox())!.y).toBe((await items.nth(0).boundingBox())!.y)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  })
+
+  test('steps become buttons only once there is somewhere to go back to', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('clickable-steps'))
+    const steps = page.getByRole('list', { name: 'Steps' })
+    await expect(steps.getByRole('button')).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Owner' })).toBeFocused()
+    await expect(steps.getByRole('button')).toHaveCount(1)
+    await expect(steps.getByText('Quarterly report')).toBeVisible()
+
+    await steps.getByRole('button', { name: /Details/ }).click()
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeFocused()
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Quarterly report')
+    // Owner was reached, so it can be picked again; Review was not.
+    await expect(steps.getByRole('button')).toHaveCount(1)
+  })
+
+  test('Save progress keeps the draft and says so until it changes', async ({ story, page }) => {
+    await story.open(open('save-progress'))
+    const name = page.getByRole('textbox', { name: 'Name' })
+    await name.fill('Half done')
+    await page.getByRole('button', { name: 'Save progress' }).click()
+    await expect(page.getByRole('button', { name: 'Saving…' })).toHaveAttribute('aria-busy', 'true')
+    await expect(page.getByRole('status')).toHaveText('Progress saved')
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+    await name.fill('Half done, and more')
+    await expect(page.getByRole('status')).toBeEmpty()
+  })
+
+  test('when progress cannot be saved, the reason shows and the draft stays', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('save-progress-fails'))
+    await page.getByRole('textbox', { name: 'Name' }).fill('Keep me')
+    await page.getByRole('button', { name: 'Save progress' }).click()
+    await expect(page.getByRole('alert').filter({ hasText: 'You are offline' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Keep me')
+  })
+
+  test('Back and Cancel are separate, and the actions stack on a phone with Next first', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await story.open(open('clickable-steps'))
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    const next = (await page.getByRole('button', { name: 'Next', exact: true }).boundingBox())!
+    const back = (await page.getByRole('button', { name: 'Back' }).boundingBox())!
+    const cancel = (await page.getByRole('button', { name: 'Cancel' }).boundingBox())!
+    expect(next.y).toBe(back.y)
+    expect(cancel.y).toBeGreaterThan(next.y)
+    expect(next.height).toBeGreaterThanOrEqual(44)
+  })
+
+  test('every button in the footer is as tall as the rest, on each step', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('workspace-filled'))
+    const heights = async () =>
+      page
+        .locator('footer button')
+        .evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().height))
+    for (const step of ['Data connectors', 'Templates', 'Review']) {
+      expect(new Set(await heights()).size).toBe(1)
+      await page.getByRole('button', { name: 'Next', exact: true }).click()
+      await expect(page.getByRole('heading', { name: step })).toBeFocused()
+    }
+    expect(new Set(await heights()).size).toBe(1)
+  })
+
+  test('the strip keeps its height when a step finishes and shows its summary', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('clickable-steps'))
+    const strip = page.getByRole('list', { name: 'Steps' })
+    const before = (await strip.boundingBox())!.height
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(strip.getByText('Quarterly report')).toBeVisible()
+    expect((await strip.boundingBox())!.height).toBe(before)
+  })
+
+  test('the heading is a bar over the fields and the note sits under them, at every width', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await story.open(open('horizontal'))
+    const note = page.getByText('Records stay inside your tenant.')
+    const fields = page.getByRole('textbox', { name: 'Name' })
+    const heading = page.getByRole('heading', { name: 'Details' })
+    const stacked = async () =>
+      (await heading.boundingBox())!.y < (await fields.boundingBox())!.y &&
+      (await note.boundingBox())!.y > (await fields.boundingBox())!.y
+    expect(await stacked()).toBe(true)
+
+    await page.setViewportSize({ width: 820, height: 900 })
+    // The page reflows a frame after the resize, so poll rather than read once.
+    await expect.poll(stacked).toBe(true)
+  })
+
+  test('sidePanel puts the heading and note in a column from xl, and they stack below it', async ({
+    story,
+    page,
+  }) => {
+    const beside = async () => {
+      const note = page.getByText('Records stay inside your tenant.')
+      const fields = page.getByRole('textbox', { name: 'Name' })
+      const [n, f] = [(await note.boundingBox())!, (await fields.boundingBox())!]
+      return n.x + n.width <= f.x
+    }
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await story.open(open('side-panel'))
+    expect(await beside()).toBe(true)
+
+    // 1100px is wide enough for a rail but not for xl, so the column gives way.
+    await page.setViewportSize({ width: 1100, height: 900 })
+    await expect.poll(beside).toBe(false)
+  })
+
+  test('on a full page two fields share a row; on a compact page the page narrows and they stack', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const name = page.getByRole('textbox', { name: 'Workspace name' })
+    const code = page.getByRole('textbox', { name: 'Code name' })
+    const card = page.locator('form')
+
+    await story.open(open('workspace-full-width'))
+    const [fullName, fullCode] = [(await name.boundingBox())!, (await code.boundingBox())!]
+    expect(fullCode.y).toBe(fullName.y)
+    expect(fullCode.x).toBeGreaterThan(fullName.x + fullName.width)
+    const fullCard = (await card.boundingBox())!
+    expect(fullCard.width).toBeGreaterThan(1000)
+
+    await story.open(open('workspace-compact'))
+    const [compactName, compactCode] = [(await name.boundingBox())!, (await code.boundingBox())!]
+    expect(compactCode.y).toBeGreaterThan(compactName.y + compactName.height)
+    expect(compactCode.x).toBe(compactName.x)
+    const compactCard = (await card.boundingBox())!
+    expect(compactCard.width).toBeLessThan(fullCard.width)
+    expect(compactCard.width).toBeLessThanOrEqual(832)
+    // The title and the steps narrow with the card, so they line up with its edge.
+    const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+    const steps = (await page.getByRole('list', { name: 'Steps' }).boundingBox())!
+    expect(title.x).toBe(compactCard.x)
+    expect(steps.x).toBe(compactCard.x)
+    expect(steps.width).toBe(compactCard.width)
+  })
+
+  test('in the band the steps sit above the card, finished ones read differently, and a failed save turns the step red', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('in-band-submit-fails'))
+    const steps = page.getByRole('list', { name: 'Steps' })
+    const card = page.locator('form')
+    expect(
+      (await steps.boundingBox())!.y + (await steps.boundingBox())!.height,
+    ).toBeLessThanOrEqual((await card.boundingBox())!.y)
+    await expect(card.getByRole('list', { name: 'Steps' })).toHaveCount(0)
+
+    const colours = async () =>
+      steps
+        .getByRole('listitem')
+        .evaluateAll((items) =>
+          items.map(
+            (item) => getComputedStyle(item.querySelector('span[aria-hidden]')!).backgroundColor,
+          ),
+        )
+    const before = await colours()
+    // Details is in view, the other two are still to come.
+    expect(before[1]).toBe(before[2])
+    expect(before[0]).not.toBe(before[1])
+
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    const moved = await colours()
+    // Details and Owner are finished and share a colour; Review, in view, has its own.
+    expect(moved[0]).toBe(moved[1])
+    expect(moved[2]).not.toBe(moved[0])
+
+    await page.getByRole('button', { name: 'Create record' }).click()
+    await expect(page.getByRole('alert')).toContainText('already exists')
+    await expect(steps.getByRole('listitem').nth(2)).toContainText('Needs attention')
+    const failed = await colours()
+    expect(failed[2]).not.toBe(moved[2])
+    expect(failed[2]).not.toBe(failed[0])
+    expect(failed[0]).toBe(moved[0])
+  })
+
+  test('on a phone the band keeps the bars and says which step in one line', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await story.open(open('in-band'))
+    await expect(page.getByText('Step 1 of 3')).toBeVisible()
+    const items = page.getByRole('list', { name: 'Steps' }).getByRole('listitem')
+    await expect(items).toHaveCount(3)
+    expect((await items.nth(1).boundingBox())!.y).toBe((await items.nth(0).boundingBox())!.y)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  })
+
+  test('a workspace: checks hold the step, an empty page offers a way forward, a warning does not block', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('workspace'))
+    const next = page.getByRole('button', { name: 'Next', exact: true })
+
+    // Nothing entered: the error sits above the fields and the step stays.
+    await next.click()
+    await expect(page.getByRole('alert')).toHaveText('Name the workspace to continue.')
+    await page.getByRole('textbox', { name: 'Workspace name' }).fill('Orion support')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await page.getByRole('textbox', { name: 'Code name' }).fill('orion')
+    await expect(page.getByRole('textbox', { name: 'Code name' })).toHaveValue('ORION')
+    await next.click()
+
+    // No connectors yet: the step says so and offers the next move.
+    await expect(page.getByRole('heading', { name: 'Data connectors' })).toBeFocused()
+    await expect(page.getByText('No data connectors yet')).toBeVisible()
+    await page.getByRole('button', { name: 'Add connector' }).click()
+    await next.click()
+    await expect(page.getByRole('alert')).toContainText('Name every connector')
+    await page.getByRole('textbox', { name: 'Connector name' }).fill('Orders API')
+    await next.click()
+
+    // Nothing chosen: a blocking error. Choosing a template that wants a connector
+    // type the draft lacks: a warning that does not block.
+    await expect(page.getByRole('heading', { name: 'Templates' })).toBeFocused()
+    await next.click()
+    await expect(page.getByRole('alert')).toHaveText('Choose at least one template to continue.')
+    await page.getByRole('checkbox', { name: /Engineering runbooks/ }).check()
+    await expect(
+      page.getByText('Engineering runbooks reads from a Webhook connector'),
+    ).toBeVisible()
+    await next.click()
+
+    // The review reads it all back, with the secret-free configuration one click away.
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeFocused()
+    await expect(page.getByText('Orders API')).toBeVisible()
+    await expect(page.getByText('REST API · 3 settings')).toBeVisible()
+    await expect(
+      page.getByText('Engineering runbooks reads from a Webhook connector'),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Edit data connectors' }).click()
+    await expect(page.getByRole('heading', { name: 'Data connectors' })).toBeFocused()
+  })
+
+  test('while the workspace is created the button is busy and the rest are held; a failure frees them', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('workspace-code-taken'))
+    const next = page.getByRole('button', { name: 'Next', exact: true })
+    for (let step = 0; step < 3; step++) await next.click()
+    await page.getByRole('button', { name: 'Create workspace' }).click()
+
+    const busy = page.getByRole('button', { name: 'Creating…' })
+    await expect(busy).toHaveAttribute('aria-busy', 'true')
+    await expect(busy).toHaveAttribute('aria-disabled', 'true')
+    for (const name of ['Cancel', 'Save progress', 'Back']) {
+      await expect(page.getByRole('button', { name })).toBeDisabled()
+    }
+    await expect(page.getByRole('textbox')).toHaveCount(0)
+
+    await expect(page.getByRole('alert')).toContainText('The code name ORION is already taken')
+    await expect(page.getByRole('button', { name: 'Create workspace' })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Back' })).toBeEnabled()
+  })
+})

@@ -86,24 +86,7 @@ export function LoadMore({
         </>
       ) : hasMore ? (
         <>
-          {/* Dimmed, not disabled, while a page is in flight: a disabled
-              button drops focus, and the reader who pressed it is still there. */}
-          <Button
-            size="sm"
-            aria-disabled={loading || undefined}
-            className={loading ? 'cursor-default opacity-70' : ''}
-            icon={
-              loading ? (
-                <span
-                  aria-hidden
-                  className="size-3 animate-spin rounded-full border-2 border-line border-t-brand-fg motion-reduce:animate-none"
-                />
-              ) : undefined
-            }
-            onClick={() => {
-              if (!loading) onLoadMore()
-            }}
-          >
+          <Button size="sm" loading={loading} onClick={onLoadMore}>
             {loading ? labels.loading : labels.loadMore}
           </Button>
           <span role="status" className="sr-only">

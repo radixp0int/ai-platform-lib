@@ -5,16 +5,19 @@ import { DEMO_USER } from '../../fixtures/platform/user'
 
 export type SourceKind = 'upload' | 'api' | 'drive' | 'web'
 export type SourceStatus = 'indexed' | 'syncing' | 'failing' | 'queued'
+export type SourceSchedule = 'manual' | 'daily' | 'weekly'
 
 export type Source = {
   id: string
   name: string
   kind: SourceKind
+  endpoint?: string
+  schedule?: SourceSchedule
   status: SourceStatus
   /** Documents indexed from it. */
   documents: number
   owner: string
-  /** `yyyy-mm-dd` of the last sync. */
+  /** `yyyy-mm-dd` of the last sync, or an empty string before the first sync. */
   synced: string
 }
 

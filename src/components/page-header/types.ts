@@ -57,6 +57,13 @@ export type PageBandProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
    */
   align?: 'start' | 'center'
   /**
+   * How wide the page's column is. `full` is the usual 1180px column, and grows
+   * under the Wide content width. `compact` narrows the title, the steps and the
+   * body together to about 900px, for a short form or flow such as a Wizard whose
+   * fields fit in one column. It stays compact under Wide. Defaults to `full`.
+   */
+  width?: 'full' | 'compact'
+  /**
    * Where what is lifted over the band sits. `top` keeps the band as short as its
    * words. `middle` grows the band with the window, so the first thing lifted
    * over it sits in the middle of the screen: for a page that starts on one box,

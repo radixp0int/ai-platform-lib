@@ -1,0 +1,481 @@
+import { useContext, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Alert } from '../../primitives/alert'
+import { Button } from '../../primitives/button'
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from '../../primitives/icons'
+import { Stepper } from '../../primitives/stepper'
+import { toast } from '../../primitives/toast'
+import { LoadError } from '../load-error'
+import { PageBandSteps } from '../page-header/band-steps'
+import type { WizardErrorPhase, WizardProps, WizardStepContext } from './types'
+
+const errorMessages = {
+  load: 'Could not load this wizard.',
+  validate: 'Check your changes and try again.',
+  submit: 'Could not save your changes.',
+  saveProgress: 'Could not save your progress.',
+} satisfies Record<WizardErrorPhase, string>
+
+function errorMessage(error: unknown, phase: WizardErrorPhase) {
+  return error instanceof Error && error.message.trim() ? error.message : errorMessages[phase]
+}
+
+function reportError(
+  error: unknown,
+  phase: WizardErrorPhase,
+  onError?: WizardProps<unknown, unknown>['onError'],
+) {
+  if (onError) onError(error, phase)
+  else if (phase !== 'load') toast.error(errorMessage(error, phase))
+}
+
+/** The card every state of the wizard sits in, the same lifted surface the pages' cards use. */
+const surface =
+  'overflow-hidden rounded-dialog border border-line bg-panel-solid shadow-md shadow-(color:--shadow-soft)'
+
+/**
+ * Where the step's heading and `note` sit. Stacked, the heading and description are a
+ * header bar across the top of the card, the fields follow, and the note sits under them
+ * behind a hairline. With `sidePanel` the heading and note are a column beside the fields
+ * from `xl`, and stack as above below that; the wrapper dissolves so one set of elements
+ * serves both. Written out whole so Tailwind sees it.
+ */
+const panel = {
+  stacked: {
+    grid: '',
+    column: 'contents',
+    intro: 'border-b border-line bg-tint/3 px-8 py-5 max-sm:px-4',
+    aside: 'order-2 mx-8 mb-6 max-w-4xl border-t border-line pt-4 max-sm:mx-4',
+    fields: 'order-1',
+    fieldsWithNote: 'pb-6',
+  },
+  beside: {
+    grid: 'xl:grid-cols-[18rem_minmax(0,1fr)]',
+    column:
+      'max-xl:contents xl:flex xl:flex-col xl:gap-6 xl:border-r xl:border-line xl:px-8 xl:py-8',
+    intro:
+      'max-xl:border-b max-xl:border-line max-xl:bg-tint/3 max-xl:px-8 max-xl:py-5 max-sm:px-4 xl:p-0',
+    aside:
+      'max-xl:order-2 max-xl:mx-8 max-xl:mb-6 max-xl:max-w-4xl max-xl:border-t max-xl:border-line max-xl:pt-4 max-sm:mx-4 xl:mt-auto',
+    fields: 'max-xl:order-1',
+    fieldsWithNote: 'max-xl:pb-6',
+  },
+}
+
+type LoadState<Data> =
+  { status: 'ready'; data: Data } | { status: 'loading' } | { status: 'error'; message: string }
+
+export function Wizard<Data, Result>(props: WizardProps<Data, Result>) {
+  const { initialData, loadData, onError, onCancel, className = '' } = props
+  const [load, setLoad] = useState<LoadState<Data>>(() =>
+    loadData ? { status: 'loading' } : { status: 'ready', data: initialData },
+  )
+  const [attempt, setAttempt] = useState(0)
+  const startLoad = useEffectEvent(async (signal: AbortSignal) => {
+    if (!loadData) return
+    try {
+      const data = await loadData(signal)
+      if (!signal.aborted) setLoad({ status: 'ready', data })
+    } catch (error) {
+      if (signal.aborted) return
+      setLoad({ status: 'error', message: errorMessage(error, 'load') })
+      reportError(error, 'load', onError)
+    }
+  })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void startLoad(controller.signal)
+    return () => controller.abort()
+  }, [attempt])
+
+  const bandSteps = useContext(PageBandSteps)
+  if (load.status === 'ready') return <WizardForm {...props} initialData={load.data} />
+
+  return (
+    <div
+      className={`${surface} flex min-h-80 flex-col items-center justify-center gap-4 p-6 ${className}`}
+    >
+      {/* The band's steps are drawn while the draft loads too, so it keeps its height and the card stays put. */}
+      {props.orientation === 'band' &&
+        bandSteps &&
+        createPortal(
+          <Stepper orientation="band" steps={props.steps.map((step) => step.title)} current={-1} />,
+          bandSteps,
+        )}
+      {load.status === 'loading' ? (
+        <p role="status" className="text-body text-ink-soft">
+          Loading…
+        </p>
+      ) : (
+        <div role="alert">
+          <LoadError
+            title="Could not load"
+            onRetry={() => {
+              setLoad({ status: 'loading' })
+              setAttempt((count) => count + 1)
+            }}
+          >
+            {load.message}
+          </LoadError>
+        </div>
+      )}
+      {onCancel && <Button onClick={onCancel}>Cancel</Button>}
+    </div>
+  )
+}
+
+function WizardForm<Data, Result>({
+  steps,
+  initialData,
+  orientation = 'horizontal',
+  sidePanel = false,
+  stepNavigation = 'none',
+  note,
+  validate,
+  onSubmit,
+  onSuccess,
+  onSaveProgress,
+  onError,
+  onCancel,
+  submitLabel = 'Finish',
+  submittingLabel = 'Saving…',
+  successMessage = 'Changes saved.',
+  saveProgressLabel = 'Save progress',
+  progressSavedMessage = 'Progress saved',
+  className = '',
+}: Omit<WizardProps<Data, Result>, 'loadData' | 'initialData'> & { initialData: Data }) {
+  const [data, setData] = useState(() => initialData)
+  const [stepId, setStepId] = useState<string>()
+  const [visited, setVisited] = useState<readonly string[]>([])
+  const [status, setStatus] = useState<'idle' | 'validating' | 'saving' | 'success'>('idle')
+  const [progress, setProgress] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [error, setError] = useState<string>()
+  const errorId = useId()
+  const bandSteps = useContext(PageBandSteps)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const focusStep = useRef(false)
+  const operation = useRef<AbortController | null>(null)
+
+  const visibleSteps = steps.filter((step) => !step.skip?.(data))
+  const index = Math.max(
+    0,
+    visibleSteps.findIndex((step) => step.id === stepId),
+  )
+  const step = visibleSteps[index]
+  const previous = visibleSteps[index - 1]
+  const next = visibleSteps[index + 1]
+  const pending = status === 'validating' || status === 'saving' || progress === 'saving'
+  const disabled = pending || status === 'success'
+
+  useEffect(() => {
+    if (focusStep.current) {
+      heading.current?.focus()
+      focusStep.current = false
+    }
+  }, [step?.id])
+
+  useEffect(() => () => operation.current?.abort(), [])
+
+  if (!step) throw new Error('Wizard requires at least one visible step.')
+
+  // A step is finished once the draft has moved past it, and can be picked once it has been in view.
+  const seen = new Set([...visited, step.id])
+  const furthest = Math.max(
+    ...visibleSteps.flatMap((item, position) => (seen.has(item.id) ? [position] : [])),
+  )
+  const canPick = (position: number) =>
+    stepNavigation === 'any' ||
+    (stepNavigation === 'visited' && seen.has(visibleSteps[position].id))
+
+  const goTo = (id: string) => {
+    if (disabled || operation.current || id === step.id || !visibleSteps.some((s) => s.id === id)) {
+      return
+    }
+    focusStep.current = true
+    setError(undefined)
+    setVisited((ids) => (ids.includes(step.id) ? ids : [...ids, step.id]))
+    setStepId(id)
+  }
+
+  const context: WizardStepContext<Data> = {
+    data,
+    setData: (update) => {
+      if (disabled || operation.current) return
+      setError(undefined)
+      setProgress('idle')
+      setData(update)
+    },
+    goTo,
+  }
+
+  /** Starts one of the wizard's async actions. Only one runs at a time, and leaving the wizard cancels it. */
+  function start() {
+    if (disabled || operation.current) return
+    const controller = new AbortController()
+    operation.current = controller
+    setError(undefined)
+    return controller
+  }
+
+  function fail(error: unknown, phase: WizardErrorPhase) {
+    setError(errorMessage(error, phase))
+    reportError(error, phase, onError)
+  }
+
+  async function submit() {
+    const controller = start()
+    if (!controller) return
+    let phase: WizardErrorPhase = 'validate'
+    let result: Result
+    try {
+      if (validate) {
+        setStatus('validating')
+        await validate(data, controller.signal)
+        if (controller.signal.aborted) return
+      }
+      phase = 'submit'
+      setStatus('saving')
+      result = await onSubmit(data, controller.signal)
+    } catch (error) {
+      if (controller.signal.aborted) return
+      setStatus('idle')
+      fail(error, phase)
+      return
+    } finally {
+      operation.current = null
+    }
+    if (controller.signal.aborted) return
+    setStatus('success')
+    onSuccess?.(result)
+  }
+
+  /** Next: the step's own check runs first, and only a pass moves the wizard on. */
+  async function advance(to: string) {
+    if (!step.validate) return goTo(to)
+    const controller = start()
+    if (!controller) return
+    setStatus('validating')
+    try {
+      await step.validate(data, controller.signal)
+      if (controller.signal.aborted) return
+    } catch (error) {
+      if (controller.signal.aborted) return
+      fail(error, 'validate')
+      return
+    } finally {
+      operation.current = null
+      setStatus('idle')
+    }
+    goTo(to)
+  }
+
+  async function saveProgress() {
+    const controller = start()
+    if (!controller || !onSaveProgress) return
+    setProgress('saving')
+    try {
+      await onSaveProgress(data, controller.signal)
+    } catch (error) {
+      if (controller.signal.aborted) return
+      setProgress('idle')
+      fail(error, 'saveProgress')
+      return
+    } finally {
+      operation.current = null
+    }
+    if (!controller.signal.aborted) setProgress('saved')
+  }
+
+  const rail = orientation === 'vertical'
+  // In the band the steps are drawn into the page's band; without one they stay a strip in the card.
+  const inBand = orientation === 'band' && bandSteps !== null
+  const side = sidePanel ? panel.beside : panel.stacked
+  const stepper = (
+    <Stepper
+      steps={visibleSteps.map((item, position) => ({
+        label: item.title,
+        summary: item.summary?.(data),
+        complete: position !== index && seen.has(item.id) && position < furthest,
+        // The step in view reads red while its error is showing, so a failed submit marks Review.
+        error: position === index && Boolean(error),
+      }))}
+      current={index}
+      orientation={rail ? 'vertical' : inBand ? 'band' : 'horizontal'}
+      onSelect={
+        stepNavigation === 'none' ? undefined : (position) => goTo(visibleSteps[position].id)
+      }
+      canSelect={(position) => position !== index && canPick(position) && !disabled}
+    />
+  )
+  const intro = (
+    <div className="flex flex-col gap-2">
+      {!inBand && (
+        <p className="text-xs font-extrabold tracking-wider text-brand-fg uppercase">
+          Step {index + 1} of {visibleSteps.length}
+        </p>
+      )}
+      <h2
+        ref={heading}
+        tabIndex={-1}
+        className="text-display-xs leading-tight font-normal tracking-tight text-ink-strong"
+      >
+        {step.title}
+      </h2>
+      {step.description && (
+        <p className="text-body leading-relaxed text-ink-soft">{step.description}</p>
+      )}
+    </div>
+  )
+  const aside = note && <p className="text-xs leading-relaxed text-ink-soft">{note}</p>
+  const notices = step.notices?.(data) ?? []
+  const progressText =
+    progress === 'saving' ? 'Saving progress…' : progress === 'saved' ? progressSavedMessage : ''
+  const statusText =
+    status === 'success'
+      ? successMessage
+      : status === 'validating'
+        ? 'Validating…'
+        : status === 'saving'
+          ? 'Saving…'
+          : progressText
+
+  return (
+    <form
+      noValidate
+      className={`${surface} ${className}`}
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (next) void advance(next.id)
+        else void submit()
+      }}
+    >
+      {inBand
+        ? createPortal(stepper, bandSteps)
+        : !rail && <div className="border-b border-line bg-tint/3">{stepper}</div>}
+
+      <div className={`grid min-h-80 ${rail ? 'lg:grid-cols-[15rem_minmax(0,1fr)]' : side.grid}`}>
+        {/* The left column is the intro with the note at its foot (from xl, see `panel`), or the
+            rail from lg. Otherwise the wrapper dissolves and the grid stacks: heading, fields, note. */}
+        {rail ? (
+          <div className="max-lg:contents lg:flex lg:flex-col lg:border-r lg:border-line lg:bg-tint/3">
+            <div className="flex flex-col gap-8 border-b border-line bg-tint/3 px-8 py-7 max-sm:px-4 lg:border-b-0 lg:bg-transparent lg:px-6">
+              {stepper}
+            </div>
+            {aside && (
+              <div className="px-8 pb-8 max-sm:px-4 max-lg:order-2 lg:mt-auto lg:px-6 lg:pb-7">
+                {aside}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className={side.column}>
+            <div className={side.intro}>{intro}</div>
+            {aside && <div className={side.aside}>{aside}</div>}
+          </div>
+        )}
+
+        <div className={`flex min-w-0 flex-col ${rail ? 'max-lg:order-1' : side.fields}`}>
+          {rail && <div className="border-b border-line px-8 py-7 max-sm:px-4">{intro}</div>}
+          {/* The container lets `WizardFields` pick one column or two from the card's own width. */}
+          <div
+            className={`@container flex flex-1 flex-col gap-5 px-8 py-8 max-sm:px-4 ${rail ? '' : aside ? side.fieldsWithNote : ''}`}
+          >
+            {error && (
+              <Alert id={errorId} tone="error" variant="bar" title={error} className="max-w-4xl" />
+            )}
+            {notices.map((notice, position) => (
+              <Alert
+                key={position}
+                tone={notice.tone ?? 'info'}
+                variant="bar"
+                title={notice.title}
+                className="max-w-4xl"
+              >
+                {notice.body}
+              </Alert>
+            ))}
+            <fieldset
+              key={step.id}
+              disabled={disabled}
+              aria-busy={pending || undefined}
+              className="max-w-4xl min-w-0"
+            >
+              {step.render(context)}
+            </fieldset>
+          </div>
+        </div>
+      </div>
+
+      <footer className="flex flex-wrap items-center gap-x-3 gap-y-3 border-t border-line bg-tint/3 px-8 py-4 max-sm:px-4">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 max-sm:order-2 max-sm:w-full">
+          {status !== 'success' && onCancel && (
+            <Button
+              variant="ghost"
+              size="lg"
+              // -ml-5 takes back the button's padding, so its words line up with the card's edge.
+              className="-ml-5"
+              onClick={onCancel}
+              disabled={pending}
+            >
+              Cancel
+            </Button>
+          )}
+          {status !== 'success' && onSaveProgress && (
+            <Button
+              size="lg"
+              loading={progress === 'saving'}
+              disabled={disabled && progress !== 'saving'}
+              onClick={() => void saveProgress()}
+            >
+              {progress === 'saving' ? 'Saving…' : saveProgressLabel}
+            </Button>
+          )}
+          <p
+            role="status"
+            className={
+              status === 'success' || progress === 'saved'
+                ? 'flex items-center gap-1.5 pl-1 text-body text-ink'
+                : 'sr-only'
+            }
+          >
+            {(status === 'success' || progress === 'saved') && (
+              <CheckIcon width={16} height={16} strokeWidth={2.4} className="text-success" />
+            )}
+            {statusText}
+          </p>
+        </div>
+        {status !== 'success' && (
+          <div className="ml-auto flex items-center gap-2 max-sm:order-1 max-sm:w-full max-sm:*:flex-1">
+            {previous && (
+              <Button size="lg" onClick={() => goTo(previous.id)} disabled={pending}>
+                <ChevronLeftIcon width={16} height={16} />
+                Back
+              </Button>
+            )}
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              // Busy, the button holds its place and its colour; the rest go quiet around it.
+              loading={status === 'validating' || status === 'saving'}
+              disabled={progress === 'saving'}
+              aria-describedby={error ? errorId : undefined}
+            >
+              {status === 'validating'
+                ? 'Validating…'
+                : status === 'saving'
+                  ? submittingLabel
+                  : next
+                    ? 'Next'
+                    : submitLabel}
+              {next && status === 'idle' && (
+                <ChevronRightIcon width={16} height={16} strokeWidth={2} />
+              )}
+            </Button>
+          </div>
+        )}
+      </footer>
+    </form>
+  )
+}

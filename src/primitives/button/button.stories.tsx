@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Heights, not padding — 32 / 36 / 44, matching `IconButton` exactly so the two share a row without a half-pixel step. Presentational: no loading state and no `href` form.',
+          'Heights, not padding — 32 / 36 / 44, matching `IconButton` exactly so the two share a row without a half-pixel step. Presentational: `loading` draws a busy state but the caller owns the work, and there is no `href` form.',
       },
     },
   },
@@ -116,6 +116,33 @@ export const Disabled: Story = {
       </Button>
       <Button {...args} variant="destructive" disabled>
         Destructive
+      </Button>
+    </div>
+  ),
+}
+
+/**
+ * Work is in flight. The spinner takes the colour of the label, the button holds
+ * still at full strength, and a press does nothing. It is not natively disabled,
+ * so it keeps focus. Put what is happening in the label.
+ */
+export const Loading: Story = {
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <Button {...args} variant="primary" loading>
+        Saving…
+      </Button>
+      <Button {...args} loading>
+        Saving…
+      </Button>
+      <Button {...args} variant="ghost" loading>
+        Saving…
+      </Button>
+      <Button {...args} variant="destructive" loading>
+        Deleting…
+      </Button>
+      <Button {...args} variant="primary" size="lg" loading>
+        Creating…
       </Button>
     </div>
   ),

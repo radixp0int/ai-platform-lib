@@ -1,0 +1,563 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { PageBand } from '../page-header'
+import { Wizard, WizardFields, type WizardProps, type WizardStep } from './index'
+
+type Draft = { name: string }
+
+const steps: WizardStep<Draft>[] = [
+  {
+    id: 'details',
+    title: 'Details',
+    render: ({ data, setData }) => (
+      <label>
+        Name
+        <input value={data.name} onChange={(event) => setData({ name: event.target.value })} />
+      </label>
+    ),
+  },
+  {
+    id: 'review',
+    title: 'Review',
+    render: ({ data, goTo }) => (
+      <>
+        <p>{data.name}</p>
+        <button type="button" onClick={() => goTo('details')}>
+          Edit name
+        </button>
+      </>
+    ),
+  },
+]
+
+const button = (name: string) => screen.getByRole('button', { name })
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
+
+describe('Wizard', () => {
+  it('keeps the edit form hidden until the existing draft loads, and can retry a failed load', async () => {
+    const unavailable = new Error('The record is temporarily unavailable.')
+    const loaded = deferred<Draft>()
+    const loadData = vi.fn().mockRejectedValueOnce(unavailable).mockReturnValueOnce(loaded.promise)
+    const onError = vi.fn()
+    render(<Wizard steps={steps} loadData={loadData} onSubmit={vi.fn()} onError={onError} />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(unavailable.message)
+    expect(onError).toHaveBeenCalledWith(unavailable, 'load')
+    fireEvent.click(button('Try again'))
+    expect(screen.getByRole('status')).toHaveTextContent('Loading')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+
+    await act(() => loaded.resolve({ name: 'Existing draft' }))
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Existing draft')
+  })
+
+  it('validates before a single save and returns the result only when saving succeeds', async () => {
+    const validated = deferred<void>()
+    const saved = deferred<{ id: string }>()
+    const validate = vi.fn(() => validated.promise)
+    const onSubmit = vi.fn(() => saved.promise)
+    const onSuccess = vi.fn()
+    render(
+      <Wizard
+        steps={steps}
+        initialData={{ name: 'New draft' }}
+        validate={validate}
+        onSubmit={onSubmit}
+        onSuccess={onSuccess}
+      />,
+    )
+
+    fireEvent.click(button('Next'))
+    const form = button('Finish').closest('form')!
+    act(() => {
+      fireEvent.submit(form)
+      fireEvent.submit(form)
+    })
+    expect(screen.getByRole('status')).toHaveTextContent('Validating')
+    expect(button('Edit name')).toBeDisabled()
+    expect(validate).toHaveBeenCalledTimes(1)
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await act(() => validated.resolve())
+    expect(screen.getByRole('status')).toHaveTextContent('Saving')
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ name: 'New draft' }, expect.any(AbortSignal))
+    expect(onSuccess).not.toHaveBeenCalled()
+
+    await act(() => saved.resolve({ id: 'saved-1' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Changes saved.')
+    expect(onSuccess).toHaveBeenCalledExactlyOnceWith({ id: 'saved-1' })
+  })
+
+  it('lets the user correct a draft after validation and save errors', async () => {
+    const invalid = new Error('Enter a name.')
+    const conflict = new Error('That name is in use.')
+    const validate = vi.fn().mockRejectedValueOnce(invalid)
+    const onSubmit = vi.fn().mockRejectedValueOnce(conflict)
+    const onError = vi.fn()
+    render(
+      <Wizard
+        steps={steps}
+        initialData={{ name: '' }}
+        validate={validate}
+        onSubmit={onSubmit}
+        onError={onError}
+      />,
+    )
+
+    fireEvent.click(button('Next'))
+    fireEvent.click(button('Finish'))
+    expect(await screen.findByText(invalid.message)).toBeVisible()
+    expect(onError).toHaveBeenCalledWith(invalid, 'validate')
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    fireEvent.click(button('Edit name'))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Taken' } })
+    fireEvent.click(button('Next'))
+    fireEvent.click(button('Finish'))
+    expect(await screen.findByText(conflict.message)).toBeVisible()
+    expect(onError).toHaveBeenCalledWith(conflict, 'submit')
+    expect(screen.getByRole('heading', { name: 'Review' })).toBeVisible()
+
+    fireEvent.click(button('Edit name'))
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    expect(name).toHaveValue('Taken')
+    fireEvent.change(name, { target: { value: 'Available' } })
+    fireEvent.click(button('Next'))
+    fireEvent.click(button('Finish'))
+    expect(await screen.findByText('Changes saved.')).toBeVisible()
+    expect(onSubmit).toHaveBeenLastCalledWith({ name: 'Available' }, expect.any(AbortSignal))
+  })
+
+  it('aborts work on exit and ignores a late save result', async () => {
+    const saved = deferred<void>()
+    const onSubmit = vi.fn((_data: Draft, _signal: AbortSignal) => saved.promise)
+    const onSuccess = vi.fn()
+    const { unmount } = render(
+      <Wizard
+        steps={steps}
+        initialData={{ name: 'Draft' }}
+        onSubmit={onSubmit}
+        onSuccess={onSuccess}
+      />,
+    )
+    fireEvent.click(button('Next'))
+    fireEvent.click(button('Finish'))
+    const signal = onSubmit.mock.calls[0][1]
+
+    unmount()
+    expect(signal.aborted).toBe(true)
+    await act(() => saved.resolve())
+    expect(onSuccess).not.toHaveBeenCalled()
+  })
+
+  it('has a Cancel apart from Back, and Back only once there is a step to return to', () => {
+    const onCancel = vi.fn()
+    render(
+      <Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} onCancel={onCancel} />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
+    fireEvent.click(button('Cancel'))
+    expect(onCancel).toHaveBeenCalledOnce()
+
+    fireEvent.click(button('Next'))
+    expect(screen.getByRole('heading', { name: 'Review' })).toBeVisible()
+    fireEvent.click(button('Back'))
+    expect(screen.getByRole('heading', { name: 'Details' })).toBeVisible()
+    expect(onCancel).toHaveBeenCalledOnce()
+  })
+
+  it('says where the person is, what each step is for, and what they chose', () => {
+    const described: WizardStep<Draft>[] = [
+      { ...steps[0], description: 'Name the record.', summary: (data) => data.name },
+      steps[1],
+    ]
+    render(
+      <Wizard
+        steps={described}
+        initialData={{ name: 'Quarterly' }}
+        note="Only your team can see this."
+        onSubmit={vi.fn()}
+      />,
+    )
+    expect(screen.getByText('Step 1 of 2')).toBeVisible()
+    expect(screen.getByText('Name the record.')).toBeVisible()
+    expect(screen.getByText('Only your team can see this.')).toBeVisible()
+
+    fireEvent.click(button('Next'))
+    expect(screen.getByText('Step 2 of 2')).toBeVisible()
+    expect(screen.getByText('Quarterly', { selector: 'span' })).toBeVisible()
+  })
+
+  describe('picking steps in the stepper', () => {
+    const three: WizardStep<Draft>[] = [
+      { id: 'one', title: 'One', render: () => <p>First step</p> },
+      { id: 'two', title: 'Two', render: () => <p>Second step</p> },
+      { id: 'three', title: 'Three', render: () => <p>Third step</p> },
+    ]
+    const stepper = () => within(screen.getByRole('list', { name: 'Steps' }))
+
+    it('leaves the stepper as a display by default', () => {
+      render(<Wizard steps={three} initialData={{ name: '' }} onSubmit={vi.fn()} />)
+      expect(stepper().queryByRole('button')).not.toBeInTheDocument()
+    })
+
+    it('offers only the steps already reached when asked for visited', () => {
+      render(
+        <Wizard
+          steps={three}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+          stepNavigation="visited"
+        />,
+      )
+      expect(stepper().queryByRole('button')).not.toBeInTheDocument()
+
+      fireEvent.click(button('Next'))
+      fireEvent.click(button('Next'))
+      expect(
+        stepper()
+          .getAllByRole('button')
+          .map((b) => b.textContent),
+      ).toEqual(['One, completed', 'Two, completed'])
+
+      fireEvent.click(stepper().getByRole('button', { name: /One/ }))
+      expect(screen.getByText('First step')).toBeVisible()
+      // Two was passed and Three was reached, so both stay open, and Three is not yet finished.
+      expect(stepper().getAllByRole('button')).toHaveLength(2)
+      expect(within(stepper().getAllByRole('listitem')[1]).getByText(', completed')).toBeVisible()
+      expect(within(stepper().getAllByRole('listitem')[2]).queryByText(', completed')).toBeNull()
+    })
+
+    it('offers every other step when asked for any', () => {
+      render(
+        <Wizard steps={three} initialData={{ name: '' }} onSubmit={vi.fn()} stepNavigation="any" />,
+      )
+      expect(stepper().getAllByRole('button')).toHaveLength(2)
+      fireEvent.click(stepper().getByRole('button', { name: /Three/ }))
+      expect(screen.getByText('Third step')).toBeVisible()
+      // Jumping ahead does not mark the step it skipped as finished.
+      expect(within(stepper().getAllByRole('listitem')[1]).queryByText(', completed')).toBeNull()
+    })
+  })
+
+  describe('saving progress', () => {
+    it('adds no button unless the host can keep a draft', () => {
+      render(<Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} />)
+      expect(screen.queryByRole('button', { name: 'Save progress' })).not.toBeInTheDocument()
+    })
+
+    it('keeps the draft without validating it, and clears the note once the draft changes', async () => {
+      const kept = deferred<void>()
+      const onSaveProgress = vi.fn((_data: Draft, _signal: AbortSignal) => kept.promise)
+      const validate = vi.fn()
+      render(
+        <Wizard
+          steps={steps}
+          initialData={{ name: '' }}
+          validate={validate}
+          onSubmit={vi.fn()}
+          onSaveProgress={onSaveProgress}
+        />,
+      )
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {
+        target: { value: 'Half done' },
+      })
+      fireEvent.click(button('Save progress'))
+      expect(screen.getByRole('status')).toHaveTextContent('Saving progress')
+      expect(button('Saving…')).toHaveAttribute('aria-busy', 'true')
+      expect(button('Next')).toBeDisabled()
+
+      await act(() => kept.resolve())
+      expect(onSaveProgress).toHaveBeenCalledExactlyOnceWith(
+        { name: 'Half done' },
+        expect.any(AbortSignal),
+      )
+      expect(validate).not.toHaveBeenCalled()
+      expect(screen.getByRole('status')).toHaveTextContent('Progress saved')
+      expect(screen.getByRole('heading', { name: 'Details' })).toBeVisible()
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'More' } })
+      expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    })
+
+    it('shows why it could not keep the draft and leaves the draft as it was', async () => {
+      const refused = new Error('You are offline.')
+      const onError = vi.fn()
+      render(
+        <Wizard
+          steps={steps}
+          initialData={{ name: 'Draft' }}
+          onSubmit={vi.fn()}
+          onError={onError}
+          onSaveProgress={vi.fn().mockRejectedValue(refused)}
+        />,
+      )
+      fireEvent.click(button('Save progress'))
+      expect(await screen.findByText(refused.message)).toBeVisible()
+      expect(onError).toHaveBeenCalledWith(refused, 'saveProgress')
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Draft')
+      expect(button('Save progress')).toBeEnabled()
+    })
+  })
+
+  it('puts the stepper down the side when asked', () => {
+    render(
+      <Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} orientation="vertical" />,
+    )
+    expect(screen.getByRole('list', { name: 'Steps' }).className).toContain('lg:flex-col')
+  })
+
+  describe('steps in the page band', () => {
+    const inBand = (
+      props: Pick<WizardProps<Draft, void>, 'stepNavigation' | 'onSubmit' | 'onError'> = {
+        onSubmit: vi.fn(),
+      },
+    ) => (
+      <PageBand title="Add record">
+        <Wizard steps={steps} initialData={{ name: 'Report' }} orientation="band" {...props} />
+      </PageBand>
+    )
+
+    it('draws the steps in the band, and leaves the card with only the step', () => {
+      const { container } = render(inBand())
+      const list = screen.getByRole('list', { name: 'Steps' })
+      expect(container.querySelector('header')).toContainElement(list)
+      expect(container.querySelector('form')).not.toContainElement(list)
+      expect(within(list).getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'step')
+      // The band says which step this is, so the card's heading does not repeat it.
+      expect(within(container.querySelector('form')!).queryByText('Step 1 of 2')).toBeNull()
+    })
+
+    it('keeps the strip in the card when there is no band to draw in', () => {
+      const { container } = render(
+        <Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} orientation="band" />,
+      )
+      expect(container.querySelector('form')).toContainElement(
+        screen.getByRole('list', { name: 'Steps' }),
+      )
+      expect(screen.getByText('Step 1 of 2')).toBeInTheDocument()
+    })
+
+    it('moves on and back through the band like any stepper', () => {
+      render(inBand({ stepNavigation: 'visited', onSubmit: vi.fn() }))
+      fireEvent.click(button('Next'))
+      expect(screen.getByRole('heading', { level: 2, name: 'Review' })).toBeVisible()
+      fireEvent.click(within(screen.getByRole('list', { name: 'Steps' })).getByRole('button'))
+      expect(screen.getByRole('heading', { level: 2, name: 'Details' })).toBeVisible()
+    })
+
+    it('draws the steps while the draft loads, so the band keeps its height', () => {
+      render(
+        <PageBand title="Edit record">
+          <Wizard
+            steps={steps}
+            loadData={() => new Promise<Draft>(() => undefined)}
+            onSubmit={vi.fn()}
+            orientation="band"
+          />
+        </PageBand>,
+      )
+      const items = within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')
+      expect(items).toHaveLength(2)
+      expect(items.map((li) => li.getAttribute('aria-current'))).toEqual([null, null])
+    })
+
+    it('turns the step red when saving fails, and back once something changes', async () => {
+      render(
+        inBand({
+          onSubmit: vi.fn().mockRejectedValue(new Error('That name is taken.')),
+          onError: vi.fn(),
+        }),
+      )
+      fireEvent.click(button('Next'))
+      fireEvent.click(button('Finish'))
+      expect(await screen.findByText('That name is taken.')).toBeVisible()
+      const review = within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')[1]
+      expect(review).toHaveTextContent('Needs attention')
+      expect(review.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-on-brand-danger')
+      fireEvent.click(button('Edit name'))
+      expect(screen.queryByText('That name is taken.')).not.toBeInTheDocument()
+      expect(screen.getByRole('list', { name: 'Steps' })).not.toHaveTextContent('Needs attention')
+    })
+  })
+
+  describe('the heading and the note', () => {
+    it('stack by default: a header bar over the fields, the note under them', () => {
+      const { container } = render(
+        <Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} note="Kept private." />,
+      )
+      expect(container.querySelector('form > div.grid')?.className).not.toContain('grid-cols')
+      const bar = screen.getByRole('heading', { level: 2, name: 'Details' }).parentElement
+        ?.parentElement
+      expect(bar).toHaveClass('border-b', 'bg-tint/3')
+      expect(screen.getByText('Kept private.').parentElement).toHaveClass('order-2', 'border-t')
+      expect(screen.getByText('Kept private.')).toBeVisible()
+    })
+
+    it('go in a column beside the fields from xl with sidePanel', () => {
+      const { container } = render(
+        <Wizard
+          steps={steps}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+          note="Kept private."
+          sidePanel
+        />,
+      )
+      expect(container.querySelector('form > div.grid')?.className).toContain('xl:grid-cols-[18rem')
+      expect(screen.getByText('Kept private.').parentElement?.className).toContain('xl:mt-auto')
+      // Below xl they are the same header bar and note as the default.
+      expect(screen.getByText('Kept private.').parentElement?.className).toContain(
+        'max-xl:border-t',
+      )
+    })
+
+    it('lets WizardFields choose one column or two from the card, not the window', () => {
+      render(
+        <Wizard
+          steps={[
+            {
+              id: 'one',
+              title: 'One',
+              render: () => (
+                <WizardFields>
+                  <input aria-label="First" />
+                  <input aria-label="Second" />
+                </WizardFields>
+              ),
+            },
+          ]}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+      const grid = screen.getByRole('textbox', { name: 'First' }).parentElement
+      expect(grid).toHaveClass('grid', '@4xl:grid-cols-2')
+      expect(grid?.closest('.\\@container')).not.toBeNull()
+    })
+  })
+
+  describe('when something is missing', () => {
+    const checked: WizardStep<Draft>[] = [
+      {
+        ...steps[0],
+        validate: ({ name }) => {
+          if (!name.trim()) throw new Error('Name it to continue.')
+        },
+        notices: ({ name }) =>
+          name === 'Draft'
+            ? [{ tone: 'warning', title: 'Looks unfinished', body: 'Add detail.' }]
+            : [],
+      },
+      steps[1],
+    ]
+
+    it('holds the step on a failed check, says why above the fields, and moves on once it passes', async () => {
+      const onError = vi.fn()
+      render(
+        <Wizard steps={checked} initialData={{ name: '' }} onSubmit={vi.fn()} onError={onError} />,
+      )
+
+      fireEvent.click(button('Next'))
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent('Name it to continue.')
+      expect(onError).toHaveBeenCalledWith(expect.any(Error), 'validate')
+      expect(screen.getByRole('heading', { name: 'Details' })).toBeVisible()
+      // Above the fields, where it is seen first.
+      expect(
+        alert.compareDocumentPosition(screen.getByRole('textbox', { name: 'Name' })) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Ada' } })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('heading', { name: 'Review' })).toBeVisible()
+    })
+
+    it('never runs the step check going back, and a check can be asynchronous', async () => {
+      const check = deferred<void>()
+      const validate = vi.fn(() => check.promise)
+      render(
+        <Wizard
+          steps={[{ ...steps[0], validate }, steps[1]]}
+          initialData={{ name: 'Ada' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+      fireEvent.click(button('Next'))
+      expect(button('Validating…')).toHaveAttribute('aria-busy', 'true')
+      await act(() => check.resolve())
+      expect(await screen.findByRole('heading', { name: 'Review' })).toBeVisible()
+
+      fireEvent.click(button('Back'))
+      expect(validate).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows a notice without blocking Next', async () => {
+      render(<Wizard steps={checked} initialData={{ name: 'Draft' }} onSubmit={vi.fn()} />)
+      expect(screen.getByText('Looks unfinished')).toBeVisible()
+      expect(screen.getByText('Add detail.')).toBeVisible()
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('heading', { name: 'Review' })).toBeVisible()
+      expect(screen.queryByText('Looks unfinished')).not.toBeInTheDocument()
+    })
+  })
+
+  it('holds the final button busy while saving, and quiets everything else', async () => {
+    const saved = deferred<void>()
+    render(
+      <Wizard
+        steps={steps}
+        initialData={{ name: 'Ada' }}
+        stepNavigation="any"
+        onSaveProgress={vi.fn()}
+        onCancel={vi.fn()}
+        onSubmit={() => saved.promise}
+        submittingLabel="Creating…"
+      />,
+    )
+    fireEvent.click(button('Next'))
+    fireEvent.click(button('Finish'))
+
+    const busy = button('Creating…')
+    expect(busy).toHaveAttribute('aria-busy', 'true')
+    // Not natively disabled, so it keeps focus; a press does nothing.
+    expect(busy).toHaveAttribute('aria-disabled', 'true')
+    expect(busy).not.toBeDisabled()
+    for (const name of ['Cancel', 'Save progress', 'Back']) expect(button(name)).toBeDisabled()
+    expect(within(screen.getByRole('list', { name: 'Steps' })).queryAllByRole('button')).toEqual([])
+
+    await act(() => saved.resolve())
+    expect(await screen.findByText('Changes saved.')).toBeVisible()
+  })
+
+  it('says it is saving progress on the Save progress button, and holds the rest', async () => {
+    const kept = deferred<void>()
+    render(
+      <Wizard
+        steps={steps}
+        initialData={{ name: 'Ada' }}
+        onSaveProgress={() => kept.promise}
+        onSubmit={vi.fn()}
+      />,
+    )
+    fireEvent.click(button('Save progress'))
+    const saving = button('Saving…')
+    expect(saving).toHaveAttribute('aria-busy', 'true')
+    expect(button('Next')).toBeDisabled()
+    await act(() => kept.resolve())
+    expect(await screen.findByText('Progress saved')).toBeVisible()
+  })
+})

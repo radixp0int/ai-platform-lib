@@ -103,4 +103,45 @@ describe('buttonClass', () => {
     expect(placed.split(' ')).not.toContain('relative')
     expect(placed.split(' ')).toContain('isolate')
   })
+
+  describe('loading', () => {
+    it('is busy and inert, but not disabled, so it keeps focus', async () => {
+      const onClick = vi.fn()
+      render(
+        <Button loading onClick={onClick}>
+          Saving…
+        </Button>,
+      )
+      const button = screen.getByRole('button', { name: 'Saving…' })
+      expect(button).toHaveAttribute('aria-busy', 'true')
+      expect(button).toHaveAttribute('aria-disabled', 'true')
+      expect(button).not.toBeDisabled()
+      await userEvent.click(button)
+      expect(onClick).not.toHaveBeenCalled()
+      button.focus()
+      expect(button).toHaveFocus()
+    })
+
+    it('does not submit its form, and puts a spinner where the icon was', async () => {
+      const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault())
+      const { container } = render(
+        <form onSubmit={onSubmit}>
+          <Button type="submit" loading icon={<svg data-testid="icon" />}>
+            Saving…
+          </Button>
+        </form>,
+      )
+      await userEvent.click(screen.getByRole('button'))
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.queryByTestId('icon')).not.toBeInTheDocument()
+      expect(container.querySelector('.animate-spin')).not.toBeNull()
+    })
+
+    it('is an ordinary button when not loading', () => {
+      render(<Button>Save</Button>)
+      const button = screen.getByRole('button', { name: 'Save' })
+      expect(button).not.toHaveAttribute('aria-busy')
+      expect(button).not.toHaveAttribute('aria-disabled')
+    })
+  })
 })
