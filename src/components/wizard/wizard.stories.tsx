@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useMemo } from 'react'
 import { fn } from 'storybook/test'
 import { DescriptionList } from '../../primitives/description-list'
+import { Field, FieldError, FieldLabel } from '../../primitives/field'
 import { TextInput } from '../../primitives/text-input'
 import { Toaster } from '../../primitives/toast'
 import { PageBand } from '../page-header'
+import { WizardFieldErrors } from './field-errors'
 import { Wizard } from './wizard'
 import type { WizardProps, WizardStep } from './types'
 import { workspaceSteps } from './workspace.example'
@@ -16,16 +18,21 @@ const pause = (_data: Draft, signal: AbortSignal) =>
   new Promise<void>((resolve) => setTimeout(resolve, 600)).then(() => signal.throwIfAborted())
 
 const field = (label: string, key: keyof Draft, placeholder: string): WizardStep<Draft>['render'] =>
-  function Field({ data, setData }) {
+  function DraftField({ data, setData, errors }) {
+    const id = `draft-${key}`
     return (
-      <label className="flex flex-col gap-1.5 text-ui-small font-semibold text-ink">
-        {label}
+      <Field data-invalid={Boolean(errors[key])}>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
         <TextInput
+          id={id}
           value={data[key]}
           onChange={(event) => setData({ ...data, [key]: event.target.value })}
           placeholder={placeholder}
+          aria-invalid={Boolean(errors[key])}
+          aria-describedby={errors[key] ? `${id}-error` : undefined}
         />
-      </label>
+        {errors[key] && <FieldError id={`${id}-error`}>{errors[key]}</FieldError>}
+      </Field>
     )
   }
 
@@ -189,6 +196,37 @@ export const SaveProgressFails: Story = {
   },
 }
 
+/**
+ * A step's `validate` can say which fields are wrong by throwing `WizardFieldErrors`. The step
+ * marks each one with `Field`, `aria-invalid` and `FieldError`, and focus goes to the first.
+ * Press Next with both fields empty, then type in one: the marks clear as the draft changes.
+ */
+export const FieldErrors: Story = {
+  args: {
+    // The bar above the fields already says it, so no toast repeats it.
+    onError: fn(),
+    steps: [
+      {
+        ...steps[0],
+        render: (context) => (
+          <div className="flex flex-col gap-5">
+            {field('Name', 'name', 'Quarterly report')(context)}
+            {field('Owner', 'owner', 'Priya Raman')(context)}
+          </div>
+        ),
+        validate: ({ name, owner }) => {
+          const fields: Record<string, string> = {}
+          if (!name.trim()) fields.name = 'Enter a name.'
+          if (!owner.trim()) fields.owner = 'Say who owns it.'
+          if (Object.keys(fields).length > 0) throw new WizardFieldErrors(fields)
+        },
+      },
+      steps[2],
+    ],
+  },
+}
+
+/** The wizard's own `validate` runs when the last step is finished, and says what is wrong in words. */
 export const ValidationFails: Story = {
   args: {
     initialData: { name: '', owner: '' },

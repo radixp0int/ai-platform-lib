@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { PageBand } from '../page-header'
-import { Wizard, WizardFields, type WizardProps, type WizardStep } from './index'
+import { Wizard, WizardFieldErrors, WizardFields, type WizardProps, type WizardStep } from './index'
 
 type Draft = { name: string }
 
@@ -539,6 +539,146 @@ describe('Wizard', () => {
       fireEvent.click(button('Next'))
       expect(await screen.findByRole('heading', { name: 'Review' })).toBeVisible()
       expect(screen.queryByText('Looks unfinished')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('marking fields invalid', () => {
+    const marked: WizardStep<Draft>[] = [
+      {
+        ...steps[0],
+        validate: ({ name }) => {
+          if (!name.trim()) throw new WizardFieldErrors({ name: 'Enter a name.' })
+        },
+        render: ({ data, setData, errors }) => (
+          <>
+            <label>
+              Name
+              <input
+                value={data.name}
+                aria-invalid={Boolean(errors.name)}
+                onChange={(event) => setData({ name: event.target.value })}
+              />
+            </label>
+            {errors.name && <p>{errors.name}</p>}
+            <label>
+              Other
+              <input aria-invalid={Boolean(errors.other)} />
+            </label>
+          </>
+        ),
+      },
+      steps[1],
+    ]
+
+    it('hands the step the messages of the fields a failed check named, and takes focus there', async () => {
+      render(
+        <Wizard steps={marked} initialData={{ name: '' }} onSubmit={vi.fn()} onError={vi.fn()} />,
+      )
+      fireEvent.click(button('Next'))
+
+      const name = await screen.findByRole('textbox', { name: 'Name' })
+      expect(name).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByText('Enter a name.')).toBeVisible()
+      expect(screen.getByRole('textbox', { name: 'Other' })).toHaveAttribute(
+        'aria-invalid',
+        'false',
+      )
+      // The error's own message heads the step, and the step stays.
+      expect(screen.getByRole('alert')).toHaveTextContent('Fix what is marked below to continue.')
+      expect(screen.getByRole('heading', { name: 'Details' })).toBeVisible()
+      expect(name).toHaveFocus()
+    })
+
+    it('clears the marks with the message as soon as the draft changes, and moves on once it passes', async () => {
+      render(
+        <Wizard steps={marked} initialData={{ name: '' }} onSubmit={vi.fn()} onError={vi.fn()} />,
+      )
+      fireEvent.click(button('Next'))
+      const name = await screen.findByRole('textbox', { name: 'Name' })
+
+      fireEvent.change(name, { target: { value: 'Ada' } })
+      expect(name).toHaveAttribute('aria-invalid', 'false')
+      expect(screen.queryByText('Enter a name.')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('heading', { name: 'Review' })).toBeVisible()
+    })
+
+    it('uses the message the error was given, and leaves the fields unmarked for a plain Error', async () => {
+      const own: WizardStep<Draft>[] = [
+        {
+          ...marked[0],
+          validate: () => {
+            throw new WizardFieldErrors({ name: 'Enter a name.' }, 'Two things need fixing.')
+          },
+        },
+        steps[1],
+      ]
+      const { unmount } = render(
+        <Wizard steps={own} initialData={{ name: '' }} onSubmit={vi.fn()} onError={vi.fn()} />,
+      )
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('alert')).toHaveTextContent('Two things need fixing.')
+      unmount()
+
+      const plain: WizardStep<Draft>[] = [
+        {
+          ...marked[0],
+          validate: () => {
+            throw new Error('Something else is wrong.')
+          },
+        },
+        steps[1],
+      ]
+      render(
+        <Wizard steps={plain} initialData={{ name: '' }} onSubmit={vi.fn()} onError={vi.fn()} />,
+      )
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('alert')).toHaveTextContent('Something else is wrong.')
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-invalid', 'false')
+    })
+
+    it('forgets the marks when the person moves to another step', async () => {
+      render(
+        <Wizard
+          steps={marked}
+          initialData={{ name: '' }}
+          stepNavigation="any"
+          onSubmit={vi.fn()}
+          onError={vi.fn()}
+        />,
+      )
+      fireEvent.click(button('Next'))
+      await screen.findByText('Enter a name.')
+      fireEvent.click(
+        within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Review/ }),
+      )
+      fireEvent.click(
+        within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', {
+          name: /Details/,
+        }),
+      )
+      expect(screen.queryByText('Enter a name.')).not.toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-invalid', 'false')
+    })
+
+    it('marks fields from the final check too, where the step in view shows them', async () => {
+      const onSubmit = vi.fn()
+      render(
+        <Wizard
+          steps={[marked[0]]}
+          initialData={{ name: '' }}
+          validate={({ name }) => {
+            if (!name.trim()) throw new WizardFieldErrors({ name: 'Enter a name.' })
+          }}
+          onSubmit={onSubmit}
+          onError={vi.fn()}
+        />,
+      )
+      fireEvent.click(button('Finish'))
+      expect(await screen.findByText('Enter a name.')).toBeVisible()
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-invalid', 'true')
+      expect(onSubmit).not.toHaveBeenCalled()
     })
   })
 

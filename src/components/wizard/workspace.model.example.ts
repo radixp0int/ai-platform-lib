@@ -1,3 +1,4 @@
+import { WizardFieldErrors } from './field-errors'
 import type { WizardNotice } from './types'
 
 /**
@@ -8,7 +9,8 @@ import type { WizardNotice } from './types'
  *
  * - an empty page, drawn by the step itself (no connectors yet);
  * - a warning that does not block (a template wants a connector you have not added);
- * - an error that does (nothing chosen, a code name that is not valid).
+ * - an error that does (nothing chosen, a code name that is not valid), which marks the
+ *   fields that are wrong when it can (`WizardFieldErrors`).
  */
 
 export type ConnectorKind = 'rest' | 'webhook' | 'database'
@@ -168,11 +170,14 @@ export function templateWarnings(data: WorkspaceDraft): WizardNotice[] {
   }))
 }
 
+/** Says which fields are wrong, so the step can mark each one. */
 export function checkBasics({ name, code }: WorkspaceDraft) {
-  if (!name.trim()) throw new Error('Name the workspace to continue.')
+  const fields: Record<string, string> = {}
+  if (!name.trim()) fields.name = 'Name the workspace to continue.'
   if (!/^[A-Z][A-Z0-9]{1,7}$/.test(code)) {
-    throw new Error('Give it a code name of 2 to 8 letters or digits, starting with a letter.')
+    fields.code = 'Give it a code name of 2 to 8 letters or digits, starting with a letter.'
   }
+  if (Object.keys(fields).length > 0) throw new WizardFieldErrors(fields)
 }
 
 export function checkConnectors({ connectors }: WorkspaceDraft) {
@@ -192,9 +197,15 @@ export function checkTemplates({ templateIds }: WorkspaceDraft) {
 
 /** Every step's check, for the final submit: a step jumped over is still checked. */
 export function checkWorkspace(data: WorkspaceDraft) {
-  checkBasics(data)
-  checkConnectors(data)
-  checkTemplates(data)
+  for (const check of [checkBasics, checkConnectors, checkTemplates]) {
+    try {
+      check(data)
+    } catch (error) {
+      // A step jumped over is not in view to mark its fields, so say it in words.
+      throw error instanceof WizardFieldErrors
+        ? new Error(Object.values(error.fields).join(' '))
+        : error
+    }
+  }
 }
 export const labelClass = 'flex flex-col gap-1.5 text-ui-small font-semibold text-ink'
-export const hintClass = 'text-xs font-normal text-ink-soft'

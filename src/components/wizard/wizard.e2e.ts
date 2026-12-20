@@ -213,6 +213,31 @@ test.describe('Wizard', () => {
     await expect(page.getByRole('banner')).toHaveCount(0)
   })
 
+  test('a check that names fields marks them, and focus goes to the first', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('field-errors'))
+    const name = page.getByRole('textbox', { name: 'Name' })
+    const owner = page.getByRole('textbox', { name: 'Owner' })
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+
+    await expect(name).toHaveAttribute('aria-invalid', 'true')
+    await expect(owner).toHaveAttribute('aria-invalid', 'true')
+    await expect(name).toBeFocused()
+    await expect(page.getByText('Enter a name.')).toBeVisible()
+    await expect(page.getByText('Say who owns it.')).toBeVisible()
+    await expect(page.getByText('Fix what is marked below to continue.').first()).toBeVisible()
+    // The step stays where it is.
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+
+    // The marks clear together as soon as the draft changes.
+    await name.fill('Quarterly report')
+    await expect(name).toHaveAttribute('aria-invalid', 'false')
+    await expect(owner).toHaveAttribute('aria-invalid', 'false')
+    await expect(page.getByText('Say who owns it.')).toHaveCount(0)
+  })
+
   test('in the band the steps sit above the card, finished ones read differently, and a failed save turns the step red', async ({
     story,
     page,
@@ -303,9 +328,16 @@ test.describe('Wizard', () => {
 
     // Nothing entered: the error sits above the fields and the step stays.
     await next.click()
-    await expect(page.getByRole('alert')).toHaveText('Name the workspace to continue.')
-    await page.getByRole('textbox', { name: 'Workspace name' }).fill('Orion support')
+    const nameField = page.getByRole('textbox', { name: 'Workspace name' })
+    await expect(page.getByRole('alert').first()).toHaveText(
+      'Fix what is marked below to continue.',
+    )
+    await expect(nameField).toHaveAttribute('aria-invalid', 'true')
+    await expect(nameField).toBeFocused()
+    await expect(page.getByRole('alert').filter({ hasText: 'Name the workspace' })).toBeVisible()
+    await nameField.fill('Orion support')
     await expect(page.getByRole('alert')).toHaveCount(0)
+    await expect(nameField).toHaveAttribute('aria-invalid', 'false')
     await page.getByRole('textbox', { name: 'Code name' }).fill('orion')
     await expect(page.getByRole('textbox', { name: 'Code name' })).toHaveValue('ORION')
     await next.click()

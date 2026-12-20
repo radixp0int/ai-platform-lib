@@ -5,52 +5,152 @@ It is exported from `ai-platform-lib`. Each step describes its title, whether it
 is skipped, and what to render. Give steps stable, unique IDs and keep at least
 one step visible for every draft.
 
-```tsx
-import { Button, TextInput, Toaster, Wizard, type WizardStep } from 'ai-platform-lib'
+A step is plain React: `render` returns any nodes, so a step is built from the
+library's own parts (`Field`, `TextInput`, `Select`, a table, your own components)
+and nothing wizard-specific. The wizard supplies the draft (`data`, `setData`),
+`goTo`, and the messages of any fields a check marked (`errors`).
 
-type Draft = { name: string }
+```tsx
+import {
+  Button,
+  Field,
+  FieldError,
+  FieldLabel,
+  PageBand,
+  TextInput,
+  Toaster,
+  Wizard,
+  WizardFieldErrors,
+  WizardFields,
+  type WizardStep,
+} from 'ai-platform-lib'
+
+type Draft = { name: string; owner: string }
+
+// Your own piece: a labelled input that marks itself invalid. Any React node works in a step.
+function TextField({
+  id,
+  label,
+  value,
+  error,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: string
+  error?: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <Field data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <TextInput
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+      />
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </Field>
+  )
+}
 
 const steps: WizardStep<Draft>[] = [
   {
     id: 'details',
     title: 'Details',
-    render: ({ data, setData }) => (
-      <label>
-        Name
-        <TextInput value={data.name} onChange={(event) => setData({ name: event.target.value })} />
-      </label>
+    description: 'Name the record and say who looks after it.',
+    summary: (draft) => draft.name.trim() || undefined,
+    // Runs when Next is pressed. Name the fields that are wrong and the step marks them.
+    validate: ({ name, owner }) => {
+      const fields: Record<string, string> = {}
+      if (!name.trim()) fields.name = 'Enter a name.'
+      if (!owner.trim()) fields.owner = 'Say who owns it.'
+      if (Object.keys(fields).length > 0) throw new WizardFieldErrors(fields)
+    },
+    render: ({ data, setData, errors }) => (
+      <WizardFields>
+        <TextField
+          id="name"
+          label="Name"
+          value={data.name}
+          error={errors.name}
+          onChange={(name) => setData({ ...data, name })}
+        />
+        <TextField
+          id="owner"
+          label="Owner"
+          value={data.owner}
+          error={errors.owner}
+          onChange={(owner) => setData({ ...data, owner })}
+        />
+      </WizardFields>
     ),
   },
   {
     id: 'review',
     title: 'Review',
+    description: 'Check the details, then create the record.',
     render: ({ data, goTo }) => (
       <>
-        <p>{data.name}</p>
-        <Button onClick={() => goTo('details')}>Edit name</Button>
+        <p>
+          {data.name}, owned by {data.owner}
+        </p>
+        <Button onClick={() => goTo('details')}>Edit details</Button>
       </>
     ),
   },
 ]
 
-function CreateRecord() {
+const wizard = (
+  <Wizard
+    steps={steps}
+    initialData={{ name: '', owner: '' }}
+    onSubmit={(draft, signal) => api.createRecord(draft, { signal })}
+    onSuccess={(record) => openRecord(record.id)}
+    onCancel={goBack}
+    submitLabel="Create record"
+  />
+)
+
+// On a titled page, put it in the page's band: the steps go up into the band.
+function AddRecordPage() {
   return (
     <>
-      <Wizard
-        steps={steps}
-        initialData={{ name: '' }}
-        validate={(draft) => {
-          if (!draft.name.trim()) throw new Error('Enter a name.')
-        }}
-        onSubmit={(draft, signal) => api.createRecord(draft, { signal })}
-        onSuccess={(record) => openRecord(record.id)}
-        submitLabel="Create record"
-      />
+      <PageBand title="Add record" description="Name the record, then check it.">
+        {wizard}
+      </PageBand>
+      <Toaster />
+    </>
+  )
+}
+
+// Anywhere else, such as a dialog or a tab, use it as it is: it draws the same band
+// across the top of its own card.
+function AddRecordDialog() {
+  return (
+    <>
+      {wizard}
       <Toaster />
     </>
   )
 }
 ```
+
+## Where it goes
+
+The steps are always drawn as the same row of bars on navy. Where that band sits
+depends on what the wizard is placed in:
+
+| Placed in                                     | Written as                                    | The steps are                                                |
+| --------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------ |
+| A page with a title band (the usual page)     | `<PageBand title="…"><Wizard … /></PageBand>` | in the foot of the page's band; the card holds only the step |
+| A dialog, a tab, or a page with no `PageBand` | `<Wizard … />` on its own                     | in a band of the same navy across the top of the card        |
+
+Nothing else changes between the two, so a flow built for one moves to the other
+without edits. On its own the wizard has no page title, so the page around it
+supplies the `h1`. In a `PageBand` the band supplies it.
 
 For edit, replace `initialData` with `loadData={(signal) => api.getRecord(id, { signal })}`
 and use your update call in `onSubmit`. The wizard shows a loading state until
@@ -170,7 +270,7 @@ A step has three ways to speak up, depending on whether the person can go on:
 
 | Situation                                  | Use                   | What shows                                                                   |
 | ------------------------------------------ | --------------------- | ---------------------------------------------------------------------------- |
-| Nothing is chosen, a field is wrong        | the step's `validate` | a red bar above the fields, and the step stays                               |
+| Nothing is chosen, a field is wrong        | the step's `validate` | a red bar above the fields, the fields marked if named, and the step stays   |
 | Worth knowing, but they can still continue | the step's `notices`  | an amber or blue bar above the fields, which can be closed; Next still works |
 | There is nothing here yet                  | the step's own body   | an empty page with a way forward, such as Add connector                      |
 
@@ -179,6 +279,16 @@ A step has three ways to speak up, depending on whether the person can go on:
   clears as soon as the draft changes. Going back and picking a step in the
   stepper do not run it, and the final `validate` still checks the whole draft,
   so a step jumped over is checked too.
+- To mark the fields that are wrong, throw `new WizardFieldErrors({ name: 'Enter a
+name.' })` instead. The keys are names you choose, and the step reads the messages
+  from `errors` in its `render` and marks each field with `Field`'s `data-invalid`, the
+  input's `aria-invalid`, and a `FieldError`. The bar above the fields still says
+  something (pass a second argument to change "Fix what is marked below to continue."),
+  and focus moves to the first field with `aria-invalid="true"`. The marks clear
+  together as soon as the draft changes or the person leaves the step. Fields belong to
+  the step in view, so use it in a step's own `validate`; the final `validate` is the
+  safety net for steps jumped over, where nothing could be marked, so throw a plain
+  `Error` from it.
 - `notices(draft)` returns `{ tone: 'info' | 'warning', title, body }` for the
   draft as it stands, so a notice appears and goes as the person edits. Use it
   for "Support desk reads from a REST API connector, and you have not added one".

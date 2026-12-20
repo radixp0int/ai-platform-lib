@@ -16,6 +16,7 @@ import { Stepper } from '../../primitives/stepper'
 import { toast } from '../../primitives/toast'
 import { LoadError } from '../load-error'
 import { PageBandSteps } from '../page-header/band-steps'
+import { WizardFieldErrors } from './field-errors'
 import type { WizardErrorPhase, WizardNotice, WizardProps, WizardStepContext } from './types'
 
 const errorMessages = {
@@ -39,6 +40,8 @@ function noticeKey(stepId: string, notice: WizardNotice, position: number) {
   const name = notice.id ?? (words === '\u0000' ? `#${position}` : words)
   return `${stepId}\u0001${name}`
 }
+
+const noFields: Readonly<Record<string, string>> = {}
 
 function reportError(
   error: unknown,
@@ -186,9 +189,11 @@ function WizardForm<Data, Result>({
   const [status, setStatus] = useState<'idle' | 'validating' | 'saving' | 'success'>('idle')
   const [progress, setProgress] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [error, setError] = useState<string>()
+  const [fieldErrors, setFieldErrors] = useState(noFields)
   const [closed, setClosed] = useState<readonly string[]>([])
   const errorId = useId()
   const bandSteps = useContext(PageBandSteps)
+  const form = useRef<HTMLFormElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const focusStep = useRef(false)
   const operation = useRef<AbortController | null>(null)
@@ -218,6 +223,12 @@ function WizardForm<Data, Result>({
 
   useEffect(() => () => operation.current?.abort(), [])
 
+  // A failed check that marked fields takes the person to the first one.
+  useEffect(() => {
+    if (fieldErrors === noFields) return
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [fieldErrors])
+
   // A closed notice the step no longer asks for is forgotten, so it shows again if it is asked for later.
   useEffect(() => {
     if (!step) return
@@ -240,12 +251,18 @@ function WizardForm<Data, Result>({
     stepNavigation === 'any' ||
     (stepNavigation === 'visited' && seen.has(visibleSteps[position].id))
 
+  /** The message above the fields and the marks on them go together. */
+  const clearErrors = () => {
+    setError(undefined)
+    setFieldErrors(noFields)
+  }
+
   const goTo = (id: string) => {
     if (disabled || operation.current || id === step.id || !visibleSteps.some((s) => s.id === id)) {
       return
     }
     focusStep.current = true
-    setError(undefined)
+    clearErrors()
     setVisited((ids) => (ids.includes(step.id) ? ids : [...ids, step.id]))
     setStepId(id)
   }
@@ -254,11 +271,12 @@ function WizardForm<Data, Result>({
     data,
     setData: (update) => {
       if (disabled || operation.current) return
-      setError(undefined)
+      clearErrors()
       setProgress('idle')
       setData(update)
     },
     goTo,
+    errors: fieldErrors,
   }
 
   /** Starts one of the wizard's async actions. Only one runs at a time, and leaving the wizard cancels it. */
@@ -266,12 +284,13 @@ function WizardForm<Data, Result>({
     if (disabled || operation.current) return
     const controller = new AbortController()
     operation.current = controller
-    setError(undefined)
+    clearErrors()
     return controller
   }
 
   function fail(error: unknown, phase: WizardErrorPhase) {
     setError(errorMessage(error, phase))
+    setFieldErrors(error instanceof WizardFieldErrors ? error.fields : noFields)
     reportError(error, phase, onError)
   }
 
@@ -391,6 +410,7 @@ function WizardForm<Data, Result>({
 
   return (
     <form
+      ref={form}
       noValidate
       className={`${surface} ${className}`}
       onSubmit={(event) => {

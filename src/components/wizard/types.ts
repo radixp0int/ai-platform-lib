@@ -6,6 +6,11 @@ export type WizardStepContext<Data> = {
   setData: (update: SetStateAction<Data>) => void
   /** Jump to a visible step by id. Unknown and skipped ids are ignored. */
   goTo: (stepId: string) => void
+  /**
+   * The messages of the fields a failed check marked, keyed by the names the check gave
+   * (see `WizardFieldErrors`). Empty until a check fails, and again as soon as the draft changes.
+   */
+  errors: Readonly<Record<string, string>>
 }
 
 /** A message a step shows above its fields. It informs and never blocks; a blocking one is `validate`. */

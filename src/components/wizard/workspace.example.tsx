@@ -1,5 +1,6 @@
 import { DataTable, StateMessage } from '../data-table'
 import { Button } from '../../primitives/button'
+import { Field, FieldDescription, FieldError, FieldLabel } from '../../primitives/field'
 import { PlugIcon, PlusIcon } from '../../primitives/icons'
 import { Textarea } from '../../primitives/textarea'
 import { TextInput } from '../../primitives/text-input'
@@ -11,7 +12,6 @@ import {
   checkBasics,
   checkConnectors,
   checkTemplates,
-  hintClass,
   KIND_LABEL,
   labelClass,
   maskedConfig,
@@ -32,19 +32,25 @@ export function workspaceSteps(): WizardStep<WorkspaceDraft>[] {
       summary: ({ name, code }) =>
         name.trim() ? `${name.trim()} · ${code || 'no code yet'}` : undefined,
       validate: checkBasics,
-      render: ({ data, setData }) => (
+      render: ({ data, setData, errors }) => (
         <WizardFields>
-          <label className={labelClass}>
-            Workspace name
+          {/* A failed check names the fields that are wrong; each is marked with the Field parts. */}
+          <Field data-invalid={Boolean(errors.name)}>
+            <FieldLabel htmlFor="workspace-name">Workspace name</FieldLabel>
             <TextInput
+              id="workspace-name"
               value={data.name}
               onChange={(event) => setData({ ...data, name: event.target.value })}
               placeholder="Orion support"
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? 'workspace-name-error' : undefined}
             />
-          </label>
-          <label className={labelClass}>
-            Code name
+            {errors.name && <FieldError id="workspace-name-error">{errors.name}</FieldError>}
+          </Field>
+          <Field data-invalid={Boolean(errors.code)}>
+            <FieldLabel htmlFor="workspace-code">Code name</FieldLabel>
             <TextInput
+              id="workspace-code"
               value={data.code}
               maxLength={8}
               onChange={(event) =>
@@ -55,11 +61,14 @@ export function workspaceSteps(): WizardStep<WorkspaceDraft>[] {
               }
               placeholder="ORION"
               className="font-mono"
+              aria-invalid={Boolean(errors.code)}
+              aria-describedby={`workspace-code-hint${errors.code ? ' workspace-code-error' : ''}`}
             />
-            <span className={hintClass}>
+            <FieldDescription id="workspace-code-hint">
               2 to 8 letters or digits. It leads links and ticket numbers, such as ORION-142.
-            </span>
-          </label>
+            </FieldDescription>
+            {errors.code && <FieldError id="workspace-code-error">{errors.code}</FieldError>}
+          </Field>
           <label className={`${labelClass} col-span-full`}>
             Description (optional)
             <Textarea
