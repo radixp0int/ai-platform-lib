@@ -171,11 +171,11 @@ it is. Restoring the draft is the host's job: pass it back as `initialData` or f
 
 A step has three ways to speak up, depending on whether the person can go on:
 
-| Situation                                  | Use                   | What shows                                              |
-| ------------------------------------------ | --------------------- | ------------------------------------------------------- |
-| Nothing is chosen, a field is wrong        | the step's `validate` | a red bar above the fields, and the step stays          |
-| Worth knowing, but they can still continue | the step's `notices`  | an amber or blue bar above the fields; Next still works |
-| There is nothing here yet                  | the step's own body   | an empty page with a way forward, such as Add connector |
+| Situation                                  | Use                   | What shows                                                                   |
+| ------------------------------------------ | --------------------- | ---------------------------------------------------------------------------- |
+| Nothing is chosen, a field is wrong        | the step's `validate` | a red bar above the fields, and the step stays                               |
+| Worth knowing, but they can still continue | the step's `notices`  | an amber or blue bar above the fields, which can be closed; Next still works |
+| There is nothing here yet                  | the step's own body   | an empty page with a way forward, such as Add connector                      |
 
 - `validate(draft, signal)` runs when Next is pressed. Throw an `Error` whose
   message says what to fix ("Choose at least one template to continue."). It
@@ -185,6 +185,12 @@ A step has three ways to speak up, depending on whether the person can go on:
 - `notices(draft)` returns `{ tone: 'info' | 'warning', title, body }` for the
   draft as it stands, so a notice appears and goes as the person edits. Use it
   for "Support desk reads from a REST API connector, and you have not added one".
+  A notice is advice, so it has a close button. Once closed it stays closed while
+  the same words show on that step, even after going on and coming back, and it
+  shows again if its words change or the draft stops asking for it and later asks
+  again. Give a notice `id` to keep it closed when its words change with the draft,
+  and `dismissible: false` for one that must stay. Change the button's name with
+  `dismissNoticeLabel`. An error from `validate` never has a close button.
 - An empty page is the step's own markup. `StateMessage` from `DataTable` gives
   the icon, title, body and action; put it in a dashed frame.
 

@@ -239,6 +239,31 @@ test.describe('Wizard', () => {
     expect(failed[0]).toBe(moved[0])
   })
 
+  test('a notice can be closed and stays closed; one marked dismissible false has no close button', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('closable-notices'))
+    const closeButtons = page.getByRole('button', { name: 'Dismiss notice' })
+    // Names are public, That name is very short; the third cannot be closed.
+    await expect(closeButtons).toHaveCount(2)
+    await expect(page.getByText('A record cannot be renamed once it is created')).toBeVisible()
+
+    await page
+      .getByRole('status')
+      .filter({ hasText: 'That name is very short' })
+      .getByRole('button', { name: 'Dismiss notice' })
+      .click()
+    await expect(page.getByText('That name is very short')).toHaveCount(0)
+    await expect(closeButtons).toHaveCount(1)
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeFocused()
+
+    // Going on and coming back does not bring it back.
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page.getByText('That name is very short')).toHaveCount(0)
+  })
+
   test('on a phone the band keeps the bars and says which step in one line', async ({
     story,
     page,

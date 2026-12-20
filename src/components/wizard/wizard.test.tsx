@@ -515,6 +515,127 @@ describe('Wizard', () => {
     })
   })
 
+  describe('closing a notice', () => {
+    const advice = (name: string) => [
+      { tone: 'warning' as const, title: 'Looks unfinished', body: `Add detail to ${name}.` },
+    ]
+    const withNotices = (notices: WizardStep<Draft>['notices']): WizardStep<Draft>[] => [
+      { ...steps[0], notices },
+      steps[1],
+    ]
+
+    it('has a close button by default, named by dismissNoticeLabel, and closing hides the notice', () => {
+      render(
+        <Wizard
+          steps={withNotices(() => advice('it'))}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+          dismissNoticeLabel="Close this notice"
+        />,
+      )
+      fireEvent.click(button('Close this notice'))
+      expect(screen.queryByText('Looks unfinished')).not.toBeInTheDocument()
+      // The button that was pressed is gone, so focus lands on the step's heading.
+      expect(screen.getByRole('heading', { name: 'Details' })).toHaveFocus()
+    })
+
+    it('leaves a notice with dismissible={false} without a close button', () => {
+      render(
+        <Wizard
+          steps={withNotices(() => [{ title: 'Cannot be renamed', dismissible: false }])}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+      expect(screen.getByText('Cannot be renamed')).toBeVisible()
+      expect(screen.queryByRole('button', { name: 'Dismiss notice' })).not.toBeInTheDocument()
+    })
+
+    it('stays closed while the same words show, even after leaving the step and coming back', () => {
+      render(
+        <Wizard
+          steps={withNotices(() => advice('it'))}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+      fireEvent.click(button('Dismiss notice'))
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Ada' } })
+      expect(screen.queryByText('Looks unfinished')).not.toBeInTheDocument()
+      fireEvent.click(button('Next'))
+      fireEvent.click(button('Back'))
+      expect(screen.queryByText('Looks unfinished')).not.toBeInTheDocument()
+    })
+
+    it('shows again when its words change', () => {
+      render(
+        <Wizard
+          steps={withNotices(({ name }) => advice(name || 'it'))}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+      fireEvent.click(button('Dismiss notice'))
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Ada' } })
+      expect(screen.getByText('Add detail to Ada.')).toBeVisible()
+    })
+
+    it('keeps a named notice closed through a change of words, and shows it again once the draft stops asking and asks again', () => {
+      render(
+        <Wizard
+          steps={withNotices(({ name }) =>
+            name === 'x' ? [] : [{ id: 'detail', title: 'Looks unfinished', body: `For ${name}` }],
+          )}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+      const name = screen.getByRole('textbox', { name: 'Name' })
+      fireEvent.click(button('Dismiss notice'))
+      fireEvent.change(name, { target: { value: 'Ada' } })
+      expect(screen.queryByText('Looks unfinished')).not.toBeInTheDocument()
+      // The draft stops asking for it, then asks again: a new notice.
+      fireEvent.change(name, { target: { value: 'x' } })
+      fireEvent.change(name, { target: { value: 'Ada' } })
+      expect(screen.getByText('Looks unfinished')).toBeVisible()
+    })
+
+    it('closes one notice and leaves the others', () => {
+      render(
+        <Wizard
+          steps={withNotices(() => [{ title: 'First notice' }, { title: 'Second notice' }])}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+      fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss notice' })[0])
+      expect(screen.queryByText('First notice')).not.toBeInTheDocument()
+      expect(screen.getByText('Second notice')).toBeVisible()
+    })
+
+    it('never closes an error', async () => {
+      render(
+        <Wizard
+          steps={[
+            {
+              ...steps[0],
+              validate: () => {
+                throw new Error('Name it to continue.')
+              },
+            },
+            steps[1],
+          ]}
+          initialData={{ name: '' }}
+          onSubmit={vi.fn()}
+          onError={vi.fn()}
+        />,
+      )
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('alert')).toHaveTextContent('Name it to continue.')
+      expect(screen.queryByRole('button', { name: 'Dismiss notice' })).not.toBeInTheDocument()
+    })
+  })
+
   it('holds the final button busy while saving, and quiets everything else', async () => {
     const saved = deferred<void>()
     render(

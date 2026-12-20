@@ -1,4 +1,12 @@
-import { useContext, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import {
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { Alert } from '../../primitives/alert'
 import { Button } from '../../primitives/button'
@@ -7,7 +15,7 @@ import { Stepper } from '../../primitives/stepper'
 import { toast } from '../../primitives/toast'
 import { LoadError } from '../load-error'
 import { PageBandSteps } from '../page-header/band-steps'
-import type { WizardErrorPhase, WizardProps, WizardStepContext } from './types'
+import type { WizardErrorPhase, WizardNotice, WizardProps, WizardStepContext } from './types'
 
 const errorMessages = {
   load: 'Could not load this wizard.',
@@ -18,6 +26,17 @@ const errorMessages = {
 
 function errorMessage(error: unknown, phase: WizardErrorPhase) {
   return error instanceof Error && error.message.trim() ? error.message : errorMessages[phase]
+}
+
+/** Plain text of a notice's words, for knowing it again; anything else is left to its place. */
+const plain = (node: ReactNode) =>
+  typeof node === 'string' || typeof node === 'number' ? node : ''
+
+/** Names a notice for the step it is on, so that closing it holds while its words do. */
+function noticeKey(stepId: string, notice: WizardNotice, position: number) {
+  const words = `${plain(notice.title)}\u0000${plain(notice.body)}`
+  const name = notice.id ?? (words === '\u0000' ? `#${position}` : words)
+  return `${stepId}\u0001${name}`
 }
 
 function reportError(
@@ -141,6 +160,7 @@ function WizardForm<Data, Result>({
   submitLabel = 'Finish',
   submittingLabel = 'Saving…',
   successMessage = 'Changes saved.',
+  dismissNoticeLabel = 'Dismiss notice',
   saveProgressLabel = 'Save progress',
   progressSavedMessage = 'Progress saved',
   className = '',
@@ -151,6 +171,7 @@ function WizardForm<Data, Result>({
   const [status, setStatus] = useState<'idle' | 'validating' | 'saving' | 'success'>('idle')
   const [progress, setProgress] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [error, setError] = useState<string>()
+  const [closed, setClosed] = useState<readonly string[]>([])
   const errorId = useId()
   const bandSteps = useContext(PageBandSteps)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -165,6 +186,11 @@ function WizardForm<Data, Result>({
   const step = visibleSteps[index]
   const previous = visibleSteps[index - 1]
   const next = visibleSteps[index + 1]
+  const notices = (step?.notices?.(data) ?? []).map((notice, position) => ({
+    notice,
+    key: noticeKey(step.id, notice, position),
+  }))
+  const asking = notices.map(({ key }) => key).join('\u0002')
   const pending = status === 'validating' || status === 'saving' || progress === 'saving'
   const disabled = pending || status === 'success'
 
@@ -176,6 +202,17 @@ function WizardForm<Data, Result>({
   }, [step?.id])
 
   useEffect(() => () => operation.current?.abort(), [])
+
+  // A closed notice the step no longer asks for is forgotten, so it shows again if it is asked for later.
+  useEffect(() => {
+    if (!step) return
+    const prefix = `${step.id}\u0001`
+    const live = new Set(asking.split('\u0002'))
+    setClosed((keys) => {
+      const kept = keys.filter((key) => !key.startsWith(prefix) || live.has(key))
+      return kept.length === keys.length ? keys : kept
+    })
+  }, [step, asking])
 
   if (!step) throw new Error('Wizard requires at least one visible step.')
 
@@ -328,7 +365,6 @@ function WizardForm<Data, Result>({
     </div>
   )
   const aside = note && <p className="text-xs leading-relaxed text-ink-soft">{note}</p>
-  const notices = step.notices?.(data) ?? []
   const progressText =
     progress === 'saving' ? 'Saving progress…' : progress === 'saved' ? progressSavedMessage : ''
   const statusText =
@@ -384,17 +420,29 @@ function WizardForm<Data, Result>({
             {error && (
               <Alert id={errorId} tone="error" variant="bar" title={error} className="max-w-4xl" />
             )}
-            {notices.map((notice, position) => (
-              <Alert
-                key={position}
-                tone={notice.tone ?? 'info'}
-                variant="bar"
-                title={notice.title}
-                className="max-w-4xl"
-              >
-                {notice.body}
-              </Alert>
-            ))}
+            {notices.map(({ notice, key }) =>
+              notice.dismissible !== false && closed.includes(key) ? null : (
+                <Alert
+                  key={key}
+                  tone={notice.tone ?? 'info'}
+                  variant="bar"
+                  title={notice.title}
+                  className="max-w-4xl"
+                  onDismiss={
+                    notice.dismissible === false
+                      ? undefined
+                      : () => {
+                          setClosed((keys) => [...keys, key])
+                          // The button is gone once it is pressed, so focus goes to the step's heading.
+                          heading.current?.focus()
+                        }
+                  }
+                  dismissLabel={dismissNoticeLabel}
+                >
+                  {notice.body}
+                </Alert>
+              ),
+            )}
             <fieldset
               key={step.id}
               disabled={disabled}

@@ -201,6 +201,46 @@ export const ValidationFails: Story = {
   },
 }
 
+const noticeSteps: WizardStep<Draft>[] = [
+  {
+    ...steps[0],
+    notices: ({ name }) => [
+      {
+        tone: 'info',
+        title: 'Names are public',
+        body: 'Everyone in your tenant can see the name.',
+      },
+      ...(name.trim() && name.trim().length < 3
+        ? [
+            {
+              tone: 'warning' as const,
+              title: 'That name is very short',
+              body: 'Short names are hard to find later.',
+            },
+          ]
+        : []),
+      // Something that must stay in view carries no close button.
+      {
+        tone: 'warning',
+        title: 'A record cannot be renamed once it is created',
+        dismissible: false,
+      },
+    ],
+  },
+  steps[1],
+  steps[2],
+]
+
+/**
+ * Notices are advice, so each has a close button: it stays closed while the same words are
+ * showing, and shows again if they change. Close "That name is very short", then edit the
+ * name and it returns with the new words. A notice with `dismissible: false` stays, and an
+ * error from a failed check never has a close button.
+ */
+export const ClosableNotices: Story = {
+  args: { steps: noticeSteps, initialData: { name: 'Qr', owner: '' } },
+}
+
 /** The card holds its place while the draft loads. */
 export const Loading: Story = { args: { loading: true } }
 

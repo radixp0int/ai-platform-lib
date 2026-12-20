@@ -13,6 +13,19 @@ export type WizardNotice = {
   tone?: 'info' | 'warning'
   title: ReactNode
   body?: ReactNode
+  /**
+   * Whether the notice has a close button. It does by default, as advice a person
+   * may read and set aside. Once closed it stays closed while the same words are
+   * showing on that step, and shows again if its words change or the draft stops
+   * asking for it and later asks again. Set `false` for a notice that must stay.
+   */
+  dismissible?: boolean
+  /**
+   * A stable name for the notice, so that closing it holds when its words change
+   * with the draft. Without one a notice is known by its words, or by its place in
+   * the list when they are not plain text.
+   */
+  id?: string
 }
 
 export type WizardStep<Data> = {
@@ -91,6 +104,8 @@ export type WizardProps<Data, Result = void> = {
   /** The final button's words while the draft is validated and saved. */
   submittingLabel?: string
   successMessage?: string
+  /** Names the close button on a notice. */
+  dismissNoticeLabel?: string
   saveProgressLabel?: string
   progressSavedMessage?: string
   className?: string
