@@ -264,6 +264,28 @@ describe('Omnibox', () => {
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     })
 
+    // A host such as a popover closes on Escape unless something inside took the press.
+    // `fireEvent` answers false for a press that was taken.
+    it('takes Escape when it closes a list laid over the page', async () => {
+      render(<Host groups={groups()} />)
+      await userEvent.type(field(), 'c')
+      expect(fireEvent.keyDown(field(), { key: 'Escape' })).toBe(false)
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    })
+
+    it('leaves Escape to the host when there is no list to close', async () => {
+      render(<Host />)
+      await userEvent.type(field(), 'c')
+      expect(fireEvent.keyDown(field(), { key: 'Escape' })).toBe(true)
+    })
+
+    it('closes an inline list and leaves the same Escape to the panel around it', async () => {
+      render(<Host groups={groups()} menuPlacement="inline" />)
+      await userEvent.type(field(), 'c')
+      expect(fireEvent.keyDown(field(), { key: 'Escape' })).toBe(true)
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    })
+
     it('keeps the highlight where it was while the list changes under it', async () => {
       const user = userEvent.setup()
       const { rerender } = render(<Host groups={groups()} initial="c" />)

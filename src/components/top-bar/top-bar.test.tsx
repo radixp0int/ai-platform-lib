@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -131,6 +131,24 @@ describe('TopBar', () => {
     await userEvent.keyboard('/')
     await userEvent.type(screen.getByRole('combobox'), 'zz')
     expect(screen.getByText('Nothing for zz')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['suggestions are showing', ''],
+    ['nothing matches', 'zz'],
+  ])('closes the search on one press of Escape when %s', async (_, typed) => {
+    const onClose = vi.fn()
+    render(<Searching onClose={onClose} />)
+    const button = screen.getByRole('button', { name: 'Search pages' })
+    await userEvent.click(button)
+    const field = screen.getByRole('combobox')
+    await waitFor(() => expect(field).toHaveFocus())
+    if (typed) await userEvent.type(field, typed)
+    else expect(screen.getByRole('listbox')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(button).toHaveFocus()
   })
 
   it('has no search shortcut when told not to', async () => {
