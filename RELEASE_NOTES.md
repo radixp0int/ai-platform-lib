@@ -88,6 +88,17 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.33.3 — Release notes caught up · 2026-12-21
+
+No runtime change. The package version catches up with the tags: v1.33.1 and
+v1.33.2 were tagged without a bump.
+
+- **Notes for every tag.** v1.27.1, v1.33.1 and v1.33.2 had no entry here. The
+  upgrade guide gains the steps for v1.27.1 and v1.33.1.
+- **Browser test.** [PR #124](https://github.com/radixp0int/ai-platform-lib/pull/124)
+  brought an ingestion test up to date with the "Back to Review" step added in
+  v1.32.0.
+
 ## v1.33.2 — Search closes on one Escape, brand tints · 2026-12-21
 
 Tag only: `package.json` still reports 1.33.0.
@@ -113,10 +124,6 @@ colours, shadows and radii written as fixed values with brand tokens.
   `--shadow-menu`.
 - **`rounded-mark` is new.** `--radius-mark` (3px) draws chart swatches, heatmap
   cells and progress segments.
-
-After this tag, [PR #124](https://github.com/radixp0int/ai-platform-lib/pull/124)
-brought an ingestion browser test up to date with the "Back to Review" step added
-in v1.32.0. It changes no runtime code.
 
 ## v1.33.1 — Large diffs, queued files and Mermaid · 2026-12-21
 

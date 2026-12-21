@@ -41,7 +41,7 @@ For a whole fork, also follow the version table below.
 ### When the tag and package version differ
 
 - **v1.33.2** and **v1.33.1** (2026-12-21) report v1.33.0. Both change code:
-  follow **v1.33.0 to v1.33.2**.
+  follow **v1.33.0 to v1.33.3**.
 - **v1.27.1** (2026-12-18) reports v1.27.0. Follow the row for that package
   version, which covers it.
 - **v1.22.1** (2026-12-16, [PR #88](https://github.com/radixp0int/ai-platform-lib/pull/88)) has the v1.22.0 package and **v1.18.2**
@@ -118,7 +118,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.31.0`       | before v1.32.0   | from **v1.31.0 to v1.32.0**         |
 | `package.json` says `1.32.0`       | before v1.32.1   | from **v1.32.0 to v1.32.1**         |
 | `package.json` says `1.32.1`       | before v1.33.0   | from **v1.32.1 to v1.33.0**         |
-| `package.json` says `1.33.0`       | v1.33.0 or later | from **v1.33.0 to v1.33.2**         |
+| `package.json` says `1.33.0`       | before v1.33.3   | from **v1.33.0 to v1.33.3**         |
+| `package.json` says `1.33.3`       | v1.33.3 or later | **Since v1.33.3**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1253,10 +1254,11 @@ selection behavior.
   behavior fixes; tests that expected a parent popup to close on an inner pick
   should expect it to stay open.
 
-## v1.33.0 to v1.33.2
+## v1.33.0 to v1.33.3
 
-v1.33.1 and v1.33.2 are tags only, so a copy of either still says 1.33.0. No
-export or prop was removed or renamed.
+v1.33.1 and v1.33.2 are tags only, so a copy of either still says 1.33.0.
+v1.33.3 changes documentation, one browser test and the version. No export or prop
+was removed or renamed.
 
 - **Saving a queued message with no text keeps its files (v1.33.1,
   [PR #120](https://github.com/radixp0int/ai-platform-lib/pull/120)).** `onEdit`
@@ -1281,12 +1283,12 @@ export or prop was removed or renamed.
   With no list showing, or with `menuPlacement="inline"`, the key also reaches whatever
   surrounds the field.
 
-## Since v1.33.2
+## Since v1.33.3
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.33.2**. At a release, give that section the
+code does, add it under **Since v1.33.3**. At a release, give that section the
 version it led to and start a new one.
