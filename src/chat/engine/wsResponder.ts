@@ -101,7 +101,19 @@ export function createWsResponder(
     serverId: readServerId = (frame) => frame.streamId,
   }: WsResponderOptions = {},
 ): Responder {
-  return async function* respond(prompt, signal) {
+  return async function* respond(prompt, signal, options) {
+    if (options?.attachments?.length) {
+      yield {
+        type: 'error',
+        fault: {
+          message: 'This connection does not support attachments.',
+          code: 'ATTACHMENTS_UNSUPPORTED',
+          source: 'transport',
+        },
+        recoverable: false,
+      }
+      return
+    }
     const socket = connect(url)
 
     // Push queue bridging socket callbacks to the pull-based generator.

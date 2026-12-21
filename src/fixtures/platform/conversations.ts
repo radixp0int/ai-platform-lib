@@ -15,10 +15,13 @@ export type ConversationTag = 'draft' | 'flow' | 'shared' | 'flag'
 /** The part of the platform a conversation was about. */
 type ConversationArea = 'Chat' | 'Ingestion' | 'Workflows' | 'Insights' | 'Audit'
 
-type ConversationTurn = {
+export type ConversationTurn = {
   question: string
   /** Markdown. */
   answer: string
+  /** Saved feedback and backend identity for this answer, when available. */
+  vote?: 'up' | 'down' | null
+  serverId?: string
 }
 
 export type PastConversation = {

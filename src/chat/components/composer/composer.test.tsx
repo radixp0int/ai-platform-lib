@@ -230,6 +230,59 @@ describe('Composer attachments', () => {
     expect(screen.getAllByRole('button', { name: /^Remove/ })).toHaveLength(2)
   })
 
+  it('passes the selected file itself to the submit callback', async () => {
+    const onSubmit = vi.fn()
+    setup({ onSubmit })
+    const documentFile = file('notes.txt')
+    await userEvent.upload(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      documentFile,
+    )
+    await userEvent.type(box(), 'Read this{Enter}')
+    expect(onSubmit).toHaveBeenCalledWith(
+      'Read this',
+      expect.objectContaining({
+        attachments: [expect.objectContaining({ name: 'notes.txt', file: documentFile })],
+      }),
+    )
+  })
+
+  it('passes attached files through steering and stop-and-send', async () => {
+    const onSteer = vi.fn().mockReturnValue(true)
+    const onSendNow = vi.fn()
+    const view = setup({ streaming: true, onSteer, onSendNow, replySendAction: 'steer' })
+    await attach('a.pdf')
+    await userEvent.click(screen.getByRole('button', { name: 'Add this to the reply' }))
+    expect(onSteer).toHaveBeenCalledWith('', {
+      attachments: [expect.objectContaining({ name: 'a.pdf', file: expect.any(File) })],
+    })
+    view.rerender(<Composer docked streaming onSubmit={() => {}} onSendNow={onSendNow} />)
+    await attach('b.pdf')
+    fireEvent.keyDown(box(), { key: 'Enter', ctrlKey: true })
+    expect(onSendNow).toHaveBeenCalledWith('', {
+      attachments: [expect.objectContaining({ name: 'b.pdf', file: expect.any(File) })],
+    })
+  })
+
+  it('sends an attachment without a text prompt', async () => {
+    const onSubmit = vi.fn()
+    setup({ onSubmit })
+    await attach('a.pdf')
+    await userEvent.click(screen.getByRole('button', { name: 'Send message' }))
+    expect(onSubmit).toHaveBeenCalledWith(
+      '',
+      expect.objectContaining({ attachments: [expect.objectContaining({ name: 'a.pdf' })] }),
+    )
+  })
+
+  it('keeps the file and shows a failure when attachment-only steering is rejected', async () => {
+    setup({ streaming: true, replySendAction: 'steer', onSteer: () => false })
+    await attach('a.pdf')
+    await userEvent.click(screen.getByRole('button', { name: 'Add this to the reply' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t steer')
+    expect(screen.getByText('a.pdf')).toBeInTheDocument()
+  })
+
   it('takes one off, and clears them all when it sends', async () => {
     setup()
     await attach('a.pdf', 'b.pdf')

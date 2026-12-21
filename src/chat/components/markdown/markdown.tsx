@@ -294,6 +294,22 @@ export function Markdown({
     }
   }, [sources, highlights])
 
+  // The callback and context can change while an older answer's text does not.
+  // Keep the parser element stable so streamed tokens in another answer do not reparse it.
+  const hasHighlights = ranges.length > 0
+  const document = useMemo(
+    () => (
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={hasHighlights ? [rehypeRaw] : undefined}
+        components={components}
+      >
+        {rendered}
+      </ReactMarkdown>
+    ),
+    [rendered, hasHighlights],
+  )
+
   return (
     <MarkdownContext
       value={{
@@ -305,15 +321,7 @@ export function Markdown({
         quote: { quoteRail, quoteFont, quoteSpacing, quoteTint },
       }}
     >
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        // rehype-raw only when there are highlights to render, so ordinary
-        // messages don't pay to reparse raw HTML.
-        rehypePlugins={ranges.length ? [rehypeRaw] : undefined}
-        components={components}
-      >
-        {rendered}
-      </ReactMarkdown>
+      {document}
       {streaming && <span className="text-accent">▍</span>}
     </MarkdownContext>
   )

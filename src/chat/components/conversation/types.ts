@@ -50,6 +50,8 @@ export type ConversationProps = QueueControls &
      *  back: `{ serverId, vote, question, answer }`, for your backend. A
      *  message's own `vote` shows the verdict on record. */
     onFeedback?: ChatMessageProps['onFeedback']
+    /** Record a changed vote on its local message, for example with `useChat.setVote`. */
+    onVoteChange?: ChatMessageProps['onVoteChange']
     /** Demo toggle: the copy / regenerate / vote row under a finished answer. */
     showActions?: boolean
     /**

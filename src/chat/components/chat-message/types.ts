@@ -79,6 +79,8 @@ export type ChatMessageProps = {
    * what was pressed meanwhile, and what `message.vote` records after.
    */
   onFeedback?: (feedback: MessageFeedback) => void
+  /** Called with this message's local id as the reader changes their vote. */
+  onVoteChange?: (messageId: number, vote: MessageFeedback['vote']) => void
   /** The question this answer replies to, passed on to `onFeedback`.
    *  `Conversation` and the widget fill it in. */
   question?: string

@@ -1,5 +1,6 @@
 import type {
   ChainControls,
+  ChatInputOptions,
   ComposerFeatures,
   QueueMove,
   QueuedMessage,
@@ -20,11 +21,11 @@ export type QueueControls = {
   /** The queue is paused: nothing dispatches until the reader resumes it. */
   held: boolean
   /** A message to run now, or to queue while an answer is running. */
-  onSubmit: (text: string) => void
+  onSubmit: (text: string, options?: ChatInputOptions) => void
   /** Stop the running answer. */
   onStop: () => void
   /** A message that interrupts the running answer and runs at once. */
-  onSendNow: (text: string) => void
+  onSendNow: (text: string, options?: ChatInputOptions) => void
   /** Redirect the running answer when the host supports live steering. */
   onSteer?: ComposerProps['onSteer']
   /** Run a queued message now, interrupting whatever is in flight. */

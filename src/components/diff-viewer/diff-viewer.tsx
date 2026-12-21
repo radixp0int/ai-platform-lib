@@ -1,7 +1,7 @@
 import { withDefaults } from '../../lib/withDefaults'
 import { DEFAULT_EDITOR_LABELS } from '../code-editor/labels'
 import type { DiffViewerLabels } from './types'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -62,23 +62,30 @@ function segments(language: CodeLanguage, text: string, ranges: Range[]): Segmen
 
 const EMPTY: Side = { kind: 'empty', num: null, segments: [] }
 
-function Code({
-  side,
-  wordWrap,
-  search,
-}: {
-  side: Side
-  wordWrap: boolean
-  search?: { query: string; activeStart?: number }
-}) {
-  return (
-    <span
-      className={`min-w-0 grow pr-3 ${wordWrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'whitespace-pre'}`}
-    >
-      <Tokens side={side} search={search} />
-    </span>
-  )
-}
+const Code = memo(
+  function Code({
+    side,
+    wordWrap,
+    search,
+  }: {
+    side: Side
+    wordWrap: boolean
+    search?: { query: string; activeStart?: number }
+  }) {
+    return (
+      <span
+        className={`min-w-0 grow pr-3 ${wordWrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'whitespace-pre'}`}
+      >
+        <Tokens side={side} search={search} />
+      </span>
+    )
+  },
+  (before, after) =>
+    before.side === after.side &&
+    before.wordWrap === after.wordWrap &&
+    before.search?.query === after.search?.query &&
+    before.search?.activeStart === after.search?.activeStart,
+)
 
 function SplitSide({
   side,

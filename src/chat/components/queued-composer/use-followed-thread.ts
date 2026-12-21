@@ -40,12 +40,14 @@ export function useFollowedThread<Controls extends QueueControls>(
   // following automatically because this also re-arms `atBottom`.
   const controls: Controls = {
     ...given,
-    onSubmit: (text: string) => {
-      onSubmit(text)
+    onSubmit: (text: string, options?: Parameters<Controls['onSubmit']>[1]) => {
+      if (options) onSubmit(text, options)
+      else onSubmit(text)
       scrollToBottom()
     },
-    onSendNow: (text: string) => {
-      onSendNow(text)
+    onSendNow: (text: string, options?: Parameters<Controls['onSendNow']>[1]) => {
+      if (options) onSendNow(text, options)
+      else onSendNow(text)
       scrollToBottom()
     },
     chain: followedChain,

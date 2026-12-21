@@ -60,6 +60,7 @@ export function Popover({
   children,
 }: PopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null)
+  const insideMouseDown = useRef<Event | null>(null)
   // Resolved only while open, so the layer re-reads the theme classes each time.
   const layer = useOverlayLayer(open ? anchor : null)
   const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number } | null>(null)
@@ -98,6 +99,7 @@ export function Popover({
     if (!open) return
     const onDown = (event: MouseEvent) => {
       const path = event.composedPath()
+      if (insideMouseDown.current === event) return
       if (anchor && path.includes(anchor)) return
       if (panelRef.current && path.includes(panelRef.current)) return
       onClose()
@@ -142,7 +144,15 @@ export function Popover({
   }, [open, anchor])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Tab' || event.defaultPrevented) return
+    if (event.defaultPrevented) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
+      focusAnchor(anchor)
+      return
+    }
+    if (event.key !== 'Tab') return
     const panel = event.currentTarget
     const items = tabbables(panel)
     const active = focused(panel)
@@ -166,6 +176,9 @@ export function Popover({
       aria-label={label}
       tabIndex={-1}
       onKeyDown={onKeyDown}
+      onMouseDownCapture={(event) => {
+        insideMouseDown.current = event.nativeEvent
+      }}
       style={{
         position: 'fixed',
         left: pos?.left ?? 0,

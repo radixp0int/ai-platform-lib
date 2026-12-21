@@ -45,6 +45,33 @@ test.describe('Recipes/Chat history', () => {
     await expect(page.getByRole('button', { name: /Expense policy/ })).toHaveCount(0)
   })
 
+  test('keeps the custom range open after choosing the start date', async ({ story, page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-29T12:00:00'))
+    await story.open('recipes-chat-history--default')
+    await page
+      .getByRole('group', { name: 'When' })
+      .getByRole('button', { name: 'Custom range' })
+      .click()
+    const range = page.getByRole('dialog', { name: 'Custom date range' })
+    await range.getByRole('button', { name: 'Open calendar' }).first().click()
+    await page
+      .getByRole('dialog', { name: 'From' })
+      .getByRole('gridcell', { name: /November 16th, 2026/ })
+      .click()
+    await expect(range).toBeVisible()
+    await expect(range.getByRole('textbox', { name: 'From' })).toHaveValue('Nov 16, 2026')
+    await range.getByRole('button', { name: 'Open calendar' }).last().click()
+    await page
+      .getByRole('dialog', { name: 'To' })
+      .getByRole('gridcell', { name: /November 25th, 2026/ })
+      .click()
+    await range.getByRole('button', { name: 'Apply' }).click()
+    await expect(range).toHaveCount(0)
+    await expect(
+      page.getByRole('group', { name: 'When' }).getByRole('button', { pressed: true }),
+    ).toHaveText('Nov 16 – Nov 25')
+  })
+
   test('the custom range popover checks its dates, then applies', async ({ story, page }) => {
     await story.open('recipes-chat-history--default')
     await page

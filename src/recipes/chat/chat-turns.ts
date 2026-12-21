@@ -5,6 +5,7 @@ import {
   OWNER_ANSWER,
   OWNER_QUESTION,
   SYNC_ANSWER,
+  type ConversationTurn,
   type PastConversation,
 } from '../../fixtures/platform/conversations'
 import { APP_NAME } from '../../fixtures/platform/user'
@@ -152,7 +153,7 @@ const PAST_WORK = [
 
 /** A past conversation as the transcript the chat page shows when it is opened. */
 export function transcriptOf(conversation: PastConversation): Message[] {
-  const turns = conversation.turns ?? [
+  const turns: ConversationTurn[] = conversation.turns ?? [
     { question: conversation.title, answer: conversation.lastAnswer },
   ]
   const last = turns.length - 1
@@ -162,6 +163,8 @@ export function transcriptOf(conversation: PastConversation): Message[] {
       id: -(i * 2 + 1),
       role: 'assistant',
       content: turn.answer,
+      ...(turn.vote !== undefined ? { vote: turn.vote } : {}),
+      ...(turn.serverId ? { serverId: turn.serverId } : {}),
       ...(conversation.turns ? PAST_WORK[i] : undefined),
       sources: conversation.turns && i === 0 ? SYNC_SOURCES : undefined,
       followups: i === last ? conversation.followups : undefined,

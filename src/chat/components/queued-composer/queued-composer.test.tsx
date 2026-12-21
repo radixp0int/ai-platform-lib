@@ -135,6 +135,19 @@ describe('QueuedComposer', () => {
       expect(box()).toHaveValue(queue[1].text)
     })
 
+    it('restores attachments when a queued message is pulled back for editing', async () => {
+      const file = new File(['x'], 'file.txt')
+      render(
+        <QueuedComposer
+          {...simple({
+            queue: [{ id: 1, text: 'later', attachments: [{ name: file.name, file }] }],
+          })}
+        />,
+      )
+      await userEvent.click(screen.getByText('later'))
+      expect(screen.getByRole('button', { name: 'Remove file.txt' })).toBeInTheDocument()
+    })
+
     it('keeps what was typed when a message is pulled back, adding it on a new line', async () => {
       render(<QueuedComposer {...simple()} />)
       await userEvent.type(box(), 'half a thought')

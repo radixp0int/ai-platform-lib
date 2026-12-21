@@ -124,6 +124,47 @@ describe('Popover dismissal', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('treats a nested portalled popover as inside and Escape closes only the inner one', () => {
+    function Nested() {
+      const [outerAnchor, setOuterAnchor] = useState<HTMLElement | null>(null)
+      const [innerAnchor, setInnerAnchor] = useState<HTMLElement | null>(null)
+      const [outer, setOuter] = useState(true)
+      const [inner, setInner] = useState(false)
+      return (
+        <>
+          <button ref={setOuterAnchor}>Anchor</button>
+          <Popover
+            anchor={outerAnchor}
+            open={outer}
+            onClose={() => setOuter(false)}
+            label="Outer"
+            width={200}
+          >
+            <button ref={setInnerAnchor} onClick={() => setInner(true)}>
+              Open inner
+            </button>
+            <Popover
+              anchor={innerAnchor}
+              open={inner}
+              onClose={() => setInner(false)}
+              label="Inner"
+              width={200}
+            >
+              <button>Inside inner</button>
+            </Popover>
+          </Popover>
+        </>
+      )
+    }
+    render(<Nested />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open inner' }))
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Inside inner' }))
+    expect(screen.getByRole('dialog', { name: 'Outer' })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Inside inner' }), { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Inner' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Outer' })).toBeInTheDocument()
+  })
+
   it('keeps the outer popover open when Escape closes a nested select', () => {
     const onClose = vi.fn()
     function Nested() {

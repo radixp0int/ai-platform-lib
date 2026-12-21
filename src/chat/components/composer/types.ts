@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react'
-import type { ChainControls, ReplySendAction, Suggestion } from '../../engine/types'
+import type {
+  ChainControls,
+  ChatInputOptions,
+  ReplySendAction,
+  Suggestion,
+} from '../../engine/types'
 import type { SuggestionsLabels } from '../suggestions'
 import type { GhostPrompt } from './use-ghost-prompt'
 
@@ -22,11 +27,11 @@ export type ComposerProps = {
   onStop?: () => void
   /** Send or queue a message. Without `onSendNow`, the legacy `steer` flag
    *  requests Stop and send. */
-  onSubmit: (text: string, opts?: { steer?: boolean }) => void
+  onSubmit: (text: string, opts?: ChatInputOptions & { steer?: boolean }) => void
   /** Stop the active reply and send a new message. */
-  onSendNow?: (text: string) => void
+  onSendNow?: (text: string, options?: ChatInputOptions) => void
   /** Redirect the active reply. Return false to keep the draft available. */
-  onSteer?: (text: string) => boolean
+  onSteer?: (text: string, options?: ChatInputOptions) => boolean
   /** Up arrow on an empty draft — hands focus to the queue dock, when there
    *  is one. Omitted, the key does nothing. */
   onArrowUp?: () => void
@@ -56,7 +61,7 @@ export type ComposerProps = {
    * changes. An empty box takes it as is, and one with a draft keeps the draft
    * and adds the text on a new line, so nothing typed is lost.
    */
-  insert?: { id: number; text: string }
+  insert?: { id: number; text: string; attachments?: ChatInputOptions['attachments'] }
   /**
    * The assistant typing a suggested question into the empty box, from
    * `useGhostPrompt`. Shown in place of the placeholder while the draft is
