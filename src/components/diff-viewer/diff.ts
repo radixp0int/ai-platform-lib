@@ -89,11 +89,15 @@ export function myersDiff(a: readonly string[], b: readonly string[]): DiffOp[] 
   const trace: Int32Array[] = []
 
   // Forward pass: for each edit distance d, the furthest-reaching x on each
-  // diagonal k. `trace` keeps every round so the path can be walked back.
+  // diagonal k. `trace` keeps every round so the path can be walked back. A
+  // round reads diagonals -d..d only, so it keeps that band (and one either
+  // side) rather than all of `v`: memory grows with the change, not the files.
   let found = false
+  let traceBytes = 0
   for (let d = 0; d <= max && !found; d++) {
-    if ((trace.length + 1) * v.byteLength > MAX_TRACE_BYTES) return linearDiff(a, b)
-    trace.push(v.slice())
+    traceBytes += (2 * d + 3) * Int32Array.BYTES_PER_ELEMENT
+    if (traceBytes > MAX_TRACE_BYTES) return linearDiff(a, b)
+    trace.push(v.slice(offset - d - 1, offset + d + 2))
     for (let k = -d; k <= d; k += 2) {
       let x =
         k === -d || (k !== d && v[offset + k - 1] < v[offset + k + 1])
@@ -118,9 +122,10 @@ export function myersDiff(a: readonly string[], b: readonly string[]): DiffOp[] 
   let y = m
   for (let d = trace.length - 1; d >= 0; d--) {
     const t = trace[d]
+    const at = d + 1 // where diagonal 0 sits in this round's band
     const k = x - y
-    const prevK = k === -d || (k !== d && t[offset + k - 1] < t[offset + k + 1]) ? k + 1 : k - 1
-    const prevX = t[offset + prevK]
+    const prevK = k === -d || (k !== d && t[at + k - 1] < t[at + k + 1]) ? k + 1 : k - 1
+    const prevX = t[at + prevK]
     const prevY = prevX - prevK
     while (x > prevX && y > prevY) {
       ops.push({ type: 'equal', a: --x, b: --y })

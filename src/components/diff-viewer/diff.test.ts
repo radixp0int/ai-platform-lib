@@ -16,6 +16,10 @@ function replay(ops: DiffOp[], a: readonly string[], b: readonly string[]) {
 const edits = (ops: DiffOp[]) => ops.filter((op) => op.type !== 'equal').length
 
 describe('myersDiff', () => {
+  /** Bytes held by the Myers trace: one `slice` of the frontier per round. */
+  const traceBytes = (slice: { mock: { results: { value: unknown }[] } }) =>
+    slice.mock.results.reduce((sum, { value }) => sum + (value as Int32Array).byteLength, 0)
+
   it('bounds trace snapshots for a large replacement that retains a common line', () => {
     const before = Array.from({ length: 1800 }, (_, i) => `before-${i}`)
     const after = Array.from({ length: 1800 }, (_, i) => `after-${i}`)
@@ -27,7 +31,22 @@ describe('myersDiff', () => {
         { type: 'equal', a: 900, b: 900 },
       ])
       expect(result).toHaveLength(3599)
-      expect(slice.mock.calls.length).toBeLessThan(1000)
+      expect(traceBytes(slice)).toBeLessThanOrEqual(16 * 1024 * 1024)
+    } finally {
+      slice.mockRestore()
+    }
+  })
+
+  it('traces a few changes to a long file, however long it is', () => {
+    const before = Array.from({ length: 10_000 }, (_, i) => `line ${i}`)
+    const after = before.map((line, i) => (i % 166 === 83 ? `${line} changed` : line))
+    const slice = vi.spyOn(Int32Array.prototype, 'slice')
+    try {
+      const ops = myersDiff(before, after)
+      expect(edits(ops)).toBe(120)
+      // One round per edit to the end: giving up for the slow path stops short.
+      expect(slice).toHaveBeenCalledTimes(121)
+      expect(traceBytes(slice)).toBeLessThan(100_000)
     } finally {
       slice.mockRestore()
     }
