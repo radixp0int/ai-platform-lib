@@ -88,6 +88,42 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.32.0 — A wizard can start on a step · 2026-12-21
+
+[PR #112](https://github.com/radixp0int/ai-platform-lib/pull/112) gives a
+`Wizard` the entry points an edit flow needs. It always opened on step 1, and
+the only jump was `goTo` from inside a step. Now a page can choose where it
+opens, move it from outside, and know where it is. Every new prop is optional,
+so nothing changes until you use one. See "Starting on a step, and moving it
+from outside" in the [Wizard guide](src/components/wizard/README.md).
+
+- **`initialStep`** opens the wizard on a step. The steps before it count as
+  passed: they read as done, can be picked when `stepNavigation` allows, and
+  Back goes to them. An id that is not a step, or that the draft skips, starts on
+  the first.
+- **A `ref` with `goTo` and `step`.** Put a `ref` (a `WizardHandle`) on `Wizard`
+  to move it from a button or a link outside it. `goTo(id)` now returns `true`
+  when it moved and `false` for an unknown or skipped id, or while a check or
+  save is running. It returned nothing before.
+- **`onStepChange(id)`** is called each time the step in view changes, for
+  putting the step in the page's address. `onSaveProgress` is told the step as
+  its third argument, `{ step }`, so a saved draft can be picked up where it was
+  left.
+- **`goTo(id, { returnTo })`** makes Next on the step jumped to go to
+  `returnTo`, not to the step after, and read "Back to Review" (`returnLabel`
+  sets the words). An Edit button on a Review is then one trip. The workspace
+  example and the Ingestion recipe's Review use it.
+- **A jump from code is not held by a broken `pattern`.** In v1.31.0 a `goTo`
+  from a step with a field that broke its `pattern` stayed put. Now it moves,
+  and the step it left is remembered: Next, the stepper and Finish send the
+  person back to it with its fields marked. Next and a stepper pick are still
+  held by a broken `pattern` in the step in view.
+- **A step that goes away under the person lands on the step after it.** When
+  the draft starts skipping the step in view, or the `steps` you pass drop it,
+  the wizard used to show the first step and jump back to the old one when it
+  returned. It now lands on the next step, keeps focus on the heading, and does
+  not jump back.
+
 ## v1.31.0 — A pattern says why, and the wizard holds it · 2026-12-21
 
 [PR #110](https://github.com/radixp0int/ai-platform-lib/pull/110) finishes

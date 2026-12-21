@@ -111,7 +111,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.28.0`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
 | `package.json` says `1.29.0`       | before v1.30.0   | from **v1.29.0 to v1.30.0**         |
 | `package.json` says `1.30.0`       | before v1.31.0   | from **v1.30.0 to v1.31.0**         |
-| `package.json` says `1.31.0`       | v1.31.0 or later | **Since v1.31.0**                   |
+| `package.json` says `1.31.0`       | before v1.32.0   | from **v1.31.0 to v1.32.0**         |
+| `package.json` says `1.32.0`       | v1.32.0 or later | **Since v1.32.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1143,7 +1144,14 @@ things change what existing code shows or does:
 Also new, and nothing to change: `usePattern` returns a `message`,
 `useFieldControl` takes a `problem`, and the field context has a `setProblem`.
 
-## Since v1.31.0
+## v1.31.0 to v1.32.0
+
+A `Wizard` can start on a step, be moved from outside, and tell the page where it
+is. No export or prop was removed or renamed, and every new prop is optional. Two
+things change what existing code does: a `goTo` from code is no longer held by a
+broken `pattern`, and a step that goes away under the person lands on the step
+after it. `goTo` also returns a boolean now, where it returned nothing; code that
+ignored the result is not affected.
 
 - **The wizard can start on a step, be moved from outside, and tell the page where it
   is.** `initialStep` opens it on a step, with the steps before it done and reachable. A
@@ -1168,8 +1176,12 @@ Also new, and nothing to change: `usePattern` returns a `message`,
   the step, and does not jump back when the step returns. Before, it showed the first step
   and went back to the old one when it reappeared.
 
+## Since v1.32.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.31.0**. At a release, give that section the
+code does, add it under **Since v1.32.0**. At a release, give that section the
 version it led to and start a new one.
