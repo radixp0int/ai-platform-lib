@@ -113,7 +113,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.30.0`       | before v1.31.0   | from **v1.30.0 to v1.31.0**         |
 | `package.json` says `1.31.0`       | before v1.32.0   | from **v1.31.0 to v1.32.0**         |
 | `package.json` says `1.32.0`       | before v1.32.1   | from **v1.32.0 to v1.32.1**         |
-| `package.json` says `1.32.1`       | v1.32.1 or later | **Since v1.32.1**                   |
+| `package.json` says `1.32.1`       | before v1.33.0   | from **v1.32.1 to v1.33.0**         |
+| `package.json` says `1.33.0`       | v1.33.0 or later | **Since v1.33.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1198,12 +1199,53 @@ where it left focus on the page.
 - **The browser tests have a helper.** `tests/box-click.ts` presses just inside
   an edge of a box. Take it with the new tests if you copied them.
 
-## Since v1.32.1
+## v1.32.1 to v1.33.0
+
+[PR #117](https://github.com/radixp0int/ai-platform-lib/pull/117) and
+[PR #118](https://github.com/radixp0int/ai-platform-lib/pull/118) keep existing
+text-only integrations working. Hosts that accept attachments or save chat
+history should wire the new optional fields; a few fixes also change failure and
+selection behavior.
+
+- **To send attachments, update the host responder.** `Composer` sends a
+  `ChatInputOptions` object with `attachments` to `onSubmit`, `onSendNow`,
+  `onSteer` and `chain.add` when files are present. `useChat` passes it as the
+  optional third responder argument. Upload each `ChatAttachment.file`, or use
+  the host-owned `id` / `url` of a restored attachment. A message may contain
+  files with an empty prompt. The canned and mock WebSocket responders return
+  `ATTACHMENTS_UNSUPPORTED` instead of silently discarding files. A custom
+  steering handler that cannot deliver them should return `false` to keep the
+  draft. Store durable metadata and file references yourself; do not serialize a
+  browser `File` and expect its contents to survive.
+- **To restore votes and other message fields, load the saved transcript.** Give
+  `useChat` `initialMessages`, or call `chat.loadHistory(messages)` after an
+  asynchronous fetch. Loading clears the queue and abandons the current turn.
+  Pass `onVoteChange={chat.setVote}` to `Conversation` to keep subsequent votes
+  in `chat.messages`, and persist `onFeedback` in your backend. Restore
+  `Message.vote` and `Message.serverId` on each answer. A widget takes
+  `initialMessages` or `handle.loadHistory(messages)` and records vote changes
+  in its transcript. `docs/Contracts.mdx` describes the types and ownership.
+- **Check socket completion handling.** A WebSocket close before a summary or
+  fatal error now reports `SOCKET_CLOSED`; an error while open reports
+  `SOCKET_ERROR`. Update code or tests that treated a truncated answer as a
+  successful completion. A normal summary and a reader abort still end normally.
+- **Check selection tests.** Select-all with a maximum keeps the current page
+  selected while dropping the oldest off-page picks needed to meet the limit.
+  The exported `toggleAll` takes the optional maximum as its third argument.
+- **If you copied components, take their shared dependencies too.** The modal
+  and PageBand use `src/lib/page-band-steps.ts`; the code editor uses the new
+  `code-line`, editor-options hook and `find-replace/reveal-match` files. Take
+  the corresponding component folders and chat engine changes together. Nested
+  popovers, the Chat History range picker, charts, Mermaid and Wizard have
+  behavior fixes; tests that expected a parent popup to close on an inner pick
+  should expect it to stay open.
+
+## Since v1.33.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.32.1**. At a release, give that section the
+code does, add it under **Since v1.33.0**. At a release, give that section the
 version it led to and start a new one.

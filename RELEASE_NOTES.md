@@ -88,6 +88,52 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.33.0 — Attachments, saved feedback and component fixes · 2026-12-21
+
+[PR #117](https://github.com/radixp0int/ai-platform-lib/pull/117) and
+[PR #118](https://github.com/radixp0int/ai-platform-lib/pull/118) fix reproduced
+component issues and add the chat contracts needed for attachments and saved
+conversations. Existing text-only responders and hosts can keep their signatures.
+
+- **Attachments reach the host.** `Composer` carries selected files through the
+  queue, editing, steering, stop-and-send and retry. `ChatAttachment` includes a
+  browser `file` and its name, type and size; a restored attachment can instead
+  carry a host-owned `id` or `url`. Responders receive attachments in their
+  optional third argument, and user messages show the file names. The canned and
+  mock WebSocket responders report `ATTACHMENTS_UNSUPPORTED`; a host responder
+  must upload files or resolve stored references. Browser `File` objects are not
+  durable storage. See **Docs / Contracts** for the full contract.
+- **Saved conversations restore feedback.** `useChat` accepts `initialMessages`
+  and exposes `loadHistory` and `setVote`; `Conversation` accepts
+  `onVoteChange={chat.setVote}`. The widget accepts saved messages on mount or
+  through `handle.loadHistory`, and records votes in its transcript. A host
+  persists feedback from `onFeedback` and restores it as `Message.vote`.
+  Switching history cancels the old turn, and a late response cannot change the
+  newly loaded transcript. The widget also accepts the wording options shared
+  with `Conversation`.
+- **Filters and nested popovers stay open while a picker is in use.** A calendar
+  or select in a floating filter panel no longer dismisses the panel. In Chat
+  History, picking the From date no longer closes the custom range editor before
+  To can be chosen. Escape closes the nested popup first.
+- **Selection and input fixes.** Table select-all respects `maxSelections` across
+  pages, responsive skeleton cells align with the expand column, and Composer
+  does not submit an IME composition. The queue and send menus walk correctly in
+  the widget's shadow root; the account menu theme toggle follows the shell.
+- **Large diffs and streamed messages do less work.** DiffViewer bounds its
+  saved Myers trace and falls back to a linear-space algorithm for large edits;
+  unchanged diff code and earlier Markdown answers avoid unnecessary redraws or
+  reparsing. The code editor keeps Find and options scoped to the active editor,
+  scrolls to matches inside its own viewport, and caches tokenized lines within
+  a bound. Streaming Markdown keeps citation and table nodes mounted.
+- **Charts, diagrams and dialogs.** A combo chart that starts empty measures its
+  plot when data arrives. Mermaid removes generated external font imports and
+  gives each SVG frame its own IDs. Wizard steps stay inside a modal and a
+  state-setter callback ref no longer loops.
+- **A prematurely closed socket is a failure.** `createWsResponder` reports a
+  fatal transport error when the connection ends before a summary or fatal
+  error, rather than treating a partial answer as complete. An error after a
+  terminal event is ignored.
+
 ## v1.32.1 — A press on the box focuses the field · 2026-12-21
 
 [PR #115](https://github.com/radixp0int/ai-platform-lib/pull/115) fixes a click
