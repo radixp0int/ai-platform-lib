@@ -1250,6 +1250,12 @@ selection behavior.
 - **Status tints on navy now follow the brand.** The run band, run dock, environment
   badge and ingestion band use the `on-brand-*` tokens and the danger ramp in place of
   fixed hex, so the tints are a little deeper. Nothing to change.
+- **One Escape closes the top bar's search again.** v1.33.0 made `Popover` skip an
+  Escape that something inside it had handled, and `Omnibox` handled every one. If you
+  copied `primitives/popover` from v1.33.0 or v1.33.1, copy `components/omnibox` too.
+  `Omnibox` now keeps Escape for itself only when it closes a list laid over the page.
+  With no list showing, or with `menuPlacement="inline"`, the key also reaches whatever
+  surrounds the field.
 
 ## Keeping this page current
 
