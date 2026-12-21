@@ -10,6 +10,7 @@ export {
 export { useFieldControl } from './useFieldControl'
 export { useCharacterCount } from './useCharacterCount'
 export { usePattern } from './usePattern'
+export { patternMismatch } from './pattern'
 export type { FieldControlInput } from './useFieldControl'
 export type {
   CountLabel,

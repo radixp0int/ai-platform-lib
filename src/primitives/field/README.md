@@ -60,8 +60,9 @@ Without a `Field` the control draws the counter under itself.
 ## A pattern
 
 `pattern` on a `TextInput` or `Textarea` is a regular expression the whole
-value must match. An empty value always passes, an expression that is not valid
-is ignored, and `title` describes the format, as in HTML.
+value must match. An empty value always passes (asking for one is `required`,
+which a plain form checks and a `Wizard` does not), an expression that is not
+valid is ignored, and `title` describes the format, as in HTML.
 
 An input is checked by the browser. A native textarea has no `pattern`, so the
 `Textarea` checks it itself and reports through the platform's own validity

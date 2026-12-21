@@ -294,8 +294,8 @@ name.' })` instead. The keys are names you choose, and the step reads the messag
   does not match, the step stays, each field that is wrong marks itself, focus goes to
   the first, and the same red bar appears. The step's `validate` is not asked until every
   pattern is met, and the final `validate` is not asked either. The hold lifts as soon as
-  the draft changes. An empty value passes; add `required` to the field to ask for one.
-  Only fields with a `pattern` are checked this way (a `required` alone is not). The
+  the draft changes. Only the pattern is asked, so an empty value passes, even on a field
+  that is also `required` or has a `type` of its own; check those in `validate`. The
   fields are marked but carry no message of their own: the bar above the fields says what
   to do, and a field's own words come from the step, through `Field`'s `error`. Save
   progress, going back and picking a step skip the check.

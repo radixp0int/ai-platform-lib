@@ -19,8 +19,9 @@ type TextInputBaseProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | '
   /**
    * A regular expression the whole value must match. A value that does not match
    * marks the field invalid once the person has left it, and a `Wizard` will not
-   * move on from a step while it is unmet. An empty value always passes (add
-   * `required` to ask for one). `title` describes the format.
+   * move on from a step while it is unmet. An empty value always passes: asking
+   * for one is `required`, which a plain form checks and a `Wizard` does not.
+   * `title` describes the format.
    */
   pattern?: string
   ref?: Ref<HTMLInputElement>

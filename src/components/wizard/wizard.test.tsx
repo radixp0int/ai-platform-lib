@@ -791,6 +791,38 @@ describe('Wizard', () => {
       expect(asked).toHaveBeenCalledTimes(1)
     })
 
+    it('asks only about the pattern, so a field that is held is always one that is marked', async () => {
+      // An empty value passes a pattern, and the wizard does not ask `required` of a field.
+      const lone = (own: { required?: boolean; type?: string }): WizardStep<Entry>[] => [
+        {
+          ...withPatterns()[0],
+          render: ({ data }) => (
+            <TextInput
+              aria-label="Code"
+              pattern="[A-Z]{3}"
+              value={data.code}
+              onChange={() => undefined}
+              {...own}
+            />
+          ),
+        },
+        withPatterns()[1],
+      ]
+      for (const own of [{ required: true }, { type: 'email' }]) {
+        const { unmount } = render(
+          <Wizard
+            steps={lone(own)}
+            initialData={{ ...start, code: '' }}
+            onSubmit={vi.fn()}
+            onError={vi.fn()}
+          />,
+        )
+        fireEvent.click(button('Next'))
+        expect(await screen.findByRole('heading', { name: 'Done' })).toBeVisible()
+        unmount()
+      }
+    })
+
     it('does not go next on Enter in a field either', async () => {
       open({ code: 'AB' })
       const user = userEvent.setup()
