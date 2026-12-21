@@ -40,6 +40,10 @@ For a whole fork, also follow the version table below.
 
 ### When the tag and package version differ
 
+- **v1.33.2** and **v1.33.1** (2026-12-21) report v1.33.0. Both change code:
+  follow **v1.33.0 to v1.33.2**.
+- **v1.27.1** (2026-12-18) reports v1.27.0. Follow the row for that package
+  version, which covers it.
 - **v1.22.1** (2026-12-16, [PR #88](https://github.com/radixp0int/ai-platform-lib/pull/88)) has the v1.22.0 package and **v1.18.2**
   (2026-12-15, [PR #81](https://github.com/radixp0int/ai-platform-lib/pull/81)) has the v1.18.0 package. Both updates only changed
   screenshots or their documentation. Follow the row for the package version.
@@ -114,7 +118,7 @@ Take the first row that is true of your copy.
 | `package.json` says `1.31.0`       | before v1.32.0   | from **v1.31.0 to v1.32.0**         |
 | `package.json` says `1.32.0`       | before v1.32.1   | from **v1.32.0 to v1.32.1**         |
 | `package.json` says `1.32.1`       | before v1.33.0   | from **v1.32.1 to v1.33.0**         |
-| `package.json` says `1.33.0`       | v1.33.0 or later | **Since v1.33.0**                   |
+| `package.json` says `1.33.0`       | v1.33.0 or later | from **v1.33.0 to v1.33.2**         |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1042,9 +1046,18 @@ Words only: no props, ids or storage keys changed. What to check:
 
 ## v1.26.1 to v1.29.0
 
-v1.27.0 and v1.28.0 changed nothing that existing code has to follow. v1.29.0
-adds `Wizard` and changes how a few existing pieces look. No export or prop was
-removed or renamed.
+v1.27.0 and v1.28.0 changed nothing that existing code has to follow. v1.27.1
+changed how a narrow `DataGrid` shows its filters, and v1.29.0 adds `Wizard` and
+changes how a few existing pieces look. No export or prop was removed or renamed.
+
+- **A narrow `DataGrid` opens its filters inside the table (v1.27.1,
+  [PR #103](https://github.com/radixp0int/ai-platform-lib/pull/103)).** Below
+  1120px of the grid's own width, the Filters button expands them above the rows,
+  and `defaultOpen` and `defaultPinned` apply only to a wider grid. A browser test
+  that ran narrow and expected the panel to be open should press Filters first.
+  A translated app should pass `labels.filterReset` and `labels.filterDone`. If
+  you copied it, take `components/data-grid` and `components/filter-panel`
+  together.
 
 - **`Stepper` looks different.** The same props work, and a plain list of labels
   still draws. A step now has a numbered marker, a check once finished, and a
@@ -1240,8 +1253,19 @@ selection behavior.
   behavior fixes; tests that expected a parent popup to close on an inner pick
   should expect it to stay open.
 
-## Since v1.33.0
+## v1.33.0 to v1.33.2
 
+v1.33.1 and v1.33.2 are tags only, so a copy of either still says 1.33.0. No
+export or prop was removed or renamed.
+
+- **Saving a queued message with no text keeps its files (v1.33.1,
+  [PR #120](https://github.com/radixp0int/ai-platform-lib/pull/120)).** `onEdit`
+  and `onEditQueued` with empty text remove a message only when it has no
+  attachments. A test that expected the row to go should expect it to stay, named
+  by its files. If you copied the chat engine or the queue, take `useChat.ts` and
+  `queue-row.tsx` together. The same release fixes speed in
+  `diff-viewer/diff.ts` and the code font in `mermaid-diagram.tsx`; take them if
+  you copied those.
 - **Two brand tokens are new: `--radius-mark` and `--shadow-float`.** `--radius-mark`
   (3px, in `brand/tokens.css`) draws `rounded-mark` on chart swatches, heatmap cells and
   progress segments. `--shadow-float` (in `brand/brand.css`) is under the side menu
@@ -1257,8 +1281,12 @@ selection behavior.
   With no list showing, or with `menuPlacement="inline"`, the key also reaches whatever
   surrounds the field.
 
+## Since v1.33.2
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.33.0**. At a release, give that section the
+code does, add it under **Since v1.33.2**. At a release, give that section the
 version it led to and start a new one.
