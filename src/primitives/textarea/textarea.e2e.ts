@@ -26,4 +26,23 @@ test.describe('Textarea', () => {
     await story.open('primitives-textarea--disabled')
     await expect(page.getByRole('textbox', { name: 'Instructions' })).toBeDisabled()
   })
+
+  test('a textarea honours a pattern, which a native one ignores', async ({ story, page }) => {
+    await story.open('primitives-textarea--pattern')
+    const area = page.getByRole('textbox', { name: 'Tags' })
+    // The story's play step has already visited the field and left it.
+    await expect(area).toHaveAttribute('aria-invalid', 'true')
+    expect(await area.evaluate((el: HTMLTextAreaElement) => el.checkValidity())).toBe(false)
+    expect(await area.evaluate((el: HTMLTextAreaElement) => el.validationMessage)).toBe(
+      'Lower-case words with single spaces',
+    )
+
+    await area.fill('one two three')
+    await expect(area).not.toHaveAttribute('aria-invalid', 'true')
+    expect(await area.evaluate((el: HTMLTextAreaElement) => el.checkValidity())).toBe(true)
+
+    // An empty value is never wrong.
+    await area.fill('')
+    expect(await area.evaluate((el: HTMLTextAreaElement) => el.checkValidity())).toBe(true)
+  })
 })

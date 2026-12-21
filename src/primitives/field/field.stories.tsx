@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { Button } from '../button'
 import { RadioGroup, RadioGroupItem } from '../radio-group'
 import { Select } from '../select'
@@ -24,7 +25,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Controls stay atomic. `Field` owns the visible label, description and error relationship; `FieldSet` + `FieldLegend` group related controls. `data-invalid` / `data-disabled` restyle the whole row.',
+          'Give `Field` a `label`, and a `description`, an `error`, `optional` or `info` as needed, and put one control inside it. The label, the notes and the control are wired to each other: there is no `id`, `htmlFor` or `aria-describedby` to write, and an `error` marks the control invalid. `TextInput`, `Textarea`, `Select` and `Slider` take part; a control with a limit (`showCount` and `maxLength`) hands its counter to the field to draw. For a layout of your own, compose `FieldLabel`, `FieldDescription` and `FieldError` inside a `Field` and they find each other the same way. Related controls go in a `FieldSet` with a `FieldLegend`.',
       },
     },
   },
@@ -35,36 +36,136 @@ type Story = StoryObj<typeof meta>
 
 export const WithDescription: Story = {
   render: () => (
-    <Field className="max-w-sm">
-      <FieldLabel htmlFor="f-project">Project name</FieldLabel>
-      <TextInput id="f-project" placeholder="Claims assistant" aria-describedby="f-project-help" />
-      <FieldDescription id="f-project-help">
-        Used in the workspace navigation and audit log.
-      </FieldDescription>
+    <Field
+      label="Project name"
+      description="Used in the workspace navigation and audit log."
+      className="max-w-sm"
+    >
+      <TextInput placeholder="Claims assistant" />
     </Field>
   ),
 }
 
 export const WithError: Story = {
   render: () => (
-    <Field data-invalid className="max-w-sm">
-      <FieldLabel htmlFor="f-key">API key</FieldLabel>
-      <TextInput
-        id="f-key"
-        defaultValue="invalid-key"
-        aria-invalid="true"
-        aria-describedby="f-key-error"
-      />
-      <FieldError id="f-key-error">Use a key beginning with sk-.</FieldError>
+    <Field label="API key" error="Use a key beginning with sk-." className="max-w-sm">
+      <TextInput defaultValue="invalid-key" />
+    </Field>
+  ),
+}
+
+/** `optional` says so after the label. `info` explains the field on hover, focus or tap. */
+export const OptionalAndInfo: Story = {
+  render: () => (
+    <FieldGroup className="max-w-sm">
+      <Field label="Temperature" info="Lower is steadier; higher is more varied.">
+        <TextInput defaultValue="0.2" inputMode="decimal" />
+      </Field>
+      <Field label="Notes" optional description="Only your team sees these.">
+        <Textarea rows={3} />
+      </Field>
+    </FieldGroup>
+  ),
+}
+
+/**
+ * `showCount` with `maxLength` shows "12 / 80" beside the notes. The browser stops
+ * typing at the limit, the figure warns from nine tenths of the way, and a screen
+ * reader hears the count once typing pauses, not on every key.
+ */
+export const CharacterCount: Story = {
+  render: function CountStory() {
+    const [bio, setBio] = useState('Builds assistants for claims.')
+    return (
+      <FieldGroup className="max-w-sm">
+        <Field label="Code name" description="Letters and digits.">
+          <TextInput maxLength={8} showCount defaultValue="ORION" className="font-mono" />
+        </Field>
+        <Field label="Bio" description="Shown on your profile.">
+          <Textarea
+            rows={3}
+            maxLength={80}
+            showCount
+            value={bio}
+            onChange={(event) => setBio(event.target.value)}
+          />
+        </Field>
+        <Field label="Over the limit" error="Shorten this to 10 characters.">
+          <TextInput maxLength={10} showCount value="Far too long a value" onChange={() => {}} />
+        </Field>
+      </FieldGroup>
+    )
+  },
+}
+
+/**
+ * `pattern` on a `TextInput` or `Textarea` is a regular expression the whole value must match. A
+ * value that does not match marks the control once the person has left it, and a `Wizard` will
+ * not move on from a step while it is unmet. A native textarea ignores `pattern`; this one does
+ * not. The mark carries no words, so the description is where the format is said.
+ */
+export const Pattern: Story = {
+  render: () => (
+    <FieldGroup className="max-w-sm">
+      <Field label="Region code" description="Three capital letters, such as USA.">
+        <TextInput
+          defaultValue="us"
+          pattern="[A-Z]{3}"
+          title="Three capital letters"
+          className="font-mono"
+        />
+      </Field>
+      <Field label="Tags" description="Lower-case words, one space apart.">
+        <Textarea
+          rows={2}
+          defaultValue="Not lower case"
+          pattern="[a-z]+( [a-z]+)*"
+          title="Lower-case words with single spaces"
+        />
+      </Field>
+      <Field label="Contact" description="A work email address.">
+        <TextInput
+          defaultValue="priya@example.com"
+          pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+          title="An email address"
+        />
+      </Field>
+    </FieldGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // Visit each control and leave it, as a person filling in the form would.
+    await userEvent.click(canvas.getByLabelText('Region code'))
+    await userEvent.tab()
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(canvas.getByLabelText('Region code')).toHaveAttribute('aria-invalid', 'true')
+    await expect(canvas.getByLabelText('Tags')).toHaveAttribute('aria-invalid', 'true')
+    await expect(canvas.getByLabelText('Contact')).not.toHaveAttribute('aria-invalid', 'true')
+  },
+}
+
+/** The parts, for a layout of your own. They are wired to the control the same way. */
+export const ComposedByHand: Story = {
+  render: () => (
+    <Field className="max-w-sm">
+      <div className="flex items-baseline justify-between">
+        <FieldLabel>Webhook URL</FieldLabel>
+        <a href="#docs" className="text-xs underline">
+          How webhooks work
+        </a>
+      </div>
+      <TextInput placeholder="https://" />
+      <FieldDescription>We send a POST when a run finishes.</FieldDescription>
+      <FieldError>Enter a URL that starts with https://.</FieldError>
     </Field>
   ),
 }
 
 export const Disabled: Story = {
   render: () => (
-    <Field data-disabled className="max-w-sm">
-      <FieldLabel htmlFor="f-locked">Tenant ID</FieldLabel>
-      <TextInput id="f-locked" disabled defaultValue="tnt_8f42c19b" />
+    <Field data-disabled label="Tenant ID" className="max-w-sm">
+      <TextInput disabled defaultValue="tnt_8f42c19b" />
     </Field>
   ),
 }
@@ -77,26 +178,19 @@ export const FormComposition: Story = {
     return (
       <form className="max-w-xl" onSubmit={(e) => e.preventDefault()}>
         <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="form-project">Project name</FieldLabel>
-            <TextInput id="form-project" placeholder="Claims assistant" />
+          <Field label="Project name">
+            <TextInput placeholder="Claims assistant" />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="form-description">Instructions</FieldLabel>
+          <Field label="Instructions" description="Plain text.">
             <Textarea
-              id="form-description"
               placeholder="Describe how this assistant should respond…"
-              aria-describedby="form-description-help"
+              maxLength={500}
+              showCount
             />
-            <FieldDescription id="form-description-help">
-              Plain text, up to 500 characters.
-            </FieldDescription>
           </Field>
           <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-            <Field>
-              <FieldLabel htmlFor="form-region">Region</FieldLabel>
+            <Field label="Region">
               <Select
-                id="form-region"
                 defaultValue="us-east"
                 options={[
                   { value: 'us-east', label: 'US East' },
@@ -105,10 +199,8 @@ export const FormComposition: Story = {
                 ]}
               />
             </Field>
-            <Field>
-              <FieldLabel htmlFor="form-budget">Monthly budget</FieldLabel>
+            <Field label="Monthly budget">
               <Slider
-                id="form-budget"
                 min={10}
                 max={100}
                 step={5}

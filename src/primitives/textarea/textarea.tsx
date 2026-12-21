@@ -1,9 +1,38 @@
+import { useCharacterCount, useFieldControl, usePattern } from '../field'
 import type { TextareaProps } from './types'
 
-export function Textarea({ className = '', rows = 4, ref, ...rest }: TextareaProps) {
-  return (
+/**
+ * A multi-line text field. Inside a `Field` it takes its `id`, its invalid
+ * state and its description from the field; with `showCount` the field draws
+ * the counter beside its notes, and on its own the textarea draws it below.
+ *
+ * It takes a `pattern` as an input does, which a native textarea does not: a
+ * value that does not match marks it invalid once the person has left it, and a
+ * `Wizard` will not move on from a step while it is unmet.
+ */
+export function Textarea({
+  className = '',
+  rows = 4,
+  showCount,
+  countLabel,
+  id,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  ref,
+  ...rest
+}: TextareaProps) {
+  const counting = useCharacterCount<HTMLTextAreaElement>({ ...rest, showCount, countLabel })
+  const pattern = usePattern<HTMLTextAreaElement>({ ...rest, ref, onChange: counting.onChange })
+  const control = useFieldControl({
+    id,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid ?? (pattern.invalid ? true : undefined),
+    count: counting.count,
+  })
+
+  const textarea = (
     <textarea
-      ref={ref}
+      ref={pattern.ref}
       rows={rows}
       className={[
         'min-h-24 w-full resize-y rounded-control border border-line bg-panel-solid px-3 py-2',
@@ -16,6 +45,21 @@ export function Textarea({ className = '', rows = 4, ref, ...rest }: TextareaPro
         .filter(Boolean)
         .join(' ')}
       {...rest}
+      id={control.id}
+      aria-invalid={control['aria-invalid']}
+      aria-describedby={control['aria-describedby']}
+      onChange={pattern.onChange}
+      onBlur={pattern.onBlur}
+      onInvalid={pattern.onInvalid}
     />
+  )
+
+  return control.counter ? (
+    <span className="flex min-w-0 flex-col gap-1">
+      {textarea}
+      {control.counter}
+    </span>
+  ) : (
+    textarea
   )
 }

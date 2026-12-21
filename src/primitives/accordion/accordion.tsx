@@ -1,6 +1,7 @@
 import { createContext, useContext, useId, useRef, useState } from 'react'
-import type { KeyboardEvent, Ref, RefObject } from 'react'
+import type { KeyboardEvent, RefObject } from 'react'
 import { CheckIcon, ChevronDownIcon } from '../icons'
+import { mergeRefs } from '../../lib/mergeRefs'
 import { useUiSize } from '../../lib/uiSize'
 import type {
   AccordionContentProps,
@@ -39,16 +40,6 @@ function useItem(part: string) {
   const context = useContext(ItemContext)
   if (!context) throw new Error(`${part} must be used inside AccordionItem`)
   return context
-}
-
-/** Both the caller's ref and ours: the root is also the keyboard scope. */
-function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
-  return (node: T | null) => {
-    for (const ref of refs) {
-      if (typeof ref === 'function') ref(node)
-      else if (ref) (ref as RefObject<T | null>).current = node
-    }
-  }
 }
 
 const toArray = (value: string | string[] | null | undefined) =>

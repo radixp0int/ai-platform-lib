@@ -226,6 +226,44 @@ export const FieldErrors: Story = {
   },
 }
 
+/**
+ * A field with a `pattern` holds the step by itself, with no `validate` to write. Press Next
+ * with the owner not yet an email address: the field marks itself, focus goes to it and the step
+ * stays. Fix it and Next goes on. Enter in the field is held the same way.
+ */
+export const PatternHoldsStep: Story = {
+  args: {
+    onError: fn(),
+    initialData: { name: 'Quarterly report', owner: 'priya' },
+    steps: [
+      {
+        ...steps[0],
+        render: ({ data, setData }) => (
+          <div className="flex flex-col gap-5">
+            <Field label="Name">
+              <TextInput
+                value={data.name}
+                onChange={(event) => setData({ ...data, name: event.target.value })}
+                placeholder="Quarterly report"
+              />
+            </Field>
+            <Field label="Owner" description="Their work email, so the record can reach them.">
+              <TextInput
+                value={data.owner}
+                onChange={(event) => setData({ ...data, owner: event.target.value })}
+                placeholder="priya@example.com"
+                pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                title="An email address"
+              />
+            </Field>
+          </div>
+        ),
+      },
+      steps[2],
+    ],
+  },
+}
+
 /** The wizard's own `validate` runs when the last step is finished, and says what is wrong in words. */
 export const ValidationFails: Story = {
   args: {

@@ -54,6 +54,10 @@ export type WizardStep<Data> = {
    * Error whose message says what to fix: it shows above the fields and the step
    * stays. Going back, and picking a step in the stepper, never run it; the final
    * `validate` still checks the whole draft.
+   *
+   * A `TextInput` or `Textarea` in the step with a `pattern` its value does not match holds the
+   * step before this runs: the field marks itself and takes focus, and this is not asked. The
+   * same holds Finish on the last step. Save progress, going back and picking a step skip it.
    */
   validate?: (data: Data, signal: AbortSignal) => void | Promise<void>
   render: (context: WizardStepContext<Data>) => ReactNode

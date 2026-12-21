@@ -10,4 +10,10 @@ export type TooltipProps = {
   disabled?: boolean
   /** Pointer-hover delay. Keyboard focus always opens immediately. */
   delay?: number
+  /**
+   * Also opens on a touch or pen tap, and closes on the next tap anywhere else.
+   * Hover and keyboard focus are not there on a phone, so a tooltip that holds
+   * something worth reading (an "i" beside a field) needs this.
+   */
+  tapToOpen?: boolean
 }

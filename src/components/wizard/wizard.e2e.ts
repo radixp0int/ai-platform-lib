@@ -213,6 +213,34 @@ test.describe('Wizard', () => {
     await expect(page.getByRole('banner')).toHaveCount(0)
   })
 
+  test('a field with a pattern holds Next and Enter, marks itself, and lets go once it matches', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('pattern-holds-step'))
+    const owner = page.getByRole('textbox', { name: 'Owner' })
+    const next = page.getByRole('button', { name: 'Next', exact: true })
+    const held = page.getByText('Fix what is marked below to continue.').first()
+
+    await next.click()
+    await expect(owner).toHaveAttribute('aria-invalid', 'true')
+    await expect(owner).toBeFocused()
+    await expect(held).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+
+    // Enter in the field is held the same way, and the bar clears as the draft changes.
+    await owner.fill('priya@')
+    await expect(held).toHaveCount(0)
+    await owner.press('Enter')
+    await expect(held).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+
+    await owner.fill('priya@example.com')
+    await expect(owner).not.toHaveAttribute('aria-invalid', 'true')
+    await next.click()
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
+  })
+
   test('a check that names fields marks them, and focus goes to the first', async ({
     story,
     page,

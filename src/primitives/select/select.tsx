@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import type { KeyboardEvent, ReactNode, Ref, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useOverlayLayer } from '../../hooks/useOverlayLayer'
-import { FieldLabel } from '../field'
+import { FieldLabel, useFieldControl } from '../field'
 import { CheckIcon, ChevronDownIcon, PlusIcon } from '../icons'
 import type { SelectAction, SelectOption, SelectProps, SelectSize, SelectValue } from './types'
 
@@ -80,8 +80,10 @@ function assign<T>(ref: Ref<T> | undefined, node: T | null) {
  * line, always in view; `listAction` is the last row of the open list, under
  * a rule, for something that belongs with the options — "Import clients".
  *
- * `label` is optional. Without it the select is labelled from outside, as it
- * always was: `FieldLabel` with `htmlFor`, or `aria-label` in a toolbar.
+ * `label` is optional. Without it the select is labelled from outside: by the
+ * `Field` around it, which also hands it its id, its invalid state and its
+ * description, or by `aria-label` in a toolbar. Inside a `Field` that has a
+ * label, leave this one out, or the select is labelled twice.
  */
 export function Select({
   options,
@@ -106,7 +108,12 @@ export function Select({
   ref,
 }: SelectProps) {
   const auto = useId()
-  const triggerId = id ?? `${auto}-select`
+  const control = useFieldControl({
+    id,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+  })
+  const triggerId = control.id ?? `${auto}-select`
   const labelId = `${triggerId}-label`
   const listId = `${triggerId}-list`
   const optionId = (index: number) => `${triggerId}-option-${index}`
@@ -121,7 +128,7 @@ export function Select({
   const layer = useOverlayLayer(open ? triggerRef.current : null)
 
   const value = controlled !== undefined ? controlled : uncontrolled
-  const invalid = ariaInvalid === true || ariaInvalid === 'true'
+  const invalid = control['aria-invalid'] === true || control['aria-invalid'] === 'true'
   const selected = options.find((o) => same(o.value, value))
 
   const groups = useMemo(() => grouped(options), [options])
@@ -439,7 +446,7 @@ export function Select({
       aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
       aria-labelledby={label != null ? labelId : ariaLabelledBy}
       aria-label={ariaLabel}
-      aria-describedby={ariaDescribedBy}
+      aria-describedby={control['aria-describedby']}
       aria-invalid={invalid || undefined}
       aria-required={required || undefined}
       onClick={() => (open ? close() : show('selected'))}
