@@ -61,8 +61,8 @@ Without a `Field` the control draws the counter under itself.
 
 `pattern` on a `TextInput` or `Textarea` is a regular expression the whole
 value must match. An empty value always passes (asking for one is `required`,
-which a plain form checks and a `Wizard` does not), an expression that is not
-valid is ignored, and `title` describes the format, as in HTML.
+which a plain form checks and a `Wizard` does not), and an expression that is
+not valid is ignored. `title` is what to say when it is not met.
 
 An input is checked by the browser. A native textarea has no `pattern`, so the
 `Textarea` checks it itself and reports through the platform's own validity
@@ -71,14 +71,30 @@ and the `invalid` event treat the two controls alike.
 
 A control is marked (`aria-invalid`) once the person has left it, or something
 asked it to report. A half-typed value is not called wrong. After that it follows
-the value live. The control is marked but no message is drawn for it; the words
-are the page's, through the `Field`'s `error`. A `Wizard` will not move on from a
-step, or finish, while a field in it is unmet; see the wizard's README.
+the value live. A `Wizard` will not move on from a step, or finish, while a field
+in it is unmet; see the wizard's README.
+
+Inside a `Field`, the field also says what is wrong, as its error under the
+control: the `title`, which you write as the message, or "Does not match the
+requested format." when there is none.
+
+```tsx
+<Field label="Region code" description="Three letters, as on the shipping label.">
+  <TextInput pattern="[A-Z]{3}" title="Use three capital letters, such as USA." />
+</Field>
+```
+
+An `error` of yours, or a `FieldError` you composed, takes its place, so there
+is never a second note, and the pattern's message comes back if yours is cleared
+while the value is still wrong. A control given its own `aria-invalid` says
+nothing. Without a `Field` the control only marks itself, and the words are the
+page's.
 
 Writing a control that takes a pattern: `usePattern` does the above for any text
 element. Give it the props, put its `ref`, `onChange`, `onBlur` and `onInvalid` on
-the element after the caller's own, and pass its `invalid` to `useFieldControl` as
-`aria-invalid` (the caller's own still wins).
+the element after the caller's own, pass its `invalid` to `useFieldControl` as
+`aria-invalid` (the caller's own still wins), and its `message` as `problem` so a
+`Field` can say it (only while the caller's `aria-invalid` is left alone).
 
 ## Composing the parts
 

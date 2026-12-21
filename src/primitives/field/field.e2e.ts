@@ -69,7 +69,7 @@ test.describe('Field', () => {
     await expect(page.getByRole('combobox', { name: 'Region' })).toBeFocused()
   })
 
-  test('a control that breaks its pattern is marked once left, and the field still describes it', async ({
+  test('a control that breaks its pattern is marked once left, and the field says why', async ({
     story,
     page,
   }) => {
@@ -81,11 +81,22 @@ test.describe('Field', () => {
     await expect(code).toHaveAttribute('aria-invalid', 'true')
     await expect(tags).toHaveAttribute('aria-invalid', 'true')
     await expect(contact).not.toHaveAttribute('aria-invalid', 'true')
-    await expect(code).toHaveAccessibleDescription('Three capital letters, such as USA.')
+    // Each marked field says what is wrong, after its own description, and the matching one says nothing.
+    const codeWhy = page.getByText('Use three capital letters, such as USA.')
+    const tagsWhy = page.getByText('Use lower-case words, one space apart.')
+    await expect(codeWhy).toBeVisible()
+    await expect(tagsWhy).toBeVisible()
+    await expect(page.getByText(/Enter an email address/)).toHaveCount(0)
+    await expect(code).toHaveAccessibleDescription(
+      'Three letters, as on the shipping label. Use three capital letters, such as USA.',
+    )
 
     await code.fill('USA')
     await tags.fill('one two')
     await expect(code).not.toHaveAttribute('aria-invalid', 'true')
     await expect(tags).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(codeWhy).toHaveCount(0)
+    await expect(tagsWhy).toHaveCount(0)
+    await expect(code).toHaveAccessibleDescription('Three letters, as on the shipping label.')
   })
 })

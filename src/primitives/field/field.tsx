@@ -29,6 +29,10 @@ const sameCount = (a: FieldCountInfo | null, b: FieldCountInfo | null) =>
  *
  * One control per field. Related controls, such as a group of radios, go in a
  * `FieldSet` with a `FieldLegend`.
+ *
+ * When the control marks itself invalid for a reason of its own, such as a
+ * `pattern` its value does not match, the field draws what it says as the error.
+ * An `error` of yours, or a `FieldError` you composed, takes its place.
  */
 export function Field({
   className = '',
@@ -45,19 +49,33 @@ export function Field({
   const [ownId, setOwnId] = useState<string | null>(null)
   const [parts, setParts] = useState<FieldContextValue['parts']>({})
   const [count, setCount] = useState<FieldCountInfo | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  // The page has an error note of its own on screen: the `error` prop, or a `FieldError`.
+  const [pageError, setPageError] = useState(false)
+  const problemId = `${auto}-problem`
+  // What the control says about its own value is drawn only when the page says nothing.
+  const shownProblem = !pageError && !error ? problem : null
   // A note that says what is wrong marks the field, however it got there.
-  const invalid = rest['data-invalid'] === true || Boolean(error) || Boolean(parts.error)
+  const invalid =
+    rest['data-invalid'] === true || Boolean(error) || Boolean(parts.error) || Boolean(shownProblem)
 
-  const registerPart = useCallback<FieldContextValue['registerPart']>((part, id) => {
-    setParts((current) => ({ ...current, [part]: id }))
-    return () =>
-      setParts((current) => {
-        if (current[part] !== id) return current
-        const next = { ...current }
-        delete next[part]
-        return next
-      })
-  }, [])
+  const registerPart = useCallback<FieldContextValue['registerPart']>(
+    (part, id) => {
+      const page = part === 'error' && id !== problemId
+      if (page) setPageError(true)
+      setParts((current) => ({ ...current, [part]: id }))
+      return () => {
+        if (page) setPageError(false)
+        setParts((current) => {
+          if (current[part] !== id) return current
+          const next = { ...current }
+          delete next[part]
+          return next
+        })
+      }
+    },
+    [problemId],
+  )
   const keepCount = useCallback(
     (next: FieldCountInfo | null) =>
       setCount((current) => (sameCount(current, next) ? current : next)),
@@ -76,6 +94,7 @@ export function Field({
       registerPart,
       count,
       setCount: keepCount,
+      setProblem,
     }),
     [auto, ownId, invalid, parts, registerPart, count, keepCount],
   )
@@ -110,11 +129,12 @@ export function Field({
           </div>
         )}
         {children}
-        {(description || error || count) && (
+        {(description || error || shownProblem || count) && (
           <div className="flex items-start gap-3">
             <div className="flex min-w-0 flex-col gap-1.5">
               {description && <FieldDescription>{description}</FieldDescription>}
               {error && <FieldError>{error}</FieldError>}
+              {shownProblem && <FieldError id={problemId}>{shownProblem}</FieldError>}
             </div>
             {count && (
               <CharacterCount

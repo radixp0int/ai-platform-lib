@@ -7,7 +7,11 @@ type Control = HTMLInputElement | HTMLTextAreaElement
 
 type Input<E extends Control> = {
   pattern?: string
-  /** What the format is. HTML shows it with a pattern's message; here it is a textarea's native message. */
+  /**
+   * What is wrong when the pattern is not met, written as a message ("Use letters
+   * and digits only."). A `Field` draws it as the error; a textarea's native
+   * `validationMessage` is the same words.
+   */
   title?: string
   ref?: Ref<E>
   onChange?: (event: ChangeEvent<E>) => void
@@ -15,10 +19,7 @@ type Input<E extends Control> = {
   onInvalid?: (event: FormEvent<E>) => void
 }
 
-/**
- * Only seen through `validationMessage` and the browser's own bubble, which no
- * component here draws; the words a person reads belong to the field's error.
- */
+/** What a pattern that is not met says when the control was given no `title`. */
 const NOT_MET = 'Does not match the requested format.'
 
 /**
@@ -33,6 +34,9 @@ const NOT_MET = 'Does not match the requested format.'
  * `invalid` is what the control shows, and it is held back until the person has
  * left the control or something asked it to report (an `invalid` event), so a
  * half-typed value is not marked wrong. After that it follows the value live.
+ * `message` is what to say about it, `title` or a plain default, and is null
+ * exactly when `invalid` is false; give it to `useFieldControl` as `problem` so a
+ * `Field` can draw it.
  *
  * Give the returned `ref`, `onChange`, `onBlur` and `onInvalid` to the element,
  * after the caller's own props: each one calls the caller's handler as well.
@@ -70,9 +74,12 @@ export function usePattern<E extends Control>({
     if (control.current) check(control.current)
   })
 
+  const invalid = reported && broken
+
   return {
     ref: useMemo(() => mergeRefs<E>(control, ref), [ref]),
-    invalid: reported && broken,
+    invalid,
+    message: invalid ? title || NOT_MET : null,
     onChange: (event: ChangeEvent<E>) => {
       check(event.currentTarget)
       onChange?.(event)

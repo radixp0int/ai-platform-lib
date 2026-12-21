@@ -21,7 +21,8 @@ type TextInputBaseProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | '
    * marks the field invalid once the person has left it, and a `Wizard` will not
    * move on from a step while it is unmet. An empty value always passes: asking
    * for one is `required`, which a plain form checks and a `Wizard` does not.
-   * `title` describes the format.
+   * Inside a `Field`, `title` is what the field says is wrong, so write it as the
+   * message ("Use three capital letters."); without one it says a plain default.
    */
   pattern?: string
   ref?: Ref<HTMLInputElement>

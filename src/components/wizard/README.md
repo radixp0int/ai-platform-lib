@@ -296,9 +296,10 @@ name.' })` instead. The keys are names you choose, and the step reads the messag
   pattern is met, and the final `validate` is not asked either. The hold lifts as soon as
   the draft changes. Only the pattern is asked, so an empty value passes, even on a field
   that is also `required` or has a `type` of its own; check those in `validate`. The
-  fields are marked but carry no message of their own: the bar above the fields says what
-  to do, and a field's own words come from the step, through `Field`'s `error`. Save
-  progress, going back and picking a step skip the check.
+  fields are marked, and each one in a `Field` says what is wrong with it: its `title`,
+  written as the message, or a plain default. The bar above the fields says what to do.
+  A field's own words from the step, through `Field`'s `error`, take the place of the
+  pattern's. Save progress, going back and picking a step skip the check.
 - `notices(draft)` returns `{ tone: 'info' | 'warning', title, body }` for the
   draft as it stands, so a notice appears and goes as the person edits. Use it
   for "Support desk reads from a REST API connector, and you have not added one".

@@ -229,7 +229,8 @@ export const FieldErrors: Story = {
 /**
  * A field with a `pattern` holds the step by itself, with no `validate` to write. Press Next
  * with the owner not yet an email address: the field marks itself, focus goes to it and the step
- * stays. Fix it and Next goes on. Enter in the field is held the same way.
+ * stays, and the field says what is wrong with it. Fix it and Next goes on. Enter in the field is
+ * held the same way.
  */
 export const PatternHoldsStep: Story = {
   args: {
@@ -253,7 +254,7 @@ export const PatternHoldsStep: Story = {
                 onChange={(event) => setData({ ...data, owner: event.target.value })}
                 placeholder="priya@example.com"
                 pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
-                title="An email address"
+                title="Enter an email address, such as name@example.com."
               />
             </Field>
           </div>

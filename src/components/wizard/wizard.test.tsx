@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { Field } from '../../primitives/field'
 import { TextInput } from '../../primitives/text-input'
 import { Textarea } from '../../primitives/textarea'
 import { PageBand } from '../page-header'
@@ -772,6 +773,51 @@ describe('Wizard', () => {
       fireEvent.click(button('Next'))
       expect(await screen.findByRole('heading', { name: 'Done' })).toBeVisible()
       expect(asked).toHaveBeenCalledTimes(1)
+    })
+
+    it('says what is wrong in each field it marks, when the fields are in a Field', async () => {
+      const inFields: WizardStep<Entry>[] = [
+        {
+          id: 'entry',
+          title: 'Entry',
+          render: ({ data, setData }) => (
+            <>
+              <Field label="Code">
+                <TextInput
+                  pattern="[A-Z]{3}"
+                  title="Use three capital letters."
+                  value={data.code}
+                  onChange={(event) => setData({ ...data, code: event.target.value })}
+                />
+              </Field>
+              <Field label="Notes">
+                <Textarea
+                  pattern="[a-z ]+"
+                  title="Lower case words only."
+                  value={data.notes}
+                  onChange={(event) => setData({ ...data, notes: event.target.value })}
+                />
+              </Field>
+            </>
+          ),
+        },
+        { id: 'done', title: 'Done', render: () => <p>All set</p> },
+      ]
+      open({ code: 'AB', notes: 'Not Lower' }, { steps: inFields })
+      // Nothing is said while the person has not been asked to, even about a value that is wrong.
+      expect(screen.queryByText('Use three capital letters.')).not.toBeInTheDocument()
+      fireEvent.click(button('Next'))
+      await screen.findByText('Fix what is marked below to continue.')
+
+      // The bar says what to do; each field says what is wrong with it.
+      expect(screen.getByText('Use three capital letters.')).toHaveAttribute('role', 'alert')
+      expect(screen.getByText('Lower case words only.')).toHaveAttribute('role', 'alert')
+      expect(field('Code')).toHaveAccessibleDescription('Use three capital letters.')
+      expect(field('Code')).toHaveFocus()
+
+      type('Code', 'ABC')
+      expect(screen.queryByText('Use three capital letters.')).not.toBeInTheDocument()
+      expect(screen.getByText('Lower case words only.')).toBeInTheDocument()
     })
 
     it('marks every field that is wrong, and takes focus to the first of them', async () => {

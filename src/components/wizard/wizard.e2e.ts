@@ -227,16 +227,24 @@ test.describe('Wizard', () => {
     await expect(owner).toBeFocused()
     await expect(held).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+    // The bar says what to do; the field says what is wrong with it.
+    const why = page.getByText('Enter an email address, such as name@example.com.')
+    await expect(why).toBeVisible()
+    await expect(owner).toHaveAccessibleDescription(
+      'Their work email, so the record can reach them. Enter an email address, such as name@example.com.',
+    )
 
     // Enter in the field is held the same way, and the bar clears as the draft changes.
     await owner.fill('priya@')
     await expect(held).toHaveCount(0)
+    await expect(why).toBeVisible()
     await owner.press('Enter')
     await expect(held).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
 
     await owner.fill('priya@example.com')
     await expect(owner).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(why).toHaveCount(0)
     await next.click()
     await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
   })

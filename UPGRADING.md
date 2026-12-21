@@ -1112,7 +1112,17 @@ If you copied components:
 
 ## Since v1.30.0
 
-Nothing to change yet.
+- **A `pattern` inside a `Field` now says why.** Once the person has left a
+  control whose value does not match, the field draws the control's `title` as
+  its error, or "Does not match the requested format." when it has none. Before,
+  the control was only marked. A `title` written to describe the format ("An
+  email address") is now read as the error, so reword it as the message ("Enter
+  an email address, such as name@example.com."). An `error` you pass to the
+  `Field`, or a `FieldError` you composed, still takes its place, and a control
+  with no `Field` around it still only marks itself. A control you wrote with
+  `usePattern` passes its `message` to `useFieldControl` as `problem` to take
+  part. If you copied components, take `field.tsx`, `context.ts`,
+  `useFieldControl.tsx`, `usePattern.ts`, `TextInput` and `Textarea` together.
 
 ## Keeping this page current
 

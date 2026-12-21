@@ -56,7 +56,8 @@ export type WizardStep<Data> = {
    * `validate` still checks the whole draft.
    *
    * A `TextInput` or `Textarea` in the step with a `pattern` its value does not match holds the
-   * step before this runs: the field marks itself and takes focus, and this is not asked. The
+   * step before this runs: the field marks itself (and a `Field` around it says what is wrong,
+   * with the control's `title`) and takes focus, and this is not asked. The
    * same holds Finish on the last step. Save progress, going back and picking a step skip it.
    */
   validate?: (data: Data, signal: AbortSignal) => void | Promise<void>

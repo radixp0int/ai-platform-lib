@@ -34,7 +34,7 @@ test.describe('Textarea', () => {
     await expect(area).toHaveAttribute('aria-invalid', 'true')
     expect(await area.evaluate((el: HTMLTextAreaElement) => el.checkValidity())).toBe(false)
     expect(await area.evaluate((el: HTMLTextAreaElement) => el.validationMessage)).toBe(
-      'Lower-case words with single spaces',
+      'Use lower-case words, one space apart.',
     )
 
     await area.fill('one two three')

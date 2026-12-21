@@ -5,7 +5,7 @@ import type { ReactElement, Ref } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { TextInput } from '../text-input'
 import { Textarea } from '../textarea'
-import { Field } from './field'
+import { Field, FieldError, FieldLabel } from './field'
 
 type Own = {
   pattern?: string
@@ -228,10 +228,179 @@ describe.each(Object.entries(CONTROLS))('%s with a pattern', (_name, make) => {
       </>,
     )
     const control = screen.getByLabelText('Code')
+    expect(control).toHaveAccessibleDescription('Three capital letters')
     await user.type(control, 'AB')
     await user.tab()
     expect(control).toHaveAttribute('aria-invalid', 'true')
-    expect(control).toHaveAccessibleDescription('Three capital letters')
+    // The field's own note is still read, ahead of what is wrong.
+    expect(control).toHaveAccessibleDescription(/^Three capital letters /)
+  })
+
+  describe('inside a Field, says why', () => {
+    const inField = (own: Own, field: { error?: string } = {}, extra?: ReactElement) => {
+      const user = userEvent.setup()
+      const view = render(
+        <>
+          <Field label="Code" description="Three capital letters" {...field}>
+            {make(own)}
+            {extra}
+          </Field>
+          <button type="button">After</button>
+        </>,
+      )
+      return { user, control: screen.getByLabelText('Code'), ...view }
+    }
+
+    it('draws the title as the field’s error once the person has left the control', async () => {
+      const { user, control } = inField({ pattern: CODE, title: 'Use three capital letters.' })
+      await user.type(control, 'AB')
+      // A half-typed value is not called wrong, and neither is it explained.
+      expect(screen.queryByRole('alert')).toBeNull()
+      await user.tab()
+      expect(screen.getByRole('alert')).toHaveTextContent('Use three capital letters.')
+      expect(control).toHaveAccessibleDescription(
+        'Three capital letters Use three capital letters.',
+      )
+      // The whole row is marked, as for an error of the page's own.
+      expect(screen.getByRole('group')).toHaveAttribute('data-invalid', 'true')
+    })
+
+    it('has a plain message of its own when it was given no title', async () => {
+      const { user, control } = inField({ pattern: CODE })
+      await user.type(control, 'AB')
+      await user.tab()
+      expect(screen.getByRole('alert')).toHaveTextContent('Does not match the requested format.')
+    })
+
+    it('says it as soon as a wizard or a form asks the control to report', async () => {
+      const { user, control } = inField({ pattern: CODE, title: 'Use three capital letters.' })
+      await user.type(control, 'AB')
+      expect(screen.queryByRole('alert')).toBeNull()
+      act(() => {
+        ;(control as HTMLInputElement).checkValidity()
+      })
+      expect(screen.getByRole('alert')).toHaveTextContent('Use three capital letters.')
+    })
+
+    it('follows the value: the message goes when it matches, and comes back when it does not', async () => {
+      const { user, control } = inField({ pattern: CODE, title: 'Use three capital letters.' })
+      await user.type(control, 'AB')
+      await user.tab()
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+      await user.type(control, 'C')
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(control).not.toHaveAttribute('aria-invalid')
+      expect(control).toHaveAccessibleDescription('Three capital letters')
+      expect(screen.getByRole('group')).not.toHaveAttribute('data-invalid')
+      await user.type(control, 'D')
+      expect(screen.getByRole('alert')).toHaveTextContent('Use three capital letters.')
+    })
+
+    it('draws nothing for a value that matches, or is empty, after the person has left', async () => {
+      const { user, control } = inField({ pattern: CODE, title: 'Use three capital letters.' })
+      await user.click(control)
+      await user.tab()
+      expect(screen.queryByRole('alert')).toBeNull()
+      await user.click(control)
+      await user.type(control, 'ABC')
+      await user.tab()
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('leaves the error to the page when the page has one, and says it itself afterwards', async () => {
+      const user = userEvent.setup()
+      // The same tree each time, so the control is kept and only the page's error comes and goes.
+      const Page = ({ error }: { error?: string }) => (
+        <>
+          <Field label="Code" description="Three capital letters" error={error}>
+            {make({ pattern: CODE, title: 'Use three capital letters.' })}
+          </Field>
+          <button type="button">After</button>
+        </>
+      )
+      const { rerender } = render(<Page error="Code already taken" />)
+      const control = screen.getByLabelText('Code')
+      await user.type(control, 'AB')
+      await user.tab()
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(screen.getByRole('alert')).toHaveTextContent('Code already taken')
+      expect(control).toHaveAccessibleDescription('Three capital letters Code already taken')
+
+      // The page's error is cleared, and the value is still wrong: now the control speaks.
+      rerender(<Page />)
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(screen.getByRole('alert')).toHaveTextContent('Use three capital letters.')
+      expect(control).toHaveAccessibleDescription(
+        'Three capital letters Use three capital letters.',
+      )
+
+      // And the page's error takes the place again when it comes back.
+      rerender(<Page error="Code already taken" />)
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(screen.getByRole('alert')).toHaveTextContent('Code already taken')
+    })
+
+    it('leaves the error to a FieldError composed by hand, so there are never two', async () => {
+      const user = userEvent.setup()
+      render(
+        <>
+          <Field>
+            <FieldLabel>Code</FieldLabel>
+            {make({ pattern: CODE, title: 'Use three capital letters.' })}
+            <FieldError>Code already taken</FieldError>
+          </Field>
+          <button type="button">After</button>
+        </>,
+      )
+      const control = screen.getByLabelText('Code')
+      await user.type(control, 'AB')
+      await user.tab()
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(screen.getByRole('alert')).toHaveTextContent('Code already taken')
+      expect(control).toHaveAccessibleDescription('Code already taken')
+    })
+
+    it('says nothing when the page has the last word on invalid', async () => {
+      const { user, control } = inField({
+        pattern: CODE,
+        title: 'Use three capital letters.',
+        'aria-invalid': false,
+      })
+      await user.type(control, 'AB')
+      await user.tab()
+      expect(control).toHaveAttribute('aria-invalid', 'false')
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('is gone with the control', async () => {
+      const user = userEvent.setup()
+      function Page({ show }: { show: boolean }) {
+        return (
+          <>
+            <Field label="Code">
+              {show && make({ pattern: CODE, title: 'Use three capital letters.' })}
+            </Field>
+            <button type="button">After</button>
+          </>
+        )
+      }
+      const { rerender } = render(<Page show />)
+      await user.type(screen.getByLabelText('Code'), 'AB')
+      await user.tab()
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+      rerender(<Page show={false} />)
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(screen.getByRole('group')).not.toHaveAttribute('data-invalid')
+    })
+
+    it('is not drawn at all outside a Field, where the page writes its own words', async () => {
+      const { user, control } = open({ pattern: CODE, title: 'Use three capital letters.' })
+      await user.type(control, 'AB')
+      await user.tab()
+      expect(control).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(screen.queryByText('Use three capital letters.')).toBeNull()
+    })
   })
 
   it('does not mark a field the page has already marked invalid any less', async () => {
