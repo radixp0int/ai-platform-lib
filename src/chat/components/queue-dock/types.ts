@@ -13,7 +13,7 @@ export type QueueDockProps = {
   draft?: string
   /** Run this message now, interrupting whatever is in flight. */
   onSendNow: (id: number) => void
-  /** Rewrite a queued message. Empty text removes it. */
+  /** Rewrite a queued message. Empty text removes it, unless it has files. */
   onEdit: (id: number, text: string) => void
   /** A message was opened in the editor (its id) or closed (null). Given, the
    *  queue waits for an open edit of the next message instead of sending the

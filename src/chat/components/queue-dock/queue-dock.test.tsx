@@ -98,6 +98,12 @@ describe('QueueDock header', () => {
 })
 
 describe('QueueDock rows', () => {
+  it('names a message that has only files by its file names', () => {
+    const file = new File(['q3'], 'q3.pdf')
+    setup({ items: [{ id: 1, text: '', attachments: [{ name: file.name, file }] }] })
+    expect(rows()[0]).toHaveAccessibleName('Queued message 1 of 1: q3.pdf')
+  })
+
   it('tells its host which message is open in the editor, and when none is', async () => {
     const { onEditing } = setup({ items: msgs(3) })
     await userEvent.click(screen.getByText('Question 2'))

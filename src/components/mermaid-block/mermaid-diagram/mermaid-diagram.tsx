@@ -101,10 +101,17 @@ function draw(source: string): string | null {
         }
       }
     }
+    // The renderer names faces it would fetch, and quotes our `var()` as if it
+    // were one, so each rule takes a token: `.mono` (class members, ER columns)
+    // the code face, the rest the brand's.
     for (const style of svg.querySelectorAll('style')) {
       style.textContent = (style.textContent ?? '')
         .replace(/@import\s+url\((?:'[^']*'|"[^"]*"|[^)]*)\)\s*;/gi, '')
         .replace(/font-family\s*:[^;]+;/gi, 'font-family: var(--font-brand);')
+        .replace(
+          /(\.mono\s*\{\s*font-family:)[^;]+;/g,
+          '$1 var(--font-mono, ui-monospace, monospace);',
+        )
     }
     return new XMLSerializer().serializeToString(svg)
   } catch {

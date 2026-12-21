@@ -615,11 +615,12 @@ export function useChat(
   )
 
   /** Rewrite a queued message. Empty text removes it — clearing the box and
-   *  saving is how people delete things. */
+   *  saving is how people delete things — unless it has files, which the editor
+   *  doesn't show: those stay queued, with no text. */
   const editQueued = useCallback(
     (id: number, text: string) => {
       const body = text.trim()
-      if (!body) {
+      if (!body && !queueRef.current.find((q) => q.id === id)?.attachments?.length) {
         writeQueue(queueRef.current.filter((q) => q.id !== id))
         return
       }

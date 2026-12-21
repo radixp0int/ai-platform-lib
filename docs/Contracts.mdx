@@ -173,9 +173,11 @@ const queueEdits = {
 For a standalone `QueueDock`, the same callbacks are `onEdit` and `onEditing`.
 Opening the editor reports the numeric message ID. Closing it reports `null`.
 The queue waits only when that ID reaches the front. Save trims the draft
-and removes the message if it is empty. Cancel keeps the saved text. Both
-let automatic sending resume when the queue is ready. Without the editing
-callback, automatic sending can use the saved text during an edit.
+and removes the message if it is empty, unless it has files: the editor does
+not show those, so the message stays queued with its files and no text.
+Cancel keeps the saved text. Both let automatic sending resume when the queue
+is ready. Without the editing callback, automatic sending can use the saved
+text during an edit.
 
 ## The queue's style — `features.queue`
 

@@ -116,6 +116,10 @@ export function QueueRow({
     closeEdit()
   }
 
+  const fileNames = item.attachments?.map((attachment) => attachment.name).join(', ')
+  // A message that has only files is known by their names.
+  const summary = item.text || fileNames
+
   // The reply has ended and this is the one that was about to go: the queue is
   // holding it back for the reader, and the editor should say why.
   const waiting = next && !busy && !held && !planning
@@ -178,7 +182,7 @@ export function QueueRow({
         registerRef(item.id, el)
       }}
       tabIndex={0}
-      aria-label={`Queued message ${index + 1} of ${total}: ${item.text}`}
+      aria-label={`Queued message ${index + 1} of ${total}: ${summary}`}
       aria-keyshortcuts={simple ? 'Enter Backspace' : 'Enter Backspace Alt+ArrowUp Alt+ArrowDown'}
       onDragOver={(e) => {
         if (simple || !e.dataTransfer.types.includes('text/queued-id')) return
@@ -240,13 +244,9 @@ export function QueueRow({
             next ? 'font-semibold text-ink-strong' : 'text-ink'
           } truncate`}
         >
-          {item.text || item.attachments?.map((attachment) => attachment.name).join(', ')}
+          {summary}
         </p>
-        {item.text && !!item.attachments?.length && (
-          <p className="truncate text-xs text-ink-soft">
-            {item.attachments.map((attachment) => attachment.name).join(', ')}
-          </p>
-        )}
+        {item.text && fileNames && <p className="truncate text-xs text-ink-soft">{fileNames}</p>}
       </div>
 
       {/* Inline actions are the full-width app's affordance. Compact gets the
