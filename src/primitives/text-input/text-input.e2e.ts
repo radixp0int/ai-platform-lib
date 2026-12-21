@@ -26,6 +26,24 @@ test.describe('TextInput', () => {
     await expect(page.getByRole('textbox', { name: 'Tenant name' })).toBeDisabled()
   })
 
+  test('a value that breaks its pattern is marked once the field is left, and follows the value after', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-textinput--pattern')
+    const input = page.getByRole('textbox', { name: 'Region code' })
+    // The story's play step has already visited the field and left it.
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(await input.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(false)
+
+    await input.fill('USA')
+    await expect(input).not.toHaveAttribute('aria-invalid', 'true')
+    expect(await input.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(true)
+
+    await input.fill('US')
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+  })
+
   test('the three sizes are 32, 36 and 44 pixels tall', async ({ story, page }) => {
     await story.open('primitives-textinput--sizes')
     const heights = []

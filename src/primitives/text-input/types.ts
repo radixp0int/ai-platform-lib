@@ -16,6 +16,13 @@ type TextInputBaseProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | '
   prefix?: ReactNode
   /** A `⌘K` hint, a unit — rendered after the field. */
   suffix?: ReactNode
+  /**
+   * A regular expression the whole value must match. A value that does not match
+   * marks the field invalid once the person has left it, and a `Wizard` will not
+   * move on from a step while it is unmet. An empty value always passes (add
+   * `required` to ask for one). `title` describes the format.
+   */
+  pattern?: string
   ref?: Ref<HTMLInputElement>
 }
 

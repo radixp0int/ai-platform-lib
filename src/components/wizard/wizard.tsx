@@ -294,7 +294,25 @@ function WizardForm<Data, Result>({
     reportError(error, phase, onError)
   }
 
+  /**
+   * Whether a field in the step breaks its own `pattern`, which holds the step before its
+   * `validate` is asked: the form is `noValidate`, so nothing else would stop it. Every field is
+   * asked, not just the first, so each one marks itself (it hears an `invalid` event) and focus
+   * goes to the first marked.
+   */
+  function holdsStep() {
+    if (disabled || operation.current) return false
+    const fields = form.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      'input[pattern], textarea[pattern]',
+    )
+    const broken = [...(fields ?? [])].filter((field) => !field.checkValidity())
+    if (broken.length === 0) return false
+    fail(new WizardFieldErrors({}), 'validate')
+    return true
+  }
+
   async function submit() {
+    if (holdsStep()) return
     const controller = start()
     if (!controller) return
     let phase: WizardErrorPhase = 'validate'
@@ -323,6 +341,7 @@ function WizardForm<Data, Result>({
 
   /** Next: the step's own check runs first, and only a pass moves the wizard on. */
   async function advance(to: string) {
+    if (holdsStep()) return
     if (!step.validate) return goTo(to)
     const controller = start()
     if (!controller) return

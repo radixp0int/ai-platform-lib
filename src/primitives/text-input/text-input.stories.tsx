@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { SearchIcon } from '../icons'
 import { Field, FieldLabel } from '../field'
 import { Pill } from '../pill'
@@ -58,6 +59,26 @@ export const Valid: Story = {
 
 export const Invalid: Story = {
   args: { 'aria-invalid': true, defaultValue: 'invalid-key' },
+}
+
+/**
+ * `pattern` is the HTML attribute, with one addition: a value that does not match marks the
+ * field invalid once the person leaves it, and a `Wizard` will not move on from a step while
+ * it is unmet. A `Textarea` takes it the same way.
+ */
+export const Pattern: Story = {
+  args: {
+    'aria-label': 'Region code',
+    pattern: '[A-Z]{3}',
+    title: 'Three capital letters',
+    defaultValue: 'us',
+  },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByLabelText('Region code')
+    await userEvent.click(input)
+    await userEvent.tab()
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+  },
 }
 
 export const SearchWithClear: Story = {

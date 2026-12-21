@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { useCharacterCount, useFieldControl } from '../field'
+import { useCharacterCount, useFieldControl, usePattern } from '../field'
 import { CheckIcon, XIcon } from '../icons'
 import { IconButton } from '../icon-button'
 import type { TextInputProps, TextInputSize } from './types'
@@ -26,6 +26,9 @@ const boxes: Record<TextInputSize, string> = {
  * Inside a `Field` it takes its `id`, its invalid state and its description
  * from the field, and with `showCount` the field draws the counter beside its
  * notes. On its own it draws the counter under itself.
+ *
+ * A `pattern` the value does not match marks the field invalid once the person
+ * has left it, and a `Wizard` will not move on from a step while it is unmet.
  */
 export function TextInput({
   size = 'md',
@@ -49,10 +52,11 @@ export function TextInput({
 }: TextInputProps) {
   const validationMessageId = useId()
   const counting = useCharacterCount<HTMLInputElement>({ ...rest, showCount, countLabel })
+  const pattern = usePattern<HTMLInputElement>({ ...rest, ref, onChange: counting.onChange })
   const control = useFieldControl({
     id,
     'aria-describedby': ariaDescribedBy,
-    'aria-invalid': ariaInvalid,
+    'aria-invalid': ariaInvalid ?? (pattern.invalid ? true : undefined),
     count: counting.count,
   })
   const hasValue = rest.value != null && String(rest.value).length > 0
@@ -88,13 +92,15 @@ export function TextInput({
       )}
       {prefix}
       <input
-        ref={ref}
+        ref={pattern.ref}
         className="min-w-0 grow bg-transparent text-ink outline-none placeholder:text-ink-soft"
         {...rest}
         id={control.id}
         aria-invalid={control['aria-invalid']}
         aria-describedby={describedBy || undefined}
-        onChange={counting.onChange}
+        onChange={pattern.onChange}
+        onBlur={pattern.onBlur}
+        onInvalid={pattern.onInvalid}
       />
       {onClear && hasValue && (
         <IconButton

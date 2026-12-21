@@ -289,6 +289,16 @@ name.' })` instead. The keys are names you choose, and the step reads the messag
   the step in view, so use it in a step's own `validate`; the final `validate` is the
   safety net for steps jumped over, where nothing could be marked, so throw a plain
   `Error` from it.
+- A `TextInput` or `Textarea` with a `pattern` holds the step by itself. When Next is
+  pressed, or Finish on the last step, every such field is checked first: if any value
+  does not match, the step stays, each field that is wrong marks itself, focus goes to
+  the first, and the same red bar appears. The step's `validate` is not asked until every
+  pattern is met, and the final `validate` is not asked either. The hold lifts as soon as
+  the draft changes. An empty value passes; add `required` to the field to ask for one.
+  Only fields with a `pattern` are checked this way (a `required` alone is not). The
+  fields are marked but carry no message of their own: the bar above the fields says what
+  to do, and a field's own words come from the step, through `Field`'s `error`. Save
+  progress, going back and picking a step skip the check.
 - `notices(draft)` returns `{ tone: 'info' | 'warning', title, body }` for the
   draft as it stands, so a notice appears and goes as the person edits. Use it
   for "Support desk reads from a REST API connector, and you have not added one".

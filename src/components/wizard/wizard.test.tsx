@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { TextInput } from '../../primitives/text-input'
+import { Textarea } from '../../primitives/textarea'
 import { PageBand } from '../page-header'
 import { Wizard, WizardFieldErrors, WizardFields, type WizardProps, type WizardStep } from './index'
 
@@ -679,6 +682,192 @@ describe('Wizard', () => {
       expect(await screen.findByText('Enter a name.')).toBeVisible()
       expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-invalid', 'true')
       expect(onSubmit).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('holding a step on a pattern', () => {
+    type Entry = { code: string; notes: string }
+    const start: Entry = { code: 'ABC', notes: 'fine' }
+    const asked = vi.fn()
+
+    /** A step of two fields that each carry a pattern, then a step to arrive at. */
+    const withPatterns = (extra: Partial<WizardStep<Entry>> = {}): WizardStep<Entry>[] => [
+      {
+        id: 'entry',
+        title: 'Entry',
+        validate: asked,
+        render: ({ data, setData }) => (
+          <>
+            <TextInput
+              aria-label="Code"
+              pattern="[A-Z]{3}"
+              value={data.code}
+              onChange={(event) => setData({ ...data, code: event.target.value })}
+            />
+            <Textarea
+              aria-label="Notes"
+              pattern="[a-z ]+"
+              value={data.notes}
+              onChange={(event) => setData({ ...data, notes: event.target.value })}
+            />
+          </>
+        ),
+        ...extra,
+      },
+      { id: 'done', title: 'Done', render: () => <p>All set</p> },
+    ]
+    const field = (name: string) => screen.getByLabelText(name)
+    const type = (name: string, value: string) =>
+      fireEvent.change(field(name), { target: { value } })
+    type Extra = Partial<
+      Pick<WizardProps<Entry>, 'steps' | 'validate' | 'onSaveProgress' | 'stepNavigation'>
+    >
+    const open = (data: Partial<Entry>, props: Extra = {}) => {
+      asked.mockClear()
+      const onError = vi.fn()
+      const onSubmit = vi.fn()
+      render(
+        <Wizard
+          steps={withPatterns()}
+          initialData={{ ...start, ...data }}
+          onSubmit={onSubmit}
+          onError={onError}
+          {...props}
+        />,
+      )
+      return { onError, onSubmit }
+    }
+
+    it.each([
+      ['a text input', 'Code', { code: 'AB' }],
+      ['a textarea', 'Notes', { notes: 'Not Lower' }],
+    ])('does not go next while %s breaks its pattern', async (_name, label, data) => {
+      const { onError } = open(data)
+      fireEvent.click(button('Next'))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Fix what is marked below to continue.',
+      )
+      expect(screen.getByRole('heading', { name: 'Entry' })).toBeVisible()
+      expect(screen.queryByText('All set')).not.toBeInTheDocument()
+      expect(field(label)).toHaveAttribute('aria-invalid', 'true')
+      expect(field(label)).toHaveFocus()
+      // The step's own check is never reached, and the page hears about the stop.
+      expect(asked).not.toHaveBeenCalled()
+      expect(onError).toHaveBeenCalledWith(expect.any(WizardFieldErrors), 'validate')
+    })
+
+    it.each([
+      ['a text input', 'Code', { code: 'AB' }, 'ABC'],
+      ['a textarea', 'Notes', { notes: 'Not Lower' }, 'not lower'],
+    ])('goes next once %s matches again', async (_name, label, data, fixed) => {
+      open(data)
+      fireEvent.click(button('Next'))
+      await screen.findByRole('alert')
+
+      type(label, fixed)
+      // The stop is lifted as the draft changes, and the field is no longer marked.
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(field(label)).not.toHaveAttribute('aria-invalid', 'true')
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('heading', { name: 'Done' })).toBeVisible()
+      expect(asked).toHaveBeenCalledTimes(1)
+    })
+
+    it('marks every field that is wrong, and takes focus to the first of them', async () => {
+      open({ code: 'AB', notes: 'Not Lower' })
+      fireEvent.click(button('Next'))
+      await screen.findByRole('alert')
+
+      expect(field('Code')).toHaveAttribute('aria-invalid', 'true')
+      expect(field('Notes')).toHaveAttribute('aria-invalid', 'true')
+      expect(field('Code')).toHaveFocus()
+    })
+
+    it('goes next when every pattern is met, and an empty field is not wrong', async () => {
+      open({ code: '', notes: '' })
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('heading', { name: 'Done' })).toBeVisible()
+      expect(asked).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not go next on Enter in a field either', async () => {
+      open({ code: 'AB' })
+      const user = userEvent.setup()
+      await user.click(field('Code'))
+      await user.keyboard('{Enter}')
+
+      expect(await screen.findByRole('alert')).toBeVisible()
+      expect(screen.getByRole('heading', { name: 'Entry' })).toBeVisible()
+      expect(asked).not.toHaveBeenCalled()
+    })
+
+    it('holds Finish on the last step, and saves once the pattern is met', async () => {
+      const { onSubmit } = open({ code: 'AB' }, { steps: [withPatterns()[0]] })
+      fireEvent.click(button('Finish'))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Fix what is marked below to continue.',
+      )
+      expect(onSubmit).not.toHaveBeenCalled()
+
+      type('Code', 'ABC')
+      fireEvent.click(button('Finish'))
+      await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    })
+
+    it('holds the final check back as well, so it is not asked to look at a draft that is wrong', async () => {
+      const validate = vi.fn()
+      open({ code: 'AB' }, { steps: [withPatterns()[0]], validate })
+      fireEvent.click(button('Finish'))
+      await screen.findByRole('alert')
+      expect(validate).not.toHaveBeenCalled()
+    })
+
+    it('does not hold a field that cannot be edited', async () => {
+      const locked: WizardStep<Entry>[] = [
+        {
+          ...withPatterns()[0],
+          render: ({ data }) => (
+            <>
+              <TextInput aria-label="Code" pattern="[A-Z]{3}" value={data.code} disabled />
+              <Textarea aria-label="Notes" pattern="[a-z ]+" value={data.notes} readOnly />
+            </>
+          ),
+        },
+        withPatterns()[1],
+      ]
+      open({ code: 'AB', notes: 'Not Lower' }, { steps: locked })
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('heading', { name: 'Done' })).toBeVisible()
+    })
+
+    it('does not hold Save progress, going back, or picking a step, which never validate', async () => {
+      const onSaveProgress = vi.fn()
+      open({ code: 'AB' }, { onSaveProgress, stepNavigation: 'any' })
+
+      fireEvent.click(button('Save progress'))
+      expect(await screen.findByText('Progress saved')).toBeVisible()
+      expect(onSaveProgress).toHaveBeenCalledWith({ ...start, code: 'AB' }, expect.anything())
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+      fireEvent.click(
+        within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Done/ }),
+      )
+      expect(await screen.findByText('All set')).toBeVisible()
+      fireEvent.click(button('Back'))
+      expect(await screen.findByRole('heading', { name: 'Entry' })).toBeVisible()
+    })
+
+    it('forgets the stop when the person moves to another step', async () => {
+      open({ code: 'AB' }, { stepNavigation: 'any' })
+      fireEvent.click(button('Next'))
+      await screen.findByRole('alert')
+
+      fireEvent.click(
+        within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Done/ }),
+      )
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 

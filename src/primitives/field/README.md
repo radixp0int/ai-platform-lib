@@ -57,6 +57,28 @@ reached. Pass `countLabel={(remaining, max) => '…'}` to reword or translate it
 
 Without a `Field` the control draws the counter under itself.
 
+## A pattern
+
+`pattern` on a `TextInput` or `Textarea` is a regular expression the whole
+value must match. An empty value always passes, an expression that is not valid
+is ignored, and `title` describes the format, as in HTML.
+
+An input is checked by the browser. A native textarea has no `pattern`, so the
+`Textarea` checks it itself and reports through the platform's own validity
+(`setCustomValidity`), which means `validity.valid`, `checkValidity()`, `:invalid`
+and the `invalid` event treat the two controls alike.
+
+A control is marked (`aria-invalid`) once the person has left it, or something
+asked it to report. A half-typed value is not called wrong. After that it follows
+the value live. The control is marked but no message is drawn for it; the words
+are the page's, through the `Field`'s `error`. A `Wizard` will not move on from a
+step, or finish, while a field in it is unmet; see the wizard's README.
+
+Writing a control that takes a pattern: `usePattern` does the above for any text
+element. Give it the props, put its `ref`, `onChange`, `onBlur` and `onInvalid` on
+the element after the caller's own, and pass its `invalid` to `useFieldControl` as
+`aria-invalid` (the caller's own still wins).
+
 ## Composing the parts
 
 For a layout of your own, put the parts inside a `Field`. They find each other
