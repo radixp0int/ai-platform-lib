@@ -88,6 +88,51 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.29.0 — Wizard · 2026-12-20
+
+[PR #106](https://github.com/radixp0int/ai-platform-lib/pull/106) adds `Wizard`, a multi-step form that owns the draft, the steps,
+validation and saving, and draws its steps in the navy band of the page. Nothing
+that was in v1.28.0 is removed or renamed. See the
+[Wizard guide](src/components/wizard/README.md) for a short example.
+
+- **Wizard.** Give it `steps` (each with a `title` and a `render`) and an
+  `onSubmit`, and it draws the steps, Back and Next, and a final button that
+  shows a spinner while it saves. A step can also have a `description`, a
+  `summary` for the stepper, a `skip` rule, `notices` and its own `validate`.
+  `onSaveProgress` adds a Save progress button, `stepNavigation` lets people
+  pick steps (`none`, `visited` or `any`), and `loadData` loads an existing
+  draft. `orientation="vertical"` puts the steps down the side of the card for a
+  short flow; `sidePanel` puts a step's heading in a column beside its fields
+  from `xl` up.
+- **Where the steps go.** Inside a `PageBand`, they sit at the foot of the title
+  band. Anywhere else, the wizard draws a band of its own across the top of the
+  card.
+- **Notices.** A step's `notices` show a warning or a note above its fields,
+  such as "nothing is chosen yet". They never block Next, and they can be
+  closed (`dismissible`, `id`, and the `dismissNoticeLabel` wording).
+- **Marking fields that are wrong.** A step's `validate` can throw
+  `WizardFieldErrors({ name: 'Add a name' })`. The step's `render` gets those
+  messages as `errors`, the first marked field takes focus, and they clear when
+  the draft changes. `WizardFields` lays the fields out in one or two columns by
+  the width of the card.
+- **Review.** `ReviewSections` and `ReviewSection` lay out a Review step: one
+  card, a heading and an Edit button for each step's answers.
+- **`PageBand` `width`.** `width="compact"` narrows the title, the steps and the
+  body together to about 900px, for a short form or flow. `full` is unchanged.
+- **`Button` `loading`.** A spinner replaces the leading icon, the button is
+  `aria-busy` and `aria-disabled`, and a press does nothing. It keeps focus,
+  which a disabled button would drop. `LoadMore` now uses it.
+- **`Stepper`.** Steps can be objects with a `summary`, `complete` and `error`,
+  and the stepper takes `onSelect`, `canSelect`, `completed` and `errorLabel`.
+  `orientation="band"` draws the row of progress bars the wizard uses: green
+  when finished, white for the step in view, red when it failed. A plain list
+  of labels still works, but the default look is new: numbered markers, and a
+  strip of equal cells below `lg`.
+- **Colours.** `--on-brand-success` and `--on-brand-danger` in `brand/brand.css`
+  colour a finished and a failed step on a brand band.
+- **The demo app.** The Add a source page in the app shell recipe is a `Wizard`,
+  and the Ingestion page now opens it to add or edit a source.
+
 ## v1.28.0 — host-rendered assistant surfaces
 
 A host responder can attach an interactive surface to an assistant reply with
