@@ -156,7 +156,7 @@ export function WizardPage({
           <ReviewSection
             title="Source"
             editLabel="Edit source"
-            onEdit={() => goTo('source')}
+            onEdit={() => goTo('source', { returnTo: 'review' })}
             rows={[
               ['Name', data.name.trim() || 'Not entered'],
               ['Type', KIND_LABEL[data.kind]],
@@ -166,14 +166,14 @@ export function WizardPage({
             <ReviewSection
               title="Connection"
               editLabel="Edit connection"
-              onEdit={() => goTo('connect')}
+              onEdit={() => goTo('connect', { returnTo: 'review' })}
               rows={[['API URL', data.endpoint?.trim() || 'Not entered']]}
             />
           )}
           <ReviewSection
             title="Schedule"
             editLabel="Edit schedule"
-            onEdit={() => goTo('schedule')}
+            onEdit={() => goTo('schedule', { returnTo: 'review' })}
             rows={[['Sync frequency', scheduleLabel(data.schedule)]]}
           />
         </ReviewSections>

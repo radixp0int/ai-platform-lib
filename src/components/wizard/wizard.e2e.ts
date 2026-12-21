@@ -315,6 +315,61 @@ test.describe('Wizard', () => {
     await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
   })
 
+  test('an edit flow opens on the step it was sent to, with the steps before it done', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('starts-on-a-step'))
+    const steps = page.getByRole('list', { name: 'Steps' })
+    await expect(page.getByRole('heading', { name: 'Owner' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Owner' })).toHaveValue('Priya Raman')
+    await expect(steps.getByRole('button', { name: /Details/ })).toBeEnabled()
+    await expect(steps.getByRole('button', { name: /Review/ })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
+  })
+
+  test('buttons outside the wizard move it, and the page is told where it is', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('jump-from-outside'))
+    const where = page.getByRole('status').filter({ hasText: 'In view:' })
+    await expect(where).toHaveText('In view: details')
+
+    await page.getByRole('button', { name: 'Edit owner' }).click()
+    await expect(page.getByRole('heading', { name: 'Owner' })).toBeFocused()
+    await expect(where).toHaveText('In view: owner')
+    await expect(page.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0)
+    await page.getByRole('textbox', { name: 'Owner' }).fill('Sam Lee')
+    await page.getByRole('button', { name: 'Back to Review' }).click()
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
+    await expect(where).toHaveText('In view: review')
+    // The answer is read back on the review (the stepper's summary says it too, so look in the rows).
+    await expect(page.locator('dd').getByText('Sam Lee')).toBeVisible()
+
+    // A plain jump keeps Next as Next, from a step that has one.
+    await page.getByRole('button', { name: 'Go to review' }).click()
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeVisible()
+  })
+
+  test('editing one section from the review comes back to the review', async ({ story, page }) => {
+    await story.open(open('edit-a-section'))
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Edit details' }).click()
+    await page.getByRole('textbox', { name: 'Name' }).fill('Annual report')
+    await page.getByRole('button', { name: 'Back to Review' }).click()
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
+    await expect(page.locator('dd').getByText('Annual report')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Create record' })).toBeVisible()
+  })
+
   test('a check that names fields marks them, and focus goes to the first', async ({
     story,
     page,
@@ -473,6 +528,9 @@ test.describe('Wizard', () => {
     ).toBeVisible()
     await page.getByRole('button', { name: 'Edit data connectors' }).click()
     await expect(page.getByRole('heading', { name: 'Data connectors' })).toBeFocused()
+    // Edit is one trip: Next comes back to the review, not on to the step after.
+    await page.getByRole('button', { name: 'Back to Review' }).click()
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeFocused()
   })
 
   test('while the workspace is created the button is busy and the rest are held; a failure frees them', async ({

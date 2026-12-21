@@ -3,6 +3,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
   type ReactNode,
@@ -18,7 +19,13 @@ import { toast } from '../../primitives/toast'
 import { LoadError } from '../load-error'
 import { PageBandSteps } from '../page-header/band-steps'
 import { WizardFieldErrors } from './field-errors'
-import type { WizardErrorPhase, WizardNotice, WizardProps, WizardStepContext } from './types'
+import type {
+  WizardErrorPhase,
+  WizardGoToOptions,
+  WizardNotice,
+  WizardProps,
+  WizardStepContext,
+} from './types'
 
 const errorMessages = {
   load: 'Could not load this wizard.',
@@ -66,6 +73,27 @@ function isReachable(field: HTMLElement) {
   if (drawn()) return true
   for (const section of closed) section.open = false
   return false
+}
+
+/**
+ * Which of `visible` is in view. The one the person is on, unless it has gone (the draft now skips
+ * it, or the steps changed): then the next one that came after it, else the nearest one before.
+ * `was` is the order the steps were last drawn in, which is how "after it" is known once it is gone.
+ */
+function stepInView(
+  visible: readonly { id: string }[],
+  id: string | undefined,
+  was: readonly string[],
+) {
+  const found = visible.findIndex((item) => item.id === id)
+  if (found >= 0 || id === undefined) return Math.max(found, 0)
+  const at = was.indexOf(id)
+  const around = at < 0 ? [] : [...was.slice(at + 1), ...was.slice(0, at).reverse()]
+  for (const candidate of around) {
+    const index = visible.findIndex((item) => item.id === candidate)
+    if (index >= 0) return index
+  }
+  return 0
 }
 
 function reportError(
@@ -193,14 +221,18 @@ function WizardForm<Data, Result>({
   orientation = 'band',
   sidePanel = false,
   stepNavigation = 'none',
+  initialStep,
+  ref,
   note,
   validate,
   onSubmit,
   onSuccess,
   onSaveProgress,
+  onStepChange,
   onError,
   onCancel,
   submitLabel = 'Finish',
+  returnLabel = (title: string) => `Back to ${title}`,
   submittingLabel = 'Saving…',
   successMessage = 'Changes saved.',
   dismissNoticeLabel = 'Dismiss notice',
@@ -209,8 +241,20 @@ function WizardForm<Data, Result>({
   className = '',
 }: Omit<WizardProps<Data, Result>, 'loadData' | 'initialData'> & { initialData: Data }) {
   const [data, setData] = useState(() => initialData)
-  const [stepId, setStepId] = useState<string>()
-  const [visited, setVisited] = useState<readonly string[]>([])
+  // The wizard starts on `initialStep` when the draft shows it, and counts the steps before it as
+  // passed: they are done, and the stepper can go back to them.
+  const [begin] = useState(() => {
+    const shown = steps.filter((item) => !item.skip?.(initialData))
+    const at = shown.findIndex((item) => item.id === initialStep)
+    return {
+      id: at < 0 ? undefined : shown[at].id,
+      before: shown.slice(0, Math.max(at, 0)).map((item) => item.id),
+    }
+  })
+  const [stepId, setStepId] = useState(begin.id)
+  const [visited, setVisited] = useState<readonly string[]>(begin.before)
+  /** After a jump with `returnTo`: Next on step `on` goes to step `to` instead of the one after it. */
+  const [comeback, setComeback] = useState<{ on: string; to: string } | null>(null)
   const [status, setStatus] = useState<'idle' | 'validating' | 'saving' | 'success'>('idle')
   const [progress, setProgress] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [error, setError] = useState<string>()
@@ -225,16 +269,19 @@ function WizardForm<Data, Result>({
   /** Steps the person left while a field in them broke its `pattern`: that field is gone once the step is. */
   const unsettled = useRef(new Set<string>())
   /** Set when the person is sent back to one of those steps, so its fields are marked once it is in view. */
-  const returning = useRef(false)
+  const sentBack = useRef(false)
+  /** The ids of the visible steps as last drawn, to know where a step that has gone used to sit. */
+  const drawn = useRef<readonly string[]>([])
 
   const visibleSteps = steps.filter((step) => !step.skip?.(data))
-  const index = Math.max(
-    0,
-    visibleSteps.findIndex((step) => step.id === stepId),
-  )
+  const index = stepInView(visibleSteps, stepId, drawn.current)
   const step = visibleSteps[index]
   const previous = visibleSteps[index - 1]
-  const next = visibleSteps[index + 1]
+  const home =
+    comeback?.on === step?.id ? visibleSteps.find((item) => item.id === comeback?.to) : undefined
+  // Where Next goes: back to the step a jump came from, if that is further on, else the one after.
+  const returning = home !== undefined && visibleSteps.indexOf(home) > index
+  const next = returning ? home : visibleSteps[index + 1]
   const notices = (step?.notices?.(data) ?? []).map((notice, position) => ({
     notice,
     key: noticeKey(step.id, notice, position),
@@ -254,13 +301,42 @@ function WizardForm<Data, Result>({
 
   // A step the person is sent back to marks its broken fields as it comes into view.
   const markReturned = useEffectEvent(() => {
-    if (!returning.current) return
-    returning.current = false
+    if (!sentBack.current) return
+    sentBack.current = false
     holdsStep()
   })
   useEffect(() => {
     markReturned()
   }, [step?.id])
+
+  // The order the steps are drawn in, kept to know where a step that goes away used to sit.
+  const order = visibleSteps.map((item) => item.id).join('\u0002')
+  useEffect(() => {
+    drawn.current = order.split('\u0002')
+  }, [order])
+
+  // The step in view is the one the person is on unless it has gone, and then the state is brought
+  // to the step shown, so it does not return when the step does. Focus follows only if it was lost
+  // with the step, so a change from outside does not pull it away from where it is.
+  const landed = step?.id
+  useEffect(() => {
+    if (stepId === undefined || landed === undefined || landed === stepId) return
+    setStepId(landed)
+    const active = document.activeElement
+    if (!active || active === document.body || form.current?.contains(active)) {
+      heading.current?.focus()
+    }
+  }, [stepId, landed])
+
+  const announce = useEffectEvent((id: string) => onStepChange?.(id))
+  const announced = useRef(landed)
+  useEffect(() => {
+    if (landed === undefined || announced.current === landed) return
+    announced.current = landed
+    announce(landed)
+  }, [landed])
+
+  useImperativeHandle(ref, () => ({ step: step?.id, goTo: (id, options) => goTo(id, options) }))
 
   // A failed check that marked fields takes the person to the first one.
   useEffect(() => {
@@ -296,24 +372,50 @@ function WizardForm<Data, Result>({
     setFieldErrors(noFields)
   }
 
-  /** Changes the step. `back` says the person is being sent to a step they left with a broken pattern. */
-  function move(id: string, back = false) {
+  /**
+   * A way back for a jump: Next on `on` goes to `to`. Whether it does is decided where Next is
+   * drawn (`returning`), which wants `to` to be a step further on; one that is not is ignored there,
+   * and Next goes to the step after, as it does for any step.
+   */
+  const comebackFor = (on: string, to: string | undefined) => (to === undefined ? null : { on, to })
+
+  /**
+   * Changes the step. The step being left is remembered if a field in it breaks its pattern.
+   * `sentBack` says the person is being sent to such a step, which marks its fields as it opens.
+   */
+  function move(
+    id: string,
+    { sentBack: back = false, returnTo }: { sentBack?: boolean; returnTo?: string } = {},
+  ) {
     focusStep.current = true
     clearErrors()
     settle()
-    returning.current = back
+    sentBack.current = back
+    setComeback(comebackFor(id, returnTo))
     setVisited((ids) => (ids.includes(step.id) ? ids : [...ids, step.id]))
     setStepId(id)
   }
 
   /**
-   * Going on is held by a broken pattern in this step, and by one in a step left behind, which
-   * sends the person back to the first of them. Going back is never held.
+   * A jump from code: to any step the draft shows, from outside the wizard or from a step's own
+   * button. It is not held by a broken pattern in the step it leaves, which is remembered as going
+   * back is, so Next, Finish and the stepper still send the person back to it. Says whether the
+   * wizard moved, or was already there; a check or save in progress, and an unknown or skipped id,
+   * leave it where it is.
    */
-  const goTo = (id: string) => {
+  const goTo = (id: string, options?: WizardGoToOptions) => {
+    if (disabled || operation.current) return false
+    const target = visibleSteps.findIndex((item) => item.id === id)
+    if (target < 0) return false
+    if (target === index) setComeback(comebackFor(id, options?.returnTo))
+    else move(id, { returnTo: options?.returnTo })
+    return true
+  }
+
+  /** Picking a step in the stepper. Going on is held, as Next is; going back is not. */
+  const pick = (id: string) => {
     if (disabled || operation.current || id === step.id) return
     const target = visibleSteps.findIndex((item) => item.id === id)
-    if (target < 0) return
     if (target > index && (holdsStep() || sendBack(target))) return
     move(id)
   }
@@ -385,18 +487,19 @@ function WizardForm<Data, Result>({
    * Once the step is gone so is its field, so a step left with a broken pattern is remembered, and
    * going on past it sends the person back to the first such step, which marks its fields.
    * `before` is the position being moved to; the step in view is not asked, `holdsStep` has it.
+   * `returnTo` keeps a way back that the person was on, so fixing the step returns to where they were.
    */
-  function sendBack(before: number) {
+  function sendBack(before: number, returnTo?: string) {
     const behind = visibleSteps
       .slice(0, before)
       .find((item) => item.id !== step.id && unsettled.current.has(item.id))
     if (!behind) return false
-    move(behind.id, true)
+    move(behind.id, { sentBack: true, returnTo })
     return true
   }
 
   async function submit() {
-    if (holdsStep()) return
+    if (holdsStep() || sendBack(visibleSteps.length)) return
     const controller = start()
     if (!controller) return
     let phase: WizardErrorPhase = 'validate'
@@ -423,10 +526,14 @@ function WizardForm<Data, Result>({
     onSuccess?.(result)
   }
 
-  /** Next: the step's own check runs first, and only a pass moves the wizard on. */
+  /**
+   * Next goes on to `to` (the step after, or the one a jump came from). Going on is held, as picking
+   * a step is: the step's own check runs first, and only a pass moves the wizard, past any step left
+   * with a broken pattern, which the person is sent back to.
+   */
   async function advance(to: string) {
     if (holdsStep()) return
-    if (!step.validate) return goTo(to)
+    if (!step.validate) return proceed(to)
     const controller = start()
     if (!controller) return
     setStatus('validating')
@@ -441,7 +548,12 @@ function WizardForm<Data, Result>({
       operation.current = null
       setStatus('idle')
     }
-    goTo(to)
+    proceed(to)
+  }
+
+  function proceed(to: string) {
+    const target = visibleSteps.findIndex((item) => item.id === to)
+    if (!sendBack(target, returning ? to : undefined)) move(to)
   }
 
   async function saveProgress() {
@@ -449,7 +561,7 @@ function WizardForm<Data, Result>({
     if (!controller || !onSaveProgress) return
     setProgress('saving')
     try {
-      await onSaveProgress(data, controller.signal)
+      await onSaveProgress(data, controller.signal, { step: step.id })
     } catch (error) {
       if (controller.signal.aborted) return
       setProgress('idle')
@@ -475,7 +587,7 @@ function WizardForm<Data, Result>({
       current={index}
       orientation={rail ? 'vertical' : 'band'}
       onSelect={
-        stepNavigation === 'none' ? undefined : (position) => goTo(visibleSteps[position].id)
+        stepNavigation === 'none' ? undefined : (position) => pick(visibleSteps[position].id)
       }
       canSelect={(position) => position !== index && canPick(position) && !disabled}
     />
@@ -649,9 +761,11 @@ function WizardForm<Data, Result>({
                 : status === 'saving'
                   ? submittingLabel
                   : next
-                    ? 'Next'
+                    ? returning
+                      ? returnLabel(next.title)
+                      : 'Next'
                     : submitLabel}
-              {next && status === 'idle' && (
+              {next && !returning && status === 'idle' && (
                 <ChevronRightIcon width={16} height={16} strokeWidth={2} />
               )}
             </Button>
