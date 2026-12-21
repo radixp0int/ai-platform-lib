@@ -6,7 +6,9 @@ import type {
   AssistantSurfaceReference,
   ChainControls,
   ChainState,
+  ChatInputOptions,
   Message,
+  MessageFeedback,
   QueueMove,
   QueuedMessage,
   ToolCall,
@@ -153,6 +155,8 @@ function traced(m: Message, fn: (t: TurnTrace) => TurnTrace): Partial<Message> {
  * `stopped: true`.
  */
 export type UseChatOptions = {
+  /** Saved messages for this conversation on mount. Use `loadHistory` to switch later. */
+  initialMessages?: readonly Message[]
   /**
    * Records what the next turn is being asked over.
    *
@@ -167,11 +171,18 @@ export type UseChatOptions = {
   captureScope?: () => AskedOverScope | undefined
 }
 
-export function useChat(responder: Responder, { captureScope }: UseChatOptions = {}) {
-  const [messages, setMessages] = useState<Message[]>([])
+export function useChat(
+  responder: Responder,
+  { captureScope, initialMessages = [] }: UseChatOptions = {},
+) {
+  const [messages, setMessages] = useState<Message[]>(() => {
+    for (const message of initialMessages) nextId = Math.max(nextId, message.id + 1)
+    return [...initialMessages]
+  })
   const [busy, setBusy] = useState(false)
   const [queue, setQueue] = useState<QueuedMessage[]>([])
   const [held, setHeld] = useState(false)
+  const sessionRef = useRef(0)
   const activeReply = useRef<{ controller: AbortController; responder: Responder } | null>(null)
   // Source of truth for the drain loop — the async pump can't read fresh React
   // state mid-flight, so every queue mutation goes through `writeQueue`.
@@ -209,9 +220,21 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, ...apply(m) } : m)))
   }, [])
 
+  /** Record the verdict locally; the host persists it through onFeedback. */
+  const setVote = useCallback(
+    (id: number, vote: MessageFeedback['vote']) => {
+      patch(id, (message) => (message.role === 'assistant' ? { vote } : {}))
+    },
+    [patch],
+  )
+
   /** Run one full turn: dispatch the queued user bubble, stream the reply. */
   const runTurn = useCallback(
-    async (text: string, userId: number) => {
+    async (text: string, userId: number, options?: ChatInputOptions) => {
+      const session = sessionRef.current
+      const update = (id: number, apply: (m: Message) => Partial<Message>) => {
+        if (sessionRef.current === session) patch(id, apply)
+      }
       const controller = new AbortController()
       activeReply.current = { controller, responder }
       const { signal } = controller
@@ -223,7 +246,13 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
       // there is nothing queued in `messages` to re-order or push around.
       setMessages((ms) => [
         ...ms,
-        { id: userId, role: 'user', content: text, askedOver: captureRef.current?.() },
+        {
+          id: userId,
+          role: 'user',
+          content: text,
+          askedOver: captureRef.current?.(),
+          ...(options?.attachments?.length ? { attachments: options.attachments } : {}),
+        },
         {
           id: assistantId,
           role: 'assistant',
@@ -236,17 +265,19 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
 
       const thinkingStart = startedAt
       try {
-        for await (const event of responder(text, signal)) {
+        for await (const event of options
+          ? responder(text, signal, options)
+          : responder(text, signal)) {
           if (signal.aborted) break
           const now = Date.now()
           switch (event.type) {
             case 'server-id':
-              patch(assistantId, () => ({ serverId: event.serverId }))
+              update(assistantId, () => ({ serverId: event.serverId }))
               break
             case 'thinking':
               // Deltas carry their own whitespace; concatenate verbatim.
               // Reactivates the shimmer when thinking resumes after a tool call.
-              patch(assistantId, (m) => ({
+              update(assistantId, (m) => ({
                 thinking: (m.thinking ?? '') + event.delta,
                 thinkingActive: true,
                 ...traced(m, (t) =>
@@ -255,7 +286,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
               }))
               break
             case 'thinking-done':
-              patch(assistantId, (m) => ({
+              update(assistantId, (m) => ({
                 thinking: event.fullText ?? m.thinking,
                 thinkingActive: false,
                 thinkingSec: Math.max(2, Math.round((Date.now() - thinkingStart) / 1000)),
@@ -265,7 +296,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
               break
             case 'content':
             case 'assistant-surface':
-              patch(assistantId, (m) => ({
+              update(assistantId, (m) => ({
                 ...(event.type === 'content'
                   ? { content: m.content + event.delta }
                   : attachSurface(m, event.surface)),
@@ -278,7 +309,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
               }))
               break
             case 'done':
-              patch(assistantId, (m) => ({
+              update(assistantId, (m) => ({
                 content: event.fullText ?? m.content,
                 streaming: false,
                 thinkingActive: false,
@@ -294,7 +325,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
               }))
               break
             case 'tool':
-              patch(assistantId, (m) => ({
+              update(assistantId, (m) => ({
                 tools: upsertTool(m.tools, event.toolCall),
                 // Tool activity means reasoning display is no longer "the" spinner.
                 thinkingActive: false,
@@ -313,23 +344,23 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
               break
             case 'sources':
               // Sources (and their highlights) arrive once, whole — no merging.
-              patch(assistantId, () => ({
+              update(assistantId, () => ({
                 sources: event.sources,
                 highlights: event.highlights,
               }))
               break
             case 'followups':
-              patch(assistantId, () => ({ followups: event.items }))
+              update(assistantId, () => ({ followups: event.items }))
               break
             case 'error':
               // A recoverable error is a fact about the stream, not a problem
               // the reader has to act on: the answer is still coming. It lands
               // on the trace and leaves `streaming` alone so content resumes.
               if (event.recoverable) {
-                patch(assistantId, (m) => traced(m, (t) => addFault(t, event.fault, now)))
+                update(assistantId, (m) => traced(m, (t) => addFault(t, event.fault, now)))
                 break
               }
-              patch(assistantId, (m) => ({
+              update(assistantId, (m) => ({
                 error: event.fault,
                 streaming: false,
                 thinkingActive: false,
@@ -339,7 +370,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
           }
         }
         // An aborted turn keeps its partial content, marked as stopped.
-        patch(assistantId, (m) => ({
+        update(assistantId, (m) => ({
           streaming: false,
           thinkingActive: false,
           ...(signal.aborted ? { stopped: true } : {}),
@@ -347,7 +378,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
         }))
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') {
-          patch(assistantId, (m) => ({
+          update(assistantId, (m) => ({
             streaming: false,
             thinkingActive: false,
             stopped: true,
@@ -356,7 +387,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
         } else {
           // Surface unexpected responder failures in the conversation instead
           // of letting them escape as an unhandled rejection.
-          patch(assistantId, (m) => ({
+          update(assistantId, (m) => ({
             error: {
               message: err instanceof Error ? err.message : String(err),
               code: 'RESPONDER_THREW',
@@ -379,31 +410,46 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
    *  next message is open in the editor. */
   const pump = useCallback(async () => {
     if (busyRef.current) return
+    const session = sessionRef.current
     busyRef.current = true
     setBusy(true)
     try {
       while (
+        sessionRef.current === session &&
         queueRef.current.length > 0 &&
         !heldRef.current &&
         editingRef.current !== queueRef.current[0].id
       ) {
         const [next, ...rest] = queueRef.current
         writeQueue(rest)
-        await runTurn(next.text, next.id)
+        await runTurn(
+          next.text,
+          next.id,
+          next.attachments?.length ? { attachments: next.attachments } : undefined,
+        )
       }
     } finally {
-      busyRef.current = false
-      setBusy(false)
+      if (sessionRef.current === session) {
+        busyRef.current = false
+        setBusy(false)
+      }
     }
   }, [runTurn, writeQueue])
 
   /** Queue a message behind whatever is running. With nothing running and no
    *  hold in place it dispatches immediately, which is the idle case. */
   const send = useCallback(
-    (text: string) => {
+    (text: string, options?: ChatInputOptions) => {
       const body = text.trim()
-      if (!body) return
-      writeQueue([...queueRef.current, { id: nextId++, text: body }])
+      if (!body && !options?.attachments?.length) return
+      writeQueue([
+        ...queueRef.current,
+        {
+          id: nextId++,
+          text: body,
+          ...(options?.attachments?.length ? { attachments: [...options.attachments] } : {}),
+        },
+      ])
       // Anything added while a chain runs joins the end of it, so the count
       // has to grow with it or the progress would read "4 of 3".
       const c = chainRef.current
@@ -427,12 +473,19 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
    * something *now* is as explicit as an intent gets.
    */
   const sendNow = useCallback(
-    (text: string) => {
+    (text: string, options?: ChatInputOptions) => {
       const body = text.trim()
-      if (!body) return
+      if (!body && !options?.attachments?.length) return
       heldRef.current = false
       setHeld(false)
-      writeQueue([{ id: nextId++, text: body }, ...queueRef.current])
+      writeQueue([
+        {
+          id: nextId++,
+          text: body,
+          ...(options?.attachments?.length ? { attachments: [...options.attachments] } : {}),
+        },
+        ...queueRef.current,
+      ])
       leavePlanning()
       // A running pump picks this up as soon as the aborted turn unwinds; the
       // trailing pump() call covers the idle case and no-ops otherwise.
@@ -442,11 +495,16 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     [leavePlanning, pump, writeQueue],
   )
 
-  const steer = useCallback((text: string) => {
+  const steer = useCallback((text: string, options?: ChatInputOptions) => {
     const active = activeReply.current
     const body = text.trim()
-    if (!body || !active || active.controller.signal.aborted) return false
-    return active.responder.steer?.(body, active.controller.signal) ?? false
+    if ((!body && !options?.attachments?.length) || !active || active.controller.signal.aborted)
+      return false
+    return (
+      (options
+        ? active.responder.steer?.(body, active.controller.signal, options)
+        : active.responder.steer?.(body, active.controller.signal)) ?? false
+    )
   }, [])
 
   /** Stop the running turn and hold the queue. Both halves are deliberate: a
@@ -489,11 +547,18 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
 
   /** Add a step to the chain being built, starting one if there is none. */
   const addToChain = useCallback(
-    (text: string) => {
+    (text: string, options?: ChatInputOptions) => {
       const body = text.trim()
-      if (!body) return
+      if (!body && !options?.attachments?.length) return
       startChain()
-      writeQueue([...queueRef.current, { id: nextId++, text: body }])
+      writeQueue([
+        ...queueRef.current,
+        {
+          id: nextId++,
+          text: body,
+          ...(options?.attachments?.length ? { attachments: [...options.attachments] } : {}),
+        },
+      ])
     },
     [startChain, writeQueue],
   )
@@ -536,7 +601,14 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
       setHeld(false)
       // Re-asking is not an interrupt: it takes its turn at the back, and shows
       // in the dock while it waits like anything else queued.
-      writeQueue([...queueRef.current, { id: user.id, text: user.content }])
+      writeQueue([
+        ...queueRef.current,
+        {
+          id: user.id,
+          text: user.content,
+          ...(user.attachments?.length ? { attachments: user.attachments } : {}),
+        },
+      ])
       void pump()
     },
     [messages, pump, writeQueue],
@@ -615,6 +687,8 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
   const clearQueue = useCallback(() => writeQueue([]), [writeQueue])
 
   const reset = useCallback(() => {
+    sessionRef.current++
+    busyRef.current = false
     writeQueue([])
     setChain(null)
     editingRef.current = null
@@ -626,6 +700,16 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     setBusy(false)
   }, [setChain, writeQueue])
 
+  /** Replace the transcript with saved messages, abandoning any active turn. */
+  const loadHistory = useCallback(
+    (history: readonly Message[]) => {
+      reset()
+      for (const message of history) nextId = Math.max(nextId, message.id + 1)
+      setMessages([...history])
+    },
+    [reset],
+  )
+
   // A running chain is finished once nothing is left to run.
   useEffect(() => {
     if (chain?.phase === 'running' && !busy && queue.length === 0) setChain(null)
@@ -633,6 +717,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
 
   useEffect(
     () => () => {
+      sessionRef.current++
       queueRef.current = []
       activeReply.current?.controller.abort()
     },
@@ -652,6 +737,7 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
 
   return {
     messages,
+    setVote,
     busy,
     queue,
     held,
@@ -671,5 +757,6 @@ export function useChat(responder: Responder, { captureScope }: UseChatOptions =
     removeQueued,
     clearQueue,
     reset,
+    loadHistory,
   }
 }

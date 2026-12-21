@@ -23,6 +23,7 @@ import {
   type AssistantAvatarKind,
 } from '../assistant-avatar'
 import type { ChatMessageProps } from '../chat-message'
+import type { ConversationProps } from '../conversation'
 import { useHostTheme, type ThemeMode } from './useHostTheme'
 import { WidgetPanel, type WidgetProfile } from './widget-panel'
 
@@ -50,13 +51,31 @@ export type WidgetController = {
     open(): void
     close(): void
     setTheme(theme: ThemeMode): void
+    loadHistory(messages: readonly Message[]): void
   } | null
 }
+
+/** Wording and presentation shared with Conversation. */
+export type WidgetWording = Pick<
+  ConversationProps,
+  | 'quote'
+  | 'chart'
+  | 'sourcesLabel'
+  | 'thinkingLabels'
+  | 'pendingLabel'
+  | 'messageLabels'
+  | 'toolLabels'
+  | 'traceLabels'
+  | 'composerLabels'
+  | 'suggestionsLabels'
+>
 
 /** Host-supplied content that makes the (otherwise brand-agnostic) widget concrete. */
 export type WidgetContent = {
   responder: Responder
   branding: Branding
+  /** Saved transcript, including recorded votes, supplied when the widget is mounted. */
+  initialMessages?: readonly Message[]
   /** Renders the host's surfaces in assistant messages with surface references. */
   renderAssistantSurface?: ChatMessageProps['renderAssistantSurface']
   /** Today's suggested questions for the tenant — the composer's sparkle
@@ -98,7 +117,7 @@ export type WidgetContent = {
    * render to push new props in on. Omit it and questions record nothing.
    */
   useScope?: () => WidgetScope
-}
+} & WidgetWording
 
 export type WidgetScope = {
   /** Called at dispatch to record what a turn is being asked over. */
@@ -140,6 +159,17 @@ export function ChatWidget({
   responder,
   branding,
   renderAssistantSurface,
+  initialMessages,
+  quote,
+  chart,
+  sourcesLabel,
+  thinkingLabels,
+  pendingLabel,
+  messageLabels,
+  toolLabels,
+  traceLabels,
+  composerLabels,
+  suggestionsLabels,
   suggestions,
   typeaheadPool,
   useFeatures = useDefaultFeatures,
@@ -159,6 +189,7 @@ export function ChatWidget({
 }: ChatWidgetProps) {
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [historyVersion, setHistoryVersion] = useState(0)
   const [citation, setCitation] = useState<{
     sources: Source[]
     activeId: number
@@ -172,6 +203,7 @@ export function ChatWidget({
 
   const {
     messages,
+    setVote,
     busy,
     queue,
     held,
@@ -190,18 +222,24 @@ export function ChatWidget({
     chain,
     retry,
     reset,
-  } = useChat(responder, { captureScope: scope.capture })
+    loadHistory,
+  } = useChat(responder, { captureScope: scope.capture, initialMessages })
 
   useEffect(() => {
     controller.current = {
       open: () => setOpen(true),
       close: () => setOpen(false),
       setTheme: setThemeMode,
+      loadHistory: (history) => {
+        loadHistory(history)
+        setCitation(null)
+        setHistoryVersion((version) => version + 1)
+      },
     }
     return () => {
       controller.current = null
     }
-  }, [controller])
+  }, [controller, loadHistory])
 
   const right = position === 'bottom-right'
 
@@ -309,11 +347,22 @@ export function ChatWidget({
             >
               <CitationsProvider value={openCitation}>
                 <WidgetPanel
+                  key={historyVersion}
                   scopeChips={scope.chips}
                   onRestoreScope={scope.onRestore}
                   scopeUnit={scope.unit}
                   messages={messages}
                   renderAssistantSurface={renderAssistantSurface}
+                  quote={quote}
+                  chart={chart}
+                  sourcesLabel={sourcesLabel}
+                  thinkingLabels={thinkingLabels}
+                  pendingLabel={pendingLabel}
+                  messageLabels={messageLabels}
+                  toolLabels={toolLabels}
+                  traceLabels={traceLabels}
+                  composerLabels={composerLabels}
+                  suggestionsLabels={suggestionsLabels}
                   busy={busy}
                   expanded={expanded}
                   citation={citation}
@@ -346,6 +395,7 @@ export function ChatWidget({
                   // again the way Retry does.
                   onRegenerate={retry}
                   onFeedback={onFeedback}
+                  onVoteChange={setVote}
                   onReset={newChat}
                   onToggleExpand={toggleExpand}
                   onMinimize={minimize}

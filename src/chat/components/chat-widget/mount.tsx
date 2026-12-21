@@ -7,6 +7,7 @@ import {
   type WidgetPosition,
 } from './chat-widget'
 import type { ThemeMode } from './useHostTheme'
+import type { Message } from '../../engine/types'
 
 export type MountOptions = {
   /**
@@ -37,6 +38,8 @@ export type WidgetHandle = {
   open(): void
   close(): void
   setTheme(theme: ThemeMode): void
+  /** Replace the current transcript with saved messages, including recorded votes. */
+  loadHistory(messages: readonly Message[]): void
   destroy(): void
 }
 
@@ -107,6 +110,7 @@ export function mountWidget(content: WidgetContent, options: MountOptions): Widg
     open: () => controller.current?.open(),
     close: () => controller.current?.close(),
     setTheme: (t) => controller.current?.setTheme(t),
+    loadHistory: (messages) => controller.current?.loadHistory(messages),
     destroy: () => {
       // Defer so we never unmount synchronously inside a host React render/commit
       // (e.g. a route change unmounting the page whose effect cleanup calls this).

@@ -16,6 +16,35 @@ function replay(ops: DiffOp[], a: readonly string[], b: readonly string[]) {
 const edits = (ops: DiffOp[]) => ops.filter((op) => op.type !== 'equal').length
 
 describe('myersDiff', () => {
+  it('bounds trace snapshots for a large replacement that retains a common line', () => {
+    const before = Array.from({ length: 1800 }, (_, i) => `before-${i}`)
+    const after = Array.from({ length: 1800 }, (_, i) => `after-${i}`)
+    before[900] = after[900] = 'shared'
+    const slice = vi.spyOn(Int32Array.prototype, 'slice')
+    try {
+      const result = myersDiff(before, after)
+      expect(result.filter((op) => op.type === 'equal')).toEqual([
+        { type: 'equal', a: 900, b: 900 },
+      ])
+      expect(result).toHaveLength(3599)
+      expect(slice.mock.calls.length).toBeLessThan(1000)
+    } finally {
+      slice.mockRestore()
+    }
+  })
+
+  it('keeps an optimal ordered edit script when the bounded fallback has several matches', () => {
+    const before = Array.from({ length: 1100 }, (_, i) => `before-${i}`)
+    const after = Array.from({ length: 1100 }, (_, i) => `after-${i}`)
+    before[100] = after[100] = 'first'
+    before[400] = after[800] = 'second'
+    before[800] = after[400] = 'third'
+    const ops = myersDiff(before, after)
+    expect(ops.filter((op) => op.type === 'equal')).toHaveLength(2)
+    expect(ops.filter((op) => op.type !== 'insert').map((op) => before[op.a])).toEqual(before)
+    expect(ops.filter((op) => op.type !== 'delete').map((op) => after[op.b])).toEqual(after)
+  })
+
   it('handles a single line against many lines without a trace', () => {
     const slice = vi.spyOn(Int32Array.prototype, 'slice')
     try {

@@ -7,7 +7,14 @@
 
 // Shared domain shapes live in ../types; this module owns the streaming
 // contract (events, responder) that consumes them.
-import type { AssistantSurfaceReference, Highlight, Source, ToolCall, TurnFault } from './types'
+import type {
+  AssistantSurfaceReference,
+  ChatInputOptions,
+  Highlight,
+  Source,
+  ToolCall,
+  TurnFault,
+} from './types'
 
 // Deltas carry their own whitespace — consumers concatenate them verbatim.
 // The optional fullText on thinking-done/done lets a server replace the
@@ -37,10 +44,10 @@ export type ChatEvent =
   | { type: 'error'; fault: TurnFault; recoverable: boolean }
 
 export type Responder = {
-  (prompt: string, signal: AbortSignal): AsyncGenerator<ChatEvent>
+  (prompt: string, signal: AbortSignal, options?: ChatInputOptions): AsyncGenerator<ChatEvent>
   /** Redirect the active reply identified by this signal. Return true when the
    *  guidance has been accepted for delivery. Omit this for one-shot responders. */
-  steer?: (text: string, signal: AbortSignal) => boolean
+  steer?: (text: string, signal: AbortSignal, options?: ChatInputOptions) => boolean
 }
 
 export type CannedTurn = {
@@ -106,7 +113,19 @@ const wordsWithSpace = (text: string) => text.split(/(?<=\s)/)
 export function createCannedResponder(turns: CannedTurn[]): Responder {
   let index = 0
   const cycle = turns.filter((t) => !t.match)
-  return async function* respond(prompt, signal) {
+  return async function* respond(prompt, signal, options) {
+    if (options?.attachments?.length) {
+      yield {
+        type: 'error',
+        fault: {
+          message: 'This demo responder does not support attachments.',
+          code: 'ATTACHMENTS_UNSUPPORTED',
+          source: 'responder',
+        },
+        recoverable: false,
+      }
+      return
+    }
     const turn = turns.find((t) => t.match?.test(prompt)) ?? cycle[index++ % cycle.length]
 
     await sleep(PACING.beforeFirstToken, signal)

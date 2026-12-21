@@ -127,6 +127,20 @@ export type Highlight = {
   sections: HighlightSection[]
 }
 
+/** A selected file or a reference restored by the host from saved history.
+ * The host owns upload, storage and any durable URL or ID. */
+export type ChatAttachment = {
+  name: string
+  size?: number
+  type?: string
+  file?: File
+  id?: string
+  url?: string
+}
+
+/** Extra input a host can deliver with a message or steering instruction. */
+export type ChatInputOptions = { attachments?: readonly ChatAttachment[] }
+
 /**
  * A message the reader has written but that hasn't run yet. Queued turns live
  * outside `Message[]` on purpose: the transcript is a record of what happened,
@@ -136,6 +150,7 @@ export type Highlight = {
 export type QueuedMessage = {
   id: number
   text: string
+  attachments?: readonly ChatAttachment[]
 }
 
 /** Where a queued message should end up: one step, the front, or an exact
@@ -157,7 +172,7 @@ export type ChainControls = {
   /** Start building: the queue holds until the chain is run. */
   start: () => void
   /** Add a step, starting a chain if none is being built. */
-  add: (text: string) => void
+  add: (text: string, options?: ChatInputOptions) => void
   /** Run the chain as built. */
   run: () => void
   /** Stop building. Steps already added stay queued, held. */
@@ -231,6 +246,8 @@ export type Message = {
   vote?: MessageFeedback['vote']
   role: 'user' | 'assistant'
   content: string
+  /** Files supplied with a user message, or references restored from history. */
+  attachments?: readonly ChatAttachment[]
   /** Assistant messages only. The host owns the referenced surface state. */
   surfaceReferences?: AssistantSurfaceReference[]
   thinking?: string

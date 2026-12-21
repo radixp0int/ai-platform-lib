@@ -23,7 +23,7 @@ import { useSpeechRecognition } from '../../../hooks/useSpeechRecognition'
 import { QueueToggle } from '../queue-dock'
 import { SuggestionList, SuggestionsMenu, useTypeahead } from '../suggestions'
 import { resolveReplySendOptions, type ReplySendOption } from '../../engine/reply-send-options'
-import type { ReplySendAction } from '../../engine/types'
+import type { ChatAttachment, ChatInputOptions, ReplySendAction } from '../../engine/types'
 import type { ComposerLabels, ComposerProps } from './types'
 
 // Textarea growth behavior per density. `expandThreshold` is the draft length
@@ -82,11 +82,11 @@ export function Composer({
   const sizing = SIZING[size]
 
   const [value, setValue] = useState('')
-  const [attachments, setAttachments] = useState<string[]>([])
+  const [attachments, setAttachments] = useState<ChatAttachment[]>([])
   const [expanded, setExpanded] = useState(false)
-  const [rejectedGuidance, setRejectedGuidance] = useState('')
+  const [rejectedGuidance, setRejectedGuidance] = useState<string | null>(null)
 
-  const hasDraft = value.trim().length > 0
+  const hasDraft = value.trim().length > 0 || attachments.length > 0
   const canExpand = value.length >= sizing.expandThreshold
   // Only honor the expanded state while the draft is long enough to warrant it.
   const expandedHeight = expanded && canExpand
@@ -117,6 +117,8 @@ export function Composer({
     if (!insert || insert.id === inserted.current) return
     inserted.current = insert.id
     setValue((v) => (v.trim() ? `${v}\n${insert.text}` : insert.text))
+    if (insert.attachments?.length)
+      setAttachments((previous) => [...previous, ...insert.attachments!])
     textareaRef.current?.focus()
   }, [insert, textareaRef])
 
@@ -158,19 +160,20 @@ export function Composer({
 
   function submit(action?: ReplySendAction) {
     const text = value.trim()
-    if (!text || !canSend) return
+    if (!canSend) return
+    const input: ChatInputOptions | undefined = attachments.length ? { attachments } : undefined
     if (
       streaming &&
       !planning &&
       !replyOptions.some(({ id, disabled }) => id === (action ?? 'queue') && !disabled)
     )
       return
-    if (!planning && action === 'steer' && !guideReply(text)) {
+    if (!planning && action === 'steer' && !guideReply(text, input)) {
       setRejectedGuidance(text)
       textareaRef.current?.focus()
       return
     }
-    setRejectedGuidance('')
+    setRejectedGuidance(null)
     speech.stop()
     setValue('')
     setAttachments([])
@@ -178,17 +181,25 @@ export function Composer({
     typeahead.reset()
     // Building a queue, Enter adds a question — and nothing steers, since
     // nothing in a queue being built is running yet.
-    if (planning && chain) chain.add(text)
-    else if (action === 'stop-and-send' && queueing && onSendNow) onSendNow(text)
-    else if (action !== 'steer') {
-      if (onSendNow) onSubmit(text)
-      else onSubmit(text, queueing && action ? { steer: action === 'stop-and-send' } : undefined)
+    if (planning && chain) {
+      if (input) chain.add(text, input)
+      else chain.add(text)
+    } else if (action === 'stop-and-send' && queueing && onSendNow) {
+      if (input) onSendNow(text, input)
+      else onSendNow(text)
+    } else if (action !== 'steer') {
+      if (onSendNow) {
+        if (input) onSubmit(text, input)
+        else onSubmit(text)
+      } else {
+        onSubmit(text, queueing && action ? { steer: action === 'stop-and-send', ...input } : input)
+      }
     }
   }
 
-  function guideReply(text: string) {
+  function guideReply(text: string, input?: ChatInputOptions) {
     try {
-      return streaming && !!onSteer?.(text)
+      return streaming && !!(input ? onSteer?.(text, input) : onSteer?.(text))
     } catch {
       return false
     }
@@ -206,7 +217,13 @@ export function Composer({
 
   // The suggested question shows only in an empty box the reader could send
   // from; anything they type, say or queue takes its place.
-  const ghostOn = !!ghostPrompt && value === '' && !speech.listening && !disabled && !planning
+  const ghostOn =
+    !!ghostPrompt &&
+    value === '' &&
+    attachments.length === 0 &&
+    !speech.listening &&
+    !disabled &&
+    !planning
   const ghostText = ghostOn ? ghostPrompt.text : ''
   const ghostReady = ghostOn && ghostPrompt.full
   const ghostHintId = useId()
@@ -235,16 +252,18 @@ export function Composer({
     >
       {attachments.length > 0 && (
         <div className={`flex flex-wrap gap-2 ${compact ? 'px-3 pt-2.5' : 'px-4 pt-3'}`}>
-          {attachments.map((name) => (
+          {attachments.map((attachment, index) => (
             <Pill
-              key={name}
+              key={`${attachment.name}-${index}`}
               size="sm"
               tone="brand"
               leadingIcon={<PaperclipIcon />}
-              onClose={() => setAttachments((attachments) => attachments.filter((n) => n !== name))}
+              onClose={() =>
+                setAttachments((attachments) => attachments.filter((item) => item !== attachment))
+              }
               className={compact ? 'max-w-36' : 'max-w-48'}
             >
-              {name}
+              {attachment.name}
             </Pill>
           ))}
         </div>
@@ -312,7 +331,7 @@ export function Composer({
           value={value}
           onChange={(e) => {
             setValue(e.target.value)
-            setRejectedGuidance('')
+            setRejectedGuidance(null)
             typeahead.onInput()
           }}
           {...typeahead.inputProps}
@@ -375,7 +394,7 @@ export function Composer({
         )}
       </div>
 
-      {rejectedGuidance && rejectedGuidance === value.trim() && (
+      {rejectedGuidance !== null && rejectedGuidance === value.trim() && (
         <p role="alert" className="px-3 pb-2 text-xs text-ink-soft">
           Couldn’t steer this reply. Your draft is still here.
         </p>
@@ -388,8 +407,16 @@ export function Composer({
           multiple
           className="hidden"
           onChange={(e) => {
-            const names = Array.from(e.target.files ?? []).map((f) => f.name)
-            setAttachments((prev) => [...new Set([...prev, ...names])])
+            const files = Array.from(e.target.files ?? []).map((file) => ({
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              file,
+            }))
+            setAttachments((prev) => [
+              ...prev,
+              ...files.filter((file) => !prev.some((item) => item.name === file.name)),
+            ])
             e.target.value = ''
           }}
         />

@@ -47,6 +47,7 @@ export function Conversation({
   onRetry,
   onRegenerate,
   onFeedback,
+  onVoteChange,
   showActions = true,
   landing,
   notice,
@@ -164,6 +165,7 @@ export function Conversation({
                         renderAssistantSurface={renderAssistantSurface}
                         question={questionBefore(messages, i)?.content}
                         onFeedback={onFeedback}
+                        onVoteChange={onVoteChange}
                         onRetry={onRetry}
                         onRegenerate={onRegenerate}
                         onFollowup={m.id === lastId ? submit : undefined}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ChatEvent } from './chatEngine'
 import type { WSEvent } from './wsProtocol'
 import { createWsResponder, type ChatSocket, type WsResponderOptions } from './wsResponder'
@@ -84,6 +84,24 @@ function start(prompt = 'hello', options?: WsResponderOptions) {
 const NAMED = { type: 'server-id', serverId: 's1' } as const
 
 describe('createWsResponder', () => {
+  it('reports that the mock WebSocket protocol cannot send attachments', async () => {
+    const connect = vi.fn(() => fakeSocket().socket)
+    const responder = createWsResponder('wss://example.test', connect)
+    const events = []
+    for await (const event of responder('read', new AbortController().signal, {
+      attachments: [{ name: 'file.txt', file: new File(['x'], 'file.txt') }],
+    }))
+      events.push(event)
+    expect(connect).not.toHaveBeenCalled()
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: 'error',
+        recoverable: false,
+        fault: expect.objectContaining({ code: 'ATTACHMENTS_UNSUPPORTED' }),
+      }),
+    )
+  })
+
   it('connects to its URL and sends the prompt once the socket opens', async () => {
     const { server, urls, finished } = start('What is our reply target?')
     expect(urls).toEqual(['wss://example.test/chat'])

@@ -10,6 +10,62 @@ export type DiffOp =
   | { type: 'delete'; a: number }
   | { type: 'insert'; b: number }
 
+// Cap the saved Myers frontiers; very different files otherwise require quadratic memory.
+const MAX_TRACE_BYTES = 16 * 1024 * 1024
+
+/** Divide an LCS at its midpoint while storing only two rows of scores. */
+function linearDiff(a: readonly string[], b: readonly string[]): DiffOp[] {
+  const ops: DiffOp[] = []
+  function split(a0: number, amid: number, a1: number, b0: number, b1: number) {
+    const width = b1 - b0
+    const left = new Int32Array(width + 1)
+    const right = new Int32Array(width + 1)
+    for (let i = a0; i < amid; i++) {
+      let diagonal = 0
+      for (let j = 1; j <= width; j++) {
+        const old = left[j]
+        left[j] = a[i] === b[b0 + j - 1] ? diagonal + 1 : Math.max(left[j], left[j - 1])
+        diagonal = old
+      }
+    }
+    for (let i = a1 - 1; i >= amid; i--) {
+      let diagonal = 0
+      for (let j = width - 1; j >= 0; j--) {
+        const old = right[j]
+        right[j] = a[i] === b[b0 + j] ? diagonal + 1 : Math.max(right[j], right[j + 1])
+        diagonal = old
+      }
+    }
+    let at = 0
+    for (let j = 1; j <= width; j++) if (left[j] + right[j] > left[at] + right[at]) at = j
+    return b0 + at
+  }
+  function walk(a0: number, a1: number, b0: number, b1: number): void {
+    if (a0 === a1) {
+      for (let j = b0; j < b1; j++) ops.push({ type: 'insert', b: j })
+      return
+    }
+    if (b0 === b1) {
+      for (let i = a0; i < a1; i++) ops.push({ type: 'delete', a: i })
+      return
+    }
+    if (a1 - a0 === 1) {
+      let match = b0
+      while (match < b1 && b[match] !== a[a0]) match++
+      if (match === b1) ops.push({ type: 'delete', a: a0 })
+      for (let j = b0; j < b1; j++)
+        ops.push(j === match ? { type: 'equal', a: a0, b: j } : { type: 'insert', b: j })
+      return
+    }
+    const amid = a0 + Math.floor((a1 - a0) / 2)
+    const bmid = split(a0, amid, a1, b0, b1)
+    walk(a0, amid, b0, bmid)
+    walk(amid, a1, bmid, b1)
+  }
+  walk(0, a.length, 0, b.length)
+  return ops
+}
+
 export function myersDiff(a: readonly string[], b: readonly string[]): DiffOp[] {
   const n = a.length
   const m = b.length
@@ -36,6 +92,7 @@ export function myersDiff(a: readonly string[], b: readonly string[]): DiffOp[] 
   // diagonal k. `trace` keeps every round so the path can be walked back.
   let found = false
   for (let d = 0; d <= max && !found; d++) {
+    if ((trace.length + 1) * v.byteLength > MAX_TRACE_BYTES) return linearDiff(a, b)
     trace.push(v.slice())
     for (let k = -d; k <= d; k += 2) {
       let x =

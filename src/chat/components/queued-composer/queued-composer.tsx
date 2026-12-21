@@ -44,7 +44,7 @@ export function QueuedComposer({
   const queueStyle: QueueStyle = features.queue === 'simple' ? 'simple' : 'advanced'
   const simple = queueOn && queueStyle === 'simple'
   // A message pulled back out of the simple strip, on its way to the box.
-  const [pulled, setPulled] = useState<{ id: number; text: string }>()
+  const [pulled, setPulled] = useState<ComposerProps['insert']>()
   const suggestOn = features.suggestions !== false
   const { action: replySendAction } = resolveReplySendOptions(
     features.replySendAction,
@@ -104,7 +104,11 @@ export function QueuedComposer({
                 ? (id) => {
                     const item = queue.find((q) => q.id === id)
                     if (!item) return
-                    setPulled((p) => ({ id: (p?.id ?? 0) + 1, text: item.text }))
+                    setPulled((p) => ({
+                      id: (p?.id ?? 0) + 1,
+                      text: item.text,
+                      attachments: item.attachments,
+                    }))
                     onRemoveQueued(id)
                   }
                 : undefined

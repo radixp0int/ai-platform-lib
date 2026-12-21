@@ -187,6 +187,7 @@ export function ChatPage({
           )}
           <Conversation
             messages={shown}
+            onVoteChange={chat.setVote}
             loading={loading}
             busy={chat.busy}
             queue={chat.queue}

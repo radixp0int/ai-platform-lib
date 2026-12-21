@@ -87,6 +87,76 @@ describe('mountWidget', () => {
     expect(host().shadowRoot!.querySelector('[data-chat-overlay-root]')).toHaveClass('dark')
   })
 
+  it('hands a selected file through the widget to the responder', async () => {
+    const responder = vi.fn(async function* () {
+      yield { type: 'done' as const, fullText: 'Received' }
+    })
+    const handle = await mount({}, { responder })
+    await act(async () => handle.open())
+    const root = host().shadowRoot!
+    const panel = within(root.querySelector<HTMLElement>('[role="dialog"]')!)
+    const file = new File(['actual file'], 'report.txt', { type: 'text/plain' })
+    fireEvent.change(root.querySelector('input[type="file"]')!, { target: { files: [file] } })
+    fireEvent.change(panel.getByRole('textbox'), { target: { value: 'Read it' } })
+    fireEvent.click(panel.getByRole('button', { name: 'Send message' }))
+    expect(responder).toHaveBeenCalledWith('Read it', expect.any(AbortSignal), {
+      attachments: [expect.objectContaining({ name: 'report.txt', file })],
+    })
+    expect(panel.getByText('report.txt')).toBeInTheDocument()
+    expect(await panel.findByText('Received')).toBeInTheDocument()
+  })
+
+  it('restores saved feedback and applies the host wording', async () => {
+    const handle = await mount(
+      {},
+      {
+        initialMessages: [
+          {
+            id: 7,
+            serverId: 'answer-7',
+            role: 'assistant',
+            content: 'Saved answer',
+            vote: 'down',
+            streaming: false,
+          },
+        ],
+        messageLabels: { poorResponse: 'Not helpful' },
+        composerLabels: { placeholder: 'Ask Atlas' },
+      },
+    )
+    await act(async () => handle.open())
+    const panel = within(host().shadowRoot!.querySelector<HTMLElement>('[role="dialog"]')!)
+    expect(panel.getByRole('button', { name: 'Not helpful' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(panel.getByRole('textbox')).toHaveAttribute('placeholder', 'Ask Atlas')
+  })
+
+  it('loads a different saved chat through the handle without carrying over a previous vote', async () => {
+    const handle = await mount(
+      {},
+      { initialMessages: [{ id: 1, role: 'assistant', content: 'First', streaming: false }] },
+    )
+    await act(async () => handle.open())
+    const panel = () => within(host().shadowRoot!.querySelector<HTMLElement>('[role="dialog"]')!)
+    fireEvent.click(panel().getByRole('button', { name: 'Good response' }))
+    await act(async () =>
+      handle.loadHistory([
+        { id: 1, role: 'assistant', content: 'Second', vote: 'down', streaming: false },
+      ]),
+    )
+    expect(panel().getByText('Second')).toBeInTheDocument()
+    expect(panel().getByRole('button', { name: 'Good response' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(panel().getByRole('button', { name: 'Poor response' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   it('routes surface actions to the host and replaces the surface on regenerate', async () => {
     const action = vi.fn()
     let attempt = 0

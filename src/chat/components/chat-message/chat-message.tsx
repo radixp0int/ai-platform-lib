@@ -51,6 +51,7 @@ export function ChatMessage({
   busy,
   onRegenerate,
   onFeedback,
+  onVoteChange,
   question,
   showActions = true,
   scopeChips,
@@ -115,6 +116,21 @@ export function ChatMessage({
           }`}
         >
           {message.content}
+          {message.attachments?.length ? (
+            <ul
+              aria-label="Attachments"
+              className={`flex flex-wrap gap-2 ${message.content ? 'mt-2' : ''}`}
+            >
+              {message.attachments.map((attachment, index) => (
+                <li
+                  key={`${attachment.name}-${index}`}
+                  className="rounded-control bg-on-bubble/10 px-2 py-1 text-xs"
+                >
+                  {attachment.name}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
         {showActions && (
           <MessageActions reveal>
@@ -247,6 +263,7 @@ export function ChatMessage({
           !message.error &&
           hasAnswer && (
             <ActionRow
+              key={message.id}
               content={message.content}
               sources={cited}
               trace={message.trace}
@@ -256,14 +273,17 @@ export function ChatMessage({
               regenerateDisabled={busy}
               recordedVote={message.vote}
               onVote={
-                onFeedback &&
-                ((vote) =>
-                  onFeedback({
-                    serverId: message.serverId,
-                    vote,
-                    question,
-                    answer: message.content,
-                  }))
+                onFeedback || onVoteChange
+                  ? (vote) => {
+                      onVoteChange?.(message.id, vote)
+                      onFeedback?.({
+                        serverId: message.serverId,
+                        vote,
+                        question,
+                        answer: message.content,
+                      })
+                    }
+                  : undefined
               }
               labels={text}
               traceLabels={traceLabels}

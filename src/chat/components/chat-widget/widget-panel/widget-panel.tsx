@@ -27,38 +27,41 @@ import { citedSources } from '../../../engine/citations'
 import { questionBefore } from '../../../engine/thread'
 import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
 import { ReferencePanel } from '../../reference-panel'
+import type { WidgetWording } from '../chat-widget'
 
 /** Host-provided profile shown in the header and greeting. */
 export type WidgetProfile = { name: string; loginId?: string }
 
-type WidgetPanelProps = QueueControls & {
-  messages: Message[]
-  renderAssistantSurface?: ChatMessageProps['renderAssistantSurface']
-  expanded: boolean
-  citation: { sources: Source[]; activeId: number; highlights?: Highlight[] } | null
-  /** Suggested prompts shown on the empty greeting screen. */
-  starters: string[]
-  /** Host-provided user profile (name / login). */
-  profile: WidgetProfile
-  /** Filters in force now — a question recorded under different ones says so. */
-  scopeChips?: AskedOverChip[]
-  onRestoreScope?: (scope: AskedOverScope) => void
-  scopeUnit?: ScopeUnit
-  /** Host-injected side-rail tabs and their panels. */
-  sidePanels: SidePanel[]
-  /** Passed to the reference frame. */
-  filterMinSources?: number | null
-  onSelectCitation: (id: number) => void
-  onCloseCitation: () => void
-  onRetry: (id: number) => void
-  /** Draws regenerate under each finished answer. */
-  onRegenerate?: (id: number) => void
-  onFeedback?: (feedback: MessageFeedback) => void
-  onReset: () => void
-  onToggleExpand: () => void
-  onMinimize: () => void
-  onClose: () => void
-}
+type WidgetPanelProps = QueueControls &
+  WidgetWording & {
+    messages: Message[]
+    renderAssistantSurface?: ChatMessageProps['renderAssistantSurface']
+    expanded: boolean
+    citation: { sources: Source[]; activeId: number; highlights?: Highlight[] } | null
+    /** Suggested prompts shown on the empty greeting screen. */
+    starters: string[]
+    /** Host-provided user profile (name / login). */
+    profile: WidgetProfile
+    /** Filters in force now — a question recorded under different ones says so. */
+    scopeChips?: AskedOverChip[]
+    onRestoreScope?: (scope: AskedOverScope) => void
+    scopeUnit?: ScopeUnit
+    /** Host-injected side-rail tabs and their panels. */
+    sidePanels: SidePanel[]
+    /** Passed to the reference frame. */
+    filterMinSources?: number | null
+    onSelectCitation: (id: number) => void
+    onCloseCitation: () => void
+    onRetry: (id: number) => void
+    /** Draws regenerate under each finished answer. */
+    onRegenerate?: (id: number) => void
+    onFeedback?: (feedback: MessageFeedback) => void
+    onVoteChange?: ChatMessageProps['onVoteChange']
+    onReset: () => void
+    onToggleExpand: () => void
+    onMinimize: () => void
+    onClose: () => void
+  }
 
 /** The inside of the widget: header, message list (or greeting), composer,
  *  and — when a citation is open — the reference frame (side-by-side split
@@ -67,6 +70,16 @@ type WidgetPanelProps = QueueControls & {
 export function WidgetPanel({
   messages,
   renderAssistantSurface,
+  quote,
+  chart,
+  sourcesLabel,
+  thinkingLabels,
+  pendingLabel,
+  messageLabels,
+  toolLabels,
+  traceLabels,
+  composerLabels,
+  suggestionsLabels,
   expanded,
   citation,
   starters,
@@ -81,6 +94,7 @@ export function WidgetPanel({
   onRetry,
   onRegenerate,
   onFeedback,
+  onVoteChange,
   onReset,
   onToggleExpand,
   onMinimize,
@@ -179,8 +193,17 @@ export function WidgetPanel({
                         key={m.id}
                         message={m}
                         renderAssistantSurface={renderAssistantSurface}
+                        quote={quote}
+                        chart={chart}
+                        sourcesLabel={sourcesLabel}
+                        thinkingLabels={thinkingLabels}
+                        pendingLabel={pendingLabel}
+                        messageLabels={messageLabels}
+                        toolLabels={toolLabels}
+                        traceLabels={traceLabels}
                         question={questionBefore(messages, i)?.content}
                         onFeedback={onFeedback}
+                        onVoteChange={onVoteChange}
                         onRetry={onRetry}
                         onRegenerate={onRegenerate}
                         onFollowup={m.id === lastId ? submit : undefined}
@@ -229,7 +252,12 @@ export function WidgetPanel({
           </div>
 
           <div className="px-3 pb-2">
-            <QueuedComposer {...controls} typeaheadStorageKey="composer-typeahead:widget" />
+            <QueuedComposer
+              {...controls}
+              typeaheadStorageKey="composer-typeahead:widget"
+              labels={composerLabels}
+              suggestionsLabels={suggestionsLabels}
+            />
             <p className="mt-1.5 text-center text-2xs text-ink-soft/70">{disclaimer}</p>
           </div>
 

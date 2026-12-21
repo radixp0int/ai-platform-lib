@@ -16,7 +16,11 @@ this page covers the contracts that span modules.
 `src/chat/engine/chatEngine.ts`
 
 ```ts
-type Responder = (prompt: string, signal: AbortSignal) => AsyncGenerator<ChatEvent>
+type Responder = (
+  prompt: string,
+  signal: AbortSignal,
+  options?: { attachments?: readonly ChatAttachment[] },
+) => AsyncGenerator<ChatEvent>
 
 type ChatEvent =
   | { type: 'server-id'; serverId: string }
@@ -50,6 +54,41 @@ createWsResponder(url, connect, {
 ```
 
 The id arrives ahead of the summary, so the finished answer carries it. A reader that names nothing until the summary leaves an answer the reader stops without an id; return `frame.streamId` for the other frames to give it one that a summary then replaces.
+
+---
+
+## Attachments and saved chats
+
+Selecting a file puts its browser `File` in `ChatAttachment.file`, together with
+its `name`, `type`, and `size`. Composer passes attachments in the optional
+second argument to `onSubmit`, `onSendNow`, `onSteer`, and `chain.add`.
+`useChat` keeps them through the queue, an edit, send-now, and retry, and passes
+them in the responder's optional third argument. Attachment-only messages have
+an empty prompt. Rendered user messages show their attachment names.
+
+The host owns uploading and storing files. A responder that supports attachments
+must upload each `file`, or send a previously stored attachment `id` or `url`
+according to its backend's protocol. The supplied canned and mock WebSocket
+responders return `ATTACHMENTS_UNSUPPORTED`: their protocols cannot upload a
+file. A custom steering callback receives the same options and should return
+`false` if it cannot deliver them; the composer keeps the draft in that case.
+
+`File` objects are session-local. Store durable attachment metadata and a
+backend identifier or URL when saving a chat; do not rely on JSON serializing
+`file` or the library persisting its bytes. A restored message can provide
+`attachments: [{ name, id, url, type, size }]` without a `file`; the host's
+responder must know how to use those references when retrying.
+
+Pass `initialMessages` to `useChat` for a saved transcript, or call
+`chat.loadHistory(messages)` when an asynchronous load finishes. Loading replaces
+the current transcript, cancels the current turn and clears its queue. For a
+widget, pass `initialMessages` to `mountWidget`, or call
+`handle.loadHistory(messages)` after it mounts. Save `Message.vote` and
+`Message.serverId` with each assistant answer and restore them unchanged so the
+recorded thumb appears selected. With `Conversation`, pass `onVoteChange={chat.setVote}` to update the hook's
+messages as the reader votes; the widget does this itself. Use `onFeedback` to
+save each change in your backend. The hook does not persist the transcript or
+feedback automatically.
 
 ---
 
@@ -105,9 +144,10 @@ host's dialog already has.
 chat sets it from what was sent, and the thumb opens pressed. The thumb shows a
 press at once, and follows `Message.vote` whenever it changes, so a host that
 cancels its dialog sets `vote: null` on the message to lift the thumb. A record
-that never changes leaves the thumb to the reader. `useChat` does not keep
-votes: a host that uses it and wants one to survive a remount holds the vote
-itself and sets it on the message it passes.
+that never changes leaves the thumb to the reader. Wire
+`onVoteChange={chat.setVote}` to retain changes in `useChat.messages`, and
+persist the verdict through `onFeedback`. Restore it as `Message.vote` when
+loading a saved transcript; `useChat` does not persist votes automatically.
 
 **Regenerate** is drawn only when `onRegenerate` is passed to `ChatMessage` or
 `Conversation`. It is called with the answer's `id`, as `onRetry` is, and

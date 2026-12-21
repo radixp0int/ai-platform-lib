@@ -240,8 +240,13 @@ export function QueueRow({
             next ? 'font-semibold text-ink-strong' : 'text-ink'
           } truncate`}
         >
-          {item.text}
+          {item.text || item.attachments?.map((attachment) => attachment.name).join(', ')}
         </p>
+        {item.text && !!item.attachments?.length && (
+          <p className="truncate text-xs text-ink-soft">
+            {item.attachments.map((attachment) => attachment.name).join(', ')}
+          </p>
+        )}
       </div>
 
       {/* Inline actions are the full-width app's affordance. Compact gets the

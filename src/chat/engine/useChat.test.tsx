@@ -75,6 +75,166 @@ describe('useChat', () => {
       expect(respond.calls).toEqual(['hi'])
     })
 
+    it('delivers attachments to the responder and retains them on the user message', async () => {
+      const file = new File(['hello'], 'notes.txt', { type: 'text/plain' })
+      const attachment = { name: file.name, size: file.size, type: file.type, file }
+      const respond = vi.fn(async function* () {
+        yield { type: 'done' as const }
+      })
+      const { result } = setup(respond)
+      act(() => result.current.send('read this', { attachments: [attachment] }))
+      await idle(result)
+      expect(respond).toHaveBeenCalledWith('read this', expect.any(AbortSignal), {
+        attachments: [attachment],
+      })
+      expect(result.current.messages[0].attachments).toEqual([attachment])
+    })
+
+    it('loads recorded votes with the history', () => {
+      const history = [
+        { id: 44, role: 'assistant' as const, content: 'Saved', vote: 'down' as const },
+      ]
+      const { result } = setup(scripted(), { initialMessages: history })
+      expect(result.current.messages).toEqual(history)
+    })
+
+    it('records a vote in the transcript so the host can save and restore it', () => {
+      const history = [
+        { id: 44, role: 'assistant' as const, content: 'Saved', serverId: 'answer-44' },
+      ]
+      const { result } = setup(scripted(), { initialMessages: history })
+      act(() => result.current.setVote(44, 'up'))
+      expect(result.current.messages[0].vote).toBe('up')
+      const saved = JSON.parse(JSON.stringify(result.current.messages))
+      act(() => result.current.loadHistory(saved))
+      expect(result.current.messages[0].vote).toBe('up')
+      act(() => result.current.setVote(44, null))
+      expect(result.current.messages[0].vote).toBeNull()
+    })
+
+    it('loads another history while a previous reply is still unwinding', async () => {
+      const blocked = gate()
+      const respond: Responder = async function* () {
+        await blocked.promise
+        yield { type: 'content', delta: 'old reply' }
+      }
+      const { result } = setup(respond)
+      act(() => result.current.send('old question'))
+      const oldAssistantId = result.current.messages[1].id
+      const history = [
+        {
+          id: oldAssistantId,
+          role: 'assistant' as const,
+          content: 'Saved answer',
+          vote: 'up' as const,
+        },
+      ]
+      act(() => result.current.loadHistory(history))
+      act(() => blocked.release())
+      await idle(result)
+      await act(async () => {
+        await Promise.resolve()
+      })
+      expect(result.current.messages).toEqual(history)
+    })
+
+    it('can send in the new conversation even if the old responder ignores abort', async () => {
+      const blocked = gate()
+      const respond: Responder = async function* (prompt) {
+        if (prompt === 'old') await blocked.promise
+        yield { type: 'content', delta: prompt }
+        yield { type: 'done' }
+      }
+      const { result } = setup(respond)
+      act(() => result.current.send('old'))
+      act(() =>
+        result.current.loadHistory([
+          { id: 777, role: 'assistant', content: 'Saved', vote: 'down' },
+        ]),
+      )
+      act(() => result.current.send('new'))
+      await idle(result)
+      expect(result.current.messages.map((m) => m.content)).toEqual(['Saved', 'new', 'new'])
+      act(() => blocked.release())
+      await act(async () => {
+        await Promise.resolve()
+      })
+      expect(result.current.messages.map((m) => m.content)).toEqual(['Saved', 'new', 'new'])
+      expect(result.current.messages[0].vote).toBe('down')
+    })
+
+    it('keeps attachments on queued and retried turns', async () => {
+      const block = gate()
+      const file = new File(['x'], 'notes.txt')
+      const attachment = { name: file.name, file }
+      const calls: { prompt: string; attachments?: readonly { name: string }[] }[] = []
+      const respond: Responder = async function* (prompt, signal, options) {
+        calls.push({ prompt, attachments: options?.attachments })
+        if (prompt === 'first')
+          await Promise.race([
+            block.promise,
+            new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve())),
+          ])
+        yield { type: 'done' }
+      }
+      const { result } = setup(respond)
+      act(() => result.current.send('first'))
+      act(() => result.current.send('second', { attachments: [attachment] }))
+      expect(result.current.queue[0].attachments).toEqual([attachment])
+      act(() => result.current.editQueued(result.current.queue[0].id, 'edited'))
+      act(() => block.release())
+      await idle(result)
+      expect(calls[1]).toEqual({ prompt: 'edited', attachments: [attachment] })
+      const answerId = result.current.messages.at(-1)!.id
+      act(() => result.current.retry(answerId))
+      await idle(result)
+      expect(calls[2]).toEqual({ prompt: 'edited', attachments: [attachment] })
+    })
+
+    it('passes attachments to the active responder when steering', async () => {
+      const blocked = gate()
+      const steer = vi.fn().mockReturnValue(true)
+      const respond = Object.assign(
+        async function* () {
+          await blocked.promise
+          yield { type: 'done' as const }
+        },
+        { steer },
+      )
+      const { result } = setup(respond)
+      act(() => result.current.send('running'))
+      const file = new File(['x'], 'guide.txt')
+      const attachment = { name: file.name, file }
+      let accepted = false
+      act(() => {
+        accepted = result.current.steer!('guide', { attachments: [attachment] })
+      })
+      expect(accepted).toBe(true)
+      expect(steer).toHaveBeenCalledWith('guide', expect.any(AbortSignal), {
+        attachments: [attachment],
+      })
+      act(() => blocked.release())
+      await idle(result)
+    })
+
+    it('passes attachments through stop-and-send and chain planning', async () => {
+      const file = new File(['x'], 'notes.txt')
+      const attachment = { name: file.name, file }
+      const respond = vi.fn(async function* () {
+        yield { type: 'done' as const }
+      })
+      const { result } = setup(respond)
+      act(() => result.current.chain.add('planned', { attachments: [attachment] }))
+      expect(result.current.queue[0].attachments).toEqual([attachment])
+      act(() => result.current.chain.run())
+      await idle(result)
+      act(() => result.current.sendNow('urgent', { attachments: [attachment] }))
+      await idle(result)
+      expect(respond).toHaveBeenLastCalledWith('urgent', expect.any(AbortSignal), {
+        attachments: [attachment],
+      })
+    })
+
     it('times each phase on the turn’s trace and closes them all', async () => {
       const respond = scripted(() => ({
         events: [

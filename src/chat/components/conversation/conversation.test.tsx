@@ -450,6 +450,13 @@ describe('Conversation, loading a past conversation', () => {
 })
 
 describe('Conversation feedback', () => {
+  it('reports the local message id to the host when a vote changes', async () => {
+    const onVoteChange = vi.fn()
+    render(<Conversation {...props({ messages: [question, answer], onVoteChange })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Poor response' }))
+    expect(onVoteChange).toHaveBeenCalledWith(answer.id, 'down')
+  })
+
   it('sends each answer back with its own id and question', async () => {
     const onFeedback = vi.fn()
     const thread: Message[] = [

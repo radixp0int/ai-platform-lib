@@ -130,6 +130,11 @@ describe('ChatMessage, the row under an answer', () => {
 })
 
 describe('ChatMessage question', () => {
+  it('shows attachments from a saved message', () => {
+    render(<ChatMessage message={user({ attachments: [{ name: 'report.pdf', id: 'file-1' }] })} />)
+    expect(screen.getByText('report.pdf')).toBeInTheDocument()
+  })
+
   it('shows what was asked, with a way to copy it', () => {
     render(<ChatMessage message={user()} />)
     expect(screen.getByText('What renews soon?')).toBeInTheDocument()
@@ -872,6 +877,18 @@ describe('ChatMessage feedback', () => {
     expect(pressed('Poor response')).toBe('false')
     rerender(<ChatMessage message={{ ...rated, vote: 'up' }} onFeedback={() => {}} />)
     expect(pressed('Good response')).toBe('true')
+  })
+
+  it('does not carry a local vote to a different message', () => {
+    const { rerender } = render(<ChatMessage message={rated} />)
+    press('Good response')
+    rerender(
+      <ChatMessage
+        message={{ ...rated, id: 3, serverId: 'different', content: 'Another answer' }}
+      />,
+    )
+    expect(pressed('Good response')).toBe('false')
+    expect(pressed('Poor response')).toBe('false')
   })
 
   it('keeps what the reader pressed while the record says nothing new', () => {
