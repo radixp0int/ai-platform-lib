@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
+import { useFieldControl } from '../field'
 import type { SliderProps } from './types'
 
 type SliderStyle = CSSProperties & { '--slider-progress': string }
@@ -20,6 +21,11 @@ export function Slider({
   ref,
   ...rest
 }: SliderProps) {
+  const control = useFieldControl({
+    id,
+    'aria-describedby': rest['aria-describedby'],
+    'aria-invalid': rest['aria-invalid'],
+  })
   const minimum = Number(min)
   const maximum = Number(max)
   const initial = defaultValue ?? minimum
@@ -37,7 +43,9 @@ export function Slider({
     >
       <input
         {...rest}
-        id={id}
+        id={control.id}
+        aria-describedby={control['aria-describedby']}
+        aria-invalid={control['aria-invalid']}
         ref={ref}
         type="range"
         min={minimum}
@@ -55,7 +63,7 @@ export function Slider({
         }}
       />
       {showValue && (
-        <output htmlFor={id} aria-hidden="true" className="text-xs font-bold text-ink-soft">
+        <output htmlFor={control.id} aria-hidden="true" className="text-xs font-bold text-ink-soft">
           {formatValue(displayed)}
         </output>
       )}

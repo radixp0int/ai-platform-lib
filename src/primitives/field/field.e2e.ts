@@ -22,6 +22,44 @@ test.describe('Field', () => {
     await expect(input).toHaveAccessibleDescription(/Use a key beginning with sk-/)
   })
 
+  test('a counted field shows how much of its limit is used, and the browser holds the limit', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-field--character-count')
+    const code = page.getByRole('textbox', { name: 'Code name' })
+    await expect(page.getByText('5 / 8', { exact: true })).toBeVisible()
+    await code.fill('')
+    await code.pressSequentially('abcdefghij')
+    await expect(code).toHaveValue('abcdefgh')
+    await expect(page.getByText('8 / 8', { exact: true })).toBeVisible()
+    await expect(code).toHaveAccessibleDescription(/Letters and digits\./)
+  })
+
+  test('the figure goes with the notes, not between the field and them', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-field--character-count')
+    const note = await page.getByText('Shown on your profile.').boundingBox()
+    const figure = await page.getByText('29 / 80', { exact: true }).boundingBox()
+    // One line: the figure sits at the end of the notes' own row, centred on the same line.
+    const middle = (box: { y: number; height: number }) => box.y + box.height / 2
+    expect(Math.abs(middle(note!) - middle(figure!))).toBeLessThan(2)
+    expect(figure!.x).toBeGreaterThan(note!.x + note!.width)
+  })
+
+  test('the "i" explains the field on keyboard focus without joining its label', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-field--optional-and-info')
+    await expect(page.getByRole('textbox', { name: 'Temperature', exact: true })).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: /About temperature/ })).toBeFocused()
+    await expect(page.getByRole('tooltip')).toHaveText('Lower is steadier; higher is more varied.')
+  })
+
   test('a whole form can be walked with Tab, in order', async ({ story, page }) => {
     await story.open('primitives-field--form-composition')
     await page.getByRole('textbox', { name: 'Project name' }).focus()

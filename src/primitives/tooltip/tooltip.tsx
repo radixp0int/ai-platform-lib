@@ -29,11 +29,15 @@ export function Tooltip({
   placement = 'top',
   disabled = false,
   delay = 350,
+  tapToOpen = false,
 }: TooltipProps) {
   const id = useId()
   const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // How the last press arrived, and whether the bubble was already up: a press
+  // closes it, so a tap on the trigger of an open one has to read as "close".
+  const press = useRef({ type: '', wasOpen: false })
   const [open, setOpen] = useState(false)
   const layer = useOverlayLayer(anchor, 'tooltip')
 
@@ -108,6 +112,17 @@ export function Tooltip({
     return () => document.removeEventListener('keydown', onKey, true)
   }, [close, open])
 
+  // A phone gives a tap on the trigger no blur (Safari does not even focus a
+  // button), so a tap elsewhere is what closes a bubble the person opened.
+  useEffect(() => {
+    if (!open || !tapToOpen) return
+    const onPress = (event: PointerEvent) => {
+      if (!anchor?.contains(event.target as Node)) close()
+    }
+    document.addEventListener('pointerdown', onPress, true)
+    return () => document.removeEventListener('pointerdown', onPress, true)
+  }, [anchor, close, open, tapToOpen])
+
   useEffect(() => {
     if (disabled) close()
   }, [close, disabled])
@@ -127,7 +142,16 @@ export function Tooltip({
         openAfter(delay)
       }}
       onPointerLeave={close}
-      onPointerDown={close}
+      onPointerDown={(event) => {
+        press.current = { type: event.pointerType, wasOpen: open }
+        close()
+      }}
+      onClick={() => {
+        const { type, wasOpen } = press.current
+        if (tapToOpen && !disabled && !wasOpen && (type === 'touch' || type === 'pen')) {
+          setOpen(true)
+        }
+      }}
       onFocusCapture={(event) => {
         if (!(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible'))
           return

@@ -1,7 +1,31 @@
+import { useCharacterCount, useFieldControl } from '../field'
 import type { TextareaProps } from './types'
 
-export function Textarea({ className = '', rows = 4, ref, ...rest }: TextareaProps) {
-  return (
+/**
+ * A multi-line text field. Inside a `Field` it takes its `id`, its invalid
+ * state and its description from the field; with `showCount` the field draws
+ * the counter beside its notes, and on its own the textarea draws it below.
+ */
+export function Textarea({
+  className = '',
+  rows = 4,
+  showCount,
+  countLabel,
+  id,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  ref,
+  ...rest
+}: TextareaProps) {
+  const counting = useCharacterCount<HTMLTextAreaElement>({ ...rest, showCount, countLabel })
+  const control = useFieldControl({
+    id,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+    count: counting.count,
+  })
+
+  const textarea = (
     <textarea
       ref={ref}
       rows={rows}
@@ -16,6 +40,19 @@ export function Textarea({ className = '', rows = 4, ref, ...rest }: TextareaPro
         .filter(Boolean)
         .join(' ')}
       {...rest}
+      id={control.id}
+      aria-invalid={control['aria-invalid']}
+      aria-describedby={control['aria-describedby']}
+      onChange={counting.onChange}
     />
+  )
+
+  return control.counter ? (
+    <span className="flex min-w-0 flex-col gap-1">
+      {textarea}
+      {control.counter}
+    </span>
+  ) : (
+    textarea
   )
 }

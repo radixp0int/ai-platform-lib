@@ -7,7 +7,12 @@ export {
   FieldLegend,
   FieldSet,
 } from './field'
+export { useFieldControl } from './useFieldControl'
+export { useCharacterCount } from './useCharacterCount'
+export type { FieldControlInput } from './useFieldControl'
 export type {
+  CountLabel,
+  CountedProps,
   FieldDescriptionProps,
   FieldErrorProps,
   FieldGroupProps,

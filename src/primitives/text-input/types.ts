@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
+import type { CountedProps } from '../field'
 
 export type TextInputSize = 'sm' | 'md' | 'lg'
 
@@ -40,4 +41,7 @@ type TextInputValidationProps =
 type TextInputClearProps =
   { onClear?: undefined; clearLabel?: never } | { onClear: () => void; clearLabel: string }
 
-export type TextInputProps = TextInputBaseProps & TextInputClearProps & TextInputValidationProps
+export type TextInputProps = TextInputBaseProps &
+  TextInputClearProps &
+  TextInputValidationProps &
+  CountedProps

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useCharacterCount, useFieldControl } from '../field'
 import { CheckIcon, XIcon } from '../icons'
 import { IconButton } from '../icon-button'
 import type { TextInputProps, TextInputSize } from './types'
@@ -21,6 +22,10 @@ const boxes: Record<TextInputSize, string> = {
  * is borderless and transparent. That is what lets prefix, clear and suffix
  * sit inside the same outline without any of them being inside the input's own
  * padding box.
+ *
+ * Inside a `Field` it takes its `id`, its invalid state and its description
+ * from the field, and with `showCount` the field draws the counter beside its
+ * notes. On its own it draws the counter under itself.
  */
 export function TextInput({
   size = 'md',
@@ -33,20 +38,32 @@ export function TextInput({
   validationState,
   validationMessage,
   validationIcon,
+  showCount,
+  countLabel,
   className = '',
+  id,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   ref,
   ...rest
 }: TextInputProps) {
   const validationMessageId = useId()
+  const counting = useCharacterCount<HTMLInputElement>({ ...rest, showCount, countLabel })
+  const control = useFieldControl({
+    id,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+    count: counting.count,
+  })
   const hasValue = rest.value != null && String(rest.value).length > 0
-  const invalid = rest['aria-invalid'] === true || rest['aria-invalid'] === 'true'
+  const invalid = control['aria-invalid'] === true || control['aria-invalid'] === 'true'
   // Invalid wins if consumers briefly provide both states during async validation.
   const valid = validationState === 'valid' && !invalid
-  const describedBy = [rest['aria-describedby'], valid ? validationMessageId : undefined]
+  const describedBy = [control['aria-describedby'], valid ? validationMessageId : undefined]
     .filter(Boolean)
     .join(' ')
 
-  return (
+  const box = (
     <span
       className={[
         'inline-flex min-w-0 items-center rounded-control border bg-panel-solid transition',
@@ -74,7 +91,10 @@ export function TextInput({
         ref={ref}
         className="min-w-0 grow bg-transparent text-ink outline-none placeholder:text-ink-soft"
         {...rest}
+        id={control.id}
+        aria-invalid={control['aria-invalid']}
         aria-describedby={describedBy || undefined}
+        onChange={counting.onChange}
       />
       {onClear && hasValue && (
         <IconButton
@@ -103,5 +123,14 @@ export function TextInput({
         </span>
       )}
     </span>
+  )
+
+  return control.counter ? (
+    <span className="flex min-w-0 flex-col gap-1">
+      {box}
+      {control.counter}
+    </span>
+  ) : (
+    box
   )
 }
