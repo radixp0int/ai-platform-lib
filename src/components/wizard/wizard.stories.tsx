@@ -1,14 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useMemo } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { fn } from 'storybook/test'
+import { Button } from '../../primitives/button'
 import { DescriptionList } from '../../primitives/description-list'
 import { Field, FieldError, FieldLabel } from '../../primitives/field'
 import { TextInput } from '../../primitives/text-input'
 import { Toaster } from '../../primitives/toast'
 import { PageBand } from '../page-header'
 import { WizardFieldErrors } from './field-errors'
+import { ReviewSection, ReviewSections } from './review-section'
 import { Wizard } from './wizard'
-import type { WizardProps, WizardStep } from './types'
+import type { WizardHandle, WizardProps, WizardStep } from './types'
 import { workspaceSteps } from './workspace.example'
 import { checkWorkspace, emptyWorkspace, type WorkspaceDraft } from './workspace.model.example'
 
@@ -184,6 +186,96 @@ export const ClickableSteps: Story = {
 /** Any step can be picked from the start, for editing a record that is already complete. */
 export const AnyStepClickable: Story = {
   args: { stepNavigation: 'any', initialData: { name: 'Quarterly report', owner: 'Priya Raman' } },
+}
+
+/**
+ * An edit flow opens on the step a person came to change. `initialStep` starts there, with the steps
+ * before it done and, with `stepNavigation="visited"`, reachable. Back goes to Details, and the
+ * rest of the flow carries on as usual.
+ */
+export const StartsOnAStep: Story = {
+  args: {
+    initialStep: 'owner',
+    stepNavigation: 'visited',
+    initialData: { name: 'Quarterly report', owner: 'Priya Raman' },
+  },
+}
+
+/**
+ * Buttons outside the wizard move it with a `ref`. `goTo` returns whether it moved, and
+ * `onStepChange` tells the page which step is in view, for a link that opens it there again. The
+ * first two come back to Review with `returnTo`.
+ */
+export const JumpFromOutside: Story = {
+  // On the canvas, so the buttons plainly sit outside the wizard, not in its page band.
+  parameters: { page: false },
+  args: {
+    stepNavigation: 'visited',
+    initialData: { name: 'Quarterly report', owner: 'Priya Raman' },
+  },
+  render: (args) => <OutsideControls {...args} />,
+}
+
+function OutsideControls(args: StoryProps) {
+  const wizard = useRef<WizardHandle>(null)
+  const [step, setStep] = useState(args.initialStep ?? 'details')
+  const jump = (id: string, comeBack = false) =>
+    wizard.current?.goTo(id, comeBack ? { returnTo: 'review' } : undefined)
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" onClick={() => jump('details', true)}>
+          Edit details
+        </Button>
+        <Button size="sm" onClick={() => jump('owner', true)}>
+          Edit owner
+        </Button>
+        <Button size="sm" onClick={() => jump('review')}>
+          Go to review
+        </Button>
+        <p role="status" className="ml-2 text-ui-small text-ink-soft">
+          In view: {step}
+        </p>
+      </div>
+      <DraftWizard {...args} ref={wizard} onStepChange={setStep} />
+    </div>
+  )
+}
+
+/**
+ * Each section on Review has an Edit button that goes to its step with `returnTo: 'review'`. Next
+ * on that step reads "Back to Review" and returns there, so changing one answer is one trip, not a
+ * walk through every step after it. Going back or picking a step ends it.
+ */
+export const EditASection: Story = {
+  args: {
+    initialStep: 'review',
+    stepNavigation: 'visited',
+    initialData: { name: 'Quarterly report', owner: 'Priya Raman' },
+    steps: [
+      steps[0],
+      steps[1],
+      {
+        ...steps[2],
+        render: ({ data, goTo }) => (
+          <ReviewSections>
+            <ReviewSection
+              title="Details"
+              editLabel="Edit details"
+              onEdit={() => goTo('details', { returnTo: 'review' })}
+              rows={[['Name', data.name.trim() || 'Not entered']]}
+            />
+            <ReviewSection
+              title="Owner"
+              editLabel="Edit owner"
+              onEdit={() => goTo('owner', { returnTo: 'review' })}
+              rows={[['Owner', data.owner.trim() || 'Not entered']]}
+            />
+          </ReviewSections>
+        ),
+      },
+    ],
+  },
 }
 
 /** Save progress keeps the draft without validating it, so it can be picked up later. */

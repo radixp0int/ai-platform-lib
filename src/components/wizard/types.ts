@@ -1,16 +1,44 @@
-import type { ReactNode, SetStateAction } from 'react'
+import type { ReactNode, Ref, SetStateAction } from 'react'
 
 export type WizardStepContext<Data> = {
   data: Data
   /** Update the shared draft. Updates are ignored while validation or saving is in progress. */
   setData: (update: SetStateAction<Data>) => void
-  /** Jump to a visible step by id. Unknown and skipped ids are ignored. */
-  goTo: (stepId: string) => void
+  /**
+   * Jump to a visible step by id, from a button in a step or from outside the wizard (see
+   * `WizardHandle`). Says whether the wizard moved, or was already there: an unknown or skipped
+   * id, and a check or save in progress, leave it where it is and say `false`. A jump is not held
+   * by a field in the step it leaves that breaks its `pattern`; Next and the stepper are.
+   */
+  goTo: (stepId: string, options?: WizardGoToOptions) => boolean
   /**
    * The messages of the fields a failed check marked, keyed by the names the check gave
    * (see `WizardFieldErrors`). Empty until a check fails, and again as soon as the draft changes.
    */
   errors: Readonly<Record<string, string>>
+}
+
+export type WizardGoToOptions = {
+  /**
+   * The id of a later step to come back to. Next on the step jumped to goes there, not to the step
+   * after, and reads `returnLabel` ("Back to Review"), so editing one section and returning is one
+   * press. Ignored if that step is not further on. Going back, or picking a step, ends it.
+   */
+  returnTo?: string
+}
+
+/** What a page holds, with a `ref`, to move the wizard from outside it. */
+export type WizardHandle = {
+  /** The id of the step in view. */
+  readonly step: string
+  /** Same as `goTo` in a step: says whether the wizard moved. */
+  goTo: (stepId: string, options?: WizardGoToOptions) => boolean
+}
+
+/** Where the draft stands when Save progress keeps it, so it can be picked up on the same step. */
+export type WizardProgress = {
+  /** The id of the step in view. Pass it back as `initialStep` to resume there. */
+  step: string
 }
 
 /** A message a step shows above its fields. It informs and never blocks; a blocking one is `validate`. */
@@ -58,10 +86,10 @@ export type WizardStep<Data> = {
    * A `TextInput` or `Textarea` in the step with a `pattern` its value does not match holds the
    * step before this runs: the field marks itself (and a `Field` around it says what is wrong,
    * with the control's `title`) and takes focus, and this is not asked. The
-   * same holds Finish on the last step, and picking a later step, or `goTo`, from this one.
-   * Save progress and going back skip it, but a step left with a pattern broken is
-   * remembered: going on past it sends the person back, with its fields marked. A field that
-   * is not drawn is not asked, and one in a closed `<details>` opens it.
+   * same holds Finish on the last step, and picking a later step in the stepper from this one.
+   * Save progress, going back and a jump with `goTo` skip it, but a step left with a pattern
+   * broken is remembered: going on past it sends the person back, with its fields marked. A
+   * field that is not drawn is not asked, and one in a closed `<details>` opens it.
    */
   validate?: (data: Data, signal: AbortSignal) => void | Promise<void>
   render: (context: WizardStepContext<Data>) => ReactNode
@@ -97,6 +125,28 @@ export type WizardProps<Data, Result = void> = {
    * on: see the step's `validate`.
    */
   stepNavigation?: WizardStepNavigation
+  /**
+   * The id of the step to start on, such as the section a person came to edit. The steps before it
+   * count as passed: they read as done, and `stepNavigation="visited"` can go back to them. The
+   * draft is not checked for them; a step never shown has no fields to ask, so the final `validate`
+   * covers what they hold. An unknown id, or one the draft skips, starts on the first step. Read
+   * once: use a `ref` to move the wizard afterwards, or a new `key` to start again.
+   */
+  initialStep?: string
+  /**
+   * Moves the wizard from outside it. `ref.current.goTo('contact')` jumps to a step, as a button
+   * in a step can with `goTo`, and `ref.current.step` is the step in view. It is `null` while
+   * `loadData` is loading.
+   */
+  ref?: Ref<WizardHandle>
+  /**
+   * Called with the id of the step in view each time it changes, by Next, Back, the stepper,
+   * `goTo`, or a step going away under the person. Not called for the step it starts on. Keep the
+   * id in the page's address to open the wizard on it again with `initialStep`.
+   */
+  onStepChange?: (stepId: string) => void
+  /** The Next button's words on a step that returns to the one a jump came from. */
+  returnLabel?: (stepTitle: string) => string
   /** Shown beside the step on every step, such as who can see what is entered. */
   note?: ReactNode
   /** Throw or reject with an Error to show its message and prevent submission. */
@@ -109,7 +159,11 @@ export type WizardProps<Data, Result = void> = {
    * Adds a Save progress button that keeps the draft without validating it, so it
    * can be picked up later. A rejection shows its message and leaves the draft as it is.
    */
-  onSaveProgress?: (data: Data, signal: AbortSignal) => void | Promise<void>
+  onSaveProgress?: (
+    data: Data,
+    signal: AbortSignal,
+    progress: WizardProgress,
+  ) => void | Promise<void>
   /** Handles any failure. Overrides the default validation and save error toast. */
   onError?: (error: unknown, phase: WizardErrorPhase) => void
   onCancel?: () => void

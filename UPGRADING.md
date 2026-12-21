@@ -1145,7 +1145,28 @@ Also new, and nothing to change: `usePattern` returns a `message`,
 
 ## Since v1.31.0
 
-Nothing to change yet.
+- **The wizard can start on a step, be moved from outside, and tell the page where it
+  is.** `initialStep` opens it on a step, with the steps before it done and reachable. A
+  `ref` (a `WizardHandle`) has `goTo(id, options?)` and `step`. `onStepChange(id)` says
+  each change of step. `onSaveProgress` gets a third argument, `{ step }`. All are
+  optional, so nothing changes until you use them. See "Starting on a step, and moving it
+  from outside" in the wizard's README.
+- **`goTo` says whether it moved, and takes `{ returnTo }`.** It returned nothing and
+  now returns a boolean, which code that ignored the result is not affected by. With
+  `returnTo: 'review'`, Next on the step jumped to goes back to the review and reads
+  "Back to Review" (`returnLabel` sets the words). The workspace example's Edit buttons
+  use it now.
+- **A `goTo` is no longer held by a broken `pattern`.** In v1.31.0 a `goTo` from a step
+  with a field that broke its `pattern` stayed on the step with the red bar. Now it
+  moves, and the step it left is remembered: Next, the stepper and Finish send the person
+  back to it with its fields marked, as they do after going back. Next and a pick in the
+  stepper are still held by a broken `pattern` in the step in view. If you copied the
+  component, take `wizard.tsx`, `types.ts` and `index.ts` together.
+- **A step that goes away under the person no longer sends them to the first step.** When
+  the draft starts skipping the step in view, or the `steps` you pass drop it, the wizard
+  lands on the step that came after it, moves focus to its heading if focus was lost with
+  the step, and does not jump back when the step returns. Before, it showed the first step
+  and went back to the old one when it reappeared.
 
 ## Keeping this page current
 

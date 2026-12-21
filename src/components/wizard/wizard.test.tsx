@@ -1,12 +1,19 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ReactNode } from 'react'
+import { createRef, type ReactNode, type RefObject } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Field } from '../../primitives/field'
 import { TextInput } from '../../primitives/text-input'
 import { Textarea } from '../../primitives/textarea'
 import { PageBand } from '../page-header'
-import { Wizard, WizardFieldErrors, WizardFields, type WizardProps, type WizardStep } from './index'
+import {
+  Wizard,
+  WizardFieldErrors,
+  WizardFields,
+  type WizardHandle,
+  type WizardProps,
+  type WizardStep,
+} from './index'
 
 type Draft = { name: string }
 
@@ -269,7 +276,9 @@ describe('Wizard', () => {
 
     it('keeps the draft without validating it, and clears the note once the draft changes', async () => {
       const kept = deferred<void>()
-      const onSaveProgress = vi.fn((_data: Draft, _signal: AbortSignal) => kept.promise)
+      const onSaveProgress = vi.fn(
+        (_data: Draft, _signal: AbortSignal, _progress: { step: string }) => kept.promise,
+      )
       const validate = vi.fn()
       render(
         <Wizard
@@ -293,6 +302,8 @@ describe('Wizard', () => {
       expect(onSaveProgress).toHaveBeenCalledExactlyOnceWith(
         { name: 'Half done' },
         expect.any(AbortSignal),
+        // It is told where the person is, so the draft can be picked up on the same step.
+        { step: 'details' },
       )
       expect(validate).not.toHaveBeenCalled()
       expect(screen.getByRole('status')).toHaveTextContent('Progress saved')
@@ -938,7 +949,9 @@ describe('Wizard', () => {
 
       fireEvent.click(button('Save progress'))
       expect(await screen.findByText('Progress saved')).toBeVisible()
-      expect(onSaveProgress).toHaveBeenCalledWith({ ...start, code: 'AB' }, expect.anything())
+      expect(onSaveProgress).toHaveBeenCalledWith({ ...start, code: 'AB' }, expect.anything(), {
+        step: 'entry',
+      })
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
@@ -954,7 +967,7 @@ describe('Wizard', () => {
       expect(asked).not.toHaveBeenCalled()
     })
 
-    it('holds a step the page sends the person on to with `goTo`', async () => {
+    it('lets a jump from code go, and remembers the step it leaves, so Finish sends the person back', async () => {
       const skipAhead: WizardStep<Entry>[] = [
         {
           ...withPatterns()[0],
@@ -969,10 +982,19 @@ describe('Wizard', () => {
         },
         withPatterns()[1],
       ]
-      open({ code: 'AB' }, { steps: skipAhead })
+      const { onSubmit } = open({ code: 'AB' }, { steps: skipAhead })
       fireEvent.click(button('Skip ahead'))
-      expect(await screen.findByRole('alert')).toBeVisible()
-      expect(screen.queryByText('All set')).not.toBeInTheDocument()
+      expect(await screen.findByText('All set')).toBeVisible()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+      // The value that was left is not saved: Finish goes back to it, with the field marked.
+      fireEvent.click(button('Finish'))
+      expect(await screen.findByRole('heading', { name: 'Entry' })).toBeVisible()
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Fix what is marked below to continue.',
+      )
+      expect(field('Code')).toHaveAttribute('aria-invalid', 'true')
+      expect(onSubmit).not.toHaveBeenCalled()
     })
 
     it('forgets the stop when the person goes back to another step', async () => {
@@ -1225,6 +1247,453 @@ describe('Wizard', () => {
       )
       fireEvent.click(button('Next'))
       expect(await screen.findByRole('alert')).toBeVisible()
+    })
+  })
+
+  describe('starting on a step, and moving from outside', () => {
+    type Journey = { name: string; email: string; plan: string; skipContact: boolean }
+    const draft: Journey = {
+      name: 'Ada',
+      email: 'ada@example.com',
+      plan: 'pro',
+      skipContact: false,
+    }
+    /** What a step's own button was told by `goTo`. */
+    const said = vi.fn()
+    const checkAccount = vi.fn((data: Journey) => {
+      if (!data.name.trim()) throw new Error('Enter a name.')
+    })
+
+    /** Four steps: the account has a check, the contact a pattern, and the contact can skip itself. */
+    const journey = (): WizardStep<Journey>[] => [
+      {
+        id: 'account',
+        title: 'Account',
+        validate: checkAccount,
+        render: ({ data, setData }) => (
+          <TextInput
+            aria-label="Name"
+            value={data.name}
+            onChange={(event) => setData({ ...data, name: event.target.value })}
+          />
+        ),
+      },
+      {
+        id: 'contact',
+        title: 'Contact',
+        skip: (data) => data.skipContact,
+        render: ({ data, setData }) => (
+          <>
+            <TextInput
+              aria-label="Email"
+              pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+              value={data.email}
+              onChange={(event) => setData({ ...data, email: event.target.value })}
+            />
+            <label>
+              Skip contact
+              <input
+                type="checkbox"
+                checked={data.skipContact}
+                onChange={(event) => setData({ ...data, skipContact: event.target.checked })}
+              />
+            </label>
+          </>
+        ),
+      },
+      {
+        id: 'plan',
+        title: 'Plan',
+        render: ({ data, setData, goTo }) => (
+          <>
+            <TextInput
+              aria-label="Plan"
+              value={data.plan}
+              onChange={(event) => setData({ ...data, plan: event.target.value })}
+            />
+            <label>
+              Skip contact
+              <input
+                type="checkbox"
+                checked={data.skipContact}
+                onChange={(event) => setData({ ...data, skipContact: event.target.checked })}
+              />
+            </label>
+            <button type="button" onClick={() => said(goTo('review', { returnTo: 'nowhere' }))}>
+              Jump
+            </button>
+            <button type="button" onClick={() => said(goTo('nowhere'))}>
+              Jump nowhere
+            </button>
+          </>
+        ),
+      },
+      { id: 'review', title: 'Review', render: () => <p>Check it</p> },
+    ]
+    type Extra = Partial<
+      Pick<
+        WizardProps<Journey>,
+        'steps' | 'initialStep' | 'stepNavigation' | 'onStepChange' | 'returnLabel'
+      >
+    >
+    const handle = () => createRef<WizardHandle>()
+    const open = (data: Partial<Journey> = {}, props: Extra = {}, ref = handle()) => {
+      const onSubmit = vi.fn()
+      const view = render(
+        <Wizard
+          ref={ref}
+          steps={journey()}
+          initialData={{ ...draft, ...data }}
+          onSubmit={onSubmit}
+          onError={vi.fn()}
+          {...props}
+        />,
+      )
+      return { ref, onSubmit, ...view }
+    }
+    const heading = (name: string) => screen.findByRole('heading', { name })
+    const jump = (
+      ref: RefObject<WizardHandle | null>,
+      ...args: Parameters<WizardHandle['goTo']>
+    ) => {
+      let moved: boolean | undefined
+      act(() => {
+        moved = ref.current?.goTo(...args)
+      })
+      return moved
+    }
+
+    describe('starting on a step', () => {
+      it('starts there, with the steps before it done and reachable, and says nothing of the start', async () => {
+        const onStepChange = vi.fn()
+        open({}, { initialStep: 'plan', stepNavigation: 'visited', onStepChange })
+
+        expect(await heading('Plan')).toBeVisible()
+        expect(button('Back')).toBeVisible()
+        expect(button('Next')).toBeVisible()
+        // The ones before are passed, so they can be picked; the one after has not been in view.
+        expect(pick('Account')).toBeEnabled()
+        expect(pick('Contact')).toBeEnabled()
+        expect(
+          within(screen.getByRole('list', { name: 'Steps' })).queryByRole('button', {
+            name: /Review/,
+          }),
+        ).toBeNull()
+        expect(screen.getByRole('list', { name: 'Steps' })).toHaveTextContent('Account, completed')
+        expect(onStepChange).not.toHaveBeenCalled()
+      })
+
+      it.each([
+        ['an id that is not a step', { initialStep: 'nowhere' }, {}],
+        ['a step the draft skips', { initialStep: 'contact' }, { skipContact: true }],
+      ])('starts on the first step for %s', async (_name, props, data) => {
+        open(data, props)
+        expect(await heading('Account')).toBeVisible()
+        expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
+        // It is where it starts, not a step that was left, so nothing takes focus.
+        expect(screen.getByRole('heading', { name: 'Account' })).not.toHaveFocus()
+      })
+
+      it('goes back from the step it started on, and on to the end', async () => {
+        const { onSubmit } = open({}, { initialStep: 'review' })
+        expect(await heading('Review')).toBeVisible()
+        fireEvent.click(button('Back'))
+        expect(await heading('Plan')).toBeVisible()
+        fireEvent.click(button('Next'))
+        expect(await heading('Review')).toBeVisible()
+        fireEvent.click(button('Finish'))
+        await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith(draft, expect.anything()))
+      })
+
+      it('starts there once the draft has loaded', async () => {
+        const loaded = deferred<Journey>()
+        render(
+          <Wizard
+            steps={journey()}
+            loadData={() => loaded.promise}
+            initialStep="contact"
+            onSubmit={vi.fn()}
+          />,
+        )
+        expect(screen.getByText('Loading…')).toBeVisible()
+        await act(() => loaded.resolve(draft))
+        expect(await heading('Contact')).toBeVisible()
+      })
+    })
+
+    describe('moving it from outside', () => {
+      it('jumps to a step, and the handle names the step in view', async () => {
+        const { ref } = open()
+        expect(ref.current?.step).toBe('account')
+
+        expect(jump(ref, 'plan')).toBe(true)
+        expect(await heading('Plan')).toBeVisible()
+        expect(ref.current?.step).toBe('plan')
+        // Focus goes to the new step's heading, as it does for Next.
+        expect(screen.getByRole('heading', { name: 'Plan' })).toHaveFocus()
+      })
+
+      it('says it is there when the step is already in view, and does not move', async () => {
+        const { ref } = open()
+        expect(jump(ref, 'account')).toBe(true)
+        expect(await heading('Account')).toBeVisible()
+      })
+
+      it('says no for an unknown step, a step the draft skips, and while a check is running', async () => {
+        const slow = deferred<void>()
+        const steps = journey()
+        steps[0] = { ...steps[0], validate: () => slow.promise }
+        const { ref } = open({ skipContact: true }, { steps })
+
+        expect(jump(ref, 'nowhere')).toBe(false)
+        expect(jump(ref, 'contact')).toBe(false)
+        expect(screen.getByRole('heading', { name: 'Account' })).toBeVisible()
+
+        fireEvent.click(button('Next'))
+        await screen.findByRole('button', { name: 'Validating…' })
+        expect(jump(ref, 'review')).toBe(false)
+        await act(() => slow.resolve())
+        expect(await heading('Plan')).toBeVisible()
+      })
+
+      it('is not held by a pattern the step it leaves breaks, which Next then sends the person back to', async () => {
+        const { ref } = open({ email: 'not an email' }, { initialStep: 'contact' })
+        await heading('Contact')
+
+        // From outside, the person was not asking to go on, so they are let go.
+        expect(jump(ref, 'plan')).toBe(true)
+        expect(await heading('Plan')).toBeVisible()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+        // But the value is remembered: going on from here sends them back to mend it.
+        fireEvent.click(button('Next'))
+        expect(await heading('Contact')).toBeVisible()
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+          'Fix what is marked below to continue.',
+        )
+        expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
+      })
+
+      it('does not hold the stepper, which a person drives, any less', async () => {
+        open({ email: 'not an email' }, { initialStep: 'contact', stepNavigation: 'any' })
+        await heading('Contact')
+        fireEvent.click(pick('Review'))
+        expect(await screen.findByRole('alert')).toBeVisible()
+        expect(screen.getByRole('heading', { name: 'Contact' })).toBeVisible()
+      })
+    })
+
+    describe('telling the page where the person is', () => {
+      it('says each step the wizard changes to, however it got there', async () => {
+        const onStepChange = vi.fn()
+        const { ref } = open({}, { stepNavigation: 'any', onStepChange })
+
+        fireEvent.click(button('Next'))
+        await heading('Contact')
+        fireEvent.click(button('Back'))
+        await heading('Account')
+        fireEvent.click(pick('Plan'))
+        await heading('Plan')
+        jump(ref, 'review')
+        await heading('Review')
+
+        expect(onStepChange.mock.calls).toEqual([['contact'], ['account'], ['plan'], ['review']])
+      })
+
+      it('says nothing when a jump ends where it is', async () => {
+        const onStepChange = vi.fn()
+        const { ref } = open({}, { onStepChange })
+        jump(ref, 'account')
+        expect(onStepChange).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('when the step in view goes away', () => {
+      it('lands on the step that was next, and does not go back when the step returns', async () => {
+        const onStepChange = vi.fn()
+        open({}, { initialStep: 'contact', onStepChange })
+        await heading('Contact')
+
+        fireEvent.click(screen.getByLabelText('Skip contact'))
+        // Not the first step, as before: the one that came after it.
+        expect(await heading('Plan')).toBeVisible()
+        expect(screen.getByRole('heading', { name: 'Plan' })).toHaveFocus()
+        expect(onStepChange.mock.calls).toEqual([['plan']])
+
+        // The contact is back in the order, and the person stays where they are.
+        fireEvent.click(screen.getByLabelText('Skip contact'))
+        expect(screen.getByRole('heading', { name: 'Plan' })).toBeVisible()
+        expect(onStepChange).toHaveBeenCalledTimes(1)
+        fireEvent.click(button('Back'))
+        expect(await heading('Contact')).toBeVisible()
+      })
+
+      it('does not carry a way back over to the step it lands on', async () => {
+        const { ref } = open({}, { initialStep: 'review' })
+        await heading('Review')
+        jump(ref, 'contact', { returnTo: 'review' })
+        await heading('Contact')
+
+        fireEvent.click(screen.getByLabelText('Skip contact'))
+        expect(await heading('Plan')).toBeVisible()
+        // The way back was for the contact, which is gone: this is an ordinary step.
+        expect(button('Next')).toBeVisible()
+      })
+
+      it('lands on the step before when none is left after it', async () => {
+        const steps = journey()
+        steps[3] = { ...steps[3], skip: (data) => data.skipContact }
+        steps[2] = { ...steps[2], skip: (data) => data.skipContact }
+        const { rerender, ref } = open({}, { initialStep: 'plan', steps })
+        await heading('Plan')
+        rerender(
+          <Wizard ref={ref} steps={[steps[0], steps[1]]} initialData={draft} onSubmit={vi.fn()} />,
+        )
+        expect(await heading('Contact')).toBeVisible()
+      })
+
+      it('follows a change to the steps the page passes, and does not take focus from outside', async () => {
+        const { rerender, ref } = open({}, { initialStep: 'contact' })
+        await heading('Contact')
+        const outside = document.createElement('button')
+        document.body.append(outside)
+        outside.focus()
+
+        const fewer = journey().filter((item) => item.id === 'account' || item.id === 'review')
+        rerender(<Wizard ref={ref} steps={fewer} initialData={draft} onSubmit={vi.fn()} />)
+        // Contact and Plan are gone, so the next one that remains is the Review.
+        expect(await heading('Review')).toBeVisible()
+        expect(outside).toHaveFocus()
+
+        rerender(<Wizard ref={ref} steps={journey()} initialData={draft} onSubmit={vi.fn()} />)
+        expect(screen.getByRole('heading', { name: 'Review' })).toBeVisible()
+        outside.remove()
+      })
+    })
+
+    describe('coming back after a jump', () => {
+      it('goes back to the step it came from on Next, which says so', async () => {
+        const { ref } = open({}, { initialStep: 'review' })
+        await heading('Review')
+
+        jump(ref, 'contact', { returnTo: 'review' })
+        expect(await heading('Contact')).toBeVisible()
+        expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+        fireEvent.click(button('Back to Review'))
+        expect(await heading('Review')).toBeVisible()
+        // It is over: on the review the button is Finish again, and nothing is kept.
+        expect(button('Finish')).toBeVisible()
+      })
+
+      it("runs the step's own check first, and stays if it fails", async () => {
+        checkAccount.mockClear()
+        const { ref } = open({ name: '' }, { initialStep: 'review' })
+        await heading('Review')
+
+        jump(ref, 'account', { returnTo: 'review' })
+        await heading('Account')
+        fireEvent.click(button('Back to Review'))
+        expect(await screen.findByRole('alert')).toHaveTextContent('Enter a name.')
+        expect(screen.getByRole('heading', { name: 'Account' })).toBeVisible()
+        expect(checkAccount).toHaveBeenCalledTimes(1)
+
+        fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ada' } })
+        fireEvent.click(button('Back to Review'))
+        expect(await heading('Review')).toBeVisible()
+      })
+
+      it('uses the words the page gives for it', async () => {
+        const { ref } = open(
+          {},
+          { initialStep: 'review', returnLabel: (title) => `Done, to ${title.toLowerCase()}` },
+        )
+        await heading('Review')
+        jump(ref, 'plan', { returnTo: 'review' })
+        expect(await screen.findByRole('button', { name: 'Done, to review' })).toBeVisible()
+      })
+
+      it('ends when the person goes back, or picks a step, and Next is Next again', async () => {
+        const { ref } = open({}, { initialStep: 'review', stepNavigation: 'any' })
+        await heading('Review')
+        jump(ref, 'plan', { returnTo: 'review' })
+        await heading('Plan')
+
+        fireEvent.click(button('Back'))
+        await heading('Contact')
+        fireEvent.click(button('Next'))
+        expect(await heading('Plan')).toBeVisible()
+        // On the same step as before, but no longer coming back to the review.
+        expect(button('Next')).toBeVisible()
+      })
+
+      it('is ignored for a step that is not further on, or is not a step', async () => {
+        const { ref } = open({}, { initialStep: 'review' })
+        await heading('Review')
+
+        jump(ref, 'contact', { returnTo: 'account' })
+        expect(await heading('Contact')).toBeVisible()
+        expect(button('Next')).toBeVisible()
+
+        jump(ref, 'plan', { returnTo: 'nowhere' })
+        expect(await heading('Plan')).toBeVisible()
+        expect(button('Next')).toBeVisible()
+      })
+
+      it("is told by a step's own button whether it moved, and a way back that is not one is ignored", async () => {
+        said.mockClear()
+        open({}, { initialStep: 'plan' })
+        await heading('Plan')
+
+        fireEvent.click(button('Jump nowhere'))
+        expect(said).toHaveBeenLastCalledWith(false)
+        expect(screen.getByRole('heading', { name: 'Plan' })).toBeVisible()
+
+        fireEvent.click(button('Jump'))
+        expect(await heading('Review')).toBeVisible()
+        expect(said).toHaveBeenLastCalledWith(true)
+        expect(button('Finish')).toBeVisible()
+      })
+
+      it('ignores a way back to a step that is not further on, and to the step it is on', async () => {
+        const { ref } = open({}, { initialStep: 'review' })
+        await heading('Review')
+
+        // Earlier than the step jumped to: Next stays Next.
+        jump(ref, 'plan', { returnTo: 'account' })
+        await heading('Plan')
+        expect(button('Next')).toBeVisible()
+        expect(screen.queryByRole('button', { name: 'Back to Account' })).not.toBeInTheDocument()
+
+        // The step itself: there is nowhere further to come back to.
+        jump(ref, 'plan', { returnTo: 'plan' })
+        expect(button('Next')).toBeVisible()
+      })
+
+      it('is set on the step already in view as well', async () => {
+        const { ref } = open({}, { initialStep: 'plan' })
+        await heading('Plan')
+        expect(button('Next')).toBeVisible()
+
+        expect(jump(ref, 'plan', { returnTo: 'review' })).toBe(true)
+        expect(await screen.findByRole('button', { name: 'Back to Review' })).toBeVisible()
+      })
+
+      it('goes through a step that was left broken on the way, and still comes back', async () => {
+        const { ref } = open({ email: 'not an email' }, { initialStep: 'contact' })
+        await heading('Contact')
+        jump(ref, 'plan', { returnTo: 'review' })
+        await heading('Plan')
+
+        // The broken contact is in the way: the person is sent there, with the way back kept.
+        fireEvent.click(button('Back to Review'))
+        expect(await heading('Contact')).toBeVisible()
+        expect(await screen.findByRole('alert')).toBeVisible()
+        expect(button('Back to Review')).toBeVisible()
+
+        fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ada@example.com' } })
+        fireEvent.click(button('Back to Review'))
+        expect(await heading('Review')).toBeVisible()
+      })
     })
   })
 
