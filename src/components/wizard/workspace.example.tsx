@@ -219,7 +219,7 @@ export function workspaceSteps(): WizardStep<WorkspaceDraft>[] {
             <ReviewSection
               title="Workspace"
               editLabel="Edit workspace"
-              onEdit={() => goTo('basics')}
+              onEdit={() => goTo('basics', { returnTo: 'review' })}
               rows={[
                 ['Name', data.name.trim() || 'Not entered'],
                 ['Code name', data.code || 'Not entered'],
@@ -229,7 +229,7 @@ export function workspaceSteps(): WizardStep<WorkspaceDraft>[] {
             <ReviewSection
               title={`Data connectors (${data.connectors.length})`}
               editLabel="Edit data connectors"
-              onEdit={() => goTo('connectors')}
+              onEdit={() => goTo('connectors', { returnTo: 'review' })}
             >
               {data.connectors.length === 0 ? (
                 <p className="text-ui text-ink-soft">None added.</p>
@@ -260,7 +260,7 @@ export function workspaceSteps(): WizardStep<WorkspaceDraft>[] {
             <ReviewSection
               title={`Templates (${chosen.length})`}
               editLabel="Edit templates"
-              onEdit={() => goTo('templates')}
+              onEdit={() => goTo('templates', { returnTo: 'review' })}
             >
               {chosen.length === 0 ? (
                 <p className="text-ui text-ink-soft">None chosen.</p>

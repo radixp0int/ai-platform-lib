@@ -158,7 +158,8 @@ it has a draft, and offers a retry if loading fails. Use a different React
 `key` to start a fresh flow when switching records. If your app already loaded
 the record, you can pass it as `initialData`.
 
-`goTo(id)` jumps directly to a visible step. Set `skip: (draft) => ...` on a step
+`goTo(id)` jumps directly to a visible step (see "Starting on a step, and moving it
+from outside" for jumping from a page, and for coming back). Set `skip: (draft) => ...` on a step
 to omit it from the stepper and from both Next and Back. Draft values survive
 navigation, including values from skipped steps, so omit any irrelevant values
 from the save payload. Step bodies render inside a form; custom navigation
@@ -257,6 +258,63 @@ Picking a step does not run a step's `validate`; the whole draft is validated wh
 is submitted. A `pattern` is held differently: going back is free, but going on is not
 (see "When something is missing" below).
 
+## Starting on a step, and moving it from outside
+
+An edit flow rarely starts at the beginning. Three props let a page choose where the
+wizard opens, move it afterwards, and know where it is.
+
+```tsx
+const wizard = useRef<WizardHandle>(null)
+
+// Opens on the contact step, with the steps before it done and, with
+// `stepNavigation="visited"`, reachable. The draft is the record being edited.
+<Wizard
+  ref={wizard}
+  steps={steps}
+  initialData={record}
+  initialStep="contact"
+  stepNavigation="visited"
+  onStepChange={(id) => setSearchParams({ step: id })}
+  onSubmit={save}
+/>
+
+// From a button outside it: go to a step, and come back to the review after.
+wizard.current?.goTo('billing', { returnTo: 'review' })
+```
+
+- `initialStep` starts on that step. An id that is not a step, or that the draft skips,
+  starts on the first. It is read once: use a new `key` to start again, or the handle to
+  move it. The steps before it count as passed, so they read as done and can be picked
+  when `stepNavigation` allows, and Back goes to them.
+- `ref` gives a `WizardHandle`: `goTo(id, options?)` and `step`, the id in view. It
+  returns `true` when the wizard moved or was already there, and `false` for an id that
+  is not a step, a step the draft skips, or while a check or save is running, so the page
+  can tell. The handle is `null` while `loadData` is loading; pass `initialStep` for a
+  link that should open on a step. `goTo` in a step's context is the same function.
+- `onStepChange(id)` is called each time the step in view changes, however it got there,
+  and not for the step it starts on. Put the id in the page's address to open the wizard
+  there again with `initialStep`. `onSaveProgress` is told the step as well, as its third
+  argument (`{ step }`), so a saved draft can be picked up on the step it was left on.
+- `goTo(id, { returnTo: 'review' })` makes Next on the step jumped to go to `returnTo`,
+  not to the step after, and read "Back to Review" (the words are `returnLabel`, which
+  is given the step's title). That is how an Edit button on a Review returns in one
+  press. The step's own `validate` still runs first. Going back or picking a step
+  ends it, and a `returnTo` that is not a step further on is ignored. `ReviewSection`'s
+  Edit is a good place: `onEdit={() => goTo('billing', { returnTo: 'review' })}`.
+
+A jump from code is the developer's call, so it is not held by `stepNavigation`, and it is
+not held by a field in the step it leaves that breaks its `pattern`. That step is
+remembered, though: Next, the stepper and Finish send the person back to it, so a bad
+value cannot be carried to the end by jumping. What a jump bypasses is the steps' own
+`validate`, which only runs on Next. The final `validate` is the net for those: check the
+whole draft there, so a flow that starts in the middle is as safe as one that starts at the
+front.
+
+If the step in view goes away under the person, because the draft now skips it or the
+`steps` you pass changed, the wizard lands on the step that came after it (or the one
+before, if none is left) and tells `onStepChange`. It does not return to the first step,
+or jump back when the step does.
+
 ## Save progress
 
 Pass `onSaveProgress(draft, signal)` to add a Save progress button. It keeps the
@@ -301,13 +359,14 @@ name.' })` instead. The keys are names you choose, and the step reads the messag
   fields are marked, and each one in a `Field` says what is wrong with it: its `title`,
   written as the message, or a plain default. The bar above the fields says what to do.
   A field's own words from the step, through `Field`'s `error`, take the place of the
-  pattern's. Save progress and going back skip the check.
+  pattern's. Save progress, going back and a jump from code skip the check.
 - A step left with a broken `pattern` is remembered, because its field is gone once the
-  step is. Going on past it, with Next, a pick in the stepper or `goTo`, sends the person
+  step is. Going on past it, with Next, a pick in the stepper or Finish, sends the person
   back to the first such step and marks its fields, so a bad value cannot be carried to
-  Finish by going back and picking a later step. Going on from the step in view is held
-  the same way, whoever asks. A step that was never in view has no field to ask, so a
-  value that was already wrong when the draft loaded is for the final `validate`.
+  Finish by going back and picking a later step. Next and a pick in the stepper are held
+  by a field in the step in view too; a jump from code is not, and only remembers the
+  step it leaves. A step that was never in view has no field to ask, so a value that was
+  already wrong when the draft loaded is for the final `validate`.
 - A field that is not drawn (`hidden`, `display: none`) is not asked, because nothing could
   be marked and the person could not fix it. A field in a closed `<details>` is asked: the
   section opens, the field is marked and takes focus.
@@ -346,7 +405,8 @@ focus. Save progress shows the same spinner while it keeps the draft.
 ## The Review step
 
 `ReviewSections` and `ReviewSection` lay out a Review: one bordered card with a
-section per step and an Edit button that calls `goTo` for that step. Give a
+section per step and an Edit button that calls `goTo` for that step, with
+`returnTo` to come back to the Review in one press. Give a
 section `rows` (label and value pairs) or any children, such as a list of
 connectors where each opens to its configuration. Show a configuration without
 its secrets; the example masks any key named like a token, secret, password or key.
