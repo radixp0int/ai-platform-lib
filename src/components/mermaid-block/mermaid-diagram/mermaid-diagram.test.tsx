@@ -42,6 +42,19 @@ describe('MermaidDiagram', () => {
     expect(marker.id).toMatch(/^mermaid-/)
   })
 
+  it('keeps class members in the code font and the rest in the brand font', async () => {
+    const actual = await vi.importActual<typeof import('beautiful-mermaid')>('beautiful-mermaid')
+    vi.mocked(renderMermaidSVG).mockImplementation(actual.renderMermaidSVG)
+    const { container } = render(
+      <MermaidDiagram code={'classDiagram\nclass Run {\n  +String id\n  +start()\n}'} />,
+    )
+    const svg = container.querySelector('[role=img] svg')!
+    const css = svg.querySelector('style')!.textContent
+    expect(svg.querySelector('.mono')).not.toBeNull()
+    expect(css).toMatch(/\.mono\s*\{\s*font-family:\s*var\(--font-mono/)
+    expect(css).toMatch(/text\s*\{\s*font-family:\s*var\(--font-brand\)/)
+  })
+
   it('sanitizes untrusted SVG, toggles source and copies the original source', async () => {
     vi.mocked(renderMermaidSVG).mockReturnValue(
       '<svg><script>alert(1)</script><a href="javascript:alert(1)"><rect fill="url(j a v a s c r i p t:alert(1))" onclick="alert(1)" /></a><text>Safe diagram</text></svg>',
