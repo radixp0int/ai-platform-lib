@@ -68,4 +68,24 @@ test.describe('Field', () => {
     await page.keyboard.press('Tab')
     await expect(page.getByRole('combobox', { name: 'Region' })).toBeFocused()
   })
+
+  test('a control that breaks its pattern is marked once left, and the field still describes it', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-field--pattern')
+    const code = page.getByLabel('Region code')
+    const tags = page.getByLabel('Tags')
+    const contact = page.getByLabel('Contact')
+    // The story's play step has visited each control and left it.
+    await expect(code).toHaveAttribute('aria-invalid', 'true')
+    await expect(tags).toHaveAttribute('aria-invalid', 'true')
+    await expect(contact).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(code).toHaveAccessibleDescription('Three capital letters, such as USA.')
+
+    await code.fill('USA')
+    await tags.fill('one two')
+    await expect(code).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(tags).not.toHaveAttribute('aria-invalid', 'true')
+  })
 })

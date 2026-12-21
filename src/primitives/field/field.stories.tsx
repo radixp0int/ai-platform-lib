@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { Button } from '../button'
 import { RadioGroup, RadioGroupItem } from '../radio-group'
 import { Select } from '../select'
@@ -94,6 +95,53 @@ export const CharacterCount: Story = {
         </Field>
       </FieldGroup>
     )
+  },
+}
+
+/**
+ * `pattern` on a `TextInput` or `Textarea` is a regular expression the whole value must match. A
+ * value that does not match marks the control once the person has left it, and a `Wizard` will
+ * not move on from a step while it is unmet. A native textarea ignores `pattern`; this one does
+ * not. The mark carries no words, so the description is where the format is said.
+ */
+export const Pattern: Story = {
+  render: () => (
+    <FieldGroup className="max-w-sm">
+      <Field label="Region code" description="Three capital letters, such as USA.">
+        <TextInput
+          defaultValue="us"
+          pattern="[A-Z]{3}"
+          title="Three capital letters"
+          className="font-mono"
+        />
+      </Field>
+      <Field label="Tags" description="Lower-case words, one space apart.">
+        <Textarea
+          rows={2}
+          defaultValue="Not lower case"
+          pattern="[a-z]+( [a-z]+)*"
+          title="Lower-case words with single spaces"
+        />
+      </Field>
+      <Field label="Contact" description="A work email address.">
+        <TextInput
+          defaultValue="priya@example.com"
+          pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+          title="An email address"
+        />
+      </Field>
+    </FieldGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // Visit each control and leave it, as a person filling in the form would.
+    await userEvent.click(canvas.getByLabelText('Region code'))
+    await userEvent.tab()
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(canvas.getByLabelText('Region code')).toHaveAttribute('aria-invalid', 'true')
+    await expect(canvas.getByLabelText('Tags')).toHaveAttribute('aria-invalid', 'true')
+    await expect(canvas.getByLabelText('Contact')).not.toHaveAttribute('aria-invalid', 'true')
   },
 }
 
