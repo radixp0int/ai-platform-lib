@@ -45,8 +45,9 @@ export default defineConfig({
         'src/**/*.e2e.ts',
         'src/**/*.test.{ts,tsx}',
         'src/**/*.d.ts',
-        // Story-only parents that show how a component is used; not shipped code.
-        'src/**/*.example.tsx',
+        // Story-only parents that show how a component is used, and the data and
+        // checks behind them; not shipped code.
+        'src/**/*.example.{ts,tsx}',
         // Sample data for stories and the demo.
         'src/**/fixtures/**',
         'src/**/*.fixtures.{ts,tsx}',

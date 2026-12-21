@@ -35,6 +35,12 @@ export const Default: Story = {}
 
 export const Dark: Story = { globals: { mode: 'dark' } }
 
+/** Start with a blank draft. Document sources skip the connection step. */
+export const CreateSource: Story = { args: { initialPath: `${path}/new` } }
+
+/** Load an existing API source into the wizard, then review and save changes. */
+export const EditSource: Story = { args: { initialPath: `${path}/edit/src_01` } }
+
 /** The strip of figures under the title: documents, sources syncing, added this week, last sync. */
 export const DetailsOpen: Story = {
   args: { renderSpace: withPage({ defaultDetailsOpen: true }) },

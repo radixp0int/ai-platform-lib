@@ -27,18 +27,18 @@ test.describe('Recipes/Ingestion, the band', () => {
     await expect(strip).toContainText('1 failing: Pricing sheets API')
   })
 
-  test('has the three page actions, Upload documents opening the wizard', async ({
+  test('opens the wizard with the source type selected by the page action', async ({
     story,
     page,
   }) => {
     await story.open(id('default'))
     await expect(page.getByRole('button', { name: 'Schedule a sync' })).toBeVisible()
     await page.getByRole('button', { name: 'Connect an API' }).click()
-    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
-      'Connect an API would open here',
-    )
+    await expect(page.getByRole('radio', { name: /Connect an API/ })).toBeChecked()
+    await page.getByRole('button', { name: 'Close and discard this source' }).click()
     await page.getByRole('button', { name: 'Upload documents' }).click()
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Add a source')
+    await expect(page.getByRole('radio', { name: /Upload documents/ })).toBeChecked()
   })
 
   test('Details open starts with the strip showing', async ({ story, page }) => {
@@ -125,11 +125,10 @@ test.describe('Recipes/Ingestion, the grid', () => {
       'Sync started for Pricing sheets API',
     )
     await expect(row(page, 'Pricing sheets API')).toContainText('Syncing')
-    await page.getByRole('button', { name: 'Edit Vendor contracts' }).click()
-    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
-      'Editing Vendor contracts would open here',
-    )
     await expect(page.getByRole('button', { name: 'More for Vendor contracts' })).toBeVisible()
+    await page.getByRole('button', { name: 'Edit Vendor contracts' }).click()
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Edit source')
+    await expect(page.getByRole('textbox', { name: 'Source name' })).toHaveValue('Vendor contracts')
   })
 
   test('Export offers CSV and JSON', async ({ story, page }) => {
@@ -152,5 +151,80 @@ test.describe('Recipes/Ingestion, the grid', () => {
       await expect(bodyRows(page)).toHaveCount(8)
       expect(await findCutOff(page)).toEqual([])
     }
+  })
+})
+
+test.describe('Recipes/Ingestion, the source wizard', () => {
+  test('skips connection for documents, allows review edits, and keeps the draft after a failed save', async ({
+    story,
+    page,
+  }) => {
+    await story.open(id('create-source'))
+    const heading = (name: string) => page.getByRole('heading', { level: 2, name })
+    const name = page.getByRole('textbox', { name: 'Source name' })
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    const notified = (message: string) =>
+      page.locator('[data-sonner-toast] [data-title]').getByText(message)
+
+    await expect(page.getByRole('list', { name: 'Steps' })).not.toContainText('Connect')
+    await button('Next').click()
+    await expect(heading('Schedule')).toBeFocused()
+    await button('Next').click()
+    await button('Add source').click()
+    await expect(notified('Enter a source name before saving.')).toBeVisible()
+    await expect(heading('Review')).toBeVisible()
+
+    await button('Edit source').click()
+    await expect(heading('Source')).toBeFocused()
+    await name.fill('Release notes')
+    await button('Next').click()
+    await button('Next').click()
+    await button('Edit schedule').click()
+    await expect(heading('Schedule')).toBeFocused()
+    await page.getByRole('combobox', { name: 'Sync frequency' }).click()
+    await page.getByRole('option', { name: 'Daily' }).click()
+    await button('Next').click()
+    await expect(page.locator('form')).toContainText('Daily')
+    await button('Add source').click()
+    await expect(button('Saving…')).toBeDisabled()
+    await expect(
+      notified('A source with that name already exists. Choose another name.'),
+    ).toBeVisible()
+    await expect(heading('Review')).toBeVisible()
+    await expect(page.locator('form')).toContainText('Release notes')
+
+    await button('Edit source').click()
+    await expect(name).toHaveValue('Release notes')
+    await name.fill('A new document source')
+    await button('Next').click()
+    await button('Next').click()
+    await expect(page.locator('form')).toContainText('Daily')
+    await button('Add source').click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Ingestion' })).toBeVisible()
+    await expect(notified('Source added')).toBeVisible()
+    await expect(page.getByText('15 connected, 1 failing')).toBeVisible()
+  })
+
+  test('loads an existing source and saves edits in place', async ({ story, page }) => {
+    await story.open(id('edit-source'))
+    const name = page.getByRole('textbox', { name: 'Source name' })
+    await expect(name).toHaveValue('Pricing sheets API')
+    await name.fill('Updated pricing sheets')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Connect', exact: true })).toBeVisible()
+    await page
+      .getByRole('textbox', { name: 'API URL (optional)' })
+      .fill('https://example.com/prices')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+
+    await expect(row(page, 'Updated pricing sheets')).toBeVisible()
+    await expect(row(page, 'Pricing sheets API')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Edit Updated pricing sheets' }).click()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByRole('textbox', { name: 'API URL (optional)' })).toHaveValue(
+      'https://example.com/prices',
+    )
   })
 })

@@ -141,6 +141,11 @@
      The band is navy in light and a dark panel in dark, so one light amber
      reads on both; it is not used on the page itself. */
   --on-brand-attention: oklch(82% 0.12 65);
+  /* A finished step and a failed one, set on the same band (the wizard's steps).
+     Like attention, one light value each reads on the navy band and the dark panel;
+     the page's own --success and --danger are too deep to show on it. */
+  --on-brand-success: oklch(80% 0.17 150);
+  --on-brand-danger: oklch(74% 0.16 22);
   /* The composer's send/stop button, and only that control. It defaults to the
      brand fill — light mode has no reason to differ — but it is its own token
      so a dark theme can make that one button warm without dragging every other

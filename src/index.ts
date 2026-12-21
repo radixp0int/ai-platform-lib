@@ -110,6 +110,7 @@ export * from './components/source-figure'
 export * from './components/status-screen'
 export * from './components/tenant-switcher'
 export * from './components/top-bar'
+export * from './components/wizard'
 
 // Hooks
 export * from './hooks/useAutoGrowTextarea'

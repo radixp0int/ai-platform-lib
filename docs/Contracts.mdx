@@ -347,7 +347,10 @@ page whose panel depends on its own state adds to it with `InSideMenu`, inside a
 button at the end of the panel's heading.
 
 `PageBand` is the title band at the top of a page: trail, title, actions, facts,
-a Details strip, and a body that lifts over its lower edge. `PageHeader`,
+a Details strip, a place at its foot where a `Wizard` inside it draws its steps,
+and a body that lifts over its lower edge. `width="compact"` narrows the title, the
+steps and the body together to about 900px, for a short form or flow; it stays
+compact under the Wide content width. `PageHeader`,
 `RecordList`, `DescriptionList`, and `StatTile` (without a `size`) keep an open
 layout through explicit class props; a `StatTile` with a `size` is a card.
 `Footer` is the foot of a page: the small print with its rights line, three or

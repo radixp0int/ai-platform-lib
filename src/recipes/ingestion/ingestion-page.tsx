@@ -101,13 +101,18 @@ const COLUMNS: Column<Source>[] = [
     sortKey: 'synced',
     sortType: 'date',
     width: '128px',
-    cell: (s) => <span className="whitespace-nowrap text-ink-soft">{shortDate(s.synced)}</span>,
+    cell: (s) => (
+      <span className="whitespace-nowrap text-ink-soft">
+        {s.synced ? shortDate(s.synced) : '—'}
+      </span>
+    ),
   },
 ]
 
 export type IngestionPageProps = {
-  /** The tenant's sources. Pass `[]` for a tenant that has connected nothing yet. */
+  /** The starting sources when uncontrolled, or the current sources with onSourcesChange. */
   sources?: Source[]
+  onSourcesChange?: (update: (sources: Source[]) => Source[]) => void
   /** Whether the band's Details strip starts open. */
   defaultDetailsOpen?: boolean
   /** A search the grid starts with, as if typed and entered. */
@@ -115,11 +120,12 @@ export type IngestionPageProps = {
 }
 
 /**
- * The Ingestion page. Inside the app shell, Upload documents opens the Add a
- * source wizard; on its own, it and the other actions say what would open.
+ * The Ingestion page. The shell connects its create and edit actions to the
+ * source wizard; on its own, the actions say what would open.
  */
 export function IngestionPage({
   sources: initial = SOURCES,
+  onSourcesChange,
   defaultDetailsOpen = false,
   initialQuery,
 }: IngestionPageProps) {
@@ -127,7 +133,9 @@ export function IngestionPage({
   const say = (message: string) => {
     toast(message, { id: 'page-feedback' })
   }
-  const [sources, setSources] = useState(initial)
+  const [localSources, setLocalSources] = useState(initial)
+  const sources = onSourcesChange ? initial : localSources
+  const setSources = onSourcesChange ?? setLocalSources
   const [terms, setTerms] = useState<FilterTerm[]>(
     initialQuery ? [{ id: 'search:initial', field: null, value: initialQuery }] : [],
   )
@@ -187,7 +195,7 @@ export function IngestionPage({
     },
     {
       label: 'Last sync',
-      value: latest ? shortDate(latest.synced) : '—',
+      value: latest?.synced ? shortDate(latest.synced) : '—',
       note: latest ? latest.name : 'Nothing has run',
     },
   ]
@@ -197,6 +205,10 @@ export function IngestionPage({
     platform
       ? platform.go(`${platform.base}/ingestion/new`)
       : say('Upload documents would open here')
+  const connect = () =>
+    platform
+      ? platform.go(`${platform.base}/ingestion/new/api`)
+      : say('Connect an API would open here')
   const setStatus = (ids: string[], status: SourceStatus) =>
     setSources((all) => all.map((s) => (ids.includes(s.id) ? { ...s, status } : s)))
   const syncNow = (ids: string[]) => {
@@ -266,7 +278,7 @@ export function IngestionPage({
           <Button variant="inverse" onClick={() => say('Schedule a sync would open here')}>
             Schedule a sync
           </Button>
-          <Button variant="inverse" onClick={() => say('Connect an API would open here')}>
+          <Button variant="inverse" onClick={connect}>
             Connect an API
           </Button>
           <Button
@@ -348,7 +360,11 @@ export function IngestionPage({
                 shape="rounded"
                 aria-label={`Edit ${s.name}`}
                 title="Edit"
-                onClick={() => say(`Editing ${s.name} would open here`)}
+                onClick={() =>
+                  platform
+                    ? platform.go(`${platform.base}/ingestion/edit/${s.id}`)
+                    : say(`Editing ${s.name} would open here`)
+                }
               >
                 <PencilIcon width={14} height={14} />
               </IconButton>
@@ -392,7 +408,7 @@ export function IngestionPage({
           }}
         />
       </GridCard>
-      <Toaster duration={3200} />
+      {!platform && <Toaster duration={3200} />}
     </PageBand>
   )
 }

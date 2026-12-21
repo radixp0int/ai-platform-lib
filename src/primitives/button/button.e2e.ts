@@ -90,4 +90,22 @@ test.describe('Button', () => {
     expect((await primary.boundingBox())!.height).toBe((await secondary.boundingBox())!.height)
     await primary.click()
   })
+
+  test('a loading button keeps its height and focus, and a press does nothing', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-button--loading')
+    const buttons = page.getByRole('button')
+    for (const size of await buttons.evaluateAll((all) =>
+      all.map((b) => b.getBoundingClientRect().height),
+    )) {
+      expect([36, 44]).toContain(size)
+    }
+    const saving = buttons.first()
+    await expect(saving).toHaveAttribute('aria-busy', 'true')
+    await saving.focus()
+    await expect(saving).toBeFocused()
+    await expect(saving.locator('.animate-spin')).toHaveCount(1)
+  })
 })

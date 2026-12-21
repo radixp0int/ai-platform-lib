@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react'
+import { use } from 'react'
+import { createPortal } from 'react-dom'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { PageBandSteps } from './band-steps'
 import { PageBand } from './page-band'
 
 const stats = [
@@ -110,6 +113,23 @@ describe('PageBand', () => {
     expect(screen.getByRole('region', { name: 'All tenants' })).toBeInTheDocument()
   })
 
+  it('narrows the title and the body together with width="compact"', () => {
+    const page = (width?: 'full' | 'compact') => (
+      <PageBand title="Add record" width={width}>
+        <section aria-label="Body" />
+      </PageBand>
+    )
+    const { container, rerender } = render(page())
+    // The header's column and the body's column share one width.
+    expect(container.querySelectorAll('[class*="max-w-[1180px]"]')).toHaveLength(2)
+    expect(container.querySelectorAll('.max-w-4xl')).toHaveLength(0)
+    rerender(page('compact'))
+    expect(container.querySelectorAll('.max-w-4xl')).toHaveLength(2)
+    expect(container.querySelectorAll('[class*="max-w-[1180px]"]')).toHaveLength(0)
+    // A compact page stays compact when the content width is Wide.
+    expect(container.querySelector('.max-w-4xl')?.className).not.toContain('wide:')
+  })
+
   it('draws a footer row in the band only when given one', () => {
     const { container, rerender } = render(<PageBand title="Insights" />)
     expect(container.querySelector('[data-page-band-footer]')).toBeNull()
@@ -157,5 +177,26 @@ describe('PageBand glass', () => {
     expect(
       (corner.container.firstElementChild as HTMLElement).style.getPropertyValue('--glass-x'),
     ).toBe('')
+  })
+})
+
+describe('PageBand steps place', () => {
+  function Flow() {
+    const place = use(PageBandSteps)
+    return place ? createPortal(<p>Steps go here</p>, place) : null
+  }
+
+  it('gives a flow inside it a place in the band to draw its steps', () => {
+    const { container } = render(
+      <PageBand title="Add source">
+        <Flow />
+      </PageBand>,
+    )
+    expect(container.querySelector('header')).toContainElement(screen.getByText('Steps go here'))
+  })
+
+  it('takes no room when nothing draws there', () => {
+    const { container } = render(<PageBand title="Add source" />)
+    expect(container.querySelector('[data-page-band-steps]')).toBeEmptyDOMElement()
   })
 })

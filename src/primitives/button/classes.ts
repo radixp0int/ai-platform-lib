@@ -76,7 +76,7 @@ export function buttonClass({
   return [
     'inline-flex shrink-0 items-center justify-center rounded-control font-bold whitespace-nowrap transition',
     frame ? 'relative' : '',
-    'disabled:pointer-events-none disabled:opacity-40',
+    'disabled:pointer-events-none disabled:opacity-40 data-loading:pointer-events-none',
     sizes[size],
     variants[variant],
     block ? 'w-full' : '',

@@ -37,7 +37,9 @@ import { Breadcrumbs } from '../../primitives/breadcrumbs'
 import { SideMenuIcon, SlidersIcon, WorkflowIcon, XIcon } from '../../primitives/icons'
 import type { NavigateHandler } from '../../primitives/link'
 import { ThemeToggle } from '../../primitives/theme-toggle'
+import { Toaster } from '../../primitives/toast'
 import { IngestionPage } from '../ingestion'
+import { SOURCES, type Source } from '../ingestion/ingestion.fixtures'
 import { DemoFeaturesProvider, useDemoFeatureState } from '../settings/settings-state'
 import {
   DemoSettingsDialog,
@@ -64,7 +66,7 @@ const RAIL = ['home', 'chat', 'workflows', 'tasks']
 /** A run on its canvas. It has a run panel of its own beside the rail, so the app's panel starts folded. */
 const RUN_PAGE = /\/workflows\/[^/]+\/runs\//
 /** A wizard: no menu at all, a close button, and the tenant shown as a label. */
-const WIZARD = /^\/ingestion\/new(\/|$)/
+const WIZARD = /^\/ingestion\/(?:new(?:\/(api))?|edit\/([^/]+))\/?$/
 
 export type SpacePageProps = {
   space: SpaceId
@@ -127,6 +129,13 @@ export function AppShell({
   })
   const base = `/t/${tenant.id}`
   const rest = routeTenantId ? pathname.slice(base.length) : ''
+  const [sourcesByTenant, setSourcesByTenant] = useState<Record<string, Source[]>>({})
+  const sources = sourcesByTenant[tenant.id] ?? SOURCES
+  const updateSources = (update: (all: Source[]) => Source[]) =>
+    setSourcesByTenant((all) => ({
+      ...all,
+      [tenant.id]: update(all[tenant.id] ?? SOURCES),
+    }))
   const runs = useMemo(() => runsFor(tenant), [tenant])
   const tasks = useMemo(() => tasksFor(tenant), [tenant])
   const [readNotifications, setReadNotifications] = useState<Set<string>>(() => new Set())
@@ -171,7 +180,9 @@ export function AppShell({
     seenRunPage.current = onRunPage
     setPanelOpen(!onRunPage)
   }, [onRunPage])
-  const wizard = WIZARD.test(rest)
+  const wizardRoute = WIZARD.exec(rest.split('?')[0])
+  const wizard = wizardRoute !== null
+  const sourceId = wizardRoute?.[2]
   const docked = !wizard && !narrow
   useEffect(() => {
     setDrawerOpen(false)
@@ -364,7 +375,10 @@ export function AppShell({
                   <Breadcrumbs
                     tone="inverse"
                     className="px-2 [&>ol]:flex-nowrap"
-                    items={[{ label: 'Ingestion' }, { label: 'Add a source' }]}
+                    items={[
+                      { label: 'Ingestion' },
+                      { label: sourceId ? 'Edit source' : 'Add a source' },
+                    ]}
                   />
                 ) : (
                   <div className="flex min-w-0 items-center self-stretch">
@@ -449,7 +463,19 @@ export function AppShell({
                           go={navigate}
                         />
                       ) : wizard ? (
-                        <WizardPage />
+                        <WizardPage
+                          key={path}
+                          sourceId={sourceId}
+                          initialKind={wizardRoute?.[1] === 'api' ? 'api' : 'upload'}
+                          sources={sources}
+                          onSave={(source) =>
+                            updateSources((all) =>
+                              sourceId
+                                ? all.map((item) => (item.id === sourceId ? source : item))
+                                : [source, ...all],
+                            )
+                          }
+                        />
                       ) : space ? (
                         (renderSpace?.({ space, path: rest, base }) ??
                         (space === 'chat' ? (
@@ -459,7 +485,11 @@ export function AppShell({
                         ) : space === 'workflows' ? (
                           <WorkflowsRoute path={rest} />
                         ) : space === 'ingestion' && rest === '/ingestion' ? (
-                          <IngestionPage />
+                          <IngestionPage
+                            key={tenant.id}
+                            sources={sources}
+                            onSourcesChange={updateSources}
+                          />
                         ) : (
                           // The rest of Ingestion has no screens yet.
                           <PlaceholderPage title={active?.label ?? 'Ingestion'} addSource />
@@ -474,6 +504,7 @@ export function AppShell({
             </div>
           </SideMenuSlotProvider>
 
+          {space === 'ingestion' && <Toaster duration={3200} />}
           <DemoSettingsDialog
             open={settings !== null}
             section={settings ?? 'look'}

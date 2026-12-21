@@ -15,6 +15,14 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   trailingIcon?: ReactNode
   /** Fills its container rather than hugging its label. */
   block?: boolean
+  /**
+   * Work is in flight. A spinner takes the place of the leading glyph, the
+   * button is `aria-busy` and `aria-disabled`, and a press does nothing. It is
+   * not natively `disabled`, so it keeps focus: a disabled button drops it, and
+   * the person who pressed it is still there when the work ends. Say what is
+   * happening in the label ("Saving…"); the button does not change its words.
+   */
+  loading?: boolean
   ref?: Ref<HTMLButtonElement>
 }
 

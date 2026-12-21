@@ -76,6 +76,8 @@
   --color-brand-solid: var(--brand-solid);
   --color-on-brand-solid: var(--on-brand-solid);
   --color-on-brand-attention: var(--on-brand-attention);
+  --color-on-brand-success: var(--on-brand-success);
+  --color-on-brand-danger: var(--on-brand-danger);
   /* The composer's primary button only — see --action in brand.css §1. */
   --color-action: var(--action);
   --color-on-action: var(--on-action);

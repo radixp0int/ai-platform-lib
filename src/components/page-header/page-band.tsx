@@ -1,9 +1,10 @@
 import { useId, useState } from 'react'
 import { useGlassLight } from '../../hooks/useGlassLight'
-import { pageContainer } from '../../lib/columns'
+import { pageContainer, pageContainerCompact } from '../../lib/columns'
 import { navyFill, onNavy } from '../../lib/navy'
 import { Breadcrumbs } from '../../primitives/breadcrumbs'
 import { GlassDots, glassBand } from '../../primitives/glass-dots'
+import { PageBandSteps } from './band-steps'
 import type { PageBandProps, PageBandStat } from './types'
 
 // The band's foot sits two fifths of the way down the page (the window, less the
@@ -86,6 +87,7 @@ export function PageBand({
   details,
   align = 'start',
   placement = 'top',
+  width = 'full',
   glass = 'waves',
   footer,
   children,
@@ -94,11 +96,14 @@ export function PageBand({
 }: PageBandProps) {
   const centred = align === 'center'
   const place = PLACE[placement]
+  const column = width === 'compact' ? pageContainerCompact : pageContainer
   const trail = breadcrumbs && breadcrumbs.length > 0 && (
     <Breadcrumbs tone="inverse" items={breadcrumbs} />
   )
   const light = useGlassLight<HTMLDivElement, HTMLElement>(glass === 'pool')
   const stripId = useId()
+  // A flow inside the band (a Wizard) draws its steps here, under the title.
+  const [stepsSlot, setStepsSlot] = useState<HTMLDivElement | null>(null)
   const [ownOpen, setOwnOpen] = useState(details?.defaultOpen ?? false)
   const open = details?.open ?? ownOpen
   const toggle = () => {
@@ -111,107 +116,110 @@ export function PageBand({
   // where dark mode turns --on-brand-solid into a deep ink. That keeps
   // Button's `inverse` legible here.
   return (
-    <div
-      ref={light.rootRef}
-      // The pointer steers the pool from anywhere on the band or the page lifted over it.
-      onPointerMove={glass === 'pool' ? light.onPointerMove : undefined}
-      onPointerLeave={glass === 'pool' ? light.onPointerLeave : undefined}
-      className={`flex flex-col ${place.root} ${className}`}
-    >
-      <header
-        ref={light.bandRef}
-        className={`relative isolate pt-6 ${onNavy} dark:border-b ${glass ? glassBand : navyFill} ${place.band}`}
-        {...rest}
+    <PageBandSteps value={stepsSlot}>
+      <div
+        ref={light.rootRef}
+        // The pointer steers the pool from anywhere on the band or the page lifted over it.
+        onPointerMove={glass === 'pool' ? light.onPointerMove : undefined}
+        onPointerLeave={glass === 'pool' ? light.onPointerLeave : undefined}
+        className={`flex flex-col ${place.root} ${className}`}
       >
-        {glass && <GlassDots reveal={glass} />}
-        <div className={`${pageContainer} ${place.column}`}>
-          {centred && trail}
-          <div
-            className={`${
-              centred
-                ? 'flex flex-col items-center gap-3.5 pt-6 text-center'
-                : 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5'
-            } ${place.words}`}
-          >
-            {/* With facts the line is long, so the column takes the room and wraps in it. */}
+        <header
+          ref={light.bandRef}
+          className={`relative isolate pt-6 ${onNavy} dark:border-b ${glass ? glassBand : navyFill} ${place.band}`}
+          {...rest}
+        >
+          {glass && <GlassDots reveal={glass} />}
+          <div className={`${column} ${place.column}`}>
+            {centred && trail}
             <div
-              className={`flex min-w-0 flex-col gap-1.5 ${centred ? 'items-center' : ''} ${
-                facts ? 'max-w-[760px] flex-1 basis-[32rem]' : ''
-              }`}
+              className={`${
+                centred
+                  ? 'flex flex-col items-center gap-3.5 pt-6 text-center'
+                  : 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5'
+              } ${place.words}`}
             >
-              {!centred && trail}
-              <h1
-                className={`leading-tight font-light tracking-tight ${centred ? 'text-display-lg text-balance max-md:text-page-heading' : 'text-page-heading'}`}
+              {/* With facts the line is long, so the column takes the room and wraps in it. */}
+              <div
+                className={`flex min-w-0 flex-col gap-1.5 ${centred ? 'items-center' : ''} ${
+                  facts ? 'max-w-[760px] flex-1 basis-[32rem]' : ''
+                }`}
               >
-                {title}
-              </h1>
-              {(description || details) && (
-                <p className="text-ui text-brand-100">
-                  {description}
-                  {description && details && ' '}
-                  {details && (
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-controls={stripId}
-                      onClick={toggle}
-                      className="cursor-pointer whitespace-nowrap underline decoration-brand-100/40 underline-offset-3 hover:text-white hover:decoration-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
-                    >
-                      {details.summary && (
-                        <>
-                          <b className="font-extrabold text-on-brand-attention">
-                            {details.summary}
-                          </b>
-                          {' · '}
-                        </>
-                      )}
-                      {open
-                        ? (details.hideLabel ?? 'Hide details')
-                        : (details.showLabel ?? 'Show details')}
-                      <Chevron open={open} />
-                    </button>
-                  )}
-                </p>
-              )}
-              {facts && facts.length > 0 && (
-                <dl
-                  className={`mt-2.5 flex flex-wrap gap-x-7 gap-y-2 ${centred ? 'justify-center' : ''}`}
+                {!centred && trail}
+                <h1
+                  className={`leading-tight font-light tracking-tight ${centred ? 'text-display-lg text-balance max-md:text-page-heading' : 'text-page-heading'}`}
                 >
-                  {facts.map((fact) => (
-                    <div key={fact.label} className="flex flex-col gap-0.5">
-                      <dt className="text-ui-compact text-brand-200">{fact.label}</dt>
-                      <dd className="m-0 text-ui font-bold text-white">{fact.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+                  {title}
+                </h1>
+                {(description || details) && (
+                  <p className="text-ui text-brand-100">
+                    {description}
+                    {description && details && ' '}
+                    {details && (
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        aria-controls={stripId}
+                        onClick={toggle}
+                        className="cursor-pointer whitespace-nowrap underline decoration-brand-100/40 underline-offset-3 hover:text-white hover:decoration-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
+                      >
+                        {details.summary && (
+                          <>
+                            <b className="font-extrabold text-on-brand-attention">
+                              {details.summary}
+                            </b>
+                            {' · '}
+                          </>
+                        )}
+                        {open
+                          ? (details.hideLabel ?? 'Hide details')
+                          : (details.showLabel ?? 'Show details')}
+                        <Chevron open={open} />
+                      </button>
+                    )}
+                  </p>
+                )}
+                {facts && facts.length > 0 && (
+                  <dl
+                    className={`mt-2.5 flex flex-wrap gap-x-7 gap-y-2 ${centred ? 'justify-center' : ''}`}
+                  >
+                    {facts.map((fact) => (
+                      <div key={fact.label} className="flex flex-col gap-0.5">
+                        <dt className="text-ui-compact text-brand-200">{fact.label}</dt>
+                        <dd className="m-0 text-ui font-bold text-white">{fact.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+              {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
             </div>
-            {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+            {details && (
+              <div
+                id={stripId}
+                hidden={!open}
+                role="group"
+                aria-label={typeof title === 'string' ? `${title} details` : 'Details'}
+                className="mt-5 grid grid-cols-4 border-t border-white/14 pt-5 max-md:grid-cols-2 max-md:gap-4"
+              >
+                {details.stats.map((stat, i) => (
+                  <Stat key={i} stat={stat} first={i === 0} />
+                ))}
+              </div>
+            )}
+            <div ref={setStepsSlot} data-page-band-steps="" className="mt-6 pb-1.5 empty:hidden" />
+            {footer && (
+              <div
+                data-page-band-footer=""
+                className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-t border-white/14 pt-[18px]"
+              >
+                {footer}
+              </div>
+            )}
           </div>
-          {details && (
-            <div
-              id={stripId}
-              hidden={!open}
-              role="group"
-              aria-label={typeof title === 'string' ? `${title} details` : 'Details'}
-              className="mt-5 grid grid-cols-4 border-t border-white/14 pt-5 max-md:grid-cols-2 max-md:gap-4"
-            >
-              {details.stats.map((stat, i) => (
-                <Stat key={i} stat={stat} first={i === 0} />
-              ))}
-            </div>
-          )}
-          {footer && (
-            <div
-              data-page-band-footer=""
-              className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-t border-white/14 pt-[18px]"
-            >
-              {footer}
-            </div>
-          )}
-        </div>
-      </header>
-      {children && <div className={`relative ${place.body} ${pageContainer}`}>{children}</div>}
-    </div>
+        </header>
+        {children && <div className={`relative ${place.body} ${column}`}>{children}</div>}
+      </div>
+    </PageBandSteps>
   )
 }
