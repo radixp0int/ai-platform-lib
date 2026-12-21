@@ -114,7 +114,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.31.0`       | before v1.32.0   | from **v1.31.0 to v1.32.0**         |
 | `package.json` says `1.32.0`       | before v1.32.1   | from **v1.32.0 to v1.32.1**         |
 | `package.json` says `1.32.1`       | before v1.33.0   | from **v1.32.1 to v1.33.0**         |
-| `package.json` says `1.33.0`       | v1.33.0 or later | **Since v1.33.0**                   |
+| `package.json` says `1.33.0`       | before v1.33.3   | from **v1.33.0 to v1.33.3**         |
+| `package.json` says `1.33.3`       | v1.33.3 or later | **Since v1.33.3**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1240,7 +1241,7 @@ selection behavior.
   behavior fixes; tests that expected a parent popup to close on an inner pick
   should expect it to stay open.
 
-## Since v1.33.0
+## v1.33.0 to v1.33.3
 
 - **Two brand tokens are new: `--radius-mark` and `--shadow-float`.** `--radius-mark`
   (3px, in `brand/tokens.css`) draws `rounded-mark` on chart swatches, heatmap cells and
@@ -1257,8 +1258,12 @@ selection behavior.
   With no list showing, or with `menuPlacement="inline"`, the key also reaches whatever
   surrounds the field.
 
+## Since v1.33.3
+
+Nothing yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.33.0**. At a release, give that section the
+code does, add it under **Since v1.33.3**. At a release, give that section the
 version it led to and start a new one.

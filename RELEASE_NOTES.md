@@ -88,14 +88,28 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
-## Unreleased
+## v1.33.3 — The published PDF preview loads under Vite · 2026-12-21
 
-The published package's PDF preview no longer imports its worker with
+[PR #123](https://github.com/radixp0int/ai-platform-lib/pull/123). The published package no longer imports the PDF worker with
 `?url&no-inline`. Vite's dependency optimizer cannot load that import from an
 installed package, which stopped the dev server and tests, on Windows among
 others. The build now ships `pdf.worker.min.mjs` beside the component and refers
 to it with `new URL(…, import.meta.url)`. Apps need no changes. Source builds
-keep the old import.
+keep the old import. [PR #124](https://github.com/radixp0int/ai-platform-lib/pull/124) updates the ingestion wizard's browser test.
+
+## v1.33.2 — Search closes on one Escape · 2026-12-21
+
+- [PR #122](https://github.com/radixp0int/ai-platform-lib/pull/122): one Escape closes the top bar's search again.
+- [PR #121](https://github.com/radixp0int/ai-platform-lib/pull/121): status tints on navy, shadows and small radii come from brand
+  tokens, including the new `--radius-mark` and `--shadow-float`.
+
+## v1.33.1 — Large diffs, queued files and class diagrams · 2026-12-21
+
+[PR #120](https://github.com/radixp0int/ai-platform-lib/pull/120).
+
+- A large diff with only a few changed lines is fast again.
+- Clearing a queued message's text keeps the message when it has files.
+- Mermaid class members are drawn in the monospace face again.
 
 ## v1.33.0 — Attachments, saved feedback and component fixes · 2026-12-21
 
