@@ -1,4 +1,5 @@
 import { expect, test } from '../../../tests/story'
+import { expectEdgesFocusInput } from '../../../tests/box-click'
 
 test.describe('Omnibox', () => {
   test('it is a combobox named by its label', async ({ story, page }) => {
@@ -128,5 +129,69 @@ test.describe('Omnibox', () => {
     await box.fill('upl')
     await expect(page.getByRole('option', { name: /Ask Acme: “upl”/ })).toBeVisible()
     await expect(page.getByRole('option', { name: 'Upload documents' })).toBeVisible()
+  })
+})
+
+test.describe('Omnibox click area', () => {
+  test('a press in the padding of the box puts focus in the field, on every tone', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-omnibox--empty')
+    await expectEdgesFocusInput(
+      page,
+      page.getByRole('combobox', { name: 'Search and filter tenants' }),
+      ['top', 'bottom', 'left', 'right'],
+    )
+    await story.open('components-omnibox--inverse')
+    await expectEdgesFocusInput(
+      page,
+      page.getByRole('combobox', { name: 'Ask Acme, or jump to a section' }),
+      ['top', 'bottom', 'left', 'right'],
+    )
+  })
+
+  test('a press on the icon or a chip puts focus in the field, and a remove button still removes', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-omnibox--with-chips')
+    const field = page.getByRole('combobox', { name: 'Search and filter tenants' })
+    const box = field.locator('xpath=..')
+    for (const part of [box.locator('svg').first(), box.getByText('Active', { exact: true })]) {
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+      await part.click()
+      await expect(field).toBeFocused()
+    }
+    await page.getByRole('button', { name: 'Remove status:Active' }).click()
+    await expect(page.getByRole('button', { name: 'Remove status:Active' })).toHaveCount(0)
+  })
+
+  test('a press on the padding opens the menu again once it was dismissed', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-omnibox--empty')
+    const field = page.getByRole('combobox', { name: 'Search and filter tenants' })
+    await field.fill('sta')
+    await page.keyboard.press('Escape')
+    await expect(field).toHaveAttribute('aria-expanded', 'false')
+    const box = (await field.locator('xpath=..').boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + 3)
+    await expect(field).toBeFocused()
+    await expect(field).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  test('a press in the padding of a field full of chips still reaches the field', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 700, height: 600 })
+    await story.open('components-omnibox--many-chips')
+    await expectEdgesFocusInput(
+      page,
+      page.getByRole('combobox', { name: 'Search and filter tenants' }),
+      ['top', 'bottom', 'left'],
+    )
   })
 })

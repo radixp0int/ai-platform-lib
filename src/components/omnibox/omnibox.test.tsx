@@ -136,6 +136,39 @@ describe('Omnibox', () => {
     })
   })
 
+  describe('the click area', () => {
+    const box = () => field().parentElement!
+
+    it('puts focus in the field for a press on its padding, the icon or a chip', async () => {
+      render(<Host chips={[{ id: 'a', label: 'Active' }]} />)
+      expect(box()).toHaveClass('cursor-text')
+      for (const part of [box(), box().querySelector('svg')!, screen.getByText('Active')]) {
+        field().blur()
+        await userEvent.click(part)
+        expect(field()).toHaveFocus()
+      }
+    })
+
+    it('opens the menu again, as a press in the field does after the menu was dismissed', async () => {
+      const user = userEvent.setup()
+      render(<Host groups={groups()} />)
+      await user.type(field(), 'cre')
+      await user.keyboard('{Escape}')
+      expect(field()).toHaveAttribute('aria-expanded', 'false')
+      await user.click(box())
+      expect(field()).toHaveFocus()
+      expect(field()).toHaveAttribute('aria-expanded', 'true')
+    })
+
+    it('leaves a chip’s remove button to remove the chip', async () => {
+      const onRemove = vi.fn()
+      render(<Host chips={[{ id: 'a', label: 'Active', onRemove }]} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Remove Active' }))
+      expect(onRemove).toHaveBeenCalledTimes(1)
+      expect(field()).not.toHaveFocus()
+    })
+  })
+
   describe('the suggestions', () => {
     it('open on typing, grouped, each naming the query it makes', async () => {
       render(<Host groups={groups()} />)

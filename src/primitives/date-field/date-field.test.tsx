@@ -157,6 +157,43 @@ describe('DateField typing', () => {
   })
 })
 
+describe('DateField click area', () => {
+  const shell = () => input().parentElement!
+
+  it('puts focus in the box for a press on its padding, and shows the text cursor', async () => {
+    render(<Field />)
+    expect(shell()).toHaveClass('cursor-text')
+    await user.click(shell())
+    expect(input()).toHaveFocus()
+  })
+
+  it('leaves the calendar button to open the calendar', async () => {
+    render(<Field />)
+    await user.click(calendarButton())
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('takes no press for a disabled box', () => {
+    render(<Field disabled />)
+    fireEvent.mouseDown(shell())
+    expect(input()).not.toHaveFocus()
+  })
+
+  it('does not draw the text cursor, or take a press, when it opens from a button', () => {
+    render(<Field presets={PRESETS} />)
+    const box = screen.getByRole('button', { name: /Due date/ }).parentElement!
+    expect(box).not.toHaveClass('cursor-text')
+    expect(fireEvent.mouseDown(box)).toBe(true)
+  })
+
+  it('does not draw the text cursor on a range field either', () => {
+    render(<Range />)
+    expect(screen.getByRole('button', { name: /Period/ }).parentElement).not.toHaveClass(
+      'cursor-text',
+    )
+  })
+})
+
 describe('DateField calendar', () => {
   it('opens on the button, with the calendar arriving in its own time', async () => {
     render(<Field start="2026-03-15" />)
