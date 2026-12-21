@@ -165,7 +165,9 @@ export function Omnibox({
       return
     }
     if (e.key === 'Escape' && open) {
-      e.preventDefault()
+      // Claim the press only for a list laid over the page: a popover around the field skips
+      // a claimed one. With no list, or one inline in the host's panel, the host gets it too.
+      if (showMenu && menuPlacement === 'overlay') e.preventDefault()
       setOpen(false)
       return
     }

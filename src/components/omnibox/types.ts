@@ -46,7 +46,11 @@ export type OmniboxProps = {
   placeholder?: string
   /** Focus the field when it mounts, for a search opened from another control. */
   autoFocus?: boolean
-  /** Inline menus stay inside a host popover's scrollable panel. */
+  /**
+   * Inline menus stay inside a host popover's scrollable panel. They are part of
+   * it, so one Escape closes the list and the popover together; an overlaid list
+   * takes the first press for itself.
+   */
   menuPlacement?: 'overlay' | 'inline'
   chips?: OmniboxChip[]
   groups?: OmniboxGroup[]
