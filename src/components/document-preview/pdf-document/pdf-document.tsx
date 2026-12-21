@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
-import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url&no-inline'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 import { PageColumn } from '../page-column'
 import type { DocumentRendererProps } from '../types'
+import workerSrc from './worker-url'
 
-// The host emits the worker as a separate asset. Keep pdfjs-dist at the
-// version pinned by react-pdf so the worker and API use the same protocol.
+// Keep pdfjs-dist at the version pinned by react-pdf so the worker and API use
+// the same protocol.
 pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
 
 /** `ratio` is the first page's height over its width; the rest are assumed to match. */

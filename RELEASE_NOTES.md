@@ -88,6 +88,15 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## Unreleased
+
+The published package's PDF preview no longer imports its worker with
+`?url&no-inline`. Vite's dependency optimizer cannot load that import from an
+installed package, which stopped the dev server and tests, on Windows among
+others. The build now ships `pdf.worker.min.mjs` beside the component and refers
+to it with `new URL(…, import.meta.url)`. Apps need no changes. Source builds
+keep the old import.
+
 ## v1.33.0 — Attachments, saved feedback and component fixes · 2026-12-21
 
 [PR #117](https://github.com/radixp0int/ai-platform-lib/pull/117) and
