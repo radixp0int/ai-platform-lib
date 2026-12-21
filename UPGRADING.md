@@ -112,7 +112,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.29.0`       | before v1.30.0   | from **v1.29.0 to v1.30.0**         |
 | `package.json` says `1.30.0`       | before v1.31.0   | from **v1.30.0 to v1.31.0**         |
 | `package.json` says `1.31.0`       | before v1.32.0   | from **v1.31.0 to v1.32.0**         |
-| `package.json` says `1.32.0`       | v1.32.0 or later | **Since v1.32.0**                   |
+| `package.json` says `1.32.0`       | before v1.32.1   | from **v1.32.0 to v1.32.1**         |
+| `package.json` says `1.32.1`       | v1.32.1 or later | **Since v1.32.1**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1176,12 +1177,33 @@ ignored the result is not affected.
   the step, and does not jump back when the step returns. Before, it showed the first step
   and went back to the old one when it reappeared.
 
-## Since v1.32.0
+## v1.32.0 to v1.32.1
+
+No exports or props changed, and code that only uses these components has
+nothing to change. A press on the padding, an icon, a chip or a hint of a
+`TextInput`, a typed `DateField` or an `Omnibox` now puts focus in the input,
+where it left focus on the page.
+
+- **If you copied `TextInput`, `DateField` or `Omnibox`,** take the new
+  `text-input.tsx`, `date-field.tsx` or `omnibox.tsx` together with
+  `src/lib/focusBoxInput.ts`, which all three import. A box of your own around an
+  input can use it the same way: `onMouseDown={focusBoxInput}` and `cursor-text`
+  on the box, and `self-stretch` on the input if it should fill the box's height.
+- **Check what reads the input's size.** The input in `TextInput` and `DateField`
+  is now as tall as the box inside its border (34px in a medium one), not as tall
+  as its text (20px). A style or a test that measured the input, rather than the
+  box, sees the new height. The text sits where it did.
+- **Check tests that press the box.** A test that pressed a box's padding and
+  expected focus to stay where it was now finds it in the input.
+- **The browser tests have a helper.** `tests/box-click.ts` presses just inside
+  an edge of a box. Take it with the new tests if you copied them.
+
+## Since v1.32.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.32.0**. At a release, give that section the
+code does, add it under **Since v1.32.1**. At a release, give that section the
 version it led to and start a new one.

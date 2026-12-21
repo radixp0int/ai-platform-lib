@@ -88,6 +88,32 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.32.1 — A press on the box focuses the field · 2026-12-21
+
+[PR #115](https://github.com/radixp0int/ai-platform-lib/pull/115) fixes a click
+that did nothing. A `TextInput` is a bordered box around a smaller input, so a
+press on the box's padding, its icon, a chip or a hint such as ⌘K landed on
+nothing and left focus on the page. The typed `DateField` and `Omnibox` had the
+same gap. No export or prop changed.
+
+- **A press anywhere in the box puts focus in the field.** The caret goes to the
+  start when the press is left of the text and to the end when it is right of
+  it. A press on a button inside the box (the clear button, the calendar button,
+  a chip's remove button), a link, or the input itself does what it did before,
+  so a double-click still picks a word and a drag still selects. A disabled
+  field takes no focus; a read-only one does, as a press in it does.
+- **The box shows the text cursor**, and the input in `TextInput` and
+  `DateField` is as tall as the box, so a press just above or below the text is
+  a press in the input. Nothing else looks different.
+- **`Omnibox` opens its menu on such a press**, as a click in the field does
+  after the menu was dismissed.
+- **Not changed.** `SearchField` and the side-menu search sit inside a `<label>`
+  and already worked. A `DateField` with `presets` and `DateRangeField` open
+  their calendar from one button that fills the box.
+- **New for contributors.** `src/lib/focusBoxInput.ts` is the one handler the
+  three controls share, and `tests/box-click.ts` presses just inside each edge of
+  a box for the browser tests.
+
 ## v1.32.0 — A wizard can start on a step · 2026-12-21
 
 [PR #112](https://github.com/radixp0int/ai-platform-lib/pull/112) gives a
