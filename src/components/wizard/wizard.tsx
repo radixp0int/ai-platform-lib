@@ -373,14 +373,11 @@ function WizardForm<Data, Result>({
   }
 
   /**
-   * A way back for a jump: Next on `on` goes to `to`, if `to` is a step further on. Without one, or
-   * with one that is not, Next goes to the step after, as it does for any step.
+   * A way back for a jump: Next on `on` goes to `to`. Whether it does is decided where Next is
+   * drawn (`returning`), which wants `to` to be a step further on; one that is not is ignored there,
+   * and Next goes to the step after, as it does for any step.
    */
-  const comebackFor = (on: string, to: string | undefined) => {
-    const target = visibleSteps.findIndex((item) => item.id === on)
-    const back = visibleSteps.findIndex((item) => item.id === to)
-    return to !== undefined && back > target ? { on, to } : null
-  }
+  const comebackFor = (on: string, to: string | undefined) => (to === undefined ? null : { on, to })
 
   /**
    * Changes the step. The step being left is remembered if a field in it breaks its pattern.

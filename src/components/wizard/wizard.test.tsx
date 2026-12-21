@@ -1654,6 +1654,21 @@ describe('Wizard', () => {
         expect(button('Finish')).toBeVisible()
       })
 
+      it('ignores a way back to a step that is not further on, and to the step it is on', async () => {
+        const { ref } = open({}, { initialStep: 'review' })
+        await heading('Review')
+
+        // Earlier than the step jumped to: Next stays Next.
+        jump(ref, 'plan', { returnTo: 'account' })
+        await heading('Plan')
+        expect(button('Next')).toBeVisible()
+        expect(screen.queryByRole('button', { name: 'Back to Account' })).not.toBeInTheDocument()
+
+        // The step itself: there is nowhere further to come back to.
+        jump(ref, 'plan', { returnTo: 'plan' })
+        expect(button('Next')).toBeVisible()
+      })
+
       it('is set on the step already in view as well', async () => {
         const { ref } = open({}, { initialStep: 'plan' })
         await heading('Plan')
