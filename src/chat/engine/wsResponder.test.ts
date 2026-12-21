@@ -97,6 +97,28 @@ describe('createWsResponder', () => {
     await finished
   })
 
+  it('ignores a socket error after a summary', async () => {
+    const { server, finished } = start()
+    server.open()
+    server.say({ type: 'summary', text: 'Done' })
+    server.refuse()
+    expect((await finished).map((event) => event.type)).toEqual(['server-id', 'done'])
+  })
+
+  it('reports a premature close as a transport error', async () => {
+    const { server, finished } = start()
+    server.open()
+    server.say({ type: 'token', text: 'partial', index: 0 })
+    server.hangUp()
+    expect(await finished).toContainEqual(
+      expect.objectContaining({
+        type: 'error',
+        recoverable: false,
+        fault: expect.objectContaining({ source: 'transport', code: 'SOCKET_CLOSED' }),
+      }),
+    )
+  })
+
   it('turns the reasoning and answer streams into deltas, in order', async () => {
     const { server, finished } = start()
     server.open()
@@ -241,7 +263,14 @@ describe('createWsResponder', () => {
     server.say({ type: 'token', text: 'Half an ans', index: 0 })
     server.hangUp()
 
-    expect(await finished).toEqual([NAMED, { type: 'content', delta: 'Half an ans' }])
+    expect(await finished).toEqual([
+      NAMED,
+      { type: 'content', delta: 'Half an ans' },
+      expect.objectContaining({
+        type: 'error',
+        fault: expect.objectContaining({ code: 'SOCKET_CLOSED' }),
+      }),
+    ])
   })
 
   it('skips a frame that is not JSON', async () => {
@@ -338,7 +367,7 @@ describe('createWsResponder, naming the answer', () => {
     server.say({ type: 'token', text: 'Half an ans', index: 0 })
     server.hangUp()
 
-    expect((await finished).map((event) => event.type)).toEqual(['content'])
+    expect((await finished).map((event) => event.type)).toEqual(['content', 'error'])
   })
 
   it('lets a later id replace the stream’s, and says nothing when it does not change', async () => {

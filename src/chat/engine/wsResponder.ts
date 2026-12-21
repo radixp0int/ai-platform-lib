@@ -119,6 +119,7 @@ export function createWsResponder(
     }
 
     socket.onmessage = (msg: MessageEvent) => {
+      if (finished || signal.aborted) return
       let event: WSEvent
       try {
         event = JSON.parse(msg.data as string) as WSEvent
@@ -139,6 +140,7 @@ export function createWsResponder(
       if (event.type === 'summary' || (event.type === 'error' && !event.recoverable)) finish()
     }
     socket.onerror = () => {
+      if (finished || signal.aborted) return
       if (socket.readyState !== WebSocket.OPEN) {
         push({
           type: 'error',
@@ -153,11 +155,33 @@ export function createWsResponder(
           },
           recoverable: false,
         })
+      } else {
+        push({
+          type: 'error',
+          fault: {
+            message: 'The connection failed before the response finished.',
+            code: 'SOCKET_ERROR',
+            source: 'transport',
+          },
+          recoverable: false,
+        })
       }
       finish()
     }
-    // Server closing without a terminal event still ends the stream cleanly.
-    socket.onclose = finish
+    socket.onclose = () => {
+      if (!finished && !signal.aborted) {
+        push({
+          type: 'error',
+          fault: {
+            message: 'The connection closed before the response finished.',
+            code: 'SOCKET_CLOSED',
+            source: 'transport',
+          },
+          recoverable: false,
+        })
+      }
+      finish()
+    }
     socket.onopen = () => socket.send(JSON.stringify({ type: 'chat', prompt }))
 
     const onAbort = () => finish()

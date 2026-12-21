@@ -213,7 +213,7 @@ export function DataTableView<T>({
     return () => observer.disconnect()
   }, [totalCols])
 
-  const toggleAll = () => onSelectionChange?.(toggleAllOnPage(selected, pageIds))
+  const toggleAll = () => onSelectionChange?.(toggleAllOnPage(selected, pageIds, maxSelections))
   const toggleRow = (id: string) =>
     onSelectionChange?.(toggleSelection(selected, id, maxSelections))
 
@@ -409,6 +409,7 @@ export function DataTableView<T>({
                 rows={skeletonRows}
                 columns={totalCols}
                 cellClasses={[
+                  ...(chevron ? [''] : []),
                   ...(selectable ? [''] : []),
                   ...columns.map(hideClass),
                   ...(hasActions ? [''] : []),

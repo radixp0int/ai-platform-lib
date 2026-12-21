@@ -103,7 +103,8 @@ export function Popover({
       onClose()
     }
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      event.preventDefault()
       onClose()
       focusAnchor(anchor)
     }

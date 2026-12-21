@@ -441,6 +441,20 @@ describe('DataTable loading', () => {
     expect(screen.queryByText('Nothing here yet')).not.toBeInTheDocument()
   })
 
+  it('keeps responsive column classes aligned after the expansion column', () => {
+    const { container } = table({
+      rows: [],
+      loading: true,
+      expandToggle: 'button',
+      renderExpanded: () => null,
+      columns: [{ id: 'name', header: 'Name', cell: (r) => r.name, hideBelow: 'md' }],
+    })
+    const header = container.querySelector('thead tr')!.children
+    const cells = container.querySelector('tbody tr')!.children
+    expect(cells[1].className).toContain('md:table-cell')
+    expect(header[1].className).toContain('md:table-cell')
+  })
+
   it('draws placeholders rather than the old rows when a load follows an error', () => {
     const { container } = table({ loading: true, error: true, skeletonRows: 2 })
     expect(screen.queryByText('Plain run')).not.toBeInTheDocument()

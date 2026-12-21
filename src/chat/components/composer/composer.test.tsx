@@ -61,6 +61,17 @@ describe('Composer writing and sending', () => {
     expect(onSubmit).toHaveBeenLastCalledWith('two', { steer: true })
   })
 
+  it('does not send Enter while an IME is composing', () => {
+    const onSubmit = vi.fn()
+    setup({ onSubmit })
+    fireEvent.change(box(), { target: { value: '入力' } })
+    fireEvent.keyDown(box(), { key: 'Enter', isComposing: true })
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(box()).toHaveValue('入力')
+    fireEvent.keyDown(box(), { key: 'Enter' })
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
   it('starts a new line on Shift+Enter, and sends an empty draft nowhere', async () => {
     const onSubmit = vi.fn()
     setup({ onSubmit })
@@ -374,6 +385,33 @@ describe('Composer send options', () => {
     expect(menu()).toBeInTheDocument()
     fireEvent.blur(button, { relatedTarget: document.body })
     expect(menu()).not.toBeInTheDocument()
+  })
+
+  it('walks send options inside a shadow root', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const shadow = host.attachShadow({ mode: 'open' })
+    const mount = document.createElement('div')
+    shadow.append(mount)
+    const view = render(<Composer docked streaming onSubmit={() => {}} />, { container: mount })
+    try {
+      const input = shadow.querySelector('textarea')!
+      fireEvent.change(input, { target: { value: 'draft' } })
+      const trigger = shadow.querySelector<HTMLButtonElement>(
+        '[aria-label="Send after the reply finishes"]',
+      )!
+      fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+      await waitFor(() =>
+        expect(shadow.activeElement).toBe(shadow.querySelectorAll('[role=menuitem]')[0]),
+      )
+      fireEvent.keyDown(shadow.activeElement!, { key: 'ArrowDown' })
+      await waitFor(() =>
+        expect(shadow.activeElement).toBe(shadow.querySelectorAll('[role=menuitem]')[1]),
+      )
+    } finally {
+      view.unmount()
+      host.remove()
+    }
   })
 
   it('walks the items with the arrow keys, wrapping', async () => {

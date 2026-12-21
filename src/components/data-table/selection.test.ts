@@ -36,6 +36,10 @@ describe('canSelectAll', () => {
 })
 
 describe('toggleAll', () => {
+  it('respects the limit when selecting a page after other pages', () => {
+    expect(toggleAll(['x', 'y'], ['a', 'b'], 3)).toEqual(['y', 'a', 'b'])
+  })
+
   it('selects the page, then clears it, and keeps rows from other pages', () => {
     expect(toggleAll(['x'], ['a', 'b'])).toEqual(['x', 'a', 'b'])
     expect(toggleAll(['x', 'a', 'b'], ['a', 'b'])).toEqual(['x'])

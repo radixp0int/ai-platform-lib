@@ -298,3 +298,45 @@ describe('Markdown JSON', () => {
     expect(screen.getByText('const open = 128').closest('pre')).toBeInTheDocument()
   })
 })
+
+describe('Markdown while it streams', () => {
+  // Every streamed token renders Markdown again, and react-markdown reads each
+  // entry of `components` as a component type. A type that is new each time
+  // makes React throw away what it drew and draw it again — so a block inside
+  // a list item or a quote lost its scroll, its find query and its focus on
+  // every token.
+  const fence = (indent: string) =>
+    ['```json', '{ "open": 128 }', '```'].map((line) => indent + line).join('\n')
+
+  const cases: [string, (tail: string) => string][] = [
+    ['a list item', (tail) => `1. The config:\n\n${fence('   ')}\n\n2. Then ${tail}`],
+    ['a quote', (tail) => `> The config:\n>\n${fence('> ')}\n\nThen ${tail}`],
+    ['a nested list', (tail) => `- Outer\n  - Inner\n\n${fence('    ')}\n\n- Then ${tail}`],
+  ]
+
+  it.each(cases)('keeps a code block in %s mounted from one token to the next', (_, make) => {
+    const { rerender } = render(<Markdown text={make('one')} streaming />)
+    const field = screen.getByRole('textbox', { name: 'JSON code' })
+    rerender(<Markdown text={make('one two')} streaming />)
+    rerender(<Markdown text={make('one two three')} streaming />)
+    expect(field.isConnected).toBe(true)
+    expect(screen.getByRole('textbox', { name: 'JSON code' })).toBe(field)
+  })
+
+  it('keeps a citation chip mounted while the sentence around it grows', () => {
+    const { rerender } = render(
+      <Markdown text="Renewals need two approvals [1]." sources={SOURCES} streaming />,
+    )
+    const chip = screen.getByRole('button', { name: /1/ })
+    rerender(<Markdown text="Renewals need two approvals [1]. And" sources={SOURCES} streaming />)
+    expect(chip.isConnected).toBe(true)
+  })
+
+  it('keeps a table mounted while the rows below it arrive', () => {
+    const table = (rows: string) => `| a | b |\n|---|---|\n${rows}`
+    const { rerender } = render(<Markdown text={table('| 1 | 2 |')} streaming />)
+    const cell = screen.getByText('1')
+    rerender(<Markdown text={table('| 1 | 2 |\n| 3 | 4 |')} streaming />)
+    expect(cell.isConnected).toBe(true)
+  })
+})

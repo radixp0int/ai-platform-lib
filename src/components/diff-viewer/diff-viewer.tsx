@@ -12,7 +12,7 @@ import {
 import { CopyButton } from '../../primitives/copy-button'
 import { IconButton } from '../../primitives/icon-button'
 import { AdaptiveButton } from '../../primitives/button'
-import { EditorOptionsMenu } from '../code-editor/editor-options'
+import { EditorOptionsMenu, useEditorOptions } from '../code-editor/editor-options'
 import { FindReplaceBar } from '../code-editor/find-replace'
 import { findTextMatches, replaceAllText } from '../code-editor/find-replace/find-replace-model'
 import { useFindReplace } from '../code-editor/find-replace/use-find-replace'
@@ -185,24 +185,16 @@ export function DiffViewer({
 
   const [initialLanguage] = useState(defaultLanguage)
   const language = languageProp ?? initialLanguage
-  const [wordWrap, setWordWrap] = useState(options?.wordWrap !== 'off')
-  const [showLineNumbers, setShowLineNumbers] = useState(options?.lineNumbers !== 'off')
-  const [showStatusBar, setShowStatusBar] = useState(
-    options?.statusBar !== false && options?.statusBar !== 'off',
-  )
+  const {
+    wordWrap,
+    setWordWrap,
+    showLineNumbers,
+    setShowLineNumbers,
+    showStatusBar,
+    setShowStatusBar,
+  } = useEditorOptions(options, { wrapByDefault: true })
   const rootRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
-  useEffect(() => {
-    if (options?.wordWrap !== undefined) setWordWrap(options.wordWrap === 'on')
-  }, [options?.wordWrap])
-  useEffect(() => {
-    if (options?.lineNumbers !== undefined) setShowLineNumbers(options.lineNumbers === 'on')
-  }, [options?.lineNumbers])
-  useEffect(() => {
-    if (options?.statusBar !== undefined) {
-      setShowStatusBar(options.statusBar === true || options.statusBar === 'on')
-    }
-  }, [options?.statusBar])
   const [viewState, setViewState] = useState<DiffView>(defaultView)
   const view = viewProp ?? viewState
   const setView = (v: DiffView) => {
@@ -257,6 +249,7 @@ export function DiffViewer({
     total: searchMatches.length,
     canOpen: !disabled && !hideControls,
     canReplace: editing,
+    scrollRef: rootRef,
   })
   const activeSearch = searchMatches[find.index]
 
@@ -371,6 +364,7 @@ export function DiffViewer({
     if (activeSearch.side === 'original') onOriginalChange?.(next)
     else onModifiedChange?.(next)
     find.passReplaced()
+    find.reveal()
   }
   const replaceAll = () => {
     if (canEditOriginal && originalSearchMatches.length) {
@@ -474,13 +468,6 @@ export function DiffViewer({
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     sc.scrollTo({ top: Math.max(0, el.offsetTop - 64), behavior: reduce ? 'auto' : 'smooth' })
   }, [current])
-
-  useEffect(() => {
-    if (!activeSearch) return
-    rootRef.current
-      ?.querySelector<HTMLElement>('[data-current-search="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [activeSearch, rows])
 
   const markClass = (change: number | null) =>
     change !== null && change === current ? 'shadow-[inset_3px_0_0_var(--brand-fg)]' : ''

@@ -88,6 +88,7 @@ export function DataGrid<T>({
   const panelId = useId()
   const gridRef = useRef<HTMLDivElement>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
+  const insidePointer = useRef<Event | null>(null)
   const filtersRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState('')
@@ -135,10 +136,11 @@ export function DataGrid<T>({
   useEffect(() => {
     if (!floating) return
     const onDown = (e: PointerEvent) => {
-      if (!anchorRef.current?.contains(e.target as Node)) setOpen(false)
+      if (insidePointer.current !== e && !e.composedPath().includes(anchorRef.current as Node))
+        setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape' && !e.defaultPrevented) setOpen(false)
     }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
@@ -324,7 +326,13 @@ export function DataGrid<T>({
       className={['flex min-w-0 flex-col gap-3', className].filter(Boolean).join(' ')}
     >
       {showSearch && (
-        <div ref={anchorRef} className="relative flex flex-wrap items-start gap-2.5">
+        <div
+          ref={anchorRef}
+          onPointerDownCapture={(event) => {
+            insidePointer.current = event.nativeEvent
+          }}
+          className="relative flex flex-wrap items-start gap-2.5"
+        >
           {hasPanel && (
             <Button
               ref={filtersRef}

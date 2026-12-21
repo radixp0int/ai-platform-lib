@@ -249,12 +249,51 @@ function tokenizeHtml(line: string): CodeToken[] {
   return out
 }
 
-export function tokenizeLine(language: CodeLanguage, line: string): CodeToken[] {
+function tokenizeUncached(language: CodeLanguage, line: string): CodeToken[] {
   if (language === 'json') return tokenizeJson(line)
   if (language === 'yaml') return tokenizeYaml(line)
   if (language === 'csv') return tokenizeCsv(line)
   if (language === 'html') return tokenizeHtml(line)
   return line ? [{ kind: 'plain', text: line }] : []
+}
+
+/**
+ * Tokens for lines already seen, newest last. A line's tokens depend only on
+ * the line and the language, so every editor on the page shares the answers —
+ * and, more to the point, an unchanged line gets back the *same array*, which
+ * is what lets a row that did not change skip drawing (see `CodeLine`).
+ * Bounded by characters, not entries, so a few huge lines cannot fill it.
+ */
+const lineCache = new Map<string, CodeToken[]>()
+let cachedChars = 0
+const CACHE_BUDGET = 1_000_000
+/** A line longer than this is tokenized each time rather than kept. */
+const CACHE_LINE_MAX = 2_000
+
+/**
+ * The tokens of one line, as colours need them. The array is shared between
+ * callers: read it, never change it.
+ */
+export function tokenizeLine(language: CodeLanguage, line: string): CodeToken[] {
+  if (line.length > CACHE_LINE_MAX) return tokenizeUncached(language, line)
+  const key = `${language}\0${line}`
+  const hit = lineCache.get(key)
+  if (hit) {
+    // Re-insert so the entry is the newest, and a line still on screen is the
+    // last to go.
+    lineCache.delete(key)
+    lineCache.set(key, hit)
+    return hit
+  }
+  const tokens = tokenizeUncached(language, line)
+  lineCache.set(key, tokens)
+  cachedChars += key.length
+  for (const [oldest] of lineCache) {
+    if (cachedChars <= CACHE_BUDGET) break
+    lineCache.delete(oldest)
+    cachedChars -= oldest.length
+  }
+  return tokens
 }
 
 /**

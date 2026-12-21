@@ -11,27 +11,35 @@ export function findTextMatches(source: string, query: string): TextMatch[] {
   const haystack = source.toLocaleLowerCase()
   const needle = query.toLocaleLowerCase()
   let start = 0
+  // Line and column are carried forward from the previous match, so the text
+  // is walked once. Splitting everything before each match instead made a
+  // search for `"` in a long document quadratic.
+  let line = 1
+  let lineStart = 0
+  let nextBreak = source.indexOf('\n')
   while (start <= source.length - needle.length) {
     const found = haystack.indexOf(needle, start)
     if (found < 0) break
-    const before = source.slice(0, found).split('\n')
-    matches.push({
-      start: found,
-      end: found + query.length,
-      line: before.length,
-      column: before[before.length - 1].length,
-    })
+    while (nextBreak !== -1 && nextBreak < found) {
+      line++
+      lineStart = nextBreak + 1
+      nextBreak = source.indexOf('\n', lineStart)
+    }
+    matches.push({ start: found, end: found + query.length, line, column: found - lineStart })
     start = found + needle.length
   }
   return matches
 }
 
+/** `matches` are in order and do not overlap, as `findTextMatches` returns them. */
 export function replaceAllText(source: string, matches: TextMatch[], replacement: string): string {
-  let next = source
-  for (let i = matches.length - 1; i >= 0; i--) {
-    next = next.slice(0, matches[i].start) + replacement + next.slice(matches[i].end)
+  let out = ''
+  let at = 0
+  for (const match of matches) {
+    out += source.slice(at, match.start) + replacement
+    at = match.end
   }
-  return next
+  return out + source.slice(at)
 }
 
 type SearchPart<T> = { source: T; text: string; matchStart: number | null }

@@ -29,6 +29,39 @@ describe('findTextMatches', () => {
   })
 })
 
+describe('findTextMatches line and column', () => {
+  it('counts lines and columns across several matches on and between lines', () => {
+    const text = 'ab ab\n\n  ab\nxab'
+    expect(findTextMatches(text, 'ab').map(({ line, column }) => [line, column])).toEqual([
+      [1, 0],
+      [1, 3],
+      [3, 2],
+      [4, 1],
+    ])
+  })
+
+  it('agrees with splitting the text up to each match, on a long document', () => {
+    const text = Array.from({ length: 400 }, (_, i) => `"k${i}": "v",${i % 7 ? '' : '\n'}`).join(
+      '\n',
+    )
+    const slow = (source: string, query: string) =>
+      findTextMatches(source, query).map((match) => {
+        const before = source.slice(0, match.start).split('\n')
+        return { ...match, line: before.length, column: before[before.length - 1].length }
+      })
+    expect(findTextMatches(text, '"')).toEqual(slow(text, '"'))
+    expect(findTextMatches(text, 'V')).toEqual(slow(text, 'V'))
+  })
+
+  it('stays quick on a long single line with thousands of matches', () => {
+    const text = '"a",'.repeat(50_000)
+    const started = performance.now()
+    expect(findTextMatches(text, '"')).toHaveLength(100_000)
+    // Quadratic on this input takes minutes; linear takes milliseconds.
+    expect(performance.now() - started).toBeLessThan(2_000)
+  })
+})
+
 describe('replaceAllText', () => {
   it('replaces every match, whatever the length of the replacement', () => {
     const source = 'cat, Cat, CAT'
@@ -37,6 +70,11 @@ describe('replaceAllText', () => {
     expect(replaceAllText(source, matches, 'x')).toBe('x, x, x')
     expect(replaceAllText(source, matches, 'elephant')).toBe('elephant, elephant, elephant')
     expect(replaceAllText(source, matches, '')).toBe(', , ')
+  })
+
+  it('replaces many matches in order, and a replacement that contains the query is not searched again', () => {
+    const text = 'a-a-a'
+    expect(replaceAllText(text, findTextMatches(text, 'a'), 'aa')).toBe('aa-aa-aa')
   })
 
   it('leaves the text alone when there are no matches', () => {

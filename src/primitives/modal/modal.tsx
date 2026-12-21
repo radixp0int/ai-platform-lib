@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { PageBandSteps } from '../../lib/page-band-steps'
 import { CollapseDiagonalIcon, ExpandDiagonalIcon, XIcon } from '../icons'
 import { IconButton } from '../icon-button'
 import { Tooltip } from '../tooltip'
@@ -158,7 +159,7 @@ export function Modal({
 
         {children && (
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5 text-ui-small leading-relaxed text-ink">
-            {children}
+            <PageBandSteps value={null}>{children}</PageBandSteps>
           </div>
         )}
 

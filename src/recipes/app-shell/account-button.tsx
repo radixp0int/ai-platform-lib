@@ -5,8 +5,12 @@ import { ThemeToggle } from '../../primitives/theme-toggle'
 export function AccountButton({
   onOpenUserSettings,
   onOpenFeatureToggles,
+  dark,
+  onDarkChange,
 }: {
   onOpenUserSettings: () => void
+  dark: boolean
+  onDarkChange: (dark: boolean) => void
   /** Given on the chat page only. Left out, the menu has no Feature toggles. */
   onOpenFeatureToggles?: () => void
 }) {
@@ -37,7 +41,12 @@ export function AccountButton({
       footer={
         <>
           <span className="flex-1 text-ui-small font-semibold text-ink-strong">Light or dark</span>
-          <ThemeToggle />
+          <ThemeToggle
+            dark={dark}
+            onDarkChange={onDarkChange}
+            storageKey={null}
+            applyToDocument={false}
+          />
         </>
       }
     />

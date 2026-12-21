@@ -86,7 +86,7 @@ export function ColumnChart(props: ColumnChartProps) {
   // The plot is measured: the line's points sit over the middle of each
   // column, a filled plot is as tall as it was laid out, and a narrow one
   // draws compact.
-  const [area, box] = useBox<HTMLDivElement>()
+  const [area, box] = useBox<HTMLDivElement>(n > 0)
   const width = box.width
   // The plot sits right of the axis labels: 30px, or more for a wide label such as `$25,000`.
   const [axisProbe, gutter] = useAxisGutter(30)

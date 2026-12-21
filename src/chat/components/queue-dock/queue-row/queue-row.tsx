@@ -348,7 +348,8 @@ export function QueueRow({
                   ),
                 )
                 if (items.length === 0) return
-                const at = items.indexOf(document.activeElement as HTMLButtonElement)
+                const tree = e.currentTarget.getRootNode() as Document | ShadowRoot
+                const at = items.indexOf(tree.activeElement as HTMLButtonElement)
                 const delta = e.key === 'ArrowDown' ? 1 : -1
                 items[(at + delta + items.length) % items.length].focus()
               }}
