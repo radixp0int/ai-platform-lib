@@ -1112,7 +1112,29 @@ If you copied components:
 
 ## Since v1.30.0
 
-Nothing to change yet.
+- **A `pattern` inside a `Field` now says why.** Once the person has left a
+  control whose value does not match, the field draws the control's `title` as
+  its error, or "Does not match the requested format." when it has none. Before,
+  the control was only marked. A `title` written to describe the format ("An
+  email address") is now read as the error, so reword it as the message ("Enter
+  an email address, such as name@example.com."). An `error` you pass to the
+  `Field`, or a `FieldError` you composed, still takes its place, and a control
+  with no `Field` around it still only marks itself. A control you wrote with
+  `usePattern` passes its `message` to `useFieldControl` as `problem` to take
+  part. If you copied components, take `field.tsx`, `context.ts`,
+  `useFieldControl.tsx`, `usePattern.ts`, `TextInput` and `Textarea` together.
+
+- **A `pattern` now holds picking a step and `goTo`, not only Next.** Before,
+  a step with a broken `pattern` held Next and Finish, but the stepper (with
+  `stepNavigation` set to `visited` or `any`), Back and `goTo` carried the bad
+  value on, and Finish then saved it. Now going on from the step, by any of
+  those, is held the same way, and a step left with a broken `pattern` is
+  remembered: going on past it sends the person back to it with its fields
+  marked. Going back is still free. A field that is not drawn (`hidden`,
+  `display: none`) is no longer asked, where it used to hold the step with
+  nothing visible to fix, and a field in a closed `<details>` opens it. A page
+  that moved on with `goTo` from a step with a broken `pattern` now stays there.
+  If you copied the component, take `wizard.tsx` with it.
 
 ## Keeping this page current
 

@@ -28,6 +28,12 @@ export type FieldContextValue = {
   registerPart: (part: 'description' | 'error', id: string) => () => void
   count: FieldCountInfo | null
   setCount: (count: FieldCountInfo | null) => void
+  /**
+   * What the control says is wrong with its own value, such as a pattern it does
+   * not match; null while it is fine. The field draws it as the error when the
+   * page has not said anything itself.
+   */
+  setProblem: (message: string | null) => void
 }
 
 export const FieldContext = createContext<FieldContextValue | null>(null)

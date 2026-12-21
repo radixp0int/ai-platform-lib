@@ -8,7 +8,8 @@ import type { TextareaProps } from './types'
  *
  * It takes a `pattern` as an input does, which a native textarea does not: a
  * value that does not match marks it invalid once the person has left it, and a
- * `Wizard` will not move on from a step while it is unmet.
+ * `Wizard` will not move on from a step while it is unmet. Inside a `Field` the
+ * field also says why, with the `title` as the message.
  */
 export function Textarea({
   className = '',
@@ -28,6 +29,8 @@ export function Textarea({
     'aria-describedby': ariaDescribedBy,
     'aria-invalid': ariaInvalid ?? (pattern.invalid ? true : undefined),
     count: counting.count,
+    // Said once, by the field, only when this control is the one marking itself.
+    problem: ariaInvalid === undefined ? pattern.message : null,
   })
 
   const textarea = (

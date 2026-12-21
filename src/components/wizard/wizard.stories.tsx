@@ -66,6 +66,10 @@ const steps: WizardStep<Draft>[] = [
   },
 ]
 
+/** A work email, as the stories below ask for one: the `pattern` and the words for when it is not met. */
+const emailPattern = '[^@\\s]+@[^@\\s]+\\.[^@\\s]+'
+const emailTitle = 'Enter an email address, such as name@example.com.'
+
 type StoryProps = Omit<WizardProps<Draft, void>, 'initialData' | 'loadData'> & {
   initialData?: Draft
   /** Hold the draft back, to show the card while it loads. */
@@ -227,9 +231,29 @@ export const FieldErrors: Story = {
 }
 
 /**
+ * The Owner step on a page of its own, with an email `pattern` that says why it is not met. Written once for the
+ * stories that hold a step or send the person back to it.
+ */
+const emailOwner: WizardStep<Draft> = {
+  ...steps[1],
+  render: ({ data, setData }) => (
+    <Field label="Owner" description="Their work email, so the record can reach them.">
+      <TextInput
+        value={data.owner}
+        onChange={(event) => setData({ ...data, owner: event.target.value })}
+        placeholder="priya@example.com"
+        pattern={emailPattern}
+        title={emailTitle}
+      />
+    </Field>
+  ),
+}
+
+/**
  * A field with a `pattern` holds the step by itself, with no `validate` to write. Press Next
  * with the owner not yet an email address: the field marks itself, focus goes to it and the step
- * stays. Fix it and Next goes on. Enter in the field is held the same way.
+ * stays, and the field says what is wrong with it. Fix it and Next goes on. Enter in the field is
+ * held the same way.
  */
 export const PatternHoldsStep: Story = {
   args: {
@@ -238,24 +262,59 @@ export const PatternHoldsStep: Story = {
     steps: [
       {
         ...steps[0],
-        render: ({ data, setData }) => (
+        render: (context) => (
           <div className="flex flex-col gap-5">
             <Field label="Name">
               <TextInput
-                value={data.name}
-                onChange={(event) => setData({ ...data, name: event.target.value })}
+                value={context.data.name}
+                onChange={(event) => context.setData({ ...context.data, name: event.target.value })}
                 placeholder="Quarterly report"
               />
             </Field>
-            <Field label="Owner" description="Their work email, so the record can reach them.">
-              <TextInput
-                value={data.owner}
-                onChange={(event) => setData({ ...data, owner: event.target.value })}
-                placeholder="priya@example.com"
-                pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
-                title="An email address"
-              />
-            </Field>
+            {emailOwner.render(context)}
+          </div>
+        ),
+      },
+      steps[2],
+    ],
+  },
+}
+
+/**
+ * A step left with a broken `pattern` is remembered. Press Next to reach Owner, where the email
+ * is not one, press Back, then pick Review in the stepper: the wizard sends you back to Owner,
+ * marks the field and says what is wrong, rather than carrying on. Fix it and Review opens.
+ */
+export const PatternKeptAcrossSteps: Story = {
+  args: {
+    onError: fn(),
+    stepNavigation: 'any',
+    initialData: { name: 'Quarterly report', owner: 'priya' },
+    steps: [steps[0], emailOwner, steps[2]],
+  },
+}
+
+/**
+ * A field inside a closed section is not left unmarked out of sight. Press Next with the owner
+ * not yet an email address: the section opens, the field marks itself and takes focus. A field
+ * that is not drawn at all (`hidden`, `display: none`) is not asked, as nothing could be marked.
+ */
+export const PatternInClosedSection: Story = {
+  args: {
+    onError: fn(),
+    initialData: { name: 'Quarterly report', owner: 'priya' },
+    steps: [
+      {
+        ...steps[0],
+        render: (context) => (
+          <div className="flex flex-col gap-5">
+            {steps[0].render(context)}
+            <details className="rounded-control border border-line px-4 py-3">
+              <summary className="cursor-pointer text-ui-small font-semibold text-ink">
+                More options
+              </summary>
+              <div className="pt-4">{emailOwner.render(context)}</div>
+            </details>
           </div>
         ),
       },

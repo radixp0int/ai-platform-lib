@@ -102,32 +102,34 @@ export const CharacterCount: Story = {
  * `pattern` on a `TextInput` or `Textarea` is a regular expression the whole value must match. A
  * value that does not match marks the control once the person has left it, and a `Wizard` will
  * not move on from a step while it is unmet. A native textarea ignores `pattern`; this one does
- * not. The mark carries no words, so the description is where the format is said.
+ * not. Inside a `Field`, the control's `title` is what the field says is wrong once the person has
+ * left it, so write it as the message. Leave it out and the field says a plain default. An `error`
+ * of your own takes its place.
  */
 export const Pattern: Story = {
   render: () => (
     <FieldGroup className="max-w-sm">
-      <Field label="Region code" description="Three capital letters, such as USA.">
+      <Field label="Region code" description="Three letters, as on the shipping label.">
         <TextInput
           defaultValue="us"
           pattern="[A-Z]{3}"
-          title="Three capital letters"
+          title="Use three capital letters, such as USA."
           className="font-mono"
         />
       </Field>
-      <Field label="Tags" description="Lower-case words, one space apart.">
+      <Field label="Tags" description="Words that describe it, one space apart.">
         <Textarea
           rows={2}
           defaultValue="Not lower case"
           pattern="[a-z]+( [a-z]+)*"
-          title="Lower-case words with single spaces"
+          title="Use lower-case words, one space apart."
         />
       </Field>
       <Field label="Contact" description="A work email address.">
         <TextInput
           defaultValue="priya@example.com"
           pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
-          title="An email address"
+          title="Enter an email address, such as name@example.com."
         />
       </Field>
     </FieldGroup>
@@ -142,6 +144,9 @@ export const Pattern: Story = {
     await expect(canvas.getByLabelText('Region code')).toHaveAttribute('aria-invalid', 'true')
     await expect(canvas.getByLabelText('Tags')).toHaveAttribute('aria-invalid', 'true')
     await expect(canvas.getByLabelText('Contact')).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(canvas.getByText('Use three capital letters, such as USA.')).toBeVisible()
+    await expect(canvas.getByText('Use lower-case words, one space apart.')).toBeVisible()
+    await expect(canvas.queryByText(/Enter an email address/)).toBeNull()
   },
 }
 

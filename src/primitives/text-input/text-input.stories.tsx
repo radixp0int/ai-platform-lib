@@ -64,13 +64,14 @@ export const Invalid: Story = {
 /**
  * `pattern` is the HTML attribute, with one addition: a value that does not match marks the
  * field invalid once the person leaves it, and a `Wizard` will not move on from a step while
- * it is unmet. A `Textarea` takes it the same way.
+ * it is unmet. A `Textarea` takes it the same way. On its own the input only marks itself; put
+ * it in a `Field` and the field says `title` as the error (see Field / Pattern).
  */
 export const Pattern: Story = {
   args: {
     'aria-label': 'Region code',
     pattern: '[A-Z]{3}',
-    title: 'Three capital letters',
+    title: 'Use three capital letters, such as USA.',
     defaultValue: 'us',
   },
   play: async ({ canvasElement }) => {

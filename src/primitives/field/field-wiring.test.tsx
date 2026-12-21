@@ -7,6 +7,7 @@ import { Slider } from '../slider'
 import { TextInput } from '../text-input'
 import { Textarea } from '../textarea'
 import { Field, FieldDescription, FieldError, FieldLabel } from './field'
+import { useFieldControl } from './useFieldControl'
 
 type Own = { id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }
 
@@ -194,5 +195,49 @@ describe('Field counter', () => {
       vi.advanceTimersByTime(1000)
     })
     expect(screen.getByRole('status')).toHaveTextContent('4 characters remaining')
+  })
+})
+
+describe('a control that tells its Field what is wrong with its own value', () => {
+  function Postcode({ problem }: { problem: string | null }) {
+    const control = useFieldControl({ problem })
+    return (
+      <input
+        id={control.id}
+        aria-invalid={control['aria-invalid']}
+        aria-describedby={control['aria-describedby']}
+      />
+    )
+  }
+
+  it('has the field draw it as the error, and marks the control and the row', () => {
+    render(
+      <Field label="Postcode">
+        <Postcode problem="Five digits" />
+      </Field>,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Five digits')
+    expect(screen.getByLabelText('Postcode')).toHaveAccessibleDescription('Five digits')
+    expect(screen.getByRole('group')).toHaveAttribute('data-invalid', 'true')
+  })
+
+  it('takes it back when the problem is gone', () => {
+    const { rerender } = render(
+      <Field label="Postcode">
+        <Postcode problem="Five digits" />
+      </Field>,
+    )
+    rerender(
+      <Field label="Postcode">
+        <Postcode problem={null} />
+      </Field>,
+    )
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('group')).not.toHaveAttribute('data-invalid')
+  })
+
+  it('does nothing without a Field, which is the page’s to word', () => {
+    render(<Postcode problem="Five digits" />)
+    expect(screen.queryByText('Five digits')).toBeNull()
   })
 })

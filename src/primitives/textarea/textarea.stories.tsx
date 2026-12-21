@@ -30,13 +30,14 @@ export const Invalid: Story = {
 /**
  * A native textarea ignores `pattern`; this one does not. A value that does not match marks
  * it invalid once the person leaves it, and a `Wizard` will not move on from a step while it
- * is unmet. An empty value always passes.
+ * is unmet. An empty value always passes. On its own it only marks itself; in a `Field` the
+ * field says `title` as the error.
  */
 export const Pattern: Story = {
   args: {
     'aria-label': 'Tags',
     pattern: '[a-z]+( [a-z]+)*',
-    title: 'Lower-case words with single spaces',
+    title: 'Use lower-case words, one space apart.',
     rows: 2,
     defaultValue: 'Not lower case',
   },

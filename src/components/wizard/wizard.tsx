@@ -44,6 +44,30 @@ function noticeKey(stepId: string, notice: WizardNotice, position: number) {
 
 const noFields: Readonly<Record<string, string>> = {}
 
+/**
+ * Whether the person could be shown `field`. One that is not drawn (`hidden`, `display: none`)
+ * cannot be marked or reached, so the gate does not ask it. One inside a closed `<details>` can be
+ * reached by opening the section, which is done here, and undone if that does not bring the field
+ * into view. A browser that cannot say what is drawn counts every field as drawn.
+ */
+function isReachable(field: HTMLElement) {
+  const drawn = () => field.checkVisibility?.() ?? true
+  if (drawn()) return true
+  const closed: HTMLDetailsElement[] = []
+  for (
+    let section = field.closest('details');
+    section;
+    section = section.parentElement?.closest('details') ?? null
+  ) {
+    if (!section.open) closed.push(section)
+  }
+  if (closed.length === 0) return false
+  for (const section of closed) section.open = true
+  if (drawn()) return true
+  for (const section of closed) section.open = false
+  return false
+}
+
 function reportError(
   error: unknown,
   phase: WizardErrorPhase,
@@ -198,6 +222,10 @@ function WizardForm<Data, Result>({
   const heading = useRef<HTMLHeadingElement>(null)
   const focusStep = useRef(false)
   const operation = useRef<AbortController | null>(null)
+  /** Steps the person left while a field in them broke its `pattern`: that field is gone once the step is. */
+  const unsettled = useRef(new Set<string>())
+  /** Set when the person is sent back to one of those steps, so its fields are marked once it is in view. */
+  const returning = useRef(false)
 
   const visibleSteps = steps.filter((step) => !step.skip?.(data))
   const index = Math.max(
@@ -223,6 +251,16 @@ function WizardForm<Data, Result>({
   }, [step?.id])
 
   useEffect(() => () => operation.current?.abort(), [])
+
+  // A step the person is sent back to marks its broken fields as it comes into view.
+  const markReturned = useEffectEvent(() => {
+    if (!returning.current) return
+    returning.current = false
+    holdsStep()
+  })
+  useEffect(() => {
+    markReturned()
+  }, [step?.id])
 
   // A failed check that marked fields takes the person to the first one.
   useEffect(() => {
@@ -258,14 +296,26 @@ function WizardForm<Data, Result>({
     setFieldErrors(noFields)
   }
 
-  const goTo = (id: string) => {
-    if (disabled || operation.current || id === step.id || !visibleSteps.some((s) => s.id === id)) {
-      return
-    }
+  /** Changes the step. `back` says the person is being sent to a step they left with a broken pattern. */
+  function move(id: string, back = false) {
     focusStep.current = true
     clearErrors()
+    settle()
+    returning.current = back
     setVisited((ids) => (ids.includes(step.id) ? ids : [...ids, step.id]))
     setStepId(id)
+  }
+
+  /**
+   * Going on is held by a broken pattern in this step, and by one in a step left behind, which
+   * sends the person back to the first of them. Going back is never held.
+   */
+  const goTo = (id: string) => {
+    if (disabled || operation.current || id === step.id) return
+    const target = visibleSteps.findIndex((item) => item.id === id)
+    if (target < 0) return
+    if (target > index && (holdsStep() || sendBack(target))) return
+    move(id)
   }
 
   const context: WizardStepContext<Data> = {
@@ -295,24 +345,53 @@ function WizardForm<Data, Result>({
     reportError(error, phase, onError)
   }
 
-  /**
-   * Whether a field in the step breaks its own `pattern`, which holds the step before its
-   * `validate` is asked: the form is `noValidate`, so nothing else would stop it. Only the pattern
-   * is asked, so a held field is always one that marks itself; a field that cannot be edited is
-   * not asked. Every broken field is told, not just the first, so each one hears an `invalid`
-   * event and marks itself, and focus goes to the first marked.
-   */
-  function holdsStep() {
-    if (disabled || operation.current) return false
+  /** The fields in view that can be edited and break their own `pattern`. */
+  function brokenFields() {
     const fields = form.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
       'input[pattern], textarea[pattern]',
     )
-    const broken = [...(fields ?? [])].filter(
-      (field) => field.willValidate && patternMismatch(field, field.getAttribute('pattern') ?? ''),
+    return [...(fields ?? [])].filter(
+      (field) =>
+        field.willValidate &&
+        patternMismatch(field, field.getAttribute('pattern') ?? '') &&
+        isReachable(field),
     )
+  }
+
+  /**
+   * Whether a field in the step breaks its own `pattern`, which holds the step before its
+   * `validate` is asked: the form is `noValidate`, so nothing else would stop it. Only the pattern
+   * is asked, so a held field is always one that marks itself; a field that cannot be edited, or
+   * that is not drawn, is not asked, and one in a closed `<details>` opens it. Every broken field
+   * is told, not just the first, so each one hears an `invalid` event and marks itself, and focus
+   * goes to the first marked.
+   */
+  function holdsStep() {
+    if (disabled || operation.current) return false
+    const broken = brokenFields()
     if (broken.length === 0) return false
     for (const field of broken) field.checkValidity()
     fail(new WizardFieldErrors({}), 'validate')
+    return true
+  }
+
+  /** Remembers whether the step in view is being left with a field that breaks its pattern. */
+  function settle() {
+    if (brokenFields().length > 0) unsettled.current.add(step.id)
+    else unsettled.current.delete(step.id)
+  }
+
+  /**
+   * Once the step is gone so is its field, so a step left with a broken pattern is remembered, and
+   * going on past it sends the person back to the first such step, which marks its fields.
+   * `before` is the position being moved to; the step in view is not asked, `holdsStep` has it.
+   */
+  function sendBack(before: number) {
+    const behind = visibleSteps
+      .slice(0, before)
+      .find((item) => item.id !== step.id && unsettled.current.has(item.id))
+    if (!behind) return false
+    move(behind.id, true)
     return true
   }
 

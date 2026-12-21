@@ -227,17 +227,91 @@ test.describe('Wizard', () => {
     await expect(owner).toBeFocused()
     await expect(held).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+    // The bar says what to do; the field says what is wrong with it.
+    const why = page.getByText('Enter an email address, such as name@example.com.')
+    await expect(why).toBeVisible()
+    await expect(owner).toHaveAccessibleDescription(
+      'Their work email, so the record can reach them. Enter an email address, such as name@example.com.',
+    )
 
     // Enter in the field is held the same way, and the bar clears as the draft changes.
     await owner.fill('priya@')
     await expect(held).toHaveCount(0)
+    await expect(why).toBeVisible()
     await owner.press('Enter')
     await expect(held).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
 
     await owner.fill('priya@example.com')
     await expect(owner).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(why).toHaveCount(0)
     await next.click()
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
+  })
+
+  test('a step left with a broken pattern is not carried past: the person is sent back to it', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('pattern-kept-across-steps'))
+    const owner = page.getByRole('textbox', { name: 'Owner' })
+    const steps = page.getByRole('list', { name: 'Steps' })
+    const why = page.getByText('Enter an email address, such as name@example.com.')
+
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Owner' })).toBeVisible()
+    // Leaving backwards is free, and the field is not marked on the way out.
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+
+    // Picking the last step from here would carry the bad value to Review, so it does not.
+    await steps.getByRole('button', { name: /Review/ }).click()
+    await expect(page.getByRole('heading', { name: 'Owner' })).toBeVisible()
+    await expect(owner).toHaveAttribute('aria-invalid', 'true')
+    await expect(owner).toBeFocused()
+    await expect(why).toBeVisible()
+    await expect(page.getByText('Fix what is marked below to continue.').first()).toBeVisible()
+
+    await owner.fill('priya@example.com')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
+    await steps.getByRole('button', { name: /Details/ }).click()
+    await steps.getByRole('button', { name: /Review/ }).click()
+    await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
+  })
+
+  test('a broken field in a closed section opens it, and is marked and focused', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('pattern-in-closed-section'))
+    const section = page.locator('details')
+    const owner = page.getByRole('textbox', { name: 'Owner' })
+    await expect(section).not.toHaveAttribute('open', '')
+    await expect(owner).toBeHidden()
+
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(section).toHaveAttribute('open', '')
+    await expect(owner).toBeVisible()
+    await expect(owner).toHaveAttribute('aria-invalid', 'true')
+    await expect(owner).toBeFocused()
+    await expect(page.getByText('Enter an email address, such as name@example.com.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible()
+  })
+
+  test('a broken field that is not drawn is not asked, so it cannot hold the step with nothing to fix', async ({
+    story,
+    page,
+  }) => {
+    await story.open(open('pattern-holds-step'))
+    const owner = page.getByRole('textbox', { name: 'Owner' })
+    // The page hides the field, as a section the person switched off would.
+    await owner.evaluate((input) => {
+      input.closest('div')?.style.setProperty('display', 'none')
+    })
+    await expect(owner).toBeHidden()
+
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible()
   })
 

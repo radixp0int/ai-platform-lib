@@ -29,6 +29,7 @@ const boxes: Record<TextInputSize, string> = {
  *
  * A `pattern` the value does not match marks the field invalid once the person
  * has left it, and a `Wizard` will not move on from a step while it is unmet.
+ * Inside a `Field` the field also says why, with the `title` as the message.
  */
 export function TextInput({
   size = 'md',
@@ -58,6 +59,8 @@ export function TextInput({
     'aria-describedby': ariaDescribedBy,
     'aria-invalid': ariaInvalid ?? (pattern.invalid ? true : undefined),
     count: counting.count,
+    // Said once, by the field, only when this control is the one marking itself.
+    problem: ariaInvalid === undefined ? pattern.message : null,
   })
   const hasValue = rest.value != null && String(rest.value).length > 0
   const invalid = control['aria-invalid'] === true || control['aria-invalid'] === 'true'
