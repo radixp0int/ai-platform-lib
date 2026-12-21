@@ -14,6 +14,32 @@ function expectLossless(language: CodeLanguage, line: string) {
   ).toBe(line)
 }
 
+describe('tokenizeLine cache', () => {
+  it('hands back the same tokens for a line it has seen, so a row that did not change can skip drawing', () => {
+    expect(tokenizeLine('json', '  "name": "x",')).toBe(tokenizeLine('json', '  "name": "x",'))
+  })
+
+  it('keeps languages apart: the same text is not coloured the same in each', () => {
+    const line = 'key: 12'
+    expect(tokenizeLine('yaml', line)).not.toBe(tokenizeLine('text', line))
+    expect(kinds('yaml', line)).not.toEqual(kinds('text', line))
+  })
+
+  it('does not keep a very long line, and still answers it', () => {
+    const line = `"${'x'.repeat(5_000)}"`
+    const first = tokenizeLine('json', line)
+    expect(first.map((t) => t.text).join('')).toBe(line)
+    expect(tokenizeLine('json', line)).not.toBe(first)
+  })
+
+  it('forgets the oldest lines rather than growing without bound, and stays correct', () => {
+    const kept = tokenizeLine('json', '"keep": 1')
+    for (let i = 0; i < 3_000; i++) tokenizeLine('json', `"line${i}": "${'y'.repeat(600)}"`)
+    // Evicted or not, the answer for the line is the same.
+    expect(tokenizeLine('json', '"keep": 1')).toEqual(kept)
+  })
+})
+
 describe('tokenizeLine', () => {
   describe('json', () => {
     it('tells keys from string values', () => {

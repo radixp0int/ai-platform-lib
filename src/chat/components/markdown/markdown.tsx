@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ComponentProps } from 'react'
+import { createContext, memo, useContext, useMemo, type ComponentProps } from 'react'
 import ReactMarkdown, { type Components, type ExtraProps } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
@@ -66,24 +66,35 @@ function linkifyCitations(text: string, sources: Source[] | undefined, streaming
 const CITE_PREFIX = '#cite-'
 
 /**
- * What `Pre` needs to know about the whole message. A context rather than a
- * closure because of how react-markdown uses `components`: each entry is a
- * component *type*, and `Markdown` rebuilds that object every render — so an
- * inline `pre` would be a new type on every streamed token, and React would
- * remount everything under it. A diagram would lose the frame it is holding,
- * once per token. `Pre` lives at module level and never changes identity.
+ * What the elements below need to know about the whole message.
+ *
+ * A context rather than closures, because of how react-markdown uses
+ * `components`: each entry is a component *type*. `Markdown` renders on every
+ * streamed token, so an entry written inline there is a new type every token,
+ * and React throws away everything under it and draws it again. A code block
+ * in a list item lost its scroll, its find query and its focus; a citation
+ * chip lost its open card; a diagram lost the frame it was holding. So every
+ * entry lives at module level and never changes identity, and what varies per
+ * message arrives here.
  */
-const BlockContext = createContext<{
+type MarkdownContextValue = {
   source: string
   streaming: boolean
   chart?: MarkdownChartOptions
-}>({
+  previewFor: CitationPreviewLookup
+  onCite?: (id: number) => void
+  quote: MarkdownQuoteStyle
+}
+
+const MarkdownContext = createContext<MarkdownContextValue>({
   source: '',
   streaming: false,
+  previewFor: () => null,
+  quote: {},
 })
 
 function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
-  const { source, streaming, chart } = useContext(BlockContext)
+  const { source, streaming, chart } = useContext(MarkdownContext)
   const compact = useUiSize() === 'compact'
   const code = node?.children[0]
   const lang =
@@ -137,7 +148,7 @@ function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
  * It isn't checked — an answer's JSON may be an excerpt — and a long one
  * scrolls inside the block rather than stretching the answer.
  */
-function JsonBlock({ code }: { code: string }) {
+const JsonBlock = memo(function JsonBlock({ code }: { code: string }) {
   const name = languageLabels.json
   return (
     <CodeEditor
@@ -156,6 +167,95 @@ function JsonBlock({ code }: { code: string }) {
       className="my-3 max-h-96"
     />
   )
+})
+
+/** Highlighted source passage. `data-hl` lets a surface scroll to it. */
+function Mark({ children }: ComponentProps<'mark'> & ExtraProps) {
+  return (
+    <mark data-hl className="highlight-wash rounded px-0.5 text-ink-strong transition-colors">
+      {children}
+    </mark>
+  )
+}
+
+function Anchor({ href, children }: ComponentProps<'a'> & ExtraProps) {
+  const { previewFor, onCite } = useContext(MarkdownContext)
+  if (href?.startsWith(CITE_PREFIX)) {
+    const id = Number(href.slice(CITE_PREFIX.length))
+    return <CitationChip n={id} preview={previewFor} onClick={() => onCite?.(id)} />
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="text-brand-fg underline decoration-brand-fg/40 underline-offset-2 transition hover:decoration-brand-fg"
+    >
+      {children}
+    </a>
+  )
+}
+
+function Table({ children }: ComponentProps<'table'> & ExtraProps) {
+  const compact = useUiSize() === 'compact'
+  return (
+    <div className="my-3 overflow-x-auto rounded-surface border border-line">
+      <table className={`w-full border-collapse ${compact ? 'text-ui-small' : 'text-sm'}`}>
+        {children}
+      </table>
+    </div>
+  )
+}
+
+function Blockquote({ children }: ComponentProps<'blockquote'> & ExtraProps) {
+  const { quote } = useContext(MarkdownContext)
+  return <blockquote className={quoteClass(quote)}>{children}</blockquote>
+}
+
+/**
+ * Every element the answer can draw. Module level on purpose — see
+ * `MarkdownContext`: none of these may be created while rendering.
+ */
+const components: Components = {
+  mark: Mark,
+  a: Anchor,
+  p: ({ children }) => <p className="my-2.5 first:mt-0 last:mb-0">{children}</p>,
+  h1: ({ children }) => (
+    <h1 className="mt-5 mb-2 text-lg font-semibold text-ink-strong first:mt-0">{children}</h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="mt-5 mb-2 text-base font-semibold text-ink-strong first:mt-0">{children}</h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mt-4 mb-1.5 font-semibold text-ink-strong first:mt-0">{children}</h3>
+  ),
+  ul: ({ children }) => <ul className="my-2.5 list-disc space-y-1 pl-5">{children}</ul>,
+  ol: ({ children }) => <ol className="my-2.5 list-decimal space-y-1 pl-5">{children}</ol>,
+  li: ({ children }) => <li className="[&>p]:my-0">{children}</li>,
+  strong: ({ children }) => <strong className="font-semibold text-ink-strong">{children}</strong>,
+  code: ({ children }) => (
+    <code className="rounded bg-code px-1.5 py-0.5 font-mono text-[0.85em] text-ink-strong">
+      {children}
+    </code>
+  ),
+  pre: Pre,
+  table: Table,
+  th: ({ children, style }) => (
+    <th
+      style={style}
+      className="border-b border-line bg-tint/4 px-3 py-1.5 text-left font-semibold whitespace-nowrap text-ink-strong"
+    >
+      {children}
+    </th>
+  ),
+  td: ({ children, style }) => (
+    <td style={style} className="border-b border-line/60 px-3 py-1.5 align-top last:border-b-0">
+      {children}
+    </td>
+  ),
+  tr: ({ children }) => <tr className="last:[&>td]:border-b-0">{children}</tr>,
+  blockquote: Blockquote,
+  hr: () => <hr className="my-4 border-line" />,
 }
 
 /** Shared markdown renderer for assistant messages and reference documents. */
@@ -172,8 +272,6 @@ export function Markdown({
   quoteTint,
   chart,
 }: MarkdownProps) {
-  const compact = useUiSize() === 'compact'
-
   // Ranges are resolved against the original `text`, then wrapped in <mark>
   // *before* citation linkify, so highlight offsets are never disturbed by the
   // [n] → [n](#cite-n) rewrite. Rebuilding from original offsets (markRanges)
@@ -196,80 +294,17 @@ export function Markdown({
     }
   }, [sources, highlights])
 
-  const components: Components = {
-    // Highlighted source passage. `data-hl` lets a surface scroll to it.
-    mark: ({ children }) => (
-      <mark data-hl className="highlight-wash rounded px-0.5 text-ink-strong transition-colors">
-        {children}
-      </mark>
-    ),
-    a: ({ href, children }) => {
-      if (href?.startsWith(CITE_PREFIX)) {
-        const id = Number(href.slice(CITE_PREFIX.length))
-        return <CitationChip n={id} preview={previewFor} onClick={() => onCite?.(id)} />
-      }
-      return (
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="text-brand-fg underline decoration-brand-fg/40 underline-offset-2 transition hover:decoration-brand-fg"
-        >
-          {children}
-        </a>
-      )
-    },
-    p: ({ children }) => <p className="my-2.5 first:mt-0 last:mb-0">{children}</p>,
-    h1: ({ children }) => (
-      <h1 className="mt-5 mb-2 text-lg font-semibold text-ink-strong first:mt-0">{children}</h1>
-    ),
-    h2: ({ children }) => (
-      <h2 className="mt-5 mb-2 text-base font-semibold text-ink-strong first:mt-0">{children}</h2>
-    ),
-    h3: ({ children }) => (
-      <h3 className="mt-4 mb-1.5 font-semibold text-ink-strong first:mt-0">{children}</h3>
-    ),
-    ul: ({ children }) => <ul className="my-2.5 list-disc space-y-1 pl-5">{children}</ul>,
-    ol: ({ children }) => <ol className="my-2.5 list-decimal space-y-1 pl-5">{children}</ol>,
-    li: ({ children }) => <li className="[&>p]:my-0">{children}</li>,
-    strong: ({ children }) => <strong className="font-semibold text-ink-strong">{children}</strong>,
-    code: ({ children }) => (
-      <code className="rounded bg-code px-1.5 py-0.5 font-mono text-[0.85em] text-ink-strong">
-        {children}
-      </code>
-    ),
-    pre: Pre,
-    table: ({ children }) => (
-      <div className="my-3 overflow-x-auto rounded-surface border border-line">
-        <table className={`w-full border-collapse ${compact ? 'text-ui-small' : 'text-sm'}`}>
-          {children}
-        </table>
-      </div>
-    ),
-    th: ({ children, style }) => (
-      <th
-        style={style}
-        className="border-b border-line bg-tint/4 px-3 py-1.5 text-left font-semibold whitespace-nowrap text-ink-strong"
-      >
-        {children}
-      </th>
-    ),
-    td: ({ children, style }) => (
-      <td style={style} className="border-b border-line/60 px-3 py-1.5 align-top last:border-b-0">
-        {children}
-      </td>
-    ),
-    tr: ({ children }) => <tr className="last:[&>td]:border-b-0">{children}</tr>,
-    blockquote: ({ children }) => (
-      <blockquote className={quoteClass({ quoteRail, quoteFont, quoteSpacing, quoteTint })}>
-        {children}
-      </blockquote>
-    ),
-    hr: () => <hr className="my-4 border-line" />,
-  }
-
   return (
-    <BlockContext value={{ source: rendered, streaming: !!streaming, chart }}>
+    <MarkdownContext
+      value={{
+        source: rendered,
+        streaming: !!streaming,
+        chart,
+        previewFor,
+        onCite,
+        quote: { quoteRail, quoteFont, quoteSpacing, quoteTint },
+      }}
+    >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         // rehype-raw only when there are highlights to render, so ordinary
@@ -280,6 +315,6 @@ export function Markdown({
         {rendered}
       </ReactMarkdown>
       {streaming && <span className="text-accent">▍</span>}
-    </BlockContext>
+    </MarkdownContext>
   )
 }

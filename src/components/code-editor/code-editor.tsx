@@ -2,6 +2,7 @@ import { withDefaults } from '../../lib/withDefaults'
 import { DEFAULT_EDITOR_LABELS } from './labels'
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -12,18 +13,14 @@ import {
 import type { KeyboardEvent, SyntheticEvent } from 'react'
 import { CheckIcon, SearchIcon } from '../../primitives/icons'
 import { IconButton } from '../../primitives/icon-button'
-import { EditorOptionsMenu, type EditorOptions } from './editor-options'
+import { CodeLine, LINE, LineNumber } from './code-line'
+import { EditorOptionsMenu, useEditorOptions } from './editor-options'
 import { FindReplaceBar } from './find-replace'
-import { SearchMark } from './find-replace/search-mark'
 import { useFindReplace } from './find-replace/use-find-replace'
-import {
-  findTextMatches,
-  replaceAllText,
-  splitSearchParts,
-} from './find-replace/find-replace-model'
-import { lintCode, tokenClass, tokenizeLine } from './languages'
+import { findTextMatches, replaceAllText } from './find-replace/find-replace-model'
+import { lintCode, tokenizeLine } from './languages'
 import { indentLines, nextLineIndent } from './text-edits'
-import type { CodeEditorProps } from './types'
+import type { CodeDiagnostic, CodeEditorProps } from './types'
 
 /**
  * The type metrics the textarea and the highlight layer share. They are one
@@ -32,9 +29,6 @@ import type { CodeEditorProps } from './types'
  * padding, tab size or ligatures slides the caret off the glyphs it sits in.
  */
 const metrics = 'font-mono text-ui-small leading-5 [font-variant-ligatures:none] py-3 pr-8 pl-4'
-
-/** Line height in px — `leading-5`. The gutter rows depend on it. */
-const LINE = 20
 
 /**
  * Inserts through the browser's own editing path so Cmd/Ctrl+Z still undoes
@@ -52,9 +46,11 @@ function insertText(ta: HTMLTextAreaElement, text: string) {
   }
 }
 
-/** The status row shows unless the options turn it off. */
-function statusBarShown(option: EditorOptions['statusBar']) {
-  return option === undefined || option === true || option === 'on'
+/** The same problem, whether or not it is the same object. */
+function sameDiagnostic(a: CodeDiagnostic | null, b: CodeDiagnostic | null) {
+  return (
+    a === b || (!!a && !!b && a.line === b.line && a.column === b.column && a.message === b.message)
+  )
 }
 
 /**
@@ -116,21 +112,17 @@ export function CodeEditor({
   const [validationAttempt, setValidationAttempt] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const highlightedRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
-  const [wordWrap, setWordWrap] = useState(options?.wordWrap === 'on')
-  const [showLineNumbers, setShowLineNumbers] = useState(options?.lineNumbers !== 'off')
-  const [showStatusBar, setShowStatusBar] = useState(statusBarShown(options?.statusBar))
+  const {
+    wordWrap,
+    setWordWrap,
+    showLineNumbers,
+    setShowLineNumbers,
+    showStatusBar,
+    setShowStatusBar,
+  } = useEditorOptions(options, { wrapByDefault: false })
   const [lineHeights, setLineHeights] = useState<number[]>([])
-
-  useEffect(() => {
-    if (options?.wordWrap !== undefined) setWordWrap(options.wordWrap === 'on')
-  }, [options?.wordWrap])
-  useEffect(() => {
-    setShowLineNumbers(options?.lineNumbers !== 'off')
-  }, [options?.lineNumbers])
-  useEffect(() => {
-    setShowStatusBar(statusBarShown(options?.statusBar))
-  }, [options?.statusBar])
 
   const diagnostic = useMemo(() => {
     if (validate === false) return null
@@ -138,9 +130,19 @@ export function CodeEditor({
     return lintCode(language, value)
   }, [validate, language, value])
 
+  // Told when the problem changes, not when its object does, and not when the
+  // host passes a new function. A host that keeps the problem in state, with an
+  // inline handler, would otherwise be called after every render — and each
+  // call renders it again.
+  const reportDiagnostic = useEffectEvent((next: CodeDiagnostic | null) =>
+    onDiagnosticChange?.(next),
+  )
+  const reported = useRef<{ diagnostic: CodeDiagnostic | null } | null>(null)
   useEffect(() => {
-    onDiagnosticChange?.(diagnostic)
-  }, [diagnostic, onDiagnosticChange])
+    if (reported.current && sameDiagnostic(reported.current.diagnostic, diagnostic)) return
+    reported.current = { diagnostic }
+    reportDiagnostic(diagnostic)
+  }, [diagnostic])
 
   useImperativeHandle(
     ref,
@@ -163,14 +165,6 @@ export function CodeEditor({
     () => value.split('\n').map((text) => ({ text, tokens: tokenizeLine(language, text) })),
     [value, language],
   )
-  const lineStarts = useMemo(() => {
-    let offset = 0
-    return lines.map((line) => {
-      const start = offset
-      offset += line.text.length + 1
-      return start
-    })
-  }, [lines])
   const searchMatches = useMemo(() => findTextMatches(value, query), [value, query])
   const find = useFindReplace({
     query,
@@ -178,15 +172,9 @@ export function CodeEditor({
     total: searchMatches.length,
     canOpen: !disabled,
     canReplace: !locked,
+    scrollRef: rootRef,
   })
   const activeMatch = searchMatches[find.index]
-
-  useEffect(() => {
-    if (!activeMatch) return
-    highlightedRef.current
-      ?.querySelector<HTMLElement>('[data-current-search="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [activeMatch, wordWrap])
 
   const updateValue = (next: string) => {
     if (!controlled) setUncontrolledValue(next)
@@ -196,6 +184,7 @@ export function CodeEditor({
     if (locked || !activeMatch) return
     updateValue(value.slice(0, activeMatch.start) + find.replacement + value.slice(activeMatch.end))
     find.passReplaced()
+    find.reveal()
   }
   const replaceAll = () => {
     if (!locked && searchMatches.length)
@@ -219,9 +208,11 @@ export function CodeEditor({
       )
     }
     measure()
+    // The box alone: a line only changes height when the text does (measured
+    // above) or when the box changes width or, with it, height. Watching each
+    // line as well put one observer entry per line on every editor.
     const observer = new ResizeObserver(measure)
     observer.observe(highlighted)
-    for (const line of highlighted.children) observer.observe(line)
     return () => observer.disconnect()
   }, [lines, showLineNumbers, wordWrap])
 
@@ -280,6 +271,7 @@ export function CodeEditor({
   const guidesOn = language === 'json' || language === 'yaml'
   return (
     <div
+      ref={rootRef}
       aria-disabled={disabled || undefined}
       onKeyDownCapture={find.onShortcut}
       className={[
@@ -346,26 +338,15 @@ export function CodeEditor({
               aria-hidden="true"
               className="sticky left-0 z-10 shrink-0 bg-panel-solid py-3 font-mono text-xs leading-5 tabular-nums select-none"
             >
-              {lines.map((_, i) => {
-                const n = i + 1
-                const isError = diagnostic?.line === n
-                const isActive = focused && caret.line === n
-                return (
-                  <div
-                    key={n}
-                    style={{ height: wordWrap ? (lineHeights[i] ?? LINE) : LINE }}
-                    className={[
-                      'flex items-center justify-end gap-1.5 pr-3 pl-3',
-                      isError ? 'text-danger-fg' : isActive ? 'text-ink-strong' : 'text-ink-soft',
-                    ].join(' ')}
-                  >
-                    <span
-                      className={`size-1.5 rounded-full ${isError ? 'bg-danger-fg' : 'bg-transparent'}`}
-                    />
-                    {n}
-                  </div>
-                )
-              })}
+              {lines.map((_, i) => (
+                <LineNumber
+                  key={i}
+                  n={i + 1}
+                  height={wordWrap ? (lineHeights[i] ?? LINE) : LINE}
+                  error={diagnostic?.line === i + 1}
+                  active={focused && caret.line === i + 1}
+                />
+              ))}
             </div>
           )}
 
@@ -376,75 +357,20 @@ export function CodeEditor({
               className={`${metrics} ${wordWrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'whitespace-pre'}`}
               style={{ tabSize }}
             >
-              {lines.map((line, i) => {
-                const n = i + 1
-                const isError = diagnostic?.line === n
-                const isActive = focused && caret.line === n
-                const depth = guidesOn ? Math.floor(line.text.match(/^ */)![0].length / tabSize) : 0
-
-                // The token the diagnostic points into — or, past the end of
-                // the line, the last thing on it — gets the squiggle.
-                let squiggle = -1
-                if (isError) {
-                  let pos = 0
-                  let last = -1
-                  for (let k = 0; k < line.tokens.length; k++) {
-                    const t = line.tokens[k]
-                    pos += t.text.length
-                    if (t.kind === 'space') continue
-                    last = k
-                    if (diagnostic.column - 1 < pos) {
-                      squiggle = k
-                      break
-                    }
-                  }
-                  if (squiggle < 0) squiggle = last
-                }
-
-                return (
-                  <div
-                    key={i}
-                    style={{
-                      minHeight: LINE,
-                      height: wordWrap ? undefined : LINE,
-                      // Indent guides: one hairline per indent step, spaced in
-                      // `ch` so they land on the columns whatever the font.
-                      backgroundImage: depth
-                        ? `repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px ${tabSize}ch)`
-                        : undefined,
-                      backgroundSize: depth ? `${depth * tabSize}ch 100%` : undefined,
-                      backgroundPosition: '1rem 0',
-                      backgroundRepeat: 'no-repeat',
-                    }}
-                    className={isError ? 'bg-danger/8' : isActive ? 'bg-tint/5' : undefined}
-                  >
-                    {splitSearchParts(line.tokens, query).map((part, k) => {
-                      const match = part.matchStart !== null
-                      const current =
-                        match && activeMatch?.start === lineStarts[i] + part.matchStart!
-                      const contents = (
-                        <span
-                          className={[
-                            tokenClass[part.source.kind],
-                            line.tokens.indexOf(part.source) === squiggle
-                              ? 'underline decoration-danger-fg decoration-wavy underline-offset-4'
-                              : '',
-                          ].join(' ')}
-                        >
-                          {part.text}
-                        </span>
-                      )
-                      return match ? (
-                        <SearchMark key={k} current={current}>
-                          {contents}
-                        </SearchMark>
-                      ) : (
-                        <span key={k}>{contents}</span>
-                      )
-                    })}
-                  </div>
-                )
-              })}
+              {lines.map((line, i) => (
+                <CodeLine
+                  key={i}
+                  text={line.text}
+                  tokens={line.tokens}
+                  tabSize={tabSize}
+                  wordWrap={wordWrap}
+                  guides={guidesOn}
+                  active={focused && caret.line === i + 1}
+                  errorColumn={diagnostic?.line === i + 1 ? diagnostic.column : undefined}
+                  query={query}
+                  currentColumn={activeMatch?.line === i + 1 ? activeMatch.column : undefined}
+                />
+              ))}
             </div>
 
             <textarea

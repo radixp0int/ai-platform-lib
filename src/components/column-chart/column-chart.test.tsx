@@ -244,6 +244,29 @@ describe('ColumnChart with a line', () => {
     expect(screen.getByRole('list')).toHaveTextContent('ErrorsAverage')
   })
 
+  it('measures the plot when an empty chart receives data', () => {
+    measured()
+    const { rerender } = render(
+      <ColumnChart
+        label="Errors by type"
+        labels={[]}
+        values={[]}
+        describe={(i) => LABELS[i]}
+        line={line}
+      />,
+    )
+    rerender(
+      <ColumnChart
+        label="Errors by type"
+        labels={LABELS}
+        values={[4, 6, 3]}
+        describe={(i) => LABELS[i]}
+        line={line}
+      />,
+    )
+    expect(document.querySelector('[data-series]')).not.toBeNull()
+  })
+
   it('waits to draw the line until the plot has a width', () => {
     render(
       <ColumnChart

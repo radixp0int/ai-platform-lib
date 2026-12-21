@@ -13,6 +13,20 @@ export type DiffOp =
 export function myersDiff(a: readonly string[], b: readonly string[]): DiffOp[] {
   const n = a.length
   const m = b.length
+  if (!n) return b.map((_, b) => ({ type: 'insert', b }))
+  if (!m) return a.map((_, a) => ({ type: 'delete', a }))
+  if (n === 1) {
+    const match = b.indexOf(a[0])
+    if (match < 0)
+      return [{ type: 'delete', a: 0 }, ...b.map((_, b) => ({ type: 'insert' as const, b }))]
+    return b.map((_, b) => (b === match ? { type: 'equal', a: 0, b } : { type: 'insert', b }))
+  }
+  if (m === 1) {
+    const match = a.indexOf(b[0])
+    if (match < 0)
+      return [...a.map((_, a) => ({ type: 'delete' as const, a })), { type: 'insert', b: 0 }]
+    return a.map((_, a) => (a === match ? { type: 'equal', a, b: 0 } : { type: 'delete', a }))
+  }
   const max = n + m
   const offset = max + 1
   const v = new Int32Array(2 * max + 3)

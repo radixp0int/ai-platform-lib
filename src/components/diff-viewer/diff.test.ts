@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { alignChange, changedRanges, diffBlocks, myersDiff } from './diff'
 import type { DiffOp } from './diff'
 
@@ -16,6 +16,38 @@ function replay(ops: DiffOp[], a: readonly string[], b: readonly string[]) {
 const edits = (ops: DiffOp[]) => ops.filter((op) => op.type !== 'equal').length
 
 describe('myersDiff', () => {
+  it('handles a single line against many lines without a trace', () => {
+    const slice = vi.spyOn(Int32Array.prototype, 'slice')
+    try {
+      const lines = Array.from({ length: 100 }, (_, i) => String(i))
+      expect(myersDiff([''], lines)).toEqual([
+        { type: 'delete', a: 0 },
+        ...lines.map((_, b) => ({ type: 'insert', b })),
+      ])
+      expect(myersDiff(lines, [''])).toEqual([
+        ...lines.map((_, a) => ({ type: 'delete', a })),
+        { type: 'insert', b: 0 },
+      ])
+      expect(slice).not.toHaveBeenCalled()
+    } finally {
+      slice.mockRestore()
+    }
+  })
+
+  it('does not allocate a trace for an empty side', () => {
+    const slice = vi.spyOn(Int32Array.prototype, 'slice')
+    try {
+      expect(
+        myersDiff(
+          [],
+          Array.from({ length: 100 }, (_, i) => String(i)),
+        ),
+      ).toHaveLength(100)
+      expect(slice).not.toHaveBeenCalled()
+    } finally {
+      slice.mockRestore()
+    }
+  })
   it('finds nothing to change between identical sequences', () => {
     const lines = ['a', 'b', 'c']
     expect(myersDiff(lines, lines)).toEqual([

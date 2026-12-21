@@ -71,11 +71,42 @@ function usePaced<T>(value: T, ms: number, enabled: boolean): T {
   return enabled ? paced : value
 }
 
+let diagramSequence = 0
+
 function draw(source: string): string | null {
   try {
-    return purify.sanitize(renderMermaidSVG(source, OPTIONS), {
+    const sanitized = purify.sanitize(renderMermaidSVG(source, OPTIONS), {
       USE_PROFILES: { svg: true, svgFilters: true },
     })
+    const doc = new DOMParser().parseFromString(sanitized, 'image/svg+xml')
+    const svg = doc.documentElement
+    if (svg.localName !== 'svg') return null
+
+    // Each rendered frame gets its own IDs, including overlapping streaming previews.
+    const prefix = `mermaid-${++diagramSequence}-`
+    const ids = new Map<string, string>()
+    for (const element of svg.querySelectorAll('[id]')) {
+      const id = element.getAttribute('id')!
+      ids.set(id, prefix + id)
+      element.setAttribute('id', prefix + id)
+    }
+    for (const element of [svg, ...svg.querySelectorAll('*')]) {
+      for (const attribute of [...element.attributes]) {
+        const value = attribute.value.replace(/url\(\s*#([^\s)]+)\s*\)/g, (match, id: string) =>
+          ids.has(id) ? `url(#${ids.get(id)})` : match,
+        )
+        const reference = value.startsWith('#') ? ids.get(value.slice(1)) : undefined
+        if (value !== attribute.value || reference) {
+          element.setAttribute(attribute.name, reference ? `#${reference}` : value)
+        }
+      }
+    }
+    for (const style of svg.querySelectorAll('style')) {
+      style.textContent = (style.textContent ?? '')
+        .replace(/@import\s+url\((?:'[^']*'|"[^"]*"|[^)]*)\)\s*;/gi, '')
+        .replace(/font-family\s*:[^;]+;/gi, 'font-family: var(--font-brand);')
+    }
+    return new XMLSerializer().serializeToString(svg)
   } catch {
     return null
   }

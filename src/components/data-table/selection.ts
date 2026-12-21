@@ -30,11 +30,14 @@ export function canSelectAll(pageCount: number, max?: number): boolean {
 }
 
 /** Select-all on a page: every row on it in, or every row on it out. */
-export function toggleAll(selected: string[], pageIds: string[]): string[] {
+export function toggleAll(selected: string[], pageIds: string[], max?: number): string[] {
   const all = pageIds.length > 0 && pageIds.every((id) => selected.includes(id))
   return all
     ? selected.filter((id) => !pageIds.includes(id))
-    : [...new Set([...selected, ...pageIds])]
+    : clampSelection(
+        [...new Set([...selected.filter((id) => !pageIds.includes(id)), ...pageIds])],
+        max,
+      )
 }
 
 /**

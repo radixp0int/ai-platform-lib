@@ -487,6 +487,47 @@ describe('QueueRow menu', () => {
     expect(screen.getByRole('textbox', { name: 'Edit queued message' })).toBeInTheDocument()
   })
 
+  it('walks its menu inside a shadow root', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const shadow = host.attachShadow({ mode: 'open' })
+    const mount = document.createElement('div')
+    shadow.append(mount)
+    const noop = () => {}
+    const view = render(
+      <ul>
+        <QueueRow
+          item={item}
+          index={1}
+          total={3}
+          next={false}
+          held={false}
+          busy
+          compact={false}
+          minimized={false}
+          onSendNow={noop}
+          onEdit={noop}
+          onEditing={noop}
+          onMove={noop}
+          onRemove={noop}
+          onFocusSibling={noop}
+          registerRef={noop}
+        />
+      </ul>,
+      { container: mount },
+    )
+    try {
+      fireEvent.click(shadow.querySelector('[aria-label="More options for queued message 2"]')!)
+      const items = shadow.querySelectorAll('[role=menuitem]')
+      expect(shadow.activeElement).toBe(items[0])
+      fireEvent.keyDown(items[0], { key: 'ArrowDown' })
+      expect(shadow.activeElement).toBe(items[1])
+    } finally {
+      view.unmount()
+      host.remove()
+    }
+  })
+
   it('walks its items with the arrows, wrapping, without moving the row behind it', async () => {
     const { onFocusSibling } = setup()
     await open()

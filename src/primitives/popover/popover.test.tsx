@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Popover } from './popover'
+import { Select } from '../select'
 import type { PopoverProps } from './types'
 
 afterEach(() => {
@@ -121,6 +122,32 @@ describe('Popover dismissal', () => {
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.mouseDown(document.body)
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the outer popover open when Escape closes a nested select', () => {
+    const onClose = vi.fn()
+    function Nested() {
+      const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+      const [value, setValue] = useState('a')
+      return (
+        <>
+          <button ref={setAnchor}>Anchor</button>
+          <Popover anchor={anchor} open onClose={onClose} label="Outer" width={200}>
+            <Select
+              label="Choice"
+              value={value}
+              onChange={(next) => setValue(String(next))}
+              options={[{ value: 'a', label: 'Alpha' }]}
+            />
+          </Popover>
+        </>
+      )
+    }
+    render(<Nested />)
+    fireEvent.click(screen.getByRole('combobox', { name: 'Choice' }))
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Choice' }), { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog', { name: 'Outer' })).toBeInTheDocument()
   })
 
   it('closes on Escape and gives focus back to the anchor', () => {

@@ -318,6 +318,7 @@ export function Composer({
           {...typeahead.inputProps}
           aria-describedby={ghostReady ? ghostHintId : undefined}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
             if (
               ghostReady &&
               ((e.key === 'Tab' && !e.shiftKey) || e.key === 'ArrowRight') &&
@@ -617,7 +618,8 @@ function SendControl({
       menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:enabled') ?? [],
     )
     if (items.length === 0) return
-    const at = items.indexOf(document.activeElement as HTMLButtonElement)
+    const tree = menuRef.current?.getRootNode() as Document | ShadowRoot
+    const at = items.indexOf(tree.activeElement as HTMLButtonElement)
     const next =
       at === -1 ? (delta === 1 ? 0 : items.length - 1) : (at + delta + items.length) % items.length
     items[next].focus()

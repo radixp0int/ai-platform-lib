@@ -1,4 +1,4 @@
-import { createRef } from 'react'
+import { createRef, Profiler } from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -78,6 +78,19 @@ describe('Select', () => {
     ])
     await userEvent.click(box())
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
+
+  it('does not rerender the list for a scroll that leaves placement unchanged', async () => {
+    const commits = vi.fn()
+    render(
+      <Profiler id="select" onRender={commits}>
+        <Select aria-label="Fruit" options={FRUIT} />
+      </Profiler>,
+    )
+    await open()
+    const before = commits.mock.calls.length
+    fireEvent.scroll(list().parentElement!)
+    expect(commits).toHaveBeenCalledTimes(before)
   })
 
   it('marks the chosen option and opens on it', async () => {

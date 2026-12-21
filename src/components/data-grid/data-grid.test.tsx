@@ -45,6 +45,48 @@ function Host(props: Partial<DataGridProps<Row>> & { rows?: Row[] }) {
 }
 
 describe('DataGrid', () => {
+  it('keeps the floating filters open while choosing a portalled option', async () => {
+    const onChange = vi.fn()
+    render(
+      <Host
+        defaultOpen
+        fields={[
+          {
+            id: 'status',
+            label: 'Status',
+            type: 'options',
+            multiple: false,
+            value: [],
+            onChange,
+            options: [{ value: 'open', label: 'Open' }],
+          },
+        ]}
+      />,
+    )
+    await userEvent.click(screen.getByRole('combobox', { name: 'Status' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Open' }))
+    expect(onChange).toHaveBeenCalledWith(['open'])
+    expect(screen.getByRole('button', { name: 'Filters' })).toHaveAttribute('aria-expanded', 'true')
+  })
+  it('keeps floating filters open while choosing a calendar date', async () => {
+    // jsdom does not load the popup's pointer-events Tailwind class.
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const onChange = vi.fn()
+    render(
+      <Host
+        defaultOpen
+        fields={[{ id: 'created', label: 'Created', type: 'date', value: '2026-03-15', onChange }]}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Open calendar' }))
+    await user.click(await screen.findByRole('gridcell', { name: /March 20th, 2026/ }))
+    expect(onChange).toHaveBeenCalledWith('2026-03-20')
+    expect(screen.getByRole('button', { name: /^Filters/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+  })
+
   it('typing offers a value from the data first, and Enter makes it an exact chip', async () => {
     const user = userEvent.setup()
     render(<Host />)

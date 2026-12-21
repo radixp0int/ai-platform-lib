@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createRef, type ReactNode, type RefObject } from 'react'
+import { createRef, useState, type ReactNode, type RefObject } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Field } from '../../primitives/field'
 import { TextInput } from '../../primitives/text-input'
 import { Textarea } from '../../primitives/textarea'
 import { PageBand } from '../page-header'
+import { Modal } from '../../primitives/modal'
 import {
   Wizard,
   WizardFieldErrors,
@@ -396,6 +397,27 @@ describe('Wizard', () => {
       expect(screen.getByRole('banner').querySelector('[data-page-band-steps]')).toContainElement(
         screen.getByRole('list', { name: 'Steps' }),
       )
+    })
+
+    it('keeps modal wizard steps inside the modal instead of the page band', () => {
+      const previous = HTMLDialogElement.prototype.showModal
+      HTMLDialogElement.prototype.showModal = function () {
+        this.setAttribute('open', '')
+      }
+      try {
+        render(
+          <PageBand title="Add record">
+            <Modal open onOpenChange={() => {}} title="Edit">
+              <Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} />
+            </Modal>
+          </PageBand>,
+        )
+        expect(screen.getByRole('dialog')).toContainElement(
+          screen.getByRole('list', { name: 'Steps' }),
+        )
+      } finally {
+        HTMLDialogElement.prototype.showModal = previous
+      }
     })
 
     it('moves on and back through the band like any stepper', () => {
@@ -1362,6 +1384,20 @@ describe('Wizard', () => {
       })
       return moved
     }
+
+    it('supports a state setter as the callback ref without a render loop', () => {
+      function Host() {
+        const [wizard, setWizard] = useState<WizardHandle | null>(null)
+        return (
+          <>
+            <span>Current: {wizard?.step}</span>
+            <Wizard ref={setWizard} steps={journey()} initialData={draft} onSubmit={vi.fn()} />
+          </>
+        )
+      }
+      render(<Host />)
+      expect(screen.getByText('Current: account')).toBeInTheDocument()
+    })
 
     describe('starting on a step', () => {
       it('starts there, with the steps before it done and reachable, and says nothing of the start', async () => {

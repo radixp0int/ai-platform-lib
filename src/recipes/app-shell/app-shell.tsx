@@ -365,6 +365,8 @@ export function AppShell({
                       </>
                     )}
                     <AccountButton
+                      dark={demo.dark}
+                      onDarkChange={(next) => demo.setThemeMode(next ? 'dark' : 'light')}
                       onOpenUserSettings={() => openSettings('look')}
                       onOpenFeatureToggles={onChatPage ? () => openSettings('features') : undefined}
                     />

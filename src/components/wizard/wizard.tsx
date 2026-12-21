@@ -336,8 +336,6 @@ function WizardForm<Data, Result>({
     announce(landed)
   }, [landed])
 
-  useImperativeHandle(ref, () => ({ step: step?.id, goTo: (id, options) => goTo(id, options) }))
-
   // A failed check that marked fields takes the person to the first one.
   useEffect(() => {
     if (fieldErrors === noFields) return
@@ -411,6 +409,16 @@ function WizardForm<Data, Result>({
     else move(id, { returnTo: options?.returnTo })
     return true
   }
+
+  // Keep the published handle stable until the step changes, while its action
+  // always reads the latest draft, visible steps and pending state.
+  const latestGoTo = useRef(goTo)
+  latestGoTo.current = goTo
+  useImperativeHandle(
+    ref,
+    () => ({ step: step?.id, goTo: (id, options) => latestGoTo.current(id, options) }),
+    [step?.id],
+  )
 
   /** Picking a step in the stepper. Going on is held, as Next is; going back is not. */
   const pick = (id: string) => {

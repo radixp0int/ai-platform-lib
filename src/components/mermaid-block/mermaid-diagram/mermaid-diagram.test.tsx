@@ -11,6 +11,37 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 const code = 'flowchart TD\nA --> B'
 describe('MermaidDiagram', () => {
+  it('keeps diagrams free of font imports and gives each SVG its own marker ids', () => {
+    vi.mocked(renderMermaidSVG).mockReturnValue(
+      `<svg xmlns="http://www.w3.org/2000/svg"><style>@import url('https://fonts.googleapis.com/css2?family=Test'); text { font-family: 'Test'; }</style><defs><marker id="arrowhead" /></defs><path marker-end="url(#arrowhead)" /></svg>`,
+    )
+    const { container } = render(
+      <>
+        <MermaidDiagram code={code} />
+        <MermaidDiagram code={code} />
+      </>,
+    )
+    const svgs = [...container.querySelectorAll('svg')].filter((svg) => svg.querySelector('marker'))
+    expect(svgs).toHaveLength(2)
+    const ids = svgs.map((svg) => svg.querySelector('marker')!.id)
+    expect(new Set(ids).size).toBe(2)
+    for (const [index, svg] of svgs.entries()) {
+      expect(svg.querySelector('style')?.textContent).not.toContain('@import')
+      expect(svg.querySelector('path')).toHaveAttribute('marker-end', `url(#${ids[index]})`)
+    }
+  })
+
+  it('renders real Mermaid output without a font request', async () => {
+    const actual = await vi.importActual<typeof import('beautiful-mermaid')>('beautiful-mermaid')
+    vi.mocked(renderMermaidSVG).mockImplementation(actual.renderMermaidSVG)
+    const { container } = render(<MermaidDiagram code={code} />)
+    const svg = container.querySelector('[role=img] svg')
+    expect(svg?.querySelector('marker')).not.toBeNull()
+    expect(svg?.textContent).not.toContain('@import')
+    const marker = svg!.querySelector('marker')!
+    expect(marker.id).toMatch(/^mermaid-/)
+  })
+
   it('sanitizes untrusted SVG, toggles source and copies the original source', async () => {
     vi.mocked(renderMermaidSVG).mockReturnValue(
       '<svg><script>alert(1)</script><a href="javascript:alert(1)"><rect fill="url(j a v a s c r i p t:alert(1))" onclick="alert(1)" /></a><text>Safe diagram</text></svg>',
