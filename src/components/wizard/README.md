@@ -253,7 +253,9 @@ default. Set `stepNavigation` to make its steps buttons:
   again to one they left.
 - `"any"` allows every visible step, for editing a record that is already complete.
 
-Picking a step never validates. The whole draft is validated when it is submitted.
+Picking a step does not run a step's `validate`; the whole draft is validated when it
+is submitted. A `pattern` is held differently: going back is free, but going on is not
+(see "When something is missing" below).
 
 ## Save progress
 
@@ -299,7 +301,16 @@ name.' })` instead. The keys are names you choose, and the step reads the messag
   fields are marked, and each one in a `Field` says what is wrong with it: its `title`,
   written as the message, or a plain default. The bar above the fields says what to do.
   A field's own words from the step, through `Field`'s `error`, take the place of the
-  pattern's. Save progress, going back and picking a step skip the check.
+  pattern's. Save progress and going back skip the check.
+- A step left with a broken `pattern` is remembered, because its field is gone once the
+  step is. Going on past it, with Next, a pick in the stepper or `goTo`, sends the person
+  back to the first such step and marks its fields, so a bad value cannot be carried to
+  Finish by going back and picking a later step. Going on from the step in view is held
+  the same way, whoever asks. A step that was never in view has no field to ask, so a
+  value that was already wrong when the draft loaded is for the final `validate`.
+- A field that is not drawn (`hidden`, `display: none`) is not asked, because nothing could
+  be marked and the person could not fix it. A field in a closed `<details>` is asked: the
+  section opens, the field is marked and takes focus.
 - `notices(draft)` returns `{ tone: 'info' | 'warning', title, body }` for the
   draft as it stands, so a notice appears and goes as the person edits. Use it
   for "Support desk reads from a REST API connector, and you have not added one".

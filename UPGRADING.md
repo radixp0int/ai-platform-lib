@@ -1124,6 +1124,18 @@ If you copied components:
   part. If you copied components, take `field.tsx`, `context.ts`,
   `useFieldControl.tsx`, `usePattern.ts`, `TextInput` and `Textarea` together.
 
+- **A `pattern` now holds picking a step and `goTo`, not only Next.** Before,
+  a step with a broken `pattern` held Next and Finish, but the stepper (with
+  `stepNavigation` set to `visited` or `any`), Back and `goTo` carried the bad
+  value on, and Finish then saved it. Now going on from the step, by any of
+  those, is held the same way, and a step left with a broken `pattern` is
+  remembered: going on past it sends the person back to it with its fields
+  marked. Going back is still free. A field that is not drawn (`hidden`,
+  `display: none`) is no longer asked, where it used to hold the step with
+  nothing visible to fix, and a field in a closed `<details>` opens it. A page
+  that moved on with `goTo` from a step with a broken `pattern` now stays there.
+  If you copied the component, take `wizard.tsx` with it.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing

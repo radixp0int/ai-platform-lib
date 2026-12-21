@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Field } from '../../primitives/field'
 import { TextInput } from '../../primitives/text-input'
 import { Textarea } from '../../primitives/textarea'
@@ -35,6 +36,12 @@ const steps: WizardStep<Draft>[] = [
 ]
 
 const button = (name: string) => screen.getByRole('button', { name })
+
+/** A step in the stepper, which is a button once `stepNavigation` lets it be picked. */
+const pick = (name: string) =>
+  within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', {
+    name: new RegExp(name),
+  })
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -717,6 +724,11 @@ describe('Wizard', () => {
       },
       { id: 'done', title: 'Done', render: () => <p>All set</p> },
     ]
+    /** An intro in front of the entry, so there is a step to go back to. */
+    const afterAnIntro = (): WizardStep<Entry>[] => [
+      { id: 'intro', title: 'Intro', render: () => <p>Start here</p> },
+      ...withPatterns(),
+    ]
     const field = (name: string) => screen.getByLabelText(name)
     const type = (name: string, value: string) =>
       fireEvent.change(field(name), { target: { value } })
@@ -920,32 +932,299 @@ describe('Wizard', () => {
       expect(await screen.findByRole('heading', { name: 'Done' })).toBeVisible()
     })
 
-    it('does not hold Save progress, going back, or picking a step, which never validate', async () => {
+    it('does not hold Save progress, which never validates', async () => {
       const onSaveProgress = vi.fn()
-      open({ code: 'AB' }, { onSaveProgress, stepNavigation: 'any' })
+      open({ code: 'AB' }, { onSaveProgress })
 
       fireEvent.click(button('Save progress'))
       expect(await screen.findByText('Progress saved')).toBeVisible()
       expect(onSaveProgress).toHaveBeenCalledWith({ ...start, code: 'AB' }, expect.anything())
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-
-      fireEvent.click(
-        within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Done/ }),
-      )
-      expect(await screen.findByText('All set')).toBeVisible()
-      fireEvent.click(button('Back'))
-      expect(await screen.findByRole('heading', { name: 'Entry' })).toBeVisible()
     })
 
-    it('forgets the stop when the person moves to another step', async () => {
+    it('holds picking a later step in the stepper, as it holds Next', async () => {
       open({ code: 'AB' }, { stepNavigation: 'any' })
+
+      fireEvent.click(pick('Done'))
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Fix what is marked below to continue.',
+      )
+      expect(screen.getByRole('heading', { name: 'Entry' })).toBeVisible()
+      expect(field('Code')).toHaveAttribute('aria-invalid', 'true')
+      expect(asked).not.toHaveBeenCalled()
+    })
+
+    it('holds a step the page sends the person on to with `goTo`', async () => {
+      const skipAhead: WizardStep<Entry>[] = [
+        {
+          ...withPatterns()[0],
+          render: (context) => (
+            <>
+              {withPatterns()[0].render(context)}
+              <button type="button" onClick={() => context.goTo('done')}>
+                Skip ahead
+              </button>
+            </>
+          ),
+        },
+        withPatterns()[1],
+      ]
+      open({ code: 'AB' }, { steps: skipAhead })
+      fireEvent.click(button('Skip ahead'))
+      expect(await screen.findByRole('alert')).toBeVisible()
+      expect(screen.queryByText('All set')).not.toBeInTheDocument()
+    })
+
+    it('forgets the stop when the person goes back to another step', async () => {
+      open({ code: 'AB' }, { steps: afterAnIntro(), stepNavigation: 'any' })
+      fireEvent.click(button('Next'))
       fireEvent.click(button('Next'))
       await screen.findByRole('alert')
 
-      fireEvent.click(
-        within(screen.getByRole('list', { name: 'Steps' })).getByRole('button', { name: /Done/ }),
-      )
+      fireEvent.click(button('Back'))
+      expect(await screen.findByRole('heading', { name: 'Intro' })).toBeVisible()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('a step left with a broken pattern', () => {
+    type Entry = { code: string; strict: boolean }
+    const asked = vi.fn()
+
+    /** An intro with a switch for how strict the code must be, the entry, then the end. */
+    const strictness = (): WizardStep<Entry>[] => [
+      {
+        id: 'intro',
+        title: 'Intro',
+        render: ({ data, setData }) => (
+          <label>
+            Strict
+            <input
+              type="checkbox"
+              checked={data.strict}
+              onChange={(event) => setData({ ...data, strict: event.target.checked })}
+            />
+          </label>
+        ),
+      },
+      {
+        id: 'entry',
+        title: 'Entry',
+        validate: asked,
+        render: ({ data, setData }) => (
+          <TextInput
+            aria-label="Code"
+            pattern={data.strict ? '[A-Z]{3}' : '.*'}
+            value={data.code}
+            onChange={(event) => setData({ ...data, code: event.target.value })}
+          />
+        ),
+      },
+      { id: 'done', title: 'Done', render: () => <p>All set</p> },
+    ]
+    const heading = (name: string) => screen.findByRole('heading', { name })
+    const open = (
+      data: Partial<Entry>,
+      props: Partial<Pick<WizardProps<Entry>, 'steps' | 'stepNavigation'>> = {},
+    ) => {
+      asked.mockClear()
+      const onSubmit = vi.fn()
+      render(
+        <Wizard
+          steps={strictness()}
+          initialData={{ code: 'AB', strict: true, ...data }}
+          onSubmit={onSubmit}
+          onError={vi.fn()}
+          stepNavigation="any"
+          {...props}
+        />,
+      )
+      return { onSubmit }
+    }
+    /** Over to the entry, then back to the intro, leaving the entry as it is. */
+    const leaveEntry = async () => {
+      fireEvent.click(button('Next'))
+      await heading('Entry')
+      fireEvent.click(button('Back'))
+      await heading('Intro')
+    }
+
+    it('sends the person back to it when they pick a later step, and marks its fields', async () => {
+      open({})
+      await leaveEntry()
+
+      fireEvent.click(pick('Done'))
+      expect(await heading('Entry')).toBeVisible()
+      expect(screen.queryByText('All set')).not.toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Fix what is marked below to continue.',
+      )
+      const code = screen.getByLabelText('Code')
+      expect(code).toHaveAttribute('aria-invalid', 'true')
+      expect(code).toHaveFocus()
+      expect(asked).not.toHaveBeenCalled()
+
+      // Fixed, it is let go: leaving it and picking on again is not sent back to it.
+      fireEvent.change(code, { target: { value: 'ABC' } })
+      fireEvent.click(button('Back'))
+      await heading('Intro')
+      fireEvent.click(pick('Done'))
+      expect(await heading('Done')).toBeVisible()
+    })
+
+    it('lets Next go on to the broken step itself, which is as far as it can go', async () => {
+      open({})
+      await leaveEntry()
+      fireEvent.click(button('Next'))
+      expect(await heading('Entry')).toBeVisible()
+      // Nothing is marked yet: the person is on their way to the field, not past it.
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('does not hold going back, or a step that was left whole', async () => {
+      open({ strict: false })
+      await leaveEntry()
+      fireEvent.click(pick('Done'))
+      expect(await heading('Done')).toBeVisible()
+    })
+
+    it('goes back to an earlier step without being held, wherever the broken one is', async () => {
+      open({})
+      fireEvent.click(pick('Entry'))
+      await heading('Entry')
+      fireEvent.click(pick('Intro'))
+      expect(await heading('Intro')).toBeVisible()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('forgets a step whose pattern no longer fails when the person comes to it', async () => {
+      open({})
+      await leaveEntry()
+      // The switch is how the entry's pattern was decided, so turning it off mends the entry.
+      fireEvent.click(screen.getByLabelText('Strict'))
+
+      fireEvent.click(pick('Done'))
+      expect(await heading('Entry')).toBeVisible()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Code')).not.toHaveAttribute('aria-invalid', 'true')
+
+      fireEvent.click(button('Next'))
+      expect(await heading('Done')).toBeVisible()
+    })
+
+    it('does not send the person to a step the draft has since left out', async () => {
+      const skipping = strictness().map((step) =>
+        step.id === 'entry' ? { ...step, skip: (data: Entry) => !data.strict } : step,
+      )
+      open({}, { steps: skipping })
+      await leaveEntry()
+      fireEvent.click(screen.getByLabelText('Strict'))
+
+      fireEvent.click(pick('Done'))
+      expect(await heading('Done')).toBeVisible()
+    })
+  })
+
+  describe('a pattern field the person cannot see', () => {
+    type Entry = { code: string }
+    const draw = Object.getOwnPropertyDescriptor(Element.prototype, 'checkVisibility')
+
+    /** jsdom draws nothing, so say what a browser would: a `hidden` part and a closed section are not drawn. */
+    beforeEach(() => {
+      Object.defineProperty(Element.prototype, 'checkVisibility', {
+        configurable: true,
+        value(this: Element) {
+          if (this.closest('[hidden]')) return false
+          for (
+            let section = this.closest('details');
+            section;
+            section = section.parentElement?.closest('details') ?? null
+          ) {
+            if (!section.open && !this.closest('summary')) return false
+          }
+          return true
+        },
+      })
+    })
+    afterEach(() => {
+      if (draw) Object.defineProperty(Element.prototype, 'checkVisibility', draw)
+      else delete (Element.prototype as { checkVisibility?: unknown }).checkVisibility
+    })
+
+    const around =
+      (wrap: (field: ReactNode) => ReactNode): WizardStep<Entry>['render'] =>
+      ({ data, setData }) =>
+        wrap(
+          <TextInput
+            aria-label="Code"
+            pattern="[A-Z]{3}"
+            value={data.code}
+            onChange={(event) => setData({ code: event.target.value })}
+          />,
+        )
+    const open = (render_: WizardStep<Entry>['render']) =>
+      render(
+        <Wizard
+          steps={[
+            { id: 'entry', title: 'Entry', render: render_ },
+            { id: 'done', title: 'Done', render: () => <p>All set</p> },
+          ]}
+          initialData={{ code: 'AB' }}
+          onSubmit={vi.fn()}
+          onError={vi.fn()}
+        />,
+      )
+
+    it('does not hold the step on a field that is not drawn, which nothing could mark', async () => {
+      open(around((field) => <div hidden>{field}</div>))
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('heading', { name: 'Done' })).toBeVisible()
+    })
+
+    it('opens a closed section that holds the broken field, so it can be marked and reached', async () => {
+      open(
+        around((field) => (
+          <details>
+            <summary>More</summary>
+            {field}
+          </details>
+        )),
+      )
+      const section = screen.getByText('More').closest('details')!
+      expect(section.open).toBe(false)
+
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('alert')).toBeVisible()
+      expect(section.open).toBe(true)
+      expect(screen.getByLabelText('Code')).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByLabelText('Code')).toHaveFocus()
+    })
+
+    it('leaves a section closed when opening it would not bring the field into view', async () => {
+      open(
+        around((field) => (
+          <details>
+            <summary>More</summary>
+            <div hidden>{field}</div>
+          </details>
+        )),
+      )
+      const section = screen.getByText('More').closest('details')!
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('heading', { name: 'Done' })).toBeVisible()
+      expect(section.open).toBe(false)
+    })
+
+    it('asks a field in the summary of a closed section, which is always drawn', async () => {
+      open(
+        around((field) => (
+          <details>
+            <summary>{field}</summary>
+          </details>
+        )),
+      )
+      fireEvent.click(button('Next'))
+      expect(await screen.findByRole('alert')).toBeVisible()
     })
   })
 

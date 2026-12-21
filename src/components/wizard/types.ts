@@ -58,7 +58,10 @@ export type WizardStep<Data> = {
    * A `TextInput` or `Textarea` in the step with a `pattern` its value does not match holds the
    * step before this runs: the field marks itself (and a `Field` around it says what is wrong,
    * with the control's `title`) and takes focus, and this is not asked. The
-   * same holds Finish on the last step. Save progress, going back and picking a step skip it.
+   * same holds Finish on the last step, and picking a later step, or `goTo`, from this one.
+   * Save progress and going back skip it, but a step left with a pattern broken is
+   * remembered: going on past it sends the person back, with its fields marked. A field that
+   * is not drawn is not asked, and one in a closed `<details>` opens it.
    */
   validate?: (data: Data, signal: AbortSignal) => void | Promise<void>
   render: (context: WizardStepContext<Data>) => ReactNode
@@ -89,8 +92,9 @@ export type WizardProps<Data, Result = void> = {
   sidePanel?: boolean
   /**
    * Whether the stepper's steps can be picked. `visited` allows the steps already
-   * reached, `any` every visible step. Picking never validates; the whole draft
-   * is validated when it is submitted.
+   * reached, `any` every visible step. Picking does not run a step's `validate`; the
+   * whole draft is validated when it is submitted. A broken `pattern` still holds going
+   * on: see the step's `validate`.
    */
   stepNavigation?: WizardStepNavigation
   /** Shown beside the step on every step, such as who can see what is entered. */
