@@ -168,7 +168,7 @@ export function IngestionPage({
   const failing = sources.filter((s) => s.status === 'failing')
   const documents = sources.reduce((n, s) => n + s.documents, 0)
   const latest = [...sources].sort((a, b) => b.synced.localeCompare(a.synced))[0]
-  // The band is navy in both modes, so these two are fixed tints that read on it.
+  // The band is navy in both modes, so these two take the on-brand tints that read on it.
   const stats: PageBandStat[] = [
     {
       label: 'Documents',
@@ -178,7 +178,7 @@ export function IngestionPage({
     {
       label: 'Sources syncing',
       value: sources.length ? (
-        <span className={failing.length ? 'text-[#ffb4a8]' : undefined}>
+        <span className={failing.length ? 'text-on-brand-danger' : undefined}>
           {sources.length - failing.length} of {sources.length}
         </span>
       ) : (
@@ -190,7 +190,11 @@ export function IngestionPage({
     },
     {
       label: 'Added this week',
-      value: sources.length ? <span className="text-[#9be3b4]">+{ADDED_THIS_WEEK}</span> : '0',
+      value: sources.length ? (
+        <span className="text-on-brand-success">+{ADDED_THIS_WEEK}</span>
+      ) : (
+        '0'
+      ),
       note: 'documents',
     },
     {

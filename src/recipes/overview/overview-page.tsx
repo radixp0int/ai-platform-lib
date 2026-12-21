@@ -216,7 +216,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
           <TabsList
             variant="unstyled"
             aria-label="Sections"
-            className="flex max-w-full items-stretch gap-[3px] overflow-x-auto rounded-[14px] border border-line bg-panel-solid p-1.5 shadow-[0_14px_36px_-16px_var(--shadow-menu)]"
+            className="flex max-w-full items-stretch gap-[3px] overflow-x-auto rounded-dialog border border-line bg-panel-solid p-1.5 shadow-[0_14px_36px_-16px_var(--shadow-menu)]"
           >
             {(['overview', ...areas.map((a) => a.id)] as Tab[]).map((id, i, all) => {
               const prev = all[i - 1]
@@ -244,7 +244,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                           ? accessibleLabel
                           : undefined
                     }
-                    className={`relative flex min-w-[84px] flex-col items-center gap-1.5 rounded-[10px] px-2.5 pt-[11px] pb-[9px] text-ui-compact font-extrabold transition-colors @max-[1000px]:min-w-[62px] @max-[1000px]:px-1 @max-[1000px]:text-xs ${
+                    className={`relative flex min-w-[84px] flex-col items-center gap-1.5 rounded-surface px-2.5 pt-[11px] pb-[9px] text-ui-compact font-extrabold transition-colors @max-[1000px]:min-w-[62px] @max-[1000px]:px-1 @max-[1000px]:text-xs ${
                       current === id
                         ? `bg-brand-solid text-on-brand-solid ${glassBlue}`
                         : 'text-ink-soft hover:bg-tint/6 hover:text-ink-strong'

@@ -162,7 +162,7 @@ export function FlowBlueprint({
         <span
           key={step.id}
           aria-hidden
-          className={`absolute rounded-[4px] ${
+          className={`absolute rounded-check ${
             definition
               ? BAR_DEFINITION[step.status === 'queued' ? 'queued' : 'done']
               : STEP_BAR[step.status]

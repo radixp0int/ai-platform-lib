@@ -286,6 +286,8 @@
   --shadow-accent: color-mix(in oklab, var(--accent-500) 30%, transparent);
   --shadow-menu: color-mix(in oklab, var(--brand-950) 20%, transparent);
   --shadow-deep: color-mix(in oklab, var(--brand-950) 25%, transparent);
+  /* a drawer, or a pill or sheet floating over a canvas */
+  --shadow-float: color-mix(in oklab, var(--brand-950) 45%, transparent);
 
   /* the orb logo mark — five stacked radial gradients, see .orb in tokens.css.
      Its two warm blooms come from --ember-*, which is deliberately NOT part of

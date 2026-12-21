@@ -15,15 +15,17 @@ import type { RunDockPanel, RunDockProps, RunDockSegment } from './types'
 /** Past this many stages the segments no longer read as stages. */
 const SEGMENTS_UP_TO = 8
 
+// A deep red is the raw ramp step: danger-solid turns light in dark mode, and these sit
+// on the white half of the pill or under white figures.
 const SEGMENT: Record<RunDockSegment, { off: string; on: string }> = {
   done: { off: 'bg-brand-300', on: 'bg-brand-600' },
   // A lighter orange on the navy, so the current stage reads against the done ones.
-  current: { off: 'bg-[#ef8a4a]', on: 'bg-notify' },
-  failed: { off: 'bg-danger-solid', on: 'bg-[#b4232a]' },
+  current: { off: 'bg-on-brand-attention', on: 'bg-notify' },
+  failed: { off: 'bg-danger-solid', on: 'bg-(--danger-700)' },
   upcoming: { off: 'bg-white/22', on: 'bg-brand-900/18' },
 }
 
-const COUNT = { needs: 'bg-notify', error: 'bg-[#b4232a]' }
+const COUNT = { needs: 'bg-notify', error: 'bg-(--danger-700)' }
 
 const TAB =
   'inline-flex h-9 min-w-0 items-center gap-2 rounded-full px-3.5 text-ui-small font-extrabold whitespace-nowrap transition-colors'
@@ -103,7 +105,7 @@ export function RunDock({
       <div
         role="group"
         aria-label={label}
-        className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full bg-brand-900 p-[5px] text-white shadow-[0_14px_32px_-14px_rgba(0,25,50,0.6)] dark:bg-panel-solid dark:ring-1 dark:ring-line"
+        className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full bg-brand-900 p-[5px] text-white shadow-[0_14px_32px_-14px_var(--shadow-float)] dark:bg-panel-solid dark:ring-1 dark:ring-line"
       >
         <button
           ref={runButton}
@@ -148,7 +150,7 @@ export function RunDock({
           id={sheetId}
           role="dialog"
           aria-label={sheet.title}
-          className="pointer-events-auto flex max-h-[min(27.5rem,55vh)] min-h-0 w-[min(40rem,100%)] flex-col rounded-2xl bg-panel-solid shadow-[0_24px_56px_-22px_rgba(0,25,50,0.45)] ring-1 ring-line transition motion-reduce:transition-none starting:translate-y-3 starting:opacity-0"
+          className="pointer-events-auto flex max-h-[min(27.5rem,55vh)] min-h-0 w-[min(40rem,100%)] flex-col rounded-2xl bg-panel-solid shadow-[0_24px_56px_-22px_var(--shadow-float)] ring-1 ring-line transition motion-reduce:transition-none starting:translate-y-3 starting:opacity-0"
         >
           <div className="flex items-center gap-2 pt-3 pr-2.5 pb-1.5 pl-[18px]">
             <h2 className="m-0 min-w-0 flex-1 truncate text-sm font-extrabold text-ink-strong">

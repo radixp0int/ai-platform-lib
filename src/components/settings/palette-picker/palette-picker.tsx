@@ -43,7 +43,7 @@ export function PalettePicker({
             >
               <span
                 style={{ background: panel }}
-                className="absolute inset-x-2 top-2 h-2.5 rounded-[3px]"
+                className="absolute inset-x-2 top-2 h-2.5 rounded-mark"
               />
               <span
                 style={{ background: action }}

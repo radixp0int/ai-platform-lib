@@ -592,10 +592,10 @@ describe('ColumnChart gaps, label steps and missing values', () => {
     const spans = (label: string) => [...column(label).querySelectorAll<HTMLElement>('span.block')]
     // A: four of ten, solid, and the rest faint.
     expect(spans('A').map((s) => s.className.includes('bg-accent/20'))).toEqual([false, true])
-    expect(spans('A')[0]).not.toHaveClass('rounded-t-[4px]')
+    expect(spans('A')[0]).not.toHaveClass('rounded-t-check')
     // B: all of it, so one rounded solid bar.
     expect(spans('B')).toHaveLength(1)
-    expect(spans('B')[0]).toHaveClass('rounded-t-[4px]')
+    expect(spans('B')[0]).toHaveClass('rounded-t-check')
     // C has no part given: all faint.
     expect(spans('C').map((s) => s.className.includes('bg-accent/20'))).toEqual([true])
   })

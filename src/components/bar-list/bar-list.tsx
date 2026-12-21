@@ -28,7 +28,7 @@ export function BarList({
       <span className="truncate text-ink">{row.name}</span>
       <span
         aria-hidden="true"
-        className={`h-3.5 rounded-r-[4px] ${row.rest ? 'bg-series-other' : 'bg-accent'}`}
+        className={`h-3.5 rounded-r-check ${row.rest ? 'bg-series-other' : 'bg-accent'}`}
         style={{ width: `${Math.min(100, (row.value / top) * 100).toFixed(1)}%` }}
       />
       <span className="text-right font-bold text-ink-strong tabular-nums">{format(row.value)}</span>

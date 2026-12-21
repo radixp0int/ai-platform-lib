@@ -72,7 +72,7 @@ export function TraceStageStrip({
                 <span
                   // A step has no identity beyond its place in the stage.
                   key={index}
-                  className={`h-full min-w-0 flex-1 rounded-[3px] ${MARK[status]}`}
+                  className={`h-full min-w-0 flex-1 rounded-mark ${MARK[status]}`}
                 />
               ))}
             </span>

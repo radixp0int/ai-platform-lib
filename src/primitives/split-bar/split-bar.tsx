@@ -19,7 +19,7 @@ export function SplitBar({
       <div className={`flex flex-col gap-3 ${className}`} data-empty>
         <span
           aria-hidden="true"
-          className="block h-3.5 rounded-[4px] border border-dashed border-ink-soft/35"
+          className="block h-3.5 rounded-check border border-dashed border-ink-soft/35"
         />
         <p className="text-ui-compact text-ink-soft">{empty}</p>
       </div>
@@ -34,7 +34,7 @@ export function SplitBar({
       <div
         role="img"
         aria-label={parts.map((p) => `${format(p.value)} ${p.label.toLowerCase()}`).join(', ')}
-        className="flex h-3.5 gap-[2px] overflow-hidden rounded-[4px]"
+        className="flex h-3.5 gap-[2px] overflow-hidden rounded-check"
       >
         {parts.map((p) => (
           <span
@@ -50,7 +50,7 @@ export function SplitBar({
           <li key={p.label} className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className={`size-2.5 rounded-[3px] ${fills[p.tone ?? 'accent']}`}
+              className={`size-2.5 rounded-mark ${fills[p.tone ?? 'accent']}`}
             />
             <b className="font-extrabold text-ink-strong tabular-nums">{format(p.value)}</b>{' '}
             {p.label}

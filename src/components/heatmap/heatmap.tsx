@@ -171,7 +171,7 @@ export function Heatmap(props: HeatmapProps) {
                   data-row={rowLabel}
                   data-column={columnLabel}
                   data-value={v ?? undefined}
-                  className={`relative rounded-[3px] ${v == null ? 'border border-dashed border-line' : ''} ${on ? 'z-10 outline-2 outline-offset-1 outline-ink-strong' : ''}`}
+                  className={`relative rounded-mark ${v == null ? 'border border-dashed border-line' : ''} ${on ? 'z-10 outline-2 outline-offset-1 outline-ink-strong' : ''}`}
                   style={{
                     height: cellHeight,
                     background: v == null ? undefined : shade(color, strength(v, domain)),

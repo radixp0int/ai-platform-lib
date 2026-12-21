@@ -190,7 +190,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
         }
         className="min-h-full bg-canvas"
       >
-        <div className="relative rounded-surface bg-panel-solid shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_rgb(0_25_50/0.35)]">
+        <div className="relative rounded-surface bg-panel-solid shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_var(--shadow-menu)]">
           {load !== 'empty' && (
             <div
               aria-disabled={load !== 'ready' || undefined}

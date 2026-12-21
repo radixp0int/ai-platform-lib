@@ -84,7 +84,7 @@ export type WorkflowPageProps = {
 }
 
 const card =
-  'rounded-[14px] bg-panel-solid shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_var(--shadow-menu)]'
+  'rounded-dialog bg-panel-solid shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_var(--shadow-menu)]'
 
 function Frame({
   links,

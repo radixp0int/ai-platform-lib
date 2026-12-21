@@ -97,7 +97,7 @@ export const SmallRectangles: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-6 bg-canvas p-8">
       <span
-        className={`relative grid h-[62px] w-[92px] place-items-center rounded-[10px] text-ui-compact font-extrabold text-white ${glassBlue}`}
+        className={`relative grid h-[62px] w-[92px] place-items-center rounded-surface text-ui-compact font-extrabold text-white ${glassBlue}`}
       >
         <GlassDots {...args} className="dark:hidden" />
         Overview

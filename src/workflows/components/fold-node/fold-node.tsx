@@ -38,7 +38,7 @@ function FoldNodeView({ data }: FoldNodeProps) {
           <span
             key={step.id}
             aria-hidden
-            className={`block w-full rounded-[4px] ${STEP_BAR[statuses[step.id] ?? 'queued']}`}
+            className={`block w-full rounded-check ${STEP_BAR[statuses[step.id] ?? 'queued']}`}
             style={{ height: FOLD_BAR_H }}
           />
         ))}

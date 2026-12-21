@@ -292,7 +292,7 @@ export function SideMenu({
           }}
           className={`flex shrink-0 flex-col border-r border-line bg-panel-solid p-3 ${
             overlay
-              ? 'absolute inset-y-0 left-17 z-30 shadow-[24px_0_48px_-28px_rgb(0_25_50/0.45)]'
+              ? 'absolute inset-y-0 left-17 z-30 shadow-[24px_0_48px_-28px_var(--shadow-float)]'
               : 'relative z-10'
           }`}
         >

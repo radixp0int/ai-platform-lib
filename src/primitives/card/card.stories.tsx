@@ -208,7 +208,7 @@ export const Anatomy: Story = {
             <span
               key={i}
               style={{ height: `${h}%` }}
-              className={`flex-1 rounded-t-[3px] ${i === heights.length - 1 ? 'bg-brand-fg' : 'bg-chip'}`}
+              className={`flex-1 rounded-t-mark ${i === heights.length - 1 ? 'bg-brand-fg' : 'bg-chip'}`}
             />
           ))}
         </div>

@@ -12,7 +12,7 @@ export function GridCard({ title, line, id, children, className = '' }: GridCard
   return (
     <section
       aria-labelledby={heading}
-      className={`flex min-w-0 flex-col gap-3.5 rounded-[14px] bg-panel-solid p-[18px] shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_var(--shadow-menu)] max-sm:p-3 ${className}`}
+      className={`flex min-w-0 flex-col gap-3.5 rounded-dialog bg-panel-solid p-[18px] shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_var(--shadow-menu)] max-sm:p-3 ${className}`}
     >
       <div className="flex flex-col gap-0.5">
         <h2 id={heading} className="text-body font-extrabold text-ink-strong">

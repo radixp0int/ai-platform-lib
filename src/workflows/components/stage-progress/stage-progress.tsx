@@ -57,7 +57,7 @@ export function StageProgress({
           <span key={index} className="flex min-w-0 flex-col gap-1.5">
             <span
               data-failed={failed.includes(index) || undefined}
-              className={`h-1.5 rounded-[3px] ${fill(status, index)}`}
+              className={`h-1.5 rounded-mark ${fill(status, index)}`}
             />
             <span
               className={`truncate text-xs font-bold ${
@@ -87,7 +87,7 @@ export function StageProgress({
       <span
         role="img"
         aria-label={label}
-        className={`relative flex h-2 overflow-hidden rounded-[3px] ${
+        className={`relative flex h-2 overflow-hidden rounded-mark ${
           tone === 'inverse' ? 'bg-white/18' : 'bg-ink-soft/18'
         } ${className}`}
       >
@@ -110,7 +110,7 @@ export function StageProgress({
           // Segments have no identity beyond their place in the run.
           key={index}
           data-failed={failed.includes(index) || undefined}
-          className={`h-full min-w-0 flex-1 rounded-[3px] ${fill(status, index)}`}
+          className={`h-full min-w-0 flex-1 rounded-mark ${fill(status, index)}`}
         />
       ))}
     </span>

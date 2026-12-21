@@ -157,9 +157,9 @@ function Label({ children }: { children: ReactNode }) {
 // the leading edge.
 const bar = {
   horizontal:
-    '-mb-px h-11 px-0.5 after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t-[3px] after:scale-x-0 data-[state=active]:after:scale-x-100',
+    '-mb-px h-11 px-0.5 after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t-mark after:scale-x-0 data-[state=active]:after:scale-x-100',
   vertical:
-    '-ml-px min-h-9 justify-start px-3.5 after:inset-y-1.5 after:left-0 after:w-[3px] after:rounded-r-[3px] after:scale-y-0 data-[state=active]:after:scale-y-100',
+    '-ml-px min-h-9 justify-start px-3.5 after:inset-y-1.5 after:left-0 after:w-[3px] after:rounded-r-mark after:scale-y-0 data-[state=active]:after:scale-y-100',
 }
 
 /** A native button with roving focus and automatic or manual activation. */

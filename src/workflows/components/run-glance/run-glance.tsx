@@ -143,7 +143,7 @@ export function RunGlance({
                 {entry.kind === 'item' ? (
                   <Chip
                     href={hrefFor?.({ stageId, stepId: entry.item.id })}
-                    className={`inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-ui-compact font-bold whitespace-nowrap ${stepBox(entry.item)}`}
+                    className={`inline-flex h-7 items-center gap-1.5 rounded-control px-2.5 text-ui-compact font-bold whitespace-nowrap ${stepBox(entry.item)}`}
                   >
                     <Glyph state={entry.item.state} />
                     {entry.item.name}
