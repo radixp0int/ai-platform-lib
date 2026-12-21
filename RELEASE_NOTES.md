@@ -88,6 +88,41 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.31.0 — A pattern says why, and the wizard holds it · 2026-12-21
+
+[PR #110](https://github.com/radixp0int/ai-platform-lib/pull/110) finishes
+`pattern`, which v1.30.0 made work. A failed pattern now says why, and a
+`Wizard` no longer lets a value that breaks one slip past through the stepper.
+No export or prop is removed or renamed. See the
+[Field guide](src/primitives/field/README.md) and the
+[Wizard guide](src/components/wizard/README.md).
+
+- **A `pattern` says why.** Inside a `Field`, once the person has left a
+  `TextInput` or `Textarea` whose value does not match, the field draws the
+  control's `title` as its error ("Enter an email address, such as
+  name@example.com."), or "Does not match the requested format." when it has
+  none. The message is in the control's `aria-describedby` after the field's own
+  description and is announced like any `FieldError`. An `error` you pass to the
+  `Field`, or a `FieldError` you composed, takes its place, so there are never
+  two notes. A control with its own `aria-invalid`, or with no `Field` around
+  it, says nothing. `title` is now the message, so one written to describe the
+  format ("An email address") should be reworded. A control you write with
+  `usePattern` passes its new `message` to `useFieldControl` as `problem`.
+- **The wizard holds a broken `pattern` on every way forward.** v1.30.0 held
+  Next and Finish, but only for the step in view, and a pick in the stepper (with
+  `stepNavigation` set to `visited` or `any`) or a page's `goTo` ran no check: a
+  person could leave a step with a bad value, pick a later step and Finish, and
+  `onSubmit` received the bad value. Now going on from a step, by Next, the
+  stepper or `goTo`, is held by a broken `pattern` in it. A step left with one
+  is remembered, and going on past it sends the person back to it with its
+  fields marked. Going back is still free. A step that was never shown has no
+  field to ask, so a value that was already wrong when the draft loaded is for
+  the wizard's final `validate`.
+- **A field the person cannot see no longer holds a step.** A pattern field that
+  is `hidden` or `display: none` used to hold Next with a red bar and nothing
+  visible to fix. It is not asked now. A field inside a closed `<details>` opens
+  the section, so it can be marked and reached.
+
 ## v1.30.0 — Field wiring · 2026-12-21
 
 [PR #108](https://github.com/radixp0int/ai-platform-lib/pull/108) makes a form

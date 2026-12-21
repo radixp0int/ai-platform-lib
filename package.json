@@ -1,6 +1,6 @@
 {
   "name": "ai-platform-lib",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "private": true,
   "description": "The AI platform's component library with generic, chat and workflow entry points. Available as linked source or a prebuilt ESM package.",
   "type": "module",

@@ -110,7 +110,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.27.0`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
 | `package.json` says `1.28.0`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
 | `package.json` says `1.29.0`       | before v1.30.0   | from **v1.29.0 to v1.30.0**         |
-| `package.json` says `1.30.0`       | v1.30.0 or later | **Since v1.30.0**                   |
+| `package.json` says `1.30.0`       | before v1.31.0   | from **v1.30.0 to v1.31.0**         |
+| `package.json` says `1.31.0`       | v1.31.0 or later | **Since v1.31.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1110,7 +1111,11 @@ If you copied components:
 - **`Tooltip` needs `tapToOpen`**, which `InfoTip` passes. `Wizard` imports
   `patternMismatch` from `src/primitives/field` to hold a step.
 
-## Since v1.30.0
+## v1.30.0 to v1.31.0
+
+A `pattern` inside a `Field` now says why, and a `Wizard` holds a broken
+`pattern` on every way forward. No export or prop was removed or renamed. Two
+things change what existing code shows or does:
 
 - **A `pattern` inside a `Field` now says why.** Once the person has left a
   control whose value does not match, the field draws the control's `title` as
@@ -1123,11 +1128,10 @@ If you copied components:
   `usePattern` passes its `message` to `useFieldControl` as `problem` to take
   part. If you copied components, take `field.tsx`, `context.ts`,
   `useFieldControl.tsx`, `usePattern.ts`, `TextInput` and `Textarea` together.
-
 - **A `pattern` now holds picking a step and `goTo`, not only Next.** Before,
   a step with a broken `pattern` held Next and Finish, but the stepper (with
-  `stepNavigation` set to `visited` or `any`), Back and `goTo` carried the bad
-  value on, and Finish then saved it. Now going on from the step, by any of
+  `stepNavigation` set to `visited` or `any`) and `goTo` carried the bad value
+  on, and Finish then saved it. Now going on from the step, by any of
   those, is held the same way, and a step left with a broken `pattern` is
   remembered: going on past it sends the person back to it with its fields
   marked. Going back is still free. A field that is not drawn (`hidden`,
@@ -1136,8 +1140,15 @@ If you copied components:
   that moved on with `goTo` from a step with a broken `pattern` now stays there.
   If you copied the component, take `wizard.tsx` with it.
 
+Also new, and nothing to change: `usePattern` returns a `message`,
+`useFieldControl` takes a `problem`, and the field context has a `setProblem`.
+
+## Since v1.31.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.30.0**. At a release, give that section the
+code does, add it under **Since v1.31.0**. At a release, give that section the
 version it led to and start a new one.
