@@ -30,7 +30,7 @@ export type QueueControls = {
   onSteer?: ComposerProps['onSteer']
   /** Run a queued message now, interrupting whatever is in flight. */
   onSendQueuedNow: (id: number) => void
-  /** Rewrite a queued message. Empty text removes it. */
+  /** Rewrite a queued message. Empty text removes it, unless it has files. */
   onEditQueued: (id: number, text: string) => void
   /** A queued message was opened in the editor (its id) or closed (null).
    *  `useChat` returns this as `setEditingQueued`. Given, a reply that ends

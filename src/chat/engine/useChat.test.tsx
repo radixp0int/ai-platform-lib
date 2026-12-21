@@ -571,6 +571,26 @@ describe('useChat', () => {
       await idle(result)
     })
 
+    it('keeps a queued message that has files when its text is cleared', async () => {
+      const hold = gate()
+      const { result } = setup(scripted(() => ({ hold: hold.promise })))
+      const file = new File(['q3'], 'q3.pdf', { type: 'application/pdf' })
+      const attachment = { name: file.name, size: file.size, type: file.type, file }
+      act(() => result.current.send('one'))
+      await waitFor(() => expect(result.current.busy).toBe(true))
+      act(() => result.current.send('two', { attachments: [attachment] }))
+      const [two] = result.current.queue
+
+      act(() => result.current.editQueued(two.id, '  '))
+      expect(result.current.queue).toEqual([{ id: two.id, text: '', attachments: [attachment] }])
+      hold.release()
+      await idle(result)
+      expect(result.current.messages.filter((message) => message.role === 'user')).toMatchObject([
+        { content: 'one' },
+        { content: '', attachments: [attachment] },
+      ])
+    })
+
     it('waits for the reader to finish editing the next message, then sends what they saved', async () => {
       const first = gate()
       const respond = scripted((prompt) =>
