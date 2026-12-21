@@ -106,7 +106,10 @@ Take the first row that is true of your copy.
 | `package.json` says `1.24.3`       | before v1.25.0   | from **v1.24.3 to v1.25.0**         |
 | `package.json` says `1.25.0`       | before v1.26.0   | from **v1.25.0 to v1.26.0**         |
 | `package.json` says `1.26.0`       | before v1.26.1   | from **v1.26.0 to v1.26.1**         |
-| `package.json` says `1.26.1`       | v1.26.1 or later | **Since v1.26.1**                   |
+| `package.json` says `1.26.1`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
+| `package.json` says `1.27.0`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
+| `package.json` says `1.28.0`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
+| `package.json` says `1.29.0`       | v1.29.0 or later | **Since v1.29.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1032,12 +1035,41 @@ Words only: no props, ids or storage keys changed. What to check:
   that it does not still say "Queue" or "Steer" for the two send actions, so
   Settings and the send menu use the same words.
 
-## Since v1.26.1
+## v1.26.1 to v1.29.0
+
+v1.27.0 and v1.28.0 changed nothing that existing code has to follow. v1.29.0
+adds `Wizard` and changes how a few existing pieces look. No export or prop was
+removed or renamed.
+
+- **`Stepper` looks different.** The same props work, and a plain list of labels
+  still draws. A step now has a numbered marker, a check once finished, and a
+  strip of equal cells below `lg` (a rail from `lg` up). A finished step's name
+  gains a hidden ", completed" for screen readers, and below `sm` only the
+  current step keeps its label on screen. A test that reads a step's text or
+  class names should be checked. If you copied `src/primitives/stepper`, copy
+  the whole folder again: `band-stepper.tsx` is new.
+- **`LoadMore` shows the shared busy button.** While a page loads, its button is
+  `Button loading`: the same spinner as every other button, `aria-busy`, and
+  still `aria-disabled`. It no longer adds its own dimming.
+- **Styles.** If you keep your own `brand/brand.css` and `brand/tokens.css`,
+  take the two new colours, `--on-brand-success` and `--on-brand-danger`, and
+  their `--color-on-brand-*` names. A `Stepper` with `orientation="band"` needs
+  them.
+- **Copied components.** `Button` now needs `spinner.tsx` beside it, and
+  `PageBand` needs `band-steps.ts` and `pageContainerCompact` in
+  `src/lib/columns.ts`. `Wizard` is `src/components/wizard`, and builds on
+  `Stepper`, `PageBand` and `Button`.
+- **The demo app.** The app shell's Add a source page is a `Wizard`, and the
+  Ingestion page opens it to add or edit a source. If you copied the recipe,
+  take `WizardPage.tsx`, `ingestion-page.tsx` and the route in `app-shell.tsx`
+  together.
+
+## Since v1.29.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.26.1**. At a release, give that section the
+code does, add it under **Since v1.29.0**. At a release, give that section the
 version it led to and start a new one.
