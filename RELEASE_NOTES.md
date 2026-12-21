@@ -88,6 +88,48 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.30.0 — Field wiring · 2026-12-21
+
+[PR #108](https://github.com/radixp0int/ai-platform-lib/pull/108) makes a form
+field one thing to write instead of five. `Field` now wires the label, the notes
+and the control to each other, `TextInput` and `Textarea` can count their
+characters, a field can carry an info tip, and `pattern` now does something.
+Nothing that was in v1.29.0 is removed or renamed. See the
+[Field guide](src/primitives/field/README.md) for the props and a short example.
+
+- **`Field` wires its control.** Give it `label`, `description`, `error`,
+  `optional` and `info`, put one control inside, and write no `id`, no `htmlFor`
+  and no `aria-describedby`. The label points at the control, the description,
+  the error and the counter are listed in its `aria-describedby`, and an `error`
+  marks the row invalid: the label turns red and the control gets `aria-invalid`
+  and its red border. The parts still compose: a `FieldLabel`, `FieldDescription`
+  or `FieldError` inside a `Field` finds the control without being told. A prop
+  passed to the control itself always wins.
+- **Controls that take part.** `TextInput`, `Textarea`, `Select` and `Slider` take
+  their id, invalid mark and description from the `Field` around them.
+  `useFieldControl` is exported for writing another. `tests/field-controls.test.ts`
+  fails for any primitive that draws a form control and is neither wired nor left
+  out with a reason.
+- **Character counter.** `showCount` with `maxLength` on a `TextInput` or
+  `Textarea` shows "12 / 80" at the end of the notes' row (under the control when
+  there is no `Field`), and warns from nine tenths of the way. A screen reader is
+  told once typing pauses, not on every key: "68 characters remaining". Reword or
+  translate the line with `countLabel`. `useCharacterCount` is exported.
+- **Info tip.** `Field info="…"` puts an "i" beside the label that explains the
+  field. `InfoTip` is the same "i" on its own, and `InfoLabel` now uses it.
+  `Tooltip` has a new `tapToOpen` prop: a touch or pen tap opens it and the next
+  tap anywhere else closes it. Before, `InfoLabel` could not be opened on a phone.
+- **`pattern` works.** It was passed to the `<input>` and nothing reacted, and
+  `Textarea` had no `pattern` at all. Now the whole value must match, an empty
+  value passes, an expression that is not valid is ignored, and `title` describes
+  the format. A control is marked invalid once the person leaves it, and follows
+  the value after that. A `Wizard` step with a field that does not match will not
+  go to the next step or finish, and focuses the first marked field. A failed
+  pattern is marked but has no message of its own; say what is wrong through the
+  `Field`'s `error`. `Wizard` asks only about the pattern: `required` and
+  `type="email"` are still checked by a plain form and not by a wizard.
+  `usePattern` and `patternMismatch` are exported.
+
 ## v1.29.0 — Wizard · 2026-12-20
 
 [PR #106](https://github.com/radixp0int/ai-platform-lib/pull/106) adds `Wizard`, a multi-step form that owns the draft, the steps,

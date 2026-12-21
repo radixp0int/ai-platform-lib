@@ -109,7 +109,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.26.1`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
 | `package.json` says `1.27.0`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
 | `package.json` says `1.28.0`       | before v1.29.0   | from **v1.26.1 to v1.29.0**         |
-| `package.json` says `1.29.0`       | v1.29.0 or later | **Since v1.29.0**                   |
+| `package.json` says `1.29.0`       | before v1.30.0   | from **v1.29.0 to v1.30.0**         |
+| `package.json` says `1.30.0`       | v1.30.0 or later | **Since v1.30.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1064,12 +1065,57 @@ removed or renamed.
   take `WizardPage.tsx`, `ingestion-page.tsx` and the route in `app-shell.tsx`
   together.
 
-## Since v1.29.0
+## v1.29.0 to v1.30.0
+
+`Field` now wires its control, `TextInput` and `Textarea` can count characters,
+and `pattern` does something. No export or prop was removed or renamed. Two
+things change what existing code does:
+
+- **A `pattern` is now enforced.** On a `TextInput` or `Textarea`, a value that
+  does not match is marked (`aria-invalid` and the red border) once the person
+  leaves the field, and a `Wizard` step with such a field will not go to Next or
+  Finish until it matches. Before, `TextInput` only passed the attribute to the
+  `<input>` and nothing reacted, so a pattern that was loose, out of date or only
+  there as documentation was never noticed. Check each `pattern` in your code: the
+  whole value has to match (it is anchored at both ends), an empty value passes,
+  and a pattern that is not a valid expression is ignored. If a pattern was only
+  documentation, take it off. A wizard that already checks the same rule in a
+  step's `validate` now has two checks.
+- **A `Field` hands its id to the control inside.** A control that has no `id` of
+  its own takes the one the label points at. If one `Field` holds two controls,
+  such as two inputs in a row, the second takes the same id as the first. Give
+  each its own `id` and its label an `htmlFor`, or put each in a `Field` of its
+  own inside a `FieldGroup`. A `FieldError`
+  inside a `Field` now marks the field invalid, so the control inside gets
+  `aria-invalid` and the red border. Anything you pass to the control yourself
+  (`id`, `aria-describedby`, `aria-invalid`) still wins, so code that wires
+  these by hand keeps working. A `Select` that has its own `label` inside a
+  `Field` that also has a label is labelled twice: leave one out.
+
+Also new, and nothing to change: `Field` takes `label`, `description`, `error`,
+`optional` and `info`; `showCount` and `countLabel` on `TextInput` and `Textarea`;
+`Tooltip` `tapToOpen`; and `InfoLabel`'s "i" now opens on a tap.
+
+If you copied components:
+
+- **`Field` is a folder of its own.** Copy all of `src/primitives/field`:
+  `context.ts`, `character-count.tsx`, `useFieldControl.tsx`, `useCharacterCount.ts`,
+  `usePattern.ts` and `pattern.ts` are new. `Field` draws `info` with `InfoTip`, so
+  it needs `src/primitives/info-label` (`info-tip.tsx` is new).
+- **Each control takes from `../field`.** `TextInput` and `Textarea` use
+  `useFieldControl`, `useCharacterCount` and `usePattern`. `Select` and `Slider`
+  use `useFieldControl`.
+- **`src/lib/mergeRefs.ts` is new.** `usePattern` and `Accordion` use it. If you
+  copied the accordion, it no longer has its own copy.
+- **`Tooltip` needs `tapToOpen`**, which `InfoTip` passes. `Wizard` imports
+  `patternMismatch` from `src/primitives/field` to hold a step.
+
+## Since v1.30.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.29.0**. At a release, give that section the
+code does, add it under **Since v1.30.0**. At a release, give that section the
 version it led to and start a new one.
