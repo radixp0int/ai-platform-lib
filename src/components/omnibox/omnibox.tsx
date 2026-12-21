@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { focusBoxInput } from '../../lib/focusBoxInput'
 import { matchesShortcut, parseShortcut, shortcutAria } from '../../lib/keyLabels'
 import { SearchIcon, XIcon } from '../../primitives/icons'
 import type { OmniboxProps, OmniboxSuggestion } from './types'
@@ -204,7 +205,12 @@ export function Omnibox({
 
       <div
         data-tone={tone}
-        className={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 border transition ${look.field}`}
+        // A press on the border's padding, the icon or a chip goes to the input, and opens
+        // the menu as a press in the input does.
+        onMouseDown={(e) => {
+          if (focusBoxInput(e)) setOpen(true)
+        }}
+        className={`flex min-w-0 cursor-text flex-wrap items-center gap-x-2 gap-y-1.5 border transition ${look.field}`}
       >
         <SearchIcon width={look.icon} height={look.icon} className={`shrink-0 ${look.glyph}`} />
 

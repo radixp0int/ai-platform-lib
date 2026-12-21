@@ -1,5 +1,5 @@
 import { createRef } from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { TextInput } from './text-input'
@@ -53,6 +53,75 @@ describe('TextInput', () => {
     expect(shell()).toHaveClass('pointer-events-none', 'opacity-40')
     rerender(<TextInput aria-label="Name" readOnly />)
     expect(shell()).toHaveClass('bg-tint/5')
+  })
+})
+
+describe('TextInput click area', () => {
+  it('puts focus in the input for a press anywhere in its box, and shows the text cursor', async () => {
+    render(
+      <TextInput
+        aria-label="Name"
+        icon={<svg data-testid="icon" />}
+        prefix={<em>to:</em>}
+        suffix={<kbd>⌘K</kbd>}
+      />,
+    )
+    expect(shell()).toHaveClass('cursor-text')
+    for (const part of [
+      shell(),
+      screen.getByTestId('icon'),
+      screen.getByText('to:'),
+      screen.getByText('⌘K'),
+    ]) {
+      screen.getByRole('textbox').blur()
+      await userEvent.click(part)
+      expect(screen.getByRole('textbox')).toHaveFocus()
+    }
+  })
+
+  it('puts the caret at the start or the end for a press beside the text', () => {
+    render(<TextInput aria-label="Name" defaultValue="Crestview" />)
+    const input = screen.getByRole<HTMLInputElement>('textbox')
+    vi.spyOn(input, 'getBoundingClientRect').mockReturnValue({ left: 100, right: 200 } as DOMRect)
+    fireEvent.mouseDown(shell(), { clientX: 90 })
+    expect(input.selectionStart).toBe(0)
+    fireEvent.mouseDown(shell(), { clientX: 210 })
+    expect(input.selectionStart).toBe('Crestview'.length)
+  })
+
+  it('leaves the clear button, and a press in the input, to do their own work', async () => {
+    const onClear = vi.fn()
+    render(
+      <TextInput
+        aria-label="Name"
+        value="Crestview"
+        onChange={() => {}}
+        onClear={onClear}
+        clearLabel="Clear"
+      />,
+    )
+    const clear = screen.getByRole('button', { name: 'Clear' })
+    expect(fireEvent.mouseDown(clear)).toBe(true)
+    await userEvent.click(clear)
+    expect(onClear).toHaveBeenCalledTimes(1)
+    expect(fireEvent.mouseDown(screen.getByRole('textbox'))).toBe(true)
+  })
+
+  it('takes a press on a read-only box, and none on a disabled one', () => {
+    const { rerender } = render(<TextInput aria-label="Name" readOnly defaultValue="Locked" />)
+    fireEvent.mouseDown(shell())
+    expect(screen.getByRole('textbox')).toHaveFocus()
+    screen.getByRole('textbox').blur()
+    rerender(<TextInput aria-label="Name" disabled defaultValue="Locked" />)
+    // The disabled box takes no pointer at all (`pointer-events-none`); a press that
+    // reaches it anyway still must not move focus into a disabled field.
+    fireEvent.mouseDown(shell())
+    expect(screen.getByRole('textbox')).not.toHaveFocus()
+  })
+
+  it('makes the input as tall as the box, so a press above or below the text is a press in it', () => {
+    render(<TextInput aria-label="Name" />)
+    expect(screen.getByRole('textbox')).toHaveClass('self-stretch')
   })
 })
 

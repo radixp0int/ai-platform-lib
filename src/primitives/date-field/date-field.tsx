@@ -1,3 +1,4 @@
+import { focusBoxInput } from '../../lib/focusBoxInput'
 import { withDefaults } from '../../lib/withDefaults'
 import { useCallback, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -24,10 +25,15 @@ const DEFAULT_LABELS = {
   days: (n: number) => `${n} days`,
 }
 
-/** The shell every date field draws: TextInput's box, plus an open state. */
-function shell(open: boolean, invalid: boolean, disabled: boolean) {
+/**
+ * The shell every date field draws: TextInput's box, plus an open state. A
+ * `typed` one holds an input, so it shows the text cursor and takes a press on
+ * its padding (`focusBoxInput`); the rest open a calendar from a button.
+ */
+function shell(open: boolean, invalid: boolean, disabled: boolean, typed = false) {
   return [
     'flex h-9 min-w-0 items-center gap-2 rounded-control border bg-panel-solid pr-1 pl-3 text-ui-small transition',
+    typed ? 'cursor-text' : '',
     invalid
       ? 'border-danger focus-within:ring-3 focus-within:ring-danger/15'
       : open
@@ -167,7 +173,11 @@ export function DateField({
       <FieldLabel id={labelId} htmlFor={list ? undefined : inputId} visible={showLabel}>
         {label}
       </FieldLabel>
-      <div ref={setAnchor} className={shell(open, !!message, disabled)}>
+      <div
+        ref={setAnchor}
+        onMouseDown={focusBoxInput}
+        className={shell(open, !!message, disabled, !list)}
+      >
         {list ? (
           <button
             ref={(el) => {
@@ -222,7 +232,7 @@ export function DateField({
                 setOpen(true)
               }
             }}
-            className="min-w-0 grow bg-transparent text-ink outline-none placeholder:text-ink-soft"
+            className="min-w-0 grow self-stretch bg-transparent text-ink outline-none placeholder:text-ink-soft"
           />
         )}
         <CalendarButton

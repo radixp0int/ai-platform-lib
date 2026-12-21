@@ -1,4 +1,5 @@
 import { expect, test } from '../../../tests/story'
+import { expectEdgesFocusInput, pressBoxEdge } from '../../../tests/box-click'
 
 test.describe('DateField', () => {
   test('it shows the date in words and is named by its label', async ({ story, page }) => {
@@ -51,5 +52,42 @@ test.describe('DateField', () => {
     await story.open('primitives-datefield--disabled')
     await expect(page.getByRole('textbox', { name: 'Renewal date' })).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Open calendar' })).toBeDisabled()
+  })
+})
+
+test.describe('DateField click area', () => {
+  test('a press in the padding of the box puts focus in the text box', async ({ story, page }) => {
+    await story.open('primitives-datefield--default')
+    const field = page.getByRole('textbox', { name: 'Renewal date' })
+    await expectEdgesFocusInput(page, field, ['top', 'bottom', 'left', 'right'])
+  })
+
+  test('a press left of the date puts the caret at the start', async ({ story, page }) => {
+    await story.open('primitives-datefield--default')
+    const field = page.getByRole('textbox', { name: 'Renewal date' })
+    await pressBoxEdge(page, field.locator('xpath=..'), 'left')
+    await expect(field).toBeFocused()
+    expect(await field.evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(0)
+  })
+
+  test('the calendar button still opens the calendar', async ({ story, page }) => {
+    await story.open('primitives-datefield--default')
+    await page.getByRole('button', { name: 'Open calendar' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+  })
+
+  test('a disabled box takes no focus, and one that opens from a button keeps its pointer', async ({
+    story,
+    page,
+  }) => {
+    await story.open('primitives-datefield--disabled')
+    const field = page.getByRole('textbox', { name: 'Renewal date' })
+    await pressBoxEdge(page, field.locator('xpath=..'), 'left')
+    await expect(field).not.toBeFocused()
+
+    await story.open('primitives-datefield--with-presets')
+    const trigger = page.getByRole('button', { name: /Renewal date/ })
+    const cursor = await trigger.locator('xpath=..').evaluate((el) => getComputedStyle(el).cursor)
+    expect(cursor).not.toBe('text')
   })
 })

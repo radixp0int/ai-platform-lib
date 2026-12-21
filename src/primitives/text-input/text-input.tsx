@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { focusBoxInput } from '../../lib/focusBoxInput'
 import { useCharacterCount, useFieldControl, usePattern } from '../field'
 import { CheckIcon, XIcon } from '../icons'
 import { IconButton } from '../icon-button'
@@ -21,7 +22,9 @@ const boxes: Record<TextInputSize, string> = {
  * The shell carries the border and the focus-within ring; the `<input>` itself
  * is borderless and transparent. That is what lets prefix, clear and suffix
  * sit inside the same outline without any of them being inside the input's own
- * padding box.
+ * padding box. A press anywhere in the shell that is not a button or a link
+ * still puts focus in the input (`focusBoxInput`), so the field is as big to
+ * click as it looks.
  *
  * Inside a `Field` it takes its `id`, its invalid state and its description
  * from the field, and with `showCount` the field draws the counter beside its
@@ -72,8 +75,9 @@ export function TextInput({
 
   const box = (
     <span
+      onMouseDown={focusBoxInput}
       className={[
-        'inline-flex min-w-0 items-center rounded-control border bg-panel-solid transition',
+        'inline-flex min-w-0 cursor-text items-center rounded-control border bg-panel-solid transition',
         invalid
           ? 'border-danger focus-within:ring-3 focus-within:ring-danger/15'
           : valid
@@ -96,7 +100,7 @@ export function TextInput({
       {prefix}
       <input
         ref={pattern.ref}
-        className="min-w-0 grow bg-transparent text-ink outline-none placeholder:text-ink-soft"
+        className="min-w-0 grow self-stretch bg-transparent text-ink outline-none placeholder:text-ink-soft"
         {...rest}
         id={control.id}
         aria-invalid={control['aria-invalid']}
