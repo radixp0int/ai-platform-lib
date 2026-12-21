@@ -159,7 +159,9 @@
 
   /* Architectural radius family. Component chrome uses these semantic steps;
      `rounded-full` is reserved for geometry that must remain circular (avatars,
-     radios, switches, dots and circular icon actions). */
+     radios, switches, dots and circular icon actions). `mark` is for data marks:
+     chart swatches, cells and progress segments. */
+  --radius-mark: 3px;
   --radius-check: 4px;
   --radius-control: 7px;
   --radius-surface: 10px;

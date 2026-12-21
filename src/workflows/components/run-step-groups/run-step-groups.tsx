@@ -213,7 +213,7 @@ export function RunStepGroups({
                               >
                                 {step.title}
                               </b>
-                              <span className="shrink-0 rounded-[4px] bg-chip px-1.5 text-2xs leading-[18px] font-extrabold tracking-[0.06em] text-ink-soft uppercase">
+                              <span className="shrink-0 rounded-check bg-chip px-1.5 text-2xs leading-[18px] font-extrabold tracking-[0.06em] text-ink-soft uppercase">
                                 {STEP_KIND_LABEL[step.kind]}
                               </span>
                             </span>

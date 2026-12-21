@@ -1242,7 +1242,14 @@ selection behavior.
 
 ## Since v1.33.0
 
-Nothing to change yet.
+- **Two brand tokens are new: `--radius-mark` and `--shadow-float`.** `--radius-mark`
+  (3px, in `brand/tokens.css`) draws `rounded-mark` on chart swatches, heatmap cells and
+  progress segments. `--shadow-float` (in `brand/brand.css`) is under the side menu
+  drawer, the run drawer and the run dock. If you take components but keep your own
+  brand files, add both, or those corners come out square and those shadows disappear.
+- **Status tints on navy now follow the brand.** The run band, run dock, environment
+  badge and ingestion band use the `on-brand-*` tokens and the danger ramp in place of
+  fixed hex, so the tints are a little deeper. Nothing to change.
 
 ## Keeping this page current
 

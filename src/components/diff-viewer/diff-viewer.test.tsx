@@ -343,7 +343,7 @@ describe('DiffViewer', () => {
       const { container } = render(
         <DiffViewer original={'color: red'} modified={'color: blue'} language="yaml" />,
       )
-      expect(container.querySelectorAll('.rounded-\\[3px\\]').length).toBeGreaterThan(0)
+      expect(container.querySelectorAll('.rounded-mark').length).toBeGreaterThan(0)
     })
 
     it('shows every token of a line exactly once', () => {

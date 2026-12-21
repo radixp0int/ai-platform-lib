@@ -10,16 +10,17 @@ import { GlassDots, glassBand } from '../../../primitives/glass-dots'
 import { StageProgress } from '../stage-progress'
 import type { RunBandProps } from './types'
 
+// danger-600, not danger-solid: that turns pink in dark mode and washes out the text on it.
 const PILL = {
-  needs: 'bg-notify/25 text-[#fdba8c]',
-  failed: 'bg-danger-solid/25 text-[#fca5a5]',
+  needs: 'bg-notify/25 text-on-brand-attention',
+  failed: 'bg-(--danger-600)/25 text-on-brand-danger',
   running: 'bg-brand-300/20 text-brand-100',
   done: 'bg-white/12 text-brand-100',
 }
 
 const COUNTER = {
-  needs: 'bg-notify/25 text-[#fdba8c] hover:bg-notify/35',
-  failed: 'bg-danger-solid/25 text-[#fca5a5] hover:bg-danger-solid/35',
+  needs: 'bg-notify/25 text-on-brand-attention hover:bg-notify/35',
+  failed: 'bg-(--danger-600)/25 text-on-brand-danger hover:bg-(--danger-600)/35',
 }
 
 /**

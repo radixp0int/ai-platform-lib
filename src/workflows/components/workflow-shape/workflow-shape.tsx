@@ -19,12 +19,12 @@ export function WorkflowShape({ stages, name, className = '' }: WorkflowShapePro
       footer={
         <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0">
           <li className="flex items-center gap-2">
-            <span aria-hidden className="h-2.5 w-5 rounded-[3px] bg-brand-solid/25" />A step
+            <span aria-hidden className="h-2.5 w-5 rounded-mark bg-brand-solid/25" />A step
           </li>
           <li className="flex items-center gap-2">
             <span
               aria-hidden
-              className="h-2.5 w-5 rounded-[3px] border border-dashed border-ink-soft/70 bg-panel-solid"
+              className="h-2.5 w-5 rounded-mark border border-dashed border-ink-soft/70 bg-panel-solid"
             />
             Runs only sometimes
           </li>

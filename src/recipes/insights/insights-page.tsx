@@ -1058,7 +1058,7 @@ function SuiteList({ open, onToggle }: { open: number | null; onToggle: (i: numb
                           </span>
                           <span className="flex w-full flex-1 items-end">
                             <span
-                              className={`block w-full rounded-t-[4px] ${r.passing < SUITE_TARGET ? 'bg-accent/45' : 'bg-accent'}`}
+                              className={`block w-full rounded-t-check ${r.passing < SUITE_TARGET ? 'bg-accent/45' : 'bg-accent'}`}
                               style={{ height: `${Math.max(6, ((r.passing - 70) / 30) * 100)}%` }}
                             />
                           </span>

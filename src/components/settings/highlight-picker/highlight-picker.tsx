@@ -61,7 +61,7 @@ export function HighlightPicker({
         // against the swatch scope the mark actually sits in.
         <p
           data-chat-highlight={value}
-          className="mt-3 text-ui-small leading-relaxed text-ink [&_mark]:rounded-[3px] [&_mark]:bg-[color-mix(in_oklab,var(--highlight)_var(--highlight-strength,25%),transparent)] [&_mark]:px-0.5 [&_mark]:text-ink-strong [&_mark]:shadow-[inset_0_-2px_0_var(--highlight)]"
+          className="mt-3 text-ui-small leading-relaxed text-ink [&_mark]:rounded-mark [&_mark]:bg-[color-mix(in_oklab,var(--highlight)_var(--highlight-strength,25%),transparent)] [&_mark]:px-0.5 [&_mark]:text-ink-strong [&_mark]:shadow-[inset_0_-2px_0_var(--highlight)]"
         >
           {preview}
         </p>

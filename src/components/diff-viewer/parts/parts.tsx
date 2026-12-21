@@ -19,7 +19,7 @@ export function Tokens({
       <span
         className={[
           tokenClass[part.source.kind],
-          part.source.changed ? `rounded-[3px] ${tone[side.kind].mark}` : '',
+          part.source.changed ? `rounded-mark ${tone[side.kind].mark}` : '',
         ]
           .filter(Boolean)
           .join(' ')}

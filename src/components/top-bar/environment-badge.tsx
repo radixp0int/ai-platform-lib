@@ -3,14 +3,14 @@ import type { TopBarEnvironment } from './types'
 
 /**
  * The name is the signal; the dot is only there to tell two of them apart at a
- * glance. The bar is dark in both colour modes, so these are fixed values that
- * read on it, not theme tokens that would flip to dark ink in light mode.
+ * glance. The bar is dark in both colour modes, so these hold one value in both:
+ * the on-brand tints, not page colours that would flip with the mode.
  */
 const MARKS: Record<Exclude<TopBarEnvironment, 'prod'>, { name: string; dot: string }> = {
   local: { name: 'Local', dot: 'bg-white/55' },
   rnd: { name: 'RND', dot: 'bg-brand-300' },
-  uat: { name: 'UAT', dot: 'bg-[#f2b84b]' },
-  qa: { name: 'QA', dot: 'bg-[#5fd0a0]' },
+  uat: { name: 'UAT', dot: 'bg-on-brand-attention' },
+  qa: { name: 'QA', dot: 'bg-on-brand-success' },
 }
 
 /**

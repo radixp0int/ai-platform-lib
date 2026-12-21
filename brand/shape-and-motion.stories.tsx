@@ -11,7 +11,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const RADII = [
-  { name: 'rounded-check', value: '4px', use: 'Checkboxes, small marks' },
+  { name: 'rounded-mark', value: '3px', use: 'Chart swatches, cells, progress segments' },
+  { name: 'rounded-check', value: '4px', use: 'Checkboxes, small tiles' },
   { name: 'rounded-control', value: '7px', use: 'Buttons, inputs, chips, menu items' },
   { name: 'rounded-surface', value: '10px', use: 'Cards, panels, tables' },
   { name: 'rounded-dialog', value: '14px', use: 'Dialogs' },
@@ -27,7 +28,7 @@ export const Corners: Story = {
     <section className="flex flex-col gap-3">
       <h2 className="text-base font-bold text-ink-strong">Corner radii</h2>
       <p className="max-w-3xl text-ui-small leading-5 text-ink-soft">
-        Four steps, named for what they are used on. `rounded-full` is kept for geometry that has to
+        Five steps, named for what they are used on. `rounded-full` is kept for geometry that has to
         stay circular.
       </p>
       <div className="flex flex-wrap gap-5">
@@ -62,6 +63,11 @@ const SHADOWS = [
     use: 'Menus and pop-ups',
   },
   { token: 'shadow-deep', className: 'shadow-2xl shadow-(color:--shadow-deep)', use: 'Dialogs' },
+  {
+    token: 'shadow-float',
+    className: 'shadow-2xl shadow-(color:--shadow-float)',
+    use: 'Drawers, floating docks',
+  },
 ]
 
 export const Elevation: Story = {

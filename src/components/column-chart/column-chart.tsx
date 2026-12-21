@@ -209,12 +209,12 @@ export function ColumnChart(props: ColumnChartProps) {
                       <>
                         {solid > 0 && (
                           <span
-                            className={`block shrink-0 bg-accent ${solid >= whole ? 'rounded-t-[4px]' : ''}`}
+                            className={`block shrink-0 bg-accent ${solid >= whole ? 'rounded-t-check' : ''}`}
                             style={{ height: solid }}
                           />
                         )}
                         {whole - solid > 0.5 && (
-                          <span className="block min-h-0 flex-1 rounded-t-[4px] bg-accent/20" />
+                          <span className="block min-h-0 flex-1 rounded-t-check bg-accent/20" />
                         )}
                       </>
                     )}
@@ -310,7 +310,7 @@ function Stack({ series, index }: { series: readonly Painted[]; index: number })
       <span
         key={series[k].name}
         data-segment={series[k].name}
-        className={`block min-h-0 ${k === top ? 'rounded-t-[4px]' : ''}`}
+        className={`block min-h-0 ${k === top ? 'rounded-t-check' : ''}`}
         style={{ flex: `${v} 1 0%`, background: series[k].color }}
       />
     ) : null,

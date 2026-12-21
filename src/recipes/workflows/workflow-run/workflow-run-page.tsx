@@ -711,7 +711,7 @@ export function WorkflowRunPage({
             }}
           />
           {inspect && (
-            <div className="absolute inset-y-0 right-0 z-20 flex w-[min(25rem,100%)] bg-panel-solid shadow-[-18px_0_40px_-28px_rgba(0,25,50,0.4)]">
+            <div className="absolute inset-y-0 right-0 z-20 flex w-[min(25rem,100%)] bg-panel-solid shadow-[-18px_0_40px_-28px_var(--shadow-float)]">
               <StepInspector
                 step={
                   picked

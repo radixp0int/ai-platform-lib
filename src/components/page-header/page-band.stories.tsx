@@ -30,7 +30,7 @@ function Body() {
   return (
     <section
       aria-label="All tenants"
-      className="flex min-h-64 flex-col gap-2 rounded-[14px] bg-panel-solid p-5 shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_var(--shadow-menu)]"
+      className="flex min-h-64 flex-col gap-2 rounded-dialog bg-panel-solid p-5 shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_var(--shadow-menu)]"
     >
       <h2 className="text-body font-extrabold text-ink-strong">All tenants</h2>
       <p className="text-ui-compact text-ink-soft">14 tenants · sorted by name, A to Z</p>

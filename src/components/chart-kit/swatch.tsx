@@ -1,9 +1,10 @@
 import { DASH } from './palette'
 import type { SwatchProps } from './types'
 
-/** About the same ink each, so no shape looks like more. */
+/** About the same ink each, so no shape looks like more. The small and turned
+ *  corners are scaled down with their mark, so they are not radius tokens. */
 const SHAPES = {
-  square: { sm: 'size-2 rounded-[2px]', md: 'size-2.5 rounded-[3px]' },
+  square: { sm: 'size-2 rounded-[2px]', md: 'size-2.5 rounded-mark' },
   circle: { sm: 'size-2 rounded-full', md: 'size-2.5 rounded-full' },
   diamond: { sm: 'size-[7px] rotate-45 rounded-[1px]', md: 'size-2 rotate-45 rounded-[1.5px]' },
 }

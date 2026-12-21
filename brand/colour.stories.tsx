@@ -226,7 +226,7 @@ export const Highlights: Story = {
             <code className="text-xs text-ink-soft">chat-highlight-{swatch}</code>
             <p className="text-ui leading-6 text-ink">
               The supplier shall keep{' '}
-              <mark className="highlight-wash rounded-[3px] px-0.5 text-ink-strong">
+              <mark className="highlight-wash rounded-mark px-0.5 text-ink-strong">
                 an on-time delivery rate of at least 95 percent
               </mark>{' '}
               at each review date.
