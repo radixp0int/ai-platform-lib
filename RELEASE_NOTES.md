@@ -90,7 +90,7 @@ entry names the modules it touches so the sidebar entry is easy to find.
 
 ## v1.33.5 — Wider margins in Wide · 2026-12-22
 
-The content width **Wide** keeps more room at its sides (`lib/columns.ts`): 24px
+[PR #128](https://github.com/radixp0int/ai-platform-lib/pull/128). The content width **Wide** keeps more room at its sides (`lib/columns.ts`): 24px
 on pages with a title band and the footer, up from 16px, and 28px on the chat's
 column, up from 24px. Phones and Standard are unchanged.
 
