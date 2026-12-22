@@ -88,6 +88,21 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.34.0 — Add a tenant · 2026-12-22
+
+[PR #130](https://github.com/radixp0int/ai-platform-lib/pull/130). On **Recipes/Tenants**, **Add a tenant** now opens a four-step wizard at
+`/tenants/new`: Organisation, Plan and access, Admin and Review.
+
+- **Checks.** Each step holds **Next** until its fields are right, including a
+  name or ID that another tenant has. The tenant ID follows the name until it is
+  edited.
+- **After creating.** The new tenant tops the list, and stays there until the
+  demo is reloaded.
+- **New stories.** Add Tenant, Add Tenant Dark, Add Tenant Errors, Add Tenant
+  Review and Add Tenant Tablet.
+
+Recipes are not exported, so the package's public API is unchanged.
+
 ## v1.33.5 — Wider margins in Wide · 2026-12-22
 
 [PR #128](https://github.com/radixp0int/ai-platform-lib/pull/128). The content width **Wide** keeps more room at its sides (`lib/columns.ts`): 24px

@@ -121,7 +121,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.33.0`       | before v1.33.3   | from **v1.33.0 to v1.33.3**         |
 | `package.json` says `1.33.3`       | before v1.33.4   | from **v1.33.3 to v1.33.4**         |
 | `package.json` says `1.33.4`       | before v1.33.5   | from **v1.33.4 to v1.33.5**         |
-| `package.json` says `1.33.5`       | v1.33.5 or later | **Since v1.33.5**                   |
+| `package.json` says `1.33.5`       | before v1.34.0   | from **v1.33.5 to v1.34.0**         |
+| `package.json` says `1.34.0`       | v1.34.0 or later | **Since v1.34.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1296,14 +1297,18 @@ keep 24px at their sides (it was 16px) and the chat's column 28px (24px). Phones
 look as before. A test that measures a Wide column against the window finds a page 16px
 narrower and the chat 8px narrower. A copy takes `lib/columns.ts`.
 
-## Since v1.33.5
+## v1.33.5 to v1.34.0
 
 No export or prop changed. In the demo app, **Add a tenant** on the Tenants page now opens a
 wizard at `/tenants/new`. If you copied the recipe, take `add-tenant-page.tsx`,
 `add-tenant.model.ts`, `tenants-page.tsx` and the route in `app-shell.tsx` together.
 
+## Since v1.34.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.33.5**. At a release, give that section the
+code does, add it under **Since v1.34.0**. At a release, give that section the
 version it led to and start a new one.
