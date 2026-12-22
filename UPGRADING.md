@@ -120,7 +120,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.32.1`       | before v1.33.0   | from **v1.32.1 to v1.33.0**         |
 | `package.json` says `1.33.0`       | before v1.33.3   | from **v1.33.0 to v1.33.3**         |
 | `package.json` says `1.33.3`       | before v1.33.4   | from **v1.33.3 to v1.33.4**         |
-| `package.json` says `1.33.4`       | v1.33.4 or later | **Since v1.33.4**                   |
+| `package.json` says `1.33.4`       | before v1.33.5   | from **v1.33.4 to v1.33.5**         |
+| `package.json` says `1.33.5`       | v1.33.5 or later | **Since v1.33.5**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1288,12 +1289,19 @@ an app. No export or prop was removed or renamed.
 
 Only documentation and the version changed. There is nothing to do.
 
-## Since v1.33.4
+## v1.33.4 to v1.33.5
+
+No export or prop was removed or renamed. Under Wide, pages with a title band and the footer
+keep 24px at their sides (it was 16px) and the chat's column 28px (24px). Phones and Standard
+look as before. A test that measures a Wide column against the window finds a page 16px
+narrower and the chat 8px narrower. A copy takes `lib/columns.ts`.
+
+## Since v1.33.5
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.33.4**. At a release, give that section the
+code does, add it under **Since v1.33.5**. At a release, give that section the
 version it led to and start a new one.

@@ -427,7 +427,7 @@ describe('Footer look props', () => {
     const { container, rerender } = render(<Footer {...base} glass={false} />)
     expect(column(container)).toHaveClass('max-w-[1180px]', 'px-8')
     // The page's own column, so it widens with the page under the Wide content width.
-    expect(column(container)).toHaveClass('wide:max-w-none', 'wide:px-4')
+    expect(column(container)).toHaveClass('wide:max-w-none', 'wide:px-6')
     rerender(<Footer {...base} glass={false} columnClassName="w-full px-6" />)
     expect(column(container)).toHaveClass('w-full', 'px-6')
     expect(column(container)).not.toHaveClass('max-w-[1180px]')

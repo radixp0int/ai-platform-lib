@@ -408,7 +408,7 @@ test.describe('Footer look props', () => {
 })
 
 test.describe('Footer and the Wide content width', () => {
-  test('its column is the page’s: 1180px, then the whole window less 16px in Wide', async ({
+  test('its column is the page’s: 1180px, then the whole window less 24px in Wide', async ({
     story,
     page,
   }) => {
@@ -419,8 +419,8 @@ test.describe('Footer and the Wide content width', () => {
     expect(Math.abs((await box(page.locator('.orb'))).x - 242)).toBeLessThanOrEqual(2)
 
     await page.evaluate(() => document.documentElement.setAttribute('data-content-width', 'wide'))
-    await expect.poll(async () => (await box(page.locator('.orb'))).x).toBeLessThanOrEqual(18)
+    await expect.poll(async () => (await box(page.locator('.orb'))).x).toBeLessThanOrEqual(26)
     const right = await box(nav)
-    expect(Math.abs(1600 - 16 - (right.x + right.width))).toBeLessThanOrEqual(2)
+    expect(Math.abs(1600 - 24 - (right.x + right.width))).toBeLessThanOrEqual(2)
   })
 })

@@ -88,6 +88,12 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.33.5 — Wider margins in Wide · 2026-12-22
+
+The content width **Wide** keeps more room at its sides (`lib/columns.ts`): 24px
+on pages with a title band and the footer, up from 16px, and 28px on the chat's
+column, up from 24px. Phones and Standard are unchanged.
+
 ## v1.33.4 — Release notes caught up · 2026-12-21
 
 No runtime change.
