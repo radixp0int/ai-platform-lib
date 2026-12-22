@@ -1,6 +1,7 @@
 // Tenants — every organisation on the platform, its plan and its seats, and
 // the one you are in, as the Finals 2.0 Tenants board draws it: the navy band
 // with its Details strip, Import from CSV and Add a tenant, then the grid.
+// Add a tenant opens the wizard in `add-tenant-page` in the grid's place.
 //
 // Built from the library's parts: PageBand, DataGrid (filters, chips, export,
 // bulk bar, pagination, and a list of row actions it draws as two buttons and a
@@ -28,6 +29,7 @@ import {
 } from '../../primitives/icons'
 import { Pill } from '../../primitives/pill'
 import { PlatformContext } from '../app-shell/platform-context'
+import { AddTenantPage } from './add-tenant-page'
 import { GridCard } from '../../components/grid-card'
 import { Meter } from '../../primitives/meter'
 import { toast, Toaster } from '../../primitives/toast'
@@ -150,8 +152,11 @@ const SORT_WORDS: Record<string, [string, string]> = {
 }
 
 export type TenantsPageProps = {
-  /** Every tenant. Pass `[]` for a platform with none yet. */
+  /** The starting tenants when uncontrolled, or the current ones with `onOrgsChange`. Pass `[]` for a platform with none yet. */
   orgs?: Org[]
+  onOrgsChange?: (update: (orgs: Org[]) => Org[]) => void
+  /** Shows the Add a tenant wizard. The shell sets it on `/tenants/new`; on its own the page holds it. */
+  adding?: boolean
   /** Whether the band's Details strip starts open. */
   defaultDetailsOpen?: boolean
   /** A search the grid starts with, as if typed and entered: `/tenants?q=…`. */
@@ -161,6 +166,8 @@ export type TenantsPageProps = {
 /** The Tenants page, for platform admins. It sits outside any one tenant. */
 export function TenantsPage({
   orgs: initial = ORGS,
+  onOrgsChange,
+  adding: routeAdding,
   defaultDetailsOpen = false,
   initialQuery,
 }: TenantsPageProps) {
@@ -168,7 +175,14 @@ export function TenantsPage({
   const say = (message: string) => {
     toast(message, { id: 'page-feedback' })
   }
-  const [orgs] = useState(initial)
+  const [localOrgs, setLocalOrgs] = useState(initial)
+  const orgs = onOrgsChange ? initial : localOrgs
+  const [localAdding, setLocalAdding] = useState(false)
+  const adding = platform ? routeAdding : localAdding
+  const setAdding = (on: boolean) => {
+    if (platform) platform.go(on ? '/tenants/new' : '/tenants')
+    else setLocalAdding(on)
+  }
   const [currentId, setCurrentId] = useState(CURRENT_ORG_ID)
   const [terms, setTerms] = useState<FilterTerm[]>(
     initialQuery ? [{ id: 'search:initial', field: null, value: initialQuery }] : [],
@@ -323,7 +337,16 @@ export function TenantsPage({
     navigator.clipboard?.writeText(o.id).catch(() => {})
     say(`Copied ${o.name}’s tenant ID, ${o.id}`)
   }
-  const addTenant = () => say('Add a tenant would open here')
+  const addTenant = () => setAdding(true)
+  // A new tenant goes to the top of an unfiltered list, or it could land on another page.
+  const addCreated = (tenant: Org) => {
+    ;(onOrgsChange ?? setLocalOrgs)((all) => [tenant, ...all])
+    setTerms([])
+    reset()
+    setSort([{ field: 'created', direction: 'desc' }])
+    say(`${tenant.name} added`)
+    setAdding(false)
+  }
 
   // Two buttons, then the ⋯ menu: Switch (not on the tenant you are in), Copy, Manage people, a
   // rule and Delete (not on the tenant you are in either).
@@ -374,7 +397,7 @@ export function TenantsPage({
     },
   ]
 
-  return (
+  const list = (
     <PageBand
       title="Tenants"
       description="Every organisation, its plan and its seats."
@@ -503,7 +526,24 @@ export function TenantsPage({
           }}
         />
       </GridCard>
-      <Toaster duration={3200} />
     </PageBand>
+  )
+
+  // One Toaster in one place, so what the wizard says is still on screen back at the list.
+  return (
+    <>
+      {adding ? (
+        <AddTenantPage
+          existing={orgs}
+          onCreate={addCreated}
+          onCancel={() => setAdding(false)}
+          homeHref={platform ? `${platform.base}/home` : undefined}
+          tenantsHref={platform ? '/tenants' : undefined}
+        />
+      ) : (
+        list
+      )}
+      <Toaster duration={3200} />
+    </>
   )
 }

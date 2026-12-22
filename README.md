@@ -48,11 +48,13 @@ from the Finals 2.0 designs. Each is drawn inside the shared app shell
 | Workflows       | `/t/<tenant>/workflows`                   | `workflows/runs-list`       |
 | Workflow detail | `/t/<tenant>/workflows/<id>`              | `workflows/workflow-detail` |
 | Workflow run    | `/t/<tenant>/workflows/<id>/runs/<run>`   | `workflows/workflow-run`    |
-| Tenants         | `/tenants`                                | `tenants`                   |
+| Tenants         | `/tenants`, `/tenants/new`                | `tenants`                   |
 | Settings        | a dialog from the rail or the avatar menu | `settings`                  |
 
 Each has Default, Dark, Tablet (1024 wide) and Portrait (834 wide, dark)
 stories, plus its own states. The demo tenant is Alderfinch Group.
+**Add a tenant** on the Tenants page opens a four-step `Wizard` at `/tenants/new`;
+the tenant it creates tops the list until the demo is reloaded.
 
 Open Settings from the rail or choose **User settings** from the avatar menu.
 Both open **Profile and look**. In Chat, the avatar menu also offers **Feature
