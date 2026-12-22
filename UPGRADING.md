@@ -1298,7 +1298,9 @@ narrower and the chat 8px narrower. A copy takes `lib/columns.ts`.
 
 ## Since v1.33.5
 
-Nothing to change yet.
+No export or prop changed. In the demo app, **Add a tenant** on the Tenants page now opens a
+wizard at `/tenants/new`. If you copied the recipe, take `add-tenant-page.tsx`,
+`add-tenant.model.ts`, `tenants-page.tsx` and the route in `app-shell.tsx` together.
 
 ## Keeping this page current
 

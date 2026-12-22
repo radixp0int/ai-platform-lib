@@ -275,3 +275,68 @@ test.describe('Recipes/Tenants, the grid', () => {
     expect(await findCutOff(page)).toEqual([])
   })
 })
+
+test.describe('Recipes/Tenants, Add a tenant', () => {
+  const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true })
+  const heading = (page: Page, name: string) => page.getByRole('heading', { level: 2, name })
+
+  test('the band button opens the wizard, and Cancel comes back', async ({ story, page }) => {
+    await story.open(id('default'))
+    await page.getByRole('button', { name: 'Add a tenant' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Add a tenant' })).toBeVisible()
+    await expect(heading(page, 'Organisation')).toBeVisible()
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(table(page)).toBeVisible()
+  })
+
+  test('holds an empty step and marks each field', async ({ story, page }) => {
+    await story.open(id('add-tenant-errors'))
+    await expect(heading(page, 'Organisation')).toBeVisible()
+    for (const label of ['Tenant name', 'Tenant ID', 'Email domain']) {
+      await expect(page.getByLabel(label)).toHaveAttribute('aria-invalid', 'true')
+    }
+    await expect(page.getByLabel('Tenant name')).toBeFocused()
+  })
+
+  test('fills the ID from the name, and refuses one that is taken', async ({ story, page }) => {
+    await story.open(id('add-tenant'))
+    await page.getByLabel('Tenant name').fill('Bayshore Foods')
+    await expect(page.getByLabel('Tenant ID')).toHaveValue('bayshore-foods')
+    await page.getByLabel('Email domain').fill('bayshore.example')
+    await next(page).click()
+    await expect(page.getByText('There is already a tenant with this name.')).toBeVisible()
+    await expect(page.getByText('Another tenant has this ID.')).toBeVisible()
+  })
+
+  test('Edit goes to a step and back to Review', async ({ story, page }) => {
+    await story.open(id('add-tenant-review'))
+    await page.getByRole('button', { name: 'Edit plan and access' }).click()
+    await page.getByLabel('Seats').fill('250')
+    await page.getByRole('button', { name: 'Back to Review' }).click()
+    await expect(heading(page, 'Review')).toBeVisible()
+    await expect(page.getByText('250', { exact: true })).toBeVisible()
+  })
+
+  test('Create tenant lists it first and says so', async ({ story, page }) => {
+    await story.open(id('add-tenant-review'))
+    await page.getByRole('button', { name: 'Create tenant' }).click()
+    await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
+      'Juniper Ridge Health added',
+    )
+    await expect(bodyRows(page).first()).toContainText('Juniper Ridge Health')
+    await expect(bodyRows(page).first()).toContainText('Enterprise · US East')
+    await expect(bodyRows(page).first()).toContainText('0 of 200')
+    await expect(page.getByText('16 tenants · sorted by newest first')).toBeVisible()
+  })
+
+  test('cuts nothing off at 1024 or 834', async ({ story, page }) => {
+    for (const [width, height] of [
+      [1024, 768],
+      [834, 1112],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await story.open(id('add-tenant-review'))
+      expect(await findCutOff(page)).toEqual([])
+    }
+  })
+})

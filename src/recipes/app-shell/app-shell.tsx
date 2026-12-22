@@ -47,6 +47,7 @@ import {
   type DemoSettingsSection,
 } from '../settings/settings-dialog'
 import { TenantsPage } from '../tenants'
+import { ORGS } from '../tenants/tenants.fixtures'
 import { ChatSpace } from '../chat/chat-space'
 import { SpaceUnavailablePage } from './pages/SpaceUnavailablePage'
 import { WORKFLOWS } from '../workflows/fixtures/workflows'
@@ -110,6 +111,8 @@ export function AppShell({
   // dialog is opened from the top bar, the flags are read by the chat.
   const [settings, setSettings] = useState<DemoSettingsSection | null>(null)
   const tenants = INITIAL_TENANTS
+  // The Tenants page's list, kept here so an added tenant is still there on the way back.
+  const [orgs, setOrgs] = useState(ORGS)
 
   const routeTenantId = /^\/t\/([^/]+)/.exec(pathname)?.[1]
   const [lastTenantId, setLastTenantId] = useState(DEFAULT_TENANT_ID)
@@ -163,8 +166,10 @@ export function AppShell({
       })),
     [sections],
   )
-  const routed = pathname === '/tenants' || pathname.startsWith('/tenants?') || !!routeTenantId
   const path = pathname.split('?')[0]
+  const addingTenant = path === '/tenants/new'
+  const onTenants = path === '/tenants' || addingTenant
+  const routed = onTenants || !!routeTenantId
   const active = routed
     ? (matchDestination([...homeSections, ...railSections], path) ??
       matchDestination(sections, path))
@@ -397,7 +402,7 @@ export function AppShell({
                       }))}
                       currentId={tenant.id}
                       onSelect={switchTo}
-                      readOnly={wizard}
+                      readOnly={wizard || addingTenant}
                       remaining={tenants.length - listed.length}
                       pageSize={SWITCHER_PAGE}
                       onLoadMore={() => setLoaded((count) => count + SWITCHER_PAGE)}
@@ -444,9 +449,12 @@ export function AppShell({
                         </div>
                       }
                     >
-                      {pathname.split('?')[0] === '/tenants' ? (
+                      {onTenants ? (
                         // `/tenants?q=…` starts with a search, `?details` with the strip open.
                         <TenantsPage
+                          orgs={orgs}
+                          onOrgsChange={setOrgs}
+                          adding={addingTenant}
                           initialQuery={
                             new URLSearchParams(pathname.split('?')[1]).get('q') ?? undefined
                           }
