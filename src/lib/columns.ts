@@ -4,8 +4,9 @@
  * brand/tokens.css; `useContentWidth` turns it on for the whole document.
  */
 
-/** Add to any centred column: under Wide it loses its cap and keeps 16px margins. */
-export const wideColumn = 'wide:max-w-none wide:px-4'
+/** Add to any centred column: under Wide it loses its cap and keeps 24px margins
+ *  (16px on a phone). */
+export const wideColumn = 'wide:max-w-none wide:px-6 wide:max-md:px-4'
 
 /** What a page's column starts from: centred, 16px sides on a phone, and ready
  *  for Wide. Add the column's own cap and padding. */
@@ -19,7 +20,8 @@ export const pageContainer = `${centredColumn} max-w-[1180px] px-8`
 export const pageContainerCompact = 'mx-auto w-full max-w-4xl px-8 max-md:px-4'
 
 /** The chat's column, for the thread and the composer docked under it. */
-export const threadColumn = 'mx-auto w-full max-w-3xl px-5 wide:max-w-[1760px] wide:px-6'
+export const threadColumn =
+  'mx-auto w-full max-w-3xl px-5 wide:max-w-[1760px] wide:px-7 wide:max-md:px-6'
 
 /** A box to type a question into, before there is anything to read: it grows a
  *  little under Wide, but a line that long stops being comfortable. */

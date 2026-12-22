@@ -1290,7 +1290,10 @@ Only documentation and the version changed. There is nothing to do.
 
 ## Since v1.33.4
 
-Nothing to change yet.
+No export or prop was removed or renamed. Under Wide, pages with a title band and the footer
+keep 24px at their sides (it was 16px) and the chat's column 28px (24px). Phones and Standard
+look as before. A test that measures a Wide column against the window finds a page 16px
+narrower and the chat 8px narrower. A copy takes `lib/columns.ts`.
 
 ## Keeping this page current
 
