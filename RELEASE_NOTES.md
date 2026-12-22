@@ -88,6 +88,16 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.33.4 — Release notes caught up · 2026-12-21
+
+No runtime change.
+
+- **Fuller notes.** v1.27.1 had no entry here, and the ones for v1.33.1 and
+  v1.33.2 now say what changes for a host. The upgrade guide gains the steps for
+  v1.27.1 and v1.33.1.
+- **Configuration guide.** It says how a narrow `DataGrid` and `FilterPanel`'s
+  `inline` layout behave.
+
 ## v1.33.3 — The published PDF preview loads under Vite · 2026-12-21
 
 [PR #123](https://github.com/radixp0int/ai-platform-lib/pull/123). The published package no longer imports the PDF worker with
@@ -99,17 +109,46 @@ keep the old import. [PR #124](https://github.com/radixp0int/ai-platform-lib/pul
 
 ## v1.33.2 — Search closes on one Escape · 2026-12-21
 
-- [PR #122](https://github.com/radixp0int/ai-platform-lib/pull/122): one Escape closes the top bar's search again.
-- [PR #121](https://github.com/radixp0int/ai-platform-lib/pull/121): status tints on navy, shadows and small radii come from brand
-  tokens, including the new `--radius-mark` and `--shadow-float`.
+Tag only: `package.json` still reports 1.33.0.
+
+[PR #122](https://github.com/radixp0int/ai-platform-lib/pull/122) fixes the top
+bar's search, which needed two presses of Escape to close in v1.33.0 and
+v1.33.1. With no matches, the first press did nothing visible.
+
+- **`Omnibox` keeps Escape only for a list laid over the page.** With no list
+  showing, or with `menuPlacement="inline"`, the key also reaches whatever
+  surrounds the field, such as a popover, a slide-over or a data grid's floating
+  filter panel, which can close on that press.
+
+[PR #121](https://github.com/radixp0int/ai-platform-lib/pull/121) replaces
+colours, shadows and radii written as fixed values with brand tokens.
+
+- **Status tints on navy follow the brand.** The run band, run dock, environment
+  badge and ingestion band use the `on-brand-*` tokens and the danger ramp, so
+  the tints are a little deeper.
+- **More shadows follow the palette.** Five drop shadows were written in Navy's
+  ink, so they did not change with Deep or Indigo. The side menu drawer, run
+  drawer and run dock use a new `--shadow-float`, and the history card uses
+  `--shadow-menu`.
+- **`rounded-mark` is new.** `--radius-mark` (3px) draws chart swatches, heatmap
+  cells and progress segments.
 
 ## v1.33.1 — Large diffs, queued files and class diagrams · 2026-12-21
 
-[PR #120](https://github.com/radixp0int/ai-platform-lib/pull/120).
+Tag only: `package.json` still reports 1.33.0.
+[PR #120](https://github.com/radixp0int/ai-platform-lib/pull/120) fixes three
+faults that came in with v1.33.0.
 
-- A large diff with only a few changed lines is fast again.
-- Clearing a queued message's text keeps the message when it has files.
-- Mermaid class members are drawn in the monospace face again.
+- **Large diffs with few changes stay fast.** `DiffViewer`'s memory limit counted
+  a copy of its whole search frontier on every round, so a 10,000-line file fell
+  back to the slower algorithm after about 100 rounds. Each round now saves only
+  what it reads.
+- **Clearing a queued message keeps its files.** Saving an empty edit removed the
+  message, attachments included, though the editor never showed them. A message
+  with files now stays queued with no text, and its row is named by the file
+  names.
+- **Mermaid class members are monospace again.** The brand face had been written
+  over the renderer's own code face.
 
 ## v1.33.0 — Attachments, saved feedback and component fixes · 2026-12-21
 
@@ -348,6 +387,26 @@ an `assistant-surface` event. `Conversation` and `ChatWidget` use the optional
 `renderAssistantSurface` callback to mount the host renderer. The host manages
 A2UI state and sends actions to the agent. See the
 [A2UI host integration walkthrough](docs/IntegrateA2UI.mdx).
+
+[PR #104](https://github.com/radixp0int/ai-platform-lib/pull/104) added tests
+for live steering and edited chat queues.
+
+## v1.27.1 — DataGrid on tablets · 2026-12-18
+
+Tag only: `package.json` still reports 1.27.0.
+[PR #103](https://github.com/radixp0int/ai-platform-lib/pull/103) changes what a
+narrow `DataGrid` does with its filters.
+
+- **Below 1120px the filters open inside the table.** The grid measures its own
+  width, so a narrow card on a desktop does the same. The Filters button expands
+  them above the rows, they apply at once, and Done or Escape closes them.
+- **A wide grid is unchanged.** The panel floats under the toolbar, or docks
+  beside the table when pinned.
+- **`FilterPanel` takes `layout="inline"`,** which lays its fields out in as many
+  columns as fit.
+- **Two labels are new** on `DataGrid`: `filterReset` and `filterDone`.
+- **On touch screens,** checkbox rows, date choices and the two filter buttons
+  are 44px tall, and the search shortcut badge is hidden.
 
 ## v1.27.0 — 2026-12-17
 
