@@ -88,18 +88,26 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
-## v1.33.3 — Release notes caught up · 2026-12-21
+## v1.33.4 — Release notes caught up · 2026-12-21
 
-No runtime change. The package version catches up with the tags: v1.33.1 and
-v1.33.2 were tagged without a bump.
+No runtime change.
 
-- **Notes for every tag.** v1.27.1, v1.33.1 and v1.33.2 had no entry here. The
-  upgrade guide gains the steps for v1.27.1 and v1.33.1.
-- **Browser test.** [PR #124](https://github.com/radixp0int/ai-platform-lib/pull/124)
-  brought an ingestion test up to date with the "Back to Review" step added in
-  v1.32.0.
+- **Fuller notes.** v1.27.1 had no entry here, and the ones for v1.33.1 and
+  v1.33.2 now say what changes for a host. The upgrade guide gains the steps for
+  v1.27.1 and v1.33.1.
+- **Configuration guide.** It says how a narrow `DataGrid` and `FilterPanel`'s
+  `inline` layout behave.
 
-## v1.33.2 — Search closes on one Escape, brand tints · 2026-12-21
+## v1.33.3 — The published PDF preview loads under Vite · 2026-12-21
+
+[PR #123](https://github.com/radixp0int/ai-platform-lib/pull/123). The published package no longer imports the PDF worker with
+`?url&no-inline`. Vite's dependency optimizer cannot load that import from an
+installed package, which stopped the dev server and tests, on Windows among
+others. The build now ships `pdf.worker.min.mjs` beside the component and refers
+to it with `new URL(…, import.meta.url)`. Apps need no changes. Source builds
+keep the old import. [PR #124](https://github.com/radixp0int/ai-platform-lib/pull/124) updates the ingestion wizard's browser test.
+
+## v1.33.2 — Search closes on one Escape · 2026-12-21
 
 Tag only: `package.json` still reports 1.33.0.
 
@@ -125,7 +133,7 @@ colours, shadows and radii written as fixed values with brand tokens.
 - **`rounded-mark` is new.** `--radius-mark` (3px) draws chart swatches, heatmap
   cells and progress segments.
 
-## v1.33.1 — Large diffs, queued files and Mermaid · 2026-12-21
+## v1.33.1 — Large diffs, queued files and class diagrams · 2026-12-21
 
 Tag only: `package.json` still reports 1.33.0.
 [PR #120](https://github.com/radixp0int/ai-platform-lib/pull/120) fixes three

@@ -119,7 +119,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.32.0`       | before v1.32.1   | from **v1.32.0 to v1.32.1**         |
 | `package.json` says `1.32.1`       | before v1.33.0   | from **v1.32.1 to v1.33.0**         |
 | `package.json` says `1.33.0`       | before v1.33.3   | from **v1.33.0 to v1.33.3**         |
-| `package.json` says `1.33.3`       | v1.33.3 or later | **Since v1.33.3**                   |
+| `package.json` says `1.33.3`       | before v1.33.4   | from **v1.33.3 to v1.33.4**         |
+| `package.json` says `1.33.4`       | v1.33.4 or later | **Since v1.33.4**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1257,8 +1258,8 @@ selection behavior.
 ## v1.33.0 to v1.33.3
 
 v1.33.1 and v1.33.2 are tags only, so a copy of either still says 1.33.0.
-v1.33.3 changes documentation, one browser test and the version. No export or prop
-was removed or renamed.
+v1.33.3 changes how the built package loads the PDF worker, which needs nothing from
+an app. No export or prop was removed or renamed.
 
 - **Saving a queued message with no text keeps its files (v1.33.1,
   [PR #120](https://github.com/radixp0int/ai-platform-lib/pull/120)).** `onEdit`
@@ -1283,12 +1284,16 @@ was removed or renamed.
   With no list showing, or with `menuPlacement="inline"`, the key also reaches whatever
   surrounds the field.
 
-## Since v1.33.3
+## v1.33.3 to v1.33.4
+
+Only documentation and the version changed. There is nothing to do.
+
+## Since v1.33.4
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.33.3**. At a release, give that section the
+code does, add it under **Since v1.33.4**. At a release, give that section the
 version it led to and start a new one.
