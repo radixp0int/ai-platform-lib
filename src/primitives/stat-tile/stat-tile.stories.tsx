@@ -216,6 +216,34 @@ export const LargeWithoutSparkline: Story = {
   },
 }
 
+/**
+ * A figure too long for its tile breaks onto more lines rather than spilling
+ * out of it, and every digit stays readable. So do a long unit and change line.
+ */
+export const HugeValues: Story = {
+  args: { value: '9,007,199,254,740,991', label: 'Tokens used' },
+  render: () => (
+    <div className="flex max-w-64 flex-col gap-4">
+      <StatTile
+        size="large"
+        label="Tokens used"
+        value="9,007,199,254,740,991"
+        unit="tokens"
+        change={{ direction: 'up', text: '1,234,567,890,123,456,789,012,345,678%' }}
+        sparkline={errors}
+      />
+      <StatTile size="small" label="Spend" value="$9,007,199,254,740,991.00" />
+      <StatTile className={tile} value={Number.MAX_SAFE_INTEGER ** 2} label="A bare figure" />
+      <StatTile
+        className={tile}
+        value="900719925474099100000000000"
+        label="Its own value class"
+        valueClassName="text-display-xl font-normal text-ink-strong tabular-nums"
+      />
+    </div>
+  ),
+}
+
 /** One large tile with everything, to try the props in the controls. */
 export const Playground: Story = {
   args: {

@@ -26,6 +26,19 @@ test.describe('StatTile', () => {
     }
   })
 
+  test('a huge figure stays inside its tile on a narrow screen', async ({ page, story }) => {
+    await page.setViewportSize({ width: 320, height: 900 })
+    const root = await story.open('primitives-stat-tile--huge-values')
+    await expect(root).toContainText('$9,007,199,254,740,991.00')
+    const spills = await root.evaluate((node) =>
+      Array.from(node.querySelectorAll(':scope > div > div'), (tile) =>
+        Math.max(0, tile.scrollWidth - tile.clientWidth),
+      ),
+    )
+    expect(spills).toEqual([0, 0, 0, 0])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  })
+
   test('zero is shown, not hidden', async ({ story }) => {
     const root = await story.open('primitives-stat-tile--zero')
     await expect(root.getByText('0', { exact: true })).toBeVisible()

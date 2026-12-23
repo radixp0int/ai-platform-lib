@@ -92,6 +92,12 @@ describe('sparklinePaths', () => {
     expect(sparklinePaths([1, Number.NaN, 2])!.line).toBe('M0,32 L120,4')
   })
 
+  it('draws a run too long to spread into Math.min', () => {
+    const { line } = sparklinePaths(Array.from({ length: 200_000 }, (_, i) => i))!
+    expect(line.startsWith('M0,32 ')).toBe(true)
+    expect(line.endsWith(' L120,4')).toBe(true)
+  })
+
   it('returns null for fewer than two numbers', () => {
     expect(sparklinePaths([])).toBeNull()
     expect(sparklinePaths([1, Number.POSITIVE_INFINITY])).toBeNull()

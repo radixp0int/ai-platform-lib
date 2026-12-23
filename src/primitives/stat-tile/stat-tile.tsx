@@ -1,22 +1,24 @@
 import { SPARK_HEIGHT, SPARK_WIDTH, sparklinePaths } from './sparkline'
 import type { StatTileChange, StatTileProps } from './types'
 
+// `wrap-break-word` on the tile is inherited by everything in it: a figure too
+// long for one line breaks rather than spilling out, with every digit kept.
 const looks = {
   bare: {
-    tile: '',
+    tile: 'wrap-break-word',
     value: 'text-page-heading leading-tight font-normal text-ink-strong tabular-nums',
     label: 'mt-1 text-sm text-ink-soft',
   },
   large: {
-    tile: 'flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-panel-solid px-[18px] py-4',
+    tile: 'flex min-w-0 flex-col gap-2 wrap-break-word rounded-xl border border-line bg-panel-solid px-[18px] py-4',
     value:
-      'text-display-md leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-strong tabular-nums',
+      'text-display-md leading-none font-semibold tracking-[-0.02em] text-ink-strong tabular-nums',
     label: 'text-ui-compact font-bold text-ink-soft',
   },
   small: {
-    tile: 'flex min-w-0 flex-col gap-1.5 rounded-xl border border-line bg-panel-solid px-4 py-3.5',
+    tile: 'flex min-w-0 flex-col gap-1.5 wrap-break-word rounded-xl border border-line bg-panel-solid px-4 py-3.5',
     value:
-      'text-display-xs leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-strong tabular-nums',
+      'text-display-xs leading-none font-semibold tracking-[-0.02em] text-ink-strong tabular-nums',
     label: 'text-ui-compact font-bold text-ink-soft',
   },
 }
@@ -49,7 +51,7 @@ export function StatTile({
   )
   const labelNode = <span className={labelClassName ?? look.label}>{label}</span>
   return (
-    <div className={`${look.tile} ${className}`.trim() || undefined}>
+    <div className={`${look.tile} ${className}`.trim()}>
       {size ? labelNode : valueNode}
       {size ? valueNode : labelNode}
       {change && <ChangeLine {...change} />}

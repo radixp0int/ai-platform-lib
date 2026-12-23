@@ -1,3 +1,5 @@
+import { minMax } from '../../lib/numbers'
+
 /** The sparkline's drawing box. The SVG stretches it to the tile's width. */
 export const SPARK_WIDTH = 120
 export const SPARK_HEIGHT = 36
@@ -17,8 +19,7 @@ const round = (n: number) => Math.round(n * 10) / 10
 export function sparklinePaths(values: readonly number[]): { line: string; area: string } | null {
   const points = values.filter(Number.isFinite)
   if (points.length < 2) return null
-  const lo = Math.min(...points)
-  const hi = Math.max(...points)
+  const [lo, hi] = minMax(points)
   const last = points.length - 1
   const xy = points.map((v, i) => {
     const t = hi === lo ? 0.5 : (v - lo) / (hi - lo)

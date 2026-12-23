@@ -1049,3 +1049,13 @@ describe('a fence that used to throw', () => {
     expect(document.querySelector('[data-chart="line"]')).toBeInTheDocument()
   })
 })
+
+describe('ChartBlock with very long data', () => {
+  // A column or scatter chart takes seconds to draw this many in jsdom; `minMax` covers them.
+  it('draws a line of more values than Math.max can be given at once', () => {
+    const values = Array.from({ length: 130_000 }, (_, i) => i % 100)
+    const labels = values.map((_, i) => `p${i}`)
+    render(<ChartBlock code={JSON.stringify({ type: 'line', title: 'Load', labels, values })} />)
+    expect(document.querySelector('[data-chart="line"]')).toBeInTheDocument()
+  })
+})
