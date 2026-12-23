@@ -191,11 +191,11 @@ builds on and theirs in turn, with `brand/` for the tokens.
 
 | Component                             | Import from                 | Folder under `src/`                      | Builds on                                                             |
 | ------------------------------------- | --------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
-| `LineChart`, `LineKey`                | `ai-platform-lib`           | `components/line-chart`                  | nothing else                                                          |
-| `BarList`                             | `ai-platform-lib`           | `components/bar-list`                    | nothing else                                                          |
+| `LineChart`, `LineKey`                | `ai-platform-lib`           | `components/line-chart`                  | chart-kit and hooks/useChartTooltip                                   |
+| `BarList`                             | `ai-platform-lib`           | `components/bar-list`                    | chart-kit                                                             |
 | `GlassDots`, `glassBand`, `glassBlue` | `ai-platform-lib`           | `primitives/glass-dots`                  | hooks/useMediaQuery                                                   |
 | `PageBand` with `glass`               | `ai-platform-lib`           | `components/page-header`                 | breadcrumbs, glass-dots, hooks/useGlassLight and hooks/glassLight     |
-| `ColumnChart`                         | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                          |
+| `ColumnChart`                         | `ai-platform-lib`           | `components/column-chart`                | chart-kit, line-chart, hooks/useChartTooltip and lib/numbers          |
 | `Histogram`                           | `ai-platform-lib`           | `components/histogram`                   | chart-kit, hooks/useChartTooltip and lib/numbers                      |
 | `RangePicker`                         | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
 | `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
