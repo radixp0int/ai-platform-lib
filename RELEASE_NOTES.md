@@ -88,6 +88,25 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.35.1 — Long data and huge figures · 2026-12-23
+
+[PR #135](https://github.com/radixp0int/ai-platform-lib/pull/135). Two `StatTile` fixes left out of v1.35.0, and the same crash fixed in the
+charts.
+
+- **Very long data no longer crashes.** At around 130,000 values, `Heatmap`, a
+  `StatTile` sparkline, and the column, line, area and scatter charts of a
+  ` ```chart ` fence threw "Maximum call stack size exceeded". See
+  **Components/Heatmap**, **Components/ChartBlock** and **Primitives/Stat
+  tile**.
+- **A huge figure stays inside its tile.** A `StatTile` value too long for one
+  line breaks onto more lines, as do a long unit and change line, with every
+  digit kept. A huge number can break in the middle. See **Primitives/Stat
+  tile**, Huge Values.
+
+There is still no cap on size. 150,000 values took about 0.6s to draw as a line,
+5s as a heatmap, 10s as a scatter and 12s as columns. A bare tile that your own
+classes lay out in a row still spills with a value this long.
+
 ## v1.35.0 — Charts for large data · 2026-12-23
 
 [PR #133](https://github.com/radixp0int/ai-platform-lib/pull/133). Two charts for large data sets, and fixes from testing every chart with

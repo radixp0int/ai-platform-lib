@@ -124,7 +124,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.33.5`       | before v1.34.0   | from **v1.33.5 to v1.34.0**         |
 | `package.json` says `1.34.0`       | before v1.34.1   | from **v1.34.0 to v1.34.1**         |
 | `package.json` says `1.34.1`       | before v1.35.0   | from **v1.34.1 to v1.35.0**         |
-| `package.json` says `1.35.0`       | v1.35.0 or later | **Since v1.35.0**                   |
+| `package.json` says `1.35.0`       | before v1.35.1   | from **v1.35.0 to v1.35.1**         |
+| `package.json` says `1.35.1`       | v1.35.1 or later | **Since v1.35.1**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1339,12 +1340,25 @@ and the chart folders it uses; `components/column-chart` needs
 every chart that imports it. The date fix is in `components/article-preview`.
 `Histogram` is new, in `components/histogram`.
 
-## Since v1.35.0
+## v1.35.0 to v1.35.1
+
+No export or prop was removed or renamed.
+
+- **`StatTile`** breaks a value, unit or change line too long for its tile
+  instead of letting it spill out, with your own `valueClassName` too. The card
+  values (`size="large"` or `"small"`) no longer set `whitespace-nowrap`.
+
+A copy takes `lib/numbers.ts` together with whichever of `components/chart-block`,
+`components/heatmap` and `primitives/stat-tile` it uses: all three now import
+`minMax` from it, so `primitives/stat-tile` depends on that file for the first
+time.
+
+## Since v1.35.1
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.35.0**. At a release, give that section the
+code does, add it under **Since v1.35.1**. At a release, give that section the
 version it led to and start a new one.
