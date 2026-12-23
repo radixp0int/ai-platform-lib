@@ -18,7 +18,7 @@ export and pagination. Every story is live.
 | Rows | **DataTable** (\`DataTableView\`) | Columns, sorting, selection (\`maxSelections\`), expandable rows, row actions, and the loading, empty and error states at a 22rem floor. Every \`DataTable\` prop works on \`DataGrid\`. |
 | Search box | **Omnibox** + quick picks | Click it while empty for quick picks. Type for values from the data first ("bay" → Bayshore Foods in Name), then matching filters, then search or narrow. Each pick is a chip. |
 | Filters | **FilterPanel** | Draws \`fields\`. In a wide grid, floats or docks when pinned. In a narrow grid, expands above the rows inside the table frame. |
-| Pages | **Pagination** | The \`pagination\` prop: pages, rows per page, and the range on show. Dims while loading, hidden with no rows. |
+| Pages | **Pagination** | The \`pagination\` prop: pages, rows per page, and the range on show. Dims while loading, hidden with no rows. \`minBodyHeight="page"\` keeps the pager still on a short last page. |
 | Selection | **BulkBar** | The count ("2 of 3 selected", "Crestview Builders selected") and the host's \`bulkActions\`. |
 | Export | **Button**, **Popover**, **Menu**, **RadioGroup** | A plain "Export CSV" button for one format; a menu for two, which asks for selected or all rows when some are selected. |
 | No match | **StateMessage**, **FilterChip** | With filters on and nothing left: the filters as chips to remove, and Clear all. |
