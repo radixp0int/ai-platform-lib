@@ -50,7 +50,9 @@ export function niceTicks(lo: number, hi: number, count = 4): number[] {
   const digits = Math.max(0, 1 - Math.floor(Math.log10(step)))
   const first = Math.floor(lo / step + 1e-9)
   const last = Math.ceil(hi / step - 1e-9)
-  return Array.from({ length: last - first + 1 }, (_, i) =>
-    Number(((first + i) * step).toFixed(digits)),
-  )
+  return Array.from({ length: last - first + 1 }, (_, i) => {
+    const tick = (first + i) * step
+    // Rounding clears float noise, but `toFixed` takes 100 digits at most.
+    return digits > 100 ? tick : Number(tick.toFixed(digits))
+  })
 }

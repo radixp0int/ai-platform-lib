@@ -84,7 +84,7 @@ export function ScatterChart({
     .sort((a, b) => a.point.x - b.point.x || a.point.y - b.point.y)
   const n = placed.length
 
-  const { cursor, shift, bounds, tip, hover, plot } = useChartTooltip(stepThrough(n))
+  const { cursor, shift, bounds, tip, hover, plot } = useChartTooltip(stepThrough(n), (i) => i < n)
   // Measured, so a narrow plot draws compact.
   const [plotBox, box] = useBox<HTMLDivElement>()
   const compact = useCompact(box.width)
@@ -253,9 +253,7 @@ export function ScatterChart({
       )}
       <LabelProbe ref={yProbe} labels={y.ticks.map((t) => fy(t))} className="tabular-nums" />
       <LabelProbe ref={xProbe} labels={x.ticks.map((t) => fx(t))} className="tabular-nums" />
-      <ChartLive>
-        {cursor?.by === 'key' && placed[cursor.at] && tooltip(placed[cursor.at])}
-      </ChartLive>
+      <ChartLive>{cursor?.by === 'key' && tooltip(placed[cursor.at])}</ChartLive>
     </div>
   )
 }

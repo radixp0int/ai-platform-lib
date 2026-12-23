@@ -81,7 +81,7 @@ export function ColumnChart(props: ColumnChartProps) {
     tip,
     hover,
     plot,
-  } = useChartTooltip(stepThrough(n, { vertical: false }))
+  } = useChartTooltip(stepThrough(n, { vertical: false }), (j) => j < n)
 
   // The plot is measured: the line's points sit over the middle of each
   // column, a filled plot is as tall as it was laid out, and a narrow one
@@ -122,6 +122,8 @@ export function ColumnChart(props: ColumnChartProps) {
   const slot = (width - gap * (n - 1)) / n
   const cx = (j: number) => j * (slot + gap) + slot / 2
   const cy = (v: number) => h - (Math.max(0, v) / peak) * h
+  // The line's marked column: the one with the tooltip, or a lone column, as its line has no segment.
+  const dot = active?.at ?? (n === 1 ? 0 : null)
   const linePath = line?.values.map((v, j) => `${j ? 'L' : 'M'}${cx(j)},${cy(v)}`).join(' ')
 
   const tooltip = (j: number): ReactNode =>
@@ -268,10 +270,10 @@ export function ColumnChart(props: ColumnChartProps) {
               strokeDasharray={DASH[line.dash ?? 'solid']}
               data-series={line.name}
             />
-            {active && (
+            {dot != null && (
               <circle
-                cx={cx(active.at)}
-                cy={cy(line.values[active.at] ?? 0)}
+                cx={cx(dot)}
+                cy={cy(line.values[dot] ?? 0)}
                 r={4.5}
                 fill={lineColor}
                 stroke={CHART_SURFACE}

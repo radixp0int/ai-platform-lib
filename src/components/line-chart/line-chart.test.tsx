@@ -54,6 +54,8 @@ describe('LineChart', () => {
       'd',
       'M300.0,111.2',
     )
+    // A lone move draws no line, so the point carries a marker of its own.
+    expect(document.querySelectorAll('[data-marker]')).toHaveLength(1)
     rerender(
       <LineChart
         label="Empty"
@@ -384,5 +386,65 @@ describe('LineChart by touch, and compact', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(300, 0))
     draw()
     expect(screen.getByRole('img', { name: 'Questions' })).toHaveAttribute('viewBox', '0 0 600 140')
+  })
+})
+
+describe('LineChart with one point', () => {
+  const one = {
+    label: 'One day',
+    labels: ['Dec 22'],
+    series: [
+      { name: 'Opened', values: [4] },
+      { name: 'Closed', values: [3] },
+    ],
+    min: 0,
+    max: 10,
+    ticks: [0, 10],
+    format: String,
+  }
+  const markers = () => document.querySelectorAll('[data-marker]')
+
+  it.each([
+    ['lines', {}],
+    ['a stack', { stacked: true }],
+    ['an end marker', { endMarker: true }],
+  ])('marks each series once at rest, with %s', (_, extra) => {
+    render(<LineChart {...one} {...extra} />)
+    expect(markers()).toHaveLength(2)
+  })
+})
+
+describe('LineChart when its data changes under a readout', () => {
+  const draw = (labels: string[], values: number[]) => (
+    <LineChart
+      label="Scores"
+      labels={labels}
+      series={[{ name: 'Score', values }]}
+      min={0}
+      max={10}
+      ticks={[0, 10]}
+      format={(v) => v.toFixed(1)}
+    />
+  )
+  const pointAtEnd = () => {
+    const plot = screen.getByRole('img', { name: 'Scores' }).parentElement!
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
+    fireEvent.pointerMove(plot, { clientX: 600 })
+  }
+
+  it('puts the readout away when its point is gone, and does not bring it back', () => {
+    const { rerender } = render(draw(['a', 'b', 'c'], [1, 2, 3]))
+    pointAtEnd()
+    rerender(draw(['a', 'b'], [1, 2]))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    rerender(draw(['a', 'b', 'c'], [1, 2, 3]))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('leaves a series with no value out of the readout', () => {
+    render(draw(['a', 'b', 'c'], [1, 2]))
+    pointAtEnd()
+    expect(screen.getByRole('status')).toHaveTextContent('c')
+    expect(screen.getByRole('status')).not.toHaveTextContent('Score')
   })
 })

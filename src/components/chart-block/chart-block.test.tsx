@@ -1032,3 +1032,20 @@ describe('ChartBlock with nothing to draw', () => {
     expect(screen.getByRole('table')).toHaveTextContent('Nothing closed yet')
   })
 })
+
+describe('a fence that used to throw', () => {
+  it.each(['constructor', 'valueOf', 'toString', '__proto__', 'hasOwnProperty'])(
+    'names the type %s as unsupported',
+    (type) => {
+      const code = JSON.stringify({ type })
+      expect(parseChart(code)).toEqual({ ok: false, reason: 'unsupported' })
+      expect(describeChart(code)).toBe('Chart')
+    },
+  )
+
+  it('draws values too small for toFixed', () => {
+    const code = JSON.stringify({ type: 'line', labels: ['a', 'b'], values: [1e-101, 2e-101] })
+    render(<ChartBlock code={code} />)
+    expect(document.querySelector('[data-chart="line"]')).toBeInTheDocument()
+  })
+})

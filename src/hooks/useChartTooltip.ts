@@ -26,6 +26,9 @@ export const chartTooltipClass =
  * is showing), or returns `null` for a key the chart leaves alone. Esc puts
  * the tooltip away, and so does leaving the plot when the keys opened it.
  *
+ * `has` says whether the chart still draws the mark at `at`. When the data
+ * changes under a tooltip and its mark is gone, the tooltip is put away.
+ *
  * A tap shows a mark's tooltip and leaves it showing when the finger lifts,
  * as a tablet has no hover; tapping another mark moves it, and tapping
  * anywhere outside the chart puts it away.
@@ -34,8 +37,14 @@ export const chartTooltipClass =
  * (drawn inside its mark), `plot` to the focusable plot and `hover(at)` to
  * each mark, then shift the tooltip by `shift` pixels.
  */
-export function useChartTooltip<T>(step: (key: string, at: T | null) => T | null) {
-  const [cursor, setCursor] = useState<ChartCursor<T> | null>(null)
+export function useChartTooltip<T>(
+  step: (key: string, at: T | null) => T | null,
+  has: (at: T) => boolean,
+) {
+  const [held, setCursor] = useState<ChartCursor<T> | null>(null)
+  // Cleared as well as hidden, so it doesn't come back when the data does.
+  const cursor = held && has(held.at) ? held : null
+  if (held && !cursor) setCursor(null)
   const [shift, setShift] = useState(0)
   const bounds = useRef<HTMLDivElement>(null)
   const tip = useRef<HTMLDivElement>(null)

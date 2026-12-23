@@ -231,3 +231,15 @@ describe('ScatterChart filling its parent', () => {
     expect(plot).not.toHaveAttribute('style')
   })
 })
+
+describe('ScatterChart when its points change under a tooltip', () => {
+  it('does not bring the tooltip back when the points return', async () => {
+    const { rerender } = render(<ScatterChart {...props} />)
+    screen.getByRole('group', { name: props.label }).focus()
+    await userEvent.keyboard('{End}')
+    const [team] = props.series
+    rerender(<ScatterChart {...props} series={[{ ...team, points: team.points.slice(0, 2) }]} />)
+    rerender(<ScatterChart {...props} />)
+    expect(tooltip()).toBeNull()
+  })
+})

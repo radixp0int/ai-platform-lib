@@ -182,3 +182,14 @@ describe('PieChart filling its parent', () => {
     expect(screen.getByRole('group', { name: 'Tickets' })).toHaveClass('h-full')
   })
 })
+
+describe('PieChart when its slices change under a tooltip', () => {
+  it('puts the tooltip away when its slice is gone', async () => {
+    const { rerender } = render(<PieChart label="Channels" slices={CHANNELS} />)
+    screen.getByRole('group', { name: 'Channels' }).focus()
+    await userEvent.keyboard('{End}')
+    rerender(<PieChart label="Channels" slices={CHANNELS.slice(0, 2)} />)
+    expect(document.querySelector('[data-tooltip]')).toBeNull()
+    expect(document.querySelector('[aria-live]')).toBeEmptyDOMElement()
+  })
+})

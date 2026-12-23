@@ -44,4 +44,10 @@ describe('numbers', () => {
     expect(niceTicks(Math.min(), Math.max())).toEqual([0, 0.25, 0.5, 0.75, 1])
     expect(niceTicks(0, Math.max())).toEqual([0, 0.25, 0.5, 0.75, 1])
   })
+
+  it('draws an axis for values too small for toFixed', () => {
+    const ticks = niceTicks(0, 2e-101)
+    expect(ticks[0]).toBe(0)
+    expect(ticks.at(-1)).toBeCloseTo(2e-101, 110)
+  })
 })

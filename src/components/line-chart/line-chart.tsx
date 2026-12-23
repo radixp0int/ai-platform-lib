@@ -84,6 +84,11 @@ export function LineChart({
   const series = stacked
     ? props.series.map((s, k) => ({ ...s, color: s.color ?? seriesColor(k) }))
     : props.series
+  // The data can shrink under an open readout: with its point gone, it is put away for good.
+  if (hover != null && hover >= n) setHover(null)
+  const at = hover != null && hover < n ? hover : null
+  // One point makes no line, so it is marked at rest too, or nothing would show.
+  const marked = at ?? (n === 1 ? 0 : null)
   const y = (v: number) => h - ((v - min) / (max - min)) * (h - 8)
   const x = (k: number) => (n === 1 ? W / 2 : (k / (n - 1)) * W)
   const path = (values: readonly number[]) =>
@@ -91,7 +96,9 @@ export function LineChart({
   // Where each series' line sits: its own values, or, stacked, the top of its band.
   const tops = stacked
     ? series.map((_, k) =>
-        labels.map((_, i) => series.slice(0, k + 1).reduce((sum, s) => sum + s.values[i], 0)),
+        labels.map((_, i) =>
+          series.slice(0, k + 1).reduce((sum, s) => sum + (s.values[i] ?? 0), 0),
+        ),
       )
     : series.map((s) => s.values)
   const band = (k: number) => {
@@ -113,8 +120,9 @@ export function LineChart({
       </ChartEmpty>
     )
   }
-  const tipX = hover == null ? 0 : (x(hover) / W) * 100
-  const tipTop = hover == null ? 0 : Math.min(...tops.map((values) => y(values[hover])))
+  const tipX = at == null ? 0 : (x(at) / W) * 100
+  // A series shorter than the labels has no value here: it is left out.
+  const tipTop = at == null ? 0 : Math.min(h, ...tops.map((v) => y(v[at])).filter(Number.isFinite))
 
   return (
     <div className={`flex flex-col gap-2 ${fill ? 'h-full' : ''}`} data-chart="line">
@@ -196,9 +204,9 @@ export function LineChart({
                   data-series={s.name}
                 />
               ))}
-            {hover != null && (
+            {at != null && (
               <path
-                d={`M${x(hover).toFixed(1)},0 V${h}`}
+                d={`M${x(at).toFixed(1)},0 V${h}`}
                 stroke="var(--ink-soft)"
                 strokeWidth={1}
                 strokeDasharray="3 3"
@@ -206,23 +214,27 @@ export function LineChart({
               />
             )}
           </svg>
-          {endMarker && series[0] && hover == null && (
+          {endMarker && series[0] && marked == null && (
             <Marker
               left={(x(n - 1) / W) * 100}
               top={(y(series[0].values[n - 1]) / h) * 100}
               color={series[0].color}
             />
           )}
-          {hover != null && (
+          {marked != null &&
+            series.map(
+              (s, k) =>
+                Number.isFinite(s.values[marked]) && (
+                  <Marker
+                    key={s.name}
+                    left={(x(marked) / W) * 100}
+                    top={(y(tops[k][marked]) / h) * 100}
+                    color={s.color}
+                  />
+                ),
+            )}
+          {at != null && (
             <>
-              {series.map((s, k) => (
-                <Marker
-                  key={s.name}
-                  left={tipX}
-                  top={(y(tops[k][hover]) / h) * 100}
-                  color={s.color}
-                />
-              ))}
               <div
                 role="status"
                 className={`${chartTooltipClass} leading-relaxed`}
@@ -232,25 +244,28 @@ export function LineChart({
                   transform: `translate(${tipX < 14 ? '-10%' : tipX > 86 ? '-90%' : '-50%'}, calc(-100% - 12px))`,
                 }}
               >
-                <TipTitle>{labels[hover]}</TipTitle>
+                <TipTitle>{labels[at]}</TipTitle>
                 {/* A stack reads top down, as it is drawn. */}
-                {(stacked ? [...series].reverse() : series).map((s) => (
-                  <TipRow
-                    key={s.name}
-                    name={s.name}
-                    value={readout(s.values[hover])}
-                    swatch={
-                      stacked
-                        ? { color: s.color }
-                        : series.length > 1
-                          ? { shape: 'line', dash: s.dash, color: s.color }
-                          : undefined
-                    }
-                  />
-                ))}
+                {(stacked ? [...series].reverse() : series).map(
+                  (s) =>
+                    s.values[at] !== undefined && (
+                      <TipRow
+                        key={s.name}
+                        name={s.name}
+                        value={readout(s.values[at])}
+                        swatch={
+                          stacked
+                            ? { color: s.color }
+                            : series.length > 1
+                              ? { shape: 'line', dash: s.dash, color: s.color }
+                              : undefined
+                        }
+                      />
+                    ),
+                )}
                 {stacked && (
                   <div className="mt-0.5 border-t border-line pt-0.5">
-                    <TipRow name={totalLabel} value={readout(tops.at(-1)![hover])} />
+                    <TipRow name={totalLabel} value={readout(tops.at(-1)![at])} />
                   </div>
                 )}
               </div>
@@ -291,6 +306,7 @@ function Marker({ left, top, color }: { left: number; top: number; color?: strin
   return (
     <span
       aria-hidden="true"
+      data-marker
       className="pointer-events-none absolute size-2.5 -translate-1/2 rounded-full bg-accent ring-2 ring-chart-surface"
       style={{ left: `${left}%`, top: `${top}%`, background: color }}
     />

@@ -627,3 +627,25 @@ describe('ColumnChart gaps, label steps and missing values', () => {
     expect(spans('C').map((s) => s.className.includes('bg-accent/20'))).toEqual([true])
   })
 })
+
+describe('ColumnChart with one column', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('marks the point of its line, which has no segment to draw', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 480,
+      left: 0,
+      right: 480,
+    } as DOMRect)
+    render(
+      <ColumnChart
+        label="Errors by type"
+        labels={['Mon']}
+        values={[3]}
+        line={{ name: 'Target', values: [2] }}
+        describe={String}
+      />,
+    )
+    expect(document.querySelector('svg circle')).toHaveAttribute('cx', '240')
+  })
+})

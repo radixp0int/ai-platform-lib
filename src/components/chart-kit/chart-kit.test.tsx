@@ -254,7 +254,7 @@ describe('filling a parent', () => {
 describe('a tooltip by touch', () => {
   // Two marks and a tooltip on the one under the cursor, as every chart draws them.
   function Marks() {
-    const { cursor, bounds, hover } = useChartTooltip(stepThrough(2))
+    const { cursor, bounds, hover } = useChartTooltip(stepThrough(2), (k) => k < 2)
     return (
       <div>
         <div ref={bounds}>

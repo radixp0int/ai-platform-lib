@@ -67,7 +67,7 @@ export function PieChart(props: PieChartProps) {
   const total = slices.reduce((sum, s) => sum + s.value, 0)
   const n = slices.length
 
-  const { cursor, shift, bounds, tip, hover, plot } = useChartTooltip(stepThrough(n))
+  const { cursor, shift, bounds, tip, hover, plot } = useChartTooltip(stepThrough(n), (k) => k < n)
   const gaps = useGapId()
   // Filling, the pie is as wide as the box beside the key is wide or tall, whichever is less.
   const [slot, box] = useBox<HTMLDivElement>(fill)

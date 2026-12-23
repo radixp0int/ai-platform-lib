@@ -264,3 +264,21 @@ describe('Heatmap drawn compact', () => {
     expect(cell()).toHaveStyle({ height: '30px' })
   })
 })
+
+describe('Heatmap when its cells change under a tooltip', () => {
+  it('puts the tooltip away when its cell is gone', async () => {
+    const { rerender } = draw()
+    plot().focus()
+    await userEvent.keyboard('{End}')
+    rerender(
+      <Heatmap
+        label="Tickets by hour"
+        rows={ROWS}
+        columns={COLUMNS.slice(0, 2)}
+        values={VALUES.map((row) => row.slice(0, 2))}
+      />,
+    )
+    expect(tooltip()).toBeNull()
+    expect(live()).toBeEmptyDOMElement()
+  })
+})

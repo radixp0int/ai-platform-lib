@@ -54,19 +54,23 @@ export function Heatmap(props: HeatmapProps) {
 
   // The arrows move a cell at a time; Home and End go to the ends of the row.
   // From no cell, forward keys start at the first and back keys at the last.
-  const { cursor, shift, bounds, tip, hover, plot } = useChartTooltip<Cell>((key, at) => {
-    if (lastRow < 0 || lastColumn < 0) return null
-    const row = at?.row ?? (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'End' ? lastRow : 0)
-    const column = at?.column ?? (key === 'ArrowLeft' || key === 'ArrowUp' ? lastColumn : 0)
-    if (!at && /^Arrow/.test(key)) return { row, column }
-    if (key === 'ArrowRight') return { row, column: Math.min(lastColumn, column + 1) }
-    if (key === 'ArrowLeft') return { row, column: Math.max(0, column - 1) }
-    if (key === 'ArrowDown') return { row: Math.min(lastRow, row + 1), column }
-    if (key === 'ArrowUp') return { row: Math.max(0, row - 1), column }
-    if (key === 'Home') return { row, column: 0 }
-    if (key === 'End') return { row, column: lastColumn }
-    return null
-  })
+  const { cursor, shift, bounds, tip, hover, plot } = useChartTooltip<Cell>(
+    (key, at) => {
+      if (lastRow < 0 || lastColumn < 0) return null
+      const row =
+        at?.row ?? (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'End' ? lastRow : 0)
+      const column = at?.column ?? (key === 'ArrowLeft' || key === 'ArrowUp' ? lastColumn : 0)
+      if (!at && /^Arrow/.test(key)) return { row, column }
+      if (key === 'ArrowRight') return { row, column: Math.min(lastColumn, column + 1) }
+      if (key === 'ArrowLeft') return { row, column: Math.max(0, column - 1) }
+      if (key === 'ArrowDown') return { row: Math.min(lastRow, row + 1), column }
+      if (key === 'ArrowUp') return { row: Math.max(0, row - 1), column }
+      if (key === 'Home') return { row, column: 0 }
+      if (key === 'End') return { row, column: lastColumn }
+      return null
+    },
+    (at) => at.row < rows.length && at.column < n,
+  )
   const active = cursor?.at
 
   // The foot's labels, thinned to fit: measured against the widest of them.

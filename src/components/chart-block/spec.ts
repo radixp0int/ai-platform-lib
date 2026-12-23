@@ -57,7 +57,7 @@ export type ChartParse =
  */
 export function describeChart(code: string): string {
   const type = /"type"\s*:\s*"([^"]+)"/.exec(code)?.[1]
-  return (type && KINDS[type]) ?? 'Chart'
+  return type && Object.hasOwn(KINDS, type) ? KINDS[type] : 'Chart'
 }
 
 /** Reads a ```chart fence's body, refusing anything that would draw a misleading chart. */
@@ -69,7 +69,8 @@ export function parseChart(code: string): ChartParse {
     return { ok: false, reason: 'syntax' }
   }
   if (!isRecord(data) || typeof data.type !== 'string') return { ok: false, reason: 'shape' }
-  const read = READERS[data.type]
+  // Own keys only: `constructor` or `valueOf` would otherwise read as a kind.
+  const read = Object.hasOwn(READERS, data.type) ? READERS[data.type] : undefined
   if (!read) return { ok: false, reason: 'unsupported' }
   const spec = read(data)
   if (spec === 'crowded') return { ok: false, reason: 'crowded' }
