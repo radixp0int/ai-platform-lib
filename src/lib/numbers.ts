@@ -61,3 +61,18 @@ export function niceTicks(lo: number, hi: number, count = 4): number[] {
     return digits > 100 ? tick : Number(tick.toFixed(digits))
   })
 }
+
+/**
+ * The smallest and largest of `values`, as `Math.min` and `Math.max` give them:
+ * Infinity and -Infinity when there are none, NaN when one is NaN. For data,
+ * which can be too long to spread into either without overflowing the stack.
+ */
+export function minMax(values: readonly number[]): [number, number] {
+  let min = Infinity
+  let max = -Infinity
+  for (const v of values) {
+    min = Math.min(min, v)
+    max = Math.max(max, v)
+  }
+  return [min, max]
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatNumber, niceTicks, tickFormatter, withUnit } from './numbers'
+import { formatNumber, minMax, niceTicks, tickFormatter, withUnit } from './numbers'
 
 describe('numbers', () => {
   it('groups digits, with at most two decimals', () => {
@@ -17,6 +17,15 @@ describe('numbers', () => {
     expect(read([2019, 2022, 2025])).toEqual(['2019', '2022', '2025'])
     expect(read([2010, 2020, 2030])).toEqual(['2010', '2020', '2030'])
     expect(read([0, 1250, 2500])).toEqual(['0', '1250', '2500'])
+  })
+
+  it('finds the ends of a run too long to spread into Math.min', () => {
+    expect(minMax(Array.from({ length: 200_000 }, (_, i) => i - 5))).toEqual([-5, 199_994])
+  })
+
+  it('answers as Math.min and Math.max do for no values, or one that is not a number', () => {
+    expect(minMax([])).toEqual([Infinity, -Infinity])
+    expect(minMax([1, Number.NaN, 2])).toEqual([Number.NaN, Number.NaN])
   })
 
   it('writes a unit after a space, except a percent sign', () => {

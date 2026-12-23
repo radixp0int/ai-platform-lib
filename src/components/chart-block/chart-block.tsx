@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { formatNumber, niceTicks, tickFormatter, withUnit } from '../../lib/numbers'
+import { formatNumber, minMax, niceTicks, tickFormatter, withUnit } from '../../lib/numbers'
 import { useUiSize } from '../../lib/uiSize'
 import { withDefaults } from '../../lib/withDefaults'
 import { BarList } from '../bar-list'
@@ -214,7 +214,7 @@ function Columns({ spec, name, empty }: Drawn<ColumnSpec>) {
     color: spec.line.color && LINE_COLORS[spec.line.color],
   }
   const totals = labels.map((_, j) => series.reduce((sum, s) => sum + s.values[j], 0))
-  const ticks = niceTicks(0, Math.max(...totals, ...(line?.values ?? [])))
+  const ticks = niceTicks(0, minMax([...totals, ...(line?.values ?? [])])[1])
   const shared = {
     label: name,
     labels,
@@ -271,8 +271,8 @@ function Lines({ spec, name, total, empty }: Drawn<LineSpec | AreaSpec> & { tota
   const tops = stacked
     ? labels.map((_, j) => series.reduce((sum, s) => sum + s.values[j], 0))
     : series.flatMap((s) => s.values)
-  const [lo, hi] =
-    spec.type === 'line' && spec.domain ? spec.domain : [Math.min(0, ...tops), Math.max(...tops)]
+  const [least, most] = minMax(tops)
+  const [lo, hi] = spec.type === 'line' && spec.domain ? spec.domain : [Math.min(0, least), most]
   const ticks = niceTicks(lo, hi)
   const compact = useUiSize() === 'compact'
   return (
@@ -333,7 +333,7 @@ function Pie({
 function Scatter({ spec, name, empty }: Drawn<ScatterSpec>) {
   const along = (key: 'x' | 'y', given?: ScatterAxisSpec): ScatterAxis => {
     const values = spec.series.flatMap((s) => s.points.map((p) => p[key]))
-    const ticks = niceTicks(Math.min(...values), Math.max(...values))
+    const ticks = niceTicks(...minMax(values))
     return {
       ticks,
       title: given?.title,

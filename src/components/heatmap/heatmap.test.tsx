@@ -58,6 +58,10 @@ describe('Heatmap scale', () => {
     expect(formatNumber(1234.5)).toMatch(/^1.234.5$/)
     expect(shade('red', 0.5)).toBe('color-mix(in oklab, red 50%, transparent)')
   })
+
+  it('takes the ends of more cells than Math.min can be given at once', () => {
+    expect(extent([Array.from({ length: 200_000 }, (_, i) => i)])).toEqual([0, 199_999])
+  })
 })
 
 describe('Heatmap', () => {

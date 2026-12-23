@@ -1,3 +1,5 @@
+import { minMax } from '../../lib/numbers'
+
 /** The faintest shade, so the smallest value still shows against the surface. */
 export const FLOOR = 0.12
 
@@ -6,7 +8,7 @@ export function extent(values: readonly (readonly (number | null)[])[]): [number
   const numbers = values
     .flat()
     .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
-  return numbers.length ? [Math.min(...numbers), Math.max(...numbers)] : [0, 1]
+  return numbers.length ? minMax(numbers) : [0, 1]
 }
 
 /**
