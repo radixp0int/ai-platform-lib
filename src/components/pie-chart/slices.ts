@@ -16,12 +16,15 @@ export type DrawnSlice = PieSlice & { color: string; folded?: readonly PieSlice[
 /**
  * The slices to draw: the positive ones, largest first, each in the next
  * series colour. Past `MAX_SLICES` the smallest fold into one slice named
- * `other`, in grey, last.
+ * `other`, in grey, last; a slice already named that folds in with them.
  */
 export function pieSlices(slices: readonly PieSlice[], other: string): DrawnSlice[] {
   const sorted = slices.filter((s) => s.value > 0).sort((a, b) => b.value - a.value)
-  const kept = sorted.length > MAX_SLICES ? sorted.slice(0, MAX_SLICES - 1) : sorted
-  const rest = sorted.slice(kept.length)
+  const kept =
+    sorted.length > MAX_SLICES
+      ? sorted.filter((s) => s.name !== other).slice(0, MAX_SLICES - 1)
+      : sorted
+  const rest = sorted.filter((s) => !kept.includes(s))
   const drawn: DrawnSlice[] = kept.map((s, k) => ({ ...s, color: COLORS[k] }))
   if (rest.length) {
     const value = rest.reduce((sum, s) => sum + s.value, 0)

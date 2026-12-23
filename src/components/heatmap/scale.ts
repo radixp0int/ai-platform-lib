@@ -11,10 +11,12 @@ export function extent(values: readonly (readonly (number | null)[])[]): [number
 
 /**
  * How strongly a value is drawn, from the floor at the foot of the domain to
- * solid at its top. Outside the domain it holds at the nearer end.
+ * solid at its top. Outside the domain it holds at the nearer end. A domain of
+ * one value has no range to place it in: zero is faintest, anything else solid.
  */
 export function strength(value: number, [lo, hi]: readonly [number, number]): number {
-  const t = hi > lo ? Math.min(1, Math.max(0, (value - lo) / (hi - lo))) : 1
+  const flat = value === 0 ? 0 : 1
+  const t = hi > lo ? Math.min(1, Math.max(0, (value - lo) / (hi - lo))) : flat
   return FLOOR + (1 - FLOOR) * t
 }
 

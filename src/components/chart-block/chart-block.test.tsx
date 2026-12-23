@@ -447,6 +447,38 @@ describe('ChartBlock bars and lines', () => {
     expect(document.querySelector('[data-tooltip]')).toHaveTextContent(/W2\s*1.108 tickets/)
   })
 
+  it('labels an axis of small values with the values, not a row of zeros', () => {
+    render(
+      <ChartBlock
+        code={json({ ...BARS, series: [{ name: 'Rate', values: [0.002, 0.004, 0.001] }] })}
+      />,
+    )
+    for (const tick of ['0', '0.001', '0.002', '0.003', '0.004'])
+      expect(screen.getByText(tick)).toBeInTheDocument()
+  })
+
+  it('labels a scatter plot’s years as years', () => {
+    render(
+      <ChartBlock
+        code={json({
+          type: 'scatter',
+          series: [
+            {
+              name: 'Releases',
+              points: [
+                { x: 2019, y: 1 },
+                { x: 2022, y: 2 },
+                { x: 2025, y: 3 },
+              ],
+            },
+          ],
+        })}
+      />,
+    )
+    for (const tick of ['2018', '2020', '2022', '2024', '2026'])
+      expect(screen.getByText(tick, { selector: '[style]' })).toBeInTheDocument()
+  })
+
   it('stacks several series, each in the next series colour, with a key', () => {
     render(<ChartBlock code={json(STACK)} />)
     expect(screen.getByRole('list')).toHaveTextContent('EmailChat')

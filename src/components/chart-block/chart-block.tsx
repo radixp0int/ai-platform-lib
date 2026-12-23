@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { formatCompact, formatNumber, niceTicks, withUnit } from '../../lib/numbers'
+import { formatNumber, niceTicks, tickFormatter, withUnit } from '../../lib/numbers'
 import { useUiSize } from '../../lib/uiSize'
 import { withDefaults } from '../../lib/withDefaults'
 import { BarList } from '../bar-list'
@@ -36,9 +36,11 @@ const LINE_COLORS: Record<LineColor, string> = {
   red: 'var(--color-danger)',
 }
 
-/** An axis value: short, with a percent sign when that is the unit. */
-const axis = (unit?: string) => (v: number) =>
-  unit === '%' ? withUnit(formatCompact(v), unit) : formatCompact(v)
+/** An axis's values: short where that stays exact, with a percent sign when that is the unit. */
+const axis = (ticks: readonly number[], unit?: string) => {
+  const write = tickFormatter(ticks)
+  return (v: number) => (unit === '%' ? withUnit(write(v), unit) : write(v))
+}
 
 /**
  * A ```chart fence: one JSON object with a `type`, drawn by the library's own
@@ -210,11 +212,12 @@ function Columns({ spec, name, empty }: Drawn<ColumnSpec>) {
     color: spec.line.color && LINE_COLORS[spec.line.color],
   }
   const totals = labels.map((_, j) => series.reduce((sum, s) => sum + s.values[j], 0))
+  const ticks = niceTicks(0, Math.max(...totals, ...(line?.values ?? [])))
   const shared = {
     label: name,
     labels,
-    ticks: niceTicks(0, Math.max(...totals, ...(line?.values ?? []))),
-    format: axis(unit),
+    ticks,
+    format: axis(ticks, unit),
     line,
     empty,
     xTitle: spec.x?.title,
@@ -289,7 +292,7 @@ function Lines({ spec, name, total, empty }: Drawn<LineSpec | AreaSpec> & { tota
         min={ticks[0]}
         max={ticks.at(-1)!}
         ticks={ticks}
-        format={axis(unit)}
+        format={axis(ticks, unit)}
         readout={(v) => withUnit(formatNumber(v), unit)}
         area={spec.type === 'area' && !stacked}
         stacked={stacked}
@@ -327,10 +330,11 @@ function Pie({
 function Scatter({ spec, name, empty }: Drawn<ScatterSpec>) {
   const along = (key: 'x' | 'y', given?: ScatterAxisSpec): ScatterAxis => {
     const values = spec.series.flatMap((s) => s.points.map((p) => p[key]))
+    const ticks = niceTicks(Math.min(...values), Math.max(...values))
     return {
-      ticks: niceTicks(Math.min(...values), Math.max(...values)),
+      ticks,
       title: given?.title,
-      format: axis(given?.unit),
+      format: axis(ticks, given?.unit),
       readout: (v) => withUnit(formatNumber(v), given?.unit),
     }
   }

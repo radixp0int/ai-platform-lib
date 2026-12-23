@@ -97,7 +97,10 @@ export function ColumnChart(props: ColumnChartProps) {
   const usual = DEFAULT_SIZE.column[compact ? 'compact' : 'full']
   const height = props.height ?? usual
   const h = drawnHeight(height, box.height, usual)
-  const gap = compact ? (n > 20 ? 2 : n > 10 ? 4 : 8) : n > 20 ? 3 : n > 10 ? 6 : 12
+  const usualGap = compact ? (n > 20 ? 2 : n > 10 ? 4 : 8) : n > 20 ? 3 : n > 10 ? 6 : 12
+  // Closer for a long run: the gaps take at most a third of the plot, so every column fits.
+  const gapIn = (w: number) => (w > 0 ? Math.min(usualGap, w / (3 * n)) : usualGap)
+  const gap = gapIn(width)
 
   // The labels under the columns, thinned to fit: the widest against a column and its gap.
   const probe = useRef<HTMLSpanElement>(null)
@@ -106,12 +109,14 @@ export function ColumnChart(props: ColumnChartProps) {
     probe,
     n,
     // A column and its gap; the last label is set flush with its column's edge.
-    (el) =>
-      flushPitch(
-        (el.getBoundingClientRect().width + gap) / n,
-        (el.getBoundingClientRect().width - gap * (n - 1)) / n,
+    (el) => {
+      const across = el.getBoundingClientRect().width
+      return flushPitch(
+        (across + gapIn(across)) / n,
+        (across - gapIn(across) * (n - 1)) / n,
         probe.current?.getBoundingClientRect().width ?? 0,
-      ),
+      )
+    },
     n <= 7 ? 1 : Math.ceil(n / 5),
   )
   const slot = (width - gap * (n - 1)) / n
@@ -192,12 +197,12 @@ export function ColumnChart(props: ColumnChartProps) {
               // The slot is only the room a column has; the tint marks it for the keys.
               <div
                 key={j}
-                className={`relative flex h-full flex-1 items-end justify-center rounded-control ${keyed ? 'bg-tint/8' : ''}`}
+                className={`relative flex h-full min-w-0 flex-1 items-end justify-center rounded-control ${keyed ? 'bg-tint/8' : ''}`}
               >
                 {/* What a pointer can hit is the column as drawn, from its foot up to its top, or up to the
                     line's point if that is higher; the room above it hears nothing. */}
                 <div
-                  className="relative flex w-[72%] max-w-[60px] min-w-1 items-end"
+                  className="relative flex w-[72%] max-w-[60px] min-w-px items-end"
                   style={{ height: Math.max(whole, point, MIN_TARGET) }}
                   data-column={labels[j]}
                   {...hover(j)}

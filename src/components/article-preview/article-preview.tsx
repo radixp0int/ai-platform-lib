@@ -21,6 +21,10 @@ const KNOWN: Record<ArticleFieldKind, true> = {
 }
 const WEB_ADDRESS = /^https?:\/\/\S+$/i
 const MAIL_ADDRESS = /^mailto:\S+$/i
+// A date written `2026`, `2026-12` or `2026-12-22`, or the day that starts a timestamp.
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}(?=$|T| \d)|^\d{4}(-\d{2})?$/
+// A date written some other way that says which zone it is in.
+const ZONED = /(Z|GMT|UTC|[+-]\d{2}:?\d{2})$/
 // Past this a text value stops being a fact beside its label and becomes a passage.
 const PASSAGE = 80
 
@@ -39,11 +43,16 @@ function kindOf({ kind, value }: ArticleField): ArticleFieldKind {
 function defaultFormatDate(value: string, kind: 'date' | 'dateTime') {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return kind === 'dateTime'
-    ? date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-    : // A bare date is a calendar day, not a moment: read in UTC so a reader
-      // west of Greenwich doesn't see the day before.
-      date.toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
+  if (kind === 'dateTime')
+    return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  // A date is a calendar day, not a moment: the day the value names, wherever the
+  // reader is. An ISO day is read and written in UTC. Anything else with no zone
+  // of its own is read as local time, so it is written as local time too.
+  const day = ISO_DAY.exec(value)?.[0]
+  return new Date(day ?? value).toLocaleDateString(undefined, {
+    dateStyle: 'medium',
+    timeZone: day || ZONED.test(value) ? 'UTC' : undefined,
+  })
 }
 
 type Drawn = { field: ArticleField; kind: ArticleFieldKind }

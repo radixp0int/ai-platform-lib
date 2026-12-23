@@ -21,7 +21,9 @@ export function BarList({
       </ChartEmpty>
     )
   }
-  const top = Math.max(1, ...rows.filter((r) => !r.rest).map((r) => r.value))
+  // A value that is not a number above zero has no length: it draws an empty bar.
+  const length = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0)
+  const top = Math.max(1, ...rows.filter((r) => !r.rest).map((r) => length(r.value)))
   const grid = { gridTemplateColumns: `${nameWidth} minmax(0,1fr) 56px` }
   const body = (row: BarRow) => (
     <>
@@ -29,7 +31,7 @@ export function BarList({
       <span
         aria-hidden="true"
         className={`h-3.5 rounded-r-check ${row.rest ? 'bg-series-other' : 'bg-accent'}`}
-        style={{ width: `${Math.min(100, (row.value / top) * 100).toFixed(1)}%` }}
+        style={{ width: `${Math.min(100, (length(row.value) / top) * 100).toFixed(1)}%` }}
       />
       <span className="text-right font-bold text-ink-strong tabular-nums">{format(row.value)}</span>
     </>

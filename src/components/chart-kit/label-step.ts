@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useAttached } from './use-attached'
 
 /** Room to leave between two labels, in pixels. */
 const SPACE = 8
@@ -52,8 +53,8 @@ export function useLabelStep(
   // The latest reading, so a chart can pass a new function each render.
   const read = useRef(pitch)
   read.current = pitch
+  const el = useAttached(box)
   useLayoutEffect(() => {
-    const el = box.current
     if (!el) return
     const measure = () => {
       const room = read.current(el)
@@ -65,6 +66,6 @@ export function useLabelStep(
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [box, probe, n, fallback])
+  }, [el, probe, n, fallback])
   return step
 }

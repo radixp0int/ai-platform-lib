@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ArticlePreview } from './article-preview'
 import { article, hostileArticle, untypedArticle } from './article-preview.fixtures'
 import type { Article } from './types'
@@ -10,6 +10,8 @@ const fact = (label: string) => screen.getByText(label, { selector: 'dt' }).next
 const one = (field: Article['fields'][number]): Article => ({ title: 'T', fields: [field] })
 
 describe('ArticlePreview', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
   it('is a group named for the article, holding one article', () => {
     render(<ArticlePreview article={article} />)
     const group = screen.getByRole('group', { name: `Article: ${article.title}` })
@@ -31,6 +33,47 @@ describe('ArticlePreview', () => {
     expect(within(fact('Policy') as HTMLElement).getByRole('link')).toHaveAttribute(
       'href',
       'https://library.example.com/policies/orders',
+    )
+  })
+
+  it.each(['Asia/Tokyo', 'America/Los_Angeles'])(
+    'writes a date field as the day it names, in %s',
+    (zone) => {
+      vi.stubEnv('TZ', zone)
+      for (const value of [
+        '2026-12-22',
+        '2026-12-22T00:00:00',
+        '2026-12-22T00:00:00.000+0000',
+        '2026-12-22 23:30:00',
+        'December 22, 2026',
+        'Tue, 22 Dec 2026 00:00:00 GMT',
+      ]) {
+        const { unmount } = render(
+          <ArticlePreview article={one({ name: 'due', label: 'Due', kind: 'date', value })} />,
+        )
+        expect(fact('Due').textContent, value).toBe(
+          new Date(Date.UTC(2026, 11, 22)).toLocaleDateString(undefined, {
+            dateStyle: 'medium',
+            timeZone: 'UTC',
+          }),
+        )
+        unmount()
+      }
+    },
+  )
+
+  it('writes a month on its own as its first day, west of Greenwich too', () => {
+    vi.stubEnv('TZ', 'America/Los_Angeles')
+    render(
+      <ArticlePreview
+        article={one({ name: 'due', label: 'Due', kind: 'date', value: '2026-12' })}
+      />,
+    )
+    expect(fact('Due')).toHaveTextContent(
+      new Date(Date.UTC(2026, 11, 1)).toLocaleDateString(undefined, {
+        dateStyle: 'medium',
+        timeZone: 'UTC',
+      }),
     )
   })
 

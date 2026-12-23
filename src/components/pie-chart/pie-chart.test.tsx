@@ -33,6 +33,15 @@ describe('pieSlices', () => {
     expect(drawn[5].color).toBe('var(--color-series-other)')
   })
 
+  it('folds a slice already named Other into the one Other', () => {
+    const drawn = pieSlices([{ name: 'Other', value: 500 }, ...EIGHT], 'Other')
+    expect(drawn.map((s) => s.name)).toEqual(['S0', 'S1', 'S2', 'S3', 'S4', 'Other'])
+    expect(drawn[5]).toMatchObject({
+      value: 547,
+      folded: [{ name: 'Other' }, { name: 'S5' }, { name: 'S6' }, { name: 'S7' }],
+    })
+  })
+
   it('keeps exactly six, and leaves out what is zero or less', () => {
     expect(pieSlices(EIGHT.slice(0, 6), 'Other')).toHaveLength(6)
     expect(

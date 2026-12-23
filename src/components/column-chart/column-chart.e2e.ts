@@ -20,6 +20,22 @@ test.describe('ColumnChart', () => {
   })
 })
 
+test.describe('ColumnChart with many columns', () => {
+  test('keeps every column in the plot, the last under its label', async ({ story, page }) => {
+    const root = await story.open('components-column-chart--many-columns')
+    const plot = (await page
+      .getByRole('group', { name: 'Errors per day over 200 days' })
+      .boundingBox())!
+    const first = (await root.locator('[data-column="Day 1"]').boundingBox())!
+    const last = (await root.locator('[data-column="Day 200"]').boundingBox())!
+    expect(first.x).toBeGreaterThanOrEqual(plot.x)
+    expect(last.x + last.width).toBeLessThanOrEqual(plot.x + plot.width + 0.5)
+    // The last label ends flush with its column's edge of the plot.
+    const label = (await root.getByText('Day 200', { exact: true }).last().boundingBox())!
+    expect(Math.abs(label.x + label.width - (plot.x + plot.width))).toBeLessThan(2)
+  })
+})
+
 test.describe('ColumnChart stacked', () => {
   test('stacks each column into its types, the first at the foot', async ({ story }) => {
     const root = await story.open('components-column-chart--stacked')

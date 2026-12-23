@@ -188,6 +188,33 @@ describe('ColumnChart axis', () => {
   })
 })
 
+describe('ColumnChart with many columns', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const WIDTH = 870
+  const days = Array.from({ length: 200 }, (_, i) => `Day ${i + 1}`)
+
+  it('closes the gaps so every column and its label fit the plot', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: WIDTH,
+      left: 0,
+      right: WIDTH,
+    } as DOMRect)
+    const values = days.map((_, i) => i % 9)
+    render(<ColumnChart label="Errors by type" labels={days} values={values} describe={String} />)
+    const columns =
+      document.querySelector<HTMLElement>('[data-column]')!.parentElement!.parentElement!
+    const labels = document.querySelector('[aria-live]')!.nextElementSibling as HTMLElement
+    const gap = parseFloat(columns.style.gap)
+    // The gaps take no more than a third of the plot, and the labels keep the same ones.
+    expect(gap * (days.length - 1)).toBeLessThanOrEqual(WIDTH / 3)
+    expect(labels.style.gap).toBe(columns.style.gap)
+    // Neither a column nor its bar has a width of its own that 200 of them could not fit in.
+    const slot = columns.firstElementChild!
+    expect(slot).toHaveClass('min-w-0')
+    expect(slot.firstElementChild).not.toHaveClass('min-w-1')
+  })
+})
+
 describe('ColumnChart with a line', () => {
   afterEach(() => vi.restoreAllMocks())
   // jsdom has no layout: the plot is 480px wide, so with a 12px gap each of the

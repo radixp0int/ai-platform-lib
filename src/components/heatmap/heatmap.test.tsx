@@ -45,6 +45,10 @@ describe('Heatmap scale', () => {
     expect(strength(3, [3, 3])).toBe(1)
   })
 
+  it('draws zero faintest when every value is zero', () => {
+    expect(strength(0, extent([[0, 0], [0]]))).toBe(FLOOR)
+  })
+
   it('takes the domain from the values, skipping the missing ones', () => {
     expect(extent(VALUES)).toEqual([0, 10])
     expect(extent([[null, null]])).toEqual([0, 1])
