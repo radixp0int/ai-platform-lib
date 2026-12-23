@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { useRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stepThrough, useChartTooltip } from '../../hooks/useChartTooltip'
 import { UiSizeProvider } from '../../lib/uiSize'
 import { ChartEmpty, ChartLive } from './chart-empty'
 import { ChartKey } from './chart-key'
 import { LabelProbe } from './label-probe'
-import { flushPitch, labelled, labelStep } from './label-step'
+import { flushPitch, labelled, labelStep, useLabelStep } from './label-step'
 import { OTHER_COLOR, SERIES_COLORS, seriesColor } from './palette'
 import { drawnHeight, useCompact } from './size'
 import { Swatch } from './swatch'
@@ -197,6 +198,48 @@ describe('filling a parent', () => {
     expect(screen.getByText('300×210')).toBeInTheDocument()
   })
 
+  it('measures a box that is drawn only later, as an empty chart’s plot is', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 120,
+      height: 80,
+    } as DOMRect)
+    function Measured({ drawn }: { drawn: boolean }) {
+      const [ref, box] = useBox<HTMLDivElement>()
+      return drawn ? <div ref={ref}>{`${box.width}×${box.height}`}</div> : <p>No data</p>
+    }
+    const { rerender } = render(<Measured drawn={false} />)
+    rerender(<Measured drawn />)
+    expect(screen.getByText('120×80')).toBeInTheDocument()
+    // And again after it has gone and come back.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 300,
+      height: 80,
+    } as DOMRect)
+    rerender(<Measured drawn={false} />)
+    rerender(<Measured drawn />)
+    expect(screen.getByText('300×80')).toBeInTheDocument()
+  })
+
+  it('fits labels to a box that is drawn only later', () => {
+    // Every label measures 60px against 10px a mark, so only one in seven fits.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ width: 60 } as DOMRect)
+    function Labels({ drawn }: { drawn: boolean }) {
+      const box = useRef<HTMLDivElement>(null)
+      const probe = useRef<HTMLSpanElement>(null)
+      const step = useLabelStep(box, probe, 30, () => 10, 1)
+      return drawn ? (
+        <div ref={box}>
+          <span ref={probe}>{`step ${step}`}</span>
+        </div>
+      ) : (
+        <p>No data</p>
+      )
+    }
+    const { rerender } = render(<Labels drawn={false} />)
+    rerender(<Labels drawn />)
+    expect(screen.getByText('step 7')).toBeInTheDocument()
+  })
+
   it('stays 0 by 0 where nothing can measure', () => {
     vi.stubGlobal('ResizeObserver', undefined)
     function Measured() {
@@ -211,7 +254,7 @@ describe('filling a parent', () => {
 describe('a tooltip by touch', () => {
   // Two marks and a tooltip on the one under the cursor, as every chart draws them.
   function Marks() {
-    const { cursor, bounds, hover } = useChartTooltip(stepThrough(2))
+    const { cursor, bounds, hover } = useChartTooltip(stepThrough(2), (k) => k < 2)
     return (
       <div>
         <div ref={bounds}>
@@ -275,5 +318,12 @@ describe('compact', () => {
     expect(container.firstChild).toHaveClass('gap-x-4', 'text-xs')
     rerender(<ChartKey items={[{ name: 'Chat' }]} compact />)
     expect(container.firstChild).toHaveClass('gap-x-3', 'text-label')
+  })
+})
+
+describe('LabelProbe with letters of unlike width', () => {
+  it('measures the label that draws widest, not the one with the most letters', () => {
+    const { container } = render(<LabelProbe labels={['iiiiiiiiiiii', 'WWWWWWWW']} />)
+    expect(container.firstChild).toHaveAttribute('data-label', 'WWWWWWWW')
   })
 })

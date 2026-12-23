@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { chartTooltipClass, stepThrough, useChartTooltip } from '../../hooks/useChartTooltip'
-import { formatNumber } from '../../lib/numbers'
+import { formatNumber, niceTicks } from '../../lib/numbers'
 import {
   CHART_SURFACE,
   ChartEmpty,
@@ -24,6 +24,7 @@ import {
   YAxisTitle,
   type ChartKeyItem,
 } from '../chart-kit'
+import { brokenPath } from '../chart-kit/path'
 import type { LineSeries } from '../line-chart'
 import type { ColumnChartProps, ColumnSeries } from './types'
 
@@ -38,6 +39,12 @@ const LINE = 'var(--color-ink-strong)'
  * sliver, keeps a target at its foot of the size a fingertip needs (WCAG 2.5.8).
  */
 const MIN_TARGET = 24
+
+/** A value as a tooltip writes it: one not given is nothing, one that is not a number, a dash. */
+const written = (v = 0) => (Number.isFinite(v) ? formatNumber(v) : '–')
+
+/** A value as it can be drawn: one that is missing or not a number counts as nothing. */
+const amount = (v: number | undefined) => (Number.isFinite(v) ? Math.max(0, v!) : 0)
 
 /**
  * One bar a day (or an hour), accent, rounded at the top. `part` draws a share
@@ -66,11 +73,15 @@ export function ColumnChart(props: ColumnChartProps) {
   const lineColor = line?.color ?? LINE
   const fill = props.height === 'fill'
   const totals = series
-    ? labels.map((_, j) => series.reduce((sum, s) => sum + Math.max(0, s.values[j] ?? 0), 0))
-    : (props.values ?? [])
+    ? labels.map((_, j) => series.reduce((sum, s) => sum + amount(s.values[j]), 0))
+    : labels.map((_, j) => amount(props.values?.[j]))
+  const top = [...totals, ...(line?.values ?? [])].reduce((a, b) => Math.max(a, amount(b)), 0)
+  // Fractions all under one get an axis of their own size; counts, an even top of two or more.
   const peak = props.ticks?.length
     ? Math.max(...props.ticks)
-    : Math.max(2, Math.ceil(Math.max(1, ...totals, ...(line?.values ?? [])) / 2) * 2)
+    : top > 0 && top < 1
+      ? niceTicks(0, top, 2).at(-1)!
+      : Math.max(2, Math.ceil(Math.max(1, top) / 2) * 2)
   const ticks = props.ticks ?? [0, peak / 2, peak]
 
   // ← → step through the columns, Home and End jump to the ends.
@@ -81,7 +92,7 @@ export function ColumnChart(props: ColumnChartProps) {
     tip,
     hover,
     plot,
-  } = useChartTooltip(stepThrough(n, { vertical: false }))
+  } = useChartTooltip(stepThrough(n, { vertical: false }), (j) => j < n)
 
   // The plot is measured: the line's points sit over the middle of each
   // column, a filled plot is as tall as it was laid out, and a narrow one
@@ -97,7 +108,10 @@ export function ColumnChart(props: ColumnChartProps) {
   const usual = DEFAULT_SIZE.column[compact ? 'compact' : 'full']
   const height = props.height ?? usual
   const h = drawnHeight(height, box.height, usual)
-  const gap = compact ? (n > 20 ? 2 : n > 10 ? 4 : 8) : n > 20 ? 3 : n > 10 ? 6 : 12
+  const usualGap = compact ? (n > 20 ? 2 : n > 10 ? 4 : 8) : n > 20 ? 3 : n > 10 ? 6 : 12
+  // Closer for a long run: the gaps take at most a third of the plot, so every column fits.
+  const gapIn = (w: number) => (w > 0 ? Math.min(usualGap, w / (3 * n)) : usualGap)
+  const gap = gapIn(width)
 
   // The labels under the columns, thinned to fit: the widest against a column and its gap.
   const probe = useRef<HTMLSpanElement>(null)
@@ -106,18 +120,22 @@ export function ColumnChart(props: ColumnChartProps) {
     probe,
     n,
     // A column and its gap; the last label is set flush with its column's edge.
-    (el) =>
-      flushPitch(
-        (el.getBoundingClientRect().width + gap) / n,
-        (el.getBoundingClientRect().width - gap * (n - 1)) / n,
+    (el) => {
+      const across = el.getBoundingClientRect().width
+      return flushPitch(
+        (across + gapIn(across)) / n,
+        (across - gapIn(across) * (n - 1)) / n,
         probe.current?.getBoundingClientRect().width ?? 0,
-      ),
+      )
+    },
     n <= 7 ? 1 : Math.ceil(n / 5),
   )
   const slot = (width - gap * (n - 1)) / n
   const cx = (j: number) => j * (slot + gap) + slot / 2
-  const cy = (v: number) => h - (Math.max(0, v) / peak) * h
-  const linePath = line?.values.map((v, j) => `${j ? 'L' : 'M'}${cx(j)},${cy(v)}`).join(' ')
+  const cy = (v: number) => h - (amount(v) / peak) * h
+  // The line's marked column: the one with the tooltip, or a lone column, as its line has no segment.
+  const dot = active?.at ?? (n === 1 ? 0 : null)
+  const linePath = line && brokenPath(line.values, (j, v) => `${cx(j)},${cy(v)}`)
 
   const tooltip = (j: number): ReactNode =>
     props.describe ? (
@@ -184,25 +202,32 @@ export function ColumnChart(props: ColumnChartProps) {
         <div className="absolute inset-0 flex items-end" style={{ gap }}>
           {totals.map((total, j) => {
             const whole = (total / peak) * h
-            const solid = props.part ? ((props.part[j] ?? 0) / peak) * h : whole
+            const solid = props.part ? (amount(props.part[j]) / peak) * h : whole
+            // A value too small to see still leaves a hairline, and the gaps between
+            // a column's pieces go once they would use up its height.
+            const drawn = whole > 0 ? Math.max(1, whole) : 0
+            const pieces = series ? series.filter((s) => amount(s.values[j]) > 0).length : 2
             const keyed = active?.by === 'key' && active.at === j
             // The point of the line over this column, as a height from the foot.
-            const point = line ? (Math.max(0, line.values[j] ?? 0) / peak) * h : 0
+            const point = line ? (amount(line.values[j]) / peak) * h : 0
             return (
               // The slot is only the room a column has; the tint marks it for the keys.
               <div
                 key={j}
-                className={`relative flex h-full flex-1 items-end justify-center rounded-control ${keyed ? 'bg-tint/8' : ''}`}
+                className={`relative flex h-full min-w-0 flex-1 items-end justify-center rounded-control ${keyed ? 'bg-tint/8' : ''}`}
               >
                 {/* What a pointer can hit is the column as drawn, from its foot up to its top, or up to the
                     line's point if that is higher; the room above it hears nothing. */}
                 <div
-                  className="relative flex w-[72%] max-w-[60px] min-w-1 items-end"
+                  className="relative flex w-[72%] max-w-[60px] min-w-px items-end"
                   style={{ height: Math.max(whole, point, MIN_TARGET) }}
                   data-column={labels[j]}
                   {...hover(j)}
                 >
-                  <div className="flex w-full flex-col-reverse gap-[2px]" style={{ height: whole }}>
+                  <div
+                    className={`flex w-full flex-col-reverse ${drawn >= pieces * 4 ? 'gap-[2px]' : ''}`}
+                    style={{ height: drawn }}
+                  >
                     {series ? (
                       <Stack series={series} index={j} />
                     ) : (
@@ -263,10 +288,10 @@ export function ColumnChart(props: ColumnChartProps) {
               strokeDasharray={DASH[line.dash ?? 'solid']}
               data-series={line.name}
             />
-            {active && (
+            {dot != null && Number.isFinite(line.values[dot] ?? 0) && (
               <circle
-                cx={cx(active.at)}
-                cy={cy(line.values[active.at] ?? 0)}
+                cx={cx(dot)}
+                cy={cy(line.values[dot] ?? 0)}
                 r={4.5}
                 fill={lineColor}
                 stroke={CHART_SURFACE}
@@ -279,13 +304,21 @@ export function ColumnChart(props: ColumnChartProps) {
       <ChartLive>{active?.by === 'key' && tooltip(active.at)}</ChartLive>
       <div aria-hidden="true" className="relative flex" style={{ gap, marginLeft: gutter + lead }}>
         {labels.map((l, j) => (
-          // Centred under its column; the last, if wider than its column, runs
-          // back left rather than past the chart's edge.
+          // Centred under its column; one wider than its column runs inward from
+          // either end rather than past the chart's edge, and one wider than the plot is cut.
           <span
             key={j}
-            className={`flex min-w-0 flex-1 text-label whitespace-nowrap text-ink-soft ${j === n - 1 ? 'justify-end' : 'justify-center'}`}
+            className={`flex min-w-0 flex-1 text-label whitespace-nowrap text-ink-soft ${n > 1 && j === 0 ? 'justify-start' : n > 1 && j === n - 1 ? 'justify-end' : 'justify-center'}`}
           >
-            {labelled(j, n, step) && <span className="min-w-full shrink-0 text-center">{l}</span>}
+            {labelled(j, n, step) && (
+              <span
+                className="min-w-full shrink-0 truncate text-center"
+                style={{ maxWidth: width || undefined }}
+                title={l}
+              >
+                {l}
+              </span>
+            )}
           </span>
         ))}
         <LabelProbe ref={probe} labels={labels} />
@@ -303,7 +336,7 @@ export function ColumnChart(props: ColumnChartProps) {
  * column's height, so the top lands on the gridline its total names.
  */
 function Stack({ series, index }: { series: readonly Painted[]; index: number }) {
-  const shares = series.map((s) => Math.max(0, s.values[index] ?? 0))
+  const shares = series.map((s) => amount(s.values[index]))
   const top = shares.findLastIndex((v) => v > 0)
   return shares.map((v, k) =>
     v > 0 ? (
@@ -333,19 +366,24 @@ function StackedTip({
 }) {
   return (
     <>
-      <TipRow strong name={label} value={formatNumber(total)} />
+      {/* With no type a number there is no total, not one of zero. */}
+      <TipRow
+        strong
+        name={label}
+        value={series.every((s) => written(s.values[index]) === '–') ? '–' : formatNumber(total)}
+      />
       {[...series].reverse().map((s) => (
         <TipRow
           key={s.name}
           name={s.name}
-          value={formatNumber(s.values[index] ?? 0)}
+          value={written(s.values[index])}
           swatch={{ color: s.color }}
         />
       ))}
       {line && (
         <TipRow
           name={line.name}
-          value={formatNumber(line.values[index] ?? 0)}
+          value={written(line.values[index])}
           swatch={{ shape: 'line', dash: line.dash, color: line.color }}
         />
       )}

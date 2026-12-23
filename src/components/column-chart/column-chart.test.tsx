@@ -172,7 +172,27 @@ describe('ColumnChart axis', () => {
       expect(screen.getByText(tick)).toBeInTheDocument()
     // 6 of a 7,500 top is a sliver, not the full height the default axis would give it.
     const bar = column('Tue').querySelector<HTMLElement>('[style*="height"]')!
-    expect(parseFloat(bar.style.height)).toBeLessThan(1)
+    expect(parseFloat(bar.style.height)).toBe(1)
+  })
+
+  it('gives fractions under one an axis of their own size', () => {
+    render(
+      <ColumnChart label="Rates" labels={['A', 'B']} values={[0.001, 0.003]} describe={String} />,
+    )
+    expect(screen.getByText('0.004')).toBeInTheDocument()
+  })
+
+  it('draws the other columns when one value is not a number', async () => {
+    render(
+      <ColumnChart
+        label="Errors by type"
+        labels={['Mon', 'Tue']}
+        series={[{ name: 'Timeouts', values: [Number.NaN, 4] }]}
+      />,
+    )
+    expect(document.body).not.toHaveTextContent('NaN')
+    await userEvent.hover(column('Mon'))
+    expect(document.querySelector('[data-tooltip]')).toHaveTextContent(/Mon–Timeouts–/)
   })
 
   it('groups the digits of a stacked tooltip', async () => {
@@ -185,6 +205,33 @@ describe('ColumnChart axis', () => {
     )
     await userEvent.hover(column('Mon'))
     expect(document.querySelector('[data-tooltip]')).toHaveTextContent(/1.234/)
+  })
+})
+
+describe('ColumnChart with many columns', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const WIDTH = 870
+  const days = Array.from({ length: 200 }, (_, i) => `Day ${i + 1}`)
+
+  it('closes the gaps so every column and its label fit the plot', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: WIDTH,
+      left: 0,
+      right: WIDTH,
+    } as DOMRect)
+    const values = days.map((_, i) => i % 9)
+    render(<ColumnChart label="Errors by type" labels={days} values={values} describe={String} />)
+    const columns =
+      document.querySelector<HTMLElement>('[data-column]')!.parentElement!.parentElement!
+    const labels = document.querySelector('[aria-live]')!.nextElementSibling as HTMLElement
+    const gap = parseFloat(columns.style.gap)
+    // The gaps take no more than a third of the plot, and the labels keep the same ones.
+    expect(gap * (days.length - 1)).toBeLessThanOrEqual(WIDTH / 3)
+    expect(labels.style.gap).toBe(columns.style.gap)
+    // Neither a column nor its bar has a width of its own that 200 of them could not fit in.
+    const slot = columns.firstElementChild!
+    expect(slot).toHaveClass('min-w-0')
+    expect(slot.firstElementChild).not.toHaveClass('min-w-1')
   })
 })
 
@@ -598,5 +645,27 @@ describe('ColumnChart gaps, label steps and missing values', () => {
     expect(spans('B')[0]).toHaveClass('rounded-t-check')
     // C has no part given: all faint.
     expect(spans('C').map((s) => s.className.includes('bg-accent/20'))).toEqual([true])
+  })
+})
+
+describe('ColumnChart with one column', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('marks the point of its line, which has no segment to draw', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 480,
+      left: 0,
+      right: 480,
+    } as DOMRect)
+    render(
+      <ColumnChart
+        label="Errors by type"
+        labels={['Mon']}
+        values={[3]}
+        line={{ name: 'Target', values: [2] }}
+        describe={String}
+      />,
+    )
+    expect(document.querySelector('svg circle')).toHaveAttribute('cx', '240')
   })
 })

@@ -231,3 +231,46 @@ describe('ScatterChart filling its parent', () => {
     expect(plot).not.toHaveAttribute('style')
   })
 })
+
+describe('ScatterChart when its points change under a tooltip', () => {
+  it('does not bring the tooltip back when the points return', async () => {
+    const { rerender } = render(<ScatterChart {...props} />)
+    screen.getByRole('group', { name: props.label }).focus()
+    await userEvent.keyboard('{End}')
+    const [team] = props.series
+    rerender(<ScatterChart {...props} series={[{ ...team, points: team.points.slice(0, 2) }]} />)
+    rerender(<ScatterChart {...props} />)
+    expect(tooltip()).toBeNull()
+  })
+})
+
+describe('ScatterChart with awkward data', () => {
+  it('leaves out a point that has no place on an axis', () => {
+    render(
+      <ScatterChart
+        {...props}
+        series={[
+          {
+            name: 'Teams',
+            points: [
+              { x: 4, y: 80 },
+              { x: Number.NaN, y: 80 },
+            ],
+          },
+        ]}
+      />,
+    )
+    expect(document.querySelectorAll('[data-point]')).toHaveLength(1)
+  })
+
+  it('writes ticks two decimals would round away', () => {
+    render(<ScatterChart {...props} x={{ ticks: [0, 0.001, 0.002] }} />)
+    expect(screen.getByText('0.001')).toBeInTheDocument()
+  })
+
+  it('drops the ring about each dot once there are too many to stand apart', () => {
+    const points = Array.from({ length: 301 }, (_, i) => ({ x: i % 8, y: 60 + (i % 40) }))
+    render(<ScatterChart {...props} series={[{ name: 'Teams', points }]} />)
+    expect(document.querySelector('[data-point] > span')).not.toHaveClass('ring-2')
+  })
+})

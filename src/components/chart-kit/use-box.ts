@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useAttached } from './use-attached'
 
 /** A box's size in pixels; 0 until it is measured. */
 export type BoxSize = { width: number; height: number }
@@ -16,8 +17,8 @@ export function useBox<T extends HTMLElement>(
   const own = useRef<T>(null)
   const ref = given ?? own
   const [size, setSize] = useState<BoxSize>({ width: 0, height: 0 })
+  const el = useAttached(ref)
   useLayoutEffect(() => {
-    const el = ref.current
     if (!on || !el) return
     const measure = () => {
       const { width, height } = el.getBoundingClientRect()
@@ -28,6 +29,6 @@ export function useBox<T extends HTMLElement>(
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [on, ref])
+  }, [on, el])
   return [ref, size]
 }

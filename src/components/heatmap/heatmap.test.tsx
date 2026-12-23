@@ -45,6 +45,10 @@ describe('Heatmap scale', () => {
     expect(strength(3, [3, 3])).toBe(1)
   })
 
+  it('draws zero faintest when every value is zero', () => {
+    expect(strength(0, extent([[0, 0], [0]]))).toBe(FLOOR)
+  })
+
   it('takes the domain from the values, skipping the missing ones', () => {
     expect(extent(VALUES)).toEqual([0, 10])
     expect(extent([[null, null]])).toEqual([0, 1])
@@ -214,7 +218,7 @@ describe('Heatmap axis titles', () => {
   it('draws neither unless asked, and keeps the grid as it was', () => {
     draw()
     // jsdom writes the 0 as `0px`.
-    expect(grid()).toContain('max-content repeat(3, minmax(0px, 1fr))')
+    expect(grid()).toContain('fit-content(40%) repeat(3, minmax(0px, 1fr))')
     expect(grid()).not.toContain('20px')
   })
 
@@ -223,7 +227,7 @@ describe('Heatmap axis titles', () => {
     const title = screen.getByText('Day')
     expect(title).toHaveClass('rotate-180', '[writing-mode:vertical-rl]')
     // A 20px column of its own, spanning the rows, then the row labels and the cells.
-    expect(grid()).toContain('20px max-content repeat(3, minmax(0px, 1fr))')
+    expect(grid()).toContain('20px fit-content(40%) repeat(3, minmax(0px, 1fr))')
     expect(title.parentElement!.parentElement).toHaveStyle({ gridRow: '1 / span 2' })
   })
 
@@ -258,5 +262,31 @@ describe('Heatmap drawn compact', () => {
       </UiSizeProvider>,
     )
     expect(cell()).toHaveStyle({ height: '30px' })
+  })
+})
+
+describe('Heatmap when its cells change under a tooltip', () => {
+  it('puts the tooltip away when its cell is gone', async () => {
+    const { rerender } = draw()
+    plot().focus()
+    await userEvent.keyboard('{End}')
+    rerender(
+      <Heatmap
+        label="Tickets by hour"
+        rows={ROWS}
+        columns={COLUMNS.slice(0, 2)}
+        values={VALUES.map((row) => row.slice(0, 2))}
+      />,
+    )
+    expect(tooltip()).toBeNull()
+    expect(live()).toBeEmptyDOMElement()
+  })
+})
+
+describe('Heatmap with awkward data', () => {
+  it('opens the tooltip of a single row upward', async () => {
+    draw({ rows: ['Mon'], values: [[1, 2, 3]] })
+    await userEvent.hover(cell('Mon', '08:00'))
+    expect(tooltip()).toHaveClass('bottom-full')
   })
 })

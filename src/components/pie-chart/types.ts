@@ -13,6 +13,8 @@ export type PieChartLabels = {
   other: string
   /** Under a donut's total. */
   total: string
+  /** After the count of folded parts a tooltip does not name: `+12 more`. */
+  more: string
 }
 
 export type PieChartProps = {

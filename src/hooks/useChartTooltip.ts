@@ -14,9 +14,12 @@ import {
  */
 export type ChartCursor<T> = { at: T; by: 'pointer' | 'touch' | 'key' }
 
-/** The box a chart's tooltip is drawn in. Each chart adds where it sits. */
+/**
+ * The box a chart's tooltip is drawn in: as wide as its text, to 18rem, then it
+ * wraps. Each chart adds where it sits.
+ */
 export const chartTooltipClass =
-  'pointer-events-none absolute z-10 min-w-36 rounded-control border border-line bg-panel-solid px-2.5 py-1.5 text-xs whitespace-nowrap text-ink shadow-lg shadow-(color:--shadow-menu)'
+  'pointer-events-none absolute z-10 w-max max-w-72 min-w-36 rounded-control border border-line bg-panel-solid px-2.5 py-1.5 text-xs wrap-anywhere text-ink shadow-lg shadow-(color:--shadow-menu)'
 
 /**
  * A chart's tooltip: which mark it is on, moved there by the pointer or the
@@ -26,6 +29,9 @@ export const chartTooltipClass =
  * is showing), or returns `null` for a key the chart leaves alone. Esc puts
  * the tooltip away, and so does leaving the plot when the keys opened it.
  *
+ * `has` says whether the chart still draws the mark at `at`. When the data
+ * changes under a tooltip and its mark is gone, the tooltip is put away.
+ *
  * A tap shows a mark's tooltip and leaves it showing when the finger lifts,
  * as a tablet has no hover; tapping another mark moves it, and tapping
  * anywhere outside the chart puts it away.
@@ -34,8 +40,14 @@ export const chartTooltipClass =
  * (drawn inside its mark), `plot` to the focusable plot and `hover(at)` to
  * each mark, then shift the tooltip by `shift` pixels.
  */
-export function useChartTooltip<T>(step: (key: string, at: T | null) => T | null) {
-  const [cursor, setCursor] = useState<ChartCursor<T> | null>(null)
+export function useChartTooltip<T>(
+  step: (key: string, at: T | null) => T | null,
+  has: (at: T) => boolean,
+) {
+  const [held, setCursor] = useState<ChartCursor<T> | null>(null)
+  // Cleared as well as hidden, so it doesn't come back when the data does.
+  const cursor = held && has(held.at) ? held : null
+  if (held && !cursor) setCursor(null)
   const [shift, setShift] = useState(0)
   const bounds = useRef<HTMLDivElement>(null)
   const tip = useRef<HTMLDivElement>(null)
@@ -48,6 +60,10 @@ export function useChartTooltip<T>(step: (key: string, at: T | null) => T | null
     const boundsBox = bounds.current?.getBoundingClientRect()
     const markBox = tipEl?.parentElement?.getBoundingClientRect()
     if (!tipEl || !boundsBox || !markBox) return setShift(0)
+    // No wider than the chart, or no slide could bring it inside.
+    tipEl.style.maxWidth = ''
+    if (boundsBox.width > 0 && tipEl.offsetWidth > boundsBox.width)
+      tipEl.style.maxWidth = `${boundsBox.width}px`
     const centre = markBox.left + markBox.width / 2
     const half = tipEl.offsetWidth / 2
     const inFromLeft = Math.max(0, boundsBox.left - (centre - half))

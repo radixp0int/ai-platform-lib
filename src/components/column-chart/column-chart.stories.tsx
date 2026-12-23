@@ -127,6 +127,17 @@ export const StackedOwnTooltip: Story = {
 }
 
 /** No columns: the plot's place keeps its height and says so. */
+/** Two hundred days: the gaps close and the labels thin, so every column stays in the plot. */
+export const ManyColumns: Story = {
+  decorators: [roomForTooltip],
+  args: {
+    label: 'Errors per day over 200 days',
+    labels: Array.from({ length: 200 }, (_, i) => `Day ${i + 1}`),
+    values: Array.from({ length: 200 }, (_, i) => 4 + ((i * 7) % 11)),
+    describe: (i) => `Day ${i + 1}: ${4 + ((i * 7) % 11)} errors`,
+  },
+}
+
 export const Empty: Story = {
   args: { label: 'Errors per day', labels: [], values: [], describe: () => null },
 }
