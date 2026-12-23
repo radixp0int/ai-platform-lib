@@ -88,6 +88,20 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.34.1 — A steady pager · 2026-12-23
+
+[PR #131](https://github.com/radixp0int/ai-platform-lib/pull/131). A short last page no longer has to shrink the table and move the pager.
+
+- **`minBodyHeight="page"`** on `DataTable` and `DataGrid`. With `pagination` and
+  more than one page, a short last page, the first load and an error stay as tall
+  as `size` rows. A single page stays compact. The height comes from the rows on
+  screen, so where rows differ in height the pager can still move a little.
+- **Rows per page** offers 10, 25 and 50 by default; 100 is gone from the list. A
+  size in use that is not listed is shown too.
+- **New story.** **Components/DataTable**, Steady Pages.
+
+The new value is opt-in, so a table that does not set it keeps its height as before.
+
 ## v1.34.0 — Add a tenant · 2026-12-22
 
 [PR #130](https://github.com/radixp0int/ai-platform-lib/pull/130). On **Recipes/Tenants**, **Add a tenant** now opens a four-step wizard at
