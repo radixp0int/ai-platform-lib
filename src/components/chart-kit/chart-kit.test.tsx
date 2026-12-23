@@ -320,3 +320,10 @@ describe('compact', () => {
     expect(container.firstChild).toHaveClass('gap-x-3', 'text-label')
   })
 })
+
+describe('LabelProbe with letters of unlike width', () => {
+  it('measures the label that draws widest, not the one with the most letters', () => {
+    const { container } = render(<LabelProbe labels={['iiiiiiiiiiii', 'WWWWWWWW']} />)
+    expect(container.firstChild).toHaveAttribute('data-label', 'WWWWWWWW')
+  })
+})

@@ -73,3 +73,37 @@ describe('SplitBar', () => {
     expect(container.firstElementChild).toHaveClass('mine')
   })
 })
+
+describe('SplitBar with awkward parts', () => {
+  it('draws the others when one value is not a number', () => {
+    const { container } = render(
+      <SplitBar
+        parts={[
+          { label: 'Good', value: 30 },
+          { label: 'Lost', value: Number.NaN },
+          { label: 'Bad', value: 10 },
+        ]}
+      />,
+    )
+    expect(part(container, 'Good')).toHaveStyle({ width: '75%' })
+    expect(part(container, 'Lost')).toHaveStyle({ width: '0%' })
+  })
+
+  it('fills the bar with parts that add up to less than one', () => {
+    const { container } = render(
+      <SplitBar
+        parts={[
+          { label: 'A', value: 0.1 },
+          { label: 'B', value: 0.3 },
+        ]}
+      />,
+    )
+    expect(part(container, 'A')).toHaveStyle({ width: '25%' })
+  })
+
+  it('closes the gaps when there are too many parts to afford them', () => {
+    const parts = Array.from({ length: 41 }, (_, i) => ({ label: `P${i}`, value: 1 }))
+    render(<SplitBar parts={parts} />)
+    expect(screen.getByRole('img')).not.toHaveClass('gap-[2px]')
+  })
+})

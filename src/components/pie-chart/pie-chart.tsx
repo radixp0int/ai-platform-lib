@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { chartTooltipClass, stepThrough, useChartTooltip } from '../../hooks/useChartTooltip'
-import { formatNumber, withUnit } from '../../lib/numbers'
+import { formatNumber, formatShort, withUnit } from '../../lib/numbers'
 import { withDefaults } from '../../lib/withDefaults'
 import {
   ChartEmpty,
@@ -20,10 +20,23 @@ const HOLE = 0.6
 /** The viewBox reaches a little past the unit circle, so the gaps run clean off the rim. */
 const PAD = 0.04
 
-/** `12%`, or `<1%` for a sliver that would round to nothing. */
+/** How many of the parts folded into "Other" its tooltip names; the rest are counted. */
+const NAMED = 5
+
+/** The steps a donut's total is tried in, largest first, each with its size in px. */
+const TOTAL_TYPE = [
+  ['text-lg', 18],
+  ['text-sm', 14],
+  ['text-label', 11],
+] as const
+/** About how wide a bold figure is, as a share of its type size. */
+const FIGURE = 0.6
+
+/** `12%`, or `<1%` and `>99%` for a part that would round to nothing or to the whole. */
 function share(part: number, whole: number): string {
   const p = whole > 0 ? part / whole : 0
-  return p > 0 && p < 0.005 ? '<1%' : `${Math.round(p * 100)}%`
+  if (p > 0 && p < 0.005) return '<1%'
+  return p < 1 && p >= 0.995 ? '>99%' : `${Math.round(p * 100)}%`
 }
 
 const point = (r: number, a: number) =>
@@ -62,7 +75,7 @@ export function PieChart(props: PieChartProps) {
   const { label, donut = false, unit } = props
   const fill = props.size === 'fill'
   const format = props.format ?? formatNumber
-  const labels = withDefaults({ other: 'Other', total: 'Total' }, props.labels)
+  const labels = withDefaults({ other: 'Other', total: 'Total', more: 'more' }, props.labels)
   const slices = pieSlices(props.slices, labels.other)
   const total = slices.reduce((sum, s) => sum + s.value, 0)
   const n = slices.length
@@ -107,7 +120,16 @@ export function PieChart(props: PieChartProps) {
         <div className="text-ink-soft tabular-nums">
           {withUnit(format(s.value), unit)} · {share(s.value, total)}
         </div>
-        {s.folded && <div className="text-ink-soft">{s.folded.map((f) => f.name).join(', ')}</div>}
+        {s.folded && (
+          <div className="text-ink-soft">
+            {s.folded
+              .slice(0, NAMED)
+              .map((f) => f.name)
+              .join(', ')}
+            {s.folded.length > NAMED &&
+              `, +${formatNumber(s.folded.length - NAMED)} ${labels.more}`}
+          </div>
+        )}
       </>
     )
   }
@@ -119,6 +141,17 @@ export function PieChart(props: PieChartProps) {
     const m = (a0 + a1) / 2
     const at = (v: number) => `${(((v + 1 + PAD) / (2 + 2 * PAD)) * 100).toFixed(2)}%`
     return { left: at(r * Math.cos(m)), top: at(r * Math.sin(m)) }
+  }
+
+  // The total is written in the largest type the hole holds, and cut short when none does.
+  // One the host writes can't be cut short, so it goes to the foot of the key instead.
+  const room = (size * HOLE) / (1 + PAD) - 8
+  const fits = (text: string, px: number) => text.length * px * FIGURE <= room
+  let middle = format(total)
+  let type = TOTAL_TYPE.find(([, px]) => fits(middle, px))
+  if (!type && !props.format) {
+    middle = formatShort(total)
+    type = TOTAL_TYPE.find(([, px]) => fits(middle, px))
   }
 
   const pie = (
@@ -161,8 +194,10 @@ export function PieChart(props: PieChartProps) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
         >
-          <span className="text-lg font-bold text-ink-strong tabular-nums">{format(total)}</span>
-          <span className="text-label text-ink-soft">{labels.total}</span>
+          {type && (
+            <span className={`font-bold text-ink-strong tabular-nums ${type[0]}`}>{middle}</span>
+          )}
+          {type && <span className="text-label text-ink-soft">{labels.total}</span>}
         </div>
       )}
       {active != null && (
@@ -200,6 +235,12 @@ export function PieChart(props: PieChartProps) {
           </span>
         </li>
       ))}
+      {donut && !type && (
+        <li className="flex justify-between gap-2 border-t border-line pt-1.5">
+          <span className="text-ink">{labels.total}</span>
+          <span className="font-bold text-ink-strong tabular-nums">{format(total)}</span>
+        </li>
+      )}
     </ul>
   )
 

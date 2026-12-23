@@ -83,6 +83,7 @@ export function ChartBlock({
       empty: 'No data to show',
       total: 'Total',
       other: 'Other',
+      more: 'more',
     },
     overrides,
   )
@@ -173,6 +174,7 @@ export function ChartBlock({
             name={name}
             other={labels.other}
             total={labels.total}
+            more={labels.more}
             empty={labels.empty}
           />
         ) : spec.type === 'scatter' ? (
@@ -311,8 +313,9 @@ function Pie({
   name,
   other,
   total,
+  more,
   empty,
-}: Drawn<PieSpec> & { other: string; total: string }) {
+}: Drawn<PieSpec> & { other: string; total: string; more: string }) {
   const values = spec.series[0]?.values ?? []
   return (
     <PieChart
@@ -320,7 +323,7 @@ function Pie({
       slices={spec.labels.map((label, j) => ({ name: label, value: values[j] }))}
       donut={spec.donut}
       unit={spec.unit}
-      labels={{ other, total }}
+      labels={{ other, total, more }}
       empty={empty}
     />
   )

@@ -193,3 +193,54 @@ describe('PieChart when its slices change under a tooltip', () => {
     expect(document.querySelector('[aria-live]')).toBeEmptyDOMElement()
   })
 })
+
+describe('PieChart with many or large values', () => {
+  const many = Array.from({ length: 20 }, (_, k) => ({ name: `P${k}`, value: 100 - k }))
+
+  it('names five of what Other holds, and counts the rest', async () => {
+    render(<PieChart label="Parts" slices={many} />)
+    await userEvent.hover(slice('Other'))
+    expect(document.querySelector('[data-tooltip]')).toHaveTextContent(
+      'P5, P6, P7, P8, P9, +10 more',
+    )
+  })
+
+  it('never rounds a part up to the whole while there is another', () => {
+    render(
+      <PieChart
+        label="Runs"
+        slices={[
+          { name: 'Passed', value: 996 },
+          { name: 'Failed', value: 4 },
+        ]}
+      />,
+    )
+    expect(key().join(' ')).toContain('>99%')
+    expect(key().join(' ')).not.toContain('100%')
+  })
+
+  it('writes a total too long for the hole smaller, then short', () => {
+    const total = (value: number) => {
+      const view = render(<PieChart donut label="Spend" slices={[{ name: 'All', value }]} />)
+      const span = screen.getByText('Total').previousElementSibling!
+      const found = [span.textContent, span.className] as const
+      view.unmount()
+      return found
+    }
+    expect(total(1200)[1]).toContain('text-lg')
+    expect(total(1_236_913_568)).toEqual(['1,236,913,568', expect.stringContaining('text-label')])
+    expect(total(37_085_311_742_034)[0]).toBe('37.1T')
+  })
+
+  it('writes a total the host formats at the foot of the key when the hole cannot hold it', () => {
+    render(
+      <PieChart
+        donut
+        label="Spend"
+        format={(v) => `US$ ${v.toLocaleString('en-US')}.00`}
+        slices={[{ name: 'All', value: 10_536_043_054 }]}
+      />,
+    )
+    expect(key().at(-1)).toBe('TotalUS$ 10,536,043,054.00')
+  })
+})

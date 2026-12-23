@@ -16,6 +16,11 @@ export function formatNumber(value: number): string {
   return grouped.format(value)
 }
 
+/** A large number cut short, to one decimal: `37.1T`. For where the whole one can't fit. */
+export function formatShort(value: number): string {
+  return compact.format(value)
+}
+
 /**
  * How to write one axis's ticks: short (`950`, `1.5K`, `3M`) when each still
  * reads as exactly itself, and in full when any would be rounded, as 0.002

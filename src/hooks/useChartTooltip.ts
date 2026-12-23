@@ -14,9 +14,12 @@ import {
  */
 export type ChartCursor<T> = { at: T; by: 'pointer' | 'touch' | 'key' }
 
-/** The box a chart's tooltip is drawn in. Each chart adds where it sits. */
+/**
+ * The box a chart's tooltip is drawn in: as wide as its text, to 18rem, then it
+ * wraps. Each chart adds where it sits.
+ */
 export const chartTooltipClass =
-  'pointer-events-none absolute z-10 min-w-36 rounded-control border border-line bg-panel-solid px-2.5 py-1.5 text-xs whitespace-nowrap text-ink shadow-lg shadow-(color:--shadow-menu)'
+  'pointer-events-none absolute z-10 w-max max-w-72 min-w-36 rounded-control border border-line bg-panel-solid px-2.5 py-1.5 text-xs wrap-anywhere text-ink shadow-lg shadow-(color:--shadow-menu)'
 
 /**
  * A chart's tooltip: which mark it is on, moved there by the pointer or the
@@ -57,6 +60,10 @@ export function useChartTooltip<T>(
     const boundsBox = bounds.current?.getBoundingClientRect()
     const markBox = tipEl?.parentElement?.getBoundingClientRect()
     if (!tipEl || !boundsBox || !markBox) return setShift(0)
+    // No wider than the chart, or no slide could bring it inside.
+    tipEl.style.maxWidth = ''
+    if (boundsBox.width > 0 && tipEl.offsetWidth > boundsBox.width)
+      tipEl.style.maxWidth = `${boundsBox.width}px`
     const centre = markBox.left + markBox.width / 2
     const half = tipEl.offsetWidth / 2
     const inFromLeft = Math.max(0, boundsBox.left - (centre - half))

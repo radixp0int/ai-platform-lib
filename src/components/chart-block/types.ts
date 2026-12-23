@@ -178,6 +178,8 @@ export type ChartBlockLabels = {
   total: string
   /** A pie's smallest parts, folded into one past six. */
   other: string
+  /** After the count of those parts a pie's tooltip does not name: `+12 more`. */
+  more: string
 }
 
 export type ChartBlockProps = DownloadControls & {

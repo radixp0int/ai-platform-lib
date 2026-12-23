@@ -172,7 +172,27 @@ describe('ColumnChart axis', () => {
       expect(screen.getByText(tick)).toBeInTheDocument()
     // 6 of a 7,500 top is a sliver, not the full height the default axis would give it.
     const bar = column('Tue').querySelector<HTMLElement>('[style*="height"]')!
-    expect(parseFloat(bar.style.height)).toBeLessThan(1)
+    expect(parseFloat(bar.style.height)).toBe(1)
+  })
+
+  it('gives fractions under one an axis of their own size', () => {
+    render(
+      <ColumnChart label="Rates" labels={['A', 'B']} values={[0.001, 0.003]} describe={String} />,
+    )
+    expect(screen.getByText('0.004')).toBeInTheDocument()
+  })
+
+  it('draws the other columns when one value is not a number', async () => {
+    render(
+      <ColumnChart
+        label="Errors by type"
+        labels={['Mon', 'Tue']}
+        series={[{ name: 'Timeouts', values: [Number.NaN, 4] }]}
+      />,
+    )
+    expect(document.body).not.toHaveTextContent('NaN')
+    await userEvent.hover(column('Mon'))
+    expect(document.querySelector('[data-tooltip]')).toHaveTextContent(/Mon–Timeouts–/)
   })
 
   it('groups the digits of a stacked tooltip', async () => {

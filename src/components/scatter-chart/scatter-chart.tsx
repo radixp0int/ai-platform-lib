@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { chartTooltipClass, stepThrough, useChartTooltip } from '../../hooks/useChartTooltip'
-import { formatNumber } from '../../lib/numbers'
+import { formatNumber, tickFormatter } from '../../lib/numbers'
 import {
   AXIS_GAP,
   ChartEmpty,
@@ -28,6 +28,15 @@ import type { ScatterAxis, ScatterChartProps, ScatterPoint, ScatterSeries } from
  * so every pair of colours has to read apart, and past three they stop doing so.
  */
 const MAX_SERIES = 3
+
+/** Past this many points a ring about each dot would paint over the dots around it. */
+const DENSE = 300
+
+/** `formatNumber`, unless two decimals would round a tick away: then as the axis needs. */
+function plain(ticks: readonly number[]): (value: number) => string {
+  const exact = ticks.every((t) => Math.abs(Math.round(t * 100) / 100 - t) <= Math.abs(t) * 1e-9)
+  return exact ? formatNumber : tickFormatter(ticks)
+}
 
 /** Each series' shape, so colour is never the only difference. */
 const SHAPES: SwatchShape[] = ['circle', 'square', 'diamond']
@@ -65,21 +74,24 @@ export function ScatterChart({
 }: ScatterChartProps) {
   const series = all.slice(0, MAX_SERIES)
   const fill = given === 'fill'
-  const fx = x.format ?? formatNumber
-  const fy = y.format ?? formatNumber
+  const fx = x.format ?? plain(x.ticks)
+  const fy = y.format ?? plain(y.ticks)
   const rx = x.readout ?? fx
   const ry = y.readout ?? fy
 
   // Left to right, then bottom to top: the order the keys step in.
   const placed: Placed[] = series
     .flatMap((s, k) =>
-      s.points.map((point) => ({
-        point,
-        series: s,
-        k,
-        left: along(x, point.x),
-        top: 1 - along(y, point.y),
-      })),
+      s.points
+        // A point with no place on an axis is left out, not drawn in a corner.
+        .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
+        .map((point) => ({
+          point,
+          series: s,
+          k,
+          left: along(x, point.x),
+          top: 1 - along(y, point.y),
+        })),
     )
     .sort((a, b) => a.point.x - b.point.x || a.point.y - b.point.y)
   const n = placed.length
@@ -213,7 +225,7 @@ export function ScatterChart({
               <Swatch
                 shape={SHAPES[p.k]}
                 color={seriesColor(p.k)}
-                className={`ring-2 ring-chart-surface transition-transform ${active === i ? 'scale-150' : ''}`}
+                className={`transition-transform ${n > DENSE && active !== i ? 'opacity-60' : 'ring-2 ring-chart-surface'} ${active === i ? 'scale-150' : ''}`}
               />
               {active === i && (
                 <span

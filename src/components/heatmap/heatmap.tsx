@@ -75,6 +75,10 @@ export function Heatmap(props: HeatmapProps) {
 
   // The foot's labels, thinned to fit: measured against the widest of them.
   const probe = useRef<HTMLSpanElement>(null)
+  // Measured, so a narrow grid draws compact: shorter cells, unless given a height.
+  const [, grid] = useBox(true, bounds)
+  // The gaps close on a long run of columns, or they alone would use up the width.
+  const gap = grid.width > 0 ? Math.min(2, grid.width / (6 * n)) : 2
   const step = useLabelStep(
     bounds,
     probe,
@@ -82,13 +86,11 @@ export function Heatmap(props: HeatmapProps) {
     (el) => {
       const cell = el.querySelector<HTMLElement>('[data-column]')?.getBoundingClientRect().width
       if (!cell) return undefined
-      // A cell's width and the 2px gap after it; the last label is set flush with its cell's edge.
-      return flushPitch(cell + 2, cell, probe.current?.getBoundingClientRect().width ?? 0)
+      // A cell's width and the gap after it; the last label is set flush with its cell's edge.
+      return flushPitch(cell + gap, cell, probe.current?.getBoundingClientRect().width ?? 0)
     },
     n <= 12 ? 1 : Math.ceil(n / 8),
   )
-  // Measured, so a narrow grid draws compact: shorter cells, unless given a height.
-  const [, grid] = useBox(true, bounds)
   const compact = useCompact(grid.width)
   const cellHeight = givenCell ?? DEFAULT_SIZE.cell[compact ? 'compact' : 'full']
 
@@ -139,9 +141,12 @@ export function Heatmap(props: HeatmapProps) {
       )}
       <div
         ref={bounds}
-        className="grid items-center gap-[2px] rounded-control"
+        className="grid items-center rounded-control"
         style={{
-          gridTemplateColumns: `${yTitle ? `${Y_TITLE_ROOM}px ` : ''}max-content repeat(${n}, minmax(0, 1fr))`,
+          // The row names take what they need, to two fifths of the chart, then are cut short.
+          gridTemplateColumns: `${yTitle ? `${Y_TITLE_ROOM}px ` : ''}fit-content(40%) repeat(${n}, minmax(0, 1fr))`,
+          columnGap: gap,
+          rowGap: 2,
         }}
         role="group"
         aria-roledescription="chart"
@@ -162,7 +167,8 @@ export function Heatmap(props: HeatmapProps) {
           <Fragment key={r}>
             <span
               aria-hidden="true"
-              className="pr-2 text-right text-label whitespace-nowrap text-ink-soft"
+              className="min-w-0 truncate pr-2 text-right text-label text-ink-soft"
+              title={String(rowLabel)}
             >
               {rowLabel}
             </span>
@@ -175,7 +181,7 @@ export function Heatmap(props: HeatmapProps) {
                   data-row={rowLabel}
                   data-column={columnLabel}
                   data-value={v ?? undefined}
-                  className={`relative rounded-mark ${v == null ? 'border border-dashed border-line' : ''} ${on ? 'z-10 outline-2 outline-offset-1 outline-ink-strong' : ''}`}
+                  className={`relative ${gap < 1 ? '' : 'rounded-mark'} ${v == null ? 'border border-dashed border-line' : ''} ${on ? 'z-10 outline-2 outline-offset-1 outline-ink-strong' : ''}`}
                   style={{
                     height: cellHeight,
                     background: v == null ? undefined : shade(color, strength(v, domain)),
@@ -188,7 +194,10 @@ export function Heatmap(props: HeatmapProps) {
                       data-tooltip
                       aria-hidden="true"
                       className={`${chartTooltipClass} left-1/2 -translate-x-1/2 transition-none ${
-                        r < rows.length / 2 ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
+                        // One row has no rows under it to hang over, so it opens upward.
+                        rows.length > 1 && r < rows.length / 2
+                          ? 'top-full mt-1.5'
+                          : 'bottom-full mb-1.5'
                       }`}
                       style={{ transform: `translateX(${shift}px)` }}
                     >

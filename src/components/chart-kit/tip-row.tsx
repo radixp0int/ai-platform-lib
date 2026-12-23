@@ -17,7 +17,9 @@ export function TipRow({ name, value, swatch, strong = false }: TipRowProps) {
         {swatch && <Swatch size="sm" {...swatch} />}
         {name}
       </span>
-      <b className="font-bold text-ink-strong tabular-nums">{value}</b>
+      <b className="max-w-2/3 shrink-0 text-right font-bold text-ink-strong tabular-nums">
+        {value}
+      </b>
     </div>
   )
 }

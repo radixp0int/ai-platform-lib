@@ -22,21 +22,11 @@ import {
   Y_TITLE_ROOM,
   YAxisTitle,
 } from '../chart-kit'
+import { brokenPath, runs } from '../chart-kit/path'
 import { RangeBrush } from './range-brush'
 import type { LineChartProps } from './types'
 
 const W = 600
-
-/** The stretches of indices, in order, where `has` holds: what a gap leaves of a line. */
-function runs(count: number, has: (i: number) => boolean): number[][] {
-  const found: number[][] = []
-  for (let i = 0; i < count; i++) {
-    if (!has(i)) continue
-    if (i > 0 && has(i - 1)) found.at(-1)!.push(i)
-    else found.push([i])
-  }
-  return found
-}
 
 /**
  * A line chart over a run of labels: thin accent lines, a recessive grid, the
@@ -133,14 +123,8 @@ export function LineChart({
   const y = (v: number) => h - ((v - min) / (max - min)) * (h - 8)
   const x = (k: number) => (n === 1 ? W / 2 : (k / (n - 1)) * W)
   const point = (k: number, v: number) => `${x(k).toFixed(1)},${y(v).toFixed(1)}`
-  // A missing value breaks the line there; one left on its own is drawn as a dot.
-  const path = (values: readonly number[]) =>
-    runs(values.length, (k) => Number.isFinite(values[k]))
-      .map((run) => {
-        const points = run.map((k) => point(k, values[k])).join(' L')
-        return `M${points}${run.length === 1 && values.length > 1 ? ' h0' : ''}`
-      })
-      .join(' ')
+  // A missing value breaks the line there.
+  const path = (values: readonly number[]) => brokenPath(values, point)
   // Where each series' line sits: its own values, or, stacked, the top of its band.
   const tops = stacked
     ? series.map((_, k) =>
@@ -343,11 +327,8 @@ export function LineChart({
                 ref={tip}
                 role="status"
                 data-at={tipX}
-                className={`${chartTooltipClass} w-max leading-relaxed`}
+                className={`${chartTooltipClass} leading-relaxed`}
                 style={{
-                  whiteSpace: 'normal',
-                  // A name with no spaces breaks too, rather than spill out of the box.
-                  overflowWrap: 'anywhere',
                   left: `${tipX}%`,
                   top: `${(tipTop / h) * 100}%`,
                   transform: `translate(${tipX < 14 ? '-10%' : tipX > 86 ? '-90%' : '-50%'}, calc(-100% - 12px))`,
