@@ -291,3 +291,26 @@ describe('DataGrid search shortcut', () => {
     expect(box()).not.toHaveFocus()
   })
 })
+
+describe('DataGrid minBodyHeight="page"', () => {
+  const pages = { page: 2, size: 10, totalElements: 13, onPageChange: () => {} }
+
+  it('hands it to the table, so a short last page leaves room for the missing rows', () => {
+    render(<Host minBodyHeight="page" pagination={pages} />)
+    // Ten to a page with three drawn. The DOM here rewrites `calc()` into a sum.
+    expect(screen.getByRole('table').style.marginBottom).toBe('calc(7px + 22.75rem)')
+  })
+
+  it('keeps the usual floor when nothing matches', () => {
+    render(
+      <Host
+        rows={[]}
+        minBodyHeight="page"
+        terms={[{ id: 'none', field: null, value: 'zebra' }]}
+        pagination={{ ...pages, page: 1, totalElements: 0 }}
+      />,
+    )
+    const message = screen.getByText('Nothing matches').closest<HTMLElement>('[style]')!
+    expect(message.style.minHeight).toBe('22rem')
+  })
+})

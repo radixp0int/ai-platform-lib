@@ -260,7 +260,9 @@ export function DataGrid<T>({
   const matching = totalCount ?? table.rows.length
 
   const filtering = active > 0 || terms.length > 0
-  const floor = table.minBodyHeight ?? MIN_BODY_HEIGHT
+  // No match means no rows, so no pages: `page` has nothing to hold here.
+  const floor =
+    !table.minBodyHeight || table.minBodyHeight === 'page' ? MIN_BODY_HEIGHT : table.minBodyHeight
   const noMatch =
     filtering && !table.loading && !table.error && table.rows.length === 0 ? (
       <StateMessage

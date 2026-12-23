@@ -1,5 +1,14 @@
 import { withDefaults } from '../../lib/withDefaults'
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { Checkbox } from '../../primitives/checkbox'
 import { IconButton } from '../../primitives/icon-button'
 import { RADIO_CLASS } from '../../primitives/radio-group'
@@ -24,7 +33,13 @@ import {
   toggleSelection,
 } from './selection'
 import { LoadingLine, SkeletonRows, StateRow } from './states'
-import { DEFAULT_TABLE_LABELS, HEADER_HEIGHT, MIN_BODY_HEIGHT, selectionLabel } from './labels'
+import {
+  DEFAULT_TABLE_LABELS,
+  HEADER_HEIGHT,
+  MIN_BODY_HEIGHT,
+  ROW_HEIGHT,
+  selectionLabel,
+} from './labels'
 import { ROW_TONE_EDGE } from './row-tone'
 import type { Column, DataTableLabels, DataTableProps } from './types'
 
@@ -116,6 +131,30 @@ function SortArrows({ dir }: { dir: 'asc' | 'desc' | null }) {
       />
     </span>
   )
+}
+
+/**
+ * The average height of the data rows on screen, in pixels, leaving out opened panels.
+ * Undefined until there has been a row to measure; the last reading stays while there is none.
+ */
+function useRowHeight(table: RefObject<HTMLTableElement | null>, on: boolean, rows: unknown) {
+  const [height, setHeight] = useState<number>()
+  useLayoutEffect(() => {
+    const el = table.current
+    if (!on || !el) return
+    const measure = () => {
+      const all = el.tBodies[0]?.querySelectorAll<HTMLElement>(':scope > tr[data-open]') ?? []
+      const total = [...all].reduce((sum, tr) => sum + tr.offsetHeight, 0)
+      // Nothing measures in a table that is not being drawn (a hidden tab).
+      if (total > 0) setHeight(total / all.length)
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [table, on, rows])
+  return height
 }
 
 type ViewProps<T> = Omit<DataTableProps<T>, 'labels' | 'toolbar' | 'bulkActions' | 'className'> & {
@@ -231,13 +270,30 @@ export function DataTableView<T>({
       ? (id: string) => toggleRow(id)
       : null
 
-  const floor = minBodyHeight === 'none' ? undefined : minBodyHeight
-
   // Loading with rows on screen is a refresh: they stay exactly as they are, and two lines
   // run (`LoadingLine`). With nothing to keep, or after an error, there is nothing to leave
   // standing, so placeholders hold the frame. Either way the table says it is busy.
   const placeholders = loading && (Boolean(error) || rows.length === 0)
   const refreshing = loading && !placeholders
+
+  const totalPages = pagination
+    ? (pagination.totalPages ??
+      Math.max(1, Math.ceil(pagination.totalElements / Math.max(1, pagination.size))))
+    : 1
+
+  // `page`: with more than one page, a short one keeps the height of a full one, so the pager
+  // stays where it was clicked. A single short result stays compact.
+  const holdPage = minBodyHeight === 'page'
+  const pageSize = holdPage && totalPages > 1 ? pagination!.size : 0
+  const rowHeight = useRowHeight(tableRef, pageSize > 0, rows)
+  const heightOfRows = (n: number) =>
+    rowHeight ? `${n * rowHeight}px` : `calc(${n} * (${ROW_HEIGHT}))`
+  // Rows the page is short of. With none drawn, the message takes the height instead.
+  const drawn = placeholders ? skeletonRows : error ? 0 : rows.length
+  const missing = drawn > 0 ? Math.max(0, pageSize - drawn) : 0
+
+  const floor = minBodyHeight === 'none' ? undefined : holdPage ? MIN_BODY_HEIGHT : minBodyHeight
+  const messageHeight = pageSize ? `max(${MIN_BODY_HEIGHT}, ${heightOfRows(pageSize)})` : floor
 
   const message = () => {
     if (error) {
@@ -248,7 +304,7 @@ export function DataTableView<T>({
           icon={<TriangleAlertIcon width={20} height={20} />}
           title={t.errorTitle}
           body={error === true ? t.errorBody : error}
-          minHeight={floor}
+          minHeight={messageHeight}
           actions={
             onRetry && (
               <Button size="sm" onClick={onRetry} icon={<RefreshIcon width={14} height={14} />}>
@@ -274,7 +330,7 @@ export function DataTableView<T>({
           <td colSpan={visibleCols} className="p-0">
             <div
               className="flex flex-col items-center justify-center px-6 py-12"
-              style={floor ? { minHeight: floor } : undefined}
+              style={messageHeight ? { minHeight: messageHeight } : undefined}
             >
               {empty}
             </div>
@@ -289,7 +345,7 @@ export function DataTableView<T>({
         title={t.emptyTitle}
         body={t.emptyBody}
         actions={emptyAction}
-        minHeight={floor}
+        minHeight={messageHeight}
       />
     )
   }
@@ -309,7 +365,11 @@ export function DataTableView<T>({
           ref={tableRef}
           aria-busy={loading || undefined}
           className="w-full table-fixed border-collapse text-left"
-          style={minWidth === 'none' ? undefined : { minWidth }}
+          style={{
+            minWidth: minWidth === 'none' ? undefined : minWidth,
+            // Under the table rather than inside it, so no row stretches to fill the space.
+            marginBottom: missing ? heightOfRows(missing) : undefined,
+          }}
         >
           <caption className="sr-only">{caption}</caption>
 
@@ -596,14 +656,7 @@ export function DataTableView<T>({
       </div>
 
       {pagination && pagination.totalElements > 0 && (
-        <Pagination
-          {...pagination}
-          totalPages={
-            pagination.totalPages ??
-            Math.max(1, Math.ceil(pagination.totalElements / Math.max(1, pagination.size)))
-          }
-          busy={loading}
-        />
+        <Pagination {...pagination} totalPages={totalPages} busy={loading} />
       )}
       {footer}
     </div>

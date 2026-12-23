@@ -16,7 +16,7 @@ const DEFAULT_LABELS: PaginationLabels = {
   page: (n) => `Page ${n.toLocaleString()}`,
 }
 
-const DEFAULT_SIZES = [10, 25, 50, 100]
+const DEFAULT_SIZES = [10, 25, 50]
 
 /**
  * The table footer: rows-per-page, a plain-language range readout, and the
@@ -94,7 +94,11 @@ export function Pagination({
                 size="sm"
                 value={size}
                 onChange={(next) => onSizeChange(Number(next))}
-                options={sizeOptions.map((n) => ({ value: n, label: String(n) }))}
+                // A size in use but not offered is listed too, so the control is never blank.
+                options={(sizeOptions.includes(size)
+                  ? sizeOptions
+                  : [...sizeOptions, size].sort((a, b) => a - b)
+                ).map((n) => ({ value: n, label: String(n) }))}
               />
             </span>
           )}

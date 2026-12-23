@@ -289,8 +289,13 @@ export type DataTableProps<T> = {
    * The least height of the rows area, so empty, error, loading and a short page
    * all keep the same frame. Defaults to `22rem`, about seven rows. `none` turns
    * it off.
+   *
+   * `page` holds a whole page: with `pagination` and more than one page, a short
+   * last page (and loading or an error) stays as tall as `size` rows, measured
+   * from the rows on screen, so the pager does not move. With one page it is the
+   * same as the default.
    */
-  minBodyHeight?: string
+  minBodyHeight?: 'page' | 'none' | (string & {})
   /** Above the header — an omnibox, a filter bar. */
   toolbar?: ReactNode
   /**
