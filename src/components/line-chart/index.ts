@@ -1,3 +1,3 @@
 export { LineChart } from './line-chart'
 export { LineKey } from './line-key'
-export type { LineChartProps, LineKeyProps, LineSeries } from './types'
+export type { LineBand, LineBrush, LineChartProps, LineKeyProps, LineSeries } from './types'

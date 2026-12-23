@@ -24,6 +24,24 @@ test.describe('LineChart', () => {
     await expect(lines).toHaveCount(3)
     await expect(lines.nth(1)).toHaveAttribute('stroke-dasharray', '7 4')
   })
+
+  test('the strip under it moves the part it shows', async ({ story, page }) => {
+    const root = await story.open('components-line-chart--zoomable')
+    const window = root.getByRole('slider', { name: 'Range shown' })
+    await expect(root.getByRole('button', { name: '7d' })).toHaveAttribute('aria-pressed', 'true')
+    const before = (await window.boundingBox())!
+    // Dragged left by the middle of the strip's window.
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(before.x - 120, before.y + before.height / 2, { steps: 5 })
+    await page.mouse.up()
+    // Polled: the new place is drawn a frame after the pointer lets go.
+    await expect.poll(async () => (await window.boundingBox())!.x).toBeLessThan(before.x - 60)
+    await expect(root.getByRole('button', { name: '7d' })).toHaveAttribute('aria-pressed', 'false')
+    await root.getByRole('button', { name: '24h' }).click()
+    await expect(window).toHaveAttribute('aria-valuenow', '99')
+    expect(story.errors).toEqual([])
+  })
 })
 
 test.describe('With nothing to draw', () => {

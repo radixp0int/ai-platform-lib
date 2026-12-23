@@ -196,6 +196,7 @@ builds on and theirs in turn, with `brand/` for the tokens.
 | `GlassDots`, `glassBand`, `glassBlue` | `ai-platform-lib`           | `primitives/glass-dots`                  | hooks/useMediaQuery                                                   |
 | `PageBand` with `glass`               | `ai-platform-lib`           | `components/page-header`                 | breadcrumbs, glass-dots, hooks/useGlassLight and hooks/glassLight     |
 | `ColumnChart`                         | `ai-platform-lib`           | `components/column-chart`                | nothing else                                                          |
+| `Histogram`                           | `ai-platform-lib`           | `components/histogram`                   | chart-kit, hooks/useChartTooltip and lib/numbers                      |
 | `RangePicker`                         | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
 | `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
 | `PageSection`                         | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                             |

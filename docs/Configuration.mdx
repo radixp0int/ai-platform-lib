@@ -246,13 +246,16 @@ switches, tabs, textareas, and tooltips. AmbientGlow, Orb, Pill, Skeleton,
 ProgressLine and StatusDot are visual atoms with their existing visual APIs.
 
 The other components remain data/content driven: BarList, CollapsiblePanel,
-ColumnChart, GridCard, LineChart, LoadError, LoadMore, Omnibox, PageHeader,
+ColumnChart, GridCard, Histogram, LineChart, LoadError, LoadMore, Omnibox, PageHeader,
 PageSection, Paging, RangePicker, RecordList, ResizableColumn, ScatterChart,
 Settings, SlideOver, and StatusScreen. PieChart takes `labels` for its folded
-`other` part and a donut's `total`; LineChart takes `totalLabel` for a stack.
-Every chart (BarList, ColumnChart, Heatmap, LineChart, PieChart, ScatterChart,
-SplitBar) takes `empty`, what it says when it has nothing to draw. ColumnChart,
-LineChart and ScatterChart take `height` in pixels or `'fill'` for their parent's
+`other` part and a donut's `total`; LineChart takes `totalLabel` for a stack and
+`titles` for its read-out's headings, `band` with a `keyName`, and `brush` with
+the names of its window and ends and `formatPosition`. Histogram takes `labels`
+for its tooltip.
+Every chart (BarList, ColumnChart, Heatmap, Histogram, LineChart, PieChart,
+ScatterChart, SplitBar) takes `empty`, what it says when it has nothing to draw. ColumnChart,
+Histogram, LineChart and ScatterChart take `height` in pixels or `'fill'` for their parent's
 height; PieChart takes `size` the same way. A filled chart needs a parent with a
 height of its own. Without a height, a chart narrower than 24rem, or inside
 `UiSizeProvider value="compact"`, draws at its compact default instead.
