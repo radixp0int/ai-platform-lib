@@ -97,6 +97,11 @@ The rows area is never shorter than `minBodyHeight` (`22rem`), so loading,
 nothing yet (`emptyAction`), no match (filters on, listed as chips with Clear
 all) and an error (`error`, `onRetry`) all keep the same frame.
 
+That floor is about seven rows, so a short last page of a longer page still shrinks.
+`minBodyHeight="page"` holds a whole page's height while there is more than one page; the
+[DataTable README](../data-table/README.md#datatable-height) has the details. Rows per page
+offers 10, 25 and 50 unless `sizeOptions` says otherwise.
+
 `loading` with no rows yet (the first load) draws skeleton rows. With rows on screen
 (a refresh after a filter, sort or page change) they stay as they are, unblurred, and two
 orange lines run left to right, one under the header and one under the last row.

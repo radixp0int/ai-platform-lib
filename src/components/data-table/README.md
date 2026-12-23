@@ -127,6 +127,25 @@ With `expandToggle="button"` the chevron is named by `labels.expandRow`, and an 
 rail only if `rowTone` gives it one. Use it for rows full of links, where a click on the row
 should open nothing.
 
+# DataTable height
+
+The rows area is never shorter than `minBodyHeight` (`22rem`, about seven rows), so loading,
+empty and error keep one frame. With pages of more rows than that, a short last page still
+shrinks and the pager jumps up. `minBodyHeight="page"` holds a whole page instead:
+
+```tsx
+<DataTable
+  minBodyHeight="page"
+  pagination={{ page, size, totalElements, onPageChange: setPage }} /* ... */
+/>
+```
+
+- It applies only with `pagination` and more than one page. A search with three results stays compact.
+- The height is `size` rows, so it follows the rows-per-page control. It is worked out from the
+  average of the rows on screen, not counting opened panels, so rows of mixed heights can still
+  move the pager by a few pixels.
+- A short last page, the first load and an error are all that tall.
+
 # DataTable loading
 
 `loading` means two things, depending on whether there is anything to keep.

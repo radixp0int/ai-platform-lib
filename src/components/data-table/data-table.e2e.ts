@@ -22,6 +22,21 @@ test.describe('DataTable', () => {
     await expect(firstCell).not.toHaveText(first)
   })
 
+  test('with minBodyHeight="page", the pager stays put on a short last page', async ({
+    story,
+    page,
+  }) => {
+    await story.open('components-datatable--steady-pages')
+    const pager = page.getByRole('navigation', { name: 'Pagination' })
+    const rows = page.getByRole('table', { name: 'Tenants' }).locator('tbody tr[data-open]')
+    await expect(rows).toHaveCount(10)
+    const full = (await pager.boundingBox())!.y
+    await pager.getByRole('button', { name: 'Page 2' }).click()
+    await expect(rows).toHaveCount(4)
+    // A pixel either way: rows are measured in whole pixels.
+    await expect.poll(async () => Math.abs((await pager.boundingBox())!.y - full)).toBeLessThan(1.5)
+  })
+
   test('the bulk bar counts what is selected and clears it', async ({ story, page }) => {
     const root = await story.open('components-datatable--selection')
     await expect(root.getByText('2 selected')).toBeVisible()

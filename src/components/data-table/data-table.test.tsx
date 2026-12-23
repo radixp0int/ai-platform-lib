@@ -580,3 +580,78 @@ describe('DataTable loading, driven by a query or a transition', () => {
     expect(screen.getByRole('table')).not.toHaveAttribute('aria-busy')
   })
 })
+
+describe('DataTable minBodyHeight="page"', () => {
+  // jsdom lays nothing out, so a row is taken as one line: `h-13` and its border.
+  // The DOM here rewrites `calc()` into a sum.
+  const rowsTall = (n: number) => `calc(${n}px + ${n * 3.25}rem)`
+  const table = (props: Partial<DataTableProps<ActionRow>>, totalElements = 25) =>
+    render(
+      <DataTable
+        {...actionProps}
+        minBodyHeight="page"
+        pagination={{ page: 3, size: 10, totalElements, onPageChange: () => {} }}
+        {...props}
+      />,
+    )
+
+  it('leaves room under a short page for the rows it is missing', () => {
+    table({})
+    expect(screen.getByRole('table').style.marginBottom).toBe(rowsTall(9))
+  })
+
+  it('counts the skeleton rows while loading', () => {
+    table({ rows: [], loading: true, skeletonRows: 4 })
+    expect(screen.getByRole('table').style.marginBottom).toBe(rowsTall(6))
+  })
+
+  it('gives an error the height of a page', () => {
+    table({ error: true })
+    const alert = screen.getByRole('alert')
+    expect(alert.style.minHeight).toBe('max(22rem, 10px + 32.5rem)')
+    expect(screen.getByRole('table').style.marginBottom).toBe('')
+  })
+
+  it('goes by the measured height of the data rows, and keeps it while loading', () => {
+    // jsdom has no `offsetHeight`, so give rows one: data rows 80px, an opened panel 500px.
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.hasAttribute('data-open') ? 80 : 500
+      },
+    })
+    try {
+      const props: DataTableProps<ActionRow> = {
+        ...actionProps,
+        minBodyHeight: 'page',
+        renderExpanded: () => 'Details',
+        expandedIds: ['a'],
+        pagination: { page: 3, size: 10, totalElements: 60, onPageChange: () => {} },
+      }
+      const { rerender } = render(<DataTable {...props} />)
+      const table = screen.getByRole('table')
+      expect(table.style.marginBottom).toBe('720px')
+
+      // A new page size changes how many rows are missing.
+      const larger = { ...props.pagination!, size: 25 }
+      rerender(<DataTable {...props} pagination={larger} />)
+      expect(table.style.marginBottom).toBe('1920px')
+
+      // Nothing on screen to measure: the last reading stands.
+      rerender(<DataTable {...props} rows={[]} loading skeletonRows={4} />)
+      expect(table.style.marginBottom).toBe('480px')
+    } finally {
+      delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight
+    }
+  })
+
+  it('adds nothing when there is only one page', () => {
+    table({}, 3)
+    expect(screen.getByRole('table').style.marginBottom).toBe('')
+  })
+
+  it('adds nothing without the value', () => {
+    table({ minBodyHeight: undefined })
+    expect(screen.getByRole('table').style.marginBottom).toBe('')
+  })
+})

@@ -11,7 +11,7 @@ import type { Sort } from '../paging'
 import { DataTable } from './data-table'
 import { sortRows as sortByType, toSortParam } from './sorting'
 import type { RowTone } from './row-tone'
-import type { Column, RowAction } from './types'
+import type { Column, DataTableProps, RowAction } from './types'
 
 const COLUMNS: Column<Tenant>[] = [
   {
@@ -483,29 +483,40 @@ export const Empty: Story = {
   },
 }
 
+function PagedTable({ startSize, ...args }: DataTableProps<Tenant> & { startSize: number }) {
+  const [page, setPage] = useState(1)
+  const [size, setSize] = useState(startSize)
+  return (
+    <DataTable
+      {...args}
+      rows={TENANTS.slice((page - 1) * size, page * size)}
+      pagination={{
+        page,
+        size,
+        totalElements: TENANTS.length,
+        onPageChange: setPage,
+        onSizeChange: (n) => {
+          setSize(n)
+          setPage(1)
+        },
+        sizeOptions: [5, 10, 25],
+      }}
+    />
+  )
+}
+
 /** Paged client-side with `pagination`: pages, rows per page, and the range it shows. */
 export const Paged: Story = {
-  render: function PagedStory(args) {
-    const [page, setPage] = useState(1)
-    const [size, setSize] = useState(5)
-    return (
-      <DataTable
-        {...args}
-        rows={TENANTS.slice((page - 1) * size, page * size)}
-        pagination={{
-          page,
-          size,
-          totalElements: TENANTS.length,
-          onPageChange: setPage,
-          onSizeChange: (n) => {
-            setSize(n)
-            setPage(1)
-          },
-          sizeOptions: [5, 10, 25],
-        }}
-      />
-    )
-  },
+  render: (args) => <PagedTable {...args} startSize={5} />,
+}
+
+/**
+ * `minBodyHeight="page"`: the second page holds four of ten rows and is as tall as the first, so
+ * Previous and Next stay under the pointer.
+ */
+export const SteadyPages: Story = {
+  args: { minBodyHeight: 'page' },
+  render: (args) => <PagedTable {...args} startSize={10} />,
 }
 
 /**

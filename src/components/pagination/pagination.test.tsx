@@ -92,6 +92,17 @@ describe('Pagination', () => {
     expect(onSizeChange).toHaveBeenCalledExactlyOnceWith(50)
   })
 
+  it('offers up to 50 rows a page unless the host says otherwise', async () => {
+    setup({ onSizeChange: vi.fn() })
+    await userEvent.click(screen.getByRole('combobox', { name: 'Rows' }))
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['10', '25', '50'])
+  })
+
+  it('lists a size that is in use but not offered, so the control is not blank', () => {
+    setup({ size: 100, totalPages: 13, onSizeChange: vi.fn() })
+    expect(screen.getByRole('combobox', { name: 'Rows' })).toHaveTextContent('100')
+  })
+
   it('uses the host labels', () => {
     setup({
       labels: { previous: 'Zurück', next: 'Weiter', page: (p) => `Seite ${p}` },

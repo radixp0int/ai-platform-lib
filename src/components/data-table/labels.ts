@@ -21,6 +21,8 @@ export const DEFAULT_TABLE_LABELS: DataTableLabels = {
 
 /** About seven rows: the rows area never gets shorter than this. */
 export const MIN_BODY_HEIGHT = '22rem'
+/** A row of one line, `h-13`, and the border under it. */
+export const ROW_HEIGHT = '3.25rem + 1px'
 /** The header row, `h-11`. */
 export const HEADER_HEIGHT = '2.75rem'
 
