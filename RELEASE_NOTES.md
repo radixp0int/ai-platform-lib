@@ -88,6 +88,35 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## v1.35.0 — Charts for large data · 2026-12-23
+
+[PR #133](https://github.com/radixp0int/ai-platform-lib/pull/133). Two charts for large data sets, and fixes from testing every chart with
+awkward and large data.
+
+- **`Histogram`** is new: bin counts, with marks such as the median and the 95th
+  percentile. Any number of bins draws as one path. See **Components/Histogram**.
+- **`LineChart`** can zoom. `band` shades from the first line up to a second set
+  of values, such as a median to its 95th percentile. `brush` adds a strip of the
+  whole span with a window to drag, resize or move with the keys; your code gives
+  the chart the points for that window. `titles` heads the read-out. See
+  **Components/Line chart**, Zoomable.
+- **Missing values.** A line breaks at one and carries on. A column chart no
+  longer goes blank.
+- **Small and shrinking data.** A one-point line and a one-column overlay are
+  drawn. Data that shrinks under an open tooltip, a chart fence typed
+  `constructor` and axis values near 1e-101 no longer crash.
+- **Misleading results.** `BarList` draws an empty bar, not a full one, for NaN or
+  a negative value. An all-zero `Heatmap` is faintest, not darkest. Chart fence
+  axes write a tick in full when the short form would round it. A pie has one
+  "Other". An `ArticlePreview` date shows the day it names in any time zone.
+- **Large data.** Wide heatmaps, dense scatter plots, split bars with hundreds of
+  parts and long runs of columns stay readable.
+- **Long names and large values.** Tooltips wrap, axis labels stay inside the
+  chart, and bar list values and donut totals fit.
+
+There is still no cap on size: 20,000 rows make a very tall page, and a
+20,000-point scatter is slow to hover.
+
 ## v1.34.1 — A steady pager · 2026-12-23
 
 [PR #131](https://github.com/radixp0int/ai-platform-lib/pull/131). A short last page no longer has to shrink the table and move the pager.

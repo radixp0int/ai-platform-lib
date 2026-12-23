@@ -123,7 +123,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.33.4`       | before v1.33.5   | from **v1.33.4 to v1.33.5**         |
 | `package.json` says `1.33.5`       | before v1.34.0   | from **v1.33.5 to v1.34.0**         |
 | `package.json` says `1.34.0`       | before v1.34.1   | from **v1.34.0 to v1.34.1**         |
-| `package.json` says `1.34.1`       | v1.34.1 or later | **Since v1.34.1**                   |
+| `package.json` says `1.34.1`       | before v1.35.0   | from **v1.34.1 to v1.35.0**         |
+| `package.json` says `1.35.0`       | v1.35.0 or later | **Since v1.35.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1315,12 +1316,35 @@ No export or prop was removed or renamed.
 
 A copy takes `components/data-table`, `components/data-grid` and `components/pagination`.
 
-## Since v1.34.1
+## v1.34.1 to v1.35.0
+
+No export or prop was removed or renamed.
+
+- **`more`** is a new label on `PieChart` and `ChartBlock`. Code that builds a
+  whole `PieChartLabels` or `ChartBlockLabels` needs to add it.
+- **Tooltips** on charts wrap at 18rem, or at the chart's width.
+- **`LineChart`** too narrow for a label at each end writes only the last one.
+- **`ColumnChart`** draws a value above zero at least 1px tall.
+- **`PieChart`** may write a large donut total short (`1.2B`) and moves a long
+  custom-formatted one to the foot of the key. An "Other" tooltip names five parts
+  and counts the rest.
+- **`SplitBar`** with more than 40 parts has no gaps.
+- **`ScatterChart`** past 300 points draws its dots without rings.
+- **Screenshot tests** and tests that read a chart's tick text may need updating.
+
+A copy takes `components/chart-kit`, `hooks/useChartTooltip.ts`, `lib/numbers.ts`
+and the chart folders it uses; `components/column-chart` needs
+`components/line-chart` too. `formatCompact` in `lib/numbers.ts` is gone (use
+`formatShort`, or `tickFormatter` for an axis), so take that file together with
+every chart that imports it. The date fix is in `components/article-preview`.
+`Histogram` is new, in `components/histogram`.
+
+## Since v1.35.0
 
 Nothing to change yet.
 
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.34.1**. At a release, give that section the
+code does, add it under **Since v1.35.0**. At a release, give that section the
 version it led to and start a new one.
