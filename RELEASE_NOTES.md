@@ -1,13 +1,5 @@
 # Release notes
 
-## Unreleased
-
-CSS names now follow one set of rules: `--type-*` for sizes, `xs` and `sm` for
-steps, `warning` for amber, and `ui-` on our own classes. Old names work for one
-more release; the table is in [UPGRADING.md](UPGRADING.md), under
-**Since v1.35.1**. `font-sans` now
-follows a theme's typeface. Nothing else looks different.
-
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the
@@ -95,6 +87,24 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
+
+## v1.36.0 — One set of CSS names · 2026-12-24
+
+[PR #137](https://github.com/radixp0int/ai-platform-lib/pull/137). CSS names that disagreed with each other now follow one set of
+rules. Nothing is meant to look different.
+
+- **Sizes.** `text-ui-xs` and `text-ui-sm` replace `text-ui-compact` and
+  `text-ui-small`, and size variables are `--type-*`. `--font-*` now names a
+  typeface only. See **Brand/Typography**.
+- **One word per meaning.** The amber colours are `warning`, not `caution`, and
+  the colours set on a brand band are `band-*`. See **Brand/Colour**.
+- **Our own classes** are `ui-name`, `ui-name__part` and `ui-name--variant`,
+  such as `ui-glass` and `ui-turn-rail--accent`. The rules are on
+  **Brand/Overview**.
+- **`font-sans` follows a theme's typeface.** It was fixed to Nunito Sans.
+
+The old names work for this release, with limits: see **v1.35.1 to v1.36.0** in
+[UPGRADING.md](UPGRADING.md).
 
 ## v1.35.1 — Long data and huge figures · 2026-12-23
 
