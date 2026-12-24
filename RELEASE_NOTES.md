@@ -23,6 +23,12 @@ what it says it is and its main props, generated from the doc comments with
 `npm run llms`. The hooks, helpers and constants that had no doc comment have one.
 No behaviour changed.
 
+### Internal exports are gone
+
+The 82 exports deprecated in v1.37.0, which only the library's own parts used,
+have left the package. The names are in [UPGRADING.md](UPGRADING.md), under
+**v1.36.0 to v1.37.0**.
+
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the

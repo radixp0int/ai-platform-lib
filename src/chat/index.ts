@@ -1,6 +1,9 @@
 // ai-platform-lib/chat — the chat area: engine, chat components and the
 // embeddable widget. The generic tiers it builds on are the package root,
 // imported from there rather than re-exported here.
+//
+// A module listed name by name also shares things with the library's own
+// parts, which apps do not get: add a new public export to its list here.
 
 // Engine and the streaming contract
 export * from './engine/chatEngine'
@@ -17,7 +20,8 @@ export * from './engine/featureGate'
 // Context and shared types
 export * from './engine/branding'
 export * from './engine/citations'
-export * from './engine/conversation-map'
+export { mapTurns } from './engine/conversation-map'
+export type { AnswerKind, MapShape, MapTurn } from './engine/conversation-map'
 export * from './engine/highlights'
 export * from './engine/types'
 
@@ -28,10 +32,30 @@ export * from './components/chat-menu'
 export * from './components/chat-message'
 export * from './components/chat-widget'
 export * from './components/citation-chip'
-export * from './components/composer'
+export { Composer, useGhostPrompt } from './components/composer'
+export type {
+  ComposerLabels,
+  ComposerProps,
+  GhostPrompt,
+  UseGhostPromptOptions,
+} from './components/composer'
 export * from './components/conversation'
 export * from './components/conversation-export'
-export * from './components/conversation-map'
+export {
+  CornerMap,
+  DEFAULT_MAP_LABELS,
+  MiniPage,
+  OutlineDock,
+  OutlineHandle,
+  useConversationMap,
+} from './components/conversation-map'
+export type {
+  ConversationMapLabels,
+  CornerMapProps,
+  MapGeometry,
+  MapViewProps,
+  OutlineDockProps,
+} from './components/conversation-map'
 export * from './components/conversation-panel'
 export * from './components/conversation-preview'
 export * from './components/followup-chips'
@@ -53,20 +77,3 @@ export * from './components/thinking-block'
 export * from './components/thread-header'
 export * from './components/tool-call-chip'
 export * from './components/turn-trace'
-
-// Retiring. The library's own parts share these, and an app has no use for them.
-// They work for one more release, then leave the package.
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  GHOST_TIMING,
-} from './components/composer'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  MAP_MIN_SCREENS,
-} from './components/conversation-map'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  answerKind,
-  /** @deprecated Internal to the library. Goes after one release. */
-  shapesOf,
-} from './engine/conversation-map'

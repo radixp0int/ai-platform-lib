@@ -1515,6 +1515,13 @@ selector on the old word keeps matching until you change the value.
 - **`SearchField` `size`** is the field's height (`sm`, `md`, `lg`). It no
   longer passes the input's own numeric `size` attribute.
 
+### Removed exports
+
+The 82 exports deprecated in v1.37.0 are gone. An import of one now fails to
+build. They are listed under **v1.36.0 to v1.37.0**, above. They were the
+library's own measuring parts, class strings and helpers, so there are no new
+names for them: a copy that used one keeps its own.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
