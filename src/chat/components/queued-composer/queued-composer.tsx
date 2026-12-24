@@ -10,6 +10,8 @@ import type { QueuedComposerProps } from './types'
  * draft shows as the dock's ghost row, Up on an empty box reaches into the
  * queue, and Cmd/Ctrl+Enter sends now. It draws no element of its own, so the
  * surface around it sets the width and spacing.
+ *
+ * With `useChat`, spread `chat.conversationProps`.
  */
 export function QueuedComposer(props: QueuedComposerProps) {
   const {

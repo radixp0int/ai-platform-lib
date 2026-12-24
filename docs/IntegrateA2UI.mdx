@@ -83,8 +83,9 @@ callback runs during React rendering and receives the current assistant message
 only when it has references. Keep keys stable so a Markdown delta or another
 surface arriving in the same reply preserves the first surface's local input.
 
-- **Page chat**. Give the responder to `useChat`, then pass its messages and
-  `renderAssistantSurface` to your existing `Conversation`. A host-owned
+- **Page chat**. Give the responder to `useChat`, then spread
+  `chat.conversationProps` onto your existing `Conversation` and add
+  `renderAssistantSurface`. A host-owned
   transcript can pass the same callback directly to each `ChatMessage`.
 - **Widget**. Pass the responder and callback in the first argument to
   `mountWidget({ ...widgetContent, responder, renderAssistantSurface }, { cssText })`.

@@ -168,9 +168,10 @@ host's dialog already has.
 chat sets it from what was sent, and the thumb opens pressed. The thumb shows a
 press at once, and follows `Message.vote` whenever it changes, so a host that
 cancels its dialog sets `vote: null` on the message to lift the thumb. A record
-that never changes leaves the thumb to the reader. Wire
-`onVoteChange={chat.setVote}` to retain changes in `useChat.messages`, and
-persist the verdict through `onFeedback`. Restore it as `Message.vote` when
+that never changes leaves the thumb to the reader. To retain changes in
+`useChat.messages`, pass `onVoteChange={chat.setVote}`, which
+`chat.conversationProps` already includes, and persist the verdict through
+`onFeedback`. Restore it as `Message.vote` when
 loading a saved transcript; `useChat` does not persist votes automatically.
 
 **Regenerate** is drawn only when `onRegenerate` is passed to `ChatMessage` or
@@ -184,8 +185,8 @@ waits while `busy`.
 ## Editing a queued message
 
 `onEditQueued` saves the text. `onEditingQueued` tells the engine which editor
-is open. Wire both on `Conversation` or `QueuedComposer` with the callbacks
-from `useChat`.
+is open. `chat.conversationProps` includes both. A chat wired by hand passes
+them to `Conversation` or `QueuedComposer` from `useChat`:
 
 ```tsx
 const queueEdits = {
