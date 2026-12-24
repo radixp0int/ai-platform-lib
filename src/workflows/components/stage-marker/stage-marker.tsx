@@ -4,6 +4,7 @@ import type { StageMarkerProps } from './types'
 // table's blueprint and the left panel, so the three can't drift.
 import { CheckIcon } from '../../../primitives/icons'
 
+/** The mark for a stage's state. */
 export function StageMarker({ status, size = 18 }: StageMarkerProps) {
   if (status === 'done') {
     return (

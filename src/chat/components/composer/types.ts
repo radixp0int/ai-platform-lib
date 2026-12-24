@@ -19,11 +19,14 @@ export type ComposerLabels = {
 }
 
 export type ComposerProps = {
+  /** `true` at the foot of a thread; `false` standing alone before the first message. */
   docked: boolean
+  /** Holds sending; a draft can still be typed. */
   disabled?: boolean
   /** A response is streaming: the send button becomes a stop button. With
    *  `queueing` on, Enter follows the configured action and Cmd/Ctrl+Enter stops and sends. */
   streaming?: boolean
+  /** Stops the running answer. */
   onStop?: () => void
   /** Send or queue a message. Without `onSendNow`, the legacy `steer` flag
    *  requests Stop and send. */

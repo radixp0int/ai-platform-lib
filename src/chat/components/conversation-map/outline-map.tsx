@@ -114,7 +114,9 @@ export function OutlineHandle({
   label,
   className = '',
 }: {
+  /** Brings the outline back. */
   onClick: () => void
+  /** Accessible name of the handle. */
   label: string
   className?: string
 }) {

@@ -15,6 +15,7 @@ import { ViewportPortal } from '@xyflow/react'
 import { EyeIcon } from '../../../primitives/icons'
 import { StageMarker } from '../index'
 
+/** The stage columns behind the canvas's steps. Render it inside a React Flow. */
 export function StageLanes({
   stages,
   lanes,

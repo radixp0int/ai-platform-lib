@@ -2,11 +2,13 @@ import { Toaster as SonnerToaster, type ToasterProps as SonnerToasterProps } fro
 
 /** A notification region for `toast` calls. Mount once inside the themed app. */
 export type ToasterProps = SonnerToasterProps & {
+  /** Padding and text size of the notifications. Defaults to `normal`. */
   density?: 'normal' | 'compact'
   /** Place the icon at the top of the content or center it vertically. */
   iconAlign?: 'start' | 'center'
 }
 
+/** The region `toast` calls appear in. Mount it once, inside the themed app. */
 export function Toaster({
   density = 'normal',
   iconAlign = 'start',

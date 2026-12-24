@@ -19,6 +19,8 @@ const GAP = 8
 /** Keep-clear margin at the viewport edges. */
 const EDGE = 8
 
+/** A card that opens beside an element on hover or focus. Pair it with the `useHoverCard` hook,
+ * which supplies the open state and pointer handlers. */
 export function HoverCard({
   anchor,
   open,

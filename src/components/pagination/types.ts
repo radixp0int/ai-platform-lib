@@ -15,14 +15,19 @@ export type PaginationProps = Omit<HTMLAttributes<HTMLElement>, 'onChange'> &
   PageWindowOptions & {
     /** 1-based, as everywhere in the paging model. */
     page: number
+    /** Rows per page. */
     size: number
+    /** Rows across all pages. */
     totalElements: number
+    /** Number of pages. */
     totalPages: number
     /** 1-based index of the first row on this page. Derived when absent. */
     offset?: number
     /** Rows on this page. Derived when absent. */
     elements?: number
+    /** The choices in the rows-per-page control. */
     sizeOptions?: number[]
+    /** Called with the 1-based page to show. */
     onPageChange: (page: number) => void
     /** Omit to hide the rows-per-page control entirely. */
     onSizeChange?: (size: number) => void
@@ -30,5 +35,6 @@ export type PaginationProps = Omit<HTMLAttributes<HTMLElement>, 'onChange'> &
     compact?: boolean
     /** Dims the controls without unmounting them, while a page is in flight. */
     busy?: boolean
+    /** Wording. Any left out keeps the library's. */
     labels?: Partial<PaginationLabels>
   }

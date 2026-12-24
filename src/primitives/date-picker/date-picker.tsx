@@ -8,6 +8,8 @@ import type { DateRange, IsoDate } from '../date-field'
 import type { DatePickerProps } from './types'
 import { formatDate, parseDate } from './date-value'
 
+/** A calendar on its own surface, for one date or a range. Use `DateField` when people should also
+ * be able to type. */
 export function DatePicker(props: DatePickerProps) {
   const {
     label,

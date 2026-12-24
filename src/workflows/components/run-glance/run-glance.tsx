@@ -82,6 +82,7 @@ const Sep = ({ children }: { children: ReactNode }) => (
 
 const caps = 'text-label-sm font-extrabold tracking-[0.07em] text-ink-soft uppercase'
 
+/** A live run at a glance, for an opened row of a runs list. */
 export function RunGlance({
   stages,
   steps,

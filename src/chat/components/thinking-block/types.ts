@@ -21,8 +21,11 @@ export type ThinkingBlockLabels = {
 }
 
 export type ThinkingBlockProps = {
+  /** The reasoning, as far as it has arrived. */
   text: string
+  /** Still reasoning: the label shimmers. */
   active: boolean
+  /** How long it took, once done. */
   durationSec?: number
   /** The words on the toggle; see `ThinkingBlockLabels`. Left out, the library wording. */
   labels?: ThinkingBlockLabels

@@ -51,5 +51,6 @@ export type HistogramProps = {
   height?: ChartHeight
   /** Shown in the plot's place when there is nothing counted. Default `No data to show`. */
   empty?: ReactNode
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<HistogramLabels>
 }

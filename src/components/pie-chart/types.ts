@@ -37,6 +37,7 @@ export type PieChartProps = {
    * 136 drawn compact.
    */
   size?: ChartHeight
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<PieChartLabels>
   /** Shown in the pie's place when no slice is above zero. Default `No data to show`. */
   empty?: ReactNode

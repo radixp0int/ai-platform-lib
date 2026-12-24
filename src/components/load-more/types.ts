@@ -43,6 +43,7 @@ export type LoadMoreProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   lead?: number
   /** Draw the `end` label when nothing is left. Defaults to true. */
   showEnd?: boolean
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<LoadMoreLabels>
 }
 

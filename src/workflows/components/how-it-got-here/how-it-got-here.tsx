@@ -9,6 +9,7 @@ import type { HowItGotHereProps } from './types'
 // the page lays them out in two.
 import { SectionLabel } from '../../../primitives/section-label'
 
+/** The steps a run took to reach the decision it waits on, each with its time. */
 export function HowItGotHere({ trace }: HowItGotHereProps) {
   return (
     <div className="flex flex-col gap-2.5">

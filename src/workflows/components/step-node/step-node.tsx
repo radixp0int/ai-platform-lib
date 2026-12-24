@@ -189,4 +189,5 @@ function StepNodeView({ data, selected }: StepNodeProps) {
   )
 }
 
+/** The canvas node for one step, drawn in less detail as the canvas zooms out. */
 export const StepNode = memo(StepNodeView)

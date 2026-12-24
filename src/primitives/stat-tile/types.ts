@@ -18,7 +18,9 @@ export type StatTileChange = {
 }
 
 export type StatTileProps = {
+  /** The figure itself. */
   value: ReactNode
+  /** What the figure measures. */
   label: ReactNode
   /** Set after the value, smaller and in soft ink: "%", "s", "of 500". */
   unit?: ReactNode
@@ -39,6 +41,8 @@ export type StatTileProps = {
    */
   size?: 'large' | 'small'
   className?: string
+  /** Classes on the figure. */
   valueClassName?: string
+  /** Classes on the label. */
   labelClassName?: string
 }

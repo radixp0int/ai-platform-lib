@@ -1,4 +1,5 @@
 import type { DescriptionListProps } from './types'
+/** Pairs of term and value, as a `dl`. */
 export function DescriptionList({
   rows,
   className = '',

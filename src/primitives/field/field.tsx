@@ -164,6 +164,7 @@ function useNoteId(part: 'description' | 'error', own: string | undefined) {
   return id
 }
 
+/** The label of a `Field` composed by hand. It points at the field's control by itself. */
 export function FieldLabel({ className = '', htmlFor, ...rest }: FieldLabelProps) {
   const field = useContext(FieldContext)
   return (
@@ -180,6 +181,7 @@ export function FieldLabel({ className = '', htmlFor, ...rest }: FieldLabelProps
   )
 }
 
+/** Help under a control, read with it. */
 export function FieldDescription({ className = '', id, ...rest }: FieldDescriptionProps) {
   return (
     <p
@@ -190,6 +192,7 @@ export function FieldDescription({ className = '', id, ...rest }: FieldDescripti
   )
 }
 
+/** What is wrong with a control, announced when it appears. */
 export function FieldError({ className = '', id, ...rest }: FieldErrorProps) {
   return (
     <p
@@ -202,10 +205,12 @@ export function FieldError({ className = '', id, ...rest }: FieldErrorProps) {
   )
 }
 
+/** A column of fields with the spacing of a form. */
 export function FieldGroup({ className = '', ...rest }: FieldGroupProps) {
   return <div className={join('flex min-w-0 flex-col gap-5', className)} {...rest} />
 }
 
+/** A native `fieldset` for controls that answer one question; disabling it disables them all. */
 export function FieldSet({ className = '', ...rest }: FieldSetProps) {
   return (
     <fieldset
@@ -219,6 +224,7 @@ export function FieldSet({ className = '', ...rest }: FieldSetProps) {
   )
 }
 
+/** The name of a `FieldSet`. */
 export function FieldLegend({ className = '', ...rest }: FieldLegendProps) {
   return (
     <legend

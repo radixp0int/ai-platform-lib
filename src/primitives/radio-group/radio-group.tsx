@@ -9,6 +9,8 @@ type RadioContextValue = Pick<
 
 const RadioContext = createContext<RadioContextValue | null>(null)
 
+/** A set of radio buttons where one is chosen. Holds `RadioGroupItem`s and moves between them with
+ * the arrow keys. */
 export function RadioGroup({
   name,
   value,
@@ -41,6 +43,7 @@ export function RadioGroup({
   )
 }
 
+/** One radio button of a `RadioGroup`. */
 export function RadioGroupItem({
   value,
   disabled = false,

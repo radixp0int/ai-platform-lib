@@ -43,6 +43,8 @@ const LABELS: ChatMessageLabels = {
   ),
 }
 
+/** One turn of a transcript: the reader's bubble, or the assistant's answer with its reasoning,
+ * tool calls, sources and actions. `Conversation` draws these for you. */
 export function ChatMessage({
   message,
   renderAssistantSurface,

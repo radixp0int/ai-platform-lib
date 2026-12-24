@@ -193,6 +193,8 @@ function PulsingDots({
   )
 }
 
+/** The animated lattice of dots on a navy surface. Draw it as the first child of a `relative
+ * isolate` surface; it paints behind the rest. */
 export function GlassDots({ reveal = 'corner', ...props }: GlassDotsProps) {
   return reveal === 'waves' ? (
     <WaveDots className={props.className} />

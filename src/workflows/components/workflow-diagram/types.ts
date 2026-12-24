@@ -8,7 +8,9 @@ export type WorkflowDiagramProps = {
   stages: WorkflowStageSpec[]
   /** The picture's accessible name: "How every run is built: 5 stages and 12 steps". */
   label: string
+  /** The step shown as selected. */
   selectedId?: string
+  /** Called with the picked step's id. */
   onSelect: (stepId: string) => void
   /** Draws the live run over the shape. Leave it out for the definition alone. */
   progress?: DiagramProgress

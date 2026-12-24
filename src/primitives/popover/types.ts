@@ -5,6 +5,7 @@ export type PopoverAlign = 'start' | 'end' | 'side' | 'above' | 'above-end'
 export type PopoverProps = {
   /** The control the panel hangs from. Nothing renders until it is mounted. */
   anchor: HTMLElement | null
+  /** Whether the popover is showing, controlled. */
   open: boolean
   /**
    * Asked for on Escape, on a press outside both the panel and the anchor, and

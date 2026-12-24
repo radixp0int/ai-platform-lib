@@ -21,6 +21,7 @@ import { StepBadges } from '../step-badges'
 import { StepDetails } from '../step-details'
 import { StepInputsOutputs } from '../step-inputs-outputs'
 
+/** A side panel for the selected step, with the decision if it waits on a person. */
 export function StepInspector({
   step,
   status,

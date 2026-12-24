@@ -9,6 +9,7 @@ const KIND = {
   tool: { word: 'Tool', tag: 'bg-ink-soft/12 text-ink', bar: 'bg-ink-soft' },
 }
 
+/** A step's model and tool calls on a timeline. */
 export function TraceSequence({ calls, duration, className = '' }: TraceSequenceProps) {
   return (
     <ol className={`m-0 flex list-none flex-col p-0 ${className}`}>

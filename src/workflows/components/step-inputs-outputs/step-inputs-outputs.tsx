@@ -44,6 +44,7 @@ function IoList({ label, cells }: { label: string; cells: IoCell[] }) {
   )
 }
 
+/** What a step took and what it produced. Nothing is drawn when both are empty. */
 export function StepInputsOutputs({ io }: StepInputsOutputsProps) {
   if (io.inputs.length === 0 && io.outputs.length === 0) return null
   return (

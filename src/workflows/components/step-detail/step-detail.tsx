@@ -23,6 +23,7 @@ import { StepBadges } from '../step-badges'
 import { StepDetails } from '../step-details'
 import { StepInputsOutputs } from '../step-inputs-outputs'
 
+/** One step as a full page, with its decision beside the evidence. */
 export function StepDetail({
   step,
   status,

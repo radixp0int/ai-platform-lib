@@ -59,6 +59,8 @@ const TONES = {
   },
 }
 
+/** A search box with a menu of grouped destinations under it. The host does the matching; this
+ * draws the results and reports the choice. */
 export function Omnibox({
   label,
   value,

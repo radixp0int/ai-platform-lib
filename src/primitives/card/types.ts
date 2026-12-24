@@ -41,7 +41,9 @@ export type CardProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'draggable' 
     href?: string
     /** Omit or leave empty to hide the ellipsis. */
     actions?: readonly CardAction[]
+    /** Accessible name of the ellipsis button. Defaults to "More card actions". */
     actionsLabel?: string
+    /** Accessible name of the list it opens. Defaults to "Card actions". */
     actionsMenuLabel?: string
     /**
      * A file name, which puts a button in the header that saves the card as a
@@ -63,12 +65,19 @@ export type CardProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'draggable' 
     downloadDisabled?: boolean
   } & (
     | {
+        /** Static, the default: none of the movement props apply. */
         draggable?: false
+        /** Only on a `draggable` card. */
         onMove?: never
+        /** Only on a `draggable` card. */
         keyboardMoveStep?: never
+        /** Only on a `draggable` card. */
         dragLabel?: never
+        /** Only on a `draggable` card. */
         dragDescription?: never
+        /** Only on a `draggable` card. */
         onMoveStart?: never
+        /** Only on a `draggable` card. */
         onMoveEnd?: never
       }
     | {

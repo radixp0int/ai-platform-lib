@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 export type PageSectionProps = {
   /** The section's id, for links that scroll to it. */
   id: string
+  /** The section's heading. */
   title: string
   /** A line under the title. */
   description?: ReactNode

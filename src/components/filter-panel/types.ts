@@ -103,11 +103,15 @@ export type FilterPanelLabels = {
 }
 
 export type FilterPanelProps = {
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<FilterPanelLabels>
+  /** The filters, in order: each says what control to draw and holds its value. */
   fields: FilterField[]
+  /** Heading of the panel. Defaults to "Refine". */
   title?: string
   /** Count shown beside the title. Omit to hide it. */
   activeCount?: number
+  /** Given, a reset button shows and calls this. */
   onReset?: () => void
 
   /**
@@ -118,6 +122,7 @@ export type FilterPanelProps = {
    * to one is missing from the other.
    */
   pinned?: boolean
+  /** Called when the panel is docked or set floating. */
   onPinnedChange?: (pinned: boolean) => void
   /** Only meaningful while floating. */
   onClose?: () => void
@@ -129,6 +134,7 @@ export type FilterPanelProps = {
    * first row that has a range, else the first.
    */
   expandedDate?: string
+  /** Called when another date row is opened. */
   onExpandedDateChange?: (id: string) => void
   /**
    * A strip along the bottom edge, set off by a rule: a link to another way of

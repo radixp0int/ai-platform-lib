@@ -2,8 +2,11 @@ import type { ListPaging } from '../../../components/load-more'
 import type { RecentChat } from '../../engine/types'
 
 export type RecentChatsPanelProps = {
+  /** Past chats, newest first. */
   chats: RecentChat[]
+  /** The chat that is open. */
   activeId: string
+  /** Called with the picked chat's id. */
   onSelect: (id: string) => void
   /**
    * Loading and load-more, in one prop: pass what `useInfinitePages` returns

@@ -3,6 +3,8 @@
 // One copy: it was duplicated verbatim in four files, so a change to the app's
 // backdrop meant remembering all four. Needs a positioned ancestor — every page
 // here is already `relative`.
+/** The soft colour wash behind a full page. Draws behind its siblings and needs a positioned
+ * ancestor. */
 export function AmbientGlow() {
   return (
     <div

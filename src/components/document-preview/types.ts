@@ -25,17 +25,23 @@ export type DocumentPreviewLabels = {
 }
 
 export type DocumentPreviewProps = {
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<DocumentPreviewLabels>
+  /** Replaces the built-in loading state. */
   renderLoading?: () => ReactNode
+  /** The file: where it is, or its bytes. */
   src: DocumentSource
+  /** Which renderer to use for it. */
   kind: DocumentKind
   /** 1 fits the container's width. The host owns the controls that change it. */
   zoom?: number
   /** Names the scroll region for assistive tech — usually the document's title. */
   title?: string
+  /** Called once the file is read, with what is known about it. */
   onLoad?: (info: DocumentLoadInfo) => void
   /** The page or slide at the middle of the view, 1-based. PDFs and decks. */
   onPageChange?: (page: number) => void
+  /** Called when the file cannot be read or drawn. */
   onError?: (error: unknown) => void
   /** Replaces the built-in failure message. `retry` loads the file again. */
   renderError?: (failure: { error: unknown; retry: () => void }) => ReactNode

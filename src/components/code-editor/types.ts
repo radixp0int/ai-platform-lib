@@ -31,8 +31,11 @@ export type CodeEditorHandle = {
 }
 
 export type CodeEditorProps = {
+  /** Wording of the toolbar, search and messages. Any left out keeps the library's. */
   labels?: Partial<EditorLabels>
+  /** The find button and search bar. Defaults to `true`. */
   showFind?: boolean
+  /** The editor's options control. Defaults to `true`. */
   showOptions?: boolean
   /** Controlled text, matching Monaco's editor contract. */
   value?: string
@@ -48,6 +51,7 @@ export type CodeEditorProps = {
   label: string
   /** Prevents focus and editing while preserving the rendered code. */
   disabled?: boolean
+  /** Text can be focused and selected but not edited. */
   readOnly?: boolean
   /**
    * `true` (the default) runs the built-in check for the language: JSON.parse

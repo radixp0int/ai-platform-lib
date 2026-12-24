@@ -11,6 +11,7 @@ export type CopyChoice = {
 }
 
 export type CopyMenuButtonProps = Omit<IconButtonProps, 'children' | 'onClick' | 'ref'> & {
+  /** The things that can be copied, one menu item each. */
   choices: CopyChoice[]
   /** Accessible name of the button and its menu. Defaults to "Copy". */
   label?: string
@@ -18,6 +19,7 @@ export type CopyMenuButtonProps = Omit<IconButtonProps, 'children' | 'onClick' |
   copiedLabel?: string
   /** How long the confirmation holds, in ms. */
   holdMs?: number
+  /** Width and height of the glyph in pixels. Defaults to 15. */
   iconSize?: number
   /** Where the menu sits against the button. Defaults to `start`, below it. */
   menuAlign?: PopoverAlign

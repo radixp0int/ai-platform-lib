@@ -6,6 +6,7 @@ export type DecisionFormProps = {
   decisions: Decision[]
   /** A decision is in flight — the server hasn't answered yet. */
   busy: boolean
+  /** Called with the picked decision and the note, if any. */
   onDecide: (decision: Decision, note?: string) => void
   /**
    * Answers that need a note: pressing one with the note empty says so instead

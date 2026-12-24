@@ -46,6 +46,7 @@ const BAR_DEFINITION: Record<'done' | 'queued', string> = {
   queued: 'border border-dashed border-ink-soft/70 bg-panel-solid',
 }
 
+/** A run's shape in miniature, a bar per step, for a list of runs. Uses no React Flow. */
 export function FlowBlueprint({
   stages,
   edges,

@@ -17,8 +17,11 @@ import {
 export type ConversationExportProps = ConversationTranscript & {
   /** Effective allowlist after applying tenant policy and viewer preferences. */
   formats: readonly ConversationExportFormat[]
+  /** Replaces the labels and hints of the formats. */
   wording?: ConversationExportWording
+  /** `inverse` for a dark brand band. */
   variant?: 'secondary' | 'inverse'
+  /** An answer is running: export waits for it. */
   busy?: boolean
 }
 

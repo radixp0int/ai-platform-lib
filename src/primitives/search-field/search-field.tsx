@@ -1,5 +1,6 @@
 import { SearchIcon } from '../icons'
 import type { SearchFieldProps } from './types'
+/** A tinted text box with a search glyph, its label read to screen readers only. */
 export function SearchField({
   label,
   fieldSize = 'lg',

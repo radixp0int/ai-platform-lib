@@ -7,6 +7,7 @@ export type TextInputSize = 'sm' | 'md' | 'lg'
 // dropped before ours is declared — otherwise the two intersect into
 // `string & ReactNode` and no element is assignable to it.
 type TextInputBaseProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix'> & {
+  /** Height of the field. Defaults to `md`. */
   size?: TextInputSize
   /** Inset keeps the focus indicator inside clipped/scrolling containers. */
   focusRing?: 'outer' | 'inset'
@@ -34,11 +35,15 @@ type TextInputBaseProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | '
  */
 type TextInputValidationProps =
   | {
+      /** Only `valid` is drawn here. For an error, give `Field` an `error`. */
       validationState?: undefined
+      /** Only with `validationState`. */
       validationMessage?: never
+      /** Only with `validationState`. */
       validationIcon?: never
     }
   | {
+      /** Draws the field as checked and valid. */
       validationState: 'valid'
       /** Announced when validity changes and included in the input description. */
       validationMessage: string
@@ -48,7 +53,18 @@ type TextInputValidationProps =
 
 /** A clear button must always have a caller-provided accessible name. */
 type TextInputClearProps =
-  { onClear?: undefined; clearLabel?: never } | { onClear: () => void; clearLabel: string }
+  | {
+      /** Given, a clear button shows and calls this. Needs `clearLabel`. */
+      onClear?: undefined
+      /** Accessible name of the clear button. */
+      clearLabel?: never
+    }
+  | {
+      /** Given, a clear button shows and calls this. Needs `clearLabel`. */
+      onClear: () => void
+      /** Accessible name of the clear button. */
+      clearLabel: string
+    }
 
 export type TextInputProps = TextInputBaseProps &
   TextInputClearProps &

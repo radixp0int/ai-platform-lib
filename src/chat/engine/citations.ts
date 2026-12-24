@@ -20,6 +20,7 @@ export type CiteHandler = (sources: Source[], id: number, highlights?: Highlight
 
 const CitationsContext = createContext<CiteHandler>(() => {})
 
+/** Sets what happens when a citation chip under it is pressed. */
 export const CitationsProvider = CitationsContext.Provider
 
 export function useCite(): CiteHandler {

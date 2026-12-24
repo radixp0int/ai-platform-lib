@@ -18,6 +18,7 @@ export function ReviewSections({
 }
 
 type ReviewSectionProps = {
+  /** Heading of the section: usually the step's name. */
   title: ReactNode
   /** Name for the Edit button, which names the section: "Edit connection". */
   editLabel: string
@@ -32,6 +33,7 @@ type ReviewSectionProps = {
   | {
       /** Anything else, such as a list of items or a preview of what was entered. */
       children: ReactNode
+      /** Not with `children`. */
       rows?: never
     }
 )

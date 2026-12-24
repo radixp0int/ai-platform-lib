@@ -7,7 +7,9 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 export type AdaptiveButtonCollapse = 'sm' | 'md' | 'lg'
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** How much weight the button carries. Defaults to `secondary`. */
   variant?: ButtonVariant
+  /** Height and text size. Defaults to `md`. */
   size?: ButtonSize
   /** Glyph before the label. Sized by the caller, boxed by the button. */
   icon?: ReactNode
@@ -27,7 +29,9 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 export type ButtonLinkProps = Omit<LinkProps, 'variant'> & {
+  /** How much weight the link carries, on the same scale as `Button`. */
   variant?: ButtonVariant
+  /** Height and text size, on the same scale as `Button`. */
   size?: ButtonSize
   /** Glyph before the label. Sized by the caller, boxed by the link. */
   icon?: ReactNode

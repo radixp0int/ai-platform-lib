@@ -5,6 +5,7 @@ import { Panel, useReactFlow } from '@xyflow/react'
 import { ExpandDiagonalIcon, MinusIcon, PlusIcon } from '../../../primitives/icons'
 import { TIER_LABEL, useZoomPercent, useZoomTier } from '../zoom'
 
+/** Zoom controls and the current level on the canvas. Render it inside a React Flow. */
 export function ZoomCluster() {
   const { zoomIn, zoomOut, fitView } = useReactFlow()
   const pct = useZoomPercent()

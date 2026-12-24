@@ -2,6 +2,8 @@ import { useEffect, useId, useRef } from 'react'
 import { IconButton } from '../../primitives/icon-button'
 import { XIcon } from '../../primitives/icons'
 import type { SideDialogProps } from './types'
+/** A modal panel that opens from the side of the page, with a title, scrolling content and a
+ * footer. */
 export function SideDialog({
   open,
   onClose,

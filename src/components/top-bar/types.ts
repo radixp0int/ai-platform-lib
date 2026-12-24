@@ -35,6 +35,7 @@ export type TopBarSearchProps = {
 
 export type TopBarProps = {
   className?: string
+  /** The product's name, beside the logo. */
   appName: string
   /** Where the logo goes. */
   homeHref: string

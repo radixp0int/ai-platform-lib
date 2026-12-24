@@ -1,8 +1,11 @@
 import type { ButtonHTMLAttributes, Ref } from 'react'
 
 export type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** Size of the hit area. Defaults to `md`. */
   size?: 'sm' | 'md' | 'lg'
+  /** Outline of the button. Defaults to `circle`. */
   shape?: 'circle' | 'rounded'
+  /** Draws the button as on, for a toggle or an open panel. */
   active?: boolean
   /**
    * For a button sitting on a solid colour, as the × of a banner does: white in

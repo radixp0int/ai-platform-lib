@@ -135,7 +135,9 @@ export type DataTableLabels = {
 }
 
 export type DataTableProps<T> = {
+  /** The columns, in order: each says how to draw its cell. */
   columns: Column<T>[]
+  /** The rows to draw: the current page, when the data is paged. */
   rows: T[]
   /** Stable identity per row. Selection and expansion are keyed on it. */
   rowId: (row: T) => string
@@ -179,6 +181,7 @@ export type DataTableProps<T> = {
 
   /** Single-column sort, in the `paging` model's shape. */
   sort?: Sort[]
+  /** Called when a header is pressed; sort `rows` yourself to match. */
   onSortChange?: (sort: Sort[]) => void
   /**
    * Turns sorting off for the whole table: no header is a button and
@@ -187,7 +190,9 @@ export type DataTableProps<T> = {
    */
   sortable?: boolean
 
+  /** The selected rows' ids. Given, the table draws checkboxes. */
   selectedIds?: string[]
+  /** Called with every selected id after a change. */
   onSelectionChange?: (ids: string[]) => void
   /**
    * How many rows can be picked at once. Omit for no limit.
@@ -214,7 +219,9 @@ export type DataTableProps<T> = {
    * one underlines whatever its first cell marks `data-row-title`.
    */
   renderExpanded?: (row: T) => ReactNode
+  /** The open rows' ids, controlled. */
   expandedIds?: string[]
+  /** Called with every open id after a change. */
   onExpandedChange?: (ids: string[]) => void
   /**
    * What opens a row. `row` (default): a click anywhere on it, or its name
@@ -308,6 +315,7 @@ export type DataTableProps<T> = {
   /** Anything else below the rows, after the pagination. */
   footer?: ReactNode
 
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<DataTableLabels>
   className?: string
 }

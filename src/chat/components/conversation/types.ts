@@ -19,11 +19,14 @@ import type { ThinkingBlockProps } from '../thinking-block'
 export type ConversationProps = QueueControls &
   // Required here: the page before the first message lays today's suggestions out.
   Required<Pick<QueueControls, 'suggestions'>> & {
+    /** The small print under the composer. */
     disclaimer?: string
+    /** What a new chat shows above the composer, usually a `Greeting`. */
     greeting?: ReactNode
     /** Controls of your own in the composer's row, before and after the first
      *  message: a `SourcePicker`, say. */
     composerTools?: ReactNode
+    /** The transcript, oldest first. */
     messages: Message[]
     /** Renders the host's surfaces in assistant messages with surface references. */
     renderAssistantSurface?: ChatMessageProps['renderAssistantSurface']
@@ -38,9 +41,11 @@ export type ConversationProps = QueueControls &
     loadingLabel?: string
     /** Filters in force now — a question recorded under different ones says so. */
     scopeChips?: AskedOverChip[]
+    /** Puts back the filters a question was asked over. */
     onRestoreScope?: (scope: AskedOverScope) => void
     /** What a recorded scope’s count is of. Defaults to `items`. */
     scopeUnit?: ScopeUnit
+    /** Asks a failed turn again, by the answer's id. */
     onRetry: (id: number) => void
     /** Offers regenerate under each finished answer, and is called with that
      *  answer's `id`. `useChat`'s `retry` fits. Left out, there is no button,

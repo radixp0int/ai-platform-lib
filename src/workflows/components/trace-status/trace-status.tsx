@@ -11,6 +11,7 @@ import type { TraceKindTagProps, TraceStatusIconProps } from './types'
 // cannot tell orange from blue, still reads. Orange stays reserved for a step
 // waiting on a person.
 
+/** A step's state as a mark whose shape, not only colour, tells it apart. */
 export function TraceStatusIcon({
   status,
   size = 20,

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { WorkflowStepSpec } from '../workflow-spec'
 
 export type WorkflowStepCardProps = {
+  /** The step as the workflow defines it. */
   step: WorkflowStepSpec
   /**
    * The title of the step an input comes from, given its id. An input whose

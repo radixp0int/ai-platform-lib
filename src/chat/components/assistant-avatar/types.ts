@@ -11,6 +11,7 @@ export type AssistantAvatarKind = 'orb' | 'marble-bust'
 export type AssistantAvatarProps = {
   /** Width and height in pixels. */
   size: number
+  /** What the assistant is doing, which sets the mark's motion. Defaults to `idle`. */
   state?: AssistantAvatarState
   /** This mark rather than the one the nearest `AssistantAvatarProvider`
    *  sets — for an agent that has its own. */

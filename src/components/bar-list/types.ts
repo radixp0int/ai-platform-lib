@@ -10,6 +10,7 @@ export type BarRow = {
 export type BarListProps = {
   /** Names the list. */
   label: string
+  /** The bars, in order. */
   rows: readonly BarRow[]
   /** A value as it is written beside its bar. Defaults to `en-US` digits. */
   format?: (value: number) => string

@@ -7,7 +7,9 @@
 export type FilterChipTone = 'value' | 'query' | 'custom'
 
 export type FilterChipProps = {
+  /** What the chip filters by. */
   label: string
+  /** Where the value came from. Defaults to `value`. */
   tone?: FilterChipTone
   /**
    * The field the chip constrains, rendered ahead of the label:
@@ -19,6 +21,7 @@ export type FilterChipProps = {
   count?: number
   /** Adds the remove button. Omit it for a read-only record. */
   onRemove?: () => void
+  /** Accessible name of the remove button. */
   removeLabel?: string
   /**
    * The surface underneath. On a chip-tinted panel a `value` chip lifts to the

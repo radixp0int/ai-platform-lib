@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 export type GridCardProps = {
+  /** The card's heading. */
   title: ReactNode
   /** A line under the title: "14 connected, 1 failing". */
   line?: ReactNode

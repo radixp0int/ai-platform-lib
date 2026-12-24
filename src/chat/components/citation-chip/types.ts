@@ -10,7 +10,9 @@ import type { CitationPreview } from '../../engine/highlights'
 export type CitationPreviewLookup = (sourceId: number) => CitationPreview | null
 
 export type CitationChipProps = {
+  /** The source's reference number, drawn in the chip. */
   n: number
+  /** Opens the source. */
   onClick?: () => void
   /** Present → the chip grows a hover/focus preview card. Absent → exactly
    *  today's behaviour, so existing call sites are untouched. */

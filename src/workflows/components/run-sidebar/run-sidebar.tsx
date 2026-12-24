@@ -18,6 +18,7 @@ import { StageMarker } from '../index'
 /** One thing a person has to decide, resolved by the host from the statuses. */
 export type NeedsItem = { stepId: string; title: string; sub: string }
 
+/** A run's side panel: what it is, its stages, and what is waiting on you. */
 export function RunSidebar({
   header,
   stages,
