@@ -20,6 +20,7 @@ const tile =
  */
 export function TenantSwitcher({
   tenants,
+  activeId,
   currentId,
   onSelect,
   remaining = 0,
@@ -53,7 +54,8 @@ export function TenantSwitcher({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
-  const current = tenants.find((tenant) => tenant.id === currentId)
+  const shownId = activeId ?? currentId
+  const current = tenants.find((tenant) => tenant.id === shownId)
   const term = query.trim().toLocaleLowerCase()
   const shown = useMemo(
     () =>
@@ -119,7 +121,7 @@ export function TenantSwitcher({
       <Popover
         anchor={trigger}
         open={open}
-        onClose={close}
+        onOpenChange={close}
         label={labels.trigger(current?.name)}
         width={popoverWidth}
         align="end"
@@ -142,7 +144,7 @@ export function TenantSwitcher({
 
         <ul className="flex flex-col gap-0.5">
           {shown.map((tenant) => {
-            const isCurrent = tenant.id === currentId
+            const isCurrent = tenant.id === shownId
             return (
               <li
                 key={tenant.id}

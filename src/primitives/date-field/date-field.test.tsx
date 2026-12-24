@@ -20,16 +20,16 @@ const PRESETS = [
 function Field(
   props: Partial<React.ComponentProps<typeof DateField>> & { start?: string | null } = {},
 ) {
-  const { start = null, onChange, ...rest } = props
+  const { start = null, onValueChange, ...rest } = props
   const [value, setValue] = useState<string | null>(start)
   return (
     <DateField
       label="Due date"
       {...rest}
       value={value}
-      onChange={(v) => {
+      onValueChange={(v) => {
         setValue(v)
-        onChange?.(v)
+        onValueChange?.(v)
       }}
     />
   )
@@ -38,16 +38,16 @@ function Field(
 function Range(
   props: Partial<React.ComponentProps<typeof DateRangeField>> & { start?: DateRange } = {},
 ) {
-  const { start = { from: null, to: null }, onChange, ...rest } = props
+  const { start = { from: null, to: null }, onValueChange, ...rest } = props
   const [value, setValue] = useState<DateRange>(start)
   return (
     <DateRangeField
       label="Period"
       {...rest}
       value={value}
-      onChange={(v) => {
+      onValueChange={(v) => {
         setValue(v)
-        onChange?.(v)
+        onValueChange?.(v)
       }}
     />
   )
@@ -86,7 +86,7 @@ describe('DateField typing', () => {
 
   it('commits a typed date on Enter, or when the box is left', async () => {
     const onChange = vi.fn()
-    render(<Field onChange={onChange} />)
+    render(<Field onValueChange={onChange} />)
     await user.type(input(), 'Sep 30, 2026{Enter}')
     expect(onChange).toHaveBeenLastCalledWith('2026-09-30')
     await user.clear(input())
@@ -97,7 +97,7 @@ describe('DateField typing', () => {
 
   it('does not report a date it already has', async () => {
     const onChange = vi.fn()
-    render(<Field start="2026-09-30" onChange={onChange} />)
+    render(<Field start="2026-09-30" onValueChange={onChange} />)
     await user.clear(input())
     await user.type(input(), 'Sep 30, 2026{Enter}')
     expect(onChange).not.toHaveBeenCalled()
@@ -145,7 +145,7 @@ describe('DateField typing', () => {
     render(
       <Field
         start="2026-09-30"
-        onChange={onChange}
+        onValueChange={onChange}
         formatValue={(v) => `<${v}>`}
         parseValue={(text) => ({ value: text.replace(/[<>]/g, '') })}
       />,
@@ -215,7 +215,7 @@ describe('DateField calendar', () => {
 
   it('chooses a day, reports it and closes with focus back on the box', async () => {
     const onChange = vi.fn()
-    render(<Field start="2026-03-15" onChange={onChange} />)
+    render(<Field start="2026-03-15" onValueChange={onChange} />)
     await user.click(calendarButton())
     await user.click(await screen.findByRole('gridcell', { name: /March 20th, 2026/ }))
     expect(onChange).toHaveBeenCalledWith('2026-03-20')
@@ -293,7 +293,7 @@ describe('DateField presets', () => {
 
   it('opens with the picks beside the calendar, and chooses one', async () => {
     const onChange = vi.fn()
-    render(<Field presets={PRESETS} onChange={onChange} />)
+    render(<Field presets={PRESETS} onValueChange={onChange} />)
     await user.click(screen.getByRole('button', { name: /Due date/ }))
     await user.click(await screen.findByRole('button', { name: 'Next week' }))
     expect(onChange).toHaveBeenCalledWith('2026-03-17')
@@ -373,7 +373,7 @@ describe('DateRangeField', () => {
 
   it('opens a calendar, applies a range, and closes with focus back on the box', async () => {
     const onChange = vi.fn()
-    render(<Range start={{ from: '2026-03-10', to: '2026-03-12' }} onChange={onChange} />)
+    render(<Range start={{ from: '2026-03-10', to: '2026-03-12' }} onValueChange={onChange} />)
     await user.click(box())
     await user.click(await screen.findByRole('gridcell', { name: /March 14th, 2026/ }))
     await user.click(await screen.findByRole('gridcell', { name: /March 20th, 2026/ }))
@@ -419,7 +419,7 @@ describe('DateRangeField', () => {
   it('picks a preset range and closes', async () => {
     const onChange = vi.fn()
     const range = { from: '2026-01-01', to: '2026-01-31' }
-    render(<Range presets={[{ label: 'January', value: range }]} onChange={onChange} />)
+    render(<Range presets={[{ label: 'January', value: range }]} onValueChange={onChange} />)
     await user.click(box())
     await user.click(await screen.findByRole('button', { name: 'January' }))
     expect(onChange).toHaveBeenCalledWith(range)

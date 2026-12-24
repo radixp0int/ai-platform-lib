@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   args: {
     open: true,
-    onClose: () => {},
+    onOpenChange: () => {},
     title: 'User settings',
     description: 'Your profile and appearance.',
     children: 'Settings controls',
@@ -27,7 +27,7 @@ export const Default: Story = {
 export const OpenedFromAButton: Story = {
   args: {
     open: false,
-    onClose: fn(),
+    onOpenChange: fn(),
     title: 'Feature toggles',
     description: 'Choose what a response shows. Saved on this device.',
     children: null,
@@ -41,9 +41,9 @@ export const OpenedFromAButton: Story = {
         <SideDialog
           {...args}
           open={open}
-          onClose={() => {
+          onOpenChange={() => {
             setOpen(false)
-            args.onClose()
+            args.onOpenChange?.(false)
           }}
           footer={
             <Button variant="ghost" size="sm" onClick={() => setSources(true)}>
@@ -51,7 +51,7 @@ export const OpenedFromAButton: Story = {
             </Button>
           }
         >
-          <Switch label="Show sources" checked={sources} onChange={setSources} />
+          <Switch label="Show sources" checked={sources} onCheckedChange={setSources} />
         </SideDialog>
       </>
     )
@@ -62,7 +62,7 @@ export const OpenedFromAButton: Story = {
 export const WithoutFooter: Story = {
   args: {
     open: true,
-    onClose: fn(),
+    onOpenChange: fn(),
     title: 'About this run',
     children: (
       <p className="text-ui-sm leading-5 text-ink">
@@ -76,7 +76,7 @@ export const WithoutFooter: Story = {
 export const ScrollingBody: Story = {
   args: {
     open: true,
-    onClose: fn(),
+    onOpenChange: fn(),
     title: 'Release notes',
     description: 'What changed in the last few versions.',
     footer: 'Showing 30 entries',

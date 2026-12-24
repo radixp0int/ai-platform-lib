@@ -33,7 +33,7 @@ export const BANNER_KINDS = {
   incident: {
     dismissible: false,
     props: {
-      tone: 'error',
+      tone: 'danger',
       label: 'Incident',
       children: 'Runs are delayed. We’re working on a fix.',
       when: 'Since 14:12 UTC',

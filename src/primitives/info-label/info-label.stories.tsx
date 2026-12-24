@@ -29,7 +29,7 @@ export const Default: Story = {}
 
 /** As the label of a stat tile. */
 export const OnAStatTile: Story = {
-  render: (args) => <StatTile size="small" value="92" unit="%" label={<InfoLabel {...args} />} />,
+  render: (args) => <StatTile size="sm" value="92" unit="%" label={<InfoLabel {...args} />} />,
 }
 
 /** A longer explanation wraps. */

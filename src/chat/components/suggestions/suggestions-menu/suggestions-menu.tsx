@@ -16,6 +16,7 @@ import type { SuggestionsMenuProps } from '../types'
 export function SuggestionsMenu({
   className = '',
   suggestions,
+  onSelect,
   onPick,
   onQueue,
   typeahead,
@@ -111,7 +112,7 @@ export function SuggestionsMenu({
                   <button
                     type="button"
                     onClick={() => {
-                      onPick(s.text)
+                      ;(onSelect ?? onPick)?.(s.text)
                       setOpen(false)
                     }}
                     className="flex min-w-0 flex-1 items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition hover:bg-tint/8"

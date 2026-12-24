@@ -72,6 +72,7 @@ function sameDiagnostic(a: CodeDiagnostic | null, b: CodeDiagnostic | null) {
 export function CodeEditor({
   value: valueProp,
   defaultValue = '',
+  onValueChange,
   onChange,
   language: languageProp,
   defaultLanguage = 'text',
@@ -104,7 +105,7 @@ export function CodeEditor({
   const language = languageProp ?? initialLanguage
   // A controlled value without an update handler remains a convenient
   // read-only viewer. An uncontrolled editor owns its updates itself.
-  const locked = disabled || readOnly || (controlled && !onChange)
+  const locked = disabled || readOnly || (controlled && !(onValueChange ?? onChange))
 
   const [caret, setCaret] = useState({ line: 1, column: 1 })
   const [focused, setFocused] = useState(false)
@@ -178,7 +179,7 @@ export function CodeEditor({
 
   const updateValue = (next: string) => {
     if (!controlled) setUncontrolledValue(next)
-    onChange?.(next)
+    ;(onValueChange ?? onChange)?.(next)
   }
   const replaceCurrent = () => {
     if (locked || !activeMatch) return

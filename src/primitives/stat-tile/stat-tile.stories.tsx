@@ -71,14 +71,14 @@ function LargeTiles() {
   return (
     <section className={grid4} aria-label="Overview">
       <StatTile
-        size="large"
+        size="lg"
         label="Questions asked"
         value="18,204"
         change={{ direction: 'up', text: '6%' }}
         sparkline={questions}
       />
       <StatTile
-        size="large"
+        size="lg"
         label="Groundedness"
         value="92.4"
         unit="%"
@@ -87,7 +87,7 @@ function LargeTiles() {
         footer={<Link href="#evaluation-scores">Evaluation scores ↓</Link>}
       />
       <StatTile
-        size="large"
+        size="lg"
         label="Rated helpful"
         value="86.3"
         unit="%"
@@ -96,7 +96,7 @@ function LargeTiles() {
         footer={<Link href="#user-feedback">User feedback ↓</Link>}
       />
       <StatTile
-        size="large"
+        size="lg"
         label="Responses with errors"
         value="47"
         change={{ direction: 'up', text: '14%', upIsGood: false }}
@@ -111,38 +111,33 @@ function SmallTiles() {
   return (
     <section className={grid6} aria-label="More numbers">
       <StatTile
-        size="small"
+        size="sm"
         label="Active users"
         value="371"
         unit="of 500"
         change={{ direction: 'up', text: '24 people' }}
       />
       <StatTile
-        size="small"
+        size="sm"
         label="Conversations"
         value="6,940"
         change={{ direction: 'up', text: '4%' }}
       />
+      <StatTile size="sm" label="Questions per person" value="49" change={{ text: '371 people' }} />
       <StatTile
-        size="small"
-        label="Questions per person"
-        value="49"
-        change={{ text: '371 people' }}
-      />
-      <StatTile
-        size="small"
+        size="sm"
         label="Median response"
         value="1.4"
         unit="s"
         change={{ direction: 'down', text: '0.1 s', upIsGood: false }}
       />
       <StatTile
-        size="small"
+        size="sm"
         label="Flagged questions"
         value="112"
         change={{ direction: 'up', text: '9%', upIsGood: false }}
       />
-      <StatTile size="small" label="Sent to a person" value="83" change={{ text: '0.5%' }} />
+      <StatTile size="sm" label="Sent to a person" value="83" change={{ text: '0.5%' }} />
     </section>
   )
 }
@@ -173,33 +168,33 @@ export const Changes: Story = {
   render: () => (
     <div className={grid4}>
       <StatTile
-        size="small"
+        size="sm"
         label="Groundedness"
         value="92.4"
         unit="%"
         change={{ direction: 'up', text: '0.3 pts' }}
       />
       <StatTile
-        size="small"
+        size="sm"
         label="Rated helpful"
         value="85.9"
         unit="%"
         change={{ direction: 'down', text: '0.4 pts' }}
       />
       <StatTile
-        size="small"
+        size="sm"
         label="Responses with errors"
         value="47"
         change={{ direction: 'up', text: '14%', upIsGood: false }}
       />
       <StatTile
-        size="small"
+        size="sm"
         label="Median response"
         value="1.4"
         unit="s"
         change={{ direction: 'down', text: '0.1 s', upIsGood: false }}
       />
-      <StatTile size="small" label="Conversations" value="6,940" change={{ text: 'No change' }} />
+      <StatTile size="sm" label="Conversations" value="6,940" change={{ text: 'No change' }} />
     </div>
   ),
 }
@@ -207,7 +202,7 @@ export const Changes: Story = {
 /** A large tile without a sparkline or a footer: the card just ends sooner. */
 export const LargeWithoutSparkline: Story = {
   args: {
-    size: 'large',
+    size: 'lg',
     label: 'Groundedness',
     value: '92.4',
     unit: '%',
@@ -225,14 +220,14 @@ export const HugeValues: Story = {
   render: () => (
     <div className="flex max-w-64 flex-col gap-4">
       <StatTile
-        size="large"
+        size="lg"
         label="Tokens used"
         value="9,007,199,254,740,991"
         unit="tokens"
         change={{ direction: 'up', text: '1,234,567,890,123,456,789,012,345,678%' }}
         sparkline={errors}
       />
-      <StatTile size="small" label="Spend" value="$9,007,199,254,740,991.00" />
+      <StatTile size="sm" label="Spend" value="$9,007,199,254,740,991.00" />
       <StatTile className={tile} value={Number.MAX_SAFE_INTEGER ** 2} label="A bare figure" />
       <StatTile
         className={tile}
@@ -247,7 +242,7 @@ export const HugeValues: Story = {
 /** One large tile with everything, to try the props in the controls. */
 export const Playground: Story = {
   args: {
-    size: 'large',
+    size: 'lg',
     label: 'Responses with errors',
     value: '47',
     change: { direction: 'up', text: '14%', upIsGood: false },

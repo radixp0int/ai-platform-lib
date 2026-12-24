@@ -32,7 +32,7 @@ export function useExportSettings(
     policy,
     ...(preferences ?? {
       values: current,
-      onChange: (changes: ExportPreferences) => {
+      onValueChange: (changes: ExportPreferences) => {
         const next = { ...current, ...changes }
         write(resolveStorage(), key, JSON.stringify(next))
         setLocal((old) => ({ ...old, [key]: next }))

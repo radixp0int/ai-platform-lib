@@ -20,7 +20,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-function NotificationExample({ density = 'normal' }: { density?: 'normal' | 'compact' }) {
+function NotificationExample({ density = 'comfortable' }: { density?: 'comfortable' | 'compact' }) {
   function upload(succeeds: boolean) {
     toast.promise(
       () =>

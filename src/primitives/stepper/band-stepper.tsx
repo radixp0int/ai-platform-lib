@@ -4,32 +4,34 @@ import type { StepperStatus } from './types'
 export type BandStepperItem = {
   text: string
   summary?: string
-  status: StepperStatus
+  status: Status
   error?: boolean
   /** Set when the step can be picked; it then draws as a button. */
   pick?: () => void
 }
 
-type Look = StepperStatus | 'error'
+type Status = Exclude<StepperStatus, 'complete'>
+
+type Look = Status | 'error'
 
 // Green says finished and red says failed; the step in view is plain white, so it
 // stands out from both, and what is still to come is a dim rule.
 const bar = {
-  complete: 'bg-band-success',
+  done: 'bg-band-success',
   current: 'bg-white',
   upcoming: 'bg-white/20',
   error: 'bg-band-danger',
 } satisfies Record<Look, string>
 
 const eyebrow = {
-  complete: 'text-band-success',
+  done: 'text-band-success',
   current: 'text-brand-200',
   upcoming: 'text-brand-200/70',
   error: 'text-band-danger',
 } satisfies Record<Look, string>
 
 const name = {
-  complete: 'font-semibold text-white',
+  done: 'font-semibold text-white',
   current: 'font-extrabold text-white',
   upcoming: 'font-semibold text-white/70',
   error: 'font-extrabold text-white',
@@ -75,7 +77,7 @@ export function BandStepper({
                       strokeWidth={2.4}
                     />
                   ) : (
-                    status === 'complete' && (
+                    status === 'done' && (
                       <CheckIcon aria-hidden="true" width={14} height={14} strokeWidth={2.6} />
                     )
                   )}
@@ -84,14 +86,14 @@ export function BandStepper({
                   className={`mt-0.5 block truncate text-body leading-6 group-hover/pick:underline group-hover/pick:underline-offset-4 ${name[look]}`}
                 >
                   {text}
-                  {status === 'complete' && <span className="sr-only">, completed</span>}
+                  {status === 'done' && <span className="sr-only">, completed</span>}
                   {error && <span className="sr-only">, {errorLabel}</span>}
                 </span>
                 <span
                   aria-hidden={error || undefined}
                   className={`mt-0.5 block min-h-4.5 truncate text-ui-xs leading-4.5 ${error ? 'font-semibold text-band-danger' : 'text-brand-100'}`}
                 >
-                  {error ? errorLabel : status === 'complete' ? summary : ''}
+                  {error ? errorLabel : status === 'done' ? summary : ''}
                 </span>
               </span>
             </>

@@ -22,7 +22,7 @@ describe('PlatformBanner', () => {
   it.each(BANNER_KIND_NAMES)('says the %s notice in words, and in its tone', (name) => {
     const { props }: { props: PlatformBannerProps } = BANNER_KINDS[name]
     render(<PlatformBanner {...props} />)
-    const banner = screen.getByRole(props.tone === 'error' ? 'alert' : 'status')
+    const banner = screen.getByRole(props.tone === 'danger' ? 'alert' : 'status')
     expect(banner).toHaveAttribute('data-tone', props.tone)
     expect(banner).toHaveTextContent(String(props.children))
     if (props.label) expect(screen.getByText(String(props.label))).toBeInTheDocument()
@@ -31,7 +31,7 @@ describe('PlatformBanner', () => {
 
   it('takes another role', () => {
     render(
-      <PlatformBanner tone="error" role="note">
+      <PlatformBanner tone="danger" role="note">
         Heads up
       </PlatformBanner>,
     )
@@ -152,7 +152,7 @@ describe('PlatformBanner', () => {
 
   describe('dismissing', () => {
     it('has no × unless the host can close it', () => {
-      render(<PlatformBanner tone="error">Runs are delayed</PlatformBanner>)
+      render(<PlatformBanner tone="danger">Runs are delayed</PlatformBanner>)
       expect(screen.queryByRole('button')).not.toBeInTheDocument()
     })
 

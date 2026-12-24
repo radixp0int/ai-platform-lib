@@ -24,14 +24,14 @@ const meta = {
   args: { children: 'Active', tone: 'brand', variant: 'soft', size: 'md' },
   argTypes: {
     children: { control: 'text' },
-    leadingIcon: { control: false },
+    icon: { control: false },
     avatar: { control: false },
   },
   parameters: {
     docs: {
       description: {
         component:
-          'Named for the shape, not the first use. Semantic tones are named for what they mean; the literal colour tones are for when colour itself is the caller’s data. `onClick` makes the whole pill a button; `onClose` adds a separately focusable dismiss.',
+          'Named for the shape, not the first use. Semantic tones are named for what they mean; the literal colour tones are for when colour itself is the caller’s data. `onClick` makes the whole pill a button; `onRemove` adds a separately focusable remove button.',
       },
     },
   },
@@ -118,13 +118,13 @@ export const WithDot: Story = {
 export const WithIconOrAvatar: Story = {
   render: () => (
     <div className={row}>
-      <Pill tone="brand" leadingIcon={<UserIcon />}>
+      <Pill tone="brand" icon={<UserIcon />}>
         Assigned to you
       </Pill>
       <Pill tone="neutral" avatar={<Avatar variant="text" text="AN" size="xs" />}>
         Avatar chip
       </Pill>
-      <Pill size="lg" variant="outline" tone="neutral" leadingIcon={<SearchIcon />}>
+      <Pill size="lg" variant="outline" tone="neutral" icon={<SearchIcon />}>
         Search scope
       </Pill>
     </div>
@@ -151,7 +151,7 @@ export const Closable: Story = {
           <Pill
             key={tone}
             tone={tone}
-            onClose={() =>
+            onRemove={() =>
               setVisible((cur) => {
                 const next = new Set(cur)
                 next.delete(tone)

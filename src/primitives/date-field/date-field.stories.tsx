@@ -15,7 +15,7 @@ const meta = {
     label: 'Renewal date',
     showLabel: true,
     value: '2026-09-30',
-    onChange: fn(),
+    onValueChange: fn(),
     disabled: false,
   },
   argTypes: { presets: { control: 'boolean' } },
@@ -26,9 +26,9 @@ const meta = {
       <DateField
         {...args}
         value={value}
-        onChange={(next) => {
+        onValueChange={(next) => {
           setValue(next)
-          args.onChange(next)
+          args.onValueChange?.(next)
         }}
       />
     )
@@ -58,7 +58,7 @@ export const Default: Story = {
       (el) => el.textContent === '18',
     )!
     await userEvent.click(day)
-    await expect(args.onChange).toHaveBeenCalledWith('2026-09-18')
+    await expect(args.onValueChange).toHaveBeenCalledWith('2026-09-18')
     await expect(canvas.getByRole('textbox', { name: 'Renewal date' })).toHaveValue('Sep 18, 2026')
   },
 }
@@ -84,7 +84,7 @@ function Range(props: Partial<DateRangeFieldProps> & { initial?: DateRange }) {
   const [value, setValue] = useState<DateRange>(
     props.initial ?? { from: '2026-09-06', to: '2026-09-15' },
   )
-  return <DateRangeField label="Report dates" {...props} value={value} onChange={setValue} />
+  return <DateRangeField label="Report dates" {...props} value={value} onValueChange={setValue} />
 }
 
 /** One calendar, two clicks, Apply — "Sep 6 – Sep 15, 2026 · 10 days". */
@@ -125,14 +125,14 @@ export const InFilterRail: Story = {
             label: 'Renews before',
             type: 'date',
             value: renewal,
-            onChange: setRenewal,
+            onValueChange: setRenewal,
           },
           {
             id: 'created',
             label: 'Created',
             type: 'dateRange',
             value: created,
-            onChange: setCreated,
+            onValueChange: setCreated,
             presets: true,
           },
         ]}
@@ -164,7 +164,7 @@ export const InModal: Story = {
             </>
           }
         >
-          <DateField label="Run on" showLabel value={date} onChange={setDate} />
+          <DateField label="Run on" showLabel value={date} onValueChange={setDate} />
         </Modal>
       </>
     )

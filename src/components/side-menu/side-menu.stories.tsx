@@ -168,7 +168,7 @@ const homeSections: MenuSection[] = [
         label: 'Evaluations Manager',
         href: `${base}/evaluations`,
         description: '1 of 5 suites failing',
-        status: 'error',
+        status: 'danger',
       },
     ],
   },

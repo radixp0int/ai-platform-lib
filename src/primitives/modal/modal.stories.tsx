@@ -100,7 +100,7 @@ export const DestructiveConfirm: Story = {
               <Button autoFocus onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button variant="destructive" onClick={() => setOpen(false)}>
+              <Button variant="danger-solid" onClick={() => setOpen(false)}>
                 Delete tenant
               </Button>
             </>

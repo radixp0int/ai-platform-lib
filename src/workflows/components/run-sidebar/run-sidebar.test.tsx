@@ -16,13 +16,13 @@ const props = (): RunSidebarProps => ({
   selectedStageId: 'intake',
   selectedStepId: 'approval',
   onSelectStage: vi.fn(),
-  onOpenStep: vi.fn(),
+  onSelectStep: vi.fn(),
   variants: [
     { id: 'loan-review', label: 'Vendor review', blurb: 'Reviews vendors' },
     { id: 'incident-triage', label: 'Incident response', blurb: 'Handles incidents' },
   ],
   variantId: 'loan-review',
-  onVariant: vi.fn(),
+  onVariantChange: vi.fn(),
   onCollapse: vi.fn(),
 })
 describe('RunSidebar', () => {
@@ -38,14 +38,14 @@ describe('RunSidebar', () => {
     fireEvent.click(screen.getByRole('button', { name: /Review.*In progress/ }))
     expect(p.onSelectStage).toHaveBeenCalledWith('review')
     fireEvent.click(screen.getByRole('button', { name: /Approve contract/ }))
-    expect(p.onOpenStep).toHaveBeenCalledWith('approval')
+    expect(p.onSelectStep).toHaveBeenCalledWith('approval')
     fireEvent.click(screen.getByRole('button', { name: 'Show Finish on the canvas' }))
     expect(onToggleFold).toHaveBeenCalledWith('finish')
     expect(screen.getByText('2 of 3 shown')).toBeInTheDocument()
     fireEvent.change(screen.getByRole('combobox', { name: 'Workflow' }), {
       target: { value: 'incident-triage' },
     })
-    expect(p.onVariant).toHaveBeenCalledWith('incident-triage')
+    expect(p.onVariantChange).toHaveBeenCalledWith('incident-triage')
     fireEvent.click(screen.getByRole('button', { name: 'Collapse run panel' }))
     expect(p.onCollapse).toHaveBeenCalledOnce()
   })
@@ -67,7 +67,7 @@ describe('RunSidebar', () => {
           { id: 'running', title: 'Running run', sub: 'Contract C', state: 'running' },
           { id: 'idle', title: 'Finished run', sub: 'Contract D', state: 'idle' },
         ]}
-        activeRecentId="active"
+        activeId="active"
         onOpenRecent={onOpenRecent}
       />,
     )

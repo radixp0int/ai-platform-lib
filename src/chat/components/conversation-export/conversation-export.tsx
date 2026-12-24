@@ -124,7 +124,7 @@ function ExportMenu({
         label="Export conversation"
         align="end"
         width={280}
-        onClose={close}
+        onOpenChange={setOpen}
       >
         <Menu aria-label="Conversation export options">
           {choices.map((format) => {

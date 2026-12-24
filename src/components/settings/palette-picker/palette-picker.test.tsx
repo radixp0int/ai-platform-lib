@@ -18,12 +18,12 @@ const OPTIONS: PaletteOption[] = [
 
 describe('PalettePicker', () => {
   it('draws nothing without options', () => {
-    const { container } = render(<PalettePicker options={[]} value="x" onChange={vi.fn()} />)
+    const { container } = render(<PalettePicker options={[]} value="x" onValueChange={vi.fn()} />)
     expect(container).toBeEmptyDOMElement()
   })
 
   it('is a radio group with a radio for each palette, the chosen one checked', () => {
-    render(<PalettePicker options={OPTIONS} value="deep" onChange={vi.fn()} />)
+    render(<PalettePicker options={OPTIONS} value="deep" onValueChange={vi.fn()} />)
     expect(screen.getByRole('radiogroup', { name: 'Palette' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Navy' })).toHaveAttribute('aria-checked', 'false')
     expect(screen.getByRole('radio', { name: 'Deep' })).toHaveAttribute('aria-checked', 'true')
@@ -31,33 +31,35 @@ describe('PalettePicker', () => {
 
   it('says which is chosen with a mark as well as a ring', () => {
     const { container, rerender } = render(
-      <PalettePicker options={OPTIONS} value="deep" onChange={vi.fn()} />,
+      <PalettePicker options={OPTIONS} value="deep" onValueChange={vi.fn()} />,
     )
     const marks = () => container.querySelectorAll('button svg')
     expect(marks()).toHaveLength(1)
     expect(screen.getByRole('radio', { name: 'Deep' })).toContainElement(marks()[0] as HTMLElement)
-    rerender(<PalettePicker options={OPTIONS} value="none" onChange={vi.fn()} />)
+    rerender(<PalettePicker options={OPTIONS} value="none" onValueChange={vi.fn()} />)
     expect(marks()).toHaveLength(0)
   })
 
   it('previews each palette in its own colours', () => {
-    render(<PalettePicker options={OPTIONS} value="navy" onChange={vi.fn()} />)
+    render(<PalettePicker options={OPTIONS} value="navy" onValueChange={vi.fn()} />)
     const plate = screen.getByRole('radio', { name: 'Navy' }).querySelector('span')!
     expect(plate.style.background).toContain('rgb(4, 23, 42)')
   })
 
   it('writes the chosen palette’s hint, and nothing when it has none or none is chosen', () => {
-    const { rerender } = render(<PalettePicker options={OPTIONS} value="navy" onChange={vi.fn()} />)
+    const { rerender } = render(
+      <PalettePicker options={OPTIONS} value="navy" onValueChange={vi.fn()} />,
+    )
     expect(screen.getByText('Calm navy.')).toBeInTheDocument()
-    rerender(<PalettePicker options={OPTIONS} value="deep" onChange={vi.fn()} />)
+    rerender(<PalettePicker options={OPTIONS} value="deep" onValueChange={vi.fn()} />)
     expect(screen.queryByText('Calm navy.')).toBeNull()
-    rerender(<PalettePicker options={OPTIONS} value="gone" onChange={vi.fn()} />)
+    rerender(<PalettePicker options={OPTIONS} value="gone" onValueChange={vi.fn()} />)
     expect(screen.queryByText('Calm navy.')).toBeNull()
   })
 
   it('reports the palette that is picked', async () => {
     const onChange = vi.fn()
-    render(<PalettePicker options={OPTIONS} value="navy" onChange={onChange} />)
+    render(<PalettePicker options={OPTIONS} value="navy" onValueChange={onChange} />)
     await userEvent.click(screen.getByRole('radio', { name: 'Deep' }))
     expect(onChange).toHaveBeenCalledWith('deep')
   })
@@ -67,7 +69,7 @@ describe('PalettePicker', () => {
       <PalettePicker
         options={OPTIONS}
         value="navy"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         title="Night colours"
         description="Pick one."
       />,

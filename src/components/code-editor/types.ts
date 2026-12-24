@@ -42,6 +42,11 @@ export type CodeEditorProps = {
   /** Initial text for an uncontrolled editor. Ignored when `value` is provided. */
   defaultValue?: string
   /** Called after an edit in either controlled or uncontrolled mode. */
+  onValueChange?: (value: string) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
   onChange?: (value: string) => void
   /** Controlled language. */
   language?: CodeLanguage

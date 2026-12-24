@@ -12,7 +12,7 @@ const meta = {
       'Who can approve a refund today?',
       'Show the standard tier in detail',
     ],
-    onPick: fn(),
+    onSelect: fn(),
     disabled: false,
   },
   decorators: [(Story) => <div className="max-w-3xl pl-10">{Story()}</div>],

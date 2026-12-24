@@ -52,8 +52,10 @@ export function DatePicker(props: DatePickerProps) {
       : valid(single)
   const commit = (next: IsoDate | DateRange) => {
     if (props.mode === 'range') {
-      if (next && typeof next === 'object') props.onChange(next)
-    } else if (typeof next === 'string' || next === null) props.onChange(next)
+      if (next && typeof next === 'object') (props.onValueChange ?? props.onChange)?.(next)
+    } else if (typeof next === 'string' || next === null) {
+      ;(props.onValueChange ?? props.onChange)?.(next)
+    }
   }
   const change = (next: IsoDate | DateRange) => {
     if (disabled) return

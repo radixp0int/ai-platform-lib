@@ -24,6 +24,11 @@ export type WorkflowsFlyoutProps = {
 
 export type WorkflowsPanelProps = (WorkflowsFlyoutProps & {
   /** The workflow being viewed, marked in the list. */
+  activeId?: string
+  /**
+   * The old name of `activeId`.
+   * @deprecated Renamed to `activeId`. Goes after one release.
+   */
   currentId?: string
   /** Marks "All workflows": the list itself is the page. */
   allCurrent?: boolean

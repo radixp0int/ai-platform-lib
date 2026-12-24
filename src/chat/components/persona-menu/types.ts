@@ -5,9 +5,19 @@ export type PersonaMenuProps = {
   /** The personas to choose from. */
   personas: Persona[]
   /** Id of the one in use. */
-  persona: string
+  personaId?: string
   /** Called with the picked persona's id. */
-  onChange: (id: string) => void
+  onPersonaChange?: (id: string) => void
+  /**
+   * The old name of `personaId`.
+   * @deprecated Renamed to `personaId`. Goes after one release.
+   */
+  persona?: string
+  /**
+   * The old name of `onPersonaChange`.
+   * @deprecated Renamed to `onPersonaChange`. Goes after one release.
+   */
+  onChange?: (id: string) => void
   /**
    * Compact renders an icon-only trigger — the label doesn't fit the widget
    * row. Independent of this: the non-compact pill also collapses to an

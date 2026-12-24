@@ -85,7 +85,7 @@ export function FavoritePages({ tenantId, current }: { tenantId: string; current
       <Popover
         anchor={anchor}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label="Favorite pages"
         width={340}
         className="max-w-[calc(100vw-1rem)]"

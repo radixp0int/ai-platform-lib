@@ -14,7 +14,7 @@ import {
   isSourceScopeNarrowed,
   sourceScopeLabel,
 } from './source-scope'
-import type { PickerSource, SourcePickerProps } from './types'
+import type { PickerSource, SourcePickerProps, SourceScope } from './types'
 
 const WIDTH = 360
 /** The height the open picker would like, with a few rows showing. */
@@ -54,6 +54,7 @@ function placeBy(anchor: HTMLElement) {
  */
 export function SourcePicker({
   value,
+  onValueChange,
   onChange,
   sources,
   onSearch,
@@ -72,6 +73,7 @@ export function SourcePicker({
   disabled = false,
   className = '',
 }: SourcePickerProps) {
+  const change = (scope: SourceScope) => (onValueChange ?? onChange)?.(scope)
   const options = { noun, ranges, defaultRange }
   const long = !!onSearch
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
@@ -124,7 +126,7 @@ export function SourcePicker({
     : sourceScopeLabel(value, options)
   const picked = new Set(value.picked.map((p) => p.id))
   const toggle = ({ id, name }: PickerSource) =>
-    onChange({
+    change({
       ...value,
       picked: picked.has(id)
         ? value.picked.filter((p) => p.id !== id)
@@ -157,7 +159,7 @@ export function SourcePicker({
   const custom = ranges.find((r) => r.value === value.range)?.custom
 
   const useAsFilter = () => {
-    onChange({
+    change({
       ...value,
       search: { query: term, count: found },
       // What the search already covers needs no tick of its own.
@@ -195,7 +197,7 @@ export function SourcePicker({
             disabled={disabled}
             aria-label={`Read all ${noun.many} again`}
             title={`Read all ${noun.many} again`}
-            onClick={() => (onClear ? onClear() : onChange(emptySourceScope(options)))}
+            onClick={() => (onClear ? onClear() : change(emptySourceScope(options)))}
           >
             <XIcon width={13} height={13} />
           </IconButton>
@@ -210,7 +212,7 @@ export function SourcePicker({
       <Popover
         anchor={anchor}
         open={open && !!place}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label={`Choose ${noun.many}`}
         width={place?.width ?? WIDTH}
         align={place?.align}
@@ -235,7 +237,7 @@ export function SourcePicker({
               label="Dates"
               value={value.range}
               options={ranges.map((r) => ({ value: r.value, label: r.label }))}
-              onValueChange={(range) => onChange({ ...value, range })}
+              onValueChange={(range) => change({ ...value, range })}
               className="[&_button]:flex-1 [&_button]:!px-1.5"
             />
           )}
@@ -253,7 +255,7 @@ export function SourcePicker({
                     className="w-full"
                     value={value[end] ?? ''}
                     onChange={(event) =>
-                      onChange({ ...value, [end]: event.target.value || undefined })
+                      change({ ...value, [end]: event.target.value || undefined })
                     }
                   />
                 </label>
@@ -269,13 +271,13 @@ export function SourcePicker({
                   prefix="Name contains"
                   label={value.search.query}
                   count={value.search.count}
-                  onRemove={() => onChange({ ...value, search: undefined })}
+                  onRemove={() => change({ ...value, search: undefined })}
                 />
               )}
               {value.picked.length > FOLD_PICKS_AT ? (
                 <FilterChip
                   label={`${value.picked.length} picked`}
-                  onRemove={() => onChange({ ...value, picked: [] })}
+                  onRemove={() => change({ ...value, picked: [] })}
                 />
               ) : (
                 value.picked.map((source) => (
@@ -284,7 +286,7 @@ export function SourcePicker({
                     label={source.name}
                     className="max-w-full"
                     onRemove={() =>
-                      onChange({
+                      change({
                         ...value,
                         picked: value.picked.filter((p) => p.id !== source.id),
                       })

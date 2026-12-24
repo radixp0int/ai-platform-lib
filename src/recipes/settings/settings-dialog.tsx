@@ -173,13 +173,13 @@ export function DemoSettingsDialog({
               <div>
                 <ProfileCard {...DEMO_USER} manageHref="#account" />
               </div>
-              <ThemeModePicker value={demo.themeMode} onChange={demo.setThemeMode} />
-              <ContentWidthPicker value={demo.contentWidth} onChange={demo.setContentWidth} />
+              <ThemeModePicker value={demo.themeMode} onValueChange={demo.setThemeMode} />
+              <ContentWidthPicker value={demo.contentWidth} onValueChange={demo.setContentWidth} />
               {DEMO_APPEARANCE.palette.show && (
                 <PalettePicker
                   options={SHIPPED_PALETTES}
                   value={demo.palette}
-                  onChange={demo.setPalette}
+                  onValueChange={demo.setPalette}
                   title={DEMO_APPEARANCE.palette.title}
                   description={DEMO_APPEARANCE.palette.description}
                 />
@@ -188,7 +188,7 @@ export function DemoSettingsDialog({
                 <HighlightPicker
                   options={SHIPPED_HIGHLIGHTS}
                   value={demo.highlight}
-                  onChange={demo.setHighlight}
+                  onValueChange={demo.setHighlight}
                   title={DEMO_APPEARANCE.highlight.title}
                   description={DEMO_APPEARANCE.highlight.description}
                 />
@@ -214,12 +214,12 @@ export function DemoSettingsDialog({
                       <FeatureToggles
                         catalogue={longChat}
                         flags={demo.flags}
-                        onChange={demo.setFlag}
+                        onFlagChange={demo.setFlag}
                       />
                       {demo.flags.map && (
                         <ConversationMapStylePicker
                           value={demo.mapStyle}
-                          onChange={demo.setMapStyle}
+                          onValueChange={demo.setMapStyle}
                           description={t.mapStyleDescription}
                           labels={copy?.mapStyles}
                         />
@@ -228,7 +228,7 @@ export function DemoSettingsDialog({
                         <FeatureToggles
                           catalogue={composerFeatures}
                           flags={demo.flags}
-                          onChange={demo.setFlag}
+                          onFlagChange={demo.setFlag}
                         />
                         {demo.flags.queue && (
                           <>
@@ -244,7 +244,7 @@ export function DemoSettingsDialog({
                                   label,
                                   disabled,
                                 }))}
-                                onChange={(value) => {
+                                onValueChange={(value) => {
                                   const choice = demo.replySendActions.find(
                                     ({ id, disabled }) => id === value && !disabled,
                                   )
@@ -261,7 +261,7 @@ export function DemoSettingsDialog({
                             </div>
                             <QueueStylePicker
                               value={demo.queueStyle}
-                              onChange={demo.setQueueStyle}
+                              onValueChange={demo.setQueueStyle}
                               description={t.queueStyleDescription}
                               labels={copy?.queueStyles}
                             />
@@ -272,7 +272,7 @@ export function DemoSettingsDialog({
                         <FeatureToggles
                           catalogue={turnFeatures}
                           flags={demo.flags}
-                          onChange={demo.setFlag}
+                          onFlagChange={demo.setFlag}
                         />
                       </div>
                     </div>

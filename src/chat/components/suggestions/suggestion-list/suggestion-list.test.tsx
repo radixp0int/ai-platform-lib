@@ -8,8 +8,8 @@ const base = {
   label: 'Matches',
   items: ITEMS,
   query: 'renew',
-  active: -1,
-  onPick: () => {},
+  activeIndex: -1,
+  onSelect: () => {},
   compact: false,
 }
 
@@ -34,7 +34,7 @@ describe('SuggestionList', () => {
   })
 
   it('marks the row under the keyboard', () => {
-    render(<SuggestionList {...base} active={1} />)
+    render(<SuggestionList {...base} activeIndex={1} />)
     const options = screen.getAllByRole('option')
     expect(options[1]).toHaveAttribute('aria-selected', 'true')
     expect(options[0]).toHaveAttribute('aria-selected', 'false')
@@ -42,7 +42,7 @@ describe('SuggestionList', () => {
 
   it('picks on mousedown, before focus can leave the draft', () => {
     const onPick = vi.fn()
-    render(<SuggestionList {...base} onPick={onPick} />)
+    render(<SuggestionList {...base} onSelect={onPick} />)
     const row = screen.getAllByRole('option')[0]
     const notPrevented = fireEvent.mouseDown(row)
     expect(notPrevented).toBe(false)

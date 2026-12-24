@@ -9,25 +9,25 @@ const meta = {
   title: 'Primitives/DatePicker',
   component: DatePicker,
   tags: ['autodocs'],
-  args: { label: 'Renewal date', value: '2026-09-15', onChange: fn() },
+  args: { label: 'Renewal date', value: '2026-09-15', onValueChange: fn() },
   render: function ControlledStory() {
     const [args, updateArgs] = useArgs<DatePickerProps>()
     if (args.mode === 'range')
       return (
         <DatePicker
           {...args}
-          onChange={(next: DateRange) => {
+          onValueChange={(next: DateRange) => {
             updateArgs({ value: next })
-            args.onChange(next)
+            args.onValueChange?.(next)
           }}
         />
       )
     return (
       <DatePicker
         {...args}
-        onChange={(next: IsoDate) => {
+        onValueChange={(next: IsoDate) => {
           updateArgs({ value: next })
-          args.onChange(next)
+          args.onValueChange?.(next)
         }}
       />
     )
@@ -42,12 +42,12 @@ export const WithApply: Story = {
     const canvas = within(canvasElement)
     const day = canvas.getAllByRole('gridcell').find((el) => el.textContent === '18')!
     await userEvent.click(day)
-    await expect(args.onChange).not.toHaveBeenCalled()
+    await expect(args.onValueChange).not.toHaveBeenCalled()
     await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }))
-    await expect(args.onChange).not.toHaveBeenCalled()
+    await expect(args.onValueChange).not.toHaveBeenCalled()
     await userEvent.click(day)
     await userEvent.click(canvas.getByRole('button', { name: 'Apply' }))
-    await expect(args.onChange).toHaveBeenCalledWith('2026-09-18')
+    await expect(args.onValueChange).toHaveBeenCalledWith('2026-09-18')
   },
 }
 export const Range: Story = {
@@ -55,7 +55,7 @@ export const Range: Story = {
     mode: 'range',
     label: 'Report dates',
     value: { from: '2026-09-06', to: '2026-09-15' },
-    onChange: fn(),
+    onValueChange: fn(),
     commitMode: 'apply',
   },
 }

@@ -15,6 +15,7 @@ export function PalettePicker({
   className = '',
   options,
   value,
+  onValueChange,
   onChange,
   title = 'Palette',
   description = 'The colour of the app. Each card shows the palette on a dark page.',
@@ -31,7 +32,7 @@ export function PalettePicker({
       <TileRadioGroup
         label={title}
         value={value}
-        onChange={onChange}
+        onValueChange={(id) => (onValueChange ?? onChange)?.(id)}
         className={`mt-3 ${columns}`}
         options={options.map(({ id, label, canvas, panel, action }) => ({
           id,

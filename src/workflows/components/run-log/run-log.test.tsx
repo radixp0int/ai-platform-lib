@@ -28,7 +28,7 @@ describe('RunLog', () => {
         open
         stepTitles={new Map([['known', 'Validate request']])}
         onSelectStep={onSelectStep}
-        onClose={onClose}
+        onOpenChange={onClose}
       />,
     )
     expect(screen.getByText('1 earlier line trimmed')).toBeInTheDocument()
@@ -46,7 +46,7 @@ describe('RunLog', () => {
         open={false}
         stepTitles={new Map()}
         onSelectStep={onSelectStep}
-        onClose={onClose}
+        onOpenChange={onClose}
       />,
     )
     expect(screen.getByText('Nothing has happened in this run yet.')).toBeInTheDocument()

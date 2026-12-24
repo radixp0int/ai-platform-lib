@@ -6,6 +6,7 @@ const GLYPHS = {
   info: CircleInfoIcon,
   success: CircleCheckIcon,
   warning: TriangleAlertIcon,
+  danger: CircleXIcon,
   error: CircleXIcon,
 } as const satisfies Record<AlertTone, typeof CircleInfoIcon>
 
@@ -32,5 +33,5 @@ export const TONE_TAG =
  * rest wait their turn (`status`). A caller can still pass its own `role`.
  */
 export function toneRole(tone: AlertTone): 'alert' | 'status' {
-  return tone === 'error' ? 'alert' : 'status'
+  return tone === 'danger' || tone === 'error' ? 'alert' : 'status'
 }

@@ -10,6 +10,7 @@ import type { ContentWidthToggleProps } from '../types'
  */
 export function ContentWidthToggle({
   value,
+  onValueChange,
   onChange,
   widenLabel = 'Wide content · every page',
   narrowLabel = 'Standard width · every page',
@@ -33,7 +34,7 @@ export function ContentWidthToggle({
           icon={wide ? <NarrowIcon width={16} height={16} /> : <WidenIcon width={16} height={16} />}
           onClick={(event) => {
             onClick?.(event)
-            if (!event.defaultPrevented) onChange(wide ? 'standard' : 'wide')
+            if (!event.defaultPrevented) (onValueChange ?? onChange)?.(wide ? 'standard' : 'wide')
           }}
           {...rest}
         />

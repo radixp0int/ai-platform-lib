@@ -5,7 +5,7 @@ import type { WorkflowPanelItem, WorkflowPanelStatus } from './types'
 const DOT: Record<WorkflowPanelStatus, MenuStatus> = {
   needs: 'warning',
   waiting: 'warning',
-  failed: 'error',
+  failed: 'danger',
   running: 'info',
   idle: 'idle',
 }

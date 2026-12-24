@@ -53,7 +53,7 @@ export const Tones: Story = {
       <Alert tone="warning" title="Review before publishing">
         Two answers contain sources that are more than a year old.
       </Alert>
-      <Alert tone="error" title="The import could not be completed">
+      <Alert tone="danger" title="The import could not be completed">
         Correct the source data and try again.
       </Alert>
       <Alert tone="info" title="References are still loading">
@@ -97,7 +97,7 @@ export const Actions: Story = {
 export const InlineBanner: Story = {
   decorators: [wide],
   args: {
-    tone: 'error',
+    tone: 'danger',
     layout: 'inline',
     title: 'Invoice INV-2291 is 14 days overdue.',
     children: 'Seats lock on Oct 14, 2026 unless it is paid.',
@@ -108,7 +108,7 @@ export const InlineBanner: Story = {
 
 export const WithItems: Story = {
   args: {
-    tone: 'error',
+    tone: 'danger',
     title: 'Three fields need attention',
     children: undefined,
     secondaryAction: { label: 'Go to the first field', onClick: fn() },
@@ -122,7 +122,7 @@ export const WithItems: Story = {
 
 export const ActionAndDetails: Story = {
   args: {
-    tone: 'error',
+    tone: 'danger',
     title: 'The API rejected this request',
     children: 'The service returned a validation error. Technical details are available below.',
     action: { label: 'Try again', onClick: fn() },
@@ -161,7 +161,7 @@ export const Dismissible: Story = {
 
 export const Retry: Story = {
   args: {
-    tone: 'error',
+    tone: 'danger',
     title: 'The source could not be added',
     children: 'Check that the URL is public, then try again.',
     action: { label: 'Try again', onClick: fn() },
@@ -191,7 +191,7 @@ const toneSamples: { tone: AlertTone; title: string; body: string }[] = [
     body: 'All five steps finished and the summary is ready.',
   },
   {
-    tone: 'error',
+    tone: 'danger',
     title: 'The run stopped at step 4',
     body: 'The search service timed out. Retry to pick up where it left off.',
   },
@@ -210,7 +210,7 @@ function LooksGrid() {
               tone={tone}
               title={title}
               onDismiss={fn()}
-              secondaryAction={tone === 'error' ? { label: 'Retry', onClick: fn() } : undefined}
+              secondaryAction={tone === 'danger' ? { label: 'Retry', onClick: fn() } : undefined}
             >
               {body}
             </Alert>

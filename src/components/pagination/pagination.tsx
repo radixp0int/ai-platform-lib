@@ -93,7 +93,7 @@ export function Pagination({
                 id={sizeId}
                 size="sm"
                 value={size}
-                onChange={(next) => onSizeChange(Number(next))}
+                onValueChange={(next) => onSizeChange(Number(next))}
                 // A size in use but not offered is listed too, so the control is never blank.
                 options={(sizeOptions.includes(size)
                   ? sizeOptions

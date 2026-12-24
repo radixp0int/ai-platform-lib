@@ -196,7 +196,7 @@ export function Conversation({
                       {openingComposer}
                       <SuggestedQuestions
                         suggestions={suggestions}
-                        onPick={submit}
+                        onSelect={submit}
                         limit={EMPTY_SUGGESTIONS}
                         activeIndex={ghost.index}
                         labels={suggestionsLabels}

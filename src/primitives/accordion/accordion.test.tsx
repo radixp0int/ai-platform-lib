@@ -221,7 +221,7 @@ describe('Accordion look and parts', () => {
 })
 
 describe('Accordion steps', () => {
-  const steps = (status: 'upcoming' | 'current' | 'complete', extra = {}) => (
+  const steps = (status: 'upcoming' | 'current' | 'done', extra = {}) => (
     <Accordion>
       <AccordionItem value="a">
         <AccordionTrigger step={2} status={status} {...extra}>
@@ -235,7 +235,7 @@ describe('Accordion steps', () => {
   it.each([
     ['upcoming', 'Step 2: '],
     ['current', 'Step 2, current: '],
-    ['complete', 'Step 2, done: '],
+    ['done', 'Step 2, done: '],
   ] as const)('says a %s step in words', (status, words) => {
     const { container } = render(steps(status))
     expect(container.querySelector('.sr-only')).toHaveTextContent(words.trim())
@@ -246,7 +246,7 @@ describe('Accordion steps', () => {
   it('shows the number, or a tick once done', () => {
     const { container, rerender } = render(steps('current'))
     expect(container.querySelector('.ui-accordion__marker')).toHaveTextContent('2')
-    rerender(steps('complete'))
+    rerender(steps('done'))
     expect(container.querySelector('.ui-accordion__marker svg')).toBeInTheDocument()
   })
 

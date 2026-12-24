@@ -30,7 +30,7 @@ export function ConversationExportSettings(props: ConversationExportSettingsProp
         }
         checked={state.checked(id)}
         disabled={disabled}
-        onChange={(on) => state.set(id, on)}
+        onCheckedChange={(on) => state.set(id, on)}
       />
     )
   }

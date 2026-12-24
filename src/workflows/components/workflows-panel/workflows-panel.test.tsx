@@ -22,7 +22,7 @@ describe('WorkflowsPanel', () => {
         workflows={workflows}
         hrefFor={hrefFor}
         allHref="/workflows"
-        currentId="contract"
+        activeId="contract"
         onNavigate={onNavigate}
       />,
     )

@@ -8,16 +8,16 @@ const meta = {
   title: 'Chat/Components/PersonaMenu',
   component: PersonaMenu,
   tags: ['autodocs'],
-  args: { personas, persona: 'analyst', onChange: fn(), compact: false },
+  args: { personas, personaId: 'analyst', onPersonaChange: fn(), compact: false },
   render: function PersonaStory(args) {
-    const [persona, setPersona] = useState(args.persona)
+    const [persona, setPersona] = useState(args.personaId)
     return (
       <PersonaMenu
         {...args}
-        persona={persona}
-        onChange={(id) => {
+        personaId={persona}
+        onPersonaChange={(id) => {
           setPersona(id)
-          args.onChange(id)
+          args.onPersonaChange?.(id)
         }}
       />
     )
@@ -54,5 +54,5 @@ export const InANarrowComposer: Story = {
 
 /** Two personas is the smallest list worth a menu. */
 export const TwoPersonas: Story = {
-  args: { personas: personas.slice(0, 2), persona: 'guide' },
+  args: { personas: personas.slice(0, 2), personaId: 'guide' },
 }

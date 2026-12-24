@@ -65,7 +65,12 @@ export type DateFieldProps = Shared & {
   /** Reads typed text back into a date, or says why it cannot. */
   parseValue?: (text: string, min?: string, max?: string) => ParseResult
   /** Called with the new date, or `null` when it is cleared. */
-  onChange: (value: IsoDate) => void
+  onValueChange?: (value: IsoDate) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
+  onChange?: (value: IsoDate) => void
   /**
    * Quick picks, for a field in a tight space. Given, the field shows the
    * matching preset as a chip ("End of month") with its date beside it, and
@@ -87,7 +92,12 @@ export type DateRangeFieldProps = Shared & {
   /** Adds how many days the range covers. */
   showDayCount?: boolean
   /** Called with the new range. */
-  onChange: (value: DateRange) => void
+  onValueChange?: (value: DateRange) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
+  onChange?: (value: DateRange) => void
   /**
    * Quick picks — "Last 30 days", "This quarter". The field then leads with
    * the matching preset's name, which says what a range *means* in far less

@@ -27,7 +27,7 @@ A wizard turns the rail on and numbers its steps:
 - **Open state.** `type="single"` (default) keeps one panel open; `collapsible` (default `true`) lets it close again. `type="multiple"` takes a `string[]`. Controlled with `value` + `onValueChange`, uncontrolled with `defaultValue`.
 - **`summary`** is the section's current value, right-aligned while closed ("18 months", "Okta, required"). It fades when the panel opens, since the panel says it in full.
 - **`rail`** draws the chat's reasoning rail: a node per row, filled when open, and a line from it down the open item's content. Off by default — settings lists read better without it; flows read better with it.
-- **`step` / `status`** number an item and draw a marker: a check once `complete`, emphasised while `current`. With `rail`, markers become the rail's nodes. Status and open state are separate: a completed step can be reopened to edit. Which steps are reachable is the host's call — disable the ones ahead.
+- **`step` / `status`** number an item and draw a marker: a check once `done`, emphasised while `current`. With `rail`, markers become the rail's nodes. Status and open state are separate: a completed step can be reopened to edit. Which steps are reachable is the host's call — disable the ones ahead.
 - **`icon`** is a decorative leading glyph; **`meta`** sits beside the title (a status `Pill`). Both render inside the trigger button, so keep them non-interactive.
 - **`disabled`** on the root or on an item. Disabled triggers stay readable and are skipped by the arrow keys.
 

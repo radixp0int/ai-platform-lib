@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Alert } from './alert'
 import type { AlertTone } from './types'
 
-const tones: AlertTone[] = ['info', 'success', 'warning', 'error']
+const tones: AlertTone[] = ['info', 'success', 'warning', 'danger']
 
 describe('Alert', () => {
   it('is a panel unless told otherwise, the same as asking for one', () => {
@@ -24,7 +24,7 @@ describe('Alert', () => {
         Check the sources.
       </Alert>,
     )
-    const alert = screen.getByRole(tone === 'error' ? 'alert' : 'status')
+    const alert = screen.getByRole(tone === 'danger' ? 'alert' : 'status')
     expect(alert).toHaveAttribute('data-variant', 'bar')
     expect(alert).toHaveAttribute('data-tone', tone)
     expect(alert).toHaveTextContent('Acme can make mistakes.Check the sources.')

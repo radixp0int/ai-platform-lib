@@ -23,8 +23,8 @@ const meta = {
     onSelectStage: fn(),
     variants: [],
     variantId: 'vendor-review',
-    onVariant: fn(),
-    onOpenStep: fn(),
+    onVariantChange: fn(),
+    onSelectStep: fn(),
     selectedStepId: 'approve',
     onCollapse: fn(),
   },
@@ -76,7 +76,7 @@ export const WithFolds: Story = {
 export const WithRecent: Story = {
   args: {
     recent: RECENT_RUNS,
-    activeRecentId: 'vendor-review',
+    activeId: 'vendor-review',
     onOpenRecent: fn(),
     foldedStageIds: ['intake'],
     onToggleFold: fn(),

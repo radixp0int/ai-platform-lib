@@ -57,7 +57,7 @@ describe('DataGrid', () => {
             type: 'options',
             multiple: false,
             value: [],
-            onChange,
+            onValueChange: onChange,
             options: [{ value: 'open', label: 'Open' }],
           },
         ]}
@@ -75,7 +75,15 @@ describe('DataGrid', () => {
     render(
       <Host
         defaultOpen
-        fields={[{ id: 'created', label: 'Created', type: 'date', value: '2026-03-15', onChange }]}
+        fields={[
+          {
+            id: 'created',
+            label: 'Created',
+            type: 'date',
+            value: '2026-03-15',
+            onValueChange: onChange,
+          },
+        ]}
       />,
     )
     await user.click(screen.getByRole('button', { name: 'Open calendar' }))
@@ -219,9 +227,9 @@ describe('termMatches', () => {
 
 describe('DataGrid rowTone', () => {
   it('passes rowTone through to the table rows', () => {
-    render(<Host rowTone={(r) => (r.id === 'b' ? 'error' : undefined)} />)
+    render(<Host rowTone={(r) => (r.id === 'b' ? 'danger' : undefined)} />)
     const row = screen.getByText('Sarah Johnson').closest('tr')!
-    expect(row).toHaveAttribute('data-tone', 'error')
+    expect(row).toHaveAttribute('data-tone', 'danger')
     expect(screen.getByText('Marcus Webb').closest('tr')).not.toHaveAttribute('data-tone')
   })
 })

@@ -34,7 +34,7 @@ export function WorkflowShape({ stages, name, className = '' }: WorkflowShapePro
       bodyClassName="overflow-x-auto bg-canvas bg-[radial-gradient(color-mix(in_srgb,var(--brand-800)_14%,transparent)_1px,transparent_1px)] bg-[length:18px_18px]"
     >
       <FlowBlueprint
-        appearance="definition"
+        variant="definition"
         stages={shapeOf(stages)}
         label={`${name}: ${stages.length} stages, ${steps} steps`}
         className="min-w-[56rem]"

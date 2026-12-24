@@ -27,9 +27,14 @@ export function ChatMenu({
   open,
   collapsed,
   onToggleCollapse,
+  onOpenChange,
   onClose,
   onNewChat,
 }: ChatMenuProps) {
+  const close = () => {
+    if (onOpenChange) onOpenChange(false)
+    else onClose?.()
+  }
   const asideRef = useRef<HTMLElement>(null)
   // Desktop only, and only while expanded: the mobile slide-over and the slim
   // rail keep their fixed widths.
@@ -45,7 +50,7 @@ export function ChatMenu({
       {/* Mobile scrim */}
       <div
         aria-hidden
-        onClick={onClose}
+        onClick={close}
         className={`fixed inset-0 z-30 bg-scrim/40 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
           open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
@@ -126,7 +131,7 @@ export function ChatMenu({
           <IconButton
             size="lg"
             shape="rounded"
-            onClick={onClose}
+            onClick={close}
             className="ml-auto lg:hidden"
             aria-label="Close sidebar"
           >

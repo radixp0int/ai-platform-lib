@@ -674,7 +674,7 @@ function WizardForm<Data, Result>({
             className={`@container flex flex-1 flex-col gap-5 px-8 py-8 max-sm:px-4 ${rail ? '' : aside ? side.fieldsWithNote : ''}`}
           >
             {error && (
-              <Alert id={errorId} tone="error" variant="bar" title={error} className="max-w-4xl" />
+              <Alert id={errorId} tone="danger" variant="bar" title={error} className="max-w-4xl" />
             )}
             {notices.map(({ notice, key }) =>
               notice.dismissible !== false && closed.includes(key) ? null : (

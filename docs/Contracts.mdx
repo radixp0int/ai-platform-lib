@@ -266,9 +266,9 @@ the supplied messages. It never fetches earlier turns or creates a shared URL.
 />
 ```
 
-Pass `resolveConversationExports({ policy, values, onChange }).formats` to the
+Pass `resolveConversationExports({ policy, values, onValueChange }).formats` to the
 menu and the same inputs to `ConversationExportSettings`. A null policy or
-null values hide exports until data arrives. A missing `onChange` makes the
+null values hide exports until data arrives. A missing `onValueChange` makes the
 controls read-only. Omitted formats stay hidden. For visible options,
 `policy.locked` takes priority over saved booleans. An unset preference
 defaults to on. The optional reset callback sends only editable keys.

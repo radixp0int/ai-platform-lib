@@ -63,7 +63,7 @@ function Host(props: Partial<FacetFiltersProps>) {
         label: 'Date range',
         value: days,
         options: DATE_RANGES,
-        onChange: setDays,
+        onValueChange: setDays,
       }}
       facetTypes={FACET_TYPES}
       describeFacetType={describeFacetType}

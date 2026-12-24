@@ -65,7 +65,7 @@ export function AccountMenu({
       <Popover
         anchor={anchor}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label={label}
         width={popoverWidth}
         align={avatar ? 'end' : 'above'}

@@ -20,7 +20,7 @@ describe('SectionLabel', () => {
   })
 
   it('has a caution tone, and an inherit one that sets no colour', () => {
-    const { rerender } = render(<SectionLabel tone="caution">Label</SectionLabel>)
+    const { rerender } = render(<SectionLabel tone="warning">Label</SectionLabel>)
     expect(screen.getByText('Label')).toHaveClass('text-warning')
     rerender(<SectionLabel tone="inherit">Label</SectionLabel>)
     expect(screen.getByText('Label').className).not.toMatch(/text-ink-soft|text-warning/)

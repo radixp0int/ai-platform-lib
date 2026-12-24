@@ -20,6 +20,7 @@ export function HighlightPicker({
   className = '',
   options,
   value,
+  onValueChange,
   onChange,
   title = 'Citation highlight',
   description = 'The colour behind text an answer quotes from a source. Every option keeps the text readable.',
@@ -39,7 +40,7 @@ export function HighlightPicker({
               type="button"
               role="radio"
               aria-checked={on}
-              onClick={() => onChange(id)}
+              onClick={() => (onValueChange ?? onChange)?.(id)}
               className={`inline-flex h-8 items-center gap-2 rounded-full pr-3 pl-2 text-ui-xs font-semibold transition ${
                 on
                   ? 'text-ink-strong ring-2 ring-accent'

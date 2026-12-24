@@ -35,9 +35,23 @@ function summary({ checker }: Library, ...symbols: ts.Symbol[]): string {
   return ''
 }
 
+/** The choices a prop's `@oldValues` tag names: they still work, and are going. */
+function oldValues({ checker }: Library, prop: ts.Symbol) {
+  const tag = prop.getJsDocTags(checker).find(({ name }) => name === 'oldValues')
+  return ts.displayPartsToString(tag?.text).split(/\s+/).filter(Boolean)
+}
+
 /** A prop's type, where it is short enough to help: choices are spelled out. */
-function propType({ checker }: Library, prop: ts.Symbol, declaration: ts.Declaration) {
+function propType(library: Library, prop: ts.Symbol, declaration: ts.Declaration) {
+  const { checker } = library
   const type = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, declaration))
+  const going = oldValues(library, prop)
+  if (going.length && type.isUnion())
+    return type.types
+      .flatMap((member) =>
+        member.isStringLiteral() && !going.includes(member.value) ? [`'${member.value}'`] : [],
+      )
+      .join(' | ')
   const [own] = prop.declarations ?? []
   const annotation = own && ts.isPropertySignature(own) ? own.type : undefined
   const written = annotation ? oneLine(annotation.getText()) : ''

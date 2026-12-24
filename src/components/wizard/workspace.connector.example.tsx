@@ -7,11 +7,11 @@ import { KIND_OPTIONS, labelClass, starter, type Connector } from './workspace.m
 
 export function ConnectorCard({
   connector,
-  onChange,
+  onValueChange,
   onRemove,
 }: {
   connector: Connector
-  onChange: (next: Connector) => void
+  onValueChange: (next: Connector) => void
   onRemove: () => void
 }) {
   const label = connector.name.trim() || 'connector'
@@ -22,7 +22,7 @@ export function ConnectorCard({
           Connector name
           <TextInput
             value={connector.name}
-            onChange={(event) => onChange({ ...connector, name: event.target.value })}
+            onChange={(event) => onValueChange({ ...connector, name: event.target.value })}
             placeholder="Orders API"
           />
         </label>
@@ -30,11 +30,15 @@ export function ConnectorCard({
           label="Type"
           options={KIND_OPTIONS}
           value={connector.kind}
-          onChange={(value) => {
+          onValueChange={(value) => {
             const kind = KIND_OPTIONS.find((option) => option.value === value)?.value ?? 'rest'
             // A new type starts from its own sample, unless the person has already written their own.
             const untouched = connector.config === starter(connector.kind)
-            onChange({ ...connector, kind, config: untouched ? starter(kind) : connector.config })
+            onValueChange({
+              ...connector,
+              kind,
+              config: untouched ? starter(kind) : connector.config,
+            })
           }}
         />
         <Button
@@ -51,7 +55,7 @@ export function ConnectorCard({
         title="config.json"
         language="json"
         value={connector.config}
-        onChange={(config) => onChange({ ...connector, config })}
+        onValueChange={(config) => onValueChange({ ...connector, config })}
         showFind={false}
         showOptions={false}
         className="h-48"

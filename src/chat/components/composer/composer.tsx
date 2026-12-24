@@ -260,8 +260,8 @@ export function Composer({
               key={`${attachment.name}-${index}`}
               size="sm"
               tone="brand"
-              leadingIcon={<PaperclipIcon />}
-              onClose={() =>
+              icon={<PaperclipIcon />}
+              onRemove={() =>
                 setAttachments((attachments) => attachments.filter((item) => item !== attachment))
               }
               className={compact ? 'max-w-36' : 'max-w-48'}
@@ -495,7 +495,7 @@ export function Composer({
         {hasSuggestions && (
           <SuggestionsMenu
             suggestions={suggestions}
-            onPick={fill}
+            onSelect={fill}
             onQueue={chain?.add}
             typeahead={typeahead.enabled}
             onTypeaheadChange={typeahead.setEnabled}

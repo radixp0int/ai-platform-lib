@@ -3,6 +3,7 @@ import type { SlideOverProps } from './types'
 /** A contained drawer. Focus returns to its trigger when it closes. */
 export function SlideOver({
   open,
+  onOpenChange,
   onClose,
   label,
   children,
@@ -12,8 +13,13 @@ export function SlideOver({
   side = 'left',
   className = '',
 }: SlideOverProps) {
-  const close = useRef(onClose)
-  close.current = onClose
+  const dismiss = () => {
+    if (onOpenChange) onOpenChange(false)
+    else onClose?.()
+  }
+  // The key listener is added once per opening, so it reads the latest handler from here.
+  const latest = useRef(dismiss)
+  latest.current = dismiss
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -29,7 +35,7 @@ export function SlideOver({
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) {
         e.preventDefault()
-        close.current()
+        latest.current()
       }
       if (e.key === 'Tab') {
         const list = controls()
@@ -58,7 +64,7 @@ export function SlideOver({
       <button
         type="button"
         aria-label={`Close ${label.toLowerCase()}`}
-        onClick={onClose}
+        onClick={dismiss}
         className={`${position} inset-0 z-30 cursor-default ${scrimClassName}`}
       />
       <div

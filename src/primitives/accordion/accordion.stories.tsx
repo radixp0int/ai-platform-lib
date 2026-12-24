@@ -299,7 +299,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
     setOpen(STEPS[index] ?? null)
   }
   const status = (index: number): AccordionStepStatus =>
-    index < reached ? 'complete' : index === reached ? 'current' : 'upcoming'
+    index < reached ? 'done' : index === reached ? 'current' : 'upcoming'
   const summary = (index: number, text: string) => (index <= reached ? text : 'Not started')
   const initials = (name: string) =>
     name
@@ -401,8 +401,8 @@ function SetupWizard({ rail }: { rail?: boolean }) {
                           key={name}
                           tone="neutral"
                           avatar={<Avatar variant="text" text={initials(name)} size="xs" />}
-                          onClose={() => setPeople((list) => list.filter((n) => n !== name))}
-                          closeLabel={`Remove ${name}`}
+                          onRemove={() => setPeople((list) => list.filter((n) => n !== name))}
+                          removeLabel={`Remove ${name}`}
                         >
                           {name}
                         </Pill>
@@ -416,7 +416,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
                 label="Require single sign-on"
                 description="Members sign in through Okta; password sign-in is turned off."
                 checked={sso}
-                onChange={setSso}
+                onCheckedChange={setSso}
               />
               <StepFooter onBack={() => setOpen('details')}>
                 <Button variant="primary" onClick={() => go(2)}>
@@ -448,7 +448,9 @@ function SetupWizard({ rail }: { rail?: boolean }) {
                         label={`Connect ${inbox.title}`}
                         hideLabel
                         checked={on}
-                        onChange={(next) => setConnected((c) => ({ ...c, [inbox.value]: next }))}
+                        onCheckedChange={(next) =>
+                          setConnected((c) => ({ ...c, [inbox.value]: next }))
+                        }
                       />
                     </li>
                   )

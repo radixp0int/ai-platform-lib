@@ -267,7 +267,7 @@ export function AppShell({
                   workflows={runs.length ? WORKFLOWS : []}
                   hrefFor={(id) => `${base}/workflows/${id}`}
                   allHref={`${base}/workflows`}
-                  currentId={/^\/workflows\/([^/?]+)/.exec(rest)?.[1]}
+                  activeId={/^\/workflows\/([^/?]+)/.exec(rest)?.[1]}
                   allCurrent={rest.split('?')[0] === '/workflows'}
                   onNavigate={onNavigate}
                 />
@@ -400,7 +400,7 @@ export function AppShell({
                             ? describeSpaces(item.spaces)
                             : `${item.status === 'pending' ? 'Pending' : 'Suspended'} · ${describeSpaces(item.spaces)}`,
                       }))}
-                      currentId={tenant.id}
+                      activeId={tenant.id}
                       onSelect={switchTo}
                       readOnly={wizard || addingTenant}
                       remaining={tenants.length - listed.length}
@@ -425,7 +425,7 @@ export function AppShell({
                 {docked && menu}
                 <SlideOver
                   open={!docked && !wizard && drawerOpen}
-                  onClose={() => setDrawerOpen(false)}
+                  onOpenChange={setDrawerOpen}
                   label="Menu"
                 >
                   {menu}

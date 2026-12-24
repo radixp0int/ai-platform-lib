@@ -6,16 +6,18 @@ import { Switch } from './switch'
 
 describe('Switch', () => {
   it('is a switch named by its label, reporting on or off', () => {
-    const { rerender } = render(<Switch label="Web search" checked={false} onChange={() => {}} />)
+    const { rerender } = render(
+      <Switch label="Web search" checked={false} onCheckedChange={() => {}} />,
+    )
     const toggle = screen.getByRole('switch', { name: 'Web search' })
     expect(toggle).not.toBeChecked()
-    rerender(<Switch label="Web search" checked onChange={() => {}} />)
+    rerender(<Switch label="Web search" checked onCheckedChange={() => {}} />)
     expect(toggle).toBeChecked()
   })
 
   it('asks for the opposite value and does not flip on its own', async () => {
     const onChange = vi.fn()
-    render(<Switch label="Web search" checked={false} onChange={onChange} />)
+    render(<Switch label="Web search" checked={false} onCheckedChange={onChange} />)
     const toggle = screen.getByRole('switch')
     await userEvent.click(toggle)
     expect(onChange).toHaveBeenCalledExactlyOnceWith(true)
@@ -26,7 +28,7 @@ describe('Switch', () => {
   it('flips with Space and with Enter', async () => {
     function Host() {
       const [on, setOn] = useState(false)
-      return <Switch label="Web search" checked={on} onChange={setOn} />
+      return <Switch label="Web search" checked={on} onCheckedChange={setOn} />
     }
     render(<Host />)
     const toggle = screen.getByRole('switch')
@@ -39,7 +41,7 @@ describe('Switch', () => {
 
   it('does not respond while disabled', async () => {
     const onChange = vi.fn()
-    render(<Switch label="Web search" checked={false} onChange={onChange} disabled />)
+    render(<Switch label="Web search" checked={false} onCheckedChange={onChange} disabled />)
     await userEvent.click(screen.getByRole('switch'))
     expect(onChange).not.toHaveBeenCalled()
   })
@@ -50,7 +52,7 @@ describe('Switch', () => {
         label="Web search"
         description="Answers may cite public pages."
         checked
-        onChange={() => {}}
+        onCheckedChange={() => {}}
       />,
     )
     expect(screen.getByText('Answers may cite public pages.')).toBeInTheDocument()
@@ -63,7 +65,7 @@ describe('Switch', () => {
         description="Answers may cite public pages."
         hideLabel
         checked
-        onChange={() => {}}
+        onCheckedChange={() => {}}
       />,
     )
     expect(screen.getByRole('switch', { name: 'Web search' })).toBeInTheDocument()

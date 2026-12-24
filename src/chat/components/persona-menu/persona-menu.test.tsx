@@ -13,8 +13,8 @@ const setup = (props: Partial<Parameters<typeof PersonaMenu>[0]> = {}) =>
   render(
     <PersonaMenu
       personas={PERSONAS}
-      persona="general"
-      onChange={() => {}}
+      personaId="general"
+      onPersonaChange={() => {}}
       compact={false}
       {...props}
     />,
@@ -22,13 +22,13 @@ const setup = (props: Partial<Parameters<typeof PersonaMenu>[0]> = {}) =>
 
 describe('PersonaMenu', () => {
   it('shows the chosen persona on its trigger', () => {
-    setup({ persona: 'legal' })
+    setup({ personaId: 'legal' })
     expect(screen.getAllByRole('button', { name: /Persona: Legal/ }).length).toBeGreaterThan(0)
     expect(screen.getByText('Legal')).toBeInTheDocument()
   })
 
   it('falls back to the first persona when the one given is not in the list', () => {
-    setup({ persona: 'missing' })
+    setup({ personaId: 'missing' })
     expect(screen.getAllByRole('button', { name: 'Persona: General' }).length).toBeGreaterThan(0)
   })
 
@@ -61,7 +61,7 @@ describe('PersonaMenu', () => {
   })
 
   it('marks the chosen persona, and shows each one’s hint', async () => {
-    setup({ persona: 'legal' })
+    setup({ personaId: 'legal' })
     await userEvent.click(screen.getAllByRole('button')[0])
     expect(screen.getByRole('option', { name: /Legal/ })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('option', { name: /General/ })).toHaveAttribute(
@@ -73,7 +73,7 @@ describe('PersonaMenu', () => {
 
   it('reports the persona chosen and closes', async () => {
     const onChange = vi.fn()
-    setup({ onChange })
+    setup({ onPersonaChange: onChange })
     await userEvent.click(screen.getAllByRole('button')[0])
     await userEvent.click(screen.getByRole('button', { name: /Legal/ }))
     expect(onChange).toHaveBeenCalledWith('legal')

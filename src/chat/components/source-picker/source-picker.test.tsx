@@ -28,7 +28,7 @@ const SOURCES: PickerSource[] = [
 
 function Host({
   start = emptySourceScope(),
-  onChange,
+  onValueChange,
   ...props
 }: Partial<SourcePickerProps> & { start?: SourceScope }) {
   const [value, setValue] = useState(start)
@@ -37,9 +37,9 @@ function Host({
       sources={SOURCES}
       {...props}
       value={value}
-      onChange={(next) => {
+      onValueChange={(next) => {
         setValue(next)
-        onChange?.(next)
+        onValueChange?.(next)
       }}
     />
   )
@@ -64,7 +64,7 @@ describe('SourcePicker button', () => {
     render(
       <Host
         start={{ picked: [{ id: 'drive', name: 'Shared drive' }], range: 'any' }}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     )
     expect(trigger()).toHaveTextContent('Shared drive')
@@ -79,7 +79,7 @@ describe('SourcePicker button', () => {
       <Host
         start={{ picked: [{ id: 'drive', name: 'Shared drive' }], range: 'any' }}
         onClear={onClear}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     )
     await user.click(screen.getByRole('button', { name: 'Read all sources again' }))
@@ -91,7 +91,7 @@ describe('SourcePicker button', () => {
     const { rerender } = render(
       <SourcePicker
         value={emptySourceScope()}
-        onChange={() => {}}
+        onValueChange={() => {}}
         sources={SOURCES}
         moreFilters={1}
       />,
@@ -100,7 +100,7 @@ describe('SourcePicker button', () => {
     rerender(
       <SourcePicker
         value={emptySourceScope()}
-        onChange={() => {}}
+        onValueChange={() => {}}
         sources={SOURCES}
         moreFilters={3}
       />,
@@ -111,13 +111,13 @@ describe('SourcePicker button', () => {
   it('shows how much the next question reads, in the unit it is given', () => {
     const scope: SourceScope = { picked: [{ id: 'drive', name: 'Shared drive' }], range: 'any' }
     const { rerender } = render(
-      <SourcePicker value={scope} onChange={() => {}} sources={SOURCES} count={1204} />,
+      <SourcePicker value={scope} onValueChange={() => {}} sources={SOURCES} count={1204} />,
     )
     expect(screen.getByText('1,204 items')).toBeInTheDocument()
     rerender(
       <SourcePicker
         value={scope}
-        onChange={() => {}}
+        onValueChange={() => {}}
         sources={SOURCES}
         count={1}
         unit="documents"
@@ -128,7 +128,7 @@ describe('SourcePicker button', () => {
 
   it('cannot be used when disabled', () => {
     const scope: SourceScope = { picked: [{ id: 'drive', name: 'Shared drive' }], range: 'any' }
-    render(<SourcePicker value={scope} onChange={() => {}} sources={SOURCES} disabled />)
+    render(<SourcePicker value={scope} onValueChange={() => {}} sources={SOURCES} disabled />)
     for (const b of screen.getAllByRole('button')) expect(b).toBeDisabled()
   })
 
@@ -161,7 +161,7 @@ describe('SourcePicker short list', () => {
 
   it('picks and unpicks, and says how many are picked', async () => {
     const onChange = vi.fn()
-    render(<Host onChange={onChange} />)
+    render(<Host onValueChange={onChange} />)
     await open()
     await user.click(screen.getByRole('checkbox', { name: /Shared drive/ }))
     expect(onChange).toHaveBeenLastCalledWith({
@@ -240,7 +240,7 @@ describe('SourcePicker short list', () => {
 describe('SourcePicker dates', () => {
   it('offers the date ranges, and reports the one chosen', async () => {
     const onChange = vi.fn()
-    render(<Host onChange={onChange} />)
+    render(<Host onValueChange={onChange} />)
     await open()
     expect(screen.getByRole('group', { name: 'Dates' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '30 days' }))
@@ -256,7 +256,9 @@ describe('SourcePicker dates', () => {
 
   it('asks for a first and last day on a custom range, and clears one when it is emptied', async () => {
     const onChange = vi.fn()
-    render(<Host start={{ picked: [], range: 'custom', from: '2026-11-01' }} onChange={onChange} />)
+    render(
+      <Host start={{ picked: [], range: 'custom', from: '2026-11-01' }} onValueChange={onChange} />,
+    )
     await open()
     const from = screen.getByLabelText('From')
     const to = screen.getByLabelText('To')
@@ -390,7 +392,7 @@ describe('SourcePicker long list', () => {
   it('offers to use the search as one filter, and does', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const onChange = vi.fn()
-    const props = long({ matchCount: 40, onChange })
+    const props = long({ matchCount: 40, onValueChange: onChange })
     render(
       <Host
         {...props}
@@ -433,7 +435,7 @@ describe('SourcePicker long list', () => {
     const onChange = vi.fn()
     render(
       <Host
-        {...long({ onChange })}
+        {...long({ onValueChange: onChange })}
         start={{
           picked: [{ id: 'wiki', name: 'Team wiki' }],
           search: { query: 'invoice', count: 12 },
@@ -454,7 +456,7 @@ describe('SourcePicker long list', () => {
   it('folds a long run of picks into one chip, and clears them together', () => {
     const onChange = vi.fn()
     const picked = ['a', 'b', 'c', 'd'].map((id) => ({ id, name: `Source ${id}` }))
-    render(<Host {...long({ onChange })} start={{ picked, range: 'any' }} />)
+    render(<Host {...long({ onValueChange: onChange })} start={{ picked, range: 'any' }} />)
     fireEvent.click(trigger())
     expect(screen.getByText('4 picked')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Remove 4 picked' }))

@@ -28,6 +28,8 @@ export function RunSidebar({
   onSelectStage,
   variants,
   variantId,
+  onVariantChange,
+  onSelectStep,
   onVariant,
   onOpenStep,
   selectedStepId,
@@ -35,15 +37,17 @@ export function RunSidebar({
   foldedStageIds = [],
   onToggleFold,
   recent,
+  activeId,
   activeRecentId,
   onOpenRecent,
 }: RunSidebarProps) {
+  const shownRunId = activeId === undefined ? activeRecentId : activeId
   const current = variants.find((v) => v.id === variantId)
   const [tab, setTab] = useState<'stages' | 'recent'>('stages')
   const showRecent = recent !== undefined && tab === 'recent'
   // What the Recent tab is for: how many *other* runs are waiting on someone.
   const waitingElsewhere =
-    recent?.filter((run) => run.state === 'waiting' && run.id !== activeRecentId).length ?? 0
+    recent?.filter((run) => run.state === 'waiting' && run.id !== shownRunId).length ?? 0
 
   return (
     // Sized by the collapsing wrapper in WorkflowDemoPage, not by itself.
@@ -74,7 +78,7 @@ export function RunSidebar({
             <span className="relative block">
               <select
                 value={variantId}
-                onChange={(e) => onVariant(e.target.value)}
+                onChange={(e) => (onVariantChange ?? onVariant)?.(e.target.value)}
                 className="h-9 w-full appearance-none rounded-control border border-line bg-panel-solid pr-9 pl-3 text-ui-sm font-semibold text-ink outline-none focus-visible:border-accent"
               >
                 {variants.map((v) => (
@@ -139,7 +143,7 @@ export function RunSidebar({
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-5">
           <RecentRuns
             runs={recent}
-            activeId={activeRecentId}
+            activeId={shownRunId}
             onOpen={(id) => {
               onOpenRecent?.(id)
               setTab('stages')
@@ -251,7 +255,7 @@ export function RunSidebar({
                 <button
                   key={item.stepId}
                   type="button"
-                  onClick={() => onOpenStep(item.stepId)}
+                  onClick={() => (onSelectStep ?? onOpenStep)?.(item.stepId)}
                   aria-pressed={selected}
                   className={`flex w-full items-start gap-3 rounded-surface bg-panel-solid p-3 text-left ring-1 transition ${
                     selected ? 'ring-accent' : 'ring-line hover:ring-accent/40'

@@ -153,7 +153,7 @@ export function EvalSuiteForm({
       <Select
         label="Chat configuration"
         value={configurationId}
-        onChange={(value) => setConfigurationId(String(value))}
+        onValueChange={(value) => setConfigurationId(String(value))}
         options={configurations.map((config) => ({ value: config.id, label: config.name }))}
       />
       <Field>
@@ -260,7 +260,7 @@ export function GenerateEvalCases({
         <Select
           label="Add to suite"
           value={suiteId}
-          onChange={(value) => setSuiteId(String(value))}
+          onValueChange={(value) => setSuiteId(String(value))}
           options={[
             { value: '', label: 'No suite yet' },
             ...suites.map((suite) => ({ value: suite.id, label: suite.name })),

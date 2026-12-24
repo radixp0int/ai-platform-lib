@@ -8,13 +8,13 @@ test.describe('SectionLabel', () => {
     await expect(label).toHaveCSS('font-size', '11px')
   })
 
-  test('the caution tone has its own colour', async ({ story }) => {
+  test('the warning tone has its own colour', async ({ story }) => {
     const colour = async (id: string, text: string) => {
       const root = await story.open(`primitives-sectionlabel--${id}`)
       return root.getByText(text, { exact: true }).evaluate((node) => getComputedStyle(node).color)
     }
     expect(await colour('playground', 'Details')).not.toBe(
-      await colour('caution', 'Policy exception'),
+      await colour('warning', 'Policy exception'),
     )
   })
 

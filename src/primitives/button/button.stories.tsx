@@ -45,7 +45,7 @@ export const Variants: Story = {
       <Button {...args} variant="danger">
         Danger
       </Button>
-      <Button {...args} variant="destructive">
+      <Button {...args} variant="danger-solid">
         Destructive
       </Button>
     </div>
@@ -114,7 +114,7 @@ export const Disabled: Story = {
       <Button {...args} variant="ghost" disabled>
         Ghost
       </Button>
-      <Button {...args} variant="destructive" disabled>
+      <Button {...args} variant="danger-solid" disabled>
         Destructive
       </Button>
     </div>
@@ -138,7 +138,7 @@ export const Loading: Story = {
       <Button {...args} variant="ghost" loading>
         Saving…
       </Button>
-      <Button {...args} variant="destructive" loading>
+      <Button {...args} variant="danger-solid" loading>
         Deleting…
       </Button>
       <Button {...args} variant="primary" size="lg" loading>

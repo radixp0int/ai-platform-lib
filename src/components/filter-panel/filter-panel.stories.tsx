@@ -22,7 +22,7 @@ function Host(props: Partial<FilterPanelProps>) {
       label: 'Status',
       type: 'options',
       value: status,
-      onChange: setStatus,
+      onValueChange: setStatus,
       options: [
         { value: 'active', label: 'Active', count: 9 },
         { value: 'pending', label: 'Pending', count: 3 },
@@ -35,7 +35,7 @@ function Host(props: Partial<FilterPanelProps>) {
       type: 'options',
       multiple: false,
       value: tier,
-      onChange: setTier,
+      onValueChange: setTier,
       options: [
         { value: 'Enterprise', label: 'Enterprise', count: 5 },
         { value: 'Growth', label: 'Growth', count: 6 },
@@ -48,7 +48,7 @@ function Host(props: Partial<FilterPanelProps>) {
       type: 'options',
       hint: 'More options than the threshold, so it renders as a select.',
       value: owner,
-      onChange: setOwner,
+      onValueChange: setOwner,
       selectThreshold: 6,
       options: Array.from({ length: 14 }, (_, i) => ({ value: `o${i}`, label: `Owner ${i + 1}` })),
     },
@@ -57,7 +57,7 @@ function Host(props: Partial<FilterPanelProps>) {
       label: 'Region',
       type: 'string',
       value: region,
-      onChange: setRegion,
+      onValueChange: setRegion,
       placeholder: 'Any region',
     },
     {
@@ -66,10 +66,22 @@ function Host(props: Partial<FilterPanelProps>) {
       type: 'boolean',
       hint: 'Hide tenants with nobody signed in',
       value: seated,
-      onChange: setSeated,
+      onValueChange: setSeated,
     },
-    { id: 'renewal', label: 'Renews before', type: 'date', value: renewal, onChange: setRenewal },
-    { id: 'created', label: 'Created', type: 'dateRange', value: created, onChange: setCreated },
+    {
+      id: 'renewal',
+      label: 'Renews before',
+      type: 'date',
+      value: renewal,
+      onValueChange: setRenewal,
+    },
+    {
+      id: 'created',
+      label: 'Created',
+      type: 'dateRange',
+      value: created,
+      onValueChange: setCreated,
+    },
   ]
 
   const active =
@@ -151,7 +163,7 @@ function DatesHost(props: Partial<FilterPanelProps>) {
           type: 'dateRange',
           presets: true,
           value: created,
-          onChange: setCreated,
+          onValueChange: setCreated,
         },
         {
           id: 'updated',
@@ -159,7 +171,7 @@ function DatesHost(props: Partial<FilterPanelProps>) {
           type: 'dateRange',
           presets: true,
           value: updated,
-          onChange: setUpdated,
+          onValueChange: setUpdated,
         },
         {
           id: 'renewal',
@@ -169,7 +181,7 @@ function DatesHost(props: Partial<FilterPanelProps>) {
           direction: 'future',
           hint: 'Tenants with no renewal date are left out.',
           value: renewal,
-          onChange: setRenewal,
+          onValueChange: setRenewal,
         },
       ]}
       pinned

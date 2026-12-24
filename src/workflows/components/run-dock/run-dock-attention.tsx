@@ -2,9 +2,12 @@ import { Button } from '../../../primitives/button'
 import { TriangleAlertIcon, UserIcon } from '../../../primitives/icons'
 import type { RunDockAttentionProps } from './types'
 
+const DANGER = { box: 'bg-danger-solid/10 text-danger-fg', Glyph: TriangleAlertIcon }
+
 const ICON = {
   needs: { box: 'bg-notify/12 text-notify', Glyph: UserIcon },
-  error: { box: 'bg-danger-solid/10 text-danger-fg', Glyph: TriangleAlertIcon },
+  danger: DANGER,
+  error: DANGER,
 }
 
 /** The attention sheet on a `RunDock`: what waits on someone, then what went wrong. */

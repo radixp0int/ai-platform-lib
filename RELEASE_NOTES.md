@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### One name for each prop idea
+
+The same idea was spelled differently from one component to the next. Now a
+chosen value arrives at `onValueChange`, a switch at `onCheckedChange`,
+something with `open` asks through `onOpenChange`, a picked item arrives at
+`onSelect`, the current item is `activeId`, and sizes, tones and step states use
+the same words everywhere: `sm` and `lg`, `warning`, `danger`, `done`,
+`comfortable`. **Docs / Structure** lists the names to use in new code.
+
+The old names still work for one release. `UPGRADING.md` lists every one of
+them, and what to check now: `Footer` writes `data-density="comfortable"` where
+it wrote `"full"`, and the library's own failure messages write
+`data-tone="danger"` where they wrote `"error"`.
+
+### A catalog for coding agents
+
 The package ships `llms.txt`, a catalog of every export with its import path,
 what it says it is and its main props, generated from the doc comments with
 `npm run llms`. The hooks, helpers and constants that had no doc comment have one.

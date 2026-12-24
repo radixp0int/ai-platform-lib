@@ -7,13 +7,16 @@ import type { PersonaMenuProps } from './types'
 export function PersonaMenu({
   className = '',
   personas,
+  personaId,
+  onPersonaChange,
   persona,
   onChange,
   compact,
 }: PersonaMenuProps) {
+  const current = personaId ?? persona
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
-  const activePersona = personas.find((p) => p.id === persona) ?? personas[0]
+  const activePersona = personas.find((p) => p.id === current) ?? personas[0]
 
   // Close on outside click. composedPath() (not contains()) because inside the
   // widget's shadow root, events reaching the document are retargeted to the
@@ -89,11 +92,11 @@ export function PersonaMenu({
           className="absolute bottom-full left-0 z-20 mb-2 w-56 overflow-hidden rounded-control border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu)"
         >
           {personas.map((p) => (
-            <li key={p.id} role="option" aria-selected={p.id === persona}>
+            <li key={p.id} role="option" aria-selected={p.id === current}>
               <button
                 type="button"
                 onClick={() => {
-                  onChange(p.id)
+                  ;(onPersonaChange ?? onChange)?.(p.id)
                   setOpen(false)
                 }}
                 className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left transition hover:bg-tint/8"
@@ -102,7 +105,7 @@ export function PersonaMenu({
                   <span className="block text-ui-sm font-semibold text-ink-strong">{p.name}</span>
                   <span className="block text-xs text-ink-soft">{p.hint}</span>
                 </span>
-                {p.id === persona && <CheckIcon width={15} height={15} className="text-accent" />}
+                {p.id === current && <CheckIcon width={15} height={15} className="text-accent" />}
               </button>
             </li>
           ))}

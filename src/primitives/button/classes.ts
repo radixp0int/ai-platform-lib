@@ -43,15 +43,18 @@ const sizes: Record<ButtonSize, string> = {
  * the band is a dark panel, so the band's main action reads the same in both.
  *
  * `danger` tints rather than fills. A destructive action wants to be findable,
- * not the loudest thing on the page. `destructive` is the solid treatment and
+ * not the loudest thing on the page. `danger-solid` is the solid treatment and
  * belongs at the confirmation boundary, after intent has already been stated.
  */
+const DANGER_SOLID = 'bg-danger-solid text-on-danger-solid hover:bg-danger-solid-hover'
+
 const variants: Record<ButtonVariant, string> = {
   primary: `bg-brand-solid text-on-brand-solid hover:bg-brand-fg-hover ${glassBlue}`,
   secondary: 'border border-line bg-panel-solid text-ink hover:bg-tint/6',
   ghost: 'text-ink-soft hover:bg-tint/8 hover:text-ink-strong',
   danger: 'border border-line bg-panel-solid text-danger-fg hover:bg-danger/10',
-  destructive: 'bg-danger-solid text-on-danger-solid hover:bg-danger-solid-hover',
+  'danger-solid': DANGER_SOLID,
+  destructive: DANGER_SOLID,
   inverse:
     'border border-transparent bg-on-brand-solid/16 text-on-brand-solid hover:bg-on-brand-solid/28',
   'inverse-solid': 'border border-transparent bg-white text-brand-900 hover:bg-brand-100',

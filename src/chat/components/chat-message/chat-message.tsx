@@ -294,7 +294,7 @@ export function ChatMessage({
           )}
 
         {onFollowup && !message.streaming && message.followups && message.followups.length > 0 && (
-          <FollowupChips items={message.followups} onPick={onFollowup} disabled={busy} />
+          <FollowupChips items={message.followups} onSelect={onFollowup} disabled={busy} />
         )}
       </div>
     </div>

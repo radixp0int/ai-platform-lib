@@ -11,7 +11,7 @@ const meta = {
     label: 'Show citations',
     description: 'Numbered chips link each claim to its source.',
     checked: true,
-    onChange: fn(),
+    onCheckedChange: fn(),
   },
   argTypes: { label: { control: 'text' }, description: { control: 'text' } },
   // Controlled: the story owns `checked` so the toggle actually moves.
@@ -21,9 +21,9 @@ const meta = {
       <Switch
         {...args}
         checked={on}
-        onChange={(next) => {
+        onCheckedChange={(next) => {
           setOn(next)
-          args.onChange(next)
+          args.onCheckedChange?.(next)
         }}
       />
     )

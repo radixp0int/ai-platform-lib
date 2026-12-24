@@ -18,7 +18,7 @@ const run: RunDockProps['run'] = {
 const attention: NonNullable<RunDockProps['attention']> = {
   counts: [
     { count: 1, label: 'Needs approval', tone: 'needs' },
-    { count: 2, label: 'Errors', tone: 'error' },
+    { count: 2, label: 'Errors', tone: 'danger' },
   ],
   aside: 'since 09:14',
   content: <p>Attention detail</p>,
@@ -71,7 +71,9 @@ describe('RunDock pill', () => {
     const { rerender } = render(<Dock attention={undefined} />)
     expect(within(pill()).getAllByRole('button')).toHaveLength(1)
     rerender(
-      <Dock attention={{ ...attention, counts: [{ count: 0, label: 'Errors', tone: 'error' }] }} />,
+      <Dock
+        attention={{ ...attention, counts: [{ count: 0, label: 'Errors', tone: 'danger' }] }}
+      />,
     )
     expect(within(pill()).getAllByRole('button')).toHaveLength(1)
   })
@@ -252,10 +254,10 @@ describe('RunDockAttention', () => {
     },
     {
       title: 'Errors',
-      tone: 'error' as const,
+      tone: 'danger' as const,
       items: [{ id: 'b', title: 'portal.notify failed' }],
     },
-    { title: 'Nothing here', tone: 'error' as const, items: [] },
+    { title: 'Nothing here', tone: 'danger' as const, items: [] },
   ]
 
   it('lists a headed group for each kind, with its count, and leaves out an empty one', () => {
@@ -291,7 +293,7 @@ describe('RunDockAttention', () => {
     render(
       <RunDockAttention
         groups={[
-          { title: 'Errors', tone: 'error', items: [{ id: 'x', title: 'Failed', actions: [] }] },
+          { title: 'Errors', tone: 'danger', items: [{ id: 'x', title: 'Failed', actions: [] }] },
         ]}
       />,
     )

@@ -119,15 +119,15 @@ test.describe('Footer support dialog', () => {
 })
 
 test.describe('Footer density', () => {
-  test('is compact on a 1280px laptop and on a 1366px one, and full from 1367px', async ({
+  test('is compact on a 1280px laptop and on a 1366px one, and comfortable from 1367px', async ({
     story,
     page,
   }) => {
     for (const [width, density] of [
       [1280, 'compact'],
       [1366, 'compact'],
-      [1367, 'full'],
-      [1440, 'full'],
+      [1367, 'comfortable'],
+      [1440, 'comfortable'],
     ] as const) {
       await page.setViewportSize({ width, height: 800 })
       await story.open('components-footer--default')
@@ -141,7 +141,7 @@ test.describe('Footer density', () => {
   test('follows the window when it is resized', async ({ story, page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await story.open('components-footer--default')
-    await expect(page.getByRole('contentinfo')).toHaveAttribute('data-density', 'full')
+    await expect(page.getByRole('contentinfo')).toHaveAttribute('data-density', 'comfortable')
     await page.setViewportSize({ width: 1024, height: 768 })
     await expect(page.getByRole('contentinfo')).toHaveAttribute('data-density', 'compact')
   })

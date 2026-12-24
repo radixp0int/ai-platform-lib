@@ -440,7 +440,7 @@ function AppsView({
         label="Jump to a page"
         placeholder="Jump to a page…"
         value={query}
-        onChange={onQuery}
+        onValueChange={onQuery}
       />
       {heading && <MenuPanelLabel>{heading}</MenuPanelLabel>}
       <div className="grid grid-cols-2 gap-2">

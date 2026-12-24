@@ -22,7 +22,12 @@ export type SuggestionsMenuProps = {
   /** Today's suggested questions, best first. The menu shows them all. */
   suggestions: Suggestion[]
   /** Put a suggestion in the draft — picking one never sends by itself. */
-  onPick: (text: string) => void
+  onSelect?: (text: string) => void
+  /**
+   * The old name of `onSelect`.
+   * @deprecated Renamed to `onSelect`. Goes after one release.
+   */
+  onPick?: (text: string) => void
   /** Add a suggestion to the queue. Omitted, rows offer no queue button. */
   onQueue?: (text: string) => void
   /** Suggest-as-you-type, switched from the menu's footer. */
@@ -47,10 +52,20 @@ export type SuggestionListProps = {
   items: Suggestion[]
   /** The typed text, bolded where it occurs in each row. */
   query: string
-  /** Row under the keyboard; -1 for none. */
-  active: number
+  /** Row under the keyboard; -1 or omitted for none. */
+  activeIndex?: number
+  /**
+   * The old name of `activeIndex`.
+   * @deprecated Renamed to `activeIndex`. Goes after one release.
+   */
+  active?: number
   /** Called with the picked text. */
-  onPick: (text: string) => void
+  onSelect?: (text: string) => void
+  /**
+   * The old name of `onSelect`.
+   * @deprecated Renamed to `onSelect`. Goes after one release.
+   */
+  onPick?: (text: string) => void
   /** For a small panel. */
   compact: boolean
   /** Whether the list opens above or below the box. */
@@ -62,7 +77,12 @@ export type SuggestedQuestionsProps = {
   /** The questions to offer. */
   suggestions: Suggestion[]
   /** Ask it — the empty state sends the question straight away. */
-  onPick: (text: string) => void
+  onSelect?: (text: string) => void
+  /**
+   * The old name of `onSelect`.
+   * @deprecated Renamed to `onSelect`. Goes after one release.
+   */
+  onPick?: (text: string) => void
   /** How many to show, best first. */
   limit?: number
   /** Smaller rows, without the reasons — for a narrow column. */

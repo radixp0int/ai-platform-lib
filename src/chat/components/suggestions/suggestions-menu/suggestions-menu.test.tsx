@@ -11,7 +11,7 @@ const setup = (props: Partial<Parameters<typeof SuggestionsMenu>[0]> = {}) =>
   render(
     <SuggestionsMenu
       suggestions={SUGGESTIONS}
-      onPick={() => {}}
+      onSelect={() => {}}
       typeahead={false}
       onTypeaheadChange={() => {}}
       compact={false}
@@ -51,7 +51,7 @@ describe('SuggestionsMenu', () => {
 
   it('puts the question picked in the draft and closes', async () => {
     const onPick = vi.fn()
-    setup({ onPick })
+    setup({ onSelect: onPick })
     await open()
     await userEvent.click(screen.getByRole('button', { name: /Which contracts renew soon/ }))
     expect(onPick).toHaveBeenCalledWith('Which contracts renew soon?')
@@ -131,7 +131,7 @@ describe('SuggestionsMenu', () => {
     rerender(
       <SuggestionsMenu
         suggestions={SUGGESTIONS}
-        onPick={() => {}}
+        onSelect={() => {}}
         typeahead={false}
         onTypeaheadChange={() => {}}
         compact

@@ -118,7 +118,7 @@ export function NotificationsButton({
       <Popover
         anchor={anchor}
         open={open}
-        onClose={close}
+        onOpenChange={close}
         label="Notifications"
         width={420}
         align="end"

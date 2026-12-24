@@ -32,7 +32,7 @@ export function CancelRunDialog({
             {text.keep}
           </Button>
           <Button
-            variant="destructive"
+            variant="danger-solid"
             onClick={() => {
               onCancel()
               onClose()

@@ -120,6 +120,7 @@ export function DateField({
   label,
   showLabel = false,
   value,
+  onValueChange,
   onChange,
   min,
   max,
@@ -134,6 +135,7 @@ export function DateField({
   formatValue = formatDisplay,
   parseValue = parseTyped,
 }: DateFieldProps) {
+  const change = onValueChange ?? onChange
   const labels = withDefaults(DEFAULT_LABELS, overrides)
   const auto = useId()
   const inputId = id ?? auto
@@ -156,7 +158,7 @@ export function DateField({
   const pick = (next: string | null) => {
     setDraft(null)
     setParseError(null)
-    if (next !== value) onChange(next)
+    if (next !== value) change?.(next)
     close(true)
   }
   const commit = () => {
@@ -165,7 +167,7 @@ export function DateField({
     if (result.error !== undefined) return setParseError(result.error)
     setParseError(null)
     setDraft(null)
-    if (result.value !== value) onChange(result.value)
+    if (result.value !== value) change?.(result.value)
   }
 
   return (
@@ -261,7 +263,7 @@ export function DateField({
           {...calendarProps}
           label={label}
           value={value}
-          onChange={pick}
+          onValueChange={pick}
           min={min}
           max={max}
           className="rounded-none! border-0! shadow-none!"
@@ -284,6 +286,7 @@ export function DateRangeField({
   label,
   showLabel = true,
   value,
+  onValueChange,
   onChange,
   min,
   max,
@@ -316,7 +319,7 @@ export function DateRangeField({
     if (refocus) trigger.current?.focus()
   }, [])
   const pick = (next: DateRange) => {
-    onChange(next)
+    ;(onValueChange ?? onChange)?.(next)
     close(true)
   }
 
@@ -384,7 +387,7 @@ export function DateRangeField({
           mode="range"
           label={label}
           value={value}
-          onChange={pick}
+          onValueChange={pick}
           min={min}
           max={max}
           commitMode="apply"

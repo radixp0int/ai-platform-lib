@@ -123,7 +123,7 @@ export function ChatPage({
     <ContentWidthToggle
       variant="inverse"
       value={demo.contentWidth}
-      onChange={demo.setContentWidth}
+      onValueChange={demo.setContentWidth}
     />
   )
 
@@ -207,7 +207,7 @@ export function ChatPage({
             composerTools={
               <SourcePicker
                 value={scope}
-                onChange={setScope}
+                onValueChange={setScope}
                 sources={chatSources(scope)}
                 count={inScope}
                 unit="documents"

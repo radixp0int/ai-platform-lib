@@ -28,11 +28,14 @@ export function SuggestionList({
   label,
   items,
   query,
+  activeIndex,
   active,
+  onSelect,
   onPick,
   compact,
   placement = 'up',
 }: SuggestionListProps) {
+  const current = activeIndex ?? active ?? -1
   return (
     <div
       className={`absolute inset-x-0 z-20 rounded-control ${placement === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu) ${className}`}
@@ -49,19 +52,19 @@ export function SuggestionList({
             key={s.text}
             id={`${id}-${i}`}
             role="option"
-            aria-selected={i === active}
+            aria-selected={i === current}
             onMouseDown={(e) => {
               e.preventDefault()
-              onPick(s.text)
+              ;(onSelect ?? onPick)?.(s.text)
             }}
             className={`flex cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 transition ${
-              i === active ? 'bg-tint/10' : 'hover:bg-tint/6'
+              i === current ? 'bg-tint/10' : 'hover:bg-tint/6'
             }`}
           >
             <SparkleIcon
               width={13}
               height={13}
-              className={`shrink-0 ${i === active ? 'text-accent' : 'text-ink-soft'}`}
+              className={`shrink-0 ${i === current ? 'text-accent' : 'text-ink-soft'}`}
             />
             <span
               className={`min-w-0 flex-1 truncate text-ink ${compact ? 'text-ui-xs' : 'text-ui-sm'}`}

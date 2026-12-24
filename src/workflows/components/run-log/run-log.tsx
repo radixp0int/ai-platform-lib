@@ -43,8 +43,13 @@ export function RunLog({
   open,
   stepTitles,
   onSelectStep,
+  onOpenChange,
   onClose,
 }: RunLogProps) {
+  const close = () => {
+    if (onOpenChange) onOpenChange(false)
+    else onClose?.()
+  }
   const { containerRef, contentRef, atBottom, scrollToBottom } = useStickToBottom({ threshold: 48 })
 
   // While closed the container is zero-height, so the ResizeObserver never fires
@@ -69,7 +74,7 @@ export function RunLog({
             {plural(entries.length, 'line')}
           </span>
           <IconButton
-            onClick={onClose}
+            onClick={close}
             className="ml-auto"
             aria-label="Hide run log"
             title="Hide run log"

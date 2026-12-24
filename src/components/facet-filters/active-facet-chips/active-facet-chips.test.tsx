@@ -58,7 +58,7 @@ describe('ActiveFacetChips', () => {
         maxChips={1}
         expandedLimit={3}
         onRemoveQuery={onRemoveQuery}
-        onRemoveCustom={onRemoveCustom}
+        onRemoveCustomFacet={onRemoveCustom}
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: '+3 more' }))
@@ -73,7 +73,7 @@ describe('ActiveFacetChips', () => {
         selection={{ teams: ['missing'] }}
         expandedLimit={10}
         onRemoveQuery={onRemoveQuery}
-        onRemoveCustom={onRemoveCustom}
+        onRemoveCustomFacet={onRemoveCustom}
       />,
     )
     expect(screen.getByText('missing')).toBeInTheDocument()

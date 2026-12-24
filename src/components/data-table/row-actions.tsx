@@ -161,7 +161,7 @@ function RowMenu<T>({
       <Popover
         anchor={anchor}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label={label}
         width={MENU_WIDTH}
         align={up ? 'above-end' : 'end'}

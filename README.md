@@ -282,7 +282,7 @@ the policy controls. The example keeps tenant changes in memory. In your app,
 load and save the policy on the server and authorize updates there. The
 `AppShell` recipe takes a `conversationExports(tenantId)` callback that returns
 `{ policy: { enabled: true, formats: ['pdf', 'copy'] } }` for a tenant that
-allows just printing and copying. Supply an `onChange` alongside `policy` only
+allows just printing and copying. Supply an `onValueChange` alongside `policy` only
 for authorized admins. Keep export disabled until the policy loads.
 
 Developers can set `wording` alongside `policy` to customize labels and descriptions

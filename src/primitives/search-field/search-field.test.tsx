@@ -15,9 +15,9 @@ describe('SearchField', () => {
   it('is the large size by default, and has a small and a medium', () => {
     const { rerender } = render(<SearchField label="Search" />)
     expect(wrapper()).toHaveClass('h-11')
-    rerender(<SearchField label="Search" fieldSize="md" />)
+    rerender(<SearchField label="Search" size="md" />)
     expect(wrapper()).toHaveClass('h-9')
-    rerender(<SearchField label="Search" fieldSize="sm" />)
+    rerender(<SearchField label="Search" size="sm" />)
     expect(wrapper()).toHaveClass('h-8')
   })
 

@@ -112,12 +112,12 @@ expandable row. With `rowActionsVisible="hover"` the ⋯ stays showing while its
 | `actionsHeader` (default `'hidden'`)    | The actions column is always named "Actions" for screen readers. `'visible'` also draws the word, ending over the buttons.  |
 | `rowActionsVisible` (default `'hover'`) | `'hover'` shows actions on hover, focus, selection or an open row, and always on touch. `'always'` draws them on every row. |
 | `expandToggle` (default `'row'`)        | With `renderExpanded`: `'row'` opens on a click anywhere on the row. `'button'` adds a chevron and leaves the row inert.    |
-| `rowTone(row)`                          | A 3px edge down the row's left side: `'error'`, `'warning'`, `'info'`, `'success'`, or `undefined` for none.                |
+| `rowTone(row)`                          | A 3px edge down the row's left side: `'danger'`, `'warning'`, `'info'`, `'success'`, or `undefined` for none.               |
 
 ## Row tones
 
 The tone names are `Alert`'s, and so are the colours: `'warning'` (amber) for a row that waits on
-a person, `'error'` (red) for a failed one. The edge is an inset shadow, so no cell moves, and it
+a person, `'danger'` (red) for a failed one. The edge is an inset shadow, so no cell moves, and it
 stays through hover, focus and selection. Say the state in a cell too; the colour only reinforces
 it. `RowTone` and `ROW_TONE_EDGE` are exported for rows a table draws itself.
 

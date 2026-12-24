@@ -164,7 +164,7 @@ export function ConversationPreview({
           className="flex animate-fade-up flex-wrap items-center gap-2 bg-danger-fg/5 px-3 py-2.5 shadow-[inset_3px_0_0_var(--danger-fg),0_0_0_1px_color-mix(in_srgb,var(--danger-fg)_20%,transparent)]"
         >
           <p className="flex-[1_1_240px] text-ui-sm text-ink">{text.confirm(title)}</p>
-          <Button size="sm" variant="destructive" onClick={onDelete}>
+          <Button size="sm" variant="danger-solid" onClick={onDelete}>
             {text.confirmDelete}
           </Button>
           <Button size="sm" onClick={() => setConfirming(false)}>
@@ -201,7 +201,7 @@ export function ConversationPreview({
           <SectionLabel as="p" size="sm" className="-ml-7">
             {text.followups}
           </SectionLabel>
-          <FollowupChips items={followups} onPick={(question) => onFollowup?.(question)} />
+          <FollowupChips items={followups} onSelect={(question) => onFollowup?.(question)} />
         </div>
       )}
     </div>

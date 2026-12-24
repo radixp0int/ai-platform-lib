@@ -23,6 +23,11 @@ export type ActiveFacetChipsProps = {
   /** Removes a query chip. */
   onRemoveQuery?: (query: FacetQuery) => void
   /** Removes a hand-typed filter by id. */
+  onRemoveCustomFacet?: (id: string) => void
+  /**
+   * The old name of `onRemoveCustomFacet`.
+   * @deprecated Renamed to `onRemoveCustomFacet`. Goes after one release.
+   */
   onRemoveCustom?: (id: string) => void
   /** Clears every filter. */
   onClearAll: () => void

@@ -13,7 +13,7 @@ import type { FilterMatch, FilterTerm, FilterTermField } from './types'
 // Everything here is the logic of the grid's filters with no drawing in it: what
 // the chips are, what typing suggests, what the quick picks hold. A field list
 // goes in, plain data comes out, and `run` / `remove` / `pick` are the host's
-// own `onChange`s in a closure. That is why it can be tested without a browser.
+// own `onValueChange`s in a closure. That is why it can be tested without a browser.
 
 const NONE: DateRange = { from: null, to: null }
 
@@ -102,7 +102,7 @@ export function buildChips({
             prefix,
             text: field.value,
             name: `${prefix} ${field.value}`,
-            remove: () => field.onChange(''),
+            remove: () => (field.onValueChange ?? field.onChange)?.(''),
           })
         }
         break
@@ -114,7 +114,10 @@ export function buildChips({
             prefix,
             text: option.label,
             name: `${prefix} ${option.label}`,
-            remove: () => field.onChange(field.value.filter((v) => v !== option.value)),
+            remove: () =>
+              (field.onValueChange ?? field.onChange)?.(
+                field.value.filter((v) => v !== option.value),
+              ),
           })
         }
         break
@@ -125,7 +128,7 @@ export function buildChips({
             prefix: '',
             text: field.label,
             name: field.label,
-            remove: () => field.onChange(false),
+            remove: () => (field.onValueChange ?? field.onChange)?.(false),
           })
         }
         break
@@ -137,7 +140,7 @@ export function buildChips({
             prefix,
             text,
             name: `${prefix} ${text}`,
-            remove: () => field.onChange(null),
+            remove: () => (field.onValueChange ?? field.onChange)?.(null),
           })
         }
         break
@@ -151,7 +154,7 @@ export function buildChips({
           text,
           detail: preset ? describeDates(field.value) : undefined,
           name: `${prefix} ${text}`,
-          remove: () => field.onChange(NONE),
+          remove: () => (field.onValueChange ?? field.onChange)?.(NONE),
         })
         break
       }
@@ -308,7 +311,7 @@ export function buildSuggestionGroups({
             lead: `${field.label} · `,
             strong: preset.label,
             hint: `${field.id}=${slug(preset.label)}`,
-            run: () => field.onChange(preset.value),
+            run: () => (field.onValueChange ?? field.onChange)?.(preset.value),
           } satisfies SuggestionSpec,
         })),
     )
@@ -330,7 +333,7 @@ export function buildSuggestionGroups({
             strong: option.label,
             hint: `${field.id}=${option.value}`,
             run: () =>
-              field.onChange(
+              (field.onValueChange ?? field.onChange)?.(
                 field.multiple === false ? [option.value] : [...field.value, option.value],
               ),
           },
@@ -344,7 +347,7 @@ export function buildSuggestionGroups({
           lead: '',
           strong: field.label,
           hint: `${field.id}=true`,
-          run: () => field.onChange(true),
+          run: () => (field.onValueChange ?? field.onChange)?.(true),
         },
       })
     }
@@ -455,7 +458,7 @@ export function buildQuickRows(fields: FilterField[], today?: Date): QuickRow[] 
             id: `${field.id}:${slug(preset.label)}`,
             label: preset.short as string,
             pressed,
-            toggle: () => field.onChange(pressed ? NONE : preset.value),
+            toggle: () => (field.onValueChange ?? field.onChange)?.(pressed ? NONE : preset.value),
           }
         })
       dates.push({
@@ -481,7 +484,7 @@ export function buildQuickRows(fields: FilterField[], today?: Date): QuickRow[] 
             count: option.count,
             pressed,
             toggle: () =>
-              field.onChange(
+              (field.onValueChange ?? field.onChange)?.(
                 pressed
                   ? field.value.filter((v) => v !== option.value)
                   : field.multiple === false
@@ -503,7 +506,7 @@ export function buildQuickRows(fields: FilterField[], today?: Date): QuickRow[] 
             id: field.id,
             label: field.label,
             pressed: field.value,
-            toggle: () => field.onChange(!field.value),
+            toggle: () => (field.onValueChange ?? field.onChange)?.(!field.value),
           },
         ],
       })

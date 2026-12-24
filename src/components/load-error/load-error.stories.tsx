@@ -40,7 +40,7 @@ export const AsACard: Story = {
 /** The whole content area failed: a page heading, larger buttons and the error to hand on. */
 export const Page: Story = {
   args: {
-    size: 'page',
+    variant: 'page',
     className: 'min-h-140',
     title: 'General error',
     children:

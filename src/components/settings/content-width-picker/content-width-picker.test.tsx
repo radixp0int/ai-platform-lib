@@ -5,7 +5,7 @@ import { ContentWidthPicker } from './content-width-picker'
 
 describe('ContentWidthPicker', () => {
   it('is a radio group of two, the chosen one checked and each described', () => {
-    render(<ContentWidthPicker value="wide" onChange={vi.fn()} />)
+    render(<ContentWidthPicker value="wide" onValueChange={vi.fn()} />)
     expect(screen.getByRole('radiogroup', { name: 'Content width' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Wide' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Standard' })).not.toBeChecked()
@@ -16,7 +16,7 @@ describe('ContentWidthPicker', () => {
 
   it('reports the width picked', async () => {
     const onChange = vi.fn()
-    render(<ContentWidthPicker value="standard" onChange={onChange} />)
+    render(<ContentWidthPicker value="standard" onValueChange={onChange} />)
     await userEvent.click(screen.getByRole('radio', { name: 'Wide' }))
     expect(onChange).toHaveBeenCalledWith('wide')
   })
@@ -25,7 +25,7 @@ describe('ContentWidthPicker', () => {
     render(
       <ContentWidthPicker
         value="standard"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         title="Page width"
         description="For every page."
         narrowNote={null}

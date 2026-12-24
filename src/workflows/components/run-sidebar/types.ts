@@ -20,9 +20,19 @@ export type RunSidebarProps = {
   /** The variant shown. */
   variantId: string
   /** Called with the picked variant's id. */
-  onVariant: (id: string) => void
+  onVariantChange?: (id: string) => void
   /** Called with the id of a step to open. */
-  onOpenStep: (id: string) => void
+  onSelectStep?: (id: string) => void
+  /**
+   * The old name of `onVariantChange`.
+   * @deprecated Renamed to `onVariantChange`. Goes after one release.
+   */
+  onVariant?: (id: string) => void
+  /**
+   * The old name of `onSelectStep`.
+   * @deprecated Renamed to `onSelectStep`. Goes after one release.
+   */
+  onOpenStep?: (id: string) => void
   /** The step being looked at, if any — mirrors `selectedStageId` above. */
   selectedStepId: string | null
   /** Puts the panel away. */
@@ -40,6 +50,11 @@ export type RunSidebarProps = {
    */
   recent?: RecentRun[]
   /** Which of `recent` is the run on screen. */
+  activeId?: string | null
+  /**
+   * The old name of `activeId`.
+   * @deprecated Renamed to `activeId`. Goes after one release.
+   */
   activeRecentId?: string | null
   /** Called with the id of a picked recent run. */
   onOpenRecent?: (id: string) => void

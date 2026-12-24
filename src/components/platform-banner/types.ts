@@ -35,6 +35,7 @@ export type PlatformBannerProps = Omit<HTMLAttributes<HTMLDivElement>, 'children
    * - `success`: it was wrong and is fixed.
    *
    * Defaults to `info`.
+   * @oldValues error
    */
   tone?: PlatformBannerTone
   /**

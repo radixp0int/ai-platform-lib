@@ -32,7 +32,12 @@ export type TenantSwitcherProps = {
   /** The tenants fetched so far, in the order to list them. */
   tenants: TenantOption[]
   /** Id of the tenant in use. */
-  currentId: string
+  activeId?: string
+  /**
+   * The old name of `activeId`.
+   * @deprecated Renamed to `activeId`. Goes after one release.
+   */
+  currentId?: string
   /** Called with the id of the picked tenant. */
   onSelect: (id: string) => void
   /** How many more exist beyond `tenants`. Read by the footer's count. */

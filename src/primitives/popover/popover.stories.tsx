@@ -37,7 +37,7 @@ function Demo({ align, width = 260 }: { align: PopoverAlign; width?: number }) {
       <Popover
         anchor={anchor}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={() => setOpen(false)}
         label="Example panel"
         width={width}
         align={align}

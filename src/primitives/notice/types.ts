@@ -4,7 +4,10 @@ import type { AlertTone } from '../alert'
 export type NoticeTone = AlertTone
 
 export type NoticeProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
-  /** What kind of news it is: sets the colour and the glyph. Defaults to `info`. */
+  /**
+   * What kind of news it is: sets the colour and the glyph. Defaults to `info`.
+   * @oldValues error
+   */
   tone?: NoticeTone
   /** The message — one short line. Bold by default; wrap tip copy in a normal-weight span. */
   children: ReactNode

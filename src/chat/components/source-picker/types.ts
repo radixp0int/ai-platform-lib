@@ -54,7 +54,12 @@ export type SourcePickerProps = SourceScopeOptions & {
   /** The chosen scope, controlled. */
   value: SourceScope
   /** Called with the whole next scope. */
-  onChange: (scope: SourceScope) => void
+  onValueChange?: (scope: SourceScope) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
+  onChange?: (scope: SourceScope) => void
   /**
    * The sources to list. All of them, and the picker searches them itself; or,
    * with `onSearch`, what to show now: those used lately before anything is
@@ -84,7 +89,7 @@ export type SourcePickerProps = SourceScopeOptions & {
   moreFilters?: number
   /**
    * Asked for by the button that reads everything again, when the app has more
-   * to clear than the picker's own scope. Left out, `onChange` gets an empty one.
+   * to clear than the picker's own scope. Left out, `onValueChange` gets an empty one.
    */
   onClear?: () => void
   /**

@@ -205,7 +205,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
         <div className="flex flex-col gap-4">
           <div role="group" aria-label={`Overview, ${w.short}`} className={grid4}>
             <StatTile
-              size="large"
+              size="lg"
               className="shadow-[0_14px_36px_-16px_var(--shadow-menu)]"
               label="Questions asked"
               value={fmt(questions.total)}
@@ -213,7 +213,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
               sparkline={questions.values}
             />
             <StatTile
-              size="large"
+              size="lg"
               className="shadow-[0_14px_36px_-16px_var(--shadow-menu)]"
               label="Groundedness"
               value={evaluation.scores[0].average.toFixed(1)}
@@ -223,7 +223,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
               footer={<JumpLink to={SECTION.evaluation}>Evaluation scores</JumpLink>}
             />
             <StatTile
-              size="large"
+              size="lg"
               className="shadow-[0_14px_36px_-16px_var(--shadow-menu)]"
               label="Rated helpful"
               value={feedback.helpfulAvg.toFixed(1)}
@@ -233,7 +233,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
               footer={<JumpLink to={SECTION.feedback}>User feedback</JumpLink>}
             />
             <StatTile
-              size="large"
+              size="lg"
               className="shadow-[0_14px_36px_-16px_var(--shadow-menu)]"
               label="Responses with errors"
               value={errors.total}
@@ -255,7 +255,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             className="grid grid-cols-6 gap-4 @max-[1100px]:grid-cols-3 @max-[560px]:grid-cols-2"
           >
             <StatTile
-              size="small"
+              size="sm"
               label="Active users"
               value={w.people.active}
               unit={`of ${w.people.seats}`}
@@ -266,32 +266,32 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
               }
             />
             <StatTile
-              size="small"
+              size="sm"
               label="Conversations"
               value={fmt(small.conversations)}
               change={questions.change}
             />
             <StatTile
-              size="small"
+              size="sm"
               label="Questions per person"
               value={small.perPerson}
               change={{ text: `${w.people.active} people` }}
             />
             <StatTile
-              size="small"
+              size="sm"
               label="Median response"
               value={small.median.toFixed(1)}
               unit="s"
               change={{ text: small.medianChange, direction: 'down', upIsGood: false }}
             />
             <StatTile
-              size="small"
+              size="sm"
               label="Flagged questions"
               value={small.flagged}
               change={small.flaggedChange}
             />
             <StatTile
-              size="small"
+              size="sm"
               label="Sent to a person"
               value={fmt(small.escalated)}
               change={{
@@ -343,7 +343,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
       >
         <div role="group" aria-label={`Evaluation scores, ${w.short}`} className={grid4}>
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Groundedness"
@@ -356,7 +356,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             sparkline={evaluation.scores[0].values}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Answer relevance"
@@ -368,7 +368,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             change={evaluation.scores[1].change}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Retrieval hit rate"
@@ -380,7 +380,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             change={{ text: 'Right passage in the top 5' }}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Test suites passing"
@@ -500,7 +500,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
       >
         <div role="group" aria-label={`User feedback, ${w.short}`} className={grid4}>
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Rated helpful"
@@ -513,7 +513,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             sparkline={feedback.helpful}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Answers rated"
@@ -525,13 +525,13 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             change={{ text: `${fmt(feedback.up + feedback.down)} ratings` }}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={<InfoLabel label="Not helpful" info="Answers that got a thumbs down." />}
             value={fmt(feedback.down)}
             change={feedback.downChange}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Written comments"
@@ -614,8 +614,8 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
                 {reason && (
                   <Pill
                     tone="brand"
-                    onClose={() => setReason(null)}
-                    closeLabel={`Clear the reason filter: ${reason}`}
+                    onRemove={() => setReason(null)}
+                    removeLabel={`Clear the reason filter: ${reason}`}
                   >
                     {reason}
                   </Pill>
@@ -702,7 +702,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
       >
         <div role="group" aria-label={`Errors in responses, ${w.short}`} className={grid4}>
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Responses with errors"
@@ -714,7 +714,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             sparkline={errors.totals}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Error rate"
@@ -726,7 +726,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             change={errors.rateChange}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Most common"
@@ -740,7 +740,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             }}
           />
           <StatTile
-            size="large"
+            size="lg"
             label={
               <InfoLabel
                 label="Rising fastest"
@@ -845,7 +845,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           </Card>
           <div className="grid gap-4 @max-[900px]:grid-cols-2 @max-[420px]:grid-cols-1">
             <StatTile
-              size="small"
+              size="sm"
               label="Waiting for review"
               value={errors.pending}
               change={{ text: w.hours ? 'Oldest is 5 hours old' : 'Oldest is 2 days old' }}
@@ -856,19 +856,19 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
               }
             />
             <StatTile
-              size="small"
+              size="sm"
               label="Caught before sending"
               value={errors.caught}
               change={{ text: 'Held back and answered again' }}
             />
             <StatTile
-              size="small"
+              size="sm"
               label="Reported by people"
               value={errors.reported}
               change={{ text: 'Came in with a thumbs down' }}
             />
             <StatTile
-              size="small"
+              size="sm"
               label="Fixed at the source"
               value={errors.fixed}
               change={{ text: 'Documents updated or synced again' }}
@@ -879,7 +879,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
 
       <SideDialog
         open={drawn != null}
-        onClose={() => setDrawer(null)}
+        onOpenChange={() => setDrawer(null)}
         title={drawn?.name ?? 'Examples'}
         description={drawn?.note}
         width="30rem"

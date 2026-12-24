@@ -1,6 +1,7 @@
 import type { HTMLAttributes, MouseEventHandler, ReactNode } from 'react'
 
-export type AlertTone = 'info' | 'success' | 'warning' | 'error'
+/** `error` is the old word for `danger` and goes after one release. */
+export type AlertTone = 'info' | 'success' | 'warning' | 'danger' | 'error'
 
 /**
  * `panel` (default) is a rounded card: the glyph sits in a tone-tinted tile
@@ -20,7 +21,10 @@ export type AlertAction = {
 }
 
 export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
-  /** What kind of news it is: sets the colour and the default glyph. Defaults to `info`. */
+  /**
+   * What kind of news it is: sets the colour and the default glyph. Defaults to `info`.
+   * @oldValues error
+   */
   tone?: AlertTone
   /** `panel` (default): rounded card with an icon tile. `bar`: square status strip with a tone edge. */
   variant?: AlertVariant

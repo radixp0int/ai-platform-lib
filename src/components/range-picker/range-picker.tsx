@@ -97,7 +97,7 @@ export function RangePicker({
       <Popover
         anchor={anchor}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label={text.popover}
         width={width}
         align="end"
@@ -115,7 +115,7 @@ export function RangePicker({
                 value={draft.from}
                 min={min}
                 max={max}
-                onChange={(from) => change({ ...draft, from })}
+                onValueChange={(from) => change({ ...draft, from })}
               />
               <DateField
                 label={text.to}
@@ -123,7 +123,7 @@ export function RangePicker({
                 value={draft.to}
                 min={min}
                 max={max}
-                onChange={(to) => change({ ...draft, to })}
+                onValueChange={(to) => change({ ...draft, to })}
               />
             </div>
           ) : (
@@ -133,7 +133,7 @@ export function RangePicker({
               min={min}
               max={max}
               error={error || undefined}
-              onChange={change}
+              onValueChange={change}
             />
           )}
           {pair && error && (
