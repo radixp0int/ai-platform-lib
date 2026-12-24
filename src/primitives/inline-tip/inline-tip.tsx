@@ -11,6 +11,7 @@ import type { InlineTipProps } from './types'
  * one-off banner per feature.
  */
 export function InlineTip({
+  className = '',
   icon,
   children,
   onDismiss,
@@ -18,6 +19,7 @@ export function InlineTip({
 }: InlineTipProps) {
   return (
     <Notice
+      className={className}
       tone="info"
       icon={icon ?? false}
       onDismiss={onDismiss}

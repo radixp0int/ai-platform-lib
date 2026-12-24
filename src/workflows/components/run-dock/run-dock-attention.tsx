@@ -8,9 +8,9 @@ const ICON = {
 }
 
 /** The attention sheet on a `RunDock`: what waits on someone, then what went wrong. */
-export function RunDockAttention({ groups }: RunDockAttentionProps) {
+export function RunDockAttention({ className = '', groups }: RunDockAttentionProps) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className={`flex flex-col gap-1 ${className}`}>
       {groups
         .filter((group) => group.items.length > 0)
         .map((group) => {

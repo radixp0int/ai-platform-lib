@@ -22,6 +22,7 @@ export type SwatchProps = {
 export type ChartKeyItem = Omit<SwatchProps, 'size' | 'className'> & { name: string }
 
 export type ChartKeyProps = {
+  /** The entries of the key, in order. */
   items: readonly ChartKeyItem[]
   /** Set closer, in 11px text, for a compact chart. */
   compact?: boolean
@@ -29,7 +30,10 @@ export type ChartKeyProps = {
 }
 
 export type TipRowProps = {
+  className?: string
+  /** What the figure is. */
   name: ReactNode
+  /** The figure, set at the end of the row. */
   value: ReactNode
   /** The mark the row stands for, drawn small before the name. */
   swatch?: Omit<SwatchProps, 'size'>
@@ -46,6 +50,7 @@ export type TipRowProps = {
 export type ChartHeight = number | 'fill'
 
 export type ChartEmptyProps = {
+  className?: string
   /** The chart's name, read with the message. */
   label: string
   /**

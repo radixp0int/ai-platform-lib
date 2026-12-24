@@ -14,6 +14,7 @@ import type { LoadControlsProps } from './types'
  * endpoint-specific estimate; no byte cost is invented when it is omitted.
  */
 export function LoadControls({
+  className = '',
   remaining,
   pageSize = FACET_PAGE_SIZE,
   onLoadMore,
@@ -28,7 +29,7 @@ export function LoadControls({
   const heavy = !!warning
 
   return (
-    <div className="mt-1.5">
+    <div className={`mt-1.5 ${className}`}>
       <div className="flex gap-1.5">
         {onLoadMore && (
           <button

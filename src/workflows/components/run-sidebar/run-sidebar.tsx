@@ -18,7 +18,9 @@ import { StageMarker } from '../index'
 /** One thing a person has to decide, resolved by the host from the statuses. */
 export type NeedsItem = { stepId: string; title: string; sub: string }
 
+/** A run's side panel: what it is, its stages, and what is waiting on you. */
 export function RunSidebar({
+  className = '',
   header,
   stages,
   needs,
@@ -45,7 +47,7 @@ export function RunSidebar({
 
   return (
     // Sized by the collapsing wrapper in WorkflowDemoPage, not by itself.
-    <aside className="ui-glass flex h-full w-full flex-col rounded-surface">
+    <aside className={`ui-glass flex h-full w-full flex-col rounded-surface ${className}`}>
       <div className="flex items-center gap-3 px-6 pt-5 pb-4">
         <h2 className="text-section-heading font-bold tracking-tight text-ink-strong">Run</h2>
         <IconButton

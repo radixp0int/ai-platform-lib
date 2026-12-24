@@ -44,10 +44,11 @@ function IoList({ label, cells }: { label: string; cells: IoCell[] }) {
   )
 }
 
-export function StepInputsOutputs({ io }: StepInputsOutputsProps) {
+/** What a step took and what it produced. Nothing is drawn when both are empty. */
+export function StepInputsOutputs({ className = '', io }: StepInputsOutputsProps) {
   if (io.inputs.length === 0 && io.outputs.length === 0) return null
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`flex flex-col gap-5 ${className}`}>
       <IoList label="Inputs" cells={io.inputs} />
       <IoList label="Outputs" cells={io.outputs} />
     </div>

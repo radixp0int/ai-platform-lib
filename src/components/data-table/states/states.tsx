@@ -41,11 +41,15 @@ export function LoadingLine({ edge, colSpan }: { edge: 'top' | 'bottom'; colSpan
  * it is the first thing to look broken under `prefers-reduced-motion`.
  */
 export function SkeletonRows({
+  className = '',
   rows,
   columns,
   cellClasses = [],
 }: {
+  className?: string
+  /** How many placeholder rows. */
   rows: number
+  /** How many cells in each. */
   columns: number
   /** One class string per column — the table's `hideBelow` classes, so a hidden column stays hidden here too. */
   cellClasses?: string[]
@@ -53,7 +57,7 @@ export function SkeletonRows({
   return (
     <>
       {Array.from({ length: rows }, (_, r) => (
-        <tr key={r} className="border-b border-line/70 last:border-b-0">
+        <tr key={r} className={`border-b border-line/70 last:border-b-0 ${className}`}>
           {Array.from({ length: columns }, (_, c) => (
             <td key={c} className={`h-13 px-4 ${cellClasses[c] ?? ''}`}>
               <span
@@ -72,13 +76,18 @@ export function SkeletonRows({
 }
 
 type StateMessageProps = {
+  className?: string
+  /** Glyph in the tile above the title. */
   icon?: ReactNode
   /** `danger` for a load that failed: the tile turns red and the message is an alert. */
   tone?: 'brand' | 'danger'
+  /** What happened, or what is missing. */
   title: ReactNode
+  /** More detail, or what to do next. */
   body?: ReactNode
   /** Anything between the body and the actions: the filters that are on, say. */
   children?: ReactNode
+  /** Buttons under the text. */
   actions?: ReactNode
   /** A CSS length, or `none`. */
   minHeight?: string
@@ -96,6 +105,7 @@ type StateMessageProps = {
  * dead end: the reader has to work out which of their filters did it.
  */
 export function StateMessage({
+  className = '',
   icon,
   tone = 'brand',
   title,
@@ -107,7 +117,7 @@ export function StateMessage({
   return (
     <div
       role={tone === 'danger' ? 'alert' : undefined}
-      className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center"
+      className={`flex flex-col items-center justify-center gap-3 px-6 py-12 text-center ${className}`}
       style={minHeight && minHeight !== 'none' ? { minHeight } : undefined}
     >
       {icon && (
@@ -126,9 +136,16 @@ export function StateMessage({
 }
 
 /** `StateMessage` as a row that spans the table. */
-export function StateRow({ colSpan, ...message }: StateMessageProps & { colSpan: number }) {
+export function StateRow({
+  className = '',
+  colSpan,
+  ...message
+}: (StateMessageProps & {
+  /** Columns the row spans: the table's count. */
+  colSpan: number
+}) & { className?: string }) {
   return (
-    <tr>
+    <tr className={className}>
       <td colSpan={colSpan} className="p-0">
         <StateMessage {...message} />
       </td>
@@ -138,15 +155,29 @@ export function StateRow({ colSpan, ...message }: StateMessageProps & { colSpan:
 
 /** The plain empty state: a title, and optionally a line under it. */
 export function EmptyRow({
+  className = '',
   colSpan,
   title,
   body,
   minHeight,
 }: {
+  className?: string
+  /** Columns the row spans: the table's count. */
   colSpan: number
+  /** What is missing. */
   title: string
+  /** What to do next. */
   body?: ReactNode
+  /** A CSS length the row keeps, so the table does not collapse. */
   minHeight?: string
 }) {
-  return <StateRow colSpan={colSpan} title={title} body={body} minHeight={minHeight} />
+  return (
+    <StateRow
+      className={className}
+      colSpan={colSpan}
+      title={title}
+      body={body}
+      minHeight={minHeight}
+    />
+  )
 }

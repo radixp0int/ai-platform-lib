@@ -72,7 +72,9 @@ export type WidgetWording = Pick<
 
 /** Host-supplied content that makes the (otherwise brand-agnostic) widget concrete. */
 export type WidgetContent = {
+  /** Where answers come from. It must be the same function on every render. */
   responder: Responder
+  /** The assistant's name and disclaimer. */
   branding: Branding
   /** Saved transcript, including recorded votes, supplied when the widget is mounted. */
   initialMessages?: readonly Message[]
@@ -88,7 +90,9 @@ export type WidgetContent = {
    * settings change reaches the open widget. Defaults to suggestions and simple queuing.
    */
   useFeatures?: () => ComposerFeatures
+  /** Prompts offered on the empty greeting screen. */
   starters: string[]
+  /** Your own tabs for the side rail, each with its panel. Pass `[]` for none. */
   sidePanels: SidePanel[]
   /** Called when the reader presses a thumb under an answer, or takes it back:
    *  `{ serverId, vote, question, answer }`, for your backend. */
@@ -141,14 +145,18 @@ function useNoScope(): WidgetScope {
   return NO_SCOPE
 }
 
-type ChatWidgetProps = WidgetContent & {
+type ChatWidgetProps = (WidgetContent & {
+  /** The theme when it mounts; change it later through `controller`. */
   initialTheme: ThemeMode
   /** `chat-theme-*` class from brand.css, applied to the widget's own root. */
   themeClass?: string
+  /** The corner the launcher sits in. */
   position: WidgetPosition
+  /** Stacking level of the launcher and panel on the host page. */
   zIndex: number
+  /** A ref the widget fills with `open`, `close`, `setTheme` and `loadHistory`. */
   controller: WidgetController
-}
+}) & { className?: string }
 
 /**
  * The floating launcher orb plus the pop-in chat panel. Chat state lives
@@ -183,6 +191,7 @@ export function ChatWidget({
   useScope = useNoScope,
   initialTheme,
   themeClass,
+  className: hostClass = '',
   position,
   zIndex,
   controller,
@@ -201,29 +210,8 @@ export function ChatWidget({
   const scope = useScope()
   const features = useFeatures()
 
-  const {
-    messages,
-    setVote,
-    busy,
-    queue,
-    held,
-    send,
-    stop,
-    sendNow,
-    steer,
-    sendQueuedNow,
-    editQueued,
-    setEditingQueued,
-    moveQueued,
-    removeQueued,
-    hold,
-    resume,
-    clearQueue,
-    chain,
-    retry,
-    reset,
-    loadHistory,
-  } = useChat(responder, { captureScope: scope.capture, initialMessages })
+  const chat = useChat(responder, { captureScope: scope.capture, initialMessages })
+  const { messages, retry, reset, loadHistory } = chat
 
   useEffect(() => {
     controller.current = {
@@ -314,7 +302,7 @@ export function ChatWidget({
           // every coordinate an overlay computes, and whose `overflow-hidden`
           // would then clip the result to the rounded panel.
           data-chat-overlay-root
-          className={`${dark ? 'dark' : ''} ${themeClass ?? ''} font-(family-name:--font-brand) text-ink antialiased`}
+          className={`${dark ? 'dark' : ''} ${themeClass ?? ''} font-(family-name:--font-brand) text-ink antialiased ${hostClass}`}
           style={
             {
               colorScheme: dark ? 'dark' : 'light',
@@ -351,7 +339,7 @@ export function ChatWidget({
                   scopeChips={scope.chips}
                   onRestoreScope={scope.onRestore}
                   scopeUnit={scope.unit}
-                  messages={messages}
+                  {...chat.conversationProps}
                   renderAssistantSurface={renderAssistantSurface}
                   quote={quote}
                   chart={chart}
@@ -363,7 +351,6 @@ export function ChatWidget({
                   traceLabels={traceLabels}
                   composerLabels={composerLabels}
                   suggestionsLabels={suggestionsLabels}
-                  busy={busy}
                   expanded={expanded}
                   citation={citation}
                   suggestions={suggestions}
@@ -374,28 +361,11 @@ export function ChatWidget({
                   filterMinSources={filterMinSources}
                   onSelectCitation={(id) => setCitation((c) => c && { ...c, activeId: id })}
                   onCloseCitation={() => setCitation(null)}
-                  queue={queue}
-                  held={held}
-                  onSubmit={send}
-                  onStop={stop}
-                  onSendNow={sendNow}
-                  onSteer={steer}
-                  onSendQueuedNow={sendQueuedNow}
-                  onEditQueued={editQueued}
-                  onEditingQueued={setEditingQueued}
-                  onMoveQueued={moveQueued}
-                  onRemoveQueued={removeQueued}
-                  onHold={hold}
-                  onResume={resume}
-                  onClearQueue={clearQueue}
-                  chain={chain}
                   features={features}
-                  onRetry={retry}
                   // The widget runs its own chat, so regenerate asks the turn
                   // again the way Retry does.
                   onRegenerate={retry}
                   onFeedback={onFeedback}
-                  onVoteChange={setVote}
                   onReset={newChat}
                   onToggleExpand={toggleExpand}
                   onMinimize={minimize}

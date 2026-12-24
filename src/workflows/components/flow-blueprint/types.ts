@@ -11,6 +11,7 @@ export type BlueprintStage = {
 }
 
 export type FlowBlueprintProps = {
+  /** The stages in order, each with its steps. */
   stages: BlueprintStage[]
   /**
    * Which step feeds which. Omit and each column is joined to the next, which

@@ -23,7 +23,9 @@ import { StepBadges } from '../step-badges'
 import { StepDetails } from '../step-details'
 import { StepInputsOutputs } from '../step-inputs-outputs'
 
+/** One step as a full page, with its decision beside the evidence. */
 export function StepDetail({
+  className = '',
   step,
   status,
   io,
@@ -49,7 +51,9 @@ export function StepDetail({
   const canDecide = status === 'waiting' && decisions.length > 0
 
   return (
-    <div className="absolute inset-0 z-20 flex animate-fade-up flex-col bg-panel-solid">
+    <div
+      className={`absolute inset-0 z-20 flex animate-fade-up flex-col bg-panel-solid ${className}`}
+    >
       <div className="flex shrink-0 items-center gap-2.5 border-b border-line py-3 pr-3.5 pl-4">
         <button
           type="button"

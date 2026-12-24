@@ -11,8 +11,12 @@ export type MermaidBlockLabels = {
 }
 
 export type MermaidBlockProps = {
+  className?: string
+  /** Accessible name of the diagram. Left out, one is worked out from the source. */
   label?: string
+  /** Wording of the controls and messages. Any left out keeps the library's. */
   labels?: Partial<MermaidBlockLabels>
+  /** While streaming, the least time between redraws, in milliseconds. */
   previewIntervalMs?: number
   /** Mermaid source. While `streaming`, it may stop partway through a line. */
   code: string

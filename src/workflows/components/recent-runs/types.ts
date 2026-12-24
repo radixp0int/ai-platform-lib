@@ -14,9 +14,11 @@ export type RecentRun = {
 }
 
 export type RecentRunsProps = {
+  /** The runs to list. */
   runs: RecentRun[]
   /** The run on screen, if it is one of these. */
   activeId?: string | null
+  /** Called with the picked run's id. */
   onOpen: (id: string) => void
   className?: string
 }

@@ -156,6 +156,8 @@ function StepsBand({ slot, children }: { slot: HTMLElement | null; children: Rea
 type LoadState<Data> =
   { status: 'ready'; data: Data } | { status: 'loading' } | { status: 'error'; message: string }
 
+/** A form in steps with validation, a review and a single submit. Holds the draft; you supply the
+ * steps and `onSubmit`. */
 export function Wizard<Data, Result>(props: WizardProps<Data, Result>) {
   const { initialData, loadData, onError, onCancel, className = '' } = props
   const [load, setLoad] = useState<LoadState<Data>>(() =>

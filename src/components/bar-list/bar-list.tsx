@@ -6,6 +6,7 @@ import type { BarListProps, BarRow } from './types'
  * toggle button, pressed for `selected`. With no rows it shows `empty`.
  */
 export function BarList({
+  className = '',
   label,
   rows,
   // Three decimals would write a small value as 0: those are given three figures instead.
@@ -21,7 +22,7 @@ export function BarList({
 }: BarListProps) {
   if (!rows.length) {
     return (
-      <ChartEmpty label={label} height={96}>
+      <ChartEmpty className={className} label={label} height={96}>
         {empty}
       </ChartEmpty>
     )
@@ -50,7 +51,7 @@ export function BarList({
   return (
     <ul
       aria-label={label}
-      className="grid gap-x-3"
+      className={`grid gap-x-3 ${className}`}
       style={{ gridTemplateColumns: columns }}
       data-chart="bars"
     >

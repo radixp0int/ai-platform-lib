@@ -42,3 +42,42 @@ export * from './components/step-inputs-outputs'
 export * from './components/step-preview'
 export * from './components/workflow-canvas'
 export * from './engine'
+
+// Retiring. The library's own parts share these, and an app has no use for them.
+// They work for one more release, then leave the package.
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  EDGE_DASH,
+  /** @deprecated Internal to the library. Goes after one release. */
+  EDGE_STROKE,
+  /** @deprecated Internal to the library. Goes after one release. */
+  FOLD_BAR_GAP,
+  /** @deprecated Internal to the library. Goes after one release. */
+  FOLD_BAR_H,
+  /** @deprecated Internal to the library. Goes after one release. */
+  FOLD_PAD,
+  /** @deprecated Internal to the library. Goes after one release. */
+  TIER_LABEL,
+  /** @deprecated Internal to the library. Goes after one release. */
+  edgeStyle,
+  /** @deprecated Internal to the library. Goes after one release. */
+  tierForZoom,
+} from './components'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  chainHeading,
+  /** @deprecated Internal to the library. Goes after one release. */
+  currentIndex,
+  /** @deprecated Internal to the library. Goes after one release. */
+  windowStages,
+  /** @deprecated Internal to the library. Goes after one release. */
+  windowSteps,
+} from './components/run-glance'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  LOG_HEIGHT,
+} from './components/run-log'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  LOG_CAP,
+} from './engine'

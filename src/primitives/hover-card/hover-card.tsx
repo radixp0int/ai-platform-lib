@@ -19,6 +19,8 @@ const GAP = 8
 /** Keep-clear margin at the viewport edges. */
 const EDGE = 8
 
+/** A card that opens beside an element on hover or focus. Pair it with the `useHoverCard` hook,
+ * which supplies the open state and pointer handlers. */
 export function HoverCard({
   anchor,
   open,
@@ -27,6 +29,7 @@ export function HoverCard({
   onPointerEnter,
   onPointerLeave,
   children,
+  className = '',
 }: HoverCardProps) {
   const layer = useOverlayLayer(anchor)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -125,7 +128,7 @@ export function HoverCard({
       <div
         className={`transition-[opacity,translate] duration-150 ${
           shown ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
-        }`}
+        } ${className}`}
       >
         {children}
       </div>

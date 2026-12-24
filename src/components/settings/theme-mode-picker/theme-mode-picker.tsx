@@ -9,13 +9,14 @@ import type { ThemeModePickerProps } from '../types'
  * applies it.
  */
 export function ThemeModePicker({
+  className = '',
   value,
   onChange,
   title = 'Theme',
   description,
 }: ThemeModePickerProps) {
   return (
-    <section>
+    <section className={className}>
       <SectionHeading title={title} description={description} />
       <SegmentedControl
         label={title}

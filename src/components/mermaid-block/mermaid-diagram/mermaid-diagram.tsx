@@ -126,6 +126,7 @@ export default function MermaidDiagram({
   label: customLabel,
   labels: overrides,
   previewIntervalMs = PREVIEW_EVERY_MS,
+  className,
 }: MermaidBlockProps) {
   const { label: inferredLabel, drawable } = describeDiagram(code)
   const label = customLabel ?? inferredLabel
@@ -144,7 +145,7 @@ export default function MermaidDiagram({
   const [held, setHeld] = useState<string | null>(null)
   if (svg && svg !== held) setHeld(svg)
 
-  const figure = { label, source: code, labels: figureLabels(labels) }
+  const figure = { className, label, source: code, labels: figureLabels(labels) }
 
   if (streaming) {
     const shown = svg ?? held

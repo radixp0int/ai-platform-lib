@@ -31,6 +31,7 @@ function Preview({ wide }: { wide: boolean }) {
  * which persists it and applies it to every page.
  */
 export function ContentWidthPicker({
+  className = '',
   value,
   onChange,
   title = 'Content width',
@@ -38,7 +39,7 @@ export function ContentWidthPicker({
   narrowNote = 'This screen is too narrow for it to change much.',
 }: ContentWidthPickerProps) {
   return (
-    <section>
+    <section className={className}>
       <SectionHeading title={title} description={description} />
       <TileRadioGroup
         label={title}

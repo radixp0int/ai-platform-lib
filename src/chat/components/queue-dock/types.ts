@@ -19,14 +19,19 @@ export type QueueDockProps = {
    *  queue waits for an open edit of the next message instead of sending the
    *  text it had before the reader started typing. */
   onEditing?: (id: number | null) => void
+  /** Moves a queued message within the queue. */
   onMove: (id: number, to: QueueMove) => void
+  /** Takes a message out of the queue. */
   onRemove: (id: number) => void
   /** Simple only: the reader clicked a message, so put its text back in the
    *  composer (and take it out of the queue). Given, it replaces the in-place
    *  editor. */
   onPull?: (id: number) => void
+  /** Stops the queue from sending on its own. */
   onHold: () => void
+  /** Lets it send again. */
   onResume: () => void
+  /** Empties the queue. */
   onClear: () => void
   /** The chain being built or run. Building, the dock shows even when empty —
    *  it is where the questions go — and offers Run in place of Pause. */
@@ -46,12 +51,18 @@ export type QueueDockHandle = {
 }
 
 export type QueueRowProps = {
+  className?: string
+  /** The queued message. */
   item: QueuedMessage
+  /** Its place in the queue, from 0. */
   index: number
+  /** How many are queued. */
   total: number
   /** First in line: the one the running turn hands off to. */
   next: boolean
+  /** The queue is not sending. */
   held: boolean
+  /** An answer is running. */
   busy: boolean
   /** Part of a queue still being built: nothing runs until it is started. */
   planning?: boolean
@@ -62,22 +73,31 @@ export type QueueRowProps = {
   compact: boolean
   /** Folded dock: one line, no controls but the menu. */
   minimized: boolean
+  /** Stops the running answer and sends this message. */
   onSendNow: (id: number) => void
+  /** Saves new text for the message. */
   onEdit: (id: number, text: string) => void
+  /** Called with the id when an editor opens, and `null` when it closes. */
   onEditing?: (id: number | null) => void
+  /** Moves a queued message within the queue. */
   onMove: (id: number, to: QueueMove) => void
+  /** Takes the message out of the queue. */
   onRemove: (id: number) => void
   /** Simple only: click a message to take it back into the composer. Given,
    *  it replaces the in-place editor. */
   onPull?: (id: number) => void
   /** Move focus to the row above or below — arrow keys walk the queue. */
   onFocusSibling: (from: number, delta: -1 | 1) => void
+  /** Hands the dock each row's element, so it can move focus. */
   registerRef: (id: number, el: HTMLLIElement | null) => void
 }
 
 export type QueueToggleProps = {
+  className?: string
+  /** For a small panel. */
   compact: boolean
   /** A chain is being built. */
   pressed: boolean
+  /** Starts or leaves building a chain. */
   onClick: () => void
 }

@@ -10,7 +10,7 @@ import type { SideTabRailProps, SideTabPanelProps } from './types'
  * (and an optional count badge), and the host decides what panel content a
  * tab opens. Adding a tab is one entry in the host's tabs array.
  */
-export function SideTabRail({ tabs, activeId, onSelect }: SideTabRailProps) {
+export function SideTabRail({ className = '', tabs, activeId, onSelect }: SideTabRailProps) {
   return (
     <Tabs
       value={activeId}
@@ -18,7 +18,7 @@ export function SideTabRail({ tabs, activeId, onSelect }: SideTabRailProps) {
       allowDeselect
       orientation="vertical"
       activationMode="manual"
-      className="flex w-10 shrink-0 flex-col"
+      className={`flex w-10 shrink-0 flex-col ${className}`}
     >
       {/* The list fills the rail's height, so its edge runs the whole panel. */}
       <TabsList

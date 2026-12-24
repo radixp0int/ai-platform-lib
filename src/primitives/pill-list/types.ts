@@ -11,14 +11,18 @@ export type PillListItem = {
 }
 
 export type PillListProps = {
+  /** The pills, in order. */
   items: PillListItem[]
   /**
    * How many pills show before the rest fold into a count. `0` shows only the
    * count; `Infinity` shows them all. Fractions round down, negatives to 0.
    */
   max?: number
+  /** Colour of every pill that sets none of its own. */
   tone?: PillTone
+  /** Tinted fill or outline, for every pill. */
   variant?: PillVariant
+  /** Size of the pills. Defaults to `sm`. */
   size?: PillSize
   /**
    * The count stops growing here and reads `99+`, so a list of hundreds says

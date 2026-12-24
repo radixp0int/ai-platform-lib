@@ -28,6 +28,7 @@ export type ScatterAxis = {
 }
 
 export type ScatterChartProps = {
+  className?: string
   /** Names the chart for a screen reader, with what it shows. */
   label: string
   /**
@@ -37,7 +38,9 @@ export type ScatterChartProps = {
    * the chart or fold the rest together. A fourth is not drawn.
    */
   series: readonly ScatterSeries[]
+  /** The axis along the foot. */
   x: ScatterAxis
+  /** The axis up the side. */
   y: ScatterAxis
   /**
    * The plot's height in pixels, or `'fill'` for whatever its parent's height

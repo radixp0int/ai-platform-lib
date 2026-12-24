@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 export type ThreadHeaderProps = {
+  className?: string
   /** The chat's title. */
   title: ReactNode
   /** A line about it: when it started, what it asks over. */

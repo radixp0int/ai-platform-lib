@@ -4,8 +4,10 @@
 import { Panel, useReactFlow } from '@xyflow/react'
 import { ExpandDiagonalIcon, MinusIcon, PlusIcon } from '../../../primitives/icons'
 import { TIER_LABEL, useZoomPercent, useZoomTier } from '../zoom'
+import type { ZoomClusterProps } from './types'
 
-export function ZoomCluster() {
+/** Zoom controls and the current level on the canvas. Render it inside a React Flow. */
+export function ZoomCluster({ className = '' }: ZoomClusterProps) {
   const { zoomIn, zoomOut, fitView } = useReactFlow()
   const pct = useZoomPercent()
   const tier = useZoomTier()
@@ -14,7 +16,7 @@ export function ZoomCluster() {
     'grid size-[34px] place-items-center rounded-control text-ink-soft transition hover:bg-tint/8 hover:text-ink-strong'
 
   return (
-    <Panel position="bottom-right">
+    <Panel position="bottom-right" className={className}>
       <div className="ui-glass flex flex-col items-center gap-0.5 rounded-surface p-1.5">
         <div className="flex flex-col items-center px-0.5 pt-1 pb-0.5">
           <span className="text-xs leading-[15px] font-bold text-ink-strong tabular-nums">

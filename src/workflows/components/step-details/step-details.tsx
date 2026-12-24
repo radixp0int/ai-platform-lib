@@ -21,13 +21,13 @@ import { SectionLabel } from '../../../primitives/section-label'
  * the first two entries in it. `due` is stated here and nowhere else: a run that
  * also listed it under `rows` would say it twice.
  */
-export function StepDetails({ step }: StepDetailsProps) {
+export function StepDetails({ className = '', step }: StepDetailsProps) {
   const { detail } = step
   const who = step.assignee
   if (!who && detail.rows.length === 0) return null
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className={`flex flex-col gap-2.5 ${className}`}>
       <SectionLabel>Details</SectionLabel>
       <div className="rounded-surface border border-line p-3.5">
         {who && (

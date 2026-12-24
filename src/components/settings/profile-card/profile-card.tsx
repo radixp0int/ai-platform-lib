@@ -10,6 +10,7 @@ import type { ProfileCardProps } from '../types'
  * a form here that could not save would be worse than plain text.
  */
 export function ProfileCard({
+  className = '',
   name,
   email,
   initials,
@@ -18,7 +19,9 @@ export function ProfileCard({
   manageLabel = 'Manage account',
 }: ProfileCardProps) {
   return (
-    <div className="flex items-center gap-3 rounded-surface bg-tint/4 p-3.5 ring-1 ring-line">
+    <div
+      className={`flex items-center gap-3 rounded-surface bg-tint/4 p-3.5 ring-1 ring-line ${className}`}
+    >
       <Avatar variant="text" text={initials} size={42} tone="brand" aria-hidden />
       <div className="min-w-0 flex-1 leading-tight">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">

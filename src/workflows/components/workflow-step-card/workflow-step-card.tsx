@@ -12,6 +12,7 @@ import type { WorkflowStepCardProps } from './types'
 // A definition, not a run: no values, no status. Where an input comes from is
 // the point, since that is what tells you how the steps depend on one another.
 
+/** One step's definition: what it does and where its inputs come from. */
 export function WorkflowStepCard({
   step,
   titleOf,

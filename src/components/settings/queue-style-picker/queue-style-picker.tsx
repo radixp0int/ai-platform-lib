@@ -48,6 +48,7 @@ function Preview({ style }: { style: QueueStyle }) {
  * rename the heading and either style.
  */
 export function QueueStylePicker({
+  className = '',
   value,
   onChange,
   title = 'Queue style',
@@ -55,7 +56,7 @@ export function QueueStylePicker({
   labels,
 }: QueueStylePickerProps) {
   return (
-    <section>
+    <section className={className}>
       <SectionHeading title={title} description={description} />
       <TileRadioGroup
         label={title}

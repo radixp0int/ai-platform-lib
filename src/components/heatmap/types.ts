@@ -6,6 +6,7 @@ export type HeatmapLabels = {
 }
 
 export type HeatmapProps = {
+  className?: string
   /** Names the chart for a screen reader, with what it counts. */
   label: string
   /** One per row, down the left side. */
@@ -43,6 +44,7 @@ export type HeatmapProps = {
   yTitle?: string
   /** What the columns are, centred under their labels, such as `Hour`. */
   xTitle?: string
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<HeatmapLabels>
   /**
    * Shown in the grid's place when there is nothing to shade: no rows, no

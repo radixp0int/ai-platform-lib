@@ -23,7 +23,10 @@ export type PinnedPagesLabels = {
 }
 
 export type PinnedPagesProps = {
+  className?: string
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<PinnedPagesLabels>
+  /** Width in pixels of the panel that opens. Defaults to 348. */
   popoverWidth?: number
   /** The user's pinned pages, in order. Anything past `max` is ignored. */
   pages: PinnedPage[]

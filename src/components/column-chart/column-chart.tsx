@@ -152,7 +152,7 @@ export function ColumnChart(props: ColumnChartProps) {
 
   if (!n) {
     return (
-      <ChartEmpty label={label} height={height}>
+      <ChartEmpty className={props.className} label={label} height={height}>
         {props.empty}
       </ChartEmpty>
     )
@@ -173,7 +173,7 @@ export function ColumnChart(props: ColumnChartProps) {
   return (
     <div
       ref={root}
-      className={`flex flex-col ${series || line ? 'gap-3' : 'gap-2'} ${keyed ? '' : 'pt-2'} ${fill ? 'h-full' : ''}`}
+      className={`flex flex-col ${series || line ? 'gap-3' : 'gap-2'} ${keyed ? '' : 'pt-2'} ${fill ? 'h-full' : ''} ${props.className ?? ''}`}
       data-chart="columns"
     >
       {keyed && <ChartKey items={key} compact={compact} />}

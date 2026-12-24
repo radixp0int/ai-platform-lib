@@ -124,7 +124,9 @@ function InputFor(props: InputProps) {
   }
 }
 
+/** The form that collects a run's inputs and starts it. */
 export function RunInputsForm({
+  className = '',
   inputs,
   initialValues,
   busy = false,
@@ -142,7 +144,7 @@ export function RunInputsForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-6"
+      className={`flex flex-col gap-6 ${className}`}
       onSubmit={(e) => {
         e.preventDefault()
         setTried(true)

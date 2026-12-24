@@ -157,11 +157,12 @@ function useRowHeight(table: RefObject<HTMLTableElement | null>, on: boolean, ro
   return height
 }
 
-type ViewProps<T> = Omit<DataTableProps<T>, 'labels' | 'toolbar' | 'bulkActions' | 'className'> & {
+type ViewProps<T> = (Omit<DataTableProps<T>, 'labels' | 'toolbar' | 'bulkActions' | 'className'> & {
+  /** Every word the table draws; the view has no defaults of its own. */
   labels: DataTableLabels
   /** Replaces the empty state when nothing matched the filters; `DataGrid` passes it. */
   noMatch?: ReactNode
-}
+}) & { className?: string }
 
 /**
  * The table and its footer, with no frame around them.
@@ -170,6 +171,7 @@ type ViewProps<T> = Omit<DataTableProps<T>, 'labels' | 'toolbar' | 'bulkActions'
  * filter panel. Same rows, same states, either way.
  */
 export function DataTableView<T>({
+  className = '',
   columns,
   rows,
   rowId,
@@ -351,7 +353,7 @@ export function DataTableView<T>({
   }
 
   return (
-    <div className="flex min-w-0 grow flex-col">
+    <div className={`flex min-w-0 grow flex-col ${className}`}>
       {/* `relative`, so visually hidden text in a cell (the actions header) is placed against
           this box and scrolls with it. Without it, that text is placed against the page, and a
           table wider than the screen makes the whole page scroll sideways. */}

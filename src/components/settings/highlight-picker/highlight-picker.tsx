@@ -17,6 +17,7 @@ const SAMPLE = (
  * brand.css §5 — what is shown here is what lands on the page.
  */
 export function HighlightPicker({
+  className = '',
   options,
   value,
   onChange,
@@ -27,7 +28,7 @@ export function HighlightPicker({
   if (options.length === 0) return null
 
   return (
-    <section>
+    <section className={className}>
       <SectionHeading title={title} description={description} />
       <div role="radiogroup" aria-label={title} className="mt-3 flex flex-wrap gap-2">
         {options.map(({ id, label, swatch }) => {

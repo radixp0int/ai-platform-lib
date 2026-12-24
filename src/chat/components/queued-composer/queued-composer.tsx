@@ -11,35 +11,28 @@ import type { QueuedComposerProps } from './types'
  * queue, and Cmd/Ctrl+Enter sends now. It draws no element of its own, so the
  * surface around it sets the width and spacing.
  */
-export function QueuedComposer({
-  busy,
-  queue,
-  held,
-  onSubmit,
-  onStop,
-  onSendNow,
-  onSteer,
-  onSendQueuedNow,
-  onEditQueued,
-  onEditingQueued,
-  onMoveQueued,
-  onRemoveQueued,
-  onHold,
-  onResume,
-  onClearQueue,
-  chain,
-  features = {},
-  suggestions,
-  typeaheadPool,
-  typeaheadStorageKey,
-  tools,
-  labels,
-  suggestionsLabels,
-  disabled,
-  opening,
-}: QueuedComposerProps) {
+export function QueuedComposer(props: QueuedComposerProps) {
+  const {
+    busy,
+    onSubmit,
+    onStop,
+    onSendNow,
+    onSteer,
+    chain,
+    features = {},
+    suggestions,
+    typeaheadPool,
+    typeaheadStorageKey,
+    tools,
+    labels,
+    suggestionsLabels,
+    disabled,
+    opening,
+  } = props
   const dockRef = useRef<QueueDockHandle>(null)
-  const queueOn = features.queue !== false
+  // The queue's props come all together or not at all, so `queue` speaks for them.
+  const wired = props.queue ? props : undefined
+  const queueOn = !!wired && features.queue !== false
   // `true`, or left out, is the full dock: what the flag meant before styles.
   const queueStyle: QueueStyle = features.queue === 'simple' ? 'simple' : 'advanced'
   const simple = queueOn && queueStyle === 'simple'
@@ -83,37 +76,39 @@ export function QueuedComposer({
     <QueueDraft>
       {(draft, onDraftChange) => (
         <>
-          <QueueDock
-            ref={dockRef}
-            items={queue}
-            held={held}
-            busy={busy}
-            draft={queuesDraft ? draft : ''}
-            onSendNow={onSendQueuedNow}
-            onEdit={onEditQueued}
-            onEditing={onEditingQueued}
-            onMove={onMoveQueued}
-            onRemove={onRemoveQueued}
-            onHold={onHold}
-            onResume={onResume}
-            onClear={onClearQueue}
-            chain={dockedChain}
-            queueStyle={queueStyle}
-            onPull={
-              simple
-                ? (id) => {
-                    const item = queue.find((q) => q.id === id)
-                    if (!item) return
-                    setPulled((p) => ({
-                      id: (p?.id ?? 0) + 1,
-                      text: item.text,
-                      attachments: item.attachments,
-                    }))
-                    onRemoveQueued(id)
-                  }
-                : undefined
-            }
-          />
+          {wired && (
+            <QueueDock
+              ref={dockRef}
+              items={wired.queue}
+              held={wired.held}
+              busy={busy}
+              draft={queuesDraft ? draft : ''}
+              onSendNow={wired.onSendQueuedNow}
+              onEdit={wired.onEditQueued}
+              onEditing={wired.onEditingQueued}
+              onMove={wired.onMoveQueued}
+              onRemove={wired.onRemoveQueued}
+              onHold={wired.onHold}
+              onResume={wired.onResume}
+              onClear={wired.onClearQueue}
+              chain={dockedChain}
+              queueStyle={queueStyle}
+              onPull={
+                simple
+                  ? (id) => {
+                      const item = wired.queue.find((q) => q.id === id)
+                      if (!item) return
+                      setPulled((p) => ({
+                        id: (p?.id ?? 0) + 1,
+                        text: item.text,
+                        attachments: item.attachments,
+                      }))
+                      wired.onRemoveQueued(id)
+                    }
+                  : undefined
+              }
+            />
+          )}
           <Composer
             {...shared}
             docked

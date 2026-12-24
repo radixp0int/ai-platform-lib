@@ -95,7 +95,7 @@ export function PieChart(props: PieChartProps) {
   const active = cursor?.at
   if (!n) {
     return (
-      <ChartEmpty label={label} height={fill ? 'fill' : size}>
+      <ChartEmpty className={props.className} label={label} height={fill ? 'fill' : size}>
         {props.empty}
       </ChartEmpty>
     )
@@ -247,7 +247,7 @@ export function PieChart(props: PieChartProps) {
   const chart = (
     <div
       ref={bounds}
-      className={`relative flex items-center gap-y-4 ${compact ? 'gap-x-4' : 'gap-x-6'} ${fill ? 'h-full @max-[28rem]:flex-col @max-[28rem]:items-stretch' : 'flex-wrap'}`}
+      className={`relative flex items-center gap-y-4 ${compact ? 'gap-x-4' : 'gap-x-6'} ${fill ? 'h-full @max-[28rem]:flex-col @max-[28rem]:items-stretch' : `flex-wrap ${props.className ?? ''}`}`}
       data-chart="pie"
     >
       {fill ? (
@@ -262,5 +262,5 @@ export function PieChart(props: PieChartProps) {
     </div>
   )
   // A narrow box stacks the key under the pie, so the box is the container it measures.
-  return fill ? <div className="@container h-full">{chart}</div> : chart
+  return fill ? <div className={`@container h-full ${props.className ?? ''}`}>{chart}</div> : chart
 }

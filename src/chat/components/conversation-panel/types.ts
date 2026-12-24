@@ -18,6 +18,7 @@ export type ConversationPanelLabels = {
 }
 
 export type ConversationPanelProps = {
+  className?: string
   /** In order. A section keeps its heading when it is empty. */
   sections: ConversationPanelSection[]
   /** What a search looks through. Default: every section's items. */
@@ -28,5 +29,6 @@ export type ConversationPanelProps = {
   history?: { href: string; sub?: string; current?: boolean }
   /** A chat started here and not saved yet, listed first in the section it names. */
   fresh?: { section: string; title: string; sub?: string }
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<ConversationPanelLabels>
 }

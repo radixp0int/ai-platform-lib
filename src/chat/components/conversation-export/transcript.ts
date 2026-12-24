@@ -5,6 +5,7 @@ export const EXPORT_FORMATS = ['pdf', 'copy', 'diagnostics'] as const
 export type ConversationExportFormat = (typeof EXPORT_FORMATS)[number]
 
 export type ConversationTranscript = {
+  /** The conversation's title, used in the printout and file names. */
   title: string
   /** The saved conversation's opaque identifier, when available. */
   conversationId?: string

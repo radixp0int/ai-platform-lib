@@ -197,8 +197,8 @@ Use `AppShell.chatResponder(tenantId)` to supply a responder to the Chat recipe.
 To enable Steer, implement `Responder.steer(text, signal)`, using the same
 abort signal passed to the responder to identify the active reply. Return
 `true` when the guidance is accepted for delivery. If steering is rejected,
-the composer keeps the draft. Custom chat surfaces can pass `useChat(responder).steer`
-as `onSteer`.
+the composer keeps the draft. `useChat(responder).conversationProps` includes
+`onSteer`; a chat wired by hand passes `useChat`’s `steer`.
 
 ## Other configurable defaults
 

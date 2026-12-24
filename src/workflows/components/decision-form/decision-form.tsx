@@ -23,6 +23,7 @@ const AFFIRMATIVE = ['changes', 'approved'] as const
  * can both be in the document at once.
  */
 export function DecisionForm({
+  className = '',
   id,
   decisions,
   busy,
@@ -37,7 +38,7 @@ export function DecisionForm({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={`flex flex-col gap-3 ${className}`}>
       <label htmlFor={id} className="sr-only">
         Note for the audit trail
       </label>

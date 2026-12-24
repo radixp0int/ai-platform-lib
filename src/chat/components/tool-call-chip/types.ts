@@ -12,6 +12,8 @@ export type ToolCallChipLabels = {
 }
 
 export type ToolCallChipProps = {
+  className?: string
+  /** The call to draw: its name, state and result. */
   tool: ToolCall
   /** The words on the chip. Any you leave out keep the library wording:
    *  `Running search…`, `Input` and `Output`. */

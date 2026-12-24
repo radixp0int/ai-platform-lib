@@ -11,6 +11,7 @@ export type DatePickerLabels = {
 }
 
 type Shared = {
+  /** Wording of the calendar's buttons. Any left out keeps the library's. */
   labels?: Partial<DatePickerLabels>
   /** Calendar locale object, or a locale registered with react-datepicker. */
   locale?: ReactDatePickerProps['locale']

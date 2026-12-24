@@ -4,11 +4,12 @@ import type { StageMarkerProps } from './types'
 // table's blueprint and the left panel, so the three can't drift.
 import { CheckIcon } from '../../../primitives/icons'
 
-export function StageMarker({ status, size = 18 }: StageMarkerProps) {
+/** The mark for a stage's state. */
+export function StageMarker({ className = '', status, size = 18 }: StageMarkerProps) {
   if (status === 'done') {
     return (
       <span
-        className="grid shrink-0 place-items-center rounded-full bg-chip"
+        className={`grid shrink-0 place-items-center rounded-full bg-chip ${className}`}
         style={{ width: size, height: size }}
         aria-hidden
       >
@@ -19,7 +20,7 @@ export function StageMarker({ status, size = 18 }: StageMarkerProps) {
   if (status === 'current') {
     return (
       <span
-        className="grid shrink-0 place-items-center rounded-full border-2 border-notify bg-panel-solid"
+        className={`grid shrink-0 place-items-center rounded-full border-2 border-notify bg-panel-solid ${className}`}
         style={{ width: size, height: size }}
         aria-hidden
       >
@@ -29,7 +30,7 @@ export function StageMarker({ status, size = 18 }: StageMarkerProps) {
   }
   return (
     <span
-      className="block shrink-0 rounded-full border-[1.5px] border-dashed border-ink-soft/60 bg-panel-solid"
+      className={`block shrink-0 rounded-full border-[1.5px] border-dashed border-ink-soft/60 bg-panel-solid ${className}`}
       style={{ width: size, height: size }}
       aria-hidden
     />

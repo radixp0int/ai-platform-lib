@@ -29,6 +29,7 @@ import type { FacetGroupSectionProps } from './types'
  * turns it into a request.
  */
 export function FacetGroupSection({
+  className = '',
   group,
   selected,
   refreshing,
@@ -150,7 +151,7 @@ export function FacetGroupSection({
   }
 
   return (
-    <div className="border-t border-line pt-1">
+    <div className={`border-t border-line pt-1 ${className}`}>
       <div className="flex h-8 items-center gap-1.5">
         {showSelectAll &&
           mode === 'list' &&

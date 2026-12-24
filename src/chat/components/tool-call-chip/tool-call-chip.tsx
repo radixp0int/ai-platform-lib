@@ -14,7 +14,7 @@ const LABELS: ToolCallChipLabels = {
  * red with the failure reason when it fails. Finished calls expand to show
  * their input/output JSON.
  */
-export function ToolCallChip({ tool, labels }: ToolCallChipProps) {
+export function ToolCallChip({ className = '', tool, labels }: ToolCallChipProps) {
   const text = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
   const [open, setOpen] = useState(false)
@@ -24,7 +24,7 @@ export function ToolCallChip({ tool, labels }: ToolCallChipProps) {
   const expandable = !running && (tool.input !== undefined || tool.output !== undefined)
 
   return (
-    <div>
+    <div className={className}>
       <button
         type="button"
         onClick={() => expandable && setOpen((o) => !o)}

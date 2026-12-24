@@ -33,9 +33,10 @@ function Row({
   )
 }
 
-export function RunContract({ inputs, outputs }: RunContractProps) {
+/** What a workflow takes and what it gives back. */
+export function RunContract({ className = '', inputs, outputs }: RunContractProps) {
   return (
-    <div className="grid gap-6 @2xl:grid-cols-2">
+    <div className={`grid gap-6 @2xl:grid-cols-2 ${className}`}>
       <div className="flex flex-col gap-2.5">
         <SectionLabel>Inputs</SectionLabel>
         {inputs.length === 0 ? (

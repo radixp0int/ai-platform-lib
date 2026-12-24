@@ -37,12 +37,19 @@ type Labelled =
       /** A link button at the end of the label's line. Needs `label`. */
       action?: SelectAction
     }
-  | { label?: undefined; action?: never }
+  | {
+      /** Without a visible label there is no line for an `action` either. */
+      label?: undefined
+      /** Needs `label`. */
+      action?: never
+    }
 
 export type SelectProps = Labelled & {
+  /** The choices, in order. */
   options: SelectOption[]
   /** Controlled value. `null` shows the placeholder. */
   value?: SelectValue | null
+  /** Value chosen at first, uncontrolled. */
   defaultValue?: SelectValue | null
   /** Called with the chosen option's own value, number or string. */
   onChange?: (value: SelectValue) => void
@@ -52,10 +59,13 @@ export type SelectProps = Labelled & {
   listAction?: SelectAction
   /** Shown in the open list when there are no options. */
   emptyLabel?: ReactNode
+  /** Height of the box. Defaults to `md`. */
   size?: SelectSize
+  /** The box cannot be opened. */
   disabled?: boolean
   /** Submits the value with a surrounding form, through a hidden input. */
   name?: string
+  /** Marks the choice as required for a surrounding form. */
   required?: boolean
   id?: string
   className?: string

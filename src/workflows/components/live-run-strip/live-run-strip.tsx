@@ -6,6 +6,7 @@ import type { LiveRunStripProps } from './types'
 
 /** The run a workflow has going, as a status strip: where it stands and the ways into it. */
 export function LiveRunStrip({
+  className = '',
   subject,
   line,
   segments,
@@ -17,6 +18,7 @@ export function LiveRunStrip({
 }: LiveRunStripProps) {
   return (
     <Alert
+      className={className}
       variant="bar"
       tone={needsYou ? 'warning' : 'info'}
       icon={false}

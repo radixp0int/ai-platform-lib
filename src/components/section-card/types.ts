@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 export type SectionCardProps = {
+  /** The section's heading. */
   title: ReactNode
   /** One line under the title. */
   description?: ReactNode

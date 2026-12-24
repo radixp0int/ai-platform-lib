@@ -14,16 +14,20 @@ import {
   type ConversationTranscript,
 } from './transcript'
 
-export type ConversationExportProps = ConversationTranscript & {
+export type ConversationExportProps = (ConversationTranscript & {
   /** Effective allowlist after applying tenant policy and viewer preferences. */
   formats: readonly ConversationExportFormat[]
+  /** Replaces the labels and hints of the formats. */
   wording?: ConversationExportWording
+  /** `inverse` for a dark brand band. */
   variant?: 'secondary' | 'inverse'
+  /** An answer is running: export waits for it. */
   busy?: boolean
-}
+}) & { className?: string }
 
 /** Place in a ThreadHeader or ConversationPreview. An empty list hides the trigger. */
 export function ConversationExport({
+  className = '',
   formats,
   wording,
   variant,
@@ -35,6 +39,7 @@ export function ConversationExport({
   // Changing the conversation or its permissions discards any open menu or print job.
   return (
     <ExportMenu
+      className={className}
       key={JSON.stringify([transcript.conversationId, choices])}
       choices={choices}
       wording={wording}
@@ -46,12 +51,14 @@ export function ConversationExport({
 }
 
 function ExportMenu({
+  className,
   choices,
   wording,
   variant,
   busy,
   transcript,
 }: {
+  className: string
   wording?: ConversationExportWording
   choices: readonly ConversationExportFormat[]
   variant?: ConversationExportProps['variant']
@@ -97,6 +104,7 @@ function ExportMenu({
     <>
       <Button
         ref={setAnchor}
+        className={className}
         variant={variant}
         size="sm"
         disabled={pending}

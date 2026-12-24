@@ -64,7 +64,14 @@ function headlineFor(trace: Trace, text: TurnTraceLabels) {
   return text.answered(total)
 }
 
-export function TurnTraceHandle({ trace, open, onToggle, labels }: TurnTraceHandleProps) {
+/** The one line under an answer that opens its trace. */
+export function TurnTraceHandle({
+  className = '',
+  trace,
+  open,
+  onToggle,
+  labels,
+}: TurnTraceHandleProps) {
   const text = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
   // Nothing to show until the turn has finished timing itself.
@@ -77,7 +84,7 @@ export function TurnTraceHandle({ trace, open, onToggle, labels }: TurnTraceHand
       aria-expanded={open}
       className={`flex items-center gap-1 rounded-control px-1.5 py-1 tabular-nums text-ink-soft transition hover:bg-tint/6 ${
         compact ? 'text-label' : 'text-xs'
-      }`}
+      } ${className}`}
     >
       <span>{handleLabel(trace, text)}</span>
       <ChevronRightIcon
@@ -90,7 +97,8 @@ export function TurnTraceHandle({ trace, open, onToggle, labels }: TurnTraceHand
   )
 }
 
-export function TurnTracePanel({ trace, open, labels }: TurnTracePanelProps) {
+/** What a turn did: its steps, model, tokens and any faults. Opened by `TurnTraceHandle`. */
+export function TurnTracePanel({ className = '', trace, open, labels }: TurnTracePanelProps) {
   const words = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
   const text = compact ? 'text-label' : 'text-xs'
@@ -103,7 +111,7 @@ export function TurnTracePanel({ trace, open, labels }: TurnTracePanelProps) {
     <div
       className={`grid transition-[grid-template-rows] duration-300 ease-out ${
         open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-      }`}
+      } ${className}`}
     >
       <div className="overflow-hidden">
         <div className={`ui-turn-rail mt-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
@@ -139,13 +147,20 @@ export function TurnTracePanel({ trace, open, labels }: TurnTracePanelProps) {
  * Exactly two things carry danger color — the frayed rail and the verdict. The
  * reason stays in ordinary ink, because it is information, not alarm.
  */
-export function TurnTraceFailure({ reason, trace, onRetry, busy, labels }: TurnTraceFailureProps) {
+export function TurnTraceFailure({
+  className = '',
+  reason,
+  trace,
+  onRetry,
+  busy,
+  labels,
+}: TurnTraceFailureProps) {
   const text = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
   const steps = trace?.steps ?? []
 
   return (
-    <div className="mt-3">
+    <div className={`mt-3 ${className}`}>
       {/* Skipped entirely when the turn died before doing anything — a rail
           with nothing alongside it is a stray mark, not a timeline. */}
       {steps.length > 0 && (

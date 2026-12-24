@@ -29,6 +29,7 @@ export type ChatMenuBodyProps = Pick<
 > & {
   /** Desktop-only slim icon-rail state, for the standalone menu. */
   collapsed?: boolean
+  /** Given, the menu can be collapsed to an icon rail, and this is called to do it. */
   onToggleCollapse?: () => void
   /**
    * In the platform's side panel, which already pads its contents: no side

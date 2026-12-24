@@ -31,6 +31,7 @@ type AccordionSingleProps = {
   value?: string | null
   /** Uncontrolled initial open item. */
   defaultValue?: string | null
+  /** Called with the item to open, or `null` when the open one is closed. */
   onValueChange?: (value: string | null) => void
   /**
    * Whether the open panel can be closed by pressing its trigger again.
@@ -47,7 +48,9 @@ type AccordionMultipleProps = {
   value?: string[]
   /** Uncontrolled initial open items. */
   defaultValue?: string[]
+  /** Called with every open item whenever one opens or closes. */
   onValueChange?: (value: string[]) => void
+  /** Single mode only: any number of panels already closes one at a time. */
   collapsible?: never
 }
 

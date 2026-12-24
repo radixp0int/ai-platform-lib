@@ -45,6 +45,7 @@ function timeOf(step: TraceStep): string {
   return formatDuration(step.duration)
 }
 
+/** Every step of a run under its stage, with search and filters. */
 export function RunStepGroups({
   trace,
   selectedId,

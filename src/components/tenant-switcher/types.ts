@@ -24,12 +24,16 @@ export type TenantSwitcherLabels = {
 export type TenantSwitcherProps = {
   /** Keep the tenant initials as a 44px target on narrow top bars. */
   compactOnMobile?: boolean
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<TenantSwitcherLabels>
+  /** Width in pixels of the list that opens. */
   popoverWidth?: number
   className?: string
   /** The tenants fetched so far, in the order to list them. */
   tenants: TenantOption[]
+  /** Id of the tenant in use. */
   currentId: string
+  /** Called with the id of the picked tenant. */
   onSelect: (id: string) => void
   /** How many more exist beyond `tenants`. Read by the footer's count. */
   remaining?: number

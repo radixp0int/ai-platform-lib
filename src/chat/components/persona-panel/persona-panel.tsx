@@ -51,6 +51,7 @@ function TemplateLayer({ template }: { template: PromptTemplate }) {
  * templates are read-only here in any case.
  */
 export function PersonaPanel({
+  className = '',
   personas,
   personaId,
   onPersonaChange,
@@ -65,7 +66,7 @@ export function PersonaPanel({
   return (
     // Capped rather than fluid: in the widget's expanded layout the panel is
     // ~1200px wide, and a prompt template that long per line is unreadable.
-    <div className="flex max-w-xl flex-col gap-4">
+    <div className={`flex max-w-xl flex-col gap-4 ${className}`}>
       <div>
         <label
           htmlFor={selectId}

@@ -29,6 +29,7 @@ function useWholeRows(box: RefObject<HTMLElement | null>, on: boolean, count: nu
 
 /** The latest chats under a heading, each a link that opens it again. */
 export function ResumeList({
+  className = '',
   items,
   heading = 'Pick up where you left off',
   icon = () => <AssistantAvatar size={28} />,
@@ -44,11 +45,11 @@ export function ResumeList({
       // Rows that don't fit keep their place, so they can be measured, and are
       // invisible: out of sight, out of the tab order and unread.
       // Clipped top and bottom only: the avatars' glow reaches past the sides.
-      className={
+      className={`${
         fit
           ? `relative flex min-h-0 flex-1 basis-0 flex-col overflow-y-clip ${shown === 0 ? 'invisible' : ''}`
           : undefined
-      }
+      } ${className}`}
     >
       <SectionLabel
         id={id}

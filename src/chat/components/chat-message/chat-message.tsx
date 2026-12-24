@@ -43,7 +43,10 @@ const LABELS: ChatMessageLabels = {
   ),
 }
 
+/** One turn of a transcript: the reader's bubble, or the assistant's answer with its reasoning,
+ * tool calls, sources and actions. `Conversation` draws these for you. */
 export function ChatMessage({
+  className = '',
   message,
   renderAssistantSurface,
   onFollowup,
@@ -94,7 +97,7 @@ export function ChatMessage({
       // once the pointer had already found it.
       <div
         data-message-id={message.id}
-        className="group/turn flex flex-col items-end gap-1 animate-fade-up"
+        className={`group/turn flex flex-col items-end gap-1 animate-fade-up ${className}`}
       >
         {/* Above the bubble, because it qualifies the question rather than
             following from it — and outside it, because nothing gets to
@@ -162,7 +165,7 @@ export function ChatMessage({
   return (
     <div
       data-message-id={message.id}
-      className={`flex animate-fade-up ${compact ? 'gap-2.5' : 'gap-3.5'}`}
+      className={`flex animate-fade-up ${compact ? 'gap-2.5' : 'gap-3.5'} ${className}`}
     >
       {/* Thinking until the answer arrives, then talking while it streams. */}
       <AssistantAvatar

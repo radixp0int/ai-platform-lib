@@ -19,6 +19,7 @@ const PLACEHOLDERS = [
  * end. It fetches nothing itself.
  */
 export function RecentChatsPanel({
+  className = '',
   chats,
   activeId,
   onSelect,
@@ -38,7 +39,7 @@ export function RecentChatsPanel({
 
   if (starting) {
     return (
-      <div role="status" aria-busy="true" className="flex flex-col gap-1">
+      <div role="status" aria-busy="true" className={`flex flex-col gap-1 ${className}`}>
         <span className="sr-only">{loadingLabel}</span>
         {PLACEHOLDERS.map(([title, snippet], index) => (
           // The same box as a row — border, padding and line heights — so
@@ -60,7 +61,7 @@ export function RecentChatsPanel({
   const settled = chats.length === 0 && !failed && !hasMore
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className={`flex flex-col gap-1 ${className}`}>
       {settled && emptyLabel !== '' && (
         <p className="px-3 py-2 text-xs text-ink-soft">{emptyLabel}</p>
       )}

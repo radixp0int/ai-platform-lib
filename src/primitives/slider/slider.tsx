@@ -5,6 +5,7 @@ import type { SliderProps } from './types'
 
 type SliderStyle = CSSProperties & { '--slider-progress': string }
 
+/** A native range input with its value shown beside it. */
 export function Slider({
   value,
   defaultValue,

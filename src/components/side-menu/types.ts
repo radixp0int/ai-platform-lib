@@ -91,7 +91,9 @@ export type SideMenuProps = {
   panels?: Record<string, SideMenuPanel>
   /** Over the tiles in All apps: whose apps these are. */
   appsHeading?: string
+  /** Pages visited lately, listed under All apps. */
   places?: SideMenuPlace[]
+  /** Links pinned to the foot of the rail, such as Help or Settings. */
   footLinks?: SideMenuFootLink[]
   /** Whether the panel is showing. Leave out to let the menu keep it. */
   panelOpen?: boolean
@@ -101,6 +103,7 @@ export type SideMenuProps = {
    * says.
    */
   defaultPanelOpen?: boolean
+  /** Called when the panel is opened or closed. */
   onPanelOpenChange?: (open: boolean) => void
   /** Where to remember the width the panel was dragged to. */
   widthStorageKey?: string

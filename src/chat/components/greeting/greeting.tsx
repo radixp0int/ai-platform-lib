@@ -13,12 +13,15 @@ function greeting(): string {
  * beside the question it is typing.
  */
 export function Greeting({
+  className = '',
   name,
   salutation = greeting(),
   question = 'What are we working on?',
 }: GreetingProps) {
   return (
-    <h1 className="text-display-md leading-[1.08] font-extrabold tracking-[-0.025em] text-balance text-ink-strong sm:text-display-xl lg:text-display-2xl">
+    <h1
+      className={`text-display-md leading-[1.08] font-extrabold tracking-[-0.025em] text-balance text-ink-strong sm:text-display-xl lg:text-display-2xl ${className}`}
+    >
       {salutation}, {name}.
       <br />
       <span className="text-ink-soft">{question}</span>

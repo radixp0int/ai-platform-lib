@@ -3,10 +3,13 @@ import type { ReactElement, ReactNode } from 'react'
 export type TooltipPlacement = 'top' | 'bottom'
 
 export type TooltipProps = {
+  className?: string
   /** Short supplementary text. The trigger still needs its own accessible name. */
   content: ReactNode
   children: ReactElement<{ 'aria-describedby'?: string }>
+  /** Which side of the trigger it opens on. Defaults to `top`. */
   placement?: TooltipPlacement
+  /** Never opens. */
   disabled?: boolean
   /** Pointer-hover delay. Keyboard focus always opens immediately. */
   delay?: number

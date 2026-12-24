@@ -78,6 +78,25 @@ import { Composer, useChat } from 'ai-platform-lib/chat'
 import { WorkflowCanvas } from 'ai-platform-lib/workflows'
 ```
 
+A chat needs a responder and `useChat`. `chat.conversationProps` hands
+`Conversation` the state and every callback for sending, stopping, retrying and
+the queue:
+
+```tsx
+import { Conversation, createWsResponder, useChat } from 'ai-platform-lib/chat'
+
+// Outside the component: `useChat` needs the same responder on every render.
+const responder = createWsResponder('wss://example.com/chat')
+
+export function Chat() {
+  const chat = useChat(responder)
+  return <Conversation {...chat.conversationProps} suggestions={[]} />
+}
+```
+
+`Conversation` fills its parent's height, so give that a flex column with a set
+height. A prop after the spread replaces the one in it. See **Docs / Contracts**.
+
 To render agent-generated interfaces in chat replies, follow the
 [A2UI host integration walkthrough](docs/IntegrateA2UI.mdx).
 

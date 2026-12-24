@@ -41,8 +41,11 @@ export type OmniboxGroup = {
 export type OmniboxProps = {
   /** Visually hidden. The field still needs an accessible name. */
   label: string
+  /** The typed text, controlled. */
   value: string
+  /** Called as the reader types. */
   onValueChange: (value: string) => void
+  /** Shown while the box is empty. */
   placeholder?: string
   /** Focus the field when it mounts, for a search opened from another control. */
   autoFocus?: boolean
@@ -52,7 +55,9 @@ export type OmniboxProps = {
    * takes the first press for itself.
    */
   menuPlacement?: 'overlay' | 'inline'
+  /** Scopes in force, drawn inside the box before the text. */
   chips?: OmniboxChip[]
+  /** The menu's results, already matched against `value`. */
   groups?: OmniboxGroup[]
   /**
    * Backspace in an empty field removes the last chip. Omit and it does

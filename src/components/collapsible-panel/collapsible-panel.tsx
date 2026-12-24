@@ -12,12 +12,18 @@ import type { CollapsiblePanelProps } from './types'
  * still leaves its share of that gap behind, so the wrapper pulls it back with
  * a negative margin on the side the gap is on.
  */
-export function CollapsiblePanel({ open, width, gutter, children }: CollapsiblePanelProps) {
+export function CollapsiblePanel({
+  className = '',
+  open,
+  width,
+  gutter,
+  children,
+}: CollapsiblePanelProps) {
   return (
     <div
       className={`shrink-0 overflow-hidden transition-[width,margin] duration-300 ease-out ${
         open ? width : `w-0 ${gutter ?? ''}`
-      }`}
+      } ${className}`}
     >
       <div className={`h-full ${width}`}>{children}</div>
     </div>

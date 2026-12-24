@@ -7,6 +7,8 @@ import type { SectionCardProps } from './types'
 // The content area has no padding of its own, so a picture or a table can run to
 // the edge of the card; give it `bodyClassName` where it should sit inset.
 
+/** A bordered section of a page: a header with a title and one action, the content, and an optional
+ * strip under it. The content has no padding; add it with `bodyClassName`. */
 export function SectionCard({
   title,
   description,

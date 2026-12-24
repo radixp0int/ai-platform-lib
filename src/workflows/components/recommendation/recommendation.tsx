@@ -10,9 +10,10 @@ import type { RecommendationProps } from './types'
 import { SectionLabel } from '../../../primitives/section-label'
 import { KindIcon } from '../index'
 
-export function Recommendation({ rec }: RecommendationProps) {
+/** An agent's recommendation at a decision: the verdict and the figures behind it. */
+export function Recommendation({ className = '', rec }: RecommendationProps) {
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className={`flex flex-col gap-2.5 ${className}`}>
       <SectionLabel>{rec.label ?? 'Agent recommendation'}</SectionLabel>
       {/* --canvas, not --panel-solid: the expanded view's own background IS
           panel-solid, so the card was white on white there and read flat. This

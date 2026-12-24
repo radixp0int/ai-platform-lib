@@ -18,6 +18,7 @@ export type SuggestionsLabels = {
 }
 
 export type SuggestionsMenuProps = {
+  className?: string
   /** Today's suggested questions, best first. The menu shows them all. */
   suggestions: Suggestion[]
   /** Put a suggestion in the draft — picking one never sends by itself. */
@@ -26,6 +27,7 @@ export type SuggestionsMenuProps = {
   onQueue?: (text: string) => void
   /** Suggest-as-you-type, switched from the menu's footer. */
   typeahead: boolean
+  /** Called when that switch is pressed. */
   onTypeaheadChange: (on: boolean) => void
   /** Compact density: a smaller trigger and a narrower panel. */
   compact: boolean
@@ -37,20 +39,27 @@ export type SuggestionsMenuProps = {
 }
 
 export type SuggestionListProps = {
+  className?: string
   id: string
   /** Heading above the rows — "Today's suggestions", "Matches". */
   label: string
+  /** The suggestions under the heading. */
   items: Suggestion[]
   /** The typed text, bolded where it occurs in each row. */
   query: string
   /** Row under the keyboard; -1 for none. */
   active: number
+  /** Called with the picked text. */
   onPick: (text: string) => void
+  /** For a small panel. */
   compact: boolean
+  /** Whether the list opens above or below the box. */
   placement?: 'up' | 'down'
 }
 
 export type SuggestedQuestionsProps = {
+  className?: string
+  /** The questions to offer. */
   suggestions: Suggestion[]
   /** Ask it — the empty state sends the question straight away. */
   onPick: (text: string) => void

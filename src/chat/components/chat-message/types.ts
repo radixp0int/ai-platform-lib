@@ -48,6 +48,8 @@ export type ChatMessageLabels = {
 }
 
 export type ChatMessageProps = {
+  className?: string
+  /** The turn to draw, as `useChat` records it. */
   message: Message
   /**
    * Renders the host's surfaces after the reply text, including on replies

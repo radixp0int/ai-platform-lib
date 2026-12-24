@@ -7,6 +7,7 @@ import type { TraceStepListProps } from './types'
 // A list of buttons with `aria-pressed`, not a listbox: each card is an action
 // that moves the trace beside it, and a screen reader should say so.
 
+/** The steps of a stage, to pick whose trace is shown. */
 export function TraceStepList({
   steps,
   selectedId,

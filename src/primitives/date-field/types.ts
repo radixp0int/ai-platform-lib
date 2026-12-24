@@ -32,6 +32,7 @@ export type DateFieldLabels = {
 }
 
 type Shared = {
+  /** Wording of the field and its calendar. Any left out keeps the library's. */
   labels?: Partial<DateFieldLabels>
   /** Labels and locales passed through to the calendar. */
   calendarProps?: Pick<DatePickerProps, 'labels' | 'locale' | 'displayLocale'>
@@ -41,6 +42,7 @@ type Shared = {
   min?: string
   /** Latest selectable date, YYYY-MM-DD inclusive. */
   max?: string
+  /** The field and its calendar take no input. */
   disabled?: boolean
   /**
    * A message from the host's own validation — "Renewal must be after the
@@ -56,10 +58,13 @@ type Shared = {
 export type DateFieldProps = Shared & {
   /** Defaults to `false`: in a toolbar the field usually has a visible label elsewhere. */
   showLabel?: boolean
+  /** The date shown, controlled. `null` is empty. */
   value: IsoDate
   /** Pair a custom formatter with a parser accepting the same display format. */
   formatValue?: (value: IsoDate) => string
+  /** Reads typed text back into a date, or says why it cannot. */
   parseValue?: (text: string, min?: string, max?: string) => ParseResult
+  /** Called with the new date, or `null` when it is cleared. */
   onChange: (value: IsoDate) => void
   /**
    * Quick picks, for a field in a tight space. Given, the field shows the
@@ -75,9 +80,13 @@ export type DateFieldProps = Shared & {
 export type DateRangeFieldProps = Shared & {
   /** Defaults to `true`. */
   showLabel?: boolean
+  /** The range shown, controlled. Either end may be `null`. */
   value: DateRange
+  /** How the range reads in the field. */
   formatValue?: (value: DateRange) => string
+  /** Adds how many days the range covers. */
   showDayCount?: boolean
+  /** Called with the new range. */
   onChange: (value: DateRange) => void
   /**
    * Quick picks — "Last 30 days", "This quarter". The field then leads with

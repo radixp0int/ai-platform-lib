@@ -14,9 +14,14 @@ export type ReferenceOriginalProps = {
 }
 
 export type ReferencePanelProps = {
+  className?: string
+  /** The answer's sources. */
   sources: Source[]
+  /** The one shown. */
   activeId: number
+  /** Shows another source. */
   onSelect: (id: number) => void
+  /** Closes the panel. */
   onClose: () => void
   /** Supporting passages to highlight, keyed by source id (referenceNumber). */
   highlights?: Highlight[]

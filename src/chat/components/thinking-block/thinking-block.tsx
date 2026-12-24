@@ -9,12 +9,19 @@ function thoughtWording(thought: ThinkingBlockLabels['thought'], seconds: number
   return thought || `Thought for ${seconds}s`
 }
 
-export function ThinkingBlock({ text, active, durationSec, labels }: ThinkingBlockProps) {
+/** An answer's reasoning, folded behind a line saying how long it took. */
+export function ThinkingBlock({
+  className = '',
+  text,
+  active,
+  durationSec,
+  labels,
+}: ThinkingBlockProps) {
   const compact = useUiSize() === 'compact'
   const [open, setOpen] = useState(false)
 
   return (
-    <div className="mb-3">
+    <div className={`mb-3 ${className}`}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

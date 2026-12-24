@@ -13,16 +13,22 @@ export type SideTab = {
 }
 
 export type SideTabRailProps = {
+  className?: string
+  /** The tabs of the rail, in order. */
   tabs: SideTab[]
+  /** The open tab, or `null` for none. */
   activeId: string | null
   /** Called with null when the active tab is clicked again (toggle close). */
   onSelect: (id: string | null) => void
 }
 
 export type SideTabPanelProps = {
+  /** Heading of the panel. */
   title: string
+  /** Accessible name of the close button. */
   closeLabel?: string
   className?: string
+  /** Called when the close button is pressed. */
   onClose: () => void
   /**
    * The body owns its own padding and scrolling. For a panel whose content

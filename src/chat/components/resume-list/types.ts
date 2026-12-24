@@ -11,6 +11,8 @@ export type ResumeItem = {
 }
 
 export type ResumeListProps = {
+  className?: string
+  /** The chats to offer, in order. */
   items: ResumeItem[]
   /** Default "Pick up where you left off". */
   heading?: string

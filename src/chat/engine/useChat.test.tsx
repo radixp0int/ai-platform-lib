@@ -1111,4 +1111,41 @@ describe('useChat', () => {
       hold.release()
     })
   })
+
+  describe('conversationProps', () => {
+    it('hands over the same state and actions under the names Conversation takes', () => {
+      const { result } = setup(scripted())
+      const chat = result.current
+
+      expect(chat.conversationProps).toEqual({
+        messages: chat.messages,
+        busy: chat.busy,
+        queue: chat.queue,
+        held: chat.held,
+        chain: chat.chain,
+        onSubmit: chat.send,
+        onSendNow: chat.sendNow,
+        onSteer: undefined,
+        onStop: chat.stop,
+        onHold: chat.hold,
+        onResume: chat.resume,
+        onRetry: chat.retry,
+        onVoteChange: chat.setVote,
+        onSendQueuedNow: chat.sendQueuedNow,
+        onEditQueued: chat.editQueued,
+        onEditingQueued: chat.setEditingQueued,
+        onMoveQueued: chat.moveQueued,
+        onRemoveQueued: chat.removeQueued,
+        onClearQueue: chat.clearQueue,
+      })
+    })
+
+    it('offers steering only when the responder can', () => {
+      const respond = Object.assign(scripted(), { steer: () => true })
+      const { result } = setup(respond)
+
+      expect(result.current.conversationProps.onSteer).toBe(result.current.steer)
+      expect(result.current.steer).toBeTypeOf('function')
+    })
+  })
 })

@@ -15,6 +15,7 @@ import { ViewportPortal } from '@xyflow/react'
 import { EyeIcon } from '../../../primitives/icons'
 import { StageMarker } from '../index'
 
+/** The stage columns behind the canvas's steps. Render it inside a React Flow. */
 export function StageLanes({
   stages,
   lanes,
@@ -24,6 +25,7 @@ export function StageLanes({
   onSelectStage,
   foldedStageIds = [],
   onToggleFold,
+  className = '',
 }: StageLanesProps) {
   return (
     <ViewportPortal>
@@ -50,7 +52,7 @@ export function StageLanes({
                 : current
                   ? 'border-ink-soft/25 bg-chip/40'
                   : 'border-ink-soft/25'
-            }`}
+            } ${className}`}
           >
             {folded ? (
               <button

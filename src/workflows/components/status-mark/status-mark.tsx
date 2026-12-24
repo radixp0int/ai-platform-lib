@@ -9,7 +9,7 @@ import { CheckIcon, XIcon } from '../../../primitives/icons'
 import { SkipIcon } from '../../../primitives/icons/workflow-icons'
 
 /** Words at the detail tier, a bare marker below it. */
-export function StatusMark({ status, text, tier = 'detail' }: StatusMarkProps) {
+export function StatusMark({ className = '', status, text, tier = 'detail' }: StatusMarkProps) {
   const bare = tier !== 'detail'
   const scale = tier === 'glyph' ? 1.35 : 1
   const label = (cls: string) =>
@@ -19,14 +19,14 @@ export function StatusMark({ status, text, tier = 'detail' }: StatusMarkProps) {
     case 'done':
     case 'approved':
       return (
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className={`ml-auto flex items-center gap-1.5 ${className}`}>
           <CheckIcon width={14 * scale} height={14 * scale} className="text-accent" />
           {label('font-medium text-ink-soft')}
         </span>
       )
     case 'running':
       return (
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className={`ml-auto flex items-center gap-1.5 ${className}`}>
           <StatusDot
             className="animate-pulse rounded-full bg-accent"
             style={{ width: 7 * scale, height: 7 * scale }}
@@ -39,7 +39,7 @@ export function StatusMark({ status, text, tier = 'detail' }: StatusMarkProps) {
       )
     case 'waiting':
       return (
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className={`ml-auto flex items-center gap-1.5 ${className}`}>
           <StatusDot
             className="rounded-full bg-notify"
             style={{ width: 8 * scale, height: 8 * scale }}
@@ -50,26 +50,26 @@ export function StatusMark({ status, text, tier = 'detail' }: StatusMarkProps) {
       )
     case 'failed':
       return (
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className={`ml-auto flex items-center gap-1.5 ${className}`}>
           <XIcon width={13 * scale} height={13 * scale} className="text-danger-fg-soft" />
           {label('font-semibold text-danger-fg-soft')}
         </span>
       )
     case 'skipped':
       return (
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className={`ml-auto flex items-center gap-1.5 ${className}`}>
           <SkipIcon width={12 * scale} height={12 * scale} className="text-ink-soft" />
           {label('text-ink-soft')}
         </span>
       )
     case 'changes':
       return (
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className={`ml-auto flex items-center gap-1.5 ${className}`}>
           <SkipIcon width={12 * scale} height={12 * scale} className="text-ink" />
           {label('font-semibold text-ink')}
         </span>
       )
     default:
-      return <span className="ml-auto">{label('text-ink-soft')}</span>
+      return <span className={`ml-auto ${className}`}>{label('text-ink-soft')}</span>
   }
 }

@@ -28,8 +28,11 @@ export type DiffViewerLabels = EditorLabels & {
 }
 
 export type DiffViewerProps = {
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<DiffViewerLabels>
+  /** The text before. */
   original: string
+  /** The text after. */
   modified: string
   /** Controlled language used to colour both sides. */
   language?: CodeLanguage
@@ -39,11 +42,15 @@ export type DiffViewerProps = {
   disabled?: boolean
   /** Header content on the left — usually the file name. */
   title?: ReactNode
+  /** Accessible name of the original side. */
   originalLabel?: string
+  /** Accessible name of the modified side. */
   modifiedLabel?: string
   /** Controlled layout. Leave unset and pass `defaultView` to let the toolbar own it. */
   view?: DiffView
+  /** The layout at first, when `view` is not given. */
   defaultView?: DiffView
+  /** Called when the reader picks another layout. */
   onViewChange?: (view: DiffView) => void
   /** Collapse long unchanged runs to a "Show N unchanged lines" row. */
   defaultHideUnchanged?: boolean
@@ -64,13 +71,16 @@ export type DiffViewerProps = {
    * only the original is editable.
    */
   editable?: DiffEditable
+  /** Called with the original as it is edited. Needs `editable` to allow that side. */
   onOriginalChange?: (value: string) => void
+  /** Called with the modified text as it is edited. Needs `editable` to allow that side. */
   onModifiedChange?: (value: string) => void
   /**
    * Each shows a copy button on that side's label, and is called with the
    * text that was copied — the side as it is now, edits included.
    */
   onCopyOriginal?: (value: string) => void
+  /** The same as `onCopyOriginal`, for the modified side. */
   onCopyModified?: (value: string) => void
   /** Spaces per indent step in an editable side. */
   tabSize?: number

@@ -9,25 +9,17 @@ import type {
 import type { ComposerProps } from '../composer'
 
 /**
- * What a chat surface hands its composer and the queue above it: where the
- * turn and the queue stand, and what can be done to them. `useChat` holds all
- * of that state, under shorter names (`send`, `stop`, `hold`).
+ * The send queue: what is waiting, and what can be done to it. One piece, so
+ * wire all of it or none: a surface without it offers only Stop while an answer
+ * runs, and keeps the draft until the answer ends.
  */
-export type QueueControls = {
-  /** An answer is running: the composer offers Stop, and new messages queue. */
-  busy: boolean
+type QueueWiring = {
   /** Messages written but not yet run — the dock above the composer. */
   queue: QueuedMessage[]
   /** The queue is paused: nothing dispatches until the reader resumes it. */
   held: boolean
-  /** A message to run now, or to queue while an answer is running. */
-  onSubmit: (text: string, options?: ChatInputOptions) => void
-  /** Stop the running answer. */
-  onStop: () => void
   /** A message that interrupts the running answer and runs at once. */
   onSendNow: (text: string, options?: ChatInputOptions) => void
-  /** Redirect the running answer when the host supports live steering. */
-  onSteer?: ComposerProps['onSteer']
   /** Run a queued message now, interrupting whatever is in flight. */
   onSendQueuedNow: (id: number) => void
   /** Rewrite a queued message. Empty text removes it, unless it has files. */
@@ -47,8 +39,29 @@ export type QueueControls = {
   onResume: () => void
   /** Drop every queued message. */
   onClearQueue: () => void
-  /** The chain being built or run, and its controls. */
-  chain: ChainControls
+  /** The chain being built or run, and its controls. Left out, there are no
+   *  chains. */
+  chain?: ChainControls
+}
+
+/** No queue: none of its props. */
+type NoQueue = { [Key in keyof QueueWiring]?: undefined }
+
+/**
+ * What a chat surface hands its composer and the queue above it: where the
+ * turn and the queue stand, and what can be done to them. `useChat` holds all
+ * of that state, and hands it over ready-named as `conversationProps`.
+ */
+export type QueueControls = {
+  /** An answer is running: the composer offers Stop. */
+  busy: boolean
+  /** A message to run now, or to queue while an answer is running. */
+  onSubmit: (text: string, options?: ChatInputOptions) => void
+  /** Stop the running answer. */
+  onStop: () => void
+  /** Redirect the running answer when the host supports live steering. Needs
+   *  the queue. */
+  onSteer?: ComposerProps['onSteer']
   /** Composer features switched on for this viewer. */
   features?: ComposerFeatures
   /** Today's suggested questions (the composer's sparkle menu), and more for
@@ -56,7 +69,7 @@ export type QueueControls = {
   suggestions?: Suggestion[]
   /** More questions suggest-as-you-type may match, after today's list. */
   typeaheadPool?: Suggestion[]
-}
+} & (QueueWiring | NoQueue)
 
 export type QueuedComposerProps = QueueControls &
   Pick<

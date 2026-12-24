@@ -1,9 +1,13 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import type { BreadcrumbEntry } from '../../primitives/breadcrumbs'
 export type PageHeaderProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
+  /** The page's heading, an `h1`. */
   title: ReactNode
+  /** A line under the heading. */
   description?: ReactNode
+  /** Classes on the heading. */
   titleClassName?: string
+  /** Classes on the description. */
   descriptionClassName?: string
 }
 
@@ -34,7 +38,9 @@ export type PageBandDetails = {
 }
 
 export type PageBandProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
+  /** The band's heading. */
   title: ReactNode
+  /** A line under the heading. */
   description?: ReactNode
   /** The trail above the title. Drawn in the inverse tone, for the band. */
   breadcrumbs?: BreadcrumbEntry[]
