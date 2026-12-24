@@ -34,7 +34,7 @@ export default defineConfig({
       thresholds: {
         lines: 97,
         statements: 96,
-        functions: 94,
+        functions: 95,
         branches: 92,
         autoUpdate: (reached) => Math.floor(reached),
       },
