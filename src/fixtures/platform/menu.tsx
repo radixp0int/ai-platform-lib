@@ -170,7 +170,7 @@ export function buildHomePanel(tenant: Tenant): MenuSection[] {
           label: 'Evaluations Manager',
           href: `${base}/evaluations`,
           description: 'Test cases, suites and evaluation results',
-          status: 'error',
+          status: 'danger',
         },
       ],
     })

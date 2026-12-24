@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {}
 
 /** For a block that is a caveat rather than plain information. */
-export const Caution: Story = { args: { tone: 'caution', children: 'Policy exception' } }
+export const Warning: Story = { args: { tone: 'warning', children: 'Policy exception' } }
 
 /** One for each place it names things: a side panel, a menu group, a filter. */
 export const Sizes: Story = {
@@ -40,7 +40,7 @@ export const InAPanel: Story = {
         <p className="text-ui-sm leading-5 text-ink">Assigned to Dana Whitfield, due in 3h 40m.</p>
       </div>
       <div className="flex flex-col gap-2">
-        <SectionLabel tone="caution">Policy exception</SectionLabel>
+        <SectionLabel tone="warning">Policy exception</SectionLabel>
         <p className="text-ui-sm leading-5 text-ink">Delivery time is above the 4-day guideline.</p>
       </div>
     </div>

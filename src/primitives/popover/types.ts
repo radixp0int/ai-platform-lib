@@ -8,10 +8,16 @@ export type PopoverProps = {
   /** Whether the popover is showing, controlled. */
   open: boolean
   /**
-   * Asked for on Escape, on a press outside both the panel and the anchor, and
-   * when Tab or Shift+Tab leaves the panel past its last or first control.
+   * Called with `false` on Escape, on a press outside both the panel and the
+   * anchor, and when Tab or Shift+Tab leaves the panel past its last or first
+   * control.
    */
-  onClose: () => void
+  onOpenChange?: (open: boolean) => void
+  /**
+   * The old name of `onOpenChange`.
+   * @deprecated Renamed to `onOpenChange`. Goes after one release.
+   */
+  onClose?: () => void
   /** Accessible name for the panel. */
   label: string
   /** Width in pixels. The panel is fixed-width so it can be placed before it paints. */

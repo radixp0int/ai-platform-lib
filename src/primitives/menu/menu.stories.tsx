@@ -124,7 +124,7 @@ export const InAPopover: Story = {
         <Popover
           anchor={anchor}
           open={open}
-          onClose={() => setOpen(false)}
+          onOpenChange={() => setOpen(false)}
           label="Actions"
           width={240}
         >

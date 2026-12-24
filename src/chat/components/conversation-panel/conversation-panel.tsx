@@ -18,6 +18,7 @@ export function ConversationPanel({
   className = '',
   sections,
   searchable,
+  activeId,
   currentId,
   history,
   fresh,
@@ -34,13 +35,13 @@ export function ConversationPanel({
       href={c.href}
       name={c.title}
       sub={c.sub}
-      current={c.id === currentId}
+      current={c.id === (activeId ?? currentId)}
     />
   )
 
   return (
     <div className={`flex flex-col gap-0.5 ${className}`}>
-      <MenuPanelSearch label={text.search} value={query} onChange={setQuery} />
+      <MenuPanelSearch label={text.search} value={query} onValueChange={setQuery} />
       {needle ? (
         <>
           <MenuPanelLabel>{text.matches}</MenuPanelLabel>

@@ -32,7 +32,7 @@ export function ExportChoices({
           { value: 'on', label: 'Locked on' },
           { value: 'off', label: 'Locked off' },
         ]}
-        onChange={(mode) => {
+        onValueChange={(mode) => {
           const locked = { ...value.locked }
           if (mode === 'choice') delete locked[id]
           else locked[id] = mode === 'on'
@@ -49,7 +49,7 @@ export function ExportChoices({
           label="Allow conversation export"
           description="Turn off to hide Export and its settings for everyone."
           checked={value.enabled}
-          onChange={(enabled) => onChange({ ...value, enabled })}
+          onCheckedChange={(enabled) => onChange({ ...value, enabled })}
         />
         {value.enabled && permission('enabled', 'Show Export')}
       </div>
@@ -65,7 +65,7 @@ export function ExportChoices({
                   label={label}
                   description={allowed ? hint : 'Hidden from users'}
                   checked={allowed}
-                  onChange={(on) =>
+                  onCheckedChange={(on) =>
                     onChange({
                       ...value,
                       formats: EXPORT_FORMATS.filter((format) =>

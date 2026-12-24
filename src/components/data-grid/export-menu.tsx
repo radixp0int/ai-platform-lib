@@ -89,7 +89,7 @@ export function ExportMenu({
       <Popover
         anchor={anchor}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label={labels.export}
         width={264}
         align="end"

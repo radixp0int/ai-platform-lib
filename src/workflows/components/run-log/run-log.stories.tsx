@@ -44,7 +44,7 @@ export const Log: Story = {
         open
         stepTitles={STEP_TITLES}
         onSelectStep={fn()}
-        onClose={fn()}
+        onOpenChange={fn()}
       />
     </div>
   ),
@@ -60,7 +60,7 @@ export const LogTrimmed: Story = {
         open
         stepTitles={STEP_TITLES}
         onSelectStep={fn()}
-        onClose={fn()}
+        onOpenChange={fn()}
       />
     </div>
   ),
@@ -76,7 +76,7 @@ export const Empty: Story = {
         open
         stepTitles={STEP_TITLES}
         onSelectStep={fn()}
-        onClose={fn()}
+        onOpenChange={fn()}
       />
     </div>
   ),
@@ -92,7 +92,7 @@ export const UnattributedLines: Story = {
         open
         stepTitles={new Map()}
         onSelectStep={fn()}
-        onClose={fn()}
+        onOpenChange={fn()}
       />
     </div>
   ),

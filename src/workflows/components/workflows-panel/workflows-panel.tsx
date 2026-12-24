@@ -20,6 +20,7 @@ export function WorkflowsPanel({
   workflows,
   hrefFor,
   allHref,
+  activeId,
   currentId,
   allCurrent,
   onNavigate,
@@ -33,7 +34,7 @@ export function WorkflowsPanel({
       key={item.id}
       item={item}
       href={hrefFor(item.id)}
-      current={item.id === currentId}
+      current={item.id === (activeId ?? currentId)}
       onNavigate={onNavigate}
     />
   )
@@ -43,7 +44,7 @@ export function WorkflowsPanel({
         label="Find a workflow"
         placeholder="Find a workflow"
         value={query}
-        onChange={setQuery}
+        onValueChange={setQuery}
       />
       {needle ? (
         <>

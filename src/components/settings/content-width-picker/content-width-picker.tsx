@@ -33,6 +33,7 @@ function Preview({ wide }: { wide: boolean }) {
 export function ContentWidthPicker({
   className = '',
   value,
+  onValueChange,
   onChange,
   title = 'Content width',
   description = 'How much of the window your pages use. The menu stays where it is.',
@@ -44,7 +45,7 @@ export function ContentWidthPicker({
       <TileRadioGroup
         label={title}
         value={value}
-        onChange={(id) => onChange(id as ContentWidth)}
+        onValueChange={(id) => (onValueChange ?? onChange)?.(id as ContentWidth)}
         className="mt-3 grid-cols-2 max-sm:grid-cols-1"
         options={CONTENT_WIDTHS.map(({ value: id, label, hint }) => ({
           id,

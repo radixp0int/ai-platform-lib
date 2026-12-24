@@ -270,7 +270,7 @@ export function TenantsPage({
         label: plan,
         count: orgs.filter((o) => o.plan === plan).length,
       })),
-      onChange: (next) => {
+      onValueChange: (next) => {
         setPlans(next as Plan[])
         setPage(1)
       },
@@ -285,7 +285,7 @@ export function TenantsPage({
         label: region,
         count: orgs.filter((o) => o.region === region).length,
       })),
-      onChange: (next) => {
+      onValueChange: (next) => {
         setRegions(next as Region[])
         setPage(1)
       },
@@ -300,7 +300,7 @@ export function TenantsPage({
         { label: 'Last 90 days', short: '90D', value: { from: daysAgo(90), to: today } },
         { label: 'Over a year ago', short: '1Y+', value: { from: null, to: daysAgo(366) } },
       ],
-      onChange: (next) => {
+      onValueChange: (next) => {
         setCreated(next)
         setPage(1)
       },
@@ -311,7 +311,7 @@ export function TenantsPage({
       hint: 'Hide tenants with nobody signed in',
       type: 'boolean',
       value: hasSeats,
-      onChange: (next) => {
+      onValueChange: (next) => {
         setHasSeats(next)
         setPage(1)
       },

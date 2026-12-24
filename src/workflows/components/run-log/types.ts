@@ -12,6 +12,11 @@ export type RunLogProps = {
   stepTitles: Map<string, string>
   /** Called with a step's id when its name is pressed. */
   onSelectStep: (id: string) => void
-  /** Closes the drawer. */
-  onClose: () => void
+  /** Called with `false` when the reader closes the drawer. */
+  onOpenChange?: (open: boolean) => void
+  /**
+   * The old name of `onOpenChange`.
+   * @deprecated Renamed to `onOpenChange`. Goes after one release.
+   */
+  onClose?: () => void
 }

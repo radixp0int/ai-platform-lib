@@ -38,7 +38,7 @@ const base = { appName: 'Acme', copyright: '© 2026 Acme, Inc.' }
 
 describe('Footer', () => {
   it('is the page’s content-info landmark, with the name and the small print', () => {
-    render(<Footer {...base} density="full" />)
+    render(<Footer {...base} density="comfortable" />)
     const footer = screen.getByRole('contentinfo')
     expect(footer).toHaveTextContent('Acme')
     expect(footer).toHaveTextContent('© 2026 Acme, Inc.')
@@ -60,9 +60,9 @@ describe('Footer', () => {
   })
 
   it('makes the name a link home only when given somewhere to go', () => {
-    const { rerender } = render(<Footer {...base} density="full" />)
+    const { rerender } = render(<Footer {...base} density="comfortable" />)
     expect(screen.queryByRole('link')).toBeNull()
-    rerender(<Footer {...base} density="full" homeHref="#home" />)
+    rerender(<Footer {...base} density="comfortable" homeHref="#home" />)
     expect(screen.getByRole('link', { name: 'Acme, go to Home' })).toHaveAttribute('href', '#home')
   })
 
@@ -229,11 +229,13 @@ describe('Footer builds', () => {
       { label: 'UI', value: '1.9.4' },
       { label: 'API', value: '2.14.0' },
     ]
-    const { container, rerender } = render(<Footer {...base} density="full" builds={builds} />)
+    const { container, rerender } = render(
+      <Footer {...base} density="comfortable" builds={builds} />,
+    )
     expect(screen.getAllByRole('term').map((t) => t.textContent)).toEqual(['UI', 'API'])
     expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual(['1.9.4', '2.14.0'])
     expect(container.querySelector('[data-footer-build]')).not.toBeNull()
-    rerender(<Footer {...base} density="full" builds={[]} />)
+    rerender(<Footer {...base} density="comfortable" builds={[]} />)
     expect(container.querySelector('[data-footer-build]')).toBeNull()
   })
 
@@ -248,7 +250,7 @@ describe('Footer builds', () => {
   })
 
   it('draws no build row when it has no builds', () => {
-    const { container } = render(<Footer {...base} density="full" links={links} />)
+    const { container } = render(<Footer {...base} density="comfortable" links={links} />)
     expect(container.querySelector('[data-footer-build]')).toBeNull()
   })
 })
@@ -256,9 +258,9 @@ describe('Footer builds', () => {
 describe('Footer density', () => {
   it('is full when asked to be, with the name and the mark', () => {
     const { container } = render(
-      <Footer {...base} density="full" builds={[{ label: 'UI', value: '1' }]} />,
+      <Footer {...base} density="comfortable" builds={[{ label: 'UI', value: '1' }]} />,
     )
-    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'full')
+    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'comfortable')
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Acme')
     expect(container.querySelector('[data-footer-build]')).not.toBeNull()
   })
@@ -304,7 +306,7 @@ describe('Footer density', () => {
   it('is full on a wide window and compact on a smaller laptop or a tablet, by default', () => {
     stubWindow()
     const { unmount } = render(<Footer {...base} />)
-    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'full')
+    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'comfortable')
     unmount()
     stubWindow('(max-width: 1366px)')
     render(<Footer {...base} />)
@@ -317,13 +319,13 @@ describe('Footer density', () => {
     expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'compact')
     // The default 1366 is a different question, and this window does not answer it.
     rerender(<Footer {...base} />)
-    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'full')
+    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'comfortable')
   })
 
   it('does not look at the window when told its density', () => {
     stubWindow('(max-width: 1366px)')
-    render(<Footer {...base} density="full" />)
-    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'full')
+    render(<Footer {...base} density="comfortable" />)
+    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-density', 'comfortable')
   })
 })
 
@@ -364,7 +366,7 @@ describe('Footer look props', () => {
   it('draws the platform’s orb as the mark, in a box of 20px when compact and 16px when full', () => {
     const { container, rerender } = render(<Footer {...base} density="compact" />)
     expect(boxOf(container, '.ui-orb')).toHaveStyle({ width: '20px', height: '20px' })
-    rerender(<Footer {...base} density="full" />)
+    rerender(<Footer {...base} density="comfortable" />)
     expect(boxOf(container, '.ui-orb')).toHaveStyle({ width: '16px', height: '16px' })
   })
 
@@ -379,7 +381,7 @@ describe('Footer look props', () => {
   it('sizes the mark’s box with `markSize`, whatever the density', () => {
     const { container, rerender } = render(<Footer {...base} density="compact" markSize={28} />)
     expect(boxOf(container, '.ui-orb')).toHaveStyle({ width: '28px', height: '28px' })
-    rerender(<Footer {...base} density="full" markSize={24} />)
+    rerender(<Footer {...base} density="comfortable" markSize={24} />)
     expect(boxOf(container, '.ui-orb')).toHaveStyle({ width: '24px', height: '24px' })
   })
 
@@ -389,7 +391,7 @@ describe('Footer look props', () => {
     )
     expect(container.querySelector('.ui-orb')).toBeNull()
     expect(screen.queryByRole('link')).toBeNull()
-    rerender(<Footer {...base} density="full" homeHref="#home" mark={null} />)
+    rerender(<Footer {...base} density="comfortable" homeHref="#home" mark={null} />)
     expect(container.querySelector('.ui-orb')).toBeNull()
     expect(screen.getByRole('link', { name: 'Acme, go to Home' })).toHaveTextContent('Acme')
   })
@@ -403,7 +405,7 @@ describe('Footer look props', () => {
     rerender(<Footer {...base} glass={false} density="compact" align="center" />)
     expect(screen.getByRole('contentinfo')).toHaveAttribute('data-align', 'center')
     expect(column(container)).toHaveClass('justify-center', 'text-center')
-    rerender(<Footer {...base} glass={false} density="full" align="center" />)
+    rerender(<Footer {...base} glass={false} density="comfortable" align="center" />)
     expect(column(container)).toHaveClass('items-center', 'text-center')
   })
 
@@ -411,7 +413,7 @@ describe('Footer look props', () => {
     render(
       <Footer
         {...base}
-        density="full"
+        density="comfortable"
         align="center"
         links={links}
         builds={[{ label: 'UI', value: '1' }]}
@@ -445,9 +447,11 @@ describe('Footer look props', () => {
 
   it('draws the hairline over the builds, unless told not to', () => {
     const builds = [{ label: 'UI', value: '1' }]
-    const { container, rerender } = render(<Footer {...base} density="full" builds={builds} />)
+    const { container, rerender } = render(
+      <Footer {...base} density="comfortable" builds={builds} />,
+    )
     expect(container.querySelector('[data-footer-build]')).toHaveClass('border-t')
-    rerender(<Footer {...base} density="full" builds={builds} showDivider={false} />)
+    rerender(<Footer {...base} density="comfortable" builds={builds} showDivider={false} />)
     expect(container.querySelector('[data-footer-build]')).not.toHaveClass('border-t')
   })
 })

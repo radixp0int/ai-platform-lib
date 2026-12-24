@@ -11,12 +11,12 @@ const OPTIONS: HighlightOption[] = [
 
 describe('HighlightPicker', () => {
   it('draws nothing without options', () => {
-    const { container } = render(<HighlightPicker options={[]} value="x" onChange={vi.fn()} />)
+    const { container } = render(<HighlightPicker options={[]} value="x" onValueChange={vi.fn()} />)
     expect(container).toBeEmptyDOMElement()
   })
 
   it('is a radio group with a named chip for each colour, the chosen one checked', () => {
-    render(<HighlightPicker options={OPTIONS} value="teal" onChange={vi.fn()} />)
+    render(<HighlightPicker options={OPTIONS} value="teal" onValueChange={vi.fn()} />)
     expect(screen.getByRole('radiogroup', { name: 'Citation highlight' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Orange' })).toHaveAttribute('aria-checked', 'false')
     expect(screen.getByRole('radio', { name: 'Teal' })).toHaveAttribute('aria-checked', 'true')
@@ -24,14 +24,14 @@ describe('HighlightPicker', () => {
 
   it('reports the colour that is picked', async () => {
     const onChange = vi.fn()
-    render(<HighlightPicker options={OPTIONS} value="orange" onChange={onChange} />)
+    render(<HighlightPicker options={OPTIONS} value="orange" onValueChange={onChange} />)
     await userEvent.click(screen.getByRole('radio', { name: 'Teal' }))
     expect(onChange).toHaveBeenCalledWith('teal')
   })
 
   it('previews the choice in a sample sentence, in a scope that carries its colour', () => {
     const { container } = render(
-      <HighlightPicker options={OPTIONS} value="teal" onChange={vi.fn()} />,
+      <HighlightPicker options={OPTIONS} value="teal" onValueChange={vi.fn()} />,
     )
     const preview = container.querySelector('[data-chat-highlight]')!
     expect(preview).toHaveAttribute('data-chat-highlight', 'teal')
@@ -43,12 +43,14 @@ describe('HighlightPicker', () => {
       <HighlightPicker
         options={OPTIONS}
         value="teal"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         preview={<mark>Quoted</mark>}
       />,
     )
     expect(container.querySelector('mark')).toHaveTextContent('Quoted')
-    rerender(<HighlightPicker options={OPTIONS} value="teal" onChange={vi.fn()} preview={null} />)
+    rerender(
+      <HighlightPicker options={OPTIONS} value="teal" onValueChange={vi.fn()} preview={null} />,
+    )
     expect(container.querySelector('[data-chat-highlight]')).toBeNull()
   })
 
@@ -57,7 +59,7 @@ describe('HighlightPicker', () => {
       <HighlightPicker
         options={OPTIONS}
         value="teal"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         title="Quote colour"
         description="Pick one."
       />,

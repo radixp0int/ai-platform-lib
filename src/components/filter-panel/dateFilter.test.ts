@@ -8,7 +8,7 @@ const field = (over: Partial<DateRangeFilterField> = {}): DateRangeFilterField =
   label: 'Created',
   type: 'dateRange',
   value: { from: null, to: null },
-  onChange: () => {},
+  onValueChange: () => {},
   ...over,
 })
 

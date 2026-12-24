@@ -3,8 +3,8 @@
 A date, typed or picked. `DateRangeField` is its two-ended sibling.
 
 ```tsx
-<DateField label="Renewal date" showLabel value={date} onChange={setDate} />
-<DateRangeField label="Created" value={range} onChange={setRange} presets />
+<DateField label="Renewal date" showLabel value={date} onValueChange={setDate} />
+<DateRangeField label="Created" value={range} onValueChange={setRange} presets />
 ```
 
 Values are ISO `YYYY-MM-DD` local calendar dates (`null` for unset); the field

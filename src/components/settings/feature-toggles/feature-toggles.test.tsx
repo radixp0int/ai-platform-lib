@@ -26,14 +26,14 @@ describe('FeatureToggles', () => {
       <FeatureToggles
         catalogue={[{ id: 'a', title: 'A', features: [] }]}
         flags={FLAGS}
-        onChange={vi.fn()}
+        onFlagChange={vi.fn()}
       />,
     )
     expect(container).toBeEmptyDOMElement()
   })
 
   it('lists each section with its heading and switches, and leaves out an empty one', () => {
-    render(<FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onChange={vi.fn()} />)
+    render(<FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onFlagChange={vi.fn()} />)
     expect(screen.getByText('Before the answer')).toBeInTheDocument()
     expect(screen.getByText('What happens first.')).toBeInTheDocument()
     expect(screen.getByText('After')).toBeInTheDocument()
@@ -46,7 +46,7 @@ describe('FeatureToggles', () => {
       <FeatureToggles
         catalogue={CATALOGUE}
         flags={{ reasoning: true } as unknown as Record<Id, boolean>}
-        onChange={vi.fn()}
+        onFlagChange={vi.fn()}
       />,
     )
     expect(screen.getByRole('switch', { name: /Show reasoning/ })).toBeChecked()
@@ -55,7 +55,7 @@ describe('FeatureToggles', () => {
 
   it('reports a switch that is turned, with its id', async () => {
     const onChange = vi.fn()
-    render(<FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onChange={onChange} />)
+    render(<FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onFlagChange={onChange} />)
     await userEvent.click(screen.getByRole('switch', { name: /Show sources/ }))
     expect(onChange).toHaveBeenCalledWith('sources', true)
     await userEvent.click(screen.getByRole('switch', { name: /Show reasoning/ }))
@@ -64,7 +64,7 @@ describe('FeatureToggles', () => {
 
   it('says what a switch is for, and why a locked one cannot be turned', async () => {
     const onChange = vi.fn()
-    render(<FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onChange={onChange} />)
+    render(<FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onFlagChange={onChange} />)
     expect(screen.getByRole('switch', { name: /The model’s working/ })).toBeInTheDocument()
     const locked = screen.getByRole('switch', { name: /Not on your plan/ })
     expect(locked).toBeDisabled()
@@ -83,7 +83,7 @@ describe('FeatureToggles', () => {
           },
         ]}
         flags={FLAGS}
-        onChange={vi.fn()}
+        onFlagChange={vi.fn()}
       />,
     )
     expect(screen.queryByText('never shown')).toBeNull()
@@ -91,14 +91,14 @@ describe('FeatureToggles', () => {
 
   it('opens with an intro, when there is one', () => {
     const { rerender } = render(
-      <FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onChange={vi.fn()} />,
+      <FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onFlagChange={vi.fn()} />,
     )
     expect(screen.queryByText('Applies to every chat.')).toBeNull()
     rerender(
       <FeatureToggles
         catalogue={CATALOGUE}
         flags={FLAGS}
-        onChange={vi.fn()}
+        onFlagChange={vi.fn()}
         intro="Applies to every chat."
       />,
     )
@@ -107,11 +107,11 @@ describe('FeatureToggles', () => {
 
   it('can draw a spine with a node a section, and none by default', () => {
     const { container, rerender } = render(
-      <FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onChange={vi.fn()} />,
+      <FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onFlagChange={vi.fn()} />,
     )
     const nodes = () => container.querySelectorAll('section > span[aria-hidden]')
     expect(nodes()).toHaveLength(0)
-    rerender(<FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onChange={vi.fn()} spine />)
+    rerender(<FeatureToggles catalogue={CATALOGUE} flags={FLAGS} onFlagChange={vi.fn()} spine />)
     expect(nodes()).toHaveLength(2)
   })
 })

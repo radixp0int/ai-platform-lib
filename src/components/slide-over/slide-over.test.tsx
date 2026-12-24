@@ -16,7 +16,7 @@ beforeEach(() => {
 function setup(props: Partial<SlideOverProps> = {}) {
   const onClose = vi.fn()
   const view = render(
-    <SlideOver open onClose={onClose} label="Filters" {...props}>
+    <SlideOver open onOpenChange={onClose} label="Filters" {...props}>
       <button type="button">First</button>
       <input aria-label="Middle" />
       <button type="button">Last</button>
@@ -81,7 +81,7 @@ describe('SlideOver', () => {
 
     it('moves to the drawer itself when it has no controls', () => {
       render(
-        <SlideOver open onClose={() => {}} label="Filters">
+        <SlideOver open onOpenChange={() => {}} label="Filters">
           <p>Nothing to press</p>
         </SlideOver>,
       )
@@ -96,7 +96,7 @@ describe('SlideOver', () => {
             <button type="button" onClick={() => setOpen(true)}>
               Open
             </button>
-            <SlideOver open={open} onClose={() => setOpen(false)} label="Filters">
+            <SlideOver open={open} onOpenChange={() => setOpen(false)} label="Filters">
               <button type="button">Inside</button>
             </SlideOver>
           </>
@@ -139,7 +139,7 @@ describe('SlideOver', () => {
 
     it('keeps focus on the drawer when there is nothing to move to', () => {
       render(
-        <SlideOver open onClose={() => {}} label="Filters">
+        <SlideOver open onOpenChange={() => {}} label="Filters">
           <p>Nothing to press</p>
         </SlideOver>,
       )
@@ -167,12 +167,12 @@ describe('SlideOver', () => {
       const first = vi.fn()
       const second = vi.fn()
       const { rerender } = render(
-        <SlideOver open onClose={first} label="Filters">
+        <SlideOver open onOpenChange={first} label="Filters">
           <button type="button">x</button>
         </SlideOver>,
       )
       rerender(
-        <SlideOver open onClose={second} label="Filters">
+        <SlideOver open onOpenChange={second} label="Filters">
           <button type="button">x</button>
         </SlideOver>,
       )
@@ -184,7 +184,7 @@ describe('SlideOver', () => {
     it('stops listening once closed', () => {
       const { onClose, rerender } = setup()
       rerender(
-        <SlideOver open={false} onClose={onClose} label="Filters">
+        <SlideOver open={false} onOpenChange={onClose} label="Filters">
           <button type="button">x</button>
         </SlideOver>,
       )

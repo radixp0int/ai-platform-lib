@@ -108,7 +108,7 @@ export function TenantsGrid({
         label: STATUS_LABEL[s],
         count: countBy((t) => t.status === s),
       })),
-      onChange: (v) => {
+      onValueChange: (v) => {
         setStatuses(v as Status[])
         setPage(1)
       },
@@ -123,7 +123,7 @@ export function TenantsGrid({
         label: tier,
         count: countBy((t) => t.tier === tier),
       })),
-      onChange: (v) => {
+      onValueChange: (v) => {
         setTiers(v)
         setPage(1)
       },
@@ -134,7 +134,7 @@ export function TenantsGrid({
       type: 'dateRange',
       presets: true,
       value: created,
-      onChange: (v) => {
+      onValueChange: (v) => {
         setCreated(v)
         setPage(1)
       },

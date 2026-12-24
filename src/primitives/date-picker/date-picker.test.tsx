@@ -21,9 +21,9 @@ function Single(props: Partial<DatePickerProps> & { start?: string | null }) {
       {...(props as object)}
       mode="single"
       value={value}
-      onChange={(v) => {
+      onValueChange={(v) => {
         setValue(v)
-        ;(props as { onChange?: (v: string | null) => void }).onChange?.(v)
+        ;(props as { onValueChange?: (v: string | null) => void }).onValueChange?.(v)
       }}
     />
   )
@@ -37,9 +37,9 @@ function Range(props: Partial<DatePickerProps> & { start?: DateRange }) {
       {...(props as object)}
       mode="range"
       value={value}
-      onChange={(v) => {
+      onValueChange={(v) => {
         setValue(v)
-        ;(props as { onChange?: (v: DateRange) => void }).onChange?.(v)
+        ;(props as { onValueChange?: (v: DateRange) => void }).onValueChange?.(v)
       }}
     />
   )
@@ -55,7 +55,7 @@ describe('DatePicker single', () => {
 
   it('reports the date chosen, as YYYY-MM-DD', async () => {
     const onChange = vi.fn()
-    render(<Single onChange={onChange} />)
+    render(<Single onValueChange={onChange} />)
     await userEvent.click(day(/March 20th, 2026/))
     expect(onChange).toHaveBeenCalledWith('2026-03-20')
   })
@@ -97,7 +97,7 @@ describe('DatePicker single', () => {
 
   it('does nothing when disabled', async () => {
     const onChange = vi.fn()
-    render(<Single disabled onChange={onChange} />)
+    render(<Single disabled onValueChange={onChange} />)
     expect(surface()).toHaveAttribute('aria-disabled', 'true')
     await userEvent.click(day(/March 20th, 2026/))
     expect(onChange).not.toHaveBeenCalled()
@@ -113,7 +113,7 @@ describe('DatePicker single', () => {
 describe('DatePicker apply mode', () => {
   it('keeps a choice to itself until Apply is pressed', async () => {
     const onChange = vi.fn()
-    render(<Single commitMode="apply" onChange={onChange} />)
+    render(<Single commitMode="apply" onValueChange={onChange} />)
     await userEvent.click(day(/March 20th, 2026/))
     expect(day(/March 20th, 2026/)).toHaveAttribute('aria-selected', 'true')
     expect(onChange).not.toHaveBeenCalled()
@@ -152,7 +152,7 @@ describe('DatePicker apply mode', () => {
         label="D"
         mode="single"
         value="2026-03-15"
-        onChange={() => {}}
+        onValueChange={() => {}}
         commitMode="apply"
       />,
     )
@@ -163,7 +163,7 @@ describe('DatePicker apply mode', () => {
         label="D"
         mode="single"
         value="2026-03-18"
-        onChange={() => {}}
+        onValueChange={() => {}}
         commitMode="apply"
       />,
     )
@@ -186,7 +186,7 @@ describe('DatePicker range', () => {
 
   it('reports the whole range once the end is chosen', async () => {
     const onChange = vi.fn()
-    render(<Range start={{ from: '2026-03-10', to: null }} onChange={onChange} />)
+    render(<Range start={{ from: '2026-03-10', to: null }} onValueChange={onChange} />)
     await userEvent.click(day(/March 20th, 2026/))
     expect(onChange).toHaveBeenLastCalledWith({ from: '2026-03-10', to: '2026-03-20' })
     expect(screen.getByLabelText('End date')).toHaveTextContent('Mar 20, 2026')
@@ -199,7 +199,7 @@ describe('DatePicker range', () => {
         label="Period"
         mode="range"
         value={{ from: '2026-03-10', to: '2026-03-20' }}
-        onChange={onChange}
+        onValueChange={onChange}
         commitMode="apply"
       />,
     )
@@ -213,7 +213,7 @@ describe('DatePicker range', () => {
         label="Period"
         mode="range"
         value={{ from: '2026-03-20', to: '2026-03-10' }}
-        onChange={() => {}}
+        onValueChange={() => {}}
         commitMode="apply"
       />,
     )
@@ -223,7 +223,7 @@ describe('DatePicker range', () => {
         label="Period"
         mode="range"
         value={{ from: '2026-03-10', to: null }}
-        onChange={() => {}}
+        onValueChange={() => {}}
         commitMode="apply"
       />,
     )

@@ -2,23 +2,17 @@ import { CheckIcon, TriangleAlertIcon } from '../icons'
 import { BandStepper } from './band-stepper'
 import type { StepperProps, StepperStatus, StepperStep } from './types'
 
+type Status = Exclude<StepperStatus, 'complete'>
+
 const marker = {
-  complete: 'bg-brand-solid text-on-brand-solid',
+  done: 'bg-brand-solid text-on-brand-solid',
   current: 'border-2 border-brand-solid bg-panel-solid text-ink-strong ring-4 ring-tint/10',
   upcoming: 'border border-rail bg-panel-solid text-ink-soft',
   // A failed step keeps its position's weight (ring if in view) but reads red.
   error: 'border-2 border-danger bg-panel-solid text-danger-fg ring-4 ring-danger/15',
-} satisfies Record<StepperStatus | 'error', string>
+} satisfies Record<Status | 'error', string>
 
-function Marker({
-  status,
-  number,
-  error,
-}: {
-  status: StepperStatus
-  number: number
-  error?: boolean
-}) {
+function Marker({ status, number, error }: { status: Status; number: number; error?: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -26,7 +20,7 @@ function Marker({
     >
       {error ? (
         <TriangleAlertIcon width={14} height={14} strokeWidth={2.4} />
-      ) : status === 'complete' ? (
+      ) : status === 'done' ? (
         <CheckIcon width={14} height={14} strokeWidth={2.4} />
       ) : (
         number
@@ -67,7 +61,7 @@ export function Stepper({
       error = false,
       complete = index < completed,
     }: StepperStep = typeof step === 'string' ? { label: step } : step
-    const status: StepperStatus = index === current ? 'current' : complete ? 'complete' : 'upcoming'
+    const status: Status = index === current ? 'current' : complete ? 'done' : 'upcoming'
     const pick = onSelect && canSelect(index) ? () => onSelect(index) : undefined
     return { text, summary, status, error, pick }
   })
@@ -88,7 +82,7 @@ export function Stepper({
         // so what sits under the strip lands on a pixel and edges stay sharp.
         const cell = `flex w-full min-w-0 items-center gap-3 border-t-2 px-4 py-3.5 sm:min-h-17.5 max-sm:justify-center max-sm:px-1.5 max-sm:py-2 ${
           status === 'current' ? 'border-t-brand-solid bg-panel-solid' : 'border-t-transparent'
-        } ${rail ? `lg:relative lg:min-h-0 lg:items-start lg:gap-3.5 lg:border-0 lg:bg-transparent lg:p-0 lg:pb-6 lg:group-last/step:pb-0 ${joiner(status === 'complete')}` : ''}`
+        } ${rail ? `lg:relative lg:min-h-0 lg:items-start lg:gap-3.5 lg:border-0 lg:bg-transparent lg:p-0 lg:pb-6 lg:group-last/step:pb-0 ${joiner(status === 'done')}` : ''}`
         const body = (
           <>
             <Marker status={status} number={index + 1} error={error} />
@@ -99,7 +93,7 @@ export function Stepper({
                 className={`block truncate text-ui leading-5 ${error ? 'font-bold text-danger-fg' : status === 'upcoming' ? 'font-semibold text-ink-soft' : 'font-bold text-ink-strong'}`}
               >
                 {text}
-                {status === 'complete' && <span className="sr-only">, completed</span>}
+                {status === 'done' && <span className="sr-only">, completed</span>}
                 {error && <span className="sr-only">, {errorLabel}</span>}
               </span>
               {error ? (
@@ -111,7 +105,7 @@ export function Stepper({
                 </span>
               ) : (
                 summary &&
-                status === 'complete' && (
+                status === 'done' && (
                   <span className="mt-0.5 block truncate text-xs leading-4 text-ink-soft">
                     {summary}
                   </span>

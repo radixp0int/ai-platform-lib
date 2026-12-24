@@ -233,7 +233,7 @@ describe('DataTable rowActions as a list', () => {
 type Row = { id: string; name: string; tone?: RowTone }
 
 const ROWS: Row[] = [
-  { id: 'a', name: 'Failed run', tone: 'error' },
+  { id: 'a', name: 'Failed run', tone: 'danger' },
   { id: 'b', name: 'Waiting run', tone: 'warning' },
   { id: 'c', name: 'Plain run' },
 ]
@@ -317,7 +317,7 @@ describe('DataTable rowActions that go somewhere', () => {
 describe('DataTable rowTone', () => {
   it('marks each toned row with its tone and its edge', () => {
     table({ rowTone: (r) => r.tone })
-    expect(rowOf('Failed run')).toHaveAttribute('data-tone', 'error')
+    expect(rowOf('Failed run')).toHaveAttribute('data-tone', 'danger')
     expect(rowOf('Failed run').className).toContain(ROW_TONE_EDGE.error)
     expect(rowOf('Waiting run')).toHaveAttribute('data-tone', 'warning')
     expect(rowOf('Waiting run').className).toContain(ROW_TONE_EDGE.warning)

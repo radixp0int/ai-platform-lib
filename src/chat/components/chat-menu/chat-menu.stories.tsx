@@ -25,7 +25,7 @@ const meta = {
     open: true,
     collapsed: false,
     onToggleCollapse: () => {},
-    onClose: () => {},
+    onOpenChange: () => {},
     onNewChat: () => {},
   },
 } satisfies Meta<typeof ChatMenu>

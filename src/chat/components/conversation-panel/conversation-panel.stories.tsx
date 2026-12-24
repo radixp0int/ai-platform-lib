@@ -57,7 +57,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /** The open chat is marked. */
-export const CurrentChat: Story = { args: { currentId: 'shipping' } }
+export const CurrentChat: Story = { args: { activeId: 'shipping' } }
 
 /** A chat just started, listed before it is saved. */
 export const FreshChat: Story = {

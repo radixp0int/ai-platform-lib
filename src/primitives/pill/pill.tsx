@@ -94,7 +94,7 @@ const sizes = {
  * pill reads the same to someone who cannot separate the tones. `dot` is there
  * for scanning speed, not as a second channel.
  *
- * `onClick` makes the whole pill a native button. `onClose` instead keeps the
+ * `onClick` makes the whole pill a native button. `onRemove` instead keeps the
  * label presentational and adds a real trailing dismiss button. The two modes
  * are mutually exclusive so the component never nests one button in another.
  */
@@ -103,9 +103,12 @@ export function Pill({
   variant = 'soft',
   size = 'md',
   dot = false,
+  icon,
   leadingIcon,
   avatar,
   onClick,
+  onRemove,
+  removeLabel,
   onClose,
   closeLabel,
   className = '',
@@ -113,6 +116,9 @@ export function Pill({
   ...rest
 }: PillProps) {
   const metrics = sizes[size]
+  const glyph = icon ?? leadingIcon
+  const remove = onRemove ?? onClose
+  const removeName = removeLabel ?? closeLabel
   const childLabel = plainText(children)
   const cls = [
     'inline-flex max-w-full shrink-0 items-center rounded-control border font-bold whitespace-nowrap',
@@ -127,26 +133,26 @@ export function Pill({
   const content = (
     <>
       {avatar && <span className={`inline-grid shrink-0 ${metrics.avatar}`}>{avatar}</span>}
-      {leadingIcon && (
+      {glyph && (
         <span
           aria-hidden="true"
           className={`inline-grid shrink-0 place-items-center [&>svg]:size-full ${metrics.leading}`}
         >
-          {leadingIcon}
+          {glyph}
         </span>
       )}
       {dot && (
         <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${dots[tone]}`} />
       )}
       <span className="min-w-0 overflow-hidden text-ellipsis">{children}</span>
-      {onClose && (
+      {remove && (
         <button
           type="button"
           className={`inline-grid shrink-0 cursor-pointer place-items-center rounded-full text-current opacity-65 transition hover:bg-current/10 hover:opacity-100 ${metrics.close}`}
-          aria-label={closeLabel ?? (childLabel ? `Remove ${childLabel}` : 'Remove pill')}
+          aria-label={removeName ?? (childLabel ? `Remove ${childLabel}` : 'Remove pill')}
           onClick={(event) => {
             event.stopPropagation()
-            onClose(event)
+            remove(event)
           }}
         >
           <XIcon width={metrics.icon} height={metrics.icon} strokeWidth={2.4} />

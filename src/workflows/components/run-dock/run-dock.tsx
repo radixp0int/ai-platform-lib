@@ -25,7 +25,7 @@ const SEGMENT: Record<RunDockSegment, { off: string; on: string }> = {
   upcoming: { off: 'bg-white/22', on: 'bg-brand-900/18' },
 }
 
-const COUNT = { needs: 'bg-notify', error: 'bg-(--danger-700)' }
+const COUNT = { needs: 'bg-notify', danger: 'bg-(--danger-700)', error: 'bg-(--danger-700)' }
 
 const TAB =
   'inline-flex h-9 min-w-0 items-center gap-2 rounded-full px-3.5 text-ui-sm font-extrabold whitespace-nowrap transition-colors'

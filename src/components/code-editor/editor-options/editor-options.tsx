@@ -74,7 +74,7 @@ export function EditorOptionsMenu({
                 label={option.label}
                 checked={option.checked}
                 disabled={disabled || option.disabled}
-                onChange={option.onChange}
+                onCheckedChange={option.onChange}
                 className="justify-between rounded-control px-2 py-1.5 [&>button]:order-2"
               />
             ))}

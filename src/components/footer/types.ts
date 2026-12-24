@@ -102,8 +102,9 @@ export type FooterProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
    * keeps the mark.
    * `auto`, the default, is `compact` when the window is no wider than
    * `compactMaxWidth`: a smaller laptop or a tablet.
+   * @oldValues full
    */
-  density?: 'auto' | 'full' | 'compact'
+  density?: 'auto' | 'comfortable' | 'compact' | 'full'
   /** The widest window, in px, that `auto` calls compact. Defaults to 1366. */
   compactMaxWidth?: number
   /**

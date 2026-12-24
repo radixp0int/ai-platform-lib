@@ -50,6 +50,7 @@ function Preview({ style }: { style: QueueStyle }) {
 export function QueueStylePicker({
   className = '',
   value,
+  onValueChange,
   onChange,
   title = 'Queue style',
   description,
@@ -61,7 +62,7 @@ export function QueueStylePicker({
       <TileRadioGroup
         label={title}
         value={value}
-        onChange={(id) => onChange(id as QueueStyle)}
+        onValueChange={(id) => (onValueChange ?? onChange)?.(id as QueueStyle)}
         className="mt-3 grid-cols-2 max-sm:grid-cols-1"
         options={QUEUE_STYLES.map(({ value: id, label, hint }) => ({
           id,

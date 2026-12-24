@@ -9,13 +9,13 @@ const looks = {
     value: 'text-page-heading leading-tight font-normal text-ink-strong tabular-nums',
     label: 'mt-1 text-sm text-ink-soft',
   },
-  large: {
+  lg: {
     tile: 'flex min-w-0 flex-col gap-2 wrap-break-word rounded-xl border border-line bg-panel-solid px-[18px] py-4',
     value:
       'text-display-md leading-none font-semibold tracking-[-0.02em] text-ink-strong tabular-nums',
     label: 'text-ui-xs font-bold text-ink-soft',
   },
-  small: {
+  sm: {
     tile: 'flex min-w-0 flex-col gap-1.5 wrap-break-word rounded-xl border border-line bg-panel-solid px-4 py-3.5',
     value:
       'text-display-xs leading-none font-semibold tracking-[-0.02em] text-ink-strong tabular-nums',
@@ -40,7 +40,8 @@ export function StatTile({
   valueClassName,
   labelClassName,
 }: StatTileProps) {
-  const look = looks[size ?? 'bare']
+  const step = size === 'large' ? 'lg' : size === 'small' ? 'sm' : size
+  const look = looks[step ?? 'bare']
   const valueNode = (
     <span className={valueClassName ?? look.value}>
       {value}

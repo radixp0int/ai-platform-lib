@@ -318,7 +318,7 @@ export function WorkflowsPage({
       type: 'options',
       value: statuses,
       options: options(STATUSES, STATUS_LABEL, (w, k) => w.status === k),
-      onChange: (v) => {
+      onValueChange: (v) => {
         setStatuses(v as WorkflowStatus[])
         setPage(1)
       },
@@ -329,7 +329,7 @@ export function WorkflowsPage({
       type: 'options',
       value: starters,
       options: options(['you', 'others', 'schedule'], STARTER_LABEL, (w, k) => w.starter === k),
-      onChange: (v) => {
+      onValueChange: (v) => {
         setStarters(v as WorkflowStarter[])
         setPage(1)
       },
@@ -340,7 +340,7 @@ export function WorkflowsPage({
       type: 'options',
       value: dues,
       options: options(['today', 'week', 'none'], DUE_LABEL, (w, k) => w.due === k),
-      onChange: (v) => {
+      onValueChange: (v) => {
         setDues(v as WorkflowDue[])
         setPage(1)
       },
@@ -473,7 +473,7 @@ export function WorkflowsPage({
       return (
         <Alert
           variant="bar"
-          tone="error"
+          tone="danger"
           layout="inline"
           title={w.bar.title}
           action={{ label: 'Retry step', onClick: () => say(`Retrying ${reviewStep(w)?.name}`) }}

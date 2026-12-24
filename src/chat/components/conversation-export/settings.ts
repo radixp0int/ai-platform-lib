@@ -21,6 +21,11 @@ export type ConversationExportSettingsProps = {
   /** The viewer's own choices. Pass `null` until they have loaded. */
   values: ExportPreferences | null
   /** Receives editable changes only. Omit for a read-only view. */
+  onValueChange?: (changes: ExportPreferences) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
   onChange?: (changes: ExportPreferences) => void
 }
 
@@ -28,15 +33,17 @@ export type ConversationExportSettingsProps = {
 export function resolveConversationExports({
   policy,
   values,
+  onValueChange,
   onChange,
 }: ConversationExportSettingsProps) {
+  const change = onValueChange ?? onChange
   const available =
     policy?.enabled && values ? EXPORT_FORMATS.filter((id) => policy.formats.includes(id)) : []
   const visible = available.length > 0
   const checked = (id: ExportPreference) => policy?.locked?.[id] ?? values?.[id] ?? true
   const editable = (id: ExportPreference) =>
     visible &&
-    !!onChange &&
+    !!change &&
     (id === 'enabled' || available.includes(id)) &&
     policy?.locked?.[id] === undefined
   const enabled = visible && checked('enabled')
@@ -49,10 +56,10 @@ export function resolveConversationExports({
     checked,
     editable,
     set(id: ExportPreference, on: boolean) {
-      if (editable(id) && (enabled || id === 'enabled')) onChange?.({ [id]: on })
+      if (editable(id) && (enabled || id === 'enabled')) change?.({ [id]: on })
     },
     reset: unlocked.length
-      ? () => onChange?.(Object.fromEntries(unlocked.map((id) => [id, true])))
+      ? () => change?.(Object.fromEntries(unlocked.map((id) => [id, true])))
       : undefined,
   }
 }

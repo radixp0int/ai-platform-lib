@@ -89,11 +89,13 @@ export function Select({
   options,
   value: controlled,
   defaultValue = null,
+  onValueChange,
   onChange,
   placeholder,
   label,
   action,
   listAction,
+  empty,
   emptyLabel,
   size = 'md',
   disabled = false,
@@ -178,7 +180,7 @@ export function Select({
     if (item.kind === 'action') return item.action.onSelect()
     const next = item.option.value
     if (controlled === undefined) setUncontrolled(next)
-    if (!same(next, value)) onChange?.(next)
+    if (!same(next, value)) (onValueChange ?? onChange)?.(next)
   }
 
   /** Jumps to the option starting with what has been typed in the last half-second. */
@@ -411,8 +413,10 @@ export function Select({
             </div>
           )
         })}
-        {options.length === 0 && emptyLabel != null && (
-          <div className={`flex items-center text-ink-soft ${rows[size]}`}>{emptyLabel}</div>
+        {options.length === 0 && (empty ?? emptyLabel) != null && (
+          <div className={`flex items-center text-ink-soft ${rows[size]}`}>
+            {empty ?? emptyLabel}
+          </div>
         )}
         {listAction && (
           <>

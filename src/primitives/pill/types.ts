@@ -34,6 +34,11 @@ type PillBaseProps = Omit<HTMLAttributes<HTMLSpanElement>, 'onClick'> & {
   /** A leading dot, for scanning a dense column. Decoration, not a channel. */
   dot?: boolean
   /** A decorative leading glyph. The visible pill label carries its meaning. */
+  icon?: ReactNode
+  /**
+   * The old name of `icon`.
+   * @deprecated Renamed to `icon`. Goes after one release.
+   */
   leadingIcon?: ReactNode
   /** A leading identity mark. Usually an `Avatar` with no click action of its own. */
   avatar?: ReactNode
@@ -41,20 +46,34 @@ type PillBaseProps = Omit<HTMLAttributes<HTMLSpanElement>, 'onClick'> & {
 }
 
 type ActionablePillProps = {
-  /** Makes the entire pill a native button. Mutually exclusive with `onClose`. */
+  /** Makes the entire pill a native button. Mutually exclusive with `onRemove`. */
   onClick: MouseEventHandler<HTMLButtonElement>
   /** Not on a pill that is itself a button. */
+  onRemove?: never
+  /** Only with `onRemove`. */
+  removeLabel?: never
+  /** Not on a pill that is itself a button. */
   onClose?: never
-  /** Only with `onClose`. */
+  /** Not on a pill that is itself a button. */
   closeLabel?: never
 }
 
 type DismissiblePillProps = {
-  /** Not on a pill that has a dismiss button. */
+  /** Not on a pill that has a remove button. */
   onClick?: never
-  /** Adds a trailing dismiss button. */
+  /** Adds a trailing remove button. */
+  onRemove?: MouseEventHandler<HTMLButtonElement>
+  /** Accessible name for the remove button. Inferred from string children when omitted. */
+  removeLabel?: string
+  /**
+   * The old name of `onRemove`.
+   * @deprecated Renamed to `onRemove`. Goes after one release.
+   */
   onClose?: MouseEventHandler<HTMLButtonElement>
-  /** Accessible name for the dismiss button. Inferred from string children when omitted. */
+  /**
+   * The old name of `removeLabel`.
+   * @deprecated Renamed to `removeLabel`. Goes after one release.
+   */
   closeLabel?: string
 }
 

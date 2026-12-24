@@ -137,7 +137,7 @@ export function WizardPage({
             label="Sync frequency"
             options={scheduleOptions}
             value={data.schedule ?? 'manual'}
-            onChange={(value) =>
+            onValueChange={(value) =>
               setData({
                 ...data,
                 schedule: scheduleOptions.find((option) => option.value === value)?.value,

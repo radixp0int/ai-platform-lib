@@ -6,6 +6,7 @@ import type { SideDialogProps } from './types'
  * footer. */
 export function SideDialog({
   open,
+  onOpenChange,
   onClose,
   title,
   description,
@@ -15,6 +16,10 @@ export function SideDialog({
   width = '26rem',
   className = '',
 }: SideDialogProps) {
+  const close = () => {
+    if (onOpenChange) onOpenChange(false)
+    else onClose?.()
+  }
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   useEffect(() => {
@@ -27,8 +32,8 @@ export function SideDialog({
     <dialog
       ref={ref}
       aria-labelledby={id}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
+      onClose={close}
+      onClick={(e) => e.target === ref.current && close()}
       className="fixed top-1/2 right-4 left-auto m-0 max-w-none -translate-y-1/2 border-0 bg-transparent p-0 backdrop:bg-scrim/25"
     >
       <div
@@ -44,7 +49,7 @@ export function SideDialog({
               <p className="mt-1 text-ui-sm leading-snug text-ink-soft">{description}</p>
             )}
           </div>
-          <IconButton size="md" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+          <IconButton size="md" onClick={close} aria-label={closeLabel} title={closeLabel}>
             <XIcon width={16} height={16} />
           </IconButton>
         </header>

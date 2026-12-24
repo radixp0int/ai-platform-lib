@@ -1451,7 +1451,69 @@ before and ignored it; it applies it now.
 
 ## Since v1.37.0
 
-Nothing to change yet.
+Each idea now has one prop name across the library. The old names below **still
+work for one release**; change to the new ones before the release after it.
+When both are given, the new one wins.
+
+### Props
+
+| Component                                                                                                                                           | Old                       | New                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------- |
+| `DateField`, `DateRangeField`, `DatePicker`, `Select`, `CodeEditor`, `MenuPanelSearch`, `SourcePicker`, `ConversationExportSettings`                | `onChange`                | `onValueChange`                     |
+| `PalettePicker`, `HighlightPicker`, `ThemeModePicker`, `ContentWidthPicker`, `ContentWidthToggle`, `ConversationMapStylePicker`, `QueueStylePicker` | `onChange`                | `onValueChange`                     |
+| A `FilterPanel` field, and `FacetScope`                                                                                                             | `onChange`                | `onValueChange`                     |
+| `Switch`                                                                                                                                            | `onChange`                | `onCheckedChange`                   |
+| `FeatureToggles`                                                                                                                                    | `onChange`                | `onFlagChange`                      |
+| `PersonaMenu`                                                                                                                                       | `persona`, `onChange`     | `personaId`, `onPersonaChange`      |
+| `Popover`, `SideDialog`, `SlideOver`, `ChatMenu`, `RunLog`                                                                                          | `onClose`                 | `onOpenChange`, called with `false` |
+| `FollowupChips`, `SuggestionsMenu`, `SuggestionList`, `SuggestedQuestions`, and `useTypeahead().list`                                               | `onPick`                  | `onSelect`                          |
+| `SuggestionList`, and `useTypeahead().list`                                                                                                         | `active`                  | `activeIndex`                       |
+| `TenantSwitcher`, `ConversationPanel`, `WorkflowsPanel`                                                                                             | `currentId`               | `activeId`                          |
+| `RunSidebar`                                                                                                                                        | `activeRecentId`          | `activeId`                          |
+| `RunSidebar`                                                                                                                                        | `onVariant`, `onOpenStep` | `onVariantChange`, `onSelectStep`   |
+| `Select`, `RecentChatsPanel`                                                                                                                        | `emptyLabel`              | `empty`                             |
+| `Pill`                                                                                                                                              | `leadingIcon`             | `icon`                              |
+| `Pill`                                                                                                                                              | `onClose`, `closeLabel`   | `onRemove`, `removeLabel`           |
+| A `PillList` item                                                                                                                                   | `leadingIcon`             | `icon`                              |
+| `ActiveFacetChips`                                                                                                                                  | `onRemoveCustom`          | `onRemoveCustomFacet`               |
+| `SearchField`                                                                                                                                       | `fieldSize`               | `size`                              |
+| `LoadError`                                                                                                                                         | `size`                    | `variant`                           |
+| `FlowBlueprint`                                                                                                                                     | `appearance`              | `variant`                           |
+
+### Values
+
+| Where                                                                                                | Old              | New            |
+| ---------------------------------------------------------------------------------------------------- | ---------------- | -------------- |
+| `StatTile` `size`                                                                                    | `small`, `large` | `sm`, `lg`     |
+| `SectionLabel` `tone`                                                                                | `caution`        | `warning`      |
+| `Button` `variant`                                                                                   | `destructive`    | `danger-solid` |
+| `tone` on `Alert`, `Notice`, `PlatformBanner`, table rows and the run dock, and a side menu `status` | `error`          | `danger`       |
+| `AccordionTrigger` `status`, `StepperStatus`                                                         | `complete`       | `done`         |
+| `Toaster` `density`                                                                                  | `normal`         | `comfortable`  |
+| `Footer` `density`                                                                                   | `full`           | `comfortable`  |
+
+A value is still written to `data-tone` and `data-status` as you gave it, so a
+selector on the old word keeps matching until you change the value.
+
+### Check these now
+
+- **`Footer`** writes `data-density="comfortable"` where it wrote `"full"`,
+  whether you pass `density` or not. Change any selector or test on the old
+  value.
+- **The library's own failure messages** (in `Wizard`, the start-run dialog and
+  the trace inspector) now write `data-tone="danger"` where they wrote
+  `"error"`.
+- **A wrapper that reads a callback** from a props type has to allow for it
+  being `undefined`: while both names are accepted, neither is required. For
+  example, `props.onClose()` becomes `props.onOpenChange?.(false)`.
+- **A wrapper that overrides a bundle.** `useExportPreferences().props` and
+  `useTypeahead().list` carry the new names. If you spread one and then set the
+  old name over it, the bundle's new one wins. Override under the new name.
+- **A `Record` keyed by one of these unions** (`AlertTone`, `NoticeTone`,
+  `PlatformBannerTone`, `ButtonVariant`, `AccordionStepStatus`,
+  `StepperStatus` and the rest) now needs the new key as well.
+- **`SearchField` `size`** is the field's height (`sm`, `md`, `lg`). It no
+  longer passes the input's own numeric `size` attribute.
 
 ## Keeping this page current
 

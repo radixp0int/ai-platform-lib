@@ -158,7 +158,12 @@ function moveFocus(event: KeyboardEvent<HTMLButtonElement>, root: HTMLDivElement
   triggers[index]?.focus()
 }
 
-const STATUS_LABEL = { upcoming: '', current: ', current', complete: ', done' } as const
+const STATUS_LABEL = {
+  upcoming: '',
+  current: ', current',
+  done: ', done',
+  complete: ', done',
+} as const
 
 /**
  * The header row: a native button inside a heading, so section titles stay in
@@ -205,7 +210,11 @@ export function AccordionTrigger({
         {stepped ? (
           <>
             <span aria-hidden="true" className="ui-accordion__marker">
-              {status === 'complete' ? <CheckIcon width={12} height={12} strokeWidth={3} /> : step}
+              {status === 'done' || status === 'complete' ? (
+                <CheckIcon width={12} height={12} strokeWidth={3} />
+              ) : (
+                step
+              )}
             </span>
             <span className="sr-only">{stepLabel(step!, status)}</span>
           </>

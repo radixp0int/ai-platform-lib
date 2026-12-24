@@ -12,7 +12,7 @@ it('keeps multi-selection when more options arrive than the presentation thresho
           label: 'Accounts',
           type: 'options',
           value: ['1'],
-          onChange,
+          onValueChange: onChange,
           selectThreshold: 3,
           options: Array.from({ length: 12 }, (_, i) => ({
             value: String(i),

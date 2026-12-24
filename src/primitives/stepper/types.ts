@@ -1,4 +1,5 @@
-export type StepperStatus = 'complete' | 'current' | 'upcoming'
+/** `complete` is the old word for `done` and goes after one release. The stepper no longer uses it. */
+export type StepperStatus = 'done' | 'current' | 'upcoming' | 'complete'
 
 export type StepperStep = {
   label: string

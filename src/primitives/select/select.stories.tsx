@@ -55,7 +55,7 @@ function ClientPicker() {
         listAction={{ label: 'Import clients', onSelect: () => add('Imported Co.') }}
         options={clients}
         value={client}
-        onChange={setClient}
+        onValueChange={setClient}
       />
     </div>
   )
@@ -84,7 +84,7 @@ export const EmptyList: Story = {
       <Select
         label="Client"
         placeholder="Choose a client"
-        emptyLabel="No clients yet"
+        empty="No clients yet"
         options={[]}
         listAction={{ label: 'New client', onSelect: () => {} }}
       />

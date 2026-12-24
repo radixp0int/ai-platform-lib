@@ -5,7 +5,7 @@ import { QueueStylePicker } from './queue-style-picker'
 
 describe('QueueStylePicker', () => {
   it('is a radio group of two, the chosen one checked and each described', () => {
-    render(<QueueStylePicker value="simple" onChange={vi.fn()} />)
+    render(<QueueStylePicker value="simple" onValueChange={vi.fn()} />)
     expect(screen.getByRole('radiogroup', { name: 'Queue style' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Simple' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Advanced' })).not.toBeChecked()
@@ -16,7 +16,7 @@ describe('QueueStylePicker', () => {
 
   it('reports the style picked', async () => {
     const onChange = vi.fn()
-    render(<QueueStylePicker value="simple" onChange={onChange} />)
+    render(<QueueStylePicker value="simple" onValueChange={onChange} />)
     await userEvent.click(screen.getByRole('radio', { name: 'Advanced' }))
     expect(onChange).toHaveBeenCalledWith('advanced')
   })
@@ -25,7 +25,7 @@ describe('QueueStylePicker', () => {
     render(
       <QueueStylePicker
         value="advanced"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         title="Line-up"
         description="How much it does."
         labels={{ simple: { label: 'Short list' } }}

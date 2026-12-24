@@ -42,7 +42,12 @@ export type DatePickerProps = Shared &
         /** Controlled local date, YYYY-MM-DD, or null. */
         value: IsoDate
         /** Commits immediately or when Apply is pressed. */
-        onChange: (value: IsoDate) => void
+        onValueChange?: (value: IsoDate) => void
+        /**
+         * The old name of `onValueChange`.
+         * @deprecated Renamed to `onValueChange`. Goes after one release.
+         */
+        onChange?: (value: IsoDate) => void
       }
     | {
         /** Start/end date selection. */
@@ -50,6 +55,11 @@ export type DatePickerProps = Shared &
         /** Controlled from/to pair; immediate mode supports partial ranges. */
         value: DateRange
         /** Commits immediately or when a complete range is applied. */
-        onChange: (value: DateRange) => void
+        onValueChange?: (value: DateRange) => void
+        /**
+         * The old name of `onValueChange`.
+         * @deprecated Renamed to `onValueChange`. Goes after one release.
+         */
+        onChange?: (value: DateRange) => void
       }
   )

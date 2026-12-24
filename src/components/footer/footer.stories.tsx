@@ -117,7 +117,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /** Two rows, with the name and its mark. The builds sit under a hairline. */
-export const Full: Story = { args: { density: 'full' } }
+export const Full: Story = { args: { density: 'comfortable' } }
 
 /** One row for a smaller laptop or a tablet: the mark, small print and builds on the left, the links on the right. The name is the top bar's. */
 export const Compact: Story = { args: { density: 'compact' } }
@@ -159,11 +159,11 @@ export const ApiUnavailable: Story = {
 export const Quiet: Story = { args: { density: 'compact', tone: 'quiet' } }
 
 /** The flat band, with no glass. */
-export const Flat: Story = { args: { density: 'full', glass: false } }
+export const Flat: Story = { args: { density: 'comfortable', glass: false } }
 
 /** Name and small print, and nothing else: no links, no builds. */
 export const Minimal: Story = {
-  args: { density: 'full', links: undefined, builds: undefined },
+  args: { density: 'comfortable', links: undefined, builds: undefined },
 }
 
 /** `mark` swaps the platform's orb for the host's logo, fitted to `markSize` (here 24px, up from the compact 20). */
@@ -175,7 +175,7 @@ export const CustomMark: Story = {
 export const NoMark: Story = { args: { density: 'compact', mark: null } }
 
 /** `align="center"` in a full footer stacks the lines and centres each. */
-export const Centred: Story = { args: { density: 'full', align: 'center' } }
+export const Centred: Story = { args: { density: 'comfortable', align: 'center' } }
 
 /** In a compact footer it keeps one line, centred, and wraps to centred lines when it has to. */
 export const CentredCompact: Story = { args: { density: 'compact', align: 'center' } }
@@ -184,7 +184,7 @@ export const CentredCompact: Story = { args: { density: 'compact', align: 'cente
 export const UnderlinedLinks: Story = { args: { density: 'compact', linkUnderline: 'always' } }
 
 /** `showDivider={false}` takes the hairline off the builds row of a full footer. */
-export const NoDivider: Story = { args: { density: 'full', showDivider: false } }
+export const NoDivider: Story = { args: { density: 'comfortable', showDivider: false } }
 
 /** `columnClassName` sets the content column: here the whole width, for an app shell with a side menu. */
 export const FullWidth: Story = {

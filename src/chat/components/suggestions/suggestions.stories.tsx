@@ -11,7 +11,7 @@ const meta = {
   tags: ['autodocs'],
   args: {
     suggestions,
-    onPick: fn(),
+    onSelect: fn(),
     onQueue: fn(),
     typeahead: true,
     onTypeaheadChange: fn(),
@@ -48,7 +48,7 @@ export const MenuWithoutQueue: Story = { args: { onQueue: undefined } }
 export const EmptyStateRows: Story = {
   render: () => (
     <div className="max-w-3xl">
-      <SuggestedQuestions suggestions={suggestions} onPick={fn()} />
+      <SuggestedQuestions suggestions={suggestions} onSelect={fn()} />
     </div>
   ),
 }
@@ -57,7 +57,7 @@ export const EmptyStateRows: Story = {
 export const EmptyStateActiveRow: Story = {
   render: () => (
     <div className="max-w-3xl">
-      <SuggestedQuestions suggestions={suggestions} onPick={fn()} activeIndex={1} />
+      <SuggestedQuestions suggestions={suggestions} onSelect={fn()} activeIndex={1} />
     </div>
   ),
 }
@@ -66,7 +66,7 @@ export const EmptyStateActiveRow: Story = {
 export const EmptyStateCompact: Story = {
   render: () => (
     <div className="max-w-sm">
-      <SuggestedQuestions suggestions={suggestions} onPick={fn()} compact limit={3} />
+      <SuggestedQuestions suggestions={suggestions} onSelect={fn()} compact limit={3} />
     </div>
   ),
 }
@@ -87,7 +87,7 @@ export const MenuCustomWording: Story = { args: { labels } }
 export const EmptyStateCustomHeading: Story = {
   render: () => (
     <div className="max-w-3xl">
-      <SuggestedQuestions suggestions={suggestions} onPick={fn()} labels={labels} />
+      <SuggestedQuestions suggestions={suggestions} onSelect={fn()} labels={labels} />
     </div>
   ),
 }

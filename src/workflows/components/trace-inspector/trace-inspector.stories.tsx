@@ -111,7 +111,7 @@ export const FailedCallWithActions: Story = {
     defaultTab: 'trace',
     context: 'Notify · step 1 of 1',
     actions: (
-      <Alert variant="bar" tone="error" title="refunds.precheck failed">
+      <Alert variant="bar" tone="danger" title="refunds.precheck failed">
         {support('refunds-precheck').failure}
       </Alert>
     ),

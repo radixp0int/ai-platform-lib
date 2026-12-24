@@ -49,7 +49,7 @@ export const Tones: Story = {
         <Notice tone="warning" label="Warning">
           Certificate expires in 12 days
         </Notice>
-        <Notice tone="error" label="Error">
+        <Notice tone="danger" label="Error">
           Sign-in with Okta is failing
         </Notice>
       </div>
@@ -60,7 +60,7 @@ export const Tones: Story = {
 /** The action sits at the end of the line, in the tone's colour. */
 export const WithAction: Story = {
   args: {
-    tone: 'error',
+    tone: 'danger',
     children: 'The answer stopped before it finished',
     label: 'Interrupted',
     action: { label: 'Retry', onClick: fn() },
@@ -137,7 +137,7 @@ export const InConversation: Story = {
       <Notice tone="warning" label="Check" action={{ label: 'Show sources', onClick: fn() }}>
         One source is from last quarter
       </Notice>
-      <Notice tone="error" label="Interrupted" action={{ label: 'Retry', onClick: fn() }}>
+      <Notice tone="danger" label="Interrupted" action={{ label: 'Retry', onClick: fn() }}>
         The answer stopped before it finished
       </Notice>
     </div>

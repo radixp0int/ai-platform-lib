@@ -83,7 +83,7 @@ export function TraceInspector({
     <Pill
       tone={TRACE_STATUS_TONE[step.status]}
       size="md"
-      leadingIcon={<TraceStatusIcon status={step.status} size={14} />}
+      icon={<TraceStatusIcon status={step.status} size={14} />}
     >
       {statusLabel ??
         (step.kind === 'human' && step.status === 'done'
@@ -168,7 +168,7 @@ export function TraceInspector({
         </TabsList>
         <div className="flex flex-col gap-4 px-5.5 pt-4.5 pb-5.5">
           {step.failure && !actions && (
-            <Alert tone="error" title="Failed, and the run kept going">
+            <Alert tone="danger" title="Failed, and the run kept going">
               {step.failure}
             </Alert>
           )}

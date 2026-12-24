@@ -23,7 +23,7 @@ function Host({ rect, ...props }: Props & { rect?: Partial<DOMRect> }) {
       <button type="button" ref={setAnchor}>
         Anchor
       </button>
-      <Popover anchor={anchor} open onClose={() => {}} label="Tenants" width={200} {...props}>
+      <Popover anchor={anchor} open onOpenChange={() => {}} label="Tenants" width={200} {...props}>
         <p>Inside</p>
       </Popover>
     </>
@@ -51,7 +51,7 @@ describe('Popover', () => {
 
   it('shows nothing before its anchor is there', () => {
     render(
-      <Popover anchor={null} open onClose={() => {}} label="Tenants" width={200}>
+      <Popover anchor={null} open onOpenChange={() => {}} label="Tenants" width={200}>
         x
       </Popover>,
     )
@@ -116,7 +116,7 @@ describe('Popover placement', () => {
 describe('Popover dismissal', () => {
   it('closes on a press outside, and not on one inside or on the anchor', () => {
     const onClose = vi.fn()
-    render(<Host onClose={onClose} />)
+    render(<Host onOpenChange={onClose} />)
     fireEvent.mouseDown(screen.getByText('Inside'))
     fireEvent.mouseDown(screen.getByRole('button', { name: 'Anchor' }))
     expect(onClose).not.toHaveBeenCalled()
@@ -136,7 +136,7 @@ describe('Popover dismissal', () => {
           <Popover
             anchor={outerAnchor}
             open={outer}
-            onClose={() => setOuter(false)}
+            onOpenChange={() => setOuter(false)}
             label="Outer"
             width={200}
           >
@@ -146,7 +146,7 @@ describe('Popover dismissal', () => {
             <Popover
               anchor={innerAnchor}
               open={inner}
-              onClose={() => setInner(false)}
+              onOpenChange={() => setInner(false)}
               label="Inner"
               width={200}
             >
@@ -173,11 +173,11 @@ describe('Popover dismissal', () => {
       return (
         <>
           <button ref={setAnchor}>Anchor</button>
-          <Popover anchor={anchor} open onClose={onClose} label="Outer" width={200}>
+          <Popover anchor={anchor} open onOpenChange={onClose} label="Outer" width={200}>
             <Select
               label="Choice"
               value={value}
-              onChange={(next) => setValue(String(next))}
+              onValueChange={(next) => setValue(String(next))}
               options={[{ value: 'a', label: 'Alpha' }]}
             />
           </Popover>
@@ -193,7 +193,7 @@ describe('Popover dismissal', () => {
 
   it('closes on Escape and gives focus back to the anchor', () => {
     const onClose = vi.fn()
-    render(<Host onClose={onClose} />)
+    render(<Host onOpenChange={onClose} />)
     fireEvent.keyDown(document.body, { key: 'a' })
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.keyDown(document.body, { key: 'Escape' })
@@ -209,7 +209,7 @@ describe('Popover dismissal', () => {
           <div ref={setAnchor}>
             <button type="button">Custom</button>
           </div>
-          <Popover anchor={anchor} open onClose={() => {}} label="Dates" width={200}>
+          <Popover anchor={anchor} open onOpenChange={() => {}} label="Dates" width={200}>
             <button type="button">Apply</button>
           </Popover>
         </>
@@ -222,7 +222,7 @@ describe('Popover dismissal', () => {
 
   it('listens for nothing while closed', () => {
     const onClose = vi.fn()
-    render(<Host open={false} onClose={onClose} />)
+    render(<Host open={false} onOpenChange={onClose} />)
     fireEvent.mouseDown(document.body)
     fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(onClose).not.toHaveBeenCalled()
@@ -244,7 +244,7 @@ function Toggle({ children }: { children?: ReactNode }) {
       <Popover
         anchor={anchor}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={() => setOpen(false)}
         label="Tenants"
         width={200}
       >

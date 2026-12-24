@@ -3,11 +3,14 @@ import { TONE_TAG, toneGlyph, toneRole } from '../alert/tone'
 import { useUiSize } from '../../lib/uiSize'
 import type { NoticeProps, NoticeTone } from './types'
 
+const DANGER = { band: 'border-danger/25 bg-danger/8', ink: 'text-danger-fg' }
+
 const tones: Record<NoticeTone, { band: string; ink: string }> = {
   info: { band: 'border-brand-fg/25 bg-brand-fg/7', ink: 'text-brand-fg' },
   success: { band: 'border-success-line bg-success-surface', ink: 'text-success-fg' },
   warning: { band: 'border-warning-line bg-warning-surface', ink: 'text-warning' },
-  error: { band: 'border-danger/25 bg-danger/8', ink: 'text-danger-fg' },
+  danger: DANGER,
+  error: DANGER,
 }
 
 /**

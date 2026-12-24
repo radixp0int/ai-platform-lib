@@ -232,7 +232,7 @@ export function IngestionPage({
         label: STATUS_LABEL[status],
         count: sources.filter((s) => s.status === status).length,
       })),
-      onChange: (next) => {
+      onValueChange: (next) => {
         setStatuses(next as SourceStatus[])
         setPage(1)
       },
@@ -247,7 +247,7 @@ export function IngestionPage({
         label: KIND_LABEL[kind],
         count: sources.filter((s) => s.kind === kind).length,
       })),
-      onChange: (next) => {
+      onValueChange: (next) => {
         setKinds(next as SourceKind[])
         setPage(1)
       },

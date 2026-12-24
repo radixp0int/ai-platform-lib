@@ -2,8 +2,13 @@ import type { ReactNode } from 'react'
 export type SlideOverProps = {
   /** Whether the panel is in, controlled. */
   open: boolean
-  /** Called on a press of the scrim or Escape. */
-  onClose: () => void
+  /** Called with `false` on a press of the scrim or Escape. */
+  onOpenChange?: (open: boolean) => void
+  /**
+   * The old name of `onOpenChange`.
+   * @deprecated Renamed to `onOpenChange`. Goes after one release.
+   */
+  onClose?: () => void
   /** Accessible name of the panel. */
   label: string
   children: ReactNode

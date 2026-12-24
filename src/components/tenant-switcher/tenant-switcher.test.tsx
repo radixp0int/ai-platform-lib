@@ -13,7 +13,7 @@ const tenants = [
 function setup(props: Partial<TenantSwitcherProps> = {}) {
   const user = userEvent.setup({ pointerEventsCheck: 0 })
   const onSelect = vi.fn()
-  render(<TenantSwitcher tenants={tenants} currentId="acme" onSelect={onSelect} {...props} />)
+  render(<TenantSwitcher tenants={tenants} activeId="acme" onSelect={onSelect} {...props} />)
   return { user, onSelect }
 }
 
@@ -36,7 +36,7 @@ describe('TenantSwitcher', () => {
     })
 
     it('asks to choose when the current tenant is not in the list', () => {
-      setup({ currentId: 'nobody' })
+      setup({ activeId: 'nobody' })
       expect(trigger()).toHaveAccessibleName('Switch tenant. Current tenant: none')
       expect(screen.getByText('Choose a tenant')).toBeInTheDocument()
       expect(screen.getByText('–')).toBeInTheDocument()
@@ -71,7 +71,7 @@ describe('TenantSwitcher', () => {
     })
 
     it('says none when there is no current tenant', () => {
-      setup({ readOnly: true, currentId: 'nobody', className: 'mine' })
+      setup({ readOnly: true, activeId: 'nobody', className: 'mine' })
       expect(screen.getByLabelText('Tenant: none')).toHaveClass('mine')
     })
   })

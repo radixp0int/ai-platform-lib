@@ -6,7 +6,12 @@ const SIZE = {
   xs: 'text-2xs font-semibold tracking-[0.12em]',
 }
 
-const TONE = { soft: 'text-ink-soft', caution: 'text-warning', inherit: '' }
+const TONE = {
+  soft: 'text-ink-soft',
+  warning: 'text-warning',
+  caution: 'text-warning',
+  inherit: '',
+}
 
 /**
  * The small caps heading that names a block inside a panel, a menu or a list.

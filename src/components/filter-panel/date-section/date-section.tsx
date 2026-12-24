@@ -26,7 +26,11 @@ function DateBody({ field }: { field: DateRangeFilterField }) {
                 key={preset.label}
                 type="button"
                 aria-pressed={on}
-                onClick={() => field.onChange(on ? { from: null, to: null } : preset.value)}
+                onClick={() =>
+                  (field.onValueChange ?? field.onChange)?.(
+                    on ? { from: null, to: null } : preset.value,
+                  )
+                }
                 className={`${toggle} ${
                   on
                     ? 'border-accent/50 bg-chip text-chip-fg'
@@ -48,7 +52,7 @@ function DateBody({ field }: { field: DateRangeFilterField }) {
         value={field.value}
         min={field.min}
         max={field.max}
-        onChange={field.onChange}
+        onValueChange={field.onValueChange ?? field.onChange}
       />
       {field.hint && <span className="text-xs text-ink-soft">{field.hint}</span>}
     </div>

@@ -51,7 +51,13 @@ const SIZING = {
 const VISIBLE_LIMIT = { default: 3, compact: 2 }
 
 /** Suggested next questions under an answer. */
-export function FollowupChips({ items, onPick, disabled, className = '' }: FollowupChipsProps) {
+export function FollowupChips({
+  items,
+  onSelect,
+  onPick,
+  disabled,
+  className = '',
+}: FollowupChipsProps) {
   const size = useUiSize()
   const s = SIZING[size]
   const [showAll, setShowAll] = useState(false)
@@ -81,7 +87,7 @@ export function FollowupChips({ items, onPick, disabled, className = '' }: Follo
             <button
               type="button"
               disabled={disabled}
-              onClick={() => onPick(text)}
+              onClick={() => (onSelect ?? onPick)?.(text)}
               className={`w-fit max-w-full border border-line text-left font-medium text-ink transition hover:translate-x-0.5 hover:border-brand-fg/50 hover:text-ink-strong disabled:pointer-events-none disabled:opacity-50 ${s.chip}`}
             >
               {text}

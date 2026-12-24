@@ -90,7 +90,7 @@ describe('buttonClass', () => {
     expect(dots).toHaveAttribute('aria-hidden', 'true')
     expect(dots).toHaveClass('dark:hidden')
     expect(screen.getByRole('button', { name: 'Save' })).toHaveAccessibleName('Save')
-    for (const variant of ['secondary', 'ghost', 'danger', 'destructive', 'inverse'] as const) {
+    for (const variant of ['secondary', 'ghost', 'danger', 'danger-solid', 'inverse'] as const) {
       rerender(<Button variant={variant}>Save</Button>)
       expect(container.querySelector('[data-glass-dots]')).toBeNull()
     }

@@ -45,7 +45,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /** One workflow being viewed. */
-export const CurrentWorkflow: Story = { args: { currentId: 'onboarding', allCurrent: false } }
+export const CurrentWorkflow: Story = { args: { activeId: 'onboarding', allCurrent: false } }
 
 /** The short version: what needs you, and the way to all of them. */
 export const Flyout: Story = {

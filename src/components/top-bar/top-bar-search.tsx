@@ -70,7 +70,7 @@ export function TopBarSearch({
       <Popover
         anchor={anchor}
         open={open}
-        onClose={close}
+        onOpenChange={close}
         label={label}
         width={560}
         align="end"

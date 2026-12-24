@@ -33,7 +33,7 @@ test.describe('WorkflowRunsTable', () => {
     const failed = root.getByRole('link', { name: /Bluefin Logistics/ })
     const waiting = root.getByRole('link', { name: /Harbor Street Supply Co./ })
     const plain = root.getByRole('link', { name: /Ridgeline Dental/ })
-    await expect(failed).toHaveAttribute('data-tone', 'error')
+    await expect(failed).toHaveAttribute('data-tone', 'danger')
     await expect(waiting).toHaveAttribute('data-tone', 'warning')
     await expect(plain).not.toHaveAttribute('data-tone')
     expect(await waiting.evaluate(edgeOf)).toBe('rgb(161, 98, 7)')

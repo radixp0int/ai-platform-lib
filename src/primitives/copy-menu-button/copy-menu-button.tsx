@@ -45,7 +45,7 @@ export function CopyMenuButton({
       <Popover
         anchor={anchor}
         open={open}
-        onClose={close}
+        onOpenChange={close}
         label={label}
         width={menuWidth}
         align={menuAlign}

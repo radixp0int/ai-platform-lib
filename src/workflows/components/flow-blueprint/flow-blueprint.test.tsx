@@ -47,7 +47,7 @@ describe('FlowBlueprint', () => {
       <FlowBlueprint
         stages={stages}
         label="Definition"
-        appearance="definition"
+        variant="definition"
         edges={[
           { from: 'a', to: 'c' },
           { from: 'missing', to: 'c' },

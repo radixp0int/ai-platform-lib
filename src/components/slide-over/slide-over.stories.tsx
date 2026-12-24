@@ -18,7 +18,7 @@ const frame = (Story: () => React.ReactNode) => (
 export const Default: Story = {
   args: {
     open: true,
-    onClose: () => {},
+    onOpenChange: () => {},
     label: 'Menu',
     children: <div className="w-62 bg-panel-solid p-4">Navigation</div>,
   },
@@ -35,7 +35,7 @@ export const Default: Story = {
 export const FromTheRight: Story = {
   args: {
     open: true,
-    onClose: fn(),
+    onOpenChange: fn(),
     label: 'References',
     side: 'right',
     children: <div className="w-80 bg-panel-solid p-4 text-sm text-ink">Reference panel</div>,
@@ -46,7 +46,7 @@ export const FromTheRight: Story = {
 /** Opened from a control. Focus moves into the panel and is kept there; Escape
  *  or a click on the scrim closes it and puts focus back on the control. */
 export const OpenedFromAButton: Story = {
-  args: { open: false, onClose: fn(), label: 'Menu', children: null },
+  args: { open: false, onOpenChange: fn(), label: 'Menu', children: null },
   decorators: [frame],
   render: function OpenedFromAButtonStory(args) {
     const [open, setOpen] = useState(false)
@@ -58,9 +58,9 @@ export const OpenedFromAButton: Story = {
         <SlideOver
           {...args}
           open={open}
-          onClose={() => {
+          onOpenChange={() => {
             setOpen(false)
-            args.onClose()
+            args.onOpenChange?.(false)
           }}
         >
           <nav className="flex w-62 flex-col gap-1 bg-panel-solid p-3 text-sm">
@@ -84,7 +84,7 @@ export const OpenedFromAButton: Story = {
 export const Quiet: Story = {
   args: {
     open: true,
-    onClose: fn(),
+    onOpenChange: fn(),
     label: 'Filters',
     shadow: false,
     scrimClassName: 'bg-scrim/10',

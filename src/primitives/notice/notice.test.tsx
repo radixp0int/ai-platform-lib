@@ -16,7 +16,7 @@ describe('Notice', () => {
     ['info', 'status', 'border-brand-fg/25'],
     ['success', 'status', 'bg-success-surface'],
     ['warning', 'status', 'bg-warning-surface'],
-    ['error', 'alert', 'bg-danger/8'],
+    ['danger', 'alert', 'bg-danger/8'],
   ] as const)('draws the %s tone as a %s', (tone, role, cls) => {
     render(<Notice tone={tone}>Message</Notice>)
     const notice = screen.getByRole(role)
@@ -26,7 +26,7 @@ describe('Notice', () => {
 
   it('takes another role', () => {
     render(
-      <Notice tone="error" role="note">
+      <Notice tone="danger" role="note">
         Heads up
       </Notice>,
     )

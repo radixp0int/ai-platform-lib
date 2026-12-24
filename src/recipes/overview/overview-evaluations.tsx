@@ -366,7 +366,7 @@ export function OverviewEvaluations({
           <Select
             label="Test suite"
             value={suiteId}
-            onChange={(value) => setSuiteId(String(value))}
+            onValueChange={(value) => setSuiteId(String(value))}
             options={setup.suites.map((suite) => ({
               value: suite.id,
               label: `${suite.name} · ${plural(suite.caseIds.length, 'test')}`,

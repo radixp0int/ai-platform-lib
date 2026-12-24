@@ -19,16 +19,16 @@ afterEach(() => {
 const field = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Config' })
 
 function Controlled(props: Partial<CodeEditorProps> & { initial?: string }) {
-  const { initial = '', onChange, ...rest } = props
+  const { initial = '', onValueChange, ...rest } = props
   const [value, setValue] = useState(initial)
   return (
     <CodeEditor
       label="Config"
       {...rest}
       value={value}
-      onChange={(v) => {
+      onValueChange={(v) => {
         setValue(v)
-        onChange?.(v)
+        onValueChange?.(v)
       }}
     />
   )
@@ -85,7 +85,7 @@ describe('CodeEditor', () => {
     it('keeps its own text when uncontrolled, and reports every change', async () => {
       const onChange = vi.fn()
       const user = userEvent.setup()
-      render(<CodeEditor label="Config" defaultValue="a" onChange={onChange} />)
+      render(<CodeEditor label="Config" defaultValue="a" onValueChange={onChange} />)
       await user.type(field(), 'bc')
       expect(field()).toHaveValue('abc')
       expect(onChange).toHaveBeenLastCalledWith('abc')
@@ -94,7 +94,7 @@ describe('CodeEditor', () => {
     it('shows what the parent passes when controlled', async () => {
       const onChange = vi.fn()
       const user = userEvent.setup()
-      render(<CodeEditor label="Config" value="a" onChange={onChange} />)
+      render(<CodeEditor label="Config" value="a" onValueChange={onChange} />)
       await user.type(field(), 'b')
       expect(onChange).toHaveBeenCalledWith('ab')
       // The parent did not take it, so the field did not move.
@@ -404,7 +404,7 @@ describe('CodeEditor', () => {
       execCommand.mockReturnValue(false)
       const onChange = vi.fn()
       const user = userEvent.setup()
-      render(<CodeEditor label="Config" defaultValue="a" onChange={onChange} />)
+      render(<CodeEditor label="Config" defaultValue="a" onValueChange={onChange} />)
       await user.click(field())
       await user.keyboard('{Tab}')
       expect(onChange).toHaveBeenLastCalledWith('a  ')
@@ -453,7 +453,13 @@ describe('CodeEditor', () => {
       expect(execCommand).toHaveBeenLastCalledWith('insertText', false, '\n  ')
 
       rerender(
-        <CodeEditor label="Config" defaultValue="  a" key="again" value="{" onChange={() => {}} />,
+        <CodeEditor
+          label="Config"
+          defaultValue="  a"
+          key="again"
+          value="{"
+          onValueChange={() => {}}
+        />,
       )
       field().focus()
       field().setSelectionRange(1, 1)
@@ -536,7 +542,7 @@ describe('CodeEditor', () => {
     it('replaces the current match, then all of them', async () => {
       const onChange = vi.fn()
       const user = userEvent.setup()
-      render(<Controlled initial={'cat, cat, cat'} onChange={onChange} />)
+      render(<Controlled initial={'cat, cat, cat'} onValueChange={onChange} />)
       fireEvent.keyDown(field(), { key: 'h', ctrlKey: true })
       await user.type(findBox(), 'cat')
       await user.type(screen.getByRole('textbox', { name: 'Replace with' }), 'dog')

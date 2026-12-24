@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { useOverlayLayer } from '../../hooks/useOverlayLayer'
 import type { PopoverProps } from './types'
@@ -51,6 +58,7 @@ function focusAnchor(anchor: HTMLElement | null) {
 export function Popover({
   anchor,
   open,
+  onOpenChange,
   onClose,
   label,
   width,
@@ -59,6 +67,10 @@ export function Popover({
   className = '',
   children,
 }: PopoverProps) {
+  const close = useCallback(() => {
+    if (onOpenChange) onOpenChange(false)
+    else onClose?.()
+  }, [onOpenChange, onClose])
   const panelRef = useRef<HTMLDivElement>(null)
   const insideMouseDown = useRef<Event | null>(null)
   // Resolved only while open, so the layer re-reads the theme classes each time.
@@ -102,12 +114,12 @@ export function Popover({
       if (insideMouseDown.current === event) return
       if (anchor && path.includes(anchor)) return
       if (panelRef.current && path.includes(panelRef.current)) return
-      onClose()
+      close()
     }
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return
       event.preventDefault()
-      onClose()
+      close()
       focusAnchor(anchor)
     }
     // The path, not the target: from a shadow root the target is only its host.
@@ -122,7 +134,7 @@ export function Popover({
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('focusin', onFocusIn)
     }
-  }, [open, anchor, onClose])
+  }, [open, anchor, close])
 
   // In on open, once the panel is placed: a hidden panel cannot take focus.
   const placed = pos !== null
@@ -148,7 +160,7 @@ export function Popover({
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
-      onClose()
+      close()
       focusAnchor(anchor)
       return
     }
@@ -164,7 +176,7 @@ export function Popover({
     // next neighbour. Back, the anchor itself is the stop.
     if (event.shiftKey) event.preventDefault()
     focusAnchor(anchor)
-    onClose()
+    close()
   }
 
   if (!open || !layer) return null

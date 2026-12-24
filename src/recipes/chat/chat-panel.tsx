@@ -39,7 +39,7 @@ export function ChatPanel({ base, currentId, onHistory = false, fresh }: ChatPan
         })),
       ]}
       searchable={CONVERSATIONS.map(link)}
-      currentId={currentId}
+      activeId={currentId}
       history={{
         href: `${base}/chat/history`,
         sub: `${CONVERSATIONS.length} conversations`,

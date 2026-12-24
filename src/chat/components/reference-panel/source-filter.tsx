@@ -46,7 +46,14 @@ export function SourceFilter({ value, used, total, onChange }: SourceFilterProps
       >
         <FunnelIcon width={15} height={15} />
       </IconButton>
-      <Popover anchor={anchor} open={open} onClose={close} label={LABEL} width={220} align="end">
+      <Popover
+        anchor={anchor}
+        open={open}
+        onOpenChange={setOpen}
+        label={LABEL}
+        width={220}
+        align="end"
+      >
         <Menu aria-label={LABEL}>
           {choices.map((choice) => (
             <MenuItem

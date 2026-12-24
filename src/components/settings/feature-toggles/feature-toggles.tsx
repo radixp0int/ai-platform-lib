@@ -25,6 +25,7 @@ export function FeatureToggles<Id extends string = string>({
   className = '',
   catalogue,
   flags,
+  onFlagChange,
   onChange,
   intro,
   spine = false,
@@ -58,7 +59,7 @@ export function FeatureToggles<Id extends string = string>({
                 <Switch
                   key={id}
                   checked={flags[id] === true}
-                  onChange={(on) => onChange(id, on)}
+                  onCheckedChange={(on) => (onFlagChange ?? onChange)?.(id, on)}
                   disabled={locked}
                   label={<span className="text-ui font-semibold text-ink-strong">{label}</span>}
                   // The reason is part of the switch's name rather than a

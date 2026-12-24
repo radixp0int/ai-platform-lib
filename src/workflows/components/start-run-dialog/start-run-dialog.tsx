@@ -67,12 +67,12 @@ export function StartRunDialog({
               <Select
                 id={pickerId}
                 value={workflow?.id}
-                onChange={(next) => setPicked(String(next))}
+                onValueChange={(next) => setPicked(String(next))}
                 options={workflows.map((w) => ({ value: w.id, label: w.name }))}
               />
             </Field>
           )}
-          {error && <Notice tone="error">{error}</Notice>}
+          {error && <Notice tone="danger">{error}</Notice>}
           {workflow && (
             /* Keyed, so switching workflow starts its form afresh rather than
                carrying one workflow's answers into another's fields. */

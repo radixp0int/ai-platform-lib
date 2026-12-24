@@ -24,8 +24,10 @@ export function RecentChatsPanel({
   activeId,
   onSelect,
   paging,
-  emptyLabel = 'No recent chats yet.',
+  empty,
+  emptyLabel,
 }: RecentChatsPanelProps) {
+  const nothing = empty ?? emptyLabel ?? 'No recent chats yet.'
   const {
     loadingLabel = 'Loading recent chats…',
     hasMore = false,
@@ -62,8 +64,8 @@ export function RecentChatsPanel({
 
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
-      {settled && emptyLabel !== '' && (
-        <p className="px-3 py-2 text-xs text-ink-soft">{emptyLabel}</p>
+      {settled && nothing !== '' && (
+        <div className="px-3 py-2 text-xs text-ink-soft">{nothing}</div>
       )}
       {chats.map((chat) => {
         const active = chat.id === activeId

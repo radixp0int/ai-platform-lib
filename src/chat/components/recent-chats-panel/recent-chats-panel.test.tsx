@@ -82,14 +82,14 @@ describe('RecentChatsPanel', () => {
       const { rerender } = setup({ chats: [] })
       expect(screen.getByText('No recent chats yet.')).toBeInTheDocument()
       rerender(
-        <RecentChatsPanel chats={[]} activeId="" onSelect={() => {}} emptyLabel="Nada todavía." />,
+        <RecentChatsPanel chats={[]} activeId="" onSelect={() => {}} empty="Nada todavía." />,
       )
       expect(screen.getByText('Nada todavía.')).toBeInTheDocument()
     })
 
     it('shows nothing for an empty emptyLabel, as the panel did before it said anything', () => {
       const { container } = render(
-        <RecentChatsPanel chats={[]} activeId="" onSelect={() => {}} emptyLabel="" />,
+        <RecentChatsPanel chats={[]} activeId="" onSelect={() => {}} empty="" />,
       )
       expect(container.firstElementChild).toBeEmptyDOMElement()
     })

@@ -242,7 +242,7 @@ export function FacetFilters({
               <select
                 id={scopeId}
                 value={scope.value}
-                onChange={(event) => scope.onChange(event.target.value)}
+                onChange={(event) => (scope.onValueChange ?? scope.onChange)?.(event.target.value)}
                 className="min-w-0 flex-1 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-xs font-medium text-ink"
               >
                 {scope.options.map((option) => (
@@ -276,7 +276,7 @@ export function FacetFilters({
               onRemoveValue={toggleValue}
               onClearGroup={(groupKey) => setGroup(groupKey, [])}
               onRemoveQuery={onRemoveQuery}
-              onRemoveCustom={onRemoveCustomFacet}
+              onRemoveCustomFacet={onRemoveCustomFacet}
               onClearAll={clearEverything}
               title={labels.activeTitle}
               clearAllLabel={labels.clearAll}

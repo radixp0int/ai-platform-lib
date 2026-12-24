@@ -48,7 +48,7 @@ export function useExportPreferences(scope: string, store: ExportPreferenceStore
   const props: ConversationExportSettingsProps = {
     policy: active?.snapshot?.policy ?? null,
     values: active?.snapshot?.values ?? null,
-    onChange:
+    onValueChange:
       active?.status === 'ready' && save
         ? async (changes) => {
             const { controller } = active
@@ -68,6 +68,8 @@ export function useExportPreferences(scope: string, store: ExportPreferenceStore
           }
         : undefined,
   }
+  // Also under its old name for a release, for a host that calls `props.onChange`.
+  props.onChange = props.onValueChange
   return {
     props,
     ...resolveConversationExports(props),

@@ -20,7 +20,8 @@ import type {
 const SELECT_THRESHOLD = 8
 
 function OptionsField({ field, labels }: { field: OptionsFilterField; labels: FilterPanelLabels }) {
-  const { options, value, onChange, multiple = true, selectThreshold = SELECT_THRESHOLD } = field
+  const { options, value, multiple = true, selectThreshold = SELECT_THRESHOLD } = field
+  const onChange = (next: string[]) => (field.onValueChange ?? field.onChange)?.(next)
 
   // Multiple choice stays multiple choice as the option count grows.
   // Large lists gain a scroll region; only an explicitly single choice uses a select.
@@ -31,7 +32,7 @@ function OptionsField({ field, labels }: { field: OptionsFilterField; labels: Fi
         aria-labelledby={`${field.id}-label`}
         size="sm"
         value={value[0] ?? ''}
-        onChange={(next) => onChange(next ? [String(next)] : [])}
+        onValueChange={(next) => onChange(next ? [String(next)] : [])}
         className="w-full"
         options={[
           { value: '', label: field.emptyLabel ?? labels.any },
@@ -82,8 +83,8 @@ function Field({
           placeholder={field.placeholder ?? labels.any}
           icon={<SearchIcon width={13} height={13} />}
           value={field.value}
-          onChange={(e) => field.onChange(e.target.value)}
-          onClear={() => field.onChange('')}
+          onChange={(e) => (field.onValueChange ?? field.onChange)?.(e.target.value)}
+          onClear={() => (field.onValueChange ?? field.onChange)?.('')}
           clearLabel={labels.clearField(field.label)}
           className="w-full"
         />
@@ -92,7 +93,12 @@ function Field({
       return <OptionsField field={field} labels={labels} />
     case 'boolean':
       return (
-        <Switch label={field.label} hideLabel checked={field.value} onChange={field.onChange} />
+        <Switch
+          label={field.label}
+          hideLabel
+          checked={field.value}
+          onCheckedChange={field.onValueChange ?? field.onChange}
+        />
       )
     case 'date':
       return (
@@ -103,7 +109,7 @@ function Field({
           min={field.min}
           max={field.max}
           presets={field.presets}
-          onChange={field.onChange}
+          onValueChange={field.onValueChange ?? field.onChange}
         />
       )
   }
@@ -275,7 +281,7 @@ export function FilterPanel({
                     label={field.label}
                     hideLabel
                     checked={field.value}
-                    onChange={field.onChange}
+                    onCheckedChange={field.onValueChange ?? field.onChange}
                   />
                 )}
               </div>

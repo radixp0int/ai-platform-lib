@@ -81,7 +81,7 @@ describe('Pill', () => {
 
   it('shows a leading icon and an avatar, and leaves out what is not given', () => {
     const { container, rerender } = render(
-      <Pill leadingIcon={<svg data-testid="icon" />} avatar={<i data-testid="face" />}>
+      <Pill icon={<svg data-testid="icon" />} avatar={<i data-testid="face" />}>
         Ada
       </Pill>,
     )
@@ -113,36 +113,36 @@ describe('Pill as a button', () => {
 })
 
 describe('Pill dismiss', () => {
-  it('has a dismiss button when given onClose, named after a text label', async () => {
-    const onClose = vi.fn()
-    render(<Pill onClose={onClose}>Finance</Pill>)
+  it('has a dismiss button when given onRemove, named after a text label', async () => {
+    const onRemove = vi.fn()
+    render(<Pill onRemove={onRemove}>Finance</Pill>)
     await userEvent.click(screen.getByRole('button', { name: 'Remove Finance' }))
-    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(onRemove).toHaveBeenCalledTimes(1)
   })
 
   it('names it after a number, or a run of text', () => {
-    const { rerender } = render(<Pill onClose={() => {}}>{42}</Pill>)
+    const { rerender } = render(<Pill onRemove={() => {}}>{42}</Pill>)
     expect(screen.getByRole('button', { name: 'Remove 42' })).toBeInTheDocument()
-    rerender(<Pill onClose={() => {}}>{['Team', ' ', 'Alpha']}</Pill>)
+    rerender(<Pill onRemove={() => {}}>{['Team', ' ', 'Alpha']}</Pill>)
     expect(screen.getByRole('button', { name: 'Remove Team Alpha' })).toBeInTheDocument()
   })
 
   it('falls back to “Remove pill” when its children are not text', () => {
     const { rerender } = render(
-      <Pill onClose={() => {}}>
+      <Pill onRemove={() => {}}>
         <b>Bold</b>
       </Pill>,
     )
     expect(screen.getByRole('button', { name: 'Remove pill' })).toBeInTheDocument()
-    rerender(<Pill onClose={() => {}}>{[]}</Pill>)
+    rerender(<Pill onRemove={() => {}}>{[]}</Pill>)
     expect(screen.getByRole('button', { name: 'Remove pill' })).toBeInTheDocument()
-    rerender(<Pill onClose={() => {}}>{[<b key="a">x</b>]}</Pill>)
+    rerender(<Pill onRemove={() => {}}>{[<b key="a">x</b>]}</Pill>)
     expect(screen.getByRole('button', { name: 'Remove pill' })).toBeInTheDocument()
   })
 
   it('takes its own dismiss name', () => {
     render(
-      <Pill onClose={() => {}} closeLabel="Clear team">
+      <Pill onRemove={() => {}} removeLabel="Clear team">
         Finance
       </Pill>,
     )
@@ -153,7 +153,7 @@ describe('Pill dismiss', () => {
     const outer = vi.fn()
     render(
       <div onClick={outer}>
-        <Pill onClose={() => {}}>Finance</Pill>
+        <Pill onRemove={() => {}}>Finance</Pill>
       </div>,
     )
     await userEvent.click(screen.getByRole('button'))
@@ -162,7 +162,7 @@ describe('Pill dismiss', () => {
 
   it.each(['sm', 'md', 'lg'] as const)('sizes the dismiss button at %s', (size) => {
     render(
-      <Pill onClose={() => {}} size={size}>
+      <Pill onRemove={() => {}} size={size}>
         Finance
       </Pill>,
     )

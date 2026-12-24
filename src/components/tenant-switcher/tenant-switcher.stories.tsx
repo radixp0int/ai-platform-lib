@@ -15,7 +15,7 @@ const meta = {
       </div>
     ),
   ],
-  args: { tenants: tenants.slice(0, 2), currentId: tenants[0].id, onSelect: fn() },
+  args: { tenants: tenants.slice(0, 2), activeId: tenants[0].id, onSelect: fn() },
 } satisfies Meta<typeof TenantSwitcher>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -29,7 +29,7 @@ export const PlatformAdmin: Story = {
       <TenantSwitcher
         {...args}
         tenants={tenants.slice(0, count)}
-        currentId={id}
+        activeId={id}
         onSelect={setId}
         remaining={tenants.length - count}
         pageSize={5}

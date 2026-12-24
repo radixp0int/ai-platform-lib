@@ -91,6 +91,30 @@ The parent's `index.ts` decides whether a sub-component is public. A
 sub-component gets its own stories only when it is useful on its own; otherwise
 the parent's stories show it in place.
 
+## Prop names
+
+One name for one idea, in every component. A new component takes these rather
+than inventing its own.
+
+| The idea                                 | The name                             |
+| ---------------------------------------- | ------------------------------------ |
+| A new value is chosen or typed           | `value` and `onValueChange(value)`   |
+| A switch or checkbox is turned           | `checked` and `onCheckedChange`      |
+| Something with `open` wants to change it | `open` and `onOpenChange(open)`      |
+| One item of a list is chosen             | `onSelect`                           |
+| Something is taken away                  | `onRemove` and `removeLabel`         |
+| The current item's id                    | `activeId`                           |
+| What shows when a list is empty          | `empty`                              |
+| A leading glyph                          | `icon`                               |
+| Size                                     | `size`: `xs`, `sm`, `md`, `lg`, `xl` |
+| Look or layout                           | `variant`                            |
+| Meaning, by colour                       | `tone`: `warning`, `danger`          |
+| A finished step                          | `done`                               |
+
+A panel with no `open` prop, which can only ask to be closed, takes
+`onClose`. Native elements keep their own names: `TextInput` takes `onChange(event)`,
+because it is an `input`.
+
 ## Writing a story file
 
 ```tsx
@@ -110,7 +134,7 @@ type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {} // args-driven, all controls live
 export const Outline: Story = { args: { variant: 'outline' } }
-export const Closable: Story = { args: { onClose: fn() } } // fn() logs to the Actions panel
+export const Closable: Story = { args: { onRemove: fn() } } // fn() logs to the Actions panel
 ```
 
 Conventions the existing stories follow:
@@ -189,10 +213,10 @@ import { Switch } from './switch'
 
 describe('Switch', () => {
   it('asks for the opposite value', async () => {
-    const onChange = vi.fn()
-    render(<Switch label="Web search" checked={false} onChange={onChange} />)
+    const onCheckedChange = vi.fn()
+    render(<Switch label="Web search" checked={false} onCheckedChange={onCheckedChange} />)
     await userEvent.click(screen.getByRole('switch', { name: 'Web search' }))
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(true)
+    expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true)
   })
 })
 ```

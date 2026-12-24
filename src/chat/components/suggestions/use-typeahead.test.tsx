@@ -90,13 +90,13 @@ describe('useTypeahead', () => {
     const down = key('ArrowDown')
     act(() => void result.current.onKeyDown(down))
     expect(down.preventDefault).toHaveBeenCalled()
-    expect(result.current.list?.active).toBe(0)
+    expect(result.current.list?.activeIndex).toBe(0)
     expect(result.current.inputProps['aria-activedescendant']).toBe(`${result.current.list?.id}-0`)
     act(() => void result.current.onKeyDown(key('ArrowDown')))
     act(() => void result.current.onKeyDown(key('ArrowDown')))
-    expect(result.current.list?.active).toBe(0)
+    expect(result.current.list?.activeIndex).toBe(0)
     act(() => void result.current.onKeyDown(key('ArrowUp')))
-    expect(result.current.list?.active).toBe(-1)
+    expect(result.current.list?.activeIndex).toBe(-1)
   })
 
   it('leaves ArrowUp on an empty draft to the host, until it is walking the list', () => {
@@ -112,9 +112,9 @@ describe('useTypeahead', () => {
     const { result } = setup({ value: 'w' })
     focus(result)
     act(() => void result.current.onKeyDown(key('ArrowUp')))
-    expect(result.current.list?.active).toBe(result.current.list!.items.length - 1)
+    expect(result.current.list?.activeIndex).toBe(result.current.list!.items.length - 1)
     act(() => void result.current.onKeyDown(key('ArrowUp')))
-    expect(result.current.list?.active).toBe(result.current.list!.items.length - 2)
+    expect(result.current.list?.activeIndex).toBe(result.current.list!.items.length - 2)
   })
 
   it('accepts the best match on Tab, or the highlighted row', () => {
@@ -176,8 +176,8 @@ describe('useTypeahead', () => {
     focus(result)
     act(() => void result.current.onKeyDown(key('ArrowDown')))
     act(() => result.current.reset())
-    expect(result.current.list?.active).toBe(-1)
-    act(() => result.current.list!.onPick('What changed this week?'))
+    expect(result.current.list?.activeIndex).toBe(-1)
+    act(() => result.current.list!.onSelect?.('What changed this week?'))
     expect(onAccept).toHaveBeenCalledWith('What changed this week?')
   })
 

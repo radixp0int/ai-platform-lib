@@ -12,7 +12,7 @@ export type WorkflowRunsTableProps = {
   hrefFor: (run: WorkflowRunRow) => string | undefined
   /**
    * A run's state as a 3px edge down its row's left side, the way `DataTable`'s
-   * `rowTone` draws it: `'warning'` for a run that needs someone, `'error'` for
+   * `rowTone` draws it: `'warning'` for a run that needs someone, `'danger'` for
    * a failed step. Return `undefined` and the row is drawn as before.
    */
   rowTone?: (run: WorkflowRunRow) => RowTone | undefined

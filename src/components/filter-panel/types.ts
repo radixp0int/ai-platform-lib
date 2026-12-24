@@ -16,7 +16,12 @@ type Base = {
 export type StringFilterField = Base & {
   type: 'string'
   value: string
-  onChange: (value: string) => void
+  onValueChange?: (value: string) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
+  onChange?: (value: string) => void
   placeholder?: string
 }
 
@@ -31,7 +36,12 @@ export type OptionsFilterField = Base & {
   type: 'options'
   options: FilterOption[]
   value: string[]
-  onChange: (value: string[]) => void
+  onValueChange?: (value: string[]) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
+  onChange?: (value: string[]) => void
   /**
    * Many-of (checkboxes) or one-of (a select). Defaults to many.
    *
@@ -47,13 +57,23 @@ export type OptionsFilterField = Base & {
 export type BooleanFilterField = Base & {
   type: 'boolean'
   value: boolean
-  onChange: (value: boolean) => void
+  onValueChange?: (value: boolean) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
+  onChange?: (value: boolean) => void
 }
 
 export type DateFilterField = Base & {
   type: 'date'
   value: IsoDate
-  onChange: (value: IsoDate) => void
+  onValueChange?: (value: IsoDate) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
+  onChange?: (value: IsoDate) => void
   min?: string
   max?: string
   /** Quick picks instead of typing — see `DateField`'s `presets`. */
@@ -63,7 +83,12 @@ export type DateFilterField = Base & {
 export type DateRangeFilterField = Base & {
   type: 'dateRange'
   value: DateRange
-  onChange: (value: DateRange) => void
+  onValueChange?: (value: DateRange) => void
+  /**
+   * The old name of `onValueChange`.
+   * @deprecated Renamed to `onValueChange`. Goes after one release.
+   */
+  onChange?: (value: DateRange) => void
   min?: string
   max?: string
   /**

@@ -81,7 +81,7 @@ export const NeedsAttention: Story = {
       ...spec.runs,
     ],
     rowTone: (run) =>
-      run.id === 'bluefin' ? 'error' : run.state === 'waiting' ? 'warning' : undefined,
+      run.id === 'bluefin' ? 'danger' : run.state === 'waiting' ? 'warning' : undefined,
   },
 }
 

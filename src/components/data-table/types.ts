@@ -265,7 +265,7 @@ export type DataTableProps<T> = {
 
   /**
    * A row's state, drawn as a 3px edge down the row's full height on the left:
-   * `'error'` for a failed step, `'warning'` for a row that needs someone,
+   * `'danger'` for a failed step, `'warning'` for a row that needs someone,
    * `'info'` or `'success'`. The same tone names `Alert` takes. Return
    * `undefined` for a row with nothing to say, and it renders as it always has.
    *

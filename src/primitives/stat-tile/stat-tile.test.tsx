@@ -12,9 +12,7 @@ describe('StatTile', () => {
   })
 
   it('puts the label above the value as a card, with the unit after the value', () => {
-    const { container } = render(
-      <StatTile size="large" label="Groundedness" value="92.4" unit="%" />,
-    )
+    const { container } = render(<StatTile size="lg" label="Groundedness" value="92.4" unit="%" />)
     expect(container.textContent).toBe('Groundedness92.4%')
   })
 

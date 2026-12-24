@@ -5,7 +5,7 @@ import { ConversationMapStylePicker } from './conversation-map-style-picker'
 
 describe('ConversationMapStylePicker', () => {
   it('is a radio group of two, the chosen one checked and each described', () => {
-    render(<ConversationMapStylePicker value="corner" onChange={vi.fn()} />)
+    render(<ConversationMapStylePicker value="corner" onValueChange={vi.fn()} />)
     expect(screen.getByRole('radiogroup', { name: 'Map style' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Hover corner' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Outline' })).not.toBeChecked()
@@ -16,7 +16,7 @@ describe('ConversationMapStylePicker', () => {
 
   it('reports the style picked', async () => {
     const onChange = vi.fn()
-    render(<ConversationMapStylePicker value="corner" onChange={onChange} />)
+    render(<ConversationMapStylePicker value="corner" onValueChange={onChange} />)
     await userEvent.click(screen.getByRole('radio', { name: 'Outline' }))
     expect(onChange).toHaveBeenCalledWith('outline')
   })
@@ -25,7 +25,7 @@ describe('ConversationMapStylePicker', () => {
     render(
       <ConversationMapStylePicker
         value="outline"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         title="Minimap"
         description="Where it goes."
       />,
@@ -38,7 +38,7 @@ describe('ConversationMapStylePicker', () => {
     render(
       <ConversationMapStylePicker
         value="outline"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         labels={{
           outline: { label: 'Sidebar list', hint: 'Questions at the side.' },
           corner: { label: 'Pop-over' },

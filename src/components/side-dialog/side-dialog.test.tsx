@@ -25,7 +25,7 @@ const dialog = (container: HTMLElement) => container.querySelector('dialog')!
 describe('SideDialog', () => {
   it('is a dialog named by its title, with its content', () => {
     const { container } = render(
-      <SideDialog open onClose={vi.fn()} title="Filters">
+      <SideDialog open onOpenChange={vi.fn()} title="Filters">
         <p>The filters</p>
       </SideDialog>,
     )
@@ -36,7 +36,7 @@ describe('SideDialog', () => {
 
   it('shows a description and a footer only when it has them', () => {
     const { rerender, container } = render(
-      <SideDialog open onClose={vi.fn()} title="Filters">
+      <SideDialog open onOpenChange={vi.fn()} title="Filters">
         x
       </SideDialog>,
     )
@@ -45,7 +45,7 @@ describe('SideDialog', () => {
     rerender(
       <SideDialog
         open
-        onClose={vi.fn()}
+        onOpenChange={vi.fn()}
         title="Filters"
         description="Narrow the list"
         footer={<button type="button">Done</button>}
@@ -59,13 +59,13 @@ describe('SideDialog', () => {
 
   it('names its close button for the title, or as it is told', () => {
     const { rerender } = render(
-      <SideDialog open onClose={vi.fn()} title="Filters">
+      <SideDialog open onOpenChange={vi.fn()} title="Filters">
         x
       </SideDialog>,
     )
     expect(screen.getByRole('button', { name: 'Close filters', hidden: true })).toBeInTheDocument()
     rerender(
-      <SideDialog open onClose={vi.fn()} title="Filters" closeLabel="Dismiss">
+      <SideDialog open onOpenChange={vi.fn()} title="Filters" closeLabel="Dismiss">
         x
       </SideDialog>,
     )
@@ -74,7 +74,7 @@ describe('SideDialog', () => {
 
   it('sizes its panel, in a length or in pixels, and takes a class', () => {
     const { container, rerender } = render(
-      <SideDialog open onClose={vi.fn()} title="T" className="extra">
+      <SideDialog open onOpenChange={vi.fn()} title="T" className="extra">
         x
       </SideDialog>,
     )
@@ -82,7 +82,7 @@ describe('SideDialog', () => {
     expect(panel().style.width).toBe('26rem')
     expect(panel()).toHaveClass('extra')
     rerender(
-      <SideDialog open onClose={vi.fn()} title="T" width={480}>
+      <SideDialog open onOpenChange={vi.fn()} title="T" width={480}>
         x
       </SideDialog>,
     )
@@ -91,27 +91,27 @@ describe('SideDialog', () => {
 
   it('opens and closes the native dialog as `open` changes, and only when it has to', () => {
     const { rerender } = render(
-      <SideDialog open={false} onClose={vi.fn()} title="T">
+      <SideDialog open={false} onOpenChange={vi.fn()} title="T">
         x
       </SideDialog>,
     )
     // Already shut: nothing to close.
     expect(close).not.toHaveBeenCalled()
     rerender(
-      <SideDialog open onClose={vi.fn()} title="T">
+      <SideDialog open onOpenChange={vi.fn()} title="T">
         x
       </SideDialog>,
     )
     expect(showModal).toHaveBeenCalledTimes(1)
     rerender(
-      <SideDialog open onClose={vi.fn()} title="T" description="d">
+      <SideDialog open onOpenChange={vi.fn()} title="T" description="d">
         x
       </SideDialog>,
     )
     // Already open: not opened again.
     expect(showModal).toHaveBeenCalledTimes(1)
     rerender(
-      <SideDialog open={false} onClose={vi.fn()} title="T">
+      <SideDialog open={false} onOpenChange={vi.fn()} title="T">
         x
       </SideDialog>,
     )
@@ -121,7 +121,7 @@ describe('SideDialog', () => {
   it('asks to close from its button, its backdrop and the native close, but not from its content', async () => {
     const onClose = vi.fn()
     const { container } = render(
-      <SideDialog open onClose={onClose} title="Filters">
+      <SideDialog open onOpenChange={onClose} title="Filters">
         <p>inside</p>
       </SideDialog>,
     )

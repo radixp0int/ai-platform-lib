@@ -316,14 +316,14 @@ test.describe('DataTable', () => {
       await story.open('components-datatable--row-tones')
       const rows = page.getByRole('table', { name: 'Row tones' }).locator('tbody tr')
       await expect(rows).toHaveCount(5)
-      for (const tone of ['error', 'warning', 'info', 'success']) {
+      for (const tone of ['danger', 'warning', 'info', 'success']) {
         const edge = await page.locator(`tr[data-tone="${tone}"]`).evaluate(edgeOf)
         expect(edge, `${tone} has an edge`).not.toBeNull()
       }
       const plain = rows.filter({ hasText: 'no tone' })
       await expect(plain).not.toHaveAttribute('data-tone')
       expect(await plain.evaluate(edgeOf)).toBeNull()
-      // Warning is the caution amber, error the danger red: four different colours.
+      // Warning is the caution amber, danger the red: four different colours.
       expect(await page.locator('tr[data-tone="warning"]').evaluate(edgeOf)).toBe('rgb(161, 98, 7)')
       const colours = await page
         .locator('tr[data-tone]')
@@ -337,7 +337,7 @@ test.describe('DataTable', () => {
       await story.open('components-datatable--row-tones')
       const table = page.getByRole('table', { name: 'Row tones' })
       const firstCell = (sel: string) => table.locator(sel).locator('td').first().boundingBox()
-      const toned = (await firstCell('tr[data-tone="error"]'))!
+      const toned = (await firstCell('tr[data-tone="danger"]'))!
       const plain = (await firstCell('tbody tr:not([data-tone])'))!
       expect(toned.x).toBe(plain.x)
       expect(toned.width).toBe(plain.width)
@@ -348,7 +348,7 @@ test.describe('DataTable', () => {
       page,
     }) => {
       await story.open('components-datatable--row-tones')
-      const row = page.locator('tr[data-tone="error"]')
+      const row = page.locator('tr[data-tone="danger"]')
       expect(await row.evaluate(edgeOf)).not.toBeNull()
       const cells = await row
         .locator('td')
@@ -364,7 +364,7 @@ test.describe('DataTable', () => {
       const selected = page.locator('tr[data-selected="true"]')
       await expect(selected).toHaveAttribute('data-tone', 'warning')
       expect(await selected.evaluate(edgeOf)).toBe('rgb(161, 98, 7)')
-      const failed = page.locator('tr[data-tone="error"]')
+      const failed = page.locator('tr[data-tone="danger"]')
       const before = await failed.evaluate(edgeOf)
       await failed.hover()
       expect(await failed.evaluate(edgeOf)).toBe(before)
@@ -379,7 +379,7 @@ test.describe('DataTable', () => {
       page,
     }) => {
       await story.open('components-datatable--runs-list')
-      await expect(page.locator('tr[data-tone="error"]')).toHaveCount(1)
+      await expect(page.locator('tr[data-tone="danger"]')).toHaveCount(1)
       await expect(page.locator('tr[data-tone="warning"]')).toHaveCount(3)
       const table = page.getByRole('table', { name: 'Runs' })
       await expect(table.locator('tbody tr:not([data-tone])')).toHaveCount(3)
@@ -390,7 +390,7 @@ test.describe('DataTable', () => {
       const warning = await page.locator('tr[data-tone="warning"]').first().evaluate(edgeOf)
       expect(warning).not.toBeNull()
       expect(warning).not.toBe('rgb(161, 98, 7)')
-      expect(await page.locator('tr[data-tone="error"]').evaluate(edgeOf)).not.toBeNull()
+      expect(await page.locator('tr[data-tone="danger"]').evaluate(edgeOf)).not.toBeNull()
     })
   })
 })

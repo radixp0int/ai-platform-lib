@@ -352,7 +352,7 @@ export function WorkflowRunPage({
     }
     if (step.status === 'failed' && !isDeclined(step)) {
       return (
-        <Alert variant="bar" tone="error" title={`${step.title} failed`}>
+        <Alert variant="bar" tone="danger" title={`${step.title} failed`}>
           <span className="block">{step.failure}</span>
           <span className="mt-2.5 flex flex-wrap items-center gap-2">
             <Button
@@ -644,7 +644,7 @@ export function WorkflowRunPage({
                 {
                   count: failed.length,
                   label: failed.length === 1 ? 'Error' : 'Errors',
-                  tone: 'error',
+                  tone: 'danger',
                 },
               ],
               aside: [
@@ -687,7 +687,7 @@ export function WorkflowRunPage({
                     },
                     {
                       title: 'Errors',
-                      tone: 'error',
+                      tone: 'danger',
                       items: failed.map((s) => ({
                         id: s.id,
                         title: `${s.title} failed`,
@@ -746,7 +746,7 @@ export function WorkflowRunPage({
             setSelectedId(id)
             setInspect(true)
           }}
-          onClose={() => setLogOpen(false)}
+          onOpenChange={setLogOpen}
         />
       </div>
     )
@@ -782,7 +782,7 @@ export function WorkflowRunPage({
               <Popover
                 anchor={menuAnchor}
                 open={menuOpen}
-                onClose={() => setMenuOpen(false)}
+                onOpenChange={setMenuOpen}
                 label={`Actions for run ${trace.id}`}
                 width={232}
                 align="end"

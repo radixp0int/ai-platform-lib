@@ -33,13 +33,13 @@ function TextField({
   label,
   value,
   error,
-  onChange,
+  onValueChange,
 }: {
   id: string
   label: string
   value: string
   error?: string
-  onChange: (value: string) => void
+  onValueChange: (value: string) => void
 }) {
   return (
     <Field data-invalid={Boolean(error)}>
@@ -47,7 +47,7 @@ function TextField({
       <TextInput
         id={id}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onValueChange(event.target.value)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
       />
@@ -76,14 +76,14 @@ const steps: WizardStep<Draft>[] = [
           label="Name"
           value={data.name}
           error={errors.name}
-          onChange={(name) => setData({ ...data, name })}
+          onValueChange={(name) => setData({ ...data, name })}
         />
         <TextField
           id="owner"
           label="Owner"
           value={data.owner}
           error={errors.owner}
-          onChange={(owner) => setData({ ...data, owner })}
+          onValueChange={(owner) => setData({ ...data, owner })}
         />
       </WizardFields>
     ),

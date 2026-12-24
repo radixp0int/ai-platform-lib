@@ -65,7 +65,7 @@ const attention = (
       },
       {
         title: 'Errors',
-        tone: 'error',
+        tone: 'danger',
         items: [
           {
             id: 'portal-notify',
@@ -108,7 +108,7 @@ const meta = {
     attention: {
       counts: [
         { count: 1, label: 'Needs approval', tone: 'needs' },
-        { count: 1, label: 'Error', tone: 'error' },
+        { count: 1, label: 'Error', tone: 'danger' },
       ],
       aside: '1 approval · 1 error',
       content: attention,

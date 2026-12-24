@@ -28,7 +28,7 @@ const meta = {
     defaultLanguage: 'json',
     defaultValue: codeSamples.json.text,
     className: 'h-[24rem]',
-    onChange: fn(),
+    onValueChange: fn(),
     onDiagnosticChange: fn(),
   },
   argTypes: {
@@ -66,7 +66,7 @@ export const Languages: Story = {
         label="Code"
         language={lang}
         value={doc}
-        onChange={setDoc}
+        onValueChange={setDoc}
         className="h-[26rem]"
         title={
           <>
@@ -82,7 +82,7 @@ export const Languages: Story = {
               aria-label="Language"
               size="sm"
               value={lang}
-              onChange={(next) => setLang(next as CodeLanguage)}
+              onValueChange={(next) => setLang(next as CodeLanguage)}
               options={LANGUAGES}
             />
             {(lang === 'json' || lang === 'csv' || lang === 'html') && (
@@ -176,7 +176,7 @@ export const WizardGate: Story = {
               label="Wizard configuration"
               language="json"
               value={code}
-              onChange={(next) => {
+              onValueChange={(next) => {
                 setCode(next)
                 setError(null)
               }}

@@ -105,7 +105,7 @@ export const Toggles: Story = {
       <FeatureToggles
         catalogue={CATALOGUE}
         flags={flags}
-        onChange={(id, on) => setFlags((f) => ({ ...f, [id]: on }))}
+        onFlagChange={(id, on) => setFlags((f) => ({ ...f, [id]: on }))}
         intro="Choose what the assistant shows around each answer."
       />
     )
@@ -120,7 +120,7 @@ export const TogglesWithSpine: Story = {
       <FeatureToggles
         catalogue={CATALOGUE}
         flags={flags}
-        onChange={(id, on) => setFlags((f) => ({ ...f, [id]: on }))}
+        onFlagChange={(id, on) => setFlags((f) => ({ ...f, [id]: on }))}
         spine
       />
     )
@@ -131,14 +131,14 @@ export const TogglesWithSpine: Story = {
 export const Palette: Story = {
   render: function PaletteStory() {
     const [value, setValue] = useState('navy')
-    return <PalettePicker options={SHIPPED_PALETTES} value={value} onChange={setValue} />
+    return <PalettePicker options={SHIPPED_PALETTES} value={value} onValueChange={setValue} />
   },
 }
 
 export const Highlight: Story = {
   render: function HighlightStory() {
     const [value, setValue] = useState('orange')
-    return <HighlightPicker options={SHIPPED_HIGHLIGHTS} value={value} onChange={setValue} />
+    return <HighlightPicker options={SHIPPED_HIGHLIGHTS} value={value} onValueChange={setValue} />
   },
 }
 
@@ -146,7 +146,7 @@ export const ThemeModeStory: Story = {
   name: 'Theme mode',
   render: function ThemeModeRender() {
     const [value, setValue] = useState<ThemeMode>('system')
-    return <ThemeModePicker value={value} onChange={setValue} />
+    return <ThemeModePicker value={value} onValueChange={setValue} />
   },
 }
 
@@ -155,7 +155,7 @@ export const ContentWidthStory: Story = {
   name: 'Content width',
   render: function ContentWidthRender() {
     const [value, setValue] = useState<ContentWidth>('standard')
-    return <ContentWidthPicker value={value} onChange={setValue} />
+    return <ContentWidthPicker value={value} onValueChange={setValue} />
   },
 }
 
@@ -167,7 +167,7 @@ export const QueueStyleStory: Story = {
   name: 'Queue style',
   render: function QueueStyleRender() {
     const [value, setValue] = useState<QueueStyle>('simple')
-    return <QueueStylePicker value={value} onChange={setValue} />
+    return <QueueStylePicker value={value} onValueChange={setValue} />
   },
 }
 
@@ -180,7 +180,7 @@ export const MapStyleStory: Story = {
   name: 'Map style',
   render: function MapStyleRender() {
     const [value, setValue] = useState<ConversationMapStyle>('corner')
-    return <ConversationMapStylePicker value={value} onChange={setValue} />
+    return <ConversationMapStylePicker value={value} onValueChange={setValue} />
   },
 }
 
@@ -189,7 +189,7 @@ export const ContentWidthButton: Story = {
   name: 'Content width button',
   render: function ContentWidthButtonRender() {
     const [value, setValue] = useState<ContentWidth>('standard')
-    return <ContentWidthToggle value={value} onChange={setValue} />
+    return <ContentWidthToggle value={value} onValueChange={setValue} />
   },
 }
 
@@ -214,7 +214,7 @@ export const Preview: Story = {
         <FeatureToggles
           catalogue={CATALOGUE}
           flags={flags}
-          onChange={(id, on) => setFlags((f) => ({ ...f, [id]: on }))}
+          onFlagChange={(id, on) => setFlags((f) => ({ ...f, [id]: on }))}
         />
         <AnswerPreview
           className="self-start"
@@ -239,7 +239,7 @@ export const Reworded: Story = {
       <div className="flex flex-col gap-5">
         <ConversationMapStylePicker
           value={style}
-          onChange={setStyle}
+          onValueChange={setStyle}
           title="Minimap"
           labels={{
             outline: { label: 'Side list', hint: 'Every question, down the right.' },
@@ -292,7 +292,11 @@ export const Dialog: Story = {
               description: 'How the chat looks.',
               reset: { label: 'Reset appearance', onReset: () => setPalette('navy') },
               content: (
-                <PalettePicker options={SHIPPED_PALETTES} value={palette} onChange={setPalette} />
+                <PalettePicker
+                  options={SHIPPED_PALETTES}
+                  value={palette}
+                  onValueChange={setPalette}
+                />
               ),
             },
             {
@@ -305,7 +309,7 @@ export const Dialog: Story = {
                 <FeatureToggles
                   catalogue={CATALOGUE}
                   flags={flags}
-                  onChange={(id, on) => setFlags((f) => ({ ...f, [id]: on }))}
+                  onFlagChange={(id, on) => setFlags((f) => ({ ...f, [id]: on }))}
                 />
               ),
             },

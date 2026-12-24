@@ -116,7 +116,7 @@ export function AddTenantPage({
             label="Region"
             options={REGIONS.map((region) => ({ value: region, label: region }))}
             value={data.region}
-            onChange={(region) => setData({ ...data, region: region as Region })}
+            onValueChange={(region) => setData({ ...data, region: region as Region })}
           />
         </WizardFields>
       ),

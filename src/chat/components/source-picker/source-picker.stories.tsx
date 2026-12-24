@@ -38,12 +38,12 @@ const SOURCES: PickerSource[] = [
 function Picker({
   initial = emptySourceScope(),
   ...props
-}: Omit<SourcePickerProps, 'value' | 'onChange'> & { initial?: SourceScope }) {
+}: Omit<SourcePickerProps, 'value' | 'onValueChange' | 'onChange'> & { initial?: SourceScope }) {
   const [scope, setScope] = useState(initial)
   const count = props.sources
     .filter((s) => scope.picked.length === 0 || scope.picked.some((p) => p.id === s.id))
     .reduce((total, s) => total + (s.count ?? 0), 0)
-  return <SourcePicker count={count} {...props} value={scope} onChange={setScope} />
+  return <SourcePicker count={count} {...props} value={scope} onValueChange={setScope} />
 }
 
 const meta = {
@@ -52,11 +52,11 @@ const meta = {
   tags: ['autodocs'],
   args: {
     value: emptySourceScope(),
-    onChange: fn(),
+    onValueChange: fn(),
     sources: SOURCES,
     unit: 'documents',
   },
-  render: ({ value, onChange: _, ...args }) => <Picker initial={value} {...args} />,
+  render: ({ value, onValueChange: _, ...args }) => <Picker initial={value} {...args} />,
   decorators: [(Story) => <div className="flex h-[34rem] items-start">{Story()}</div>],
   parameters: {
     docs: {
@@ -93,7 +93,7 @@ export const OtherFiltersOn: Story = {
 
 /** `onAllFilters` adds the button. The app decides what it opens. */
 export const WithAllFilters: Story = {
-  render: ({ value, onChange: _, ...args }) => {
+  render: ({ value, onValueChange: _, ...args }) => {
     function Page() {
       const [opened, setOpened] = useState(false)
       return (
@@ -142,7 +142,9 @@ const LATELY: PickerSource[] = [
 function LongPicker({
   initial = emptySourceScope(),
   ...props
-}: Omit<SourcePickerProps, 'value' | 'onChange' | 'sources'> & { initial?: SourceScope }) {
+}: Omit<SourcePickerProps, 'value' | 'onValueChange' | 'onChange' | 'sources'> & {
+  initial?: SourceScope
+}) {
   const [scope, setScope] = useState(initial)
   const [query, setQuery] = useState('')
   const found = query ? searchFolders(query) : null
@@ -150,7 +152,7 @@ function LongPicker({
     <SourcePicker
       {...props}
       value={scope}
-      onChange={setScope}
+      onValueChange={setScope}
       sources={found ? found.sources : LATELY}
       onSearch={setQuery}
       matchCount={found?.matchCount}
@@ -161,7 +163,7 @@ function LongPicker({
 
 /** `onSearch`: the app answers, and "Use as a filter" covers every match at once. */
 export const LongList: Story = {
-  render: ({ value, onChange: _, sources: __, ...args }) => (
+  render: ({ value, onValueChange: _, sources: __, ...args }) => (
     <LongPicker initial={value} {...args} onAllFilters={() => undefined} />
   ),
 }
@@ -171,7 +173,7 @@ export const InComposer: Story = {
   decorators: [
     (Story) => <div className="flex h-[40rem] w-full max-w-3xl items-end">{Story()}</div>,
   ],
-  render: ({ value, onChange: _, ...args }) => (
+  render: ({ value, onValueChange: _, ...args }) => (
     <Composer docked onSubmit={() => undefined} tools={<Picker initial={value} {...args} />} />
   ),
 }

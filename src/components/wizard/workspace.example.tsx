@@ -121,7 +121,7 @@ export function workspaceSteps(): WizardStep<WorkspaceDraft>[] {
                 <ConnectorCard
                   key={connector.id}
                   connector={connector}
-                  onChange={(next) =>
+                  onValueChange={(next) =>
                     setData({
                       ...data,
                       connectors: data.connectors.map((item) =>

@@ -71,7 +71,7 @@ function InputFor(props: InputProps) {
           id={id}
           label={inputLabel(spec.name)}
           value={value || null}
-          onChange={(next) => onChange(next ?? '')}
+          onValueChange={(next) => onChange(next ?? '')}
         />
       )
     case 'list':
@@ -92,7 +92,7 @@ function InputFor(props: InputProps) {
           {...common}
           value={value || null}
           placeholder={spec.type === 'person' ? 'Choose a person' : 'Choose one'}
-          onChange={(next) => onChange(String(next))}
+          onValueChange={(next) => onChange(String(next))}
           options={[
             // An optional choice has to be un-choosable, or picking one is final.
             ...(spec.required ? [] : [{ value: '', label: 'None' }]),
@@ -107,7 +107,7 @@ function InputFor(props: InputProps) {
           label={inputLabel(spec.name)}
           hideLabel
           checked={value === 'true'}
-          onChange={(on) => onChange(on ? 'true' : '')}
+          onCheckedChange={(on) => onChange(on ? 'true' : '')}
         />
       )
     default:

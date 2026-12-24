@@ -678,7 +678,7 @@ const RUNS: Run[] = [
     result: 'Failed at Match to PO',
     started: 'Today 10:14',
     took: '4m',
-    tone: 'error',
+    tone: 'danger',
   },
   {
     id: 'run-harbor',

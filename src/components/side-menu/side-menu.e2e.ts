@@ -145,7 +145,7 @@ test.describe('SideMenu', () => {
     await expect(panel.getByRole('link', { name: /Ingestion/ })).toContainText(
       '13 of 14 sources syncing',
     )
-    for (const status of ['warning', 'error', 'info', 'success', 'idle']) {
+    for (const status of ['warning', 'danger', 'info', 'success', 'idle']) {
       await expect(panel.locator(`[data-status="${status}"]`)).toHaveCount(1)
     }
     const sub = panel.getByRole('group', { name: 'Tenant Admin' })
@@ -190,7 +190,7 @@ test.describe('SideMenu', () => {
       panel
         .locator(`[data-status="${status}"]`)
         .evaluate((dot) => getComputedStyle(dot).backgroundColor)
-    const colours = await Promise.all(['warning', 'error', 'info', 'success'].map(colour))
+    const colours = await Promise.all(['warning', 'danger', 'info', 'success'].map(colour))
     expect(new Set(colours).size).toBe(4)
   })
 

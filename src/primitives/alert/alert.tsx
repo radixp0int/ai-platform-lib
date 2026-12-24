@@ -4,6 +4,14 @@ import { useUiSize } from '../../lib/uiSize'
 import { toneGlyph, toneRole } from './tone'
 import type { AlertProps, AlertTone } from './types'
 
+const DANGER = {
+  tile: 'bg-danger/10 text-danger-fg ring-danger/25',
+  accent: '[--alert-accent:var(--danger-fg)]',
+  dot: 'bg-danger-solid',
+  solid: 'bg-danger-solid text-panel-solid hover:bg-danger-solid-hover',
+  link: 'text-danger-fg',
+}
+
 // Each tone: the icon tile (panel), the accent colour the bar's edge and
 // glyph take, the list bullets, the solid action and the text link. The
 // surface itself stays neutral whatever the tone.
@@ -32,13 +40,8 @@ const tones: Record<
     solid: 'bg-warning text-panel-solid hover:brightness-110',
     link: 'text-warning',
   },
-  error: {
-    tile: 'bg-danger/10 text-danger-fg ring-danger/25',
-    accent: '[--alert-accent:var(--danger-fg)]',
-    dot: 'bg-danger-solid',
-    solid: 'bg-danger-solid text-panel-solid hover:bg-danger-solid-hover',
-    link: 'text-danger-fg',
-  },
+  danger: DANGER,
+  error: DANGER,
 }
 
 /**

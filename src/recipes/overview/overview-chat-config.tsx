@@ -303,13 +303,13 @@ function ConfigurationForm({
           label="Model"
           value={draft.model}
           options={MODELS.map((model) => ({ value: model, label: model }))}
-          onChange={(model) => setDraft({ ...draft, model: String(model) })}
+          onValueChange={(model) => setDraft({ ...draft, model: String(model) })}
         />
         <Select
           label="Knowledge source"
           value={draft.source}
           options={KNOWLEDGE_SOURCES.map((source) => ({ value: source, label: source }))}
-          onChange={(source) => setDraft({ ...draft, source: String(source) })}
+          onValueChange={(source) => setDraft({ ...draft, source: String(source) })}
         />
       </div>
       <div className="grid grid-cols-3 gap-4 max-sm:grid-cols-1">

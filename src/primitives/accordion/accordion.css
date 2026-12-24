@@ -217,6 +217,7 @@
       box-shadow 0.25s,
       color 0.25s;
   }
+  [data-status='done'] > .ui-accordion__marker,
   [data-status='complete'] > .ui-accordion__marker {
     border-color: var(--success-line);
     background: var(--success-surface);
@@ -252,6 +253,7 @@
     border-style: dashed;
   }
   /* With the rail on, step markers become its nodes: filled, not tinted. */
+  .ui-accordion[data-rail] [data-status='done'] > .ui-accordion__marker,
   .ui-accordion[data-rail] [data-status='complete'] > .ui-accordion__marker {
     border-color: var(--brand-fg);
     background: var(--brand-fg);

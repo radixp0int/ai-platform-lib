@@ -75,7 +75,7 @@ describe('PillList', () => {
   it('takes a tone for the list, and another for one pill, plus an icon', () => {
     render(
       <PillList
-        items={[item('a', { tone: 'danger', leadingIcon: <svg data-testid="icon" /> }), item('b')]}
+        items={[item('a', { tone: 'danger', icon: <svg data-testid="icon" /> }), item('b')]}
         tone="success"
         size="md"
         className="mine"

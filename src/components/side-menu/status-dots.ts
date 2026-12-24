@@ -7,6 +7,7 @@ import type { MenuStatus } from './types'
  */
 export const MENU_STATUS_DOT: Record<MenuStatus, string> = {
   warning: 'bg-notify',
+  danger: 'bg-danger-fg',
   error: 'bg-danger-fg',
   info: 'bg-brand-fg',
   success: 'bg-success',

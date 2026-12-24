@@ -101,7 +101,7 @@ export function PinnedPages({
       <Popover
         anchor={trigger}
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         label={labels.title}
         width={popoverWidth}
       >

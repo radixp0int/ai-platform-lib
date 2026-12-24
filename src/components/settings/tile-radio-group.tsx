@@ -19,13 +19,13 @@ export function TileRadioGroup({
   label,
   options,
   value,
-  onChange,
+  onValueChange,
   className = '',
 }: {
   label: string
   options: TileOption[]
   value: string
-  onChange: (id: string) => void
+  onValueChange: (id: string) => void
   /** The grid's columns. */
   className?: string
 }) {
@@ -45,7 +45,7 @@ export function TileRadioGroup({
             aria-checked={on}
             aria-labelledby={labelId}
             aria-describedby={option.hint ? hintId : undefined}
-            onClick={() => onChange(option.id)}
+            onClick={() => onValueChange(option.id)}
             className={`flex min-w-0 flex-col gap-2 rounded-surface p-2 text-left transition ${
               on ? 'ring-2 ring-accent' : 'ring-1 ring-line hover:ring-ink-soft/50'
             }`}

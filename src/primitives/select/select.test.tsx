@@ -283,7 +283,7 @@ describe('Select label and actions', () => {
   })
 
   it('says so when there is nothing to choose', async () => {
-    render(<Select aria-label="Fruit" options={[]} emptyLabel="No fruit" />)
+    render(<Select aria-label="Fruit" options={[]} empty="No fruit" />)
     await open()
     expect(screen.getByText('No fruit')).toBeInTheDocument()
   })
@@ -320,7 +320,7 @@ describe('Select choosing', () => {
     render(
       <Select
         aria-label="Size"
-        onChange={onChange}
+        onValueChange={onChange}
         options={[
           { value: 25, label: 'Twenty-five' },
           { value: 'big', label: 'Big' },
@@ -336,7 +336,9 @@ describe('Select choosing', () => {
 
   it('does not report the value it already has', async () => {
     const onChange = vi.fn()
-    render(<Select aria-label="Fruit" options={FRUIT} defaultValue="apple" onChange={onChange} />)
+    render(
+      <Select aria-label="Fruit" options={FRUIT} defaultValue="apple" onValueChange={onChange} />,
+    )
     await open()
     await userEvent.click(option('Apple'))
     expect(onChange).not.toHaveBeenCalled()
@@ -344,7 +346,7 @@ describe('Select choosing', () => {
 
   it('leaves what it shows to its owner when controlled', async () => {
     const onChange = vi.fn()
-    render(<Select aria-label="Fruit" options={FRUIT} value="apple" onChange={onChange} />)
+    render(<Select aria-label="Fruit" options={FRUIT} value="apple" onValueChange={onChange} />)
     await open()
     await userEvent.click(option('Cherry'))
     expect(onChange).toHaveBeenCalledWith('cherry')
@@ -360,7 +362,7 @@ describe('Select choosing', () => {
 
   it('cannot choose a disabled option', async () => {
     const onChange = vi.fn()
-    render(<Select aria-label="Fruit" options={FRUIT} onChange={onChange} />)
+    render(<Select aria-label="Fruit" options={FRUIT} onValueChange={onChange} />)
     await open()
     await userEvent.click(option('Blueberry'))
     expect(onChange).not.toHaveBeenCalled()
@@ -482,7 +484,7 @@ describe('Select keys while open', () => {
 
   it('chooses the highlighted option with Enter or Space', async () => {
     const onChange = vi.fn()
-    await opened({ onChange })
+    await opened({ onValueChange: onChange })
     await userEvent.keyboard('{ArrowDown}{Enter}')
     expect(onChange).toHaveBeenLastCalledWith('banana')
     await userEvent.keyboard('{Enter}')
@@ -492,7 +494,7 @@ describe('Select keys while open', () => {
 
   it('chooses with Alt+ArrowUp, and just closes when nothing is highlighted', async () => {
     const onChange = vi.fn()
-    await opened({ onChange })
+    await opened({ onValueChange: onChange })
     await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}')
     expect(onChange).toHaveBeenCalledWith('apple')
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()

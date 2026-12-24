@@ -212,7 +212,7 @@ export function Footer({
       <footer
         data-footer=""
         data-tone={tone}
-        data-density={compact ? 'compact' : 'full'}
+        data-density={compact ? 'compact' : 'comfortable'}
         data-align={align}
         className={`isolate shrink-0 ${t.root} ${
           tone === 'brand' ? (flat ? navyFill : glassBand) : ''

@@ -7,7 +7,12 @@ export type RunDockPanel = 'run' | 'attention'
 export type RunDockSegment = 'done' | 'current' | 'failed' | 'upcoming'
 
 /** A number on the attention button: "1 Needs approval", "1 Error". */
-export type RunDockCount = { count: number; label: string; tone: 'needs' | 'error' }
+export type RunDockCount = {
+  count: number
+  label: string
+  /** `error` is the old word for `danger` and goes after one release. */
+  tone: 'needs' | 'danger' | 'error'
+}
 
 export type RunDockProps = {
   /** How far the run has got, and the sheet that says more. */
@@ -68,5 +73,5 @@ export type RunDockItem = {
 export type RunDockAttentionProps = {
   className?: string
   /** A headed list for each kind of thing. A group with no items draws nothing. */
-  groups: { title: string; tone: 'needs' | 'error'; items: RunDockItem[] }[]
+  groups: { title: string; tone: 'needs' | 'danger' | 'error'; items: RunDockItem[] }[]
 }
