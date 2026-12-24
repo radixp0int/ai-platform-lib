@@ -8,6 +8,7 @@ import { useCallback, useEffect, useReducer } from 'react'
 import { initialRunState, runReducer } from './runReducer'
 import type { ControlAction, Decision, RunSource } from './types'
 
+/** The state and controls of one run from a `RunSource`; keep the source stable across renders. */
 export function useRun(source: RunSource) {
   const [state, dispatch] = useReducer(runReducer, undefined, initialRunState)
 

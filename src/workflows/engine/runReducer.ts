@@ -15,6 +15,7 @@ import type { RunAction, RunState, StepChange } from './types'
 /** Rows past this are dropped from the head; the log says how many. */
 export const LOG_CAP = 500
 
+/** The run state before anything has arrived. */
 export function initialRunState(): RunState {
   return {
     graph: null,
@@ -96,6 +97,7 @@ function withIO(graph: RunState['graph'], stepId: string, change: StepChange): R
   return { ...graph, io: { ...graph.io, [stepId]: change.io } }
 }
 
+/** Applies one run event to the run state. */
 export function runReducer(state: RunState, event: RunAction): RunState {
   switch (event.type) {
     // Local, not from the source: a decision has been sent and the buttons are

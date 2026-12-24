@@ -3,7 +3,13 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pkg from '../package.json' with { type: 'json' }
 
-for await (const file of glob(['src/**/*.css', 'brand/*.css', 'brand/head.html', 'README.md'])) {
+for await (const file of glob([
+  'src/**/*.css',
+  'brand/*.css',
+  'brand/head.html',
+  'README.md',
+  'llms.txt',
+])) {
   const destination = `dist/${file}`
   await mkdir(dirname(destination), { recursive: true })
   await copyFile(file, destination)

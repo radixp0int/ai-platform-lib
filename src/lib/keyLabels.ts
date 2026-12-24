@@ -15,6 +15,7 @@
 const isApplePlatform =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
+/** Key names for shortcut hints, as this platform writes them: ⌘ and ↵ on Apple hardware, words elsewhere. */
 export const keyLabels = {
   /** Prefix for a Cmd/Ctrl combo: `${mod}${enter}` → "⌘↵" or "Ctrl+Enter". */
   mod: isApplePlatform ? '⌘' : 'Ctrl+',

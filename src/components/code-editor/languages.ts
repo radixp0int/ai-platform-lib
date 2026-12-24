@@ -541,6 +541,7 @@ function lintHtml(source: string): CodeDiagnostic | null {
   return null
 }
 
+/** Checks `source` as `language` and returns the first problem found, or null. Plain text always passes. */
 export function lintCode(language: CodeLanguage, source: string): CodeDiagnostic | null {
   if (language === 'json') return lintJson(source)
   if (language === 'yaml') return lintYaml(source)
@@ -745,6 +746,7 @@ export function formatCode(language: CodeLanguage, source: string, indent = 2): 
   return /[\r\n]$/.test(source) && formatted ? `${formatted}\n` : formatted
 }
 
+/** The display name of each language the code editor knows. */
 export const languageLabels: Record<CodeLanguage, string> = {
   json: 'JSON',
   yaml: 'YAML',

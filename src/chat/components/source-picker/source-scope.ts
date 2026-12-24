@@ -3,6 +3,7 @@
 import type { AskedOverChip } from '../../engine/types'
 import type { SourceNoun, SourceRange, SourceScope, SourceScopeOptions } from './types'
 
+/** The date ranges a source scope offers unless you pass your own. */
 export const SOURCE_RANGES: SourceRange[] = [
   { value: 'any', label: 'Any time' },
   { value: '7', label: '7 days', summary: 'last 7 days' },
@@ -10,6 +11,7 @@ export const SOURCE_RANGES: SourceRange[] = [
   { value: 'custom', label: 'Custom', custom: true },
 ]
 
+/** What a source scope calls what it picks, unless you pass your own noun. */
 export const SOURCE_NOUN: SourceNoun = { one: 'source', many: 'sources' }
 
 const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
@@ -23,6 +25,7 @@ export function emptySourceScope(options: SourceScopeOptions = {}): SourceScope 
   return { picked: [], range: resolve(options).defaultRange }
 }
 
+/** Whether a scope picks, searches or dates anything narrower than the default. */
 export function isSourceScopeNarrowed(scope: SourceScope, options: SourceScopeOptions = {}) {
   const { defaultRange } = resolve(options)
   return scope.picked.length > 0 || !!scope.search || scope.range !== defaultRange

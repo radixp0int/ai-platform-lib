@@ -66,6 +66,7 @@ export const SHIPPED_PALETTES: PaletteOption[] = [
  *  deeper of each pair, so the dot reads on either panel. */
 export type HighlightOption = { id: string; label: string; swatch: string }
 
+/** The highlight colours the brand stylesheet ships, for a highlight picker. */
 export const SHIPPED_HIGHLIGHTS: HighlightOption[] = [
   { id: 'orange', label: 'Orange', swatch: '#ef6a00' },
   { id: 'amber', label: 'Amber', swatch: '#f59e0b' },

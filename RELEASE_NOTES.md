@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+The package ships `llms.txt`, a catalog of every export with its import path,
+what it says it is and its main props, generated from the doc comments with
+`npm run llms`. The hooks, helpers and constants that had no doc comment have one.
+No behaviour changed.
+
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the

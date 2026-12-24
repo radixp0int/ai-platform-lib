@@ -1,5 +1,6 @@
 import type { ConversationMapLabels } from './types'
 
+/** `ConversationMap`'s English wording; spread it and replace what you need. */
 export const DEFAULT_MAP_LABELS: ConversationMapLabels = {
   name: 'Conversation map',
   handleOpen: 'Conversation map. Click to keep it open.',

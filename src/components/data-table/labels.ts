@@ -1,5 +1,6 @@
 import type { DataTableLabels } from './types'
 
+/** `DataTable`'s English wording; spread it and replace what you need. */
 export const DEFAULT_TABLE_LABELS: DataTableLabels = {
   selectAll: 'Select all rows on this page',
   selectRow: (row) => `Select ${row}`,

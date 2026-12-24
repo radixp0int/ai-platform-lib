@@ -48,6 +48,7 @@ export type HoverCardState = {
   close: () => void
 }
 
+/** Open and close state for a hover card that stays reachable and closes on Escape (WCAG 1.4.13). */
 export function useHoverCard(enabled = true): HoverCardState {
   const [open, setOpen] = useState(false)
   const id = useRef(Symbol('hover-card')).current

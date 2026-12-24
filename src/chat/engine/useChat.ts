@@ -171,6 +171,7 @@ export type UseChatOptions = {
   captureScope?: () => AskedOverScope | undefined
 }
 
+/** The chat state for one `responder`: messages, the queue and every action; spread `conversationProps` onto `Conversation`. */
 export function useChat(
   responder: Responder,
   { captureScope, initialMessages = [] }: UseChatOptions = {},

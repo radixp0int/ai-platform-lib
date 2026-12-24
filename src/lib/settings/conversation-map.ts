@@ -9,6 +9,7 @@ import { STORAGE_PREFIX } from './storage-prefix'
  */
 export type ConversationMapStyle = 'outline' | 'corner'
 
+/** The conversation map styles with their labels and hints, for a picker. */
 export const CONVERSATION_MAP_STYLES: {
   value: ConversationMapStyle
   label: string

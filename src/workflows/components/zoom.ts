@@ -13,6 +13,7 @@ export type ZoomTier = 'detail' | 'simplified' | 'glyph'
 
 /** Below this, even the icons stop reading — so there is nothing to gain. */
 export const MIN_ZOOM = 0.3
+/** The closest the workflow canvas zooms in. */
 export const MAX_ZOOM = 1.5
 
 export function tierForZoom(zoom: number): ZoomTier {
@@ -21,6 +22,7 @@ export function tierForZoom(zoom: number): ZoomTier {
   return 'glyph'
 }
 
+/** How much detail the canvas draws at its current zoom; re-renders only when the tier changes. */
 export function useZoomTier(): ZoomTier {
   return useViewportStore((s) => tierForZoom(s.transform[2]))
 }
