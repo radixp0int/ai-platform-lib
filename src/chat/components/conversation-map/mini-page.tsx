@@ -85,7 +85,15 @@ function Shape({ kind }: { kind: MapShape }) {
  * It fills its parent, so the parent sets its size. The arrow keys step between
  * questions.
  */
-export function MiniPage({ turns, geometry, current, onJump, onScrub, labels }: MapViewProps) {
+export function MiniPage({
+  className = '',
+  turns,
+  geometry,
+  current,
+  onJump,
+  onScrub,
+  labels,
+}: MapViewProps) {
   const [hover, setHover] = useState<number | null>(null)
   const dragging = useRef(false)
 
@@ -113,7 +121,7 @@ export function MiniPage({ turns, geometry, current, onJump, onScrub, labels }: 
       aria-label={labels.name}
       tabIndex={0}
       onKeyDown={onKeyDown}
-      className="relative h-full cursor-pointer touch-none rounded-control select-none"
+      className={`relative h-full cursor-pointer touch-none rounded-control select-none ${className}`}
       onPointerDown={(e) => {
         dragging.current = true
         setHover(turnAt(geometry, ratioOf(e)))

@@ -36,7 +36,15 @@ const LEVEL_DOT: Record<LogEntry['level'], string> = {
 }
 
 /** A drawer of what the backend says is happening, as it happens. */
-export function RunLog({ entries, trimmed, open, stepTitles, onSelectStep, onClose }: RunLogProps) {
+export function RunLog({
+  className = '',
+  entries,
+  trimmed,
+  open,
+  stepTitles,
+  onSelectStep,
+  onClose,
+}: RunLogProps) {
   const { containerRef, contentRef, atBottom, scrollToBottom } = useStickToBottom({ threshold: 48 })
 
   // While closed the container is zero-height, so the ResizeObserver never fires
@@ -51,7 +59,7 @@ export function RunLog({ entries, trimmed, open, stepTitles, onSelectStep, onClo
       id="wf-run-log"
       className={`shrink-0 overflow-hidden border-t border-line transition-[height] duration-300 ease-out ${
         open ? '' : 'border-t-0'
-      }`}
+      } ${className}`}
       style={{ height: open ? LOG_HEIGHT : 0 }}
     >
       <div className="flex w-full flex-col" style={{ height: LOG_HEIGHT }}>

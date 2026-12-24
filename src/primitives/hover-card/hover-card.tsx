@@ -29,6 +29,7 @@ export function HoverCard({
   onPointerEnter,
   onPointerLeave,
   children,
+  className = '',
 }: HoverCardProps) {
   const layer = useOverlayLayer(anchor)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -127,7 +128,7 @@ export function HoverCard({
       <div
         className={`transition-[opacity,translate] duration-150 ${
           shown ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
-        }`}
+        } ${className}`}
       >
         {children}
       </div>

@@ -15,6 +15,7 @@ const LABELS: ConversationPanelLabels = {
  * sits in a `SideMenu` panel (`InSideMenu`) or in a column of its own.
  */
 export function ConversationPanel({
+  className = '',
   sections,
   searchable,
   currentId,
@@ -38,7 +39,7 @@ export function ConversationPanel({
   )
 
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className={`flex flex-col gap-0.5 ${className}`}>
       <MenuPanelSearch label={text.search} value={query} onChange={setQuery} />
       {needle ? (
         <>

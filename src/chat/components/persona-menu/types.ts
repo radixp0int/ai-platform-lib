@@ -1,6 +1,7 @@
 import type { Persona } from '../../engine/types'
 
 export type PersonaMenuProps = {
+  className?: string
   /** The personas to choose from. */
   personas: Persona[]
   /** Id of the one in use. */

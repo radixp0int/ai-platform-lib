@@ -11,13 +11,14 @@ import type { QueueToggleProps } from '../types'
  * read as a second way to send; the label is the part that fixed that, and the
  * title says the whole thing once, for anyone who hovers.
  */
-export function QueueToggle({ compact, pressed, onClick }: QueueToggleProps) {
+export function QueueToggle({ className = '', compact, pressed, onClick }: QueueToggleProps) {
   const label = pressed ? 'Stop building the queue' : 'Queue a question'
   const title = pressed
     ? 'Stop building — questions you added stay queued and paused'
     : 'Build a sequence of questions to run in order'
   return (
     <Pill
+      className={className}
       size={compact ? 'md' : 'lg'}
       tone={pressed ? 'brand' : 'neutral'}
       variant={pressed ? 'soft' : 'outline'}

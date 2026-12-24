@@ -51,6 +51,7 @@ export type LineBrush = {
 }
 
 export type LineKeyProps = {
+  className?: string
   /** The same dash as the series it names. Defaults to `solid`. */
   dash?: LineSeries['dash']
   /** The same colour as the series it names. Defaults to the accent. */
@@ -58,6 +59,7 @@ export type LineKeyProps = {
 }
 
 export type LineChartProps = {
+  className?: string
   /** Names the chart for a screen reader, with its headline numbers. */
   label: string
   /** The lines, one value per point along the foot. */

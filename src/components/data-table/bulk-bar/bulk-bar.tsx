@@ -13,11 +13,13 @@ import { Button } from '../../../primitives/button'
  * exactly where destructive bulk actions go wrong.
  */
 export function BulkBar({
+  className = '',
   onClear,
   clearLabel,
   countLabel,
   children,
 }: {
+  className?: string
   /** Drops the selection. */
   onClear: () => void
   /** Words on the button that does. */
@@ -27,7 +29,9 @@ export function BulkBar({
   children?: ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2.5 rounded-control bg-brand-solid px-3.5 py-2">
+    <div
+      className={`flex flex-wrap items-center gap-2.5 rounded-control bg-brand-solid px-3.5 py-2 ${className}`}
+    >
       <span aria-live="polite" className="text-ui-sm font-extrabold text-on-brand-solid">
         {countLabel}
       </span>

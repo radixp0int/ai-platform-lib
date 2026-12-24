@@ -2,6 +2,7 @@ import type { FacetDensity, FacetDensitySpec } from '../facetRules'
 import type { FacetFiltersLabels, FacetGroup, FacetQuery } from '../types'
 
 export type FacetGroupSectionProps = {
+  className?: string
   /** The group to draw: its key, label and values. */
   group: FacetGroup
   /** The selected values of this group. */

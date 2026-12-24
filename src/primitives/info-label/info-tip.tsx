@@ -6,9 +6,13 @@ import type { InfoTipProps } from './types'
  * The small "i" that explains something on hover, keyboard focus or a tap.
  * `InfoLabel` and `Field`'s `info` are both this beside their words.
  */
-export function InfoTip({ name, info }: InfoTipProps) {
+export function InfoTip({ className = '', name, info }: InfoTipProps) {
   return (
-    <Tooltip tapToOpen content={<span className="block max-w-56 font-semibold">{info}</span>}>
+    <Tooltip
+      className={className}
+      tapToOpen
+      content={<span className="block max-w-56 font-semibold">{info}</span>}
+    >
       <button
         type="button"
         aria-label={`About ${name}: ${info}`}

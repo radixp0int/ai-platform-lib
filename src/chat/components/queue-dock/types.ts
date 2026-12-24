@@ -51,6 +51,7 @@ export type QueueDockHandle = {
 }
 
 export type QueueRowProps = {
+  className?: string
   /** The queued message. */
   item: QueuedMessage
   /** Its place in the queue, from 0. */
@@ -92,6 +93,7 @@ export type QueueRowProps = {
 }
 
 export type QueueToggleProps = {
+  className?: string
   /** For a small panel. */
   compact: boolean
   /** A chain is being built. */

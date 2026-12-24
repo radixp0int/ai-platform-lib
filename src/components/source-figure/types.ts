@@ -30,7 +30,7 @@ export type SourceFigureView = {
   render: () => ReactNode
 }
 
-export type SourceFigureProps = DownloadControls & {
+export type SourceFigureProps = (DownloadControls & {
   /** The caption: what kind of figure this is, such as `Flowchart` or `Heatmap`. */
   label: string
   /** What the figure is drawn from. The copy button copies it, and Source shows it as written. */
@@ -61,4 +61,4 @@ export type SourceFigureProps = DownloadControls & {
   download?: string | false
   /** Wording. Any left out keeps the library's. */
   labels?: Partial<SourceFigureLabels>
-}
+}) & { className?: string }

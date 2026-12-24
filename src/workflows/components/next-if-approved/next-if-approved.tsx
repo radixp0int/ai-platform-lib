@@ -15,10 +15,10 @@ import { SectionLabel } from '../../../primitives/section-label'
  * deciding, not after. The steps come from the graph, so it says what the run
  * actually does rather than repeating the `If approved` row.
  */
-export function NextIfApproved({ steps }: NextIfApprovedProps) {
+export function NextIfApproved({ className = '', steps }: NextIfApprovedProps) {
   if (steps.length === 0) return null
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className={`flex flex-col gap-2.5 ${className}`}>
       <SectionLabel>Next if approved</SectionLabel>
       <div className="flex flex-col gap-2.5 rounded-surface border border-dashed border-line p-3.5">
         {steps.map((s) => (

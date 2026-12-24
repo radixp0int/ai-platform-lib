@@ -8,6 +8,7 @@ import { StatusDot } from '../../primitives/status-dot'
 // as one menu: a search box, a small heading, and a row.
 
 export type MenuPanelSearchProps = {
+  className?: string
   /** Accessible name of the box. */
   label: string
   /** Shown while empty. Defaults to `label`. */
@@ -19,9 +20,17 @@ export type MenuPanelSearchProps = {
 }
 
 /** The search box at the top of a side menu panel. */
-export function MenuPanelSearch({ label, placeholder, value, onChange }: MenuPanelSearchProps) {
+export function MenuPanelSearch({
+  className = '',
+  label,
+  placeholder,
+  value,
+  onChange,
+}: MenuPanelSearchProps) {
   return (
-    <label className="flex items-center gap-2 rounded-control bg-tint/5 px-2.5 py-2 text-ink-soft focus-within:ring-2 focus-within:ring-accent">
+    <label
+      className={`flex items-center gap-2 rounded-control bg-tint/5 px-2.5 py-2 text-ink-soft focus-within:ring-2 focus-within:ring-accent ${className}`}
+    >
       <SearchIcon width={14} height={14} aria-hidden />
       <span className="sr-only">{label}</span>
       <input
@@ -36,11 +45,18 @@ export function MenuPanelSearch({ label, placeholder, value, onChange }: MenuPan
 }
 
 /** A small heading over a group of rows. */
-export function MenuPanelLabel({ children }: { children: ReactNode }) {
-  return <SectionLabel className="px-2 pt-4 pb-1.5">{children}</SectionLabel>
+export function MenuPanelLabel({
+  className = '',
+  children,
+}: {
+  className?: string
+  children: ReactNode
+}) {
+  return <SectionLabel className={`px-2 pt-4 pb-1.5 ${className}`}>{children}</SectionLabel>
 }
 
 export type MenuPanelRowProps = {
+  className?: string
   /** The row's title. */
   name: ReactNode
   /** A second line under the name. */
@@ -71,6 +87,7 @@ const off = 'text-ink hover:bg-tint/5'
 
 /** One row: a dot or a control, a name, and what is worth a glance beside it. */
 export function MenuPanelRow({
+  className = '',
   name,
   sub,
   count,
@@ -81,7 +98,7 @@ export function MenuPanelRow({
   onSelect,
   onNavigate,
 }: MenuPanelRowProps) {
-  const className = `${row} ${sub ? 'min-h-11' : 'min-h-9'} ${current ? on : off}`
+  const classes = `${row} ${sub ? 'min-h-11' : 'min-h-9'} ${current ? on : off} ${className}`
   const body = (
     <>
       {leading ?? (dot && <StatusDot className={`size-2 shrink-0 ${dot}`} />)}
@@ -103,7 +120,7 @@ export function MenuPanelRow({
       aria-current={current ? 'page' : undefined}
       onNavigate={onNavigate}
       onClick={onSelect}
-      className={className}
+      className={classes}
     >
       {body}
     </Link>
@@ -112,7 +129,7 @@ export function MenuPanelRow({
       type="button"
       onClick={onSelect}
       aria-pressed={current || undefined}
-      className={className}
+      className={classes}
     >
       {body}
     </button>

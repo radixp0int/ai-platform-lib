@@ -182,7 +182,7 @@ export type ChartBlockLabels = {
   more: string
 }
 
-export type ChartBlockProps = DownloadControls & {
+export type ChartBlockProps = (DownloadControls & {
   /** The caption over the block. Default: the chart's kind, such as Heatmap. */
   label?: string
   /** Wording. Any left out keeps the library's. */
@@ -207,4 +207,4 @@ export type ChartBlockProps = DownloadControls & {
    * `end`. The table view's caption is not moved.
    */
   titleAlign?: 'start' | 'center' | 'end'
-}
+}) & { className?: string }

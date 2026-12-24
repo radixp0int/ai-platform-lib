@@ -48,6 +48,7 @@ export type ChatMessageLabels = {
 }
 
 export type ChatMessageProps = {
+  className?: string
   /** The turn to draw, as `useChat` records it. */
   message: Message
   /**

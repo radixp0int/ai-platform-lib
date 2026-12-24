@@ -1417,6 +1417,37 @@ that **reads** them needs a check:
 - The queue's props go together. A type that passes some and not others no
   longer checks.
 
+Some exports that only the library's own parts used are deprecated. They work
+for one more release; the one after removes them. Stop importing these:
+
+- From `ai-platform-lib`: `RADIO_CLASS`; the chart measuring parts `AXIS_GAP`,
+  `CHART_SURFACE`, `DASH`, `DEFAULT_SIZE`, `GapMask`, `LabelProbe`,
+  `XAxisTitle`, `YAxisTitle`, `Y_TITLE_ROOM`, `drawnHeight`, `flushPitch`,
+  `labelled`, `useAxisGutter`, `useBox`, `useCompact`, `useGapId`,
+  `useLabelStep`; the table's `DEFAULT_SHOW_VISIBLE`, `MIN_BODY_HEIGHT`,
+  `actionsColumnWidth`, `canSelectAll`, `clampSelection`, `directionFor`,
+  `menuHeight`, `selectionLabel`, `splitRowActions`, `toggleAll`,
+  `toggleSelection`, `toggleSort`; the diff's `alignChange`, `changedRanges`,
+  `diffBlocks`, `myersDiff`; the filters' `FACET_CHIP_COLLAPSE_AT`,
+  `FACET_LOAD_ALL_HEAVY_BYTES`, `FACET_OPTION_BYTES`, `FACET_ROW_HEIGHT`,
+  `FACET_SEARCH_THRESHOLD`, `FACET_VIRTUALIZE_THRESHOLD`, `isHeavyLoad`,
+  `remainingOf`, `resolveMode`, `triState`, `useVirtualRows`, `weightOf`,
+  `windowHeight`; `activePreset`, `presetsOf`, `sameRange`, `pageColumn`,
+  `pageTitle`, `sectionTitle`, `pieSlices`, `MENU_STATUS_DOT`; the overlay's
+  `OVERLAY_LAYER_ATTR`, `TOOLTIP_LAYER_ATTR`, `overlayThemeClasses`,
+  `resolveOverlayParent`, `useOverlayContainer`; and the storage helpers
+  `readJSON`, `readString`, `resolveStorage`, `write`.
+- From `ai-platform-lib/chat`: `GHOST_TIMING`, `MAP_MIN_SCREENS`, `answerKind`,
+  `shapesOf`.
+- From `ai-platform-lib/workflows`: `EDGE_DASH`, `EDGE_STROKE`, `FOLD_BAR_GAP`,
+  `FOLD_BAR_H`, `FOLD_PAD`, `TIER_LABEL`, `edgeStyle`, `tierForZoom`,
+  `chainHeading`, `currentIndex`, `windowStages`, `windowSteps`, `LOG_HEIGHT`,
+  `LOG_CAP`.
+
+Nearly every component now takes `className`. A copy that declared its own
+`className` on top of one of these props types can drop it. `Kbd` accepted one
+before and ignored it; it applies it now.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing

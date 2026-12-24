@@ -11,6 +11,7 @@ export type MermaidBlockLabels = {
 }
 
 export type MermaidBlockProps = {
+  className?: string
   /** Accessible name of the diagram. Left out, one is worked out from the source. */
   label?: string
   /** Wording of the controls and messages. Any left out keeps the library's. */

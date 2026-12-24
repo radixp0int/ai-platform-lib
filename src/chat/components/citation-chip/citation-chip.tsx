@@ -15,7 +15,7 @@ import type { CitationChipProps } from './types'
  * it cites. The native `title` goes when that happens: it duplicated the
  * aria-label, and an OS tooltip would draw a second box on top of the card.
  */
-export function CitationChip({ n, onClick, preview }: CitationChipProps) {
+export function CitationChip({ n, onClick, preview, className = '' }: CitationChipProps) {
   const compact = useUiSize() === 'compact'
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
   const hover = useHoverCard(!!preview)
@@ -37,7 +37,7 @@ export function CitationChip({ n, onClick, preview }: CitationChipProps) {
         // explicit aria-label means it can't leak into the accessible name.
         aria-describedby={data ? descId : undefined}
         {...hover.anchorProps}
-        className="mx-0.5 inline-flex min-w-4 -translate-y-[0.35em] items-center justify-center rounded-control bg-chip px-1 text-2xs leading-4 font-semibold text-chip-fg transition hover:bg-chip-hover"
+        className={`mx-0.5 inline-flex min-w-4 -translate-y-[0.35em] items-center justify-center rounded-control bg-chip px-1 text-2xs leading-4 font-semibold text-chip-fg transition hover:bg-chip-hover ${className}`}
       >
         {n}
         {data && (

@@ -35,7 +35,7 @@ export function ConversationExportSettings(props: ConversationExportSettingsProp
     )
   }
   return (
-    <div className="space-y-5">
+    <div className={`space-y-5 ${props.className ?? ''}`}>
       {control('enabled', 'Show Export', 'Turn off to hide the menu without losing your choices.')}
       {state.enabled && (
         <div className="space-y-5 border-t border-line pt-5">

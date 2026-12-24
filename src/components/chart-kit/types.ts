@@ -30,6 +30,7 @@ export type ChartKeyProps = {
 }
 
 export type TipRowProps = {
+  className?: string
   /** What the figure is. */
   name: ReactNode
   /** The figure, set at the end of the row. */
@@ -49,6 +50,7 @@ export type TipRowProps = {
 export type ChartHeight = number | 'fill'
 
 export type ChartEmptyProps = {
+  className?: string
   /** The chart's name, read with the message. */
   label: string
   /**

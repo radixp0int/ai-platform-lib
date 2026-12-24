@@ -3,6 +3,7 @@ import type { RunGraph } from '../../engine/index'
 import { type StatusMap } from '../index'
 
 export type WorkflowCanvasProps = {
+  className?: string
   /** The run's steps, stages and edges. */
   graph: RunGraph
   /** Each step's state, by step id. */

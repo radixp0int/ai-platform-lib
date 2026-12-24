@@ -18,6 +18,7 @@ export type SuggestionsLabels = {
 }
 
 export type SuggestionsMenuProps = {
+  className?: string
   /** Today's suggested questions, best first. The menu shows them all. */
   suggestions: Suggestion[]
   /** Put a suggestion in the draft — picking one never sends by itself. */
@@ -38,6 +39,7 @@ export type SuggestionsMenuProps = {
 }
 
 export type SuggestionListProps = {
+  className?: string
   id: string
   /** Heading above the rows — "Today's suggestions", "Matches". */
   label: string
@@ -56,6 +58,7 @@ export type SuggestionListProps = {
 }
 
 export type SuggestedQuestionsProps = {
+  className?: string
   /** The questions to offer. */
   suggestions: Suggestion[]
   /** Ask it — the empty state sends the question straight away. */

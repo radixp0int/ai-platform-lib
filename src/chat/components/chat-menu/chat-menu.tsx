@@ -16,6 +16,7 @@ const MAX_WIDTH = 560
 /** A chat app's side menu: new chat, recent chats, filters and the account. A slide-over below
  * `lg`. */
 export function ChatMenu({
+  className = '',
   widthStorageKey,
   appName,
   recentChats,
@@ -60,7 +61,7 @@ export function ChatMenu({
           resize.dragging ? 'transition-transform' : 'transition-[transform,width]'
         } ${collapsed ? 'lg:w-16' : 'lg:w-(--chat-menu-w)'} ${
           open ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        } ${className}`}
       >
         {/* The right edge is the handle: drag it, or focus it and use the arrow
             keys. It sits in the gap between the menu and the conversation. */}

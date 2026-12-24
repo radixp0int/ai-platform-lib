@@ -1,4 +1,5 @@
 export type GreetingProps = {
+  className?: string
   /** Who is greeted. */
   name: string
   /** The words before the name. Defaults to one for the time of day. */

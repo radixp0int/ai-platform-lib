@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 export type AccountMenuProps = {
+  className?: string
   /** Who is signed in. `initials` fill the avatar; `detail` is the line under the name. */
   user: { name: string; initials: string; detail?: string }
   /** The account actions, in order. Choosing one closes the menu. */

@@ -2,6 +2,7 @@ import type { Lane } from '../../engine/types'
 import type { StageSeed } from '../index'
 
 export type StageLanesProps = {
+  className?: string
   /** The stages, in order. */
   stages: StageSeed[]
   /** Where each stage's column sits, by stage id. */

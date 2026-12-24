@@ -17,7 +17,7 @@ export function ReviewSections({
   )
 }
 
-type ReviewSectionProps = {
+type ReviewSectionProps = ({
   /** Heading of the section: usually the step's name. */
   title: ReactNode
   /** Name for the Edit button, which names the section: "Edit connection". */
@@ -36,12 +36,19 @@ type ReviewSectionProps = {
       /** Not with `children`. */
       rows?: never
     }
-)
+)) & { className?: string }
 
 /** One step's answers on the Review step, with an Edit button that goes back to that step. */
-export function ReviewSection({ title, rows, children, editLabel, onEdit }: ReviewSectionProps) {
+export function ReviewSection({
+  className = '',
+  title,
+  rows,
+  children,
+  editLabel,
+  onEdit,
+}: ReviewSectionProps) {
   return (
-    <section className="flex items-start justify-between gap-3 px-4 py-3.5">
+    <section className={`flex items-start justify-between gap-3 px-4 py-3.5 ${className}`}>
       <div className="min-w-0 flex-1">
         <h3 className="mb-1.5 text-label font-extrabold tracking-wider text-ink-soft uppercase">
           {title}

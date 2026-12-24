@@ -83,4 +83,6 @@ type StackedColumns = {
   name?: undefined
 }
 
-export type ColumnChartProps = ColumnChartBase & (SingleColumns | StackedColumns)
+export type ColumnChartProps = (ColumnChartBase & (SingleColumns | StackedColumns)) & {
+  className?: string
+}

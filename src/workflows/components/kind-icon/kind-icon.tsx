@@ -23,11 +23,11 @@ import {
 const INITIALS_MIN = 30
 
 /** The mark for a kind of step: trigger, agent, tool, person, decision or subflow. */
-export function KindIcon({ kind, initials, size = 20 }: KindIconProps) {
+export function KindIcon({ className = '', kind, initials, size = 20 }: KindIconProps) {
   if (kind === 'agent') {
     return (
       <Orb
-        className="ui-orb block shrink-0 rounded-full"
+        className={`ui-orb block shrink-0 rounded-full ${className}`}
         style={{ width: size, height: size }}
         aria-hidden
       />
@@ -40,7 +40,7 @@ export function KindIcon({ kind, initials, size = 20 }: KindIconProps) {
   if (kind === 'human' && initials && size >= INITIALS_MIN) {
     return (
       <span
-        className="grid shrink-0 place-items-center overflow-hidden rounded-full bg-brand-solid font-bold text-on-brand-solid"
+        className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-brand-solid font-bold text-on-brand-solid ${className}`}
         style={{ width: size, height: size, fontSize: size * 0.36, lineHeight: 1 }}
         aria-hidden
       >
@@ -54,7 +54,7 @@ export function KindIcon({ kind, initials, size = 20 }: KindIconProps) {
   if (kind === 'human' && initials) {
     return (
       <span
-        className="grid shrink-0 place-items-center rounded-full bg-brand-solid text-on-brand-solid"
+        className={`grid shrink-0 place-items-center rounded-full bg-brand-solid text-on-brand-solid ${className}`}
         style={{ width: size, height: size }}
         aria-hidden
       >
@@ -65,7 +65,7 @@ export function KindIcon({ kind, initials, size = 20 }: KindIconProps) {
   if (kind === 'human') {
     return (
       <span
-        className="grid shrink-0 place-items-center rounded-full border border-dashed border-ink-soft/70 text-ink-soft"
+        className={`grid shrink-0 place-items-center rounded-full border border-dashed border-ink-soft/70 text-ink-soft ${className}`}
         style={{ width: size, height: size }}
         aria-hidden
       >
@@ -87,7 +87,7 @@ export function KindIcon({ kind, initials, size = 20 }: KindIconProps) {
           : InboxIcon
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-control bg-chip text-chip-fg"
+      className={`grid shrink-0 place-items-center rounded-control bg-chip text-chip-fg ${className}`}
       style={{ width: size, height: size }}
       aria-hidden
     >

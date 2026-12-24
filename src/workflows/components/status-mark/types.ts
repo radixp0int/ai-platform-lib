@@ -2,6 +2,7 @@ import type { StepStatus } from '../types'
 import type { ZoomTier } from '../zoom'
 
 export type StatusMarkProps = {
+  className?: string
   /** The step's state. */
   status: StepStatus
   /** Words beside the mark, at the detail tier. */

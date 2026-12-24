@@ -64,6 +64,7 @@ const pct = (share: number) => `${(share * 100).toFixed(2)}%`
  * the parent's height, less the key and the axis labels.
  */
 export function ScatterChart({
+  className = '',
   label,
   series: all,
   x,
@@ -127,7 +128,7 @@ export function ScatterChart({
   )
   if (!n) {
     return (
-      <ChartEmpty label={label} height={height}>
+      <ChartEmpty className={className} label={label} height={height}>
         {empty}
       </ChartEmpty>
     )
@@ -151,7 +152,7 @@ export function ScatterChart({
   return (
     <div
       ref={bounds}
-      className={`relative flex flex-col gap-2 ${roofed ? '' : 'pt-2'} ${fill ? 'h-full' : ''}`}
+      className={`relative flex flex-col gap-2 ${roofed ? '' : 'pt-2'} ${fill ? 'h-full' : ''} ${className}`}
       data-chart="scatter"
     >
       {series.length > 1 && (

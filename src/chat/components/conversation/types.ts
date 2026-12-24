@@ -16,7 +16,7 @@ import type { SourceStripProps } from '../source-strip'
 import type { SuggestionsLabels } from '../suggestions'
 import type { ThinkingBlockProps } from '../thinking-block'
 
-export type ConversationProps = QueueControls &
+export type ConversationProps = (QueueControls &
   // Required here: the page before the first message lays today's suggestions out.
   Required<Pick<QueueControls, 'suggestions'>> & {
     /** The small print under the composer. */
@@ -117,4 +117,4 @@ export type ConversationProps = QueueControls &
     /** The words on the map: its names, its heading and what each kind of
      *  answer is called. Any you leave out keep the library wording. */
     mapLabels?: Partial<ConversationMapLabels>
-  }
+  }) & { className?: string }

@@ -25,6 +25,7 @@ export function StageLanes({
   onSelectStage,
   foldedStageIds = [],
   onToggleFold,
+  className = '',
 }: StageLanesProps) {
   return (
     <ViewportPortal>
@@ -51,7 +52,7 @@ export function StageLanes({
                 : current
                   ? 'border-ink-soft/25 bg-chip/40'
                   : 'border-ink-soft/25'
-            }`}
+            } ${className}`}
           >
             {folded ? (
               <button

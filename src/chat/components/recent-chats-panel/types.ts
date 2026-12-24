@@ -2,6 +2,7 @@ import type { ListPaging } from '../../../components/load-more'
 import type { RecentChat } from '../../engine/types'
 
 export type RecentChatsPanelProps = {
+  className?: string
   /** Past chats, newest first. */
   chats: RecentChat[]
   /** The chat that is open. */

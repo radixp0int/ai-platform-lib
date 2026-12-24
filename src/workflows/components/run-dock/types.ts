@@ -43,6 +43,7 @@ export type RunDockProps = {
 }
 
 export type RunDockStagesProps = {
+  className?: string
   /** The stages, in order. */
   stages: {
     name: string
@@ -65,6 +66,7 @@ export type RunDockItem = {
 }
 
 export type RunDockAttentionProps = {
+  className?: string
   /** A headed list for each kind of thing. A group with no items draws nothing. */
   groups: { title: string; tone: 'needs' | 'error'; items: RunDockItem[] }[]
 }

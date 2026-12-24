@@ -44,6 +44,7 @@ function ordinal(n: number): string {
  * hasn't run yet stays editable right up to the moment it does.
  */
 export function QueueDock({
+  className = '',
   items,
   held,
   busy,
@@ -60,7 +61,7 @@ export function QueueDock({
   chain,
   queueStyle = 'advanced',
   ref,
-}: QueueDockProps & { ref?: Ref<QueueDockHandle> }) {
+}: (QueueDockProps & { ref?: Ref<QueueDockHandle> }) & { className?: string }) {
   const compact = useUiSize() === 'compact'
   const simple = queueStyle === 'simple'
   // Collapsed is this session's business: nothing about the queue outlives a
@@ -130,7 +131,7 @@ export function QueueDock({
     <div
       className={`mb-1.5 rounded-surface border bg-panel-solid transition-colors ${
         caution ? 'border-warning-line' : 'border-line'
-      }`}
+      } ${className}`}
     >
       <div
         className={`flex items-center gap-1.5 rounded-t-surface border-b px-2 py-1 ${

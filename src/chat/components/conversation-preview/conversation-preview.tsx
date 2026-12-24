@@ -35,6 +35,7 @@ const LABELS: ConversationPreviewLabels = {
  * Give it the chat's id as its `key`.
  */
 export function ConversationPreview({
+  className = '',
   title,
   tag,
   facts = [],
@@ -62,7 +63,7 @@ export function ConversationPreview({
     <div
       role="region"
       aria-label={text.preview}
-      className="flex min-w-0 animate-fade-up flex-col gap-[18px] px-8 pt-[26px] pb-8 max-[1200px]:px-6"
+      className={`flex min-w-0 animate-fade-up flex-col gap-[18px] px-8 pt-[26px] pb-8 max-[1200px]:px-6 ${className}`}
     >
       {onBack && (
         <button

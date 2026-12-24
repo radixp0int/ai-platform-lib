@@ -50,6 +50,7 @@ function tally(steps: StepSeed<RunDetail>[], statuses: StatusMap): string {
 
 /** A side panel for one stage: its steps and the state of each. */
 export function StageInspector({
+  className = '',
   stage,
   steps,
   statuses,
@@ -58,7 +59,7 @@ export function StageInspector({
   onClose,
 }: StageInspectorProps) {
   return (
-    <Panel title="Stage details" onClose={onClose}>
+    <Panel className={className} title="Stage details" onClose={onClose}>
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center gap-2.5">

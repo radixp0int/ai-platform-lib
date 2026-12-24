@@ -25,6 +25,7 @@ export type TurnTraceLabels = {
 }
 
 export type TurnTraceHandleProps = {
+  className?: string
   /** What the turn did. */
   trace: TurnTrace
   /** Whether the panel is showing. */
@@ -36,6 +37,7 @@ export type TurnTraceHandleProps = {
 }
 
 export type TurnTracePanelProps = {
+  className?: string
   /** What the turn did. */
   trace: TurnTrace
   /** Whether it is showing. */
@@ -45,6 +47,7 @@ export type TurnTracePanelProps = {
 }
 
 export type TurnTraceFailureProps = {
+  className?: string
   /** Why the turn produced nothing, in the responder's own words. */
   reason: string
   /** What the turn managed before it died. Absent or empty when it never

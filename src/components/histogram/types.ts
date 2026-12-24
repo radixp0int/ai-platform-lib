@@ -21,6 +21,7 @@ export type HistogramLabels = {
 }
 
 export type HistogramProps = {
+  className?: string
   /** Names the chart for a screen reader, with its headline numbers. */
   label: string
   /** How many fell in each bin, the lowest first. The bins are all one width. */

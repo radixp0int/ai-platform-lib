@@ -1,6 +1,7 @@
 import type { FacetFiltersLabels } from '../types'
 
 export type LoadControlsProps = {
+  className?: string
   /** Values that exist but have not been fetched. Nothing renders at zero. */
   remaining: number
   /**

@@ -16,6 +16,7 @@ const GROUPS: { label: string; statuses: WorkflowPanelStatus[] }[] = [
  * workflow under where its live run stands. Built from the side menu's pieces.
  */
 export function WorkflowsPanel({
+  className = '',
   workflows,
   hrefFor,
   allHref,
@@ -37,7 +38,7 @@ export function WorkflowsPanel({
     />
   )
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className={`flex flex-col gap-0.5 ${className}`}>
       <MenuPanelSearch
         label="Find a workflow"
         placeholder="Find a workflow"

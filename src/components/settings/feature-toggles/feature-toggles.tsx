@@ -22,6 +22,7 @@ import type { FeatureTogglesProps } from '../types'
  * on the right — so the labels line up down the list.
  */
 export function FeatureToggles<Id extends string = string>({
+  className = '',
   catalogue,
   flags,
   onChange,
@@ -32,7 +33,7 @@ export function FeatureToggles<Id extends string = string>({
   if (sections.length === 0) return null
 
   return (
-    <div>
+    <div className={className}>
       {intro && <p className="mb-3 text-xs leading-snug text-ink-soft">{intro}</p>}
       {/* ink-soft rather than --line: at 10% alpha in the light theme a --line
           hairline vanishes, and this one carries structure. */}

@@ -3,6 +3,7 @@ import type { FacetFiltersProps } from '../../../components/facet-filters'
 import type { ListPaging } from '../../../components/load-more'
 
 export type ChatMenuProps = {
+  className?: string
   /** Where to remember the width the menu was dragged to. */
   widthStorageKey?: string
   /** The product's name, at the top. */

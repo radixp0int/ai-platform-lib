@@ -28,6 +28,7 @@ function figureSurface(drawing: HTMLElement): string | undefined {
  *   what was sent.
  */
 export function SourceFigure({
+  className = '',
   label,
   source,
   status,
@@ -65,7 +66,7 @@ export function SourceFigure({
 
   if (status === 'pending') {
     return (
-      <Frame label={label} busy>
+      <Frame className={className} label={label} busy>
         <div className="relative h-48 overflow-hidden">
           {backdrop}
           <div className="absolute inset-0 flex items-center justify-center">
@@ -89,7 +90,7 @@ export function SourceFigure({
 
   if (status === 'failed') {
     return (
-      <Frame label={label} actions={copy}>
+      <Frame className={className} label={label} actions={copy}>
         {note && <p className="border-b border-line px-3.5 py-2 text-xs text-ink-soft">{note}</p>}
         {code}
       </Frame>
@@ -104,6 +105,7 @@ export function SourceFigure({
 
   return (
     <Frame
+      className={className}
       label={label}
       actions={
         <>
@@ -156,11 +158,13 @@ export function SourceFigure({
 
 /** The figure, on a code block's tint. Charts in it paint their gaps and rings in that tint. */
 function Frame({
+  className,
   label,
   actions,
   busy,
   children,
 }: {
+  className: string
   label: string
   actions?: ReactNode
   busy?: boolean
@@ -169,7 +173,7 @@ function Frame({
   return (
     <figure
       aria-busy={busy || undefined}
-      className="@container my-3 overflow-hidden rounded-surface border border-line bg-code-block [--chart-surface:var(--code-block-solid)]"
+      className={`@container my-3 overflow-hidden rounded-surface border border-line bg-code-block [--chart-surface:var(--code-block-solid)] ${className}`}
     >
       <figcaption className="flex h-9 items-center gap-1 border-b border-line pr-1 pl-3.5 text-label font-semibold tracking-wide text-ink-soft uppercase">
         <span className="flex-1 truncate">{label}</span>

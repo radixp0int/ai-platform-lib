@@ -46,6 +46,7 @@ function Preview({ style }: { style: ConversationMapStyle }) {
  * `labels` rename the heading and either style.
  */
 export function ConversationMapStylePicker({
+  className = '',
   value,
   onChange,
   title = 'Map style',
@@ -53,7 +54,7 @@ export function ConversationMapStylePicker({
   labels,
 }: ConversationMapStylePickerProps) {
   return (
-    <section>
+    <section className={className}>
       <SectionHeading title={title} description={description} />
       <TileRadioGroup
         label={title}

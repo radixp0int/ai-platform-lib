@@ -47,7 +47,7 @@ const LABEL_SIZE: Record<
  * label, or with no label text, there is no label row — the icon is part of
  * it — and the strip is just the pills.
  */
-export function SourceStrip({ sources, onCite, label }: SourceStripProps) {
+export function SourceStrip({ className = '', sources, onCite, label }: SourceStripProps) {
   const compact = useUiSize() === 'compact'
   const labelId = useId()
   const [showAll, setShowAll] = useState(false)
@@ -114,11 +114,11 @@ export function SourceStrip({ sources, onCite, label }: SourceStripProps) {
   )
 
   // No label: the row exactly as it was before there was one.
-  if (!hasLabel) return <div className="mt-3 flex flex-wrap gap-1.5">{pills}</div>
+  if (!hasLabel) return <div className={`mt-3 flex flex-wrap gap-1.5 ${className}`}>{pills}</div>
 
   return (
     // A labelled group, so the label is heard before the sources it names.
-    <div className="mt-3" role="group" aria-labelledby={labelId}>
+    <div className={`mt-3 ${className}`} role="group" aria-labelledby={labelId}>
       <div
         id={labelId}
         className={`mb-1.5 flex items-center gap-1.5 text-ink-soft ${

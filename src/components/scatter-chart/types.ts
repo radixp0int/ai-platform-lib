@@ -28,6 +28,7 @@ export type ScatterAxis = {
 }
 
 export type ScatterChartProps = {
+  className?: string
   /** Names the chart for a screen reader, with what it shows. */
   label: string
   /**

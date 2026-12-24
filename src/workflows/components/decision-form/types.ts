@@ -1,6 +1,7 @@
 import type { Decision } from '../../engine/wireProtocol'
 
 export type DecisionFormProps = {
+  className?: string
   id: string
   /** Which buttons this gate allows. */
   decisions: Decision[]

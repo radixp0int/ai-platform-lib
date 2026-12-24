@@ -15,9 +15,9 @@ const SAID: Record<RunDockSegment, string> = {
 }
 
 /** The run's sheet on a `RunDock`: each stage with where it stands, then a few facts. */
-export function RunDockStages({ stages, facts = [] }: RunDockStagesProps) {
+export function RunDockStages({ className = '', stages, facts = [] }: RunDockStagesProps) {
   return (
-    <div className="@container flex flex-col gap-4 px-1 pt-1.5">
+    <div className={`@container flex flex-col gap-4 px-1 pt-1.5 ${className}`}>
       <ol
         aria-label="Stages"
         className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-x-1.5 gap-y-3 p-0"

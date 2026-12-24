@@ -10,6 +10,7 @@ import type { CitationPreview } from '../../engine/highlights'
 export type CitationPreviewLookup = (sourceId: number) => CitationPreview | null
 
 export type CitationChipProps = {
+  className?: string
   /** The source's reference number, drawn in the chip. */
   n: number
   /** Opens the source. */

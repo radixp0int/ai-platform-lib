@@ -13,6 +13,7 @@ export type ConversationExportPolicy = {
 }
 
 export type ConversationExportSettingsProps = {
+  className?: string
   /** Replaces the labels and hints of the formats. */
   wording?: ConversationExportWording
   /** Pass null until the current viewer's data has loaded. */
