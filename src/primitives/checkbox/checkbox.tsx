@@ -71,7 +71,7 @@ export function Checkbox({
 
   return (
     <label
-      className={['flex cursor-pointer items-center gap-2.5 text-ui-small text-ink', className]
+      className={['flex cursor-pointer items-center gap-2.5 text-ui-sm text-ink', className]
         .filter(Boolean)
         .join(' ')}
     >

@@ -166,7 +166,7 @@ export function PresetList<T>({
             type="button"
             aria-pressed={on}
             onClick={() => onPick(preset.value)}
-            className={`rounded-control px-2.5 py-1.5 text-left text-ui-small transition-colors ${
+            className={`rounded-control px-2.5 py-1.5 text-left text-ui-sm transition-colors ${
               on
                 ? 'bg-panel-solid font-extrabold text-chip-fg shadow-sm shadow-(color:--shadow-soft)'
                 : 'text-ink hover:bg-tint/6'

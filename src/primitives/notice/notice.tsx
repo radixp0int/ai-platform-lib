@@ -6,7 +6,7 @@ import type { NoticeProps, NoticeTone } from './types'
 const tones: Record<NoticeTone, { band: string; ink: string }> = {
   info: { band: 'border-brand-fg/25 bg-brand-fg/7', ink: 'text-brand-fg' },
   success: { band: 'border-success-line bg-success-surface', ink: 'text-success-fg' },
-  warning: { band: 'border-caution-line bg-caution-surface', ink: 'text-caution' },
+  warning: { band: 'border-warning-line bg-warning-surface', ink: 'text-warning' },
   error: { band: 'border-danger/25 bg-danger/8', ink: 'text-danger-fg' },
 }
 
@@ -40,7 +40,7 @@ export function Notice({
       className={[
         'flex min-w-0 items-start gap-2.5 rounded-surface border',
         treatment.band,
-        compact && '[--font-control:var(--font-control-compact)]',
+        compact && '[--type-ui:var(--type-ui-xs)]',
         compact ? 'px-3 py-2' : 'px-3.5 py-2.5',
         className,
       ]
@@ -68,7 +68,7 @@ export function Notice({
             type="button"
             onClick={action.onClick}
             aria-label={action.ariaLabel}
-            className={`ml-auto text-ui-compact leading-5 font-extrabold whitespace-nowrap underline-offset-3 hover:underline ${treatment.ink}`}
+            className={`ml-auto text-ui-xs leading-5 font-extrabold whitespace-nowrap underline-offset-3 hover:underline ${treatment.ink}`}
           >
             {action.label}
           </button>

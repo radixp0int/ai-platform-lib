@@ -106,8 +106,8 @@ describe('Stepper', () => {
     it('draws finished steps green, the one in view white, and the rest dim', () => {
       const { container } = render(<Stepper steps={band} current={2} orientation="band" />)
       const [done, , current, upcoming] = bars(container)
-      expect(done).toContain('bg-on-brand-success')
-      expect(bars(container)[1]).toContain('bg-on-brand-success')
+      expect(done).toContain('bg-band-success')
+      expect(bars(container)[1]).toContain('bg-band-success')
       expect(current).toContain('bg-white')
       expect(current).not.toContain('bg-white/20')
       expect(upcoming).toContain('bg-white/20')
@@ -121,7 +121,7 @@ describe('Stepper', () => {
           orientation="band"
         />,
       )
-      expect(bars(container)[3]).toContain('bg-on-brand-danger')
+      expect(bars(container)[3]).toContain('bg-band-danger')
       expect(bars(container)[3]).not.toContain('bg-white')
       // Once for the screen reader after the name, once drawn under it.
       expect(screen.getAllByText(/Needs attention/)).toHaveLength(2)

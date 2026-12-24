@@ -38,7 +38,7 @@ export function SuggestionList({
     >
       <p
         id={`${id}-label`}
-        className="px-2.5 pt-1 pb-1 text-label-small font-bold tracking-wider text-ink-soft uppercase"
+        className="px-2.5 pt-1 pb-1 text-label-sm font-bold tracking-wider text-ink-soft uppercase"
       >
         {label}
       </p>
@@ -63,7 +63,7 @@ export function SuggestionList({
               className={`shrink-0 ${i === active ? 'text-accent' : 'text-ink-soft'}`}
             />
             <span
-              className={`min-w-0 flex-1 truncate text-ink ${compact ? 'text-ui-compact' : 'text-ui-small'}`}
+              className={`min-w-0 flex-1 truncate text-ink ${compact ? 'text-ui-xs' : 'text-ui-sm'}`}
             >
               {highlight(s.text, query)}
             </span>

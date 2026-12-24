@@ -15,7 +15,7 @@ export function ZoomCluster() {
 
   return (
     <Panel position="bottom-right">
-      <div className="glass flex flex-col items-center gap-0.5 rounded-surface p-1.5">
+      <div className="ui-glass flex flex-col items-center gap-0.5 rounded-surface p-1.5">
         <div className="flex flex-col items-center px-0.5 pt-1 pb-0.5">
           <span className="text-xs leading-[15px] font-bold text-ink-strong tabular-nums">
             {pct}%

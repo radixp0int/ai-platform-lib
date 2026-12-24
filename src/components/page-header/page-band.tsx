@@ -165,9 +165,7 @@ export function PageBand({
                       >
                         {details.summary && (
                           <>
-                            <b className="font-extrabold text-on-brand-attention">
-                              {details.summary}
-                            </b>
+                            <b className="font-extrabold text-band-attention">{details.summary}</b>
                             {' · '}
                           </>
                         )}
@@ -185,7 +183,7 @@ export function PageBand({
                   >
                     {facts.map((fact) => (
                       <div key={fact.label} className="flex flex-col gap-0.5">
-                        <dt className="text-ui-compact text-brand-200">{fact.label}</dt>
+                        <dt className="text-ui-xs text-brand-200">{fact.label}</dt>
                         <dd className="m-0 text-ui font-bold text-white">{fact.value}</dd>
                       </div>
                     ))}

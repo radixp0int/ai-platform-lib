@@ -48,7 +48,7 @@ export const CentredInAPanel: Story = {
       <EmptyState
         className="flex flex-1 flex-col items-center justify-center gap-2 px-8 text-center"
         body="Select a step on the canvas to see what it produced and what it is waiting on."
-        bodyClassName="text-ui-small leading-5 text-ink-soft"
+        bodyClassName="text-ui-sm leading-5 text-ink-soft"
       >
         <Orb className="order-first block size-8 opacity-40" />
       </EmptyState>

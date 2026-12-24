@@ -71,7 +71,7 @@ export function PrintTranscript({ transcript, date, onClose, onError }: PrintPro
       />
       {doc &&
         createPortal(
-          <main className="conversation-print bg-white p-5 font-sans text-body text-ink">
+          <main className="ui-conversation-print bg-white p-5 font-sans text-body text-ink">
             <h1 className="text-page-heading leading-tight font-bold text-ink-strong">
               {transcript.title}
             </h1>

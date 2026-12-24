@@ -129,12 +129,12 @@ export function QueueDock({
   return (
     <div
       className={`mb-1.5 rounded-surface border bg-panel-solid transition-colors ${
-        caution ? 'border-caution-line bg-caution-surface' : 'border-line'
+        caution ? 'border-warning-line' : 'border-line'
       }`}
     >
       <div
         className={`flex items-center gap-1.5 rounded-t-surface border-b px-2 py-1 ${
-          caution ? 'border-caution-line' : 'border-line bg-tint/4'
+          caution ? 'border-warning-line' : 'border-line bg-tint/4'
         }`}
       >
         {/* One live region for the whole state of the queue: how many are
@@ -149,7 +149,7 @@ export function QueueDock({
               <span className="text-xs font-bold text-ink-strong">
                 {compact ? 'Building' : 'Building a queue'}
               </span>
-              <span className="rounded-control bg-chip px-1.5 text-label-small font-bold text-chip-fg">
+              <span className="rounded-control bg-chip px-1.5 text-label-sm font-bold text-chip-fg">
                 {items.length}
               </span>
               <span className={`truncate text-label text-ink-soft ${compact ? 'sr-only' : ''}`}>
@@ -158,7 +158,7 @@ export function QueueDock({
             </>
           ) : (
             <>
-              <span className={caution ? 'text-caution' : 'text-brand-fg'} aria-hidden>
+              <span className={caution ? 'text-warning' : 'text-brand-fg'} aria-hidden>
                 {caution ? (
                   <PauseIcon width={13} height={13} />
                 ) : (
@@ -191,8 +191,8 @@ export function QueueDock({
                 </>
               ) : (
                 <span
-                  className={`rounded-control px-1.5 text-label-small font-bold ${
-                    caution ? 'bg-caution/15 text-caution' : 'bg-chip text-chip-fg'
+                  className={`rounded-control px-1.5 text-label-sm font-bold ${
+                    caution ? 'bg-warning/15 text-warning' : 'bg-chip text-chip-fg'
                   }`}
                 >
                   {items.length}
@@ -372,7 +372,7 @@ export function QueueDock({
           aria-hidden
           className="mx-1.5 mb-1.5 flex items-center gap-2 rounded-control border border-dashed border-line bg-tint/4 py-1.5 pr-2 pl-3"
         >
-          <span className="min-w-0 flex-1 truncate text-ui-small text-ink-soft">{ghost}</span>
+          <span className="min-w-0 flex-1 truncate text-ui-sm text-ink-soft">{ghost}</span>
           <span className="shrink-0 text-2xs font-bold tracking-wider text-marker uppercase">
             {ordinal(items.length + 1)}
             {compact ? '' : ' · on Enter'}

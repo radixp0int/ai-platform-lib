@@ -208,4 +208,4 @@ export function checkWorkspace(data: WorkspaceDraft) {
     }
   }
 }
-export const labelClass = 'flex flex-col gap-1.5 text-ui-small font-semibold text-ink'
+export const labelClass = 'flex flex-col gap-1.5 text-ui-sm font-semibold text-ink'

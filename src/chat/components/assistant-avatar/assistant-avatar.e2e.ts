@@ -37,8 +37,8 @@ test.describe('AssistantAvatar', () => {
 
   test('the bust moves with its state', async ({ story }) => {
     for (const [id, part] of [
-      ['marble-bust-thinking', 'mb-head'],
-      ['marble-bust-talking', 'mb-mouth'],
+      ['marble-bust-thinking', 'ui-marble-bust__head'],
+      ['marble-bust-talking', 'ui-marble-bust__mouth'],
     ]) {
       const root = await story.open(`chat-components-assistantavatar--${id}`)
       const name = await root

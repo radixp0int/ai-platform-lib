@@ -46,14 +46,14 @@ export function SuggestedQuestions({
                 }`}
               >
                 <span
-                  className={`min-w-0 flex-1 transition-colors ${compact ? 'text-ui-small' : 'text-body'} ${
+                  className={`min-w-0 flex-1 transition-colors ${compact ? 'text-ui-sm' : 'text-body'} ${
                     active ? 'text-brand-fg' : 'text-ink-strong'
                   }`}
                 >
                   {s.text}
                 </span>
                 {s.reason && !compact && (
-                  <span className="hidden shrink-0 text-ui-compact text-ink-soft sm:inline">
+                  <span className="hidden shrink-0 text-ui-xs text-ink-soft sm:inline">
                     {s.reason}
                   </span>
                 )}

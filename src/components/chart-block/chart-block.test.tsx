@@ -430,7 +430,7 @@ describe('ChartBlock', () => {
       </UiSizeProvider>,
     )
     await userEvent.click(screen.getByRole('button', { name: 'Show chart as a table' }))
-    expect(screen.getByRole('table').className).toContain('text-ui-small')
+    expect(screen.getByRole('table').className).toContain('text-ui-sm')
     await userEvent.click(screen.getByRole('button', { name: 'Show chart source' }))
     expect(screen.getByText(/"type": "heatmap"/).closest('pre')!.className).toContain('text-xs')
   })

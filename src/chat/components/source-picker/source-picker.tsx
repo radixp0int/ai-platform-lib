@@ -176,7 +176,7 @@ export function SourcePicker({
         aria-expanded={open}
         onClick={toggleOpen}
         title={label}
-        className={`inline-flex h-8 min-w-0 items-center gap-1.5 rounded-control px-2 text-ui-compact font-bold transition disabled:opacity-40 ${
+        className={`inline-flex h-8 min-w-0 items-center gap-1.5 rounded-control px-2 text-ui-xs font-bold transition disabled:opacity-40 ${
           narrowed
             ? 'bg-chip text-chip-fg hover:bg-chip-hover'
             : open
@@ -296,7 +296,7 @@ export function SourcePicker({
           )}
 
           <div className="flex shrink-0 items-baseline justify-between gap-2 px-1">
-            <h3 className="m-0 text-label-small font-extrabold tracking-[0.08em] text-ink-soft uppercase">
+            <h3 className="m-0 text-label-sm font-extrabold tracking-[0.08em] text-ink-soft uppercase">
               {heading}
             </h3>
             <span className="text-xs text-ink-soft">{hint}</span>
@@ -305,7 +305,7 @@ export function SourcePicker({
             {busy ? (
               <p
                 role="status"
-                className="m-0 flex items-center gap-2 px-1 py-2.5 text-ui-compact text-ink-soft"
+                className="m-0 flex items-center gap-2 px-1 py-2.5 text-ui-xs text-ink-soft"
               >
                 <span
                   aria-hidden
@@ -333,7 +333,7 @@ export function SourcePicker({
                             {line && (
                               <span
                                 className={`truncate text-xs ${
-                                  source.note?.warning ? 'font-bold text-caution' : 'text-ink-soft'
+                                  source.note?.warning ? 'font-bold text-warning' : 'text-ink-soft'
                                 }`}
                               >
                                 {line}
@@ -347,7 +347,7 @@ export function SourcePicker({
                 })}
               </ul>
             ) : (
-              <p className="m-0 px-1 py-2 text-ui-compact text-ink-soft">
+              <p className="m-0 px-1 py-2 text-ui-xs text-ink-soft">
                 {term
                   ? `No ${noun.one} matches “${term}”. Try part of a name.`
                   : `No ${noun.many} to show yet.`}

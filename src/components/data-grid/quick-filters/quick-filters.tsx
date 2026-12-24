@@ -56,7 +56,7 @@ export function QuickFilters({
       aria-label={row.label}
       className="flex min-h-9 items-start gap-3 px-2.5 py-1 max-sm:flex-col max-sm:gap-1.5"
     >
-      <span className="w-24 shrink-0 pt-[3px] text-ui-small font-bold text-ink-strong">
+      <span className="w-24 shrink-0 pt-[3px] text-ui-sm font-bold text-ink-strong">
         {row.kind === 'boolean' ? (row.id === firstFlag ? onlyLabel : '') : row.label}
       </span>
       <div className="flex min-w-0 grow flex-wrap items-center gap-1.5">

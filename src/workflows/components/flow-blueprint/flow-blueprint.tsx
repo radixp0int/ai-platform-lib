@@ -22,8 +22,7 @@ const BAR_W = 56
 
 type Line = 'done' | 'active' | 'pending' | 'skipped'
 
-/* The canvas's own line vocabulary, read straight from the brand tokens: this
-   component is drawn outside the canvas, where `EDGE_TOKENS` is not in scope. */
+/* The canvas's own line vocabulary, read straight from the brand tokens. */
 const STROKE: Record<Line, { stroke: string; strokeDasharray?: string; strokeWidth: number }> = {
   done: { stroke: 'var(--workflow-edge-done)', strokeWidth: 1.5 },
   active: { stroke: 'var(--workflow-edge-active)', strokeDasharray: '4 3', strokeWidth: 1.5 },

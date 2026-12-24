@@ -62,9 +62,7 @@ export function StageLanes({
                 className="nodrag pointer-events-auto flex h-[52px] w-full items-center gap-2 border-b border-line bg-panel-solid/50 px-3 text-left transition hover:bg-panel-solid/80"
               >
                 <StageMarker status={stage.status} />
-                <span className="min-w-0 truncate text-ui-small font-bold text-ink">
-                  {stage.name}
-                </span>
+                <span className="min-w-0 truncate text-ui-sm font-bold text-ink">{stage.name}</span>
               </button>
             ) : (
               <div

@@ -3,7 +3,7 @@
 // `createPortal(node, document.body)` is the usual answer and it is wrong here,
 // because this library runs in two very different hosts:
 //
-//   - The demo app, where `<main class="glass">` carries a `backdrop-filter`.
+//   - The demo app, where `<main class="ui-glass">` carries a `backdrop-filter`.
 //     That makes it a containing block for `position: fixed` descendants, which
 //     in turn lets its own `overflow-hidden` clip them. An overlay has to be
 //     rendered outside it. `document.body` is outside it.

@@ -20,7 +20,7 @@ test.describe('EmptyState', () => {
 
   test('in a panel the mark sits above the copy and both are centred', async ({ story }) => {
     const root = await story.open('primitives-empty-state--centred-in-a-panel')
-    const orb = (await root.locator('.orb').boundingBox())!
+    const orb = (await root.locator('.ui-orb').boundingBox())!
     const copy = (await root.getByText('Select a step on the canvas').boundingBox())!
     expect(orb.y).toBeLessThan(copy.y)
     expect(Math.abs(orb.x + orb.width / 2 - (copy.x + copy.width / 2))).toBeLessThan(2)

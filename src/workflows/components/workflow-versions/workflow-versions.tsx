@@ -21,7 +21,7 @@ export function WorkflowVersions({
           <span className="text-sm font-bold text-ink-strong">
             Changes start as a draft of <span className="font-mono text-ui">{nextVersion}</span>
           </span>
-          <span className="text-ui-small leading-snug text-ink">{draftNote}</span>
+          <span className="text-ui-sm leading-snug text-ink">{draftNote}</span>
         </span>
         <Button
           variant="primary"
@@ -46,7 +46,7 @@ export function WorkflowVersions({
                 <span className="text-sm font-bold text-ink-strong">{version.change}</span>
                 {version.current && <Pill size="sm">In use</Pill>}
               </span>
-              <span className="text-ui-compact text-ink-soft">{version.meta}</span>
+              <span className="text-ui-xs text-ink-soft">{version.meta}</span>
             </span>
             {!version.current && (
               <Button

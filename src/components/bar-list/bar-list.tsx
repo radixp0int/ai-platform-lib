@@ -61,14 +61,14 @@ export function BarList({
               type="button"
               aria-pressed={selected === row.name}
               onClick={() => onSelect(row.name)}
-              className={`col-span-3 -mx-1.5 grid w-[calc(100%+12px)] grid-cols-subgrid items-center rounded-control px-1.5 py-1.5 text-left text-ui-small transition hover:bg-tint/6 ${
+              className={`col-span-3 -mx-1.5 grid w-[calc(100%+12px)] grid-cols-subgrid items-center rounded-control px-1.5 py-1.5 text-left text-ui-sm transition hover:bg-tint/6 ${
                 selected === row.name ? 'bg-tint/8 font-bold' : ''
               }`}
             >
               {body(row)}
             </button>
           ) : (
-            <div className="col-span-3 grid grid-cols-subgrid items-center py-1.5 text-ui-small">
+            <div className="col-span-3 grid grid-cols-subgrid items-center py-1.5 text-ui-sm">
               {body(row)}
             </div>
           )}

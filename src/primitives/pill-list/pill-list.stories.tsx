@@ -102,6 +102,6 @@ export const InANarrowCell: Story = {
 export const Empty: Story = {
   args: {
     items: [],
-    empty: <span className="text-ui-small text-ink-soft">No tags</span>,
+    empty: <span className="text-ui-sm text-ink-soft">No tags</span>,
   },
 }

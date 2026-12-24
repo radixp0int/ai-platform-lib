@@ -33,7 +33,7 @@ export function StatusMark({ status, text, tier = 'detail' }: StatusMarkProps) {
             aria-hidden
           />
           {!bare && (
-            <span className="shimmer-text text-label font-semibold">{text ?? 'Running'}</span>
+            <span className="ui-shimmer-text text-label font-semibold">{text ?? 'Running'}</span>
           )}
         </span>
       )

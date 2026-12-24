@@ -82,7 +82,7 @@ export function PersonaPanel({
             id={selectId}
             value={active?.id ?? ''}
             onChange={(e) => onPersonaChange(e.target.value)}
-            className="w-full appearance-none rounded-control border border-line bg-tint/5 py-2 pr-8 pl-3 text-ui-small font-semibold text-ink-strong transition hover:bg-tint/8"
+            className="w-full appearance-none rounded-control border border-line bg-tint/5 py-2 pr-8 pl-3 text-ui-sm font-semibold text-ink-strong transition hover:bg-tint/8"
           >
             {personas.map((p) => (
               <option key={p.id} value={p.id}>

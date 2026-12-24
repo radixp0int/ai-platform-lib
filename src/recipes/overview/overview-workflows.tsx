@@ -107,7 +107,7 @@ export function OverviewWorkflows({
       cell: (workflow) =>
         workflow.live?.runId ? (
           <span className="block">
-            <span className="block truncate text-ui-small text-ink-strong">
+            <span className="block truncate text-ui-sm text-ink-strong">
               {workflow.live.subject}
             </span>
             <span className="mt-1 block truncate text-xs text-ink-soft">

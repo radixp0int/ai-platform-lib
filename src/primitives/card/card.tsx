@@ -182,9 +182,7 @@ export function Card({
               title
             )}
           </Heading>
-          {description != null && (
-            <p className="m-0 text-ui-compact text-ink-soft">{description}</p>
-          )}
+          {description != null && <p className="m-0 text-ui-xs text-ink-soft">{description}</p>}
         </div>
         {hasTools && (
           <div
@@ -231,7 +229,7 @@ export function Card({
                     key={action.id}
                     type="button"
                     disabled={action.disabled}
-                    className="block w-full rounded-control px-3 py-2 text-left text-ui-small hover:bg-tint/8 disabled:opacity-40"
+                    className="block w-full rounded-control px-3 py-2 text-left text-ui-sm hover:bg-tint/8 disabled:opacity-40"
                     onClick={() => {
                       setOpen(false)
                       trigger.current?.focus()
@@ -248,7 +246,7 @@ export function Card({
       </header>
       {children != null && <div className="min-w-0">{children}</div>}
       {footer != null && (
-        <footer className="mt-auto flex min-w-0 flex-wrap items-center gap-2 text-ui-compact text-ink-soft">
+        <footer className="mt-auto flex min-w-0 flex-wrap items-center gap-2 text-ui-xs text-ink-soft">
           {footer}
         </footer>
       )}

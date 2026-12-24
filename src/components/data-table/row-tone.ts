@@ -17,6 +17,6 @@ export type RowTone = AlertTone
 export const ROW_TONE_EDGE: Record<RowTone, string> = {
   info: 'shadow-[inset_3px_0_0_var(--brand-fg)]',
   success: 'shadow-[inset_3px_0_0_var(--success-fg)]',
-  warning: 'shadow-[inset_3px_0_0_var(--caution)]',
+  warning: 'shadow-[inset_3px_0_0_var(--warning)]',
   error: 'shadow-[inset_3px_0_0_var(--danger-fg)]',
 }

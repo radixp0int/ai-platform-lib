@@ -76,13 +76,28 @@ palettes is the hue and how much colour the field carries:
 | `--notify`                      | A person is being waited on; an unread count                                                          | Orange means this and nothing else. It is contrast-checked: `--on-notify` is chosen per mode to clear 4.5:1. Never use it as decoration. |
 | `--ember-*`                     | The orb's two blooms                                                                                  | Decoration only. Never reuse these for text, icons or state.                                                                             |
 | `--highlight`                   | The `<mark>` behind a cited passage                                                                   | Warm by choice: a highlight marks where to look and must not read as another control. Swappable with a `chat-highlight-*` class.         |
-| `--caution`                     | A caveat to weigh, such as a policy exception; the edge of a row or status bar that waits on a person | Gold rather than orange. Not a failure. The pill or mark naming who is waited on stays `--notify`.                                       |
-| `--danger`                      | A failure, or an action that destroys something                                                       | Reserved for both. A recoverable problem is `--caution`.                                                                                 |
+| `--warning`                     | A caveat to weigh, such as a policy exception; the edge of a row or status bar that waits on a person | Gold rather than orange. Not a failure. The pill or mark naming who is waited on stays `--notify`.                                       |
+| `--danger`                      | A failure, or an action that destroys something                                                       | Reserved for both. A recoverable problem is `--warning`.                                                                                 |
 | `--success`                     | Something completed or approved                                                                       | Semantic, not part of the brand ramp.                                                                                                    |
-| `--on-brand-attention`          | A count that needs a look, set on a brand band                                                        | A light amber that reads on the navy band and the dark panel. Only on brand bands.                                                       |
-| `--on-brand-success`            | A finished step, drawn on a brand band                                                                | A light green that reads on the navy band and the dark panel. Only on brand bands.                                                       |
-| `--on-brand-danger`             | A failed step, drawn on a brand band                                                                  | A light red that reads on the navy band and the dark panel. Only on brand bands.                                                         |
+| `--band-attention`              | A count that needs a look, set on a brand band                                                        | A light amber that reads on the navy band and the dark panel. Only on brand bands.                                                       |
+| `--band-success`                | A finished step, drawn on a brand band                                                                | A light green that reads on the navy band and the dark panel. Only on brand bands.                                                       |
+| `--band-danger`                 | A failed step, drawn on a brand band                                                                  | A light red that reads on the navy band and the dark panel. Only on brand bands.                                                         |
 | `--rail-accent`, `--quote-tint` | The optional blockquote rail and wash in answers                                                      | Decoration. The accent rail is under 3:1, so pair it with the tint or italic when a quote must stand out.                                |
+
+## Names
+
+| Kind                   | Pattern                                                         | Example                                     |
+| ---------------------- | --------------------------------------------------------------- | ------------------------------------------- |
+| Colour                 | `--role`, then `-fg`, `-surface`, `-line`, `-solid` or `-hover` | `--warning-line`, `--danger-solid-hover`    |
+| Text on a fill         | `--on-<fill>`                                                   | `--on-success`                              |
+| Colour on a brand band | `--band-<role>`                                                 | `--band-success`                            |
+| Type size              | `--type-<step>`, and the class `text-<step>`                    | `--type-ui-sm`, `text-ui-sm`                |
+| Typeface               | `--font-<face>`                                                 | `--font-brand`, `--font-display`            |
+| Size steps             | `xs`, `sm`, the plain name, `lg`, `xl`                          | `text-ui-xs`, `text-display-lg`             |
+| Our own classes        | `ui-name`, `ui-name__part`, `ui-name--variant`                  | `ui-turn-rail__end`, `ui-turn-rail--accent` |
+
+One word per meaning: it is `warning`, never `caution`, and `ui`, never
+`control`.
 
 ## The token tiers
 

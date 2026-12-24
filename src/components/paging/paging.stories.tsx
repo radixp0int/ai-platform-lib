@@ -97,7 +97,7 @@ function AdapterExplorer({
         <div className="flex flex-col gap-2">
           <span className={label}>Normalised — Page</span>
           <pre className={pre}>{JSON.stringify(pick(normalized), null, 2)}</pre>
-          <span className="text-ui-compact text-ink">
+          <span className="text-ui-xs text-ink">
             <code className="rounded bg-code px-1.5 py-0.5">
               sort={formatSort(normalized.sort)}
             </code>

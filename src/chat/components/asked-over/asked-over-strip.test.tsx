@@ -65,7 +65,7 @@ describe('AskedOverStrip collapsed', () => {
   it('says so when the filters have changed since', () => {
     render(<AskedOverStrip scope={scope()} current={[]} />)
     expect(collapsed()).toHaveAccessibleName('Filters used: 412 items, changed since')
-    expect(collapsed()).toHaveClass('bg-caution-surface')
+    expect(collapsed()).toHaveClass('bg-warning-surface')
   })
 
   it('says nothing when the filters are the same, however their counts moved', () => {

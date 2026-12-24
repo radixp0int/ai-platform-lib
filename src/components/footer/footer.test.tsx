@@ -279,15 +279,15 @@ describe('Footer density', () => {
 
   it('keeps the mark when compact, without the name, and the mark goes home', () => {
     const { container, rerender } = render(<Footer {...base} density="compact" homeHref="#home" />)
-    expect(container.querySelector('.orb')).not.toBeNull()
+    expect(container.querySelector('.ui-orb')).not.toBeNull()
     // The mark has no words, so the link carries the name for a screen reader.
     const home = screen.getByRole('link', { name: 'Acme, go to Home' })
     expect(home).toHaveAttribute('href', '#home')
-    expect(home).toContainElement(container.querySelector('.orb') as HTMLElement)
+    expect(home).toContainElement(container.querySelector('.ui-orb') as HTMLElement)
     expect(screen.getByRole('contentinfo')).not.toHaveTextContent(/^Acme/)
     // With nowhere to go it is only a mark: no link, and nothing for a screen reader.
     rerender(<Footer {...base} density="compact" />)
-    expect(container.querySelector('.orb')).not.toBeNull()
+    expect(container.querySelector('.ui-orb')).not.toBeNull()
     expect(screen.queryByRole('link')).toBeNull()
   })
 
@@ -363,34 +363,34 @@ describe('Footer look props', () => {
 
   it('draws the platform’s orb as the mark, in a box of 20px when compact and 16px when full', () => {
     const { container, rerender } = render(<Footer {...base} density="compact" />)
-    expect(boxOf(container, '.orb')).toHaveStyle({ width: '20px', height: '20px' })
+    expect(boxOf(container, '.ui-orb')).toHaveStyle({ width: '20px', height: '20px' })
     rerender(<Footer {...base} density="full" />)
-    expect(boxOf(container, '.orb')).toHaveStyle({ width: '16px', height: '16px' })
+    expect(boxOf(container, '.ui-orb')).toHaveStyle({ width: '16px', height: '16px' })
   })
 
   it('swaps the orb for the host’s mark, which is fitted to the same box', () => {
     const { container } = render(
       <Footer {...base} density="compact" mark={<svg data-testid="logo" />} />,
     )
-    expect(container.querySelector('.orb')).toBeNull()
+    expect(container.querySelector('.ui-orb')).toBeNull()
     expect(boxOf(container, '[data-testid="logo"]')).toHaveStyle({ width: '20px', height: '20px' })
   })
 
   it('sizes the mark’s box with `markSize`, whatever the density', () => {
     const { container, rerender } = render(<Footer {...base} density="compact" markSize={28} />)
-    expect(boxOf(container, '.orb')).toHaveStyle({ width: '28px', height: '28px' })
+    expect(boxOf(container, '.ui-orb')).toHaveStyle({ width: '28px', height: '28px' })
     rerender(<Footer {...base} density="full" markSize={24} />)
-    expect(boxOf(container, '.orb')).toHaveStyle({ width: '24px', height: '24px' })
+    expect(boxOf(container, '.ui-orb')).toHaveStyle({ width: '24px', height: '24px' })
   })
 
   it('draws no mark with `null`: compact has no link home, and full keeps the name’s', () => {
     const { container, rerender } = render(
       <Footer {...base} density="compact" homeHref="#home" mark={null} />,
     )
-    expect(container.querySelector('.orb')).toBeNull()
+    expect(container.querySelector('.ui-orb')).toBeNull()
     expect(screen.queryByRole('link')).toBeNull()
     rerender(<Footer {...base} density="full" homeHref="#home" mark={null} />)
-    expect(container.querySelector('.orb')).toBeNull()
+    expect(container.querySelector('.ui-orb')).toBeNull()
     expect(screen.getByRole('link', { name: 'Acme, go to Home' })).toHaveTextContent('Acme')
   })
 

@@ -156,7 +156,7 @@ export function ChatMenuBody({
                       onClick={() => onSelectChat?.(id)}
                       className="group flex w-full items-baseline gap-2 rounded-control px-2 py-1.5 text-left transition hover:bg-panel"
                     >
-                      <span className="min-w-0 flex-1 truncate text-ui-small text-ink-soft transition group-hover:text-ink">
+                      <span className="min-w-0 flex-1 truncate text-ui-sm text-ink-soft transition group-hover:text-ink">
                         {title}
                       </span>
                       <span className="shrink-0 text-label text-ink-soft/70">{when}</span>

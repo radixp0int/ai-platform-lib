@@ -6,7 +6,6 @@ import { APPROVAL, STORY_RUN } from '../../fixtures/storyRun'
 import type { WireStage, WireStep, WireStepContent, WireStepKind } from '../../engine/wireProtocol'
 import { buildStepNodes } from '../build'
 import type { StatusMap, StepStatus } from '../types'
-import { EDGE_TOKENS } from '../workflow-canvas'
 import { MAX_ZOOM, MIN_ZOOM } from '../zoom'
 import { StepNode } from './step-node'
 const nodeTypes = { step: StepNode }
@@ -118,7 +117,7 @@ const SETS = {
 function Canvas({ set = 'approval', zoom = 1 }: { set?: keyof typeof SETS; zoom?: number }) {
   const { steps, statuses, selected } = SETS[set]
   return (
-    <div className={`relative h-[620px] ${EDGE_TOKENS}`}>
+    <div className="relative h-[620px]">
       <ReactFlowProvider>
         <ReactFlow
           nodes={buildStepNodes(steps, statuses, selected)}

@@ -154,7 +154,7 @@ describe('SourcePicker short list', () => {
     render(<Host />)
     await open()
     expect(screen.getByText('Drive')).toBeInTheDocument()
-    expect(screen.getByText('Site · Not synced since Nov 23')).toHaveClass('text-caution')
+    expect(screen.getByText('Site · Not synced since Nov 23')).toHaveClass('text-warning')
     expect(screen.getByText('Read only')).toHaveClass('text-ink-soft')
     expect(screen.getByText('1,200')).toBeInTheDocument()
   })

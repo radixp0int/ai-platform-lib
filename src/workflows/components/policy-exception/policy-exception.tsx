@@ -20,8 +20,8 @@ export function PolicyException({ exc }: PolicyExceptionProps) {
   return (
     <div className="flex flex-col gap-2.5">
       <SectionLabel tone="caution">{exc.label ?? 'Policy exception'}</SectionLabel>
-      <div className="flex gap-3 rounded-surface bg-caution-surface p-3.5 ring-1 ring-caution-line">
-        <FlagIcon width={17} height={17} className="mt-px shrink-0 text-caution" />
+      <div className="flex gap-3 rounded-surface bg-warning-surface p-3.5 ring-1 ring-warning-line">
+        <FlagIcon width={17} height={17} className="mt-px shrink-0 text-warning" />
         <div className="flex flex-col gap-0.5">
           <span className="text-ui leading-5 font-semibold text-ink-strong">{exc.text}</span>
           <span className="text-xs leading-[18px] text-ink-soft">{exc.mitigant}</span>

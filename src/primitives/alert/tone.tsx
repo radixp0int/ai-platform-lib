@@ -25,7 +25,7 @@ export function toneGlyph(tone: AlertTone, size = 16): ReactNode {
  * only: the caller brings the fill and the ink.
  */
 export const TONE_TAG =
-  'h-5 max-w-full min-w-0 truncate rounded-[5px] px-1.5 text-label-small leading-5 font-black tracking-[0.07em] uppercase'
+  'h-5 max-w-full min-w-0 truncate rounded-[5px] px-1.5 text-label-sm leading-5 font-black tracking-[0.07em] uppercase'
 
 /**
  * How a screen reader hears a tone arrive: a problem interrupts (`alert`), the

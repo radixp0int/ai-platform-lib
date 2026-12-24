@@ -40,7 +40,7 @@ function pairsFor(mode: 'light' | 'dark'): Pair[] {
   for (const surface of [CANVAS, PANEL, PANEL_SOLID])
     add('chip-fg', `chip over ${surface.name}`, [...surface.bg, token('chip')], TEXT)
   add('success-fg', 'success-surface', [token('success-surface')], TEXT)
-  add('caution', 'caution-surface', [token('caution-surface')], TEXT)
+  add('warning', 'warning-surface', [token('warning-surface')], TEXT)
   add('syntax-string', 'code-block', [token('panel-solid'), token('code-block')], TEXT)
 
   // The title band, at the lighter end of its gradient (glass-band.ts).
@@ -49,8 +49,7 @@ function pairsFor(mode: 'light' | 'dark'): Pair[] {
       ? 'color-mix(in srgb, var(--brand-600) var(--glass-band-lift-light, 18%), var(--brand-900))'
       : 'color-mix(in srgb, var(--brand-500) var(--glass-band-lift-dark, 4%), var(--panel-solid))'
   pairs.push({ name: 'white on title band', fg: '#ffffff', bg: [band], bar: TEXT })
-  for (const fg of ['brand-100', 'brand-200', 'on-brand-attention'])
-    add(fg, 'title band', [band], TEXT)
+  for (const fg of ['brand-100', 'brand-200', 'band-attention']) add(fg, 'title band', [band], TEXT)
 
   // Controls and marks.
   for (const surface of [CANVAS, PANEL_SOLID])
@@ -66,7 +65,7 @@ function pairsFor(mode: 'light' | 'dark'): Pair[] {
   return pairs
 }
 
-/** The wash behind a cited passage, as `.highlight-wash` mixes it (chat.css). */
+/** The wash behind a cited passage, as `.ui-highlight-wash` mixes it (chat.css). */
 const WASH = 'color-mix(in oklab, var(--highlight) var(--highlight-strength, 25%), transparent)'
 
 const HIGHLIGHT_PAIRS: Pair[] = [CANVAS, PANEL_SOLID].map((surface) => ({

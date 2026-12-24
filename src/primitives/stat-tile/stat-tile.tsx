@@ -13,13 +13,13 @@ const looks = {
     tile: 'flex min-w-0 flex-col gap-2 wrap-break-word rounded-xl border border-line bg-panel-solid px-[18px] py-4',
     value:
       'text-display-md leading-none font-semibold tracking-[-0.02em] text-ink-strong tabular-nums',
-    label: 'text-ui-compact font-bold text-ink-soft',
+    label: 'text-ui-xs font-bold text-ink-soft',
   },
   small: {
     tile: 'flex min-w-0 flex-col gap-1.5 wrap-break-word rounded-xl border border-line bg-panel-solid px-4 py-3.5',
     value:
       'text-display-xs leading-none font-semibold tracking-[-0.02em] text-ink-strong tabular-nums',
-    label: 'text-ui-compact font-bold text-ink-soft',
+    label: 'text-ui-xs font-bold text-ink-soft',
   },
 }
 

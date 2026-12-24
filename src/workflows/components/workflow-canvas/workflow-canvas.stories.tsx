@@ -3,7 +3,6 @@ import { ReactFlowProvider } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { useState } from 'react'
 import { STORY_RUN } from '../../fixtures/storyRun'
-import { EDGE_TOKENS } from '../workflow-canvas'
 import { WorkflowCanvas } from './workflow-canvas'
 function Canvas({
   step = 'approve',
@@ -22,7 +21,7 @@ function Canvas({
     seq: 0,
   })
   return (
-    <div className={`relative h-[620px] ${EDGE_TOKENS}`}>
+    <div className="relative h-[620px]">
       <ReactFlowProvider>
         <WorkflowCanvas
           graph={STORY_RUN.graph}

@@ -65,7 +65,7 @@ else again: a step routed to a role rather than to someone in particular.
 
 Orange (`--notify`) appears in exactly one situation: **a person is being waited
 on**. Nothing decorative may use it. Outside the canvas, the edge of a table row
-or status bar for that same wait is the amber `--caution` (`rowTone` and
+or status bar for that same wait is the amber `--warning` (`rowTone` and
 `Alert`'s `warning` tone), beside the orange pill or mark.
 
 Use `--on-notify` for text on the notification fill. The current
@@ -113,7 +113,6 @@ Solid, not translucent: an alpha stroke changed contrast depending on which lane
 it crossed. Skipped stays the faintest by **dot density** (`0.1 7` vs `0.1 5`),
 not by fading below the threshold. The dark values live beside the light ones in
 [brand/tokens.css](../../brand/tokens.css), under `--workflow-edge-*`.
-`EDGE_TOKENS` binds these variables for the canvas host.
 
 ## Any stage folds
 
@@ -201,7 +200,7 @@ someone wants that 400px back.
 
 A host's loading state should draw the same shell as the page it resolves into,
 so the layout doesn't jump, and use the library's own motion
-(`animate-orb-drift`, `shimmer-text`, `animate-fade-up`). Keep it outside the
+(`animate-orb-drift`, `ui-shimmer-text`, `animate-fade-up`). Keep it outside the
 lazy chunk that holds React Flow: a fallback that has to be fetched before it can
 be shown defeats the point.
 

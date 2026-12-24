@@ -108,7 +108,7 @@ function Thread() {
         <div ref={containerRef} data-thread className="h-full overflow-y-auto py-4">
           <div ref={contentRef} className="flex flex-col gap-5">
             {chat.messages.length === 0 && (
-              <p className="text-center text-ui-small text-ink-soft">
+              <p className="text-center text-ui-sm text-ink-soft">
                 Ask something, queue another question while it answers, then scroll up and send.
               </p>
             )}

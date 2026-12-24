@@ -24,10 +24,8 @@ export const TypeScale: Story = {
   render: () => (
     <div>
       <p className="text-2xs">Extra-extra-small text</p>
-      <p className="text-control">Control text</p>
       <p className="text-ui">UI text</p>
-      <p className="text-control-compact">Compact control text</p>
-      <p className="text-ui-compact">Compact UI text</p>
+      <p className="text-ui-xs">Compact UI text</p>
       <p className="text-body">Body text</p>
     </div>
   ),

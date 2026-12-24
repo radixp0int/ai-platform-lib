@@ -69,7 +69,7 @@ export function FeatureToggles<Id extends string = string>({
                       <>
                         {hint && <span className="block leading-snug">{hint}</span>}
                         {locked && lockedReason && (
-                          <span className="mt-0.5 block leading-snug text-caution">
+                          <span className="mt-0.5 block leading-snug text-warning">
                             {lockedReason}
                           </span>
                         )}

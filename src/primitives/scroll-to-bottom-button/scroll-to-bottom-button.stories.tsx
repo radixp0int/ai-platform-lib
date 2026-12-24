@@ -45,7 +45,7 @@ export const WithStickToBottom: Story = {
     return (
       <div className="relative h-72 w-96 overflow-hidden rounded-control border border-line bg-panel-solid">
         <div ref={containerRef} className="h-full overflow-y-auto">
-          <div ref={contentRef} className="flex flex-col gap-1 p-3 text-ui-small text-ink">
+          <div ref={contentRef} className="flex flex-col gap-1 p-3 text-ui-sm text-ink">
             {lines.map((n) => (
               <p key={n}>Streamed line {n}</p>
             ))}

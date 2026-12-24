@@ -18,7 +18,7 @@ export function CitationPreviewCard({
   onOpenReference?: () => void
 }) {
   const compact = useUiSize() === 'compact'
-  const body = compact ? 'text-xs' : 'text-ui-small'
+  const body = compact ? 'text-xs' : 'text-ui-sm'
 
   return (
     <div className="overflow-hidden rounded-control border border-line bg-panel-solid shadow-xl shadow-(color:--shadow-menu)">
@@ -31,7 +31,7 @@ export function CitationPreviewCard({
           {preview.sourceId}
         </span>
         <span
-          className={`truncate font-semibold text-ink-strong ${compact ? 'text-xs' : 'text-ui-small'}`}
+          className={`truncate font-semibold text-ink-strong ${compact ? 'text-xs' : 'text-ui-sm'}`}
         >
           {preview.title}
         </span>
@@ -53,7 +53,7 @@ export function CitationPreviewCard({
               <li key={i} className={`leading-relaxed text-ink ${body}`}>
                 {/* The reference panel's highlight treatment, verbatim — the
                     reader should recognise this passage when the panel opens. */}
-                <mark className="highlight-wash rounded px-0.5 text-ink-strong">{text}</mark>
+                <mark className="ui-highlight-wash rounded px-0.5 text-ink-strong">{text}</mark>
               </li>
             ))}
           </ul>

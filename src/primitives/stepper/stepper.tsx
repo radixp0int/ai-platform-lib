@@ -22,7 +22,7 @@ function Marker({
   return (
     <span
       aria-hidden="true"
-      className={`flex size-7 shrink-0 items-center justify-center rounded-full text-ui-compact font-bold tabular-nums ${marker[error ? 'error' : status]}`}
+      className={`flex size-7 shrink-0 items-center justify-center rounded-full text-ui-xs font-bold tabular-nums ${marker[error ? 'error' : status]}`}
     >
       {error ? (
         <TriangleAlertIcon width={14} height={14} strokeWidth={2.4} />

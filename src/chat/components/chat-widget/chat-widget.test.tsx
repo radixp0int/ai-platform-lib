@@ -151,9 +151,9 @@ describe('ChatWidget launcher and panel', () => {
 
   it('expands the launcher to show its label while the thread is empty and the panel closed', async () => {
     setup()
-    expect(launcher()).toHaveClass('launcher-expandable')
+    expect(launcher()).toHaveClass('ui-launcher--expandable')
     await userEvent.click(launcher())
-    expect(launcher()).not.toHaveClass('launcher-expandable')
+    expect(launcher()).not.toHaveClass('ui-launcher--expandable')
   })
 
   it('sits at the bottom right or the bottom left', () => {
@@ -195,7 +195,7 @@ describe('ChatWidget launcher and panel', () => {
 
   it('lets the sphere itself be the mark for the orb', () => {
     const { container } = setup({ assistantAvatar: 'orb' })
-    expect(container.querySelector('button > span.orb')).toBeInTheDocument()
+    expect(container.querySelector('button > span.ui-orb')).toBeInTheDocument()
   })
 })
 

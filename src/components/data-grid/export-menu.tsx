@@ -114,7 +114,7 @@ export function ExportMenu({
               ).map(([value, label, count]) => (
                 <label
                   key={value}
-                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-ui-small text-ink hover:bg-tint/5"
+                  className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-ui-sm text-ink hover:bg-tint/5"
                 >
                   <RadioGroupItem value={value} />
                   <span className="grow">{label}</span>

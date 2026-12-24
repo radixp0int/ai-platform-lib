@@ -5,7 +5,7 @@ export type SectionLabelProps = Omit<LabelHTMLAttributes<HTMLElement>, 'children
   /**
    * A prop rather than a caller-supplied `text-*`: two colour utilities on one
    * element resolve by stylesheet order, not by the order they appear in the
-   * string, so a caller passing `text-caution` would win or lose at random.
+   * string, so a caller passing `text-warning` would win or lose at random.
    * `inherit` sets no colour: for a dark surface that brings its own.
    */
   tone?: 'soft' | 'caution' | 'inherit'

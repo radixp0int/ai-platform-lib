@@ -34,7 +34,7 @@ export function AnswerPreview({
       <p className="text-label font-bold tracking-[0.12em] text-ink-soft uppercase" aria-hidden>
         {title}
       </p>
-      <div className="flex flex-col gap-2 text-ui-compact leading-normal text-ink">
+      <div className="flex flex-col gap-2 text-ui-xs leading-normal text-ink">
         {on('reasoning') && (
           <span className="inline-flex h-[22px] items-center self-start rounded-[6px] bg-tint/8 px-2 text-label font-semibold text-ink-soft">
             {t.reasoning}

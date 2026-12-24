@@ -49,7 +49,7 @@ export function WorkflowsPanel({
           <MenuPanelLabel>Workflows</MenuPanelLabel>
           {found.map(row)}
           {found.length === 0 && (
-            <p className="px-2 py-3 text-ui-small text-ink-soft">No workflow called “{query}”.</p>
+            <p className="px-2 py-3 text-ui-sm text-ink-soft">No workflow called “{query}”.</p>
           )}
         </>
       ) : (

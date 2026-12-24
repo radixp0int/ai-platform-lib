@@ -23,7 +23,7 @@ export function ErrorDetails({
 
   return (
     <details className="group w-full border-t border-line pt-3 text-left">
-      <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-ui-small font-bold text-ink-soft [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-ui-sm font-bold text-ink-soft [&::-webkit-details-marker]:hidden">
         <ChevronRightIcon
           width={14}
           height={14}
@@ -31,7 +31,7 @@ export function ErrorDetails({
         />
         {words.details}
       </summary>
-      <pre className="mt-2 rounded-control bg-tint/6 px-3.5 py-3 font-mono text-ui-compact leading-relaxed break-words whitespace-pre-wrap text-ink">
+      <pre className="mt-2 rounded-control bg-tint/6 px-3.5 py-3 font-mono text-ui-xs leading-relaxed break-words whitespace-pre-wrap text-ink">
         {text}
       </pre>
       <Button

@@ -17,7 +17,7 @@ export function TraceStepList({
 }: TraceStepListProps) {
   return (
     <section className={`flex min-w-0 flex-col gap-2 ${className}`}>
-      {heading && <h2 className="m-0 mb-0.5 text-ui-small font-bold text-ink-soft">{heading}</h2>}
+      {heading && <h2 className="m-0 mb-0.5 text-ui-sm font-bold text-ink-soft">{heading}</h2>}
       {steps.length === 0 && empty}
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {steps.map((step) => {
@@ -50,7 +50,7 @@ export function TraceStepList({
                       <TraceKindTag kind={step.kind} />
                     )}
                   </span>
-                  <span className={`text-ui-small leading-snug ${quiet}`}>{step.summary}</span>
+                  <span className={`text-ui-sm leading-snug ${quiet}`}>{step.summary}</span>
                 </span>
                 {step.duration !== undefined && (
                   <span className={`shrink-0 text-xs font-semibold tabular-nums ${quiet}`}>

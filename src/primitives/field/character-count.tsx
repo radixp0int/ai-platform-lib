@@ -37,7 +37,7 @@ export function CharacterCount({ id, length, max, label = defaultLabel }: Charac
   }, [remaining])
 
   const tone =
-    remaining < 0 ? 'text-danger-fg' : length >= max * NEAR ? 'text-caution' : 'text-ink-soft'
+    remaining < 0 ? 'text-danger-fg' : length >= max * NEAR ? 'text-warning' : 'text-ink-soft'
   return (
     // The notes beside it are `text-xs leading-relaxed`; the same on this box, not only on the
     // figure inside it, is what puts the two on one line.

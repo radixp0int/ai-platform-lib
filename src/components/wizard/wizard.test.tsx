@@ -456,7 +456,7 @@ describe('Wizard', () => {
       expect(await screen.findByText('That name is taken.')).toBeVisible()
       const review = within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')[1]
       expect(review).toHaveTextContent('Needs attention')
-      expect(review.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-on-brand-danger')
+      expect(review.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-band-danger')
       fireEvent.click(button('Edit name'))
       expect(screen.queryByText('That name is taken.')).not.toBeInTheDocument()
       expect(screen.getByRole('list', { name: 'Steps' })).not.toHaveTextContent('Needs attention')

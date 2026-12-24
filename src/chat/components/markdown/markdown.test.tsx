@@ -73,7 +73,7 @@ describe('Markdown blocks', () => {
       </UiSizeProvider>,
     )
     expect(container.querySelector('pre')).toHaveClass('text-xs')
-    expect(container.querySelector('table')).toHaveClass('text-ui-small')
+    expect(container.querySelector('table')).toHaveClass('text-ui-sm')
   })
 
   it('opens an ordinary link in a new tab', () => {
@@ -99,11 +99,11 @@ describe('Markdown quotes', () => {
   }
 
   it('is the library’s quote by default', () => {
-    expect(quote()).toHaveClass('turn-rail', 'pl-4', 'text-ink-soft', 'italic')
+    expect(quote()).toHaveClass('ui-turn-rail', 'pl-4', 'text-ink-soft', 'italic')
   })
 
   it('takes each part of the other look on its own', () => {
-    expect(quote({ quoteRail: 'accent' })).toHaveClass('turn-rail-accent')
+    expect(quote({ quoteRail: 'accent' })).toHaveClass('ui-turn-rail--accent')
     expect(quote({ quoteFont: 'regular' })).toHaveClass('text-ink')
     expect(quote({ quoteSpacing: 'roomy' })).toHaveClass('px-3.5', 'py-3')
     expect(quote({ quoteTint: true })).toHaveClass('bg-quote-tint')

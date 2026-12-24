@@ -65,7 +65,7 @@ export const WithoutFooter: Story = {
     onClose: fn(),
     title: 'About this run',
     children: (
-      <p className="text-ui-small leading-5 text-ink">
+      <p className="text-ui-sm leading-5 text-ink">
         Started today by Dana Whitfield. Paused at the review memo approval.
       </p>
     ),
@@ -81,7 +81,7 @@ export const ScrollingBody: Story = {
     description: 'What changed in the last few versions.',
     footer: 'Showing 30 entries',
     children: (
-      <ul className="flex flex-col gap-2 text-ui-small leading-5 text-ink">
+      <ul className="flex flex-col gap-2 text-ui-sm leading-5 text-ink">
         {Array.from({ length: 30 }, (_, index) => (
           <li key={index}>Entry {index + 1}: a line long enough to wrap in the dialog's width.</li>
         ))}

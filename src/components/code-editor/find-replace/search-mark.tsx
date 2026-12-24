@@ -5,7 +5,7 @@ export function SearchMark({ current, children }: { current: boolean; children: 
   return (
     <mark
       data-current-search={current || undefined}
-      className={`rounded-[2px] text-inherit ${current ? 'bg-brand-solid/35 ring-1 ring-brand-fg' : 'bg-caution/35'}`}
+      className={`rounded-[2px] text-inherit ${current ? 'bg-brand-solid/35 ring-1 ring-brand-fg' : 'bg-warning/35'}`}
     >
       {children}
     </mark>

@@ -97,7 +97,7 @@ export function RunStepGroups({
             placeholder="Find a step"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="w-full min-w-0 bg-transparent text-ui-small text-ink outline-none placeholder:text-ink-soft"
+            className="w-full min-w-0 bg-transparent text-ui-sm text-ink outline-none placeholder:text-ink-soft"
           />
         </label>
         <div role="group" aria-label="Show" className="flex flex-wrap gap-1">
@@ -160,9 +160,7 @@ export function RunStepGroups({
                     aria-hidden
                     className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`}
                   />
-                  <b className="truncate text-ui-compact font-extrabold text-ink-strong">
-                    {stage.name}
-                  </b>
+                  <b className="truncate text-ui-xs font-extrabold text-ink-strong">{stage.name}</b>
                   <span className={`shrink-0 font-bold ${STATE_TEXT[stage.state]}`}>{label}</span>
                   <span aria-hidden className="flex shrink-0 gap-0.5">
                     {stage.marks.map((mark, i) => (
@@ -207,7 +205,7 @@ export function RunStepGroups({
                           <span className="flex min-w-0 flex-col gap-0.5">
                             <span className="flex min-w-0 items-center gap-2">
                               <b
-                                className={`truncate text-ui-small text-ink-strong ${
+                                className={`truncate text-ui-sm text-ink-strong ${
                                   step.mono ? 'font-mono font-semibold' : 'font-bold'
                                 }`}
                               >
@@ -232,7 +230,7 @@ export function RunStepGroups({
           )
         })}
         {narrowed && trace.steps.filter(shows).length === 0 && (
-          <p className="px-3.5 py-6 text-ui-small text-ink-soft">
+          <p className="px-3.5 py-6 text-ui-sm text-ink-soft">
             No steps match.{' '}
             <button
               type="button"

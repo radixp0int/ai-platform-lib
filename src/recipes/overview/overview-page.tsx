@@ -49,14 +49,14 @@ type Tab = 'overview' | AreaId
 
 const HIDDEN = '•••'
 const card = 'rounded-xl border border-line bg-panel-solid shadow-sm shadow-(color:--shadow-soft)'
-const statTone = { good: 'text-success-fg', bad: 'text-danger-fg', warn: 'text-caution' }
+const statTone = { good: 'text-success-fg', bad: 'text-danger-fg', warn: 'text-warning' }
 
 /** A key cap, for the band's search and the Sections list. */
 function Key({ children, inverse = false }: { children: ReactNode; inverse?: boolean }) {
   return (
     <kbd
       aria-hidden="true"
-      className={`inline-grid h-5 min-w-5 shrink-0 place-items-center rounded-[5px] border px-1.5 font-sans text-label-small font-extrabold ${
+      className={`inline-grid h-5 min-w-5 shrink-0 place-items-center rounded-[5px] border px-1.5 font-sans text-label-sm font-extrabold ${
         inverse
           ? 'border-white/25 bg-white/10 text-brand-100'
           : 'border-line bg-tint/4 text-ink-soft'
@@ -244,7 +244,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                           ? accessibleLabel
                           : undefined
                     }
-                    className={`relative flex min-w-[84px] flex-col items-center gap-1.5 rounded-surface px-2.5 pt-[11px] pb-[9px] text-ui-compact font-extrabold transition-colors @max-[1000px]:min-w-[62px] @max-[1000px]:px-1 @max-[1000px]:text-xs ${
+                    className={`relative flex min-w-[84px] flex-col items-center gap-1.5 rounded-surface px-2.5 pt-[11px] pb-[9px] text-ui-xs font-extrabold transition-colors @max-[1000px]:min-w-[62px] @max-[1000px]:px-1 @max-[1000px]:text-xs ${
                       current === id
                         ? `bg-brand-solid text-on-brand-solid ${glassBlue}`
                         : 'text-ink-soft hover:bg-tint/6 hover:text-ink-strong'
@@ -258,7 +258,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                     {waiting > 0 && current !== id && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-1.5 right-2.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-notify px-1 text-label-small leading-none font-extrabold text-on-notify"
+                        className="absolute top-1.5 right-2.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-notify px-1 text-label-sm leading-none font-extrabold text-on-notify"
                       >
                         {waiting}
                       </span>
@@ -269,7 +269,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
             })}
           </TabsList>
         </div>
-        <p className="mt-3 text-center text-ui-compact text-ink-soft">
+        <p className="mt-3 text-center text-ui-xs text-ink-soft">
           {area
             ? `Showing ${area.name} only.`
             : `${areas.length} sections, grouped by what they are for.`}
@@ -341,7 +341,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                   }
                   description={area.line}
                   action={
-                    <Link href={hrefFor(base, area.path)} className="text-ui-small">
+                    <Link href={hrefFor(base, area.path)} className="text-ui-sm">
                       Open {area.name} ›
                     </Link>
                   }
@@ -393,7 +393,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                       ))}
                     </ul>
                   ) : (
-                    <p className="px-5 py-4 text-ui-small text-ink-soft">
+                    <p className="px-5 py-4 text-ui-sm text-ink-soft">
                       Nothing in {area.name} is waiting on you.
                     </p>
                   )}
@@ -425,12 +425,12 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                               name="Answer quality"
                             />
                           )}
-                          <Link href={`${base}/insights`} className="text-ui-small">
+                          <Link href={`${base}/insights`} className="text-ui-sm">
                             Insights ›
                           </Link>
                         </div>
                       </div>
-                      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-[18px] pt-2.5 text-ui-compact font-bold">
+                      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-[18px] pt-2.5 text-ui-xs font-bold">
                         <span className="text-ink-soft">Rated helpful, last 30 days</span>
                         <span className="text-danger-fg">
                           Lowest {lowestDay}: {masked(`${lowest.toFixed(1)}%`)}
@@ -438,7 +438,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                       </div>
                       <div className="px-[18px] pt-3.5 pb-4">
                         {hide ? (
-                          <p className="py-16 text-center text-ui-small text-ink-soft">
+                          <p className="py-16 text-center text-ui-sm text-ink-soft">
                             Numbers are hidden.
                           </p>
                         ) : (
@@ -464,7 +464,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                       >
                         Answer quality
                       </h2>
-                      <p className="mt-2 text-ui-small text-ink-soft">
+                      <p className="mt-2 text-ui-sm text-ink-soft">
                         {tenant.name} doesn’t have Insights. Ask your tenant admin to add it to see
                         how answers are rated.
                       </p>
@@ -551,7 +551,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                       ))}
                     </ul>
                   ) : (
-                    <p className="px-[18px] py-4 text-ui-small text-ink-soft">
+                    <p className="px-[18px] py-4 text-ui-sm text-ink-soft">
                       Nothing in {tenant.name} is waiting on you.
                     </p>
                   )}
@@ -599,7 +599,7 @@ export function OverviewPage({ initialTab = 'overview' }: OverviewPageProps) {
                   )}
                   empty={
                     rows.length === 0 && (
-                      <p className="py-4 text-ui-small text-ink-soft">Nothing recent here.</p>
+                      <p className="py-4 text-ui-sm text-ink-soft">Nothing recent here.</p>
                     )
                   }
                 />
@@ -635,7 +635,7 @@ function NeedItem({
       <span className="text-sm font-extrabold text-ink-strong">{need.title}</span>
       <span className="flex items-center justify-between gap-2 text-xs text-ink-soft">
         {need.meta}
-        <Link href={href} className="text-ui-small whitespace-nowrap">
+        <Link href={href} className="text-ui-sm whitespace-nowrap">
           {need.action} ›
         </Link>
       </span>

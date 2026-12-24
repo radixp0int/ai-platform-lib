@@ -70,7 +70,7 @@ export function BreadcrumbList({ className = '', ...rest }: BreadcrumbListProps)
   return (
     <ol
       className={join(
-        'flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-ui-small',
+        'flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-ui-sm',
         className,
       )}
       {...rest}

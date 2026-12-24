@@ -195,7 +195,7 @@ export function ReferencePanel({
           </span>
           <div className="min-w-0 flex-1">
             <p
-              className={`truncate font-semibold text-ink-strong ${compact ? 'text-ui-small' : 'text-sm'}`}
+              className={`truncate font-semibold text-ink-strong ${compact ? 'text-ui-sm' : 'text-sm'}`}
             >
               {active.title}
             </p>

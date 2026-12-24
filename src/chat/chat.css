@@ -30,14 +30,14 @@
 
      Reveal keys off `.group/turn` on the whole turn: a control that appears
      only once the pointer is already on it is a control nobody finds. */
-  .message-actions {
+  .ui-message-actions {
     opacity: 0;
     pointer-events: none;
     transition: opacity 150ms ease;
   }
 
-  .group\/turn:hover .message-actions,
-  .group\/turn:focus-within .message-actions {
+  .group\/turn:hover .ui-message-actions,
+  .group\/turn:focus-within .ui-message-actions {
     opacity: 1;
     pointer-events: auto;
   }
@@ -45,7 +45,7 @@
   /* No hover to reveal it with. This is the pointer, not the width: a widget
      on a desktop is narrow and still has one. */
   @media (hover: none) {
-    .message-actions {
+    .ui-message-actions {
       opacity: 1;
       pointer-events: auto;
     }
@@ -63,6 +63,7 @@
      would keep :root's hue and strength no matter what a `.dark` ancestor or a
      swatch class redeclared below it. Composing here means the mix resolves on
      the <mark> itself, against whatever it actually inherits. */
+  .ui-highlight-wash,
   .highlight-wash {
     background-color: color-mix(
       in oklab,
@@ -79,32 +80,32 @@
      Hover is gated on a real pointer — on touch :hover sticks after a tap and
      the label would never close again. Focus-visible is not optional: this
      label is the button's only visible name. */
-  .launcher-label {
+  .ui-launcher__label {
     display: grid;
     grid-template-columns: 0fr;
     transition: grid-template-columns 180ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
   }
-  .launcher-label > span {
+  .ui-launcher__label > span {
     min-width: 0;
     overflow: hidden;
     opacity: 0;
     transition: opacity 120ms ease-out;
   }
   @media (hover: hover) {
-    .launcher-expandable:hover .launcher-label {
+    .ui-launcher--expandable:hover .ui-launcher__label {
       grid-template-columns: 1fr;
       transition-delay: 0ms;
     }
-    .launcher-expandable:hover .launcher-label > span {
+    .ui-launcher--expandable:hover .ui-launcher__label > span {
       opacity: 1;
       transition-delay: 60ms;
     }
   }
-  .launcher-expandable:focus-visible .launcher-label {
+  .ui-launcher--expandable:focus-visible .ui-launcher__label {
     grid-template-columns: 1fr;
     transition-delay: 0ms;
   }
-  .launcher-expandable:focus-visible .launcher-label > span {
+  .ui-launcher--expandable:focus-visible .ui-launcher__label > span {
     opacity: 1;
     transition-delay: 60ms;
   }
@@ -115,68 +116,68 @@
    the brand and the cloth is the warm decorative hue, which is why it may
    use --ember (decoration, never text). Each move is keyed off data-state. */
 @layer components {
-  .marble-bust {
+  .ui-marble-bust {
     overflow: visible;
   }
-  .marble-bust * {
+  .ui-marble-bust * {
     transform-box: view-box;
   }
-  .marble-bust .mb-tile {
+  .ui-marble-bust .ui-marble-bust__tile {
     fill: var(--brand-solid);
   }
-  .marble-bust .mb-cloth {
+  .ui-marble-bust .ui-marble-bust__cloth {
     fill: var(--ember-500, var(--accent-500));
   }
-  .marble-bust .mb-marble {
+  .ui-marble-bust .ui-marble-bust__marble {
     fill: #f3f6f9;
   }
-  .marble-bust .mb-shade {
+  .ui-marble-bust .ui-marble-bust__shade {
     fill: #c5d1dd;
   }
-  .marble-bust .mb-deep {
+  .ui-marble-bust .ui-marble-bust__deep {
     fill: #12202e;
   }
-  .marble-bust .mb-line {
+  .ui-marble-bust .ui-marble-bust__line {
     fill: none;
     stroke: #12202e;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .marble-bust .mb-eyes {
+  .ui-marble-bust .ui-marble-bust__eyes {
     transform-origin: 24px 21px;
   }
-  .marble-bust .mb-head {
+  .ui-marble-bust .ui-marble-bust__head {
     transform-origin: 24px 38px;
   }
-  .marble-bust .mb-mouth {
+  .ui-marble-bust .ui-marble-bust__mouth {
     transform-origin: 24px 31px;
   }
 
   /* Idle and thinking: a blink every few seconds. */
-  .marble-bust[data-state='idle'] .mb-eyes {
-    animation: mb-blink 3.8s ease-in-out infinite;
+  .ui-marble-bust[data-state='idle'] .ui-marble-bust__eyes {
+    animation: ui-marble-bust-blink 3.8s ease-in-out infinite;
   }
   /* Thinking: the head tilts, the brows lift and the eyes glance up. */
-  .marble-bust[data-state='thinking'] .mb-head {
-    animation: mb-tilt 3.2s ease-in-out infinite;
+  .ui-marble-bust[data-state='thinking'] .ui-marble-bust__head {
+    animation: ui-marble-bust-tilt 3.2s ease-in-out infinite;
   }
-  .marble-bust[data-state='thinking'] .mb-brows {
-    animation: mb-brow 3.2s ease-in-out infinite;
+  .ui-marble-bust[data-state='thinking'] .ui-marble-bust__brows {
+    animation: ui-marble-bust-brow 3.2s ease-in-out infinite;
   }
-  .marble-bust[data-state='thinking'] .mb-eyes {
+  .ui-marble-bust[data-state='thinking'] .ui-marble-bust__eyes {
     animation:
-      mb-blink 3.8s ease-in-out infinite,
-      mb-glance 3.2s ease-in-out infinite;
+      ui-marble-bust-blink 3.8s ease-in-out infinite,
+      ui-marble-bust-glance 3.2s ease-in-out infinite;
   }
   /* Talking: a nod, and the mouth moves with the words. */
-  .marble-bust[data-state='talking'] .mb-head {
-    animation: mb-nod 1.6s ease-in-out infinite;
+  .ui-marble-bust[data-state='talking'] .ui-marble-bust__head {
+    animation: ui-marble-bust-nod 1.6s ease-in-out infinite;
   }
-  .marble-bust[data-state='talking'] .mb-mouth {
-    animation: mb-talk 0.9s ease-in-out infinite;
+  .ui-marble-bust[data-state='talking'] .ui-marble-bust__mouth {
+    animation: ui-marble-bust-talk 0.9s ease-in-out infinite;
   }
 
-  @keyframes mb-blink {
+  @keyframes ui-marble-bust-blink {
     0%,
     90%,
     100% {
@@ -186,7 +187,7 @@
       transform: scaleY(0.12);
     }
   }
-  @keyframes mb-tilt {
+  @keyframes ui-marble-bust-tilt {
     0%,
     100% {
       transform: rotate(0);
@@ -196,7 +197,7 @@
       transform: rotate(6deg);
     }
   }
-  @keyframes mb-brow {
+  @keyframes ui-marble-bust-brow {
     0%,
     100% {
       transform: translateY(0);
@@ -206,7 +207,7 @@
       transform: translateY(-1.3px);
     }
   }
-  @keyframes mb-glance {
+  @keyframes ui-marble-bust-glance {
     0%,
     100% {
       translate: 0 0;
@@ -216,7 +217,7 @@
       translate: 1.2px -1.2px;
     }
   }
-  @keyframes mb-nod {
+  @keyframes ui-marble-bust-nod {
     0%,
     100% {
       transform: rotate(0);
@@ -228,7 +229,7 @@
       transform: rotate(1.5deg);
     }
   }
-  @keyframes mb-talk {
+  @keyframes ui-marble-bust-talk {
     0%,
     100% {
       transform: scale(1, 1);
@@ -249,24 +250,24 @@
 }
 
 /* The export frame holds just the transcript. Allow long answers to paginate. */
-.conversation-print {
+.ui-conversation-print {
   overflow-wrap: anywhere;
   print-color-adjust: exact;
 }
-.conversation-print :is(button, [role='toolbar']) {
+.ui-conversation-print :is(button, [role='toolbar']) {
   display: none;
 }
-.conversation-print :is(h1, h2, h3) {
+.ui-conversation-print :is(h1, h2, h3) {
   break-after: avoid;
 }
-.conversation-print :is(figure, tr, svg) {
+.ui-conversation-print :is(figure, tr, svg) {
   break-inside: avoid;
 }
-.conversation-print :is(th, td, pre, code) {
+.ui-conversation-print :is(th, td, pre, code) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.conversation-print :is(.overflow-x-auto, .overflow-y-auto, .overflow-auto) {
+.ui-conversation-print :is(.overflow-x-auto, .overflow-y-auto, .overflow-auto) {
   max-height: none;
   overflow: visible;
 }

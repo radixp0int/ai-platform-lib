@@ -44,7 +44,7 @@ export function LoadControls({
             type="button"
             onClick={onLoadAll}
             className={`flex-1 rounded-control px-2 py-1.5 text-xs font-semibold transition ${
-              heavy ? 'bg-caution-surface text-caution' : 'bg-chip text-chip-fg hover:bg-chip-hover'
+              heavy ? 'bg-warning-surface text-warning' : 'bg-chip text-chip-fg hover:bg-chip-hover'
             }`}
           >
             {labels.loadAll(remaining)}
@@ -53,7 +53,7 @@ export function LoadControls({
       </div>
       {showHint && (
         <p
-          className={`mt-1 px-0.5 text-label-small leading-snug ${heavy ? 'text-caution' : 'text-ink-soft'}`}
+          className={`mt-1 px-0.5 text-label-sm leading-snug ${heavy ? 'text-warning' : 'text-ink-soft'}`}
         >
           {warning ?? labels.loadHint(remaining)}
         </p>

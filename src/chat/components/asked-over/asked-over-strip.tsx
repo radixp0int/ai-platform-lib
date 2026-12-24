@@ -51,7 +51,7 @@ export function AskedOverStrip({
         aria-label={`Filters used: ${counted}${changed ? ', changed since' : ''}`}
         className={`flex max-w-[82%] items-center gap-1.5 rounded-control border px-2.5 py-0.5 transition ${
           changed
-            ? 'border-caution-line bg-caution-surface hover:bg-caution-surface/70'
+            ? 'border-warning-line bg-warning-surface hover:bg-warning-surface/70'
             : 'border-line bg-panel hover:bg-tint/8'
         } ${className}`}
       >
@@ -64,7 +64,7 @@ export function AskedOverStrip({
           <span className="min-w-0 truncate text-label text-ink-soft">· {preview.join(' · ')}</span>
         )}
         {rest > 0 && <span className="shrink-0 text-label text-ink-soft/70">+{rest}</span>}
-        {changed && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-caution" />}
+        {changed && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />}
         <ChevronDownIcon width={10} height={10} className="shrink-0 text-ink-soft/70" />
       </button>
     )
@@ -84,7 +84,7 @@ export function AskedOverStrip({
           Searched over <span className="tabular-nums">{counted}</span>
         </span>
         {changed && (
-          <span className="rounded-control border border-caution-line bg-caution-surface px-1.5 py-px text-2xs font-bold tracking-wide text-caution uppercase">
+          <span className="rounded-control border border-warning-line bg-warning-surface px-1.5 py-px text-2xs font-bold tracking-wide text-warning uppercase">
             changed since
           </span>
         )}

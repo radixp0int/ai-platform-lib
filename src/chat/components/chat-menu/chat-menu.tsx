@@ -54,7 +54,7 @@ export function ChatMenu({
         style={{ '--chat-menu-w': `${resize.width}px` } as CSSProperties}
         // No width transition mid-drag: easing toward a moving target makes the
         // edge trail the pointer.
-        className={`glass fixed inset-y-0 left-0 z-40 flex w-72 flex-col rounded-r-surface duration-300 lg:relative lg:z-auto lg:translate-x-0 lg:rounded-surface ${
+        className={`ui-glass fixed inset-y-0 left-0 z-40 flex w-72 flex-col rounded-r-surface duration-300 lg:relative lg:z-auto lg:translate-x-0 lg:rounded-surface ${
           resize.dragging ? 'transition-transform' : 'transition-[transform,width]'
         } ${collapsed ? 'lg:w-16' : 'lg:w-(--chat-menu-w)'} ${
           open ? 'translate-x-0' : '-translate-x-full'
@@ -96,7 +96,7 @@ export function ChatMenu({
           }`}
         >
           <Orb
-            className={`orb block size-7 shrink-0 rounded-full ${collapsed ? 'lg:hidden' : ''}`}
+            className={`ui-orb block size-7 shrink-0 rounded-full ${collapsed ? 'lg:hidden' : ''}`}
             aria-hidden
           />
           <span

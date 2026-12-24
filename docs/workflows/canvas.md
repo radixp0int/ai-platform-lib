@@ -26,12 +26,12 @@ it, so `StepSeed<T>` takes whatever shape your inspector wants.
 import { ReactFlow, ReactFlowProvider } from '@xyflow/react'
 import {
   buildStepEdges, buildStepNodes, CanvasLegend, MAX_ZOOM, MIN_ZOOM,
-  SelectStepProvider, StepNode, ZoomCluster, EDGE_TOKENS,
+  SelectStepProvider, StepNode, ZoomCluster,
 } from 'ai-platform-lib/workflows'
 
 const nodeTypes = { step: StepNode }
 
-<div className={EDGE_TOKENS}>
+<div className="h-[620px]">
   <ReactFlowProvider>
     <SelectStepProvider value={setSelectedId}>
       <ReactFlow
@@ -52,10 +52,9 @@ const nodeTypes = { step: StepNode }
 
 ## Four things that will bite you
 
-1. **The line colours are CSS variables** (`--wf-done` and friends), so the host
-   binds them to the brand tokens using `EDGE_TOKENS`. Without those bindings
-   edges are invisible. The shipped values are contrast-checked; see
-   [Design](./design.md) before changing them.
+1. **The line colours are CSS variables** (`--workflow-edge-done` and friends),
+   set by `brand/tokens.css`, so the host binds nothing. The shipped values are
+   contrast-checked; see [Design](./design.md) before changing them.
 2. **Words that are situational are data, not vocabulary.** Status _names_
    ("Queued") have defaults in `StatusMark`; a countdown or an assignee comes in
    as `statusLabel` / `assignee` on the step. Don't hardcode them into a node.

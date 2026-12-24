@@ -194,7 +194,7 @@ describe('SourceStrip', () => {
 
     it('leaves the pills at their own size whatever the label size', () => {
       render(<SourceStrip sources={many(1)} onCite={() => {}} label={{ size: 'lg' }} />)
-      expect(screen.getByRole('button', { name: /Doc 1/ })).toHaveClass('text-ui-small')
+      expect(screen.getByRole('button', { name: /Doc 1/ })).toHaveClass('text-ui-sm')
     })
 
     it('leaves the toggle and the pills as they were beneath it', async () => {
@@ -207,7 +207,7 @@ describe('SourceStrip', () => {
     it.each([
       ['sm', 'text-2xs', '12'],
       ['md', 'text-label', '13'],
-      ['lg', 'text-ui-small', '15'],
+      ['lg', 'text-ui-sm', '15'],
     ] as const)(
       'steps the %s size down to %s in the compact size, icon %spx',
       (size, text, icon) => {

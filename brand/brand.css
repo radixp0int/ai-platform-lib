@@ -42,9 +42,26 @@
 :host,
 [class*='chat-theme'],
 [data-chat-theme] {
-  /* typography */
+  /* typography. `--font-*` names a typeface and `--type-*` a type size. */
   --font-brand: var(--font-brand-family);
   --font-display: var(--font-display-family, var(--font-brand-family));
+  --type-ui: var(--font-control);
+  --type-ui-xs: var(--font-control-compact);
+  --type-ui-sm: var(--font-ui-small);
+  --type-label: var(--font-label);
+  --type-ui-heading: var(--font-control-heading);
+  --type-ui-heading-sm: var(--font-control-heading-compact);
+  --type-body: var(--font-body);
+  --type-page-heading: var(--font-page-heading);
+  --type-section-heading: var(--font-section-heading);
+  --type-display-xs: var(--font-display-xs);
+  --type-display-sm: var(--font-display-sm);
+  --type-display-md: var(--font-display-md);
+  --type-display-lg: var(--font-display-lg);
+  --type-display-xl: var(--font-display-xl);
+  --type-display-2xl: var(--font-display-2xl);
+  /* The sizes' old names. Until the next release they hold the values, so a theme
+     that still sets one keeps working; then the values move to `--type-*`. */
   --font-control: 0.84375rem;
   --font-control-compact: 0.78125rem;
   --font-ui-small: 0.8125rem;
@@ -54,8 +71,6 @@
   --font-body: 0.9375rem;
   --font-page-heading: 1.75rem;
   --font-section-heading: 1.125rem;
-  /* Display sizes, for greetings, stat figures and large headings. These are
-     sizes; --font-display above is the face. */
   --font-display-xs: 1.375rem;
   --font-display-sm: 1.625rem;
   --font-display-md: 1.875rem;
@@ -141,11 +156,14 @@
      The band is navy in light and a dark panel in dark, so one light amber
      reads on both; it is not used on the page itself. */
   --on-brand-attention: oklch(82% 0.12 65);
+  --band-attention: var(--on-brand-attention);
   /* A finished step and a failed one, set on the same band (the wizard's steps).
      Like attention, one light value each reads on the navy band and the dark panel;
      the page's own --success and --danger are too deep to show on it. */
   --on-brand-success: oklch(80% 0.17 150);
+  --band-success: var(--on-brand-success);
   --on-brand-danger: oklch(74% 0.16 22);
+  --band-danger: var(--on-brand-danger);
   /* The composer's send/stop button, and only that control. It defaults to the
      brand fill — light mode has no reason to differ — but it is its own token
      so a dark theme can make that one button warm without dragging every other
@@ -199,14 +217,21 @@
   --marker: var(--ember-600, var(--accent-600));
   --on-marker: #ffffff;
 
+  /* `--caution*` is the old name of `--warning*`, and `--on-brand-attention`,
+     `-success` and `-danger` of `--band-*`. Until the next release the old names
+     hold the values, so a theme that still sets one keeps working. */
+
   /* Warning is gold rather than ember-orange so its tint remains visibly
      separate from the red error family when an Alert omits its accent rail.
      The ink/rail clears 4.92:1 on white and 4.64:1 on the tinted surface below
      across every shipped light theme. A warning still carries a glyph and
      visible wording; gold is reinforcement, never the only signal. */
   --caution: #a16207;
+  --warning: var(--caution);
   --caution-surface: color-mix(in oklab, #eab308 10%, var(--panel-solid));
-  --caution-line: color-mix(in oklab, var(--caution) 34%, transparent);
+  --warning-surface: var(--caution-surface);
+  --caution-line: color-mix(in oklab, var(--warning) 34%, transparent);
+  --warning-line: var(--caution-line);
 
   /* Syntax is presentation, not status. Code strings keep the established warm
      brand note instead of inheriting semantic warning whenever that hue moves. */
@@ -289,7 +314,7 @@
   /* a drawer, or a pill or sheet floating over a canvas */
   --shadow-float: color-mix(in oklab, var(--brand-950) 45%, transparent);
 
-  /* the orb logo mark — five stacked radial gradients, see .orb in tokens.css.
+  /* the orb logo mark — five stacked radial gradients, see .ui-orb in tokens.css.
      Its two warm blooms come from --ember-*, which is deliberately NOT part of
      the accent ramp: the mark is aria-hidden decoration, so it can carry a hue
      that would never clear 4.5:1 as text. Keep it that way — a warm value
@@ -409,8 +434,11 @@
      least 11.82:1 on an untinted panel and 8.90:1 on the 15% wash across all
      shipped dark themes. */
   --caution: #fde047;
+  --warning: var(--caution);
   --caution-surface: color-mix(in oklab, #eab308 15%, var(--panel-solid));
-  --caution-line: color-mix(in oklab, var(--caution) 34%, transparent);
+  --warning-surface: var(--caution-surface);
+  --caution-line: color-mix(in oklab, var(--warning) 34%, transparent);
+  --warning-line: var(--caution-line);
 
   --syntax-string: var(--ember-300, var(--accent-300));
 

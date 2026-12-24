@@ -26,7 +26,7 @@ export function KindIcon({ kind, initials, size = 20 }: KindIconProps) {
   if (kind === 'agent') {
     return (
       <Orb
-        className="orb block shrink-0 rounded-full"
+        className="ui-orb block shrink-0 rounded-full"
         style={{ width: size, height: size }}
         aria-hidden
       />

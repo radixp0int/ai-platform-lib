@@ -6,8 +6,8 @@ import { IconButton } from '../icon-button'
 import type { TextInputProps, TextInputSize } from './types'
 
 const boxes: Record<TextInputSize, string> = {
-  sm: 'h-8 gap-1.5 px-2.5 text-ui-compact',
-  md: 'h-9 gap-2 px-3 text-ui-small',
+  sm: 'h-8 gap-1.5 px-2.5 text-ui-xs',
+  md: 'h-9 gap-2 px-3 text-ui-sm',
   lg: 'h-11 gap-2 px-3 text-sm',
 }
 

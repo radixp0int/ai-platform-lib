@@ -15,7 +15,7 @@ describe('Notice', () => {
   it.each([
     ['info', 'status', 'border-brand-fg/25'],
     ['success', 'status', 'bg-success-surface'],
-    ['warning', 'status', 'bg-caution-surface'],
+    ['warning', 'status', 'bg-warning-surface'],
     ['error', 'alert', 'bg-danger/8'],
   ] as const)('draws the %s tone as a %s', (tone, role, cls) => {
     render(<Notice tone={tone}>Message</Notice>)
@@ -87,7 +87,7 @@ describe('Notice', () => {
     )
     expect(screen.getByRole('status')).toHaveClass('px-3')
     expect(screen.getByText('Hi')).toHaveClass('text-ui')
-    expect(screen.getByRole('status')).toHaveClass('[--font-control:var(--font-control-compact)]')
+    expect(screen.getByRole('status')).toHaveClass('[--type-ui:var(--type-ui-xs)]')
   })
 
   it('takes a class and attributes', () => {

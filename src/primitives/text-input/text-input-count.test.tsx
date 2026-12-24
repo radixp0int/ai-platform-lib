@@ -60,7 +60,7 @@ describe('TextInput counter', () => {
     const { rerender } = render(
       <TextInput aria-label="Bio" showCount maxLength={10} value="123456789" onChange={() => {}} />,
     )
-    expect(screen.getByText('9 / 10')).toHaveClass('text-caution')
+    expect(screen.getByText('9 / 10')).toHaveClass('text-warning')
     rerender(
       <TextInput aria-label="Bio" showCount maxLength={10} value="1234" onChange={() => {}} />,
     )

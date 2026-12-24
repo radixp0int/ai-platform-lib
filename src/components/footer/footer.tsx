@@ -102,7 +102,7 @@ export function Footer({
     linkUnderline === 'always'
       ? 'underline underline-offset-3'
       : 'hover:underline hover:underline-offset-3'
-  const linkClass = `${target} ${compact ? 'text-xs' : 'text-ui-compact'} ${underline} ${t.text} ${t.hover}`
+  const linkClass = `${target} ${compact ? 'text-xs' : 'text-ui-xs'} ${underline} ${t.text} ${t.hover}`
 
   const print = (
     <span className={`text-xs ${t.muted}`}>

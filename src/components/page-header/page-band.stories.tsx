@@ -33,7 +33,7 @@ function Body() {
       className="flex min-h-64 flex-col gap-2 rounded-dialog bg-panel-solid p-5 shadow-[0_0_0_1px_var(--line),0_18px_40px_-22px_var(--shadow-menu)]"
     >
       <h2 className="text-body font-extrabold text-ink-strong">All tenants</h2>
-      <p className="text-ui-compact text-ink-soft">14 tenants · sorted by name, A to Z</p>
+      <p className="text-ui-xs text-ink-soft">14 tenants · sorted by name, A to Z</p>
     </section>
   )
 }
@@ -168,7 +168,7 @@ export const WithFooter: Story = {
     footer: (
       <>
         <h2 className="text-lg font-extrabold text-white">Overview</h2>
-        <nav aria-label="Sections on this page" className="flex gap-4 text-ui-small font-bold">
+        <nav aria-label="Sections on this page" className="flex gap-4 text-ui-sm font-bold">
           <a href="#evaluation" className="text-brand-100 hover:text-white">
             Evaluation scores ↓
           </a>

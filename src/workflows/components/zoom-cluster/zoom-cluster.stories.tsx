@@ -4,13 +4,12 @@ import '@xyflow/react/dist/style.css'
 import { STORY_RUN } from '../../fixtures/storyRun'
 import { buildStepNodes } from '../build'
 import { StepNode } from '../step-node'
-import { EDGE_TOKENS } from '../workflow-canvas'
 import { MAX_ZOOM, MIN_ZOOM } from '../zoom'
 import { ZoomCluster } from './zoom-cluster'
 const nodeTypes = { step: StepNode }
 function Canvas({ zoom = 1, run = false }: { zoom?: number; run?: boolean }) {
   return (
-    <div className={`relative h-[620px] ${EDGE_TOKENS}`}>
+    <div className="relative h-[620px]">
       <ReactFlowProvider>
         <ReactFlow
           nodes={run ? buildStepNodes(STORY_RUN.graph.steps, STORY_RUN.statuses, null) : []}

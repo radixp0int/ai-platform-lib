@@ -53,9 +53,7 @@ export function PalettePicker({
           ),
         }))}
       />
-      {active?.hint && (
-        <p className="mt-2.5 text-ui-compact leading-snug text-ink">{active.hint}</p>
-      )}
+      {active?.hint && <p className="mt-2.5 text-ui-xs leading-snug text-ink">{active.hint}</p>}
     </section>
   )
 }

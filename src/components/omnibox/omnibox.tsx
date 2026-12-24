@@ -220,7 +220,7 @@ export function Omnibox({
           <span
             key={chip.id}
             title={chip.title}
-            className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-control bg-chip py-0.5 pr-1 pl-2 text-ui-compact font-bold text-chip-fg"
+            className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-control bg-chip py-0.5 pr-1 pl-2 text-ui-xs font-bold text-chip-fg"
           >
             {chip.prefix && (
               <span className="shrink-0 font-semibold opacity-65">{chip.prefix}</span>

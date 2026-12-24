@@ -246,7 +246,7 @@ export function Composer({
       // query this row's actual rendered width — e.g. when a resizable panel
       // squeezes the chat column — rather than the app-wide density.
       // Relative + z-10 so the suggestion panels open over what follows it.
-      className={`glass @container/composer relative z-10 w-full shadow-lg shadow-(color:--shadow-soft) transition-shadow duration-300 focus-within:shadow-xl focus-within:shadow-(color:--shadow-raised) ${
+      className={`ui-glass @container/composer relative z-10 w-full shadow-lg shadow-(color:--shadow-soft) transition-shadow duration-300 focus-within:shadow-xl focus-within:shadow-(color:--shadow-raised) ${
         compact ? 'rounded-control' : 'rounded-surface'
       } ${docked ? '' : 'shadow-xl'}`}
     >
@@ -736,7 +736,7 @@ function SendControl({
                   ) : (
                     <Icon width={14} height={14} className="shrink-0 text-ink-soft" />
                   )}
-                  <span className="flex-1 text-ui-small text-ink-strong">{label}</span>
+                  <span className="flex-1 text-ui-sm text-ink-strong">{label}</span>
                   <span className="text-label font-bold text-ink-soft">
                     {selected
                       ? keyLabels.enter

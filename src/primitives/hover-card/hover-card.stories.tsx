@@ -50,7 +50,7 @@ function Demo({
         maxHeight={maxHeight}
         {...cardProps}
       >
-        <div className="flex flex-col gap-1.5 p-3 text-ui-compact leading-relaxed text-ink">
+        <div className="flex flex-col gap-1.5 p-3 text-ui-xs leading-relaxed text-ink">
           <strong className="text-ink-strong">2025 supplier review · p. 4</strong>
           <span>
             Operating margin of $512,400 against committed costs of $371,300 gives a margin cover of

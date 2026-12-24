@@ -166,7 +166,7 @@ export const QuickPicks: Story = {
       quick={({ close }) => (
         <div className="flex flex-col gap-2 p-1">
           <div className="flex items-center gap-1.5">
-            <span className="w-16 text-ui-small font-bold text-ink-strong">Created</span>
+            <span className="w-16 text-ui-sm font-bold text-ink-strong">Created</span>
             {['7D', '30D', '90D'].map((label) => (
               <button
                 key={label}

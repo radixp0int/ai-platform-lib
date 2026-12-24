@@ -93,7 +93,7 @@ export function RunTopBar({
   const button = (pressed = false) => `${look.button} ${pressed ? look.pressed : ''}`
 
   /* First to go when the column gets tight — the page title says it anyway. */
-  const crumb = `shrink-0 text-ui-small ${look.soft} ${band ? '@max-[640px]:hidden' : '@max-[880px]:hidden'}`
+  const crumb = `shrink-0 text-ui-sm ${look.soft} ${band ? '@max-[640px]:hidden' : '@max-[880px]:hidden'}`
   const pill = status?.tone ?? 'needs'
 
   const trail = (

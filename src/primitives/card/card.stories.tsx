@@ -44,7 +44,7 @@ const meta = {
     eyebrow: 'Your history',
     description: 'Pages you opened this week',
     children: (
-      <ul className="divide-y divide-line text-ui-small text-brand-fg">
+      <ul className="divide-y divide-line text-ui-sm text-brand-fg">
         <li className="py-3">Role: Technology Analyst</li>
         <li className="py-3">User Management: User</li>
         <li className="py-3">Tenant Setup</li>
@@ -217,7 +217,7 @@ export const Anatomy: Story = {
   },
 }
 
-/** A semantic warning uses the caution tokens while the card stays neutral. */
+/** A semantic warning uses the warning tokens while the card stays neutral. */
 export const WarningIcon: Story = {
   args: {
     title: 'Source needs attention',
@@ -246,7 +246,7 @@ export const AsLink: Story = {
     icon: <PinIcon width={16} height={16} />,
     footer: <span>Updated Sep 12 · 4 min read</span>,
     children: (
-      <p className="m-0 text-ui-small text-ink-soft">
+      <p className="m-0 text-ui-sm text-ink-soft">
         How long questions, answers and uploaded files are kept, and who can export them before they
         are deleted.
       </p>
@@ -270,7 +270,7 @@ export const EmptyState: Story = {
           <CircleCheckIcon width={22} height={22} />
         </span>
         <strong className="text-sm text-ink-strong">Nothing flagged this week</strong>
-        <span className="max-w-[30ch] text-ui-small text-ink-soft">
+        <span className="max-w-[30ch] text-ui-sm text-ink-soft">
           Answers that members mark as wrong land here for review.
         </span>
         <Button size="sm" className="mt-2">
@@ -300,7 +300,7 @@ export const WithFooterActions: Story = {
       </>
     ),
     children: (
-      <p className="m-0 text-ui-small text-ink-soft">
+      <p className="m-0 text-ui-sm text-ink-soft">
         Members without an Okta account lose access at their next sign-in.
       </p>
     ),
@@ -325,7 +325,7 @@ export const Grid: Story = {
         href="#onboarding"
         footer={<span>6 steps · 10 min</span>}
       >
-        <p className="m-0 text-ui-small text-ink-soft">Everything a new tenant admin sets up.</p>
+        <p className="m-0 text-ui-sm text-ink-soft">Everything a new tenant admin sets up.</p>
       </Card>
     </div>
   ),

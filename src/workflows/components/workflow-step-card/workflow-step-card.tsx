@@ -54,7 +54,7 @@ export function WorkflowStepCard({
               <DescriptionList
                 rows={step.facts}
                 className="m-0 mt-1 flex flex-col gap-1.5 rounded-surface border border-line bg-panel-solid px-3.5 py-3"
-                rowClassName="flex justify-between gap-3 text-ui-small"
+                rowClassName="flex justify-between gap-3 text-ui-sm"
                 termClassName="text-ink-soft"
                 detailClassName="m-0 text-right font-bold text-ink-strong"
               />
@@ -67,7 +67,7 @@ export function WorkflowStepCard({
               {inputs.map((input) => (
                 <span key={input.name} className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-ui-compact font-medium break-all text-ink-strong">
+                    <span className="font-mono text-ui-xs font-medium break-all text-ink-strong">
                       {input.name}
                     </span>
                     <IoTypePill type={input.type} />
@@ -76,21 +76,21 @@ export function WorkflowStepCard({
                 </span>
               ))}
               {inputs.length === 0 && (
-                <p className="m-0 text-ui-compact text-ink-soft">Nothing: it starts the run.</p>
+                <p className="m-0 text-ui-xs text-ink-soft">Nothing: it starts the run.</p>
               )}
             </div>
             <div role="group" aria-label="Produces" className="flex min-w-0 flex-col gap-2">
               <SectionLabel>Produces</SectionLabel>
               {outputs.map((output) => (
                 <span key={output.name} className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-ui-compact font-medium break-all text-ink-strong">
+                  <span className="font-mono text-ui-xs font-medium break-all text-ink-strong">
                     {output.name}
                   </span>
                   <IoTypePill type={output.type} />
                 </span>
               ))}
               {outputs.length === 0 && (
-                <p className="m-0 text-ui-compact text-ink-soft">
+                <p className="m-0 text-ui-xs text-ink-soft">
                   Nothing new: it sends what it was given.
                 </p>
               )}
@@ -138,7 +138,7 @@ export function WorkflowStepCard({
             {inputs.map((input) => (
               <span key={input.name} className="flex min-w-0 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-ui-compact font-medium text-ink-strong">
+                  <span className="font-mono text-ui-xs font-medium text-ink-strong">
                     {input.name}
                   </span>
                   <IoTypePill type={input.type} />
@@ -151,7 +151,7 @@ export function WorkflowStepCard({
             <SectionLabel>Outputs</SectionLabel>
             {outputs.map((output) => (
               <span key={output.name} className="flex min-h-5 flex-wrap items-center gap-1.5">
-                <span className="font-mono text-ui-compact font-medium text-ink-strong">
+                <span className="font-mono text-ui-xs font-medium text-ink-strong">
                   {output.name}
                 </span>
                 <IoTypePill type={output.type} />
@@ -165,7 +165,7 @@ export function WorkflowStepCard({
         <DescriptionList
           rows={step.facts}
           className="m-0 flex flex-col gap-1.5 border-t border-line pt-2.5"
-          rowClassName="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-2.5 text-ui-small"
+          rowClassName="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-2.5 text-ui-sm"
           termClassName="text-ink-soft"
           detailClassName="m-0 font-semibold text-ink-strong"
         />

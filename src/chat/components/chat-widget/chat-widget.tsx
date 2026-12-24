@@ -426,15 +426,15 @@ export function ChatWidget({
                       : label
                 }
                 title={open ? 'Close chat' : label}
-                className={`group flex h-[50px] items-center rounded-full transition-[background-color,box-shadow] duration-200 ${
+                className={`ui-launcher group flex h-[50px] items-center rounded-full transition-[background-color,box-shadow] duration-200 ${
                   right ? 'flex-row' : 'flex-row-reverse'
                 } ${
                   canExpand
-                    ? 'launcher-expandable bg-panel-solid shadow-xl shadow-(color:--shadow-deep)'
+                    ? 'ui-launcher--expandable bg-panel-solid shadow-xl shadow-(color:--shadow-deep)'
                     : ''
                 }`}
               >
-                <span className="launcher-label">
+                <span className="ui-launcher__label">
                   <span>
                     <span
                       className={`block text-sm font-semibold whitespace-nowrap text-ink-strong ${
@@ -459,7 +459,7 @@ export function ChatWidget({
                     open
                       ? 'border border-line bg-panel-solid text-brand-fg'
                       : assistantAvatar === 'orb'
-                        ? 'orb'
+                        ? 'ui-orb'
                         : ''
                   }`}
                 >

@@ -191,7 +191,7 @@ export function SettingsDialog({
         <div className="border-b border-line px-6 pt-5 pb-4 min-[900px]:pr-14">
           <h3 className="text-lg font-extrabold tracking-tight text-ink-strong">{active.label}</h3>
           {active.description && (
-            <p className="mt-0.5 text-ui-small text-ink-soft">{active.description}</p>
+            <p className="mt-0.5 text-ui-sm text-ink-soft">{active.description}</p>
           )}
         </div>
         <div

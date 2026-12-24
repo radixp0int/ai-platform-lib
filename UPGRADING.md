@@ -1355,7 +1355,56 @@ time.
 
 ## Since v1.35.1
 
-Nothing to change yet.
+### One set of CSS names
+
+Nothing looks different. The old names below **still work for one release**;
+change to the new ones before the release after it. If you copy components, take
+`brand/brand.css` and `brand/tokens.css` with them: the components use the new
+names.
+
+| Old                                                                        | New                                                                         |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `text-ui-compact`, `text-control-compact`                                  | `text-ui-xs`                                                                |
+| `text-ui-small`                                                            | `text-ui-sm`                                                                |
+| `text-control`                                                             | `text-ui`                                                                   |
+| `text-control-heading`                                                     | `text-ui-heading`                                                           |
+| `text-label-small`                                                         | `text-label-sm`                                                             |
+| `--font-control`, `--font-control-compact`                                 | `--type-ui`, `--type-ui-xs`                                                 |
+| `--font-ui-small`                                                          | `--type-ui-sm`                                                              |
+| `--font-control-heading`, `-heading-compact`                               | `--type-ui-heading`, `--type-ui-heading-sm`                                 |
+| `--font-label`, `-body`, `-page-heading`, `-section-heading`, `-display-*` | the same name under `--type-*`                                              |
+| `--caution`, `--caution-surface`, `--caution-line`                         | `--warning`, `--warning-surface`, `--warning-line` (and their utilities)    |
+| `--on-brand-attention`, `-success`, `-danger`                              | `--band-attention`, `--band-success`, `--band-danger` (and their utilities) |
+| `--wf-done`, `-active`, `-pending`, `-skipped`                             | `--workflow-edge-done` and friends                                          |
+| `EDGE_TOKENS`                                                              | nothing: remove it. It is now an empty string                               |
+| `.glass`, `.orb`, `.shimmer-text`, `.highlight-wash`                       | `.ui-glass`, `.ui-orb`, `.ui-shimmer-text`, `.ui-highlight-wash`            |
+| `.turn-rail`, `.turn-rail-accent`, `.turn-rail-end`                        | `.ui-turn-rail`, `.ui-turn-rail--accent`, `.ui-turn-rail__end`              |
+
+Three things the old names do not cover:
+
+- **A selector that reaches into a component** must change now, because
+  components carry only the new class. For example `[&_.glass]` becomes
+  `[&_.ui-glass]`. The same applies to these, which have no old-name rule:
+  `.message-actions` → `.ui-message-actions`, `.conversation-print` →
+  `.ui-conversation-print`, `.launcher-expandable` → `.ui-launcher--expandable`,
+  `.launcher-label` → `.ui-launcher__label`, `.marble-bust` and `.mb-*` →
+  `.ui-marble-bust` and `.ui-marble-bust__*`, `.article-preview`,
+  `.article-link` and `.article-rich-text` → `.ui-article-preview`,
+  `.ui-article-preview__link` and `.ui-article-preview__rich-text`, and
+  `.ui-date-picker-calendar` → `.ui-date-picker__calendar`.
+- **An old variable set below the themed element** no longer reaches the
+  components. Set the new name there. On `:root` or a `chat-theme-*` element,
+  either name works. If your theme sets a new name, read the new name in your
+  own CSS too.
+- **Two classes for the same thing on one element** (two backgrounds, two text
+  colours or two sizes, including one you pass in `className`): check which wins.
+  That follows their order in the built CSS, and the new names sort differently.
+  For example, `bg-panel-solid bg-caution-surface` showed the panel colour, but
+  `bg-panel-solid bg-warning-surface` shows the amber one.
+
+`font-sans` now follows the theme's typeface (`--font-brand-family`). It was
+fixed to Nunito Sans, so a theme with its own face will see it in the printed
+transcript, `Kbd`, the diff viewer and the overview's count badge.
 
 ## Keeping this page current
 

@@ -99,7 +99,7 @@ describe('ReferencePanel', () => {
         <ReferencePanel sources={many(2)} activeId={1} onSelect={() => {}} onClose={() => {}} />
       </UiSizeProvider>,
     )
-    expect(screen.getAllByText('Doc 1')[0]).toHaveClass('text-ui-small')
+    expect(screen.getAllByText('Doc 1')[0]).toHaveClass('text-ui-sm')
   })
 
   it('scrolls the body to the top when a reference opens with nothing marked', () => {

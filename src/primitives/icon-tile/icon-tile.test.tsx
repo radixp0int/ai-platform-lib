@@ -17,7 +17,7 @@ describe('IconTile', () => {
     ['chip', 'bg-chip'],
     ['plain', 'text-ink-soft'],
     ['muted', 'bg-tint/6'],
-    ['warning', 'bg-caution-surface'],
+    ['warning', 'bg-warning-surface'],
     ['danger', 'text-danger-fg'],
   ] as const)('draws the %s tone', (tone, cls) => {
     const { container } = render(<IconTile tone={tone} />)

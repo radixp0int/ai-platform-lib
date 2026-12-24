@@ -306,7 +306,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                                 {whenLabel(c)}
                               </span>
                             </span>
-                            <span className="mt-0.5 block truncate text-ui-compact text-ink-soft max-[1000px]:hidden max-[899px]:block">
+                            <span className="mt-0.5 block truncate text-ui-xs text-ink-soft max-[1000px]:hidden max-[899px]:block">
                               {c.lastAnswer}
                             </span>
                             {c.tags.length > 0 && (

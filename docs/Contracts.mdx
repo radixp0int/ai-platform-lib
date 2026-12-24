@@ -432,8 +432,8 @@ Import workflow components and the run engine from `ai-platform-lib/workflows`.
 Load `ai-platform-lib/workflows.css` after the brand and generic stylesheets.
 `RunSidebar` is the run's own panel beside the platform's rail, so it carries no
 brand of its own. `WorkflowCanvas` takes the graph,
-statuses, density, and controlled selection. The exported `EDGE_TOKENS` classes
-bind the graph's edge states to contrast-checked brand tokens.
+statuses, density, and controlled selection. The graph's edge states read the
+contrast-checked `--workflow-edge-*` brand tokens.
 
 The static source keeps authored positions and exposes the same run interface
 as the WebSocket source. Status identity is preserved when patches do not change
@@ -449,6 +449,6 @@ replace the local dependency with a reachable Git or published package version.
 ## Card icon tone
 
 `Card` uses the shared `IconTile` with the selected muted neutral treatment. The
-optional `iconTone="warning"` uses gold `caution` tokens for a genuine warning.
+optional `iconTone="warning"` uses the gold `warning` tokens for a genuine warning.
 The icon remains decorative; the heading and copy explain the condition. Icon
 colour is never inferred from the SVG, and the rest of the card stays neutral.

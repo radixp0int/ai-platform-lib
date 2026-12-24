@@ -148,7 +148,7 @@ export function QueueRow({
               cancel()
             }
           }}
-          className="w-full resize-none bg-transparent text-ui-small leading-snug text-ink-strong outline-none"
+          className="w-full resize-none bg-transparent text-ui-sm leading-snug text-ink-strong outline-none"
         />
         <div className="mt-1.5 flex items-center gap-2">
           <span className="flex-1 text-label text-ink-soft">
@@ -240,7 +240,7 @@ export function QueueRow({
         <p
           onClick={startEdit}
           title="Click to edit"
-          className={`cursor-text text-ui-small leading-snug hover:underline hover:decoration-ink-soft hover:decoration-dotted hover:underline-offset-3 ${
+          className={`cursor-text text-ui-sm leading-snug hover:underline hover:decoration-ink-soft hover:decoration-dotted hover:underline-offset-3 ${
             next ? 'font-semibold text-ink-strong' : 'text-ink'
           } truncate`}
         >
@@ -470,7 +470,7 @@ function MenuItem({
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-ui-small font-medium">{label}</span>
+        <span className="block text-ui-sm font-medium">{label}</span>
         {detail && <span className="block text-label leading-tight text-ink-soft">{detail}</span>}
       </span>
       {hint && (
