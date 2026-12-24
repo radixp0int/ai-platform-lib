@@ -6,11 +6,9 @@
 import path from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { libraryExports, root } from './library-exports'
 
-const root = path.resolve(import.meta.dirname, '..')
 const source = `${path.join(root, 'src')}${path.sep}`.replaceAll('\\', '/')
-
-const ENTRIES = ['src/index.ts', 'src/chat/index.ts', 'src/workflows/index.ts']
 
 /** Props that mean the same on every component. */
 const UNIVERSAL_PROPS = /^(className|children|id|ref|key|style|aria-.*|data-.*)$/
@@ -19,12 +17,7 @@ const UNIVERSAL_PROPS = /^(className|children|id|ref|key|style|aria-.*|data-.*)$
 const ICONS = 'src/primitives/icons/'
 
 function undocumented() {
-  const config = ts.readConfigFile(path.join(root, 'tsconfig.lib.json'), (file) =>
-    ts.sys.readFile(file),
-  )
-  const { fileNames, options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root)
-  const program = ts.createProgram(fileNames, options)
-  const checker = program.getTypeChecker()
+  const { checker, values } = libraryExports()
   const documented = (symbol: ts.Symbol) =>
     ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim() !== ''
   const at = (declaration: ts.Declaration) => {
@@ -36,33 +29,23 @@ function undocumented() {
   // Keyed by where the thing is declared: a prop shared by several components is one.
   const missing = new Map<string, string>()
   let components = 0
-  for (const entry of ENTRIES) {
-    const module = checker.getSymbolAtLocation(program.getSourceFile(path.join(root, entry))!)!
-    for (let symbol of checker.getExportsOfModule(module)) {
-      const name = symbol.getName()
-      if (symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
-      const declaration = symbol.declarations?.[0]
-      if (!declaration || !(symbol.flags & ts.SymbolFlags.Value)) continue
-      // A component is named in PascalCase: not `toast`, not `SERIES_COLORS`.
-      if (!/^[A-Z]+[a-z]/.test(name)) continue
-      const call = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures().at(0)
-      if (!call) continue
-      components++
+  for (const { name, symbol, declaration, component } of values) {
+    if (!component) continue
+    components++
 
-      const icon = at(declaration).startsWith(ICONS)
-      if (!icon && !documented(symbol)) missing.set(at(declaration), `<${name}>`)
+    const icon = at(declaration).startsWith(ICONS)
+    if (!icon && !documented(symbol)) missing.set(at(declaration), `<${name}>`)
 
-      const [props] = call.parameters
-      if (!props) continue
-      const type = checker.getTypeOfSymbolAtLocation(props, declaration)
-      for (const member of type.isUnion() ? type.types : [type])
-        for (const prop of checker.getPropertiesOfType(member)) {
-          if (UNIVERSAL_PROPS.test(prop.getName()) || documented(prop)) continue
-          // Only what the library declares: native attributes are React's to describe.
-          const own = prop.declarations?.find((d) => d.getSourceFile().fileName.startsWith(source))
-          if (own && !at(own).startsWith(ICONS)) missing.set(at(own), `<${name}> ${prop.getName()}`)
-        }
-    }
+    const [props] = component.parameters
+    if (!props) continue
+    const type = checker.getTypeOfSymbolAtLocation(props, declaration)
+    for (const member of type.isUnion() ? type.types : [type])
+      for (const prop of checker.getPropertiesOfType(member)) {
+        if (UNIVERSAL_PROPS.test(prop.getName()) || documented(prop)) continue
+        // Only what the library declares: native attributes are React's to describe.
+        const own = prop.declarations?.find((d) => d.getSourceFile().fileName.startsWith(source))
+        if (own && !at(own).startsWith(ICONS)) missing.set(at(own), `<${name}> ${prop.getName()}`)
+      }
   }
   return { components, missing: [...missing].map(([where, what]) => `${where} ${what}`).sort() }
 }

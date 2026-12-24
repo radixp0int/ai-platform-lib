@@ -134,3 +134,156 @@ export * from './lib/settings'
 export * from './lib/keyLabels'
 export * from './lib/overlay'
 export * from './lib/uiSize'
+
+// Retiring. The library's own parts share these, and an app has no use for them.
+// They work for one more release, then leave the package.
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  RADIO_CLASS,
+} from './primitives/radio-group'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  AXIS_GAP,
+  /** @deprecated Internal to the library. Goes after one release. */
+  CHART_SURFACE,
+  /** @deprecated Internal to the library. Goes after one release. */
+  DASH,
+  /** @deprecated Internal to the library. Goes after one release. */
+  DEFAULT_SIZE,
+  /** @deprecated Internal to the library. Goes after one release. */
+  GapMask,
+  /** @deprecated Internal to the library. Goes after one release. */
+  LabelProbe,
+  /** @deprecated Internal to the library. Goes after one release. */
+  XAxisTitle,
+  /** @deprecated Internal to the library. Goes after one release. */
+  Y_TITLE_ROOM,
+  /** @deprecated Internal to the library. Goes after one release. */
+  YAxisTitle,
+  /** @deprecated Internal to the library. Goes after one release. */
+  drawnHeight,
+  /** @deprecated Internal to the library. Goes after one release. */
+  flushPitch,
+  /** @deprecated Internal to the library. Goes after one release. */
+  labelled,
+  /** @deprecated Internal to the library. Goes after one release. */
+  useAxisGutter,
+  /** @deprecated Internal to the library. Goes after one release. */
+  useBox,
+  /** @deprecated Internal to the library. Goes after one release. */
+  useCompact,
+  /** @deprecated Internal to the library. Goes after one release. */
+  useGapId,
+  /** @deprecated Internal to the library. Goes after one release. */
+  useLabelStep,
+} from './components/chart-kit'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  DEFAULT_SHOW_VISIBLE,
+  /** @deprecated Internal to the library. Goes after one release. */
+  MIN_BODY_HEIGHT,
+  /** @deprecated Internal to the library. Goes after one release. */
+  actionsColumnWidth,
+  /** @deprecated Internal to the library. Goes after one release. */
+  canSelectAll,
+  /** @deprecated Internal to the library. Goes after one release. */
+  clampSelection,
+  /** @deprecated Internal to the library. Goes after one release. */
+  directionFor,
+  /** @deprecated Internal to the library. Goes after one release. */
+  menuHeight,
+  /** @deprecated Internal to the library. Goes after one release. */
+  selectionLabel,
+  /** @deprecated Internal to the library. Goes after one release. */
+  splitRowActions,
+  /** @deprecated Internal to the library. Goes after one release. */
+  toggleAll,
+  /** @deprecated Internal to the library. Goes after one release. */
+  toggleSelection,
+  /** @deprecated Internal to the library. Goes after one release. */
+  toggleSort,
+} from './components/data-table'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  alignChange,
+  /** @deprecated Internal to the library. Goes after one release. */
+  changedRanges,
+  /** @deprecated Internal to the library. Goes after one release. */
+  diffBlocks,
+  /** @deprecated Internal to the library. Goes after one release. */
+  myersDiff,
+} from './components/diff-viewer'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  FACET_CHIP_COLLAPSE_AT,
+  /** @deprecated Internal to the library. Goes after one release. */
+  FACET_LOAD_ALL_HEAVY_BYTES,
+  /** @deprecated Internal to the library. Goes after one release. */
+  FACET_OPTION_BYTES,
+  /** @deprecated Internal to the library. Goes after one release. */
+  FACET_ROW_HEIGHT,
+  /** @deprecated Internal to the library. Goes after one release. */
+  FACET_SEARCH_THRESHOLD,
+  /** @deprecated Internal to the library. Goes after one release. */
+  FACET_VIRTUALIZE_THRESHOLD,
+  /** @deprecated Internal to the library. Goes after one release. */
+  isHeavyLoad,
+  /** @deprecated Internal to the library. Goes after one release. */
+  remainingOf,
+  /** @deprecated Internal to the library. Goes after one release. */
+  resolveMode,
+  /** @deprecated Internal to the library. Goes after one release. */
+  triState,
+  /** @deprecated Internal to the library. Goes after one release. */
+  useVirtualRows,
+  /** @deprecated Internal to the library. Goes after one release. */
+  weightOf,
+  /** @deprecated Internal to the library. Goes after one release. */
+  windowHeight,
+} from './components/facet-filters'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  activePreset,
+  /** @deprecated Internal to the library. Goes after one release. */
+  presetsOf,
+  /** @deprecated Internal to the library. Goes after one release. */
+  sameRange,
+} from './components/filter-panel'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  pageColumn,
+  /** @deprecated Internal to the library. Goes after one release. */
+  pageTitle,
+  /** @deprecated Internal to the library. Goes after one release. */
+  sectionTitle,
+} from './components/page-header'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  pieSlices,
+} from './components/pie-chart'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  MENU_STATUS_DOT,
+} from './components/side-menu'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  OVERLAY_LAYER_ATTR,
+  /** @deprecated Internal to the library. Goes after one release. */
+  TOOLTIP_LAYER_ATTR,
+  /** @deprecated Internal to the library. Goes after one release. */
+  overlayThemeClasses,
+  /** @deprecated Internal to the library. Goes after one release. */
+  resolveOverlayParent,
+  /** @deprecated Internal to the library. Goes after one release. */
+  useOverlayContainer,
+} from './lib/overlay'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  readJSON,
+  /** @deprecated Internal to the library. Goes after one release. */
+  readString,
+  /** @deprecated Internal to the library. Goes after one release. */
+  resolveStorage,
+  /** @deprecated Internal to the library. Goes after one release. */
+  write,
+} from './lib/settings'
