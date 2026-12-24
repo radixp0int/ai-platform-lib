@@ -72,13 +72,13 @@ export function StageInspector({
           <h2 className="text-section-heading leading-[26px] font-bold tracking-tight text-ink-strong">
             {stage.name}
           </h2>
-          <p className="text-ui-small leading-[21px] text-pretty text-ink-soft">{stage.sub}</p>
+          <p className="text-ui-sm leading-[21px] text-pretty text-ink-soft">{stage.sub}</p>
         </div>
 
         <div className="flex flex-col gap-2.5">
           <SectionLabel>{plural(steps.length, 'step')}</SectionLabel>
           {steps.length > 0 && (
-            <p className="text-ui-compact leading-[18px] text-ink-soft">{tally(steps, statuses)}</p>
+            <p className="text-ui-xs leading-[18px] text-ink-soft">{tally(steps, statuses)}</p>
           )}
           <div className="flex flex-col gap-0.5">
             {steps.map((step) => {
@@ -98,7 +98,7 @@ export function StageInspector({
                 >
                   <KindIcon kind={step.kind} initials={step.initials} size={20} />
                   <span
-                    className={`min-w-0 flex-1 truncate text-ui-compact ${
+                    className={`min-w-0 flex-1 truncate text-ui-xs ${
                       step.mono ? 'font-mono' : 'font-semibold'
                     } ${selected ? 'text-ink-strong' : 'text-ink'}`}
                   >

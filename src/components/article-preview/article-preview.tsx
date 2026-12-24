@@ -132,7 +132,7 @@ export function ArticlePreview({
           href={text}
           target="_blank"
           rel="noopener noreferrer"
-          className="article-link [overflow-wrap:anywhere]"
+          className="ui-article-preview__link [overflow-wrap:anywhere]"
         >
           {text}
         </a>
@@ -153,7 +153,7 @@ export function ArticlePreview({
           style={{ zoom }}
           // `contain-paint` clips to the sheet: whatever an author's inline
           // styles do — a negative margin, a transform — stays inside it.
-          className="article-preview @container bg-white p-7 text-body leading-relaxed text-(--article-ink) shadow-sm ring-1 ring-line contain-paint"
+          className="ui-article-preview @container bg-white p-7 text-body leading-relaxed text-(--article-ink) shadow-sm ring-1 ring-line contain-paint"
         >
           <header className="border-b border-(--article-line) pb-5">
             {article.type && (
@@ -165,7 +165,7 @@ export function ArticlePreview({
               {article.title}
             </h2>
             {facts.length > 0 && (
-              <p className="mt-2 text-ui-compact text-(--article-soft)">{facts.join(' · ')}</p>
+              <p className="mt-2 text-ui-xs text-(--article-soft)">{facts.join(' · ')}</p>
             )}
             {article.summary && <p className="mt-3 whitespace-pre-line">{article.summary}</p>}
           </header>
@@ -173,7 +173,7 @@ export function ArticlePreview({
           {blocks.map((block) =>
             block.wide ? (
               <section key={block.item.field.name} className="mt-6">
-                <h3 className="mb-1.5 text-ui-compact font-semibold text-(--article-soft)">
+                <h3 className="mb-1.5 text-ui-xs font-semibold text-(--article-soft)">
                   {block.item.field.label}
                 </h3>
                 {/* Rich text brings its own blocks; anything else is one paragraph. */}
@@ -186,7 +186,7 @@ export function ArticlePreview({
               >
                 {block.items.map((item) => (
                   <div key={item.field.name} className="min-w-0">
-                    <dt className="text-ui-compact font-semibold text-(--article-soft)">
+                    <dt className="text-ui-xs font-semibold text-(--article-soft)">
                       {item.field.label}
                     </dt>
                     <dd className="mt-0.5">{value(item)}</dd>
@@ -204,5 +204,7 @@ export function ArticlePreview({
 /** A rich text field, sanitised. Its typography is article-preview.css. */
 function RichText({ html }: { html: string }) {
   const safe = useMemo(() => sanitizeRichText(html), [html])
-  return <div className="article-rich-text" dangerouslySetInnerHTML={{ __html: safe }} />
+  return (
+    <div className="ui-article-preview__rich-text" dangerouslySetInnerHTML={{ __html: safe }} />
+  )
 }

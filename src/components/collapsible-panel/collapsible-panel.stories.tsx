@@ -19,12 +19,12 @@ function Frame({ startOpen }: { startOpen: boolean }) {
   return (
     <div className="flex h-[360px] gap-4 bg-canvas p-4">
       <CollapsiblePanel open={left} width="w-64" gutter="-mr-4">
-        <div className="h-full rounded-surface border border-line bg-panel-solid p-4 text-ui-small text-ink-soft">
+        <div className="h-full rounded-surface border border-line bg-panel-solid p-4 text-ui-sm text-ink-soft">
           Left panel
         </div>
       </CollapsiblePanel>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2 rounded-surface border border-line bg-panel-solid p-4">
-        <span className="text-ui-small text-ink-soft">
+        <span className="text-ui-sm text-ink-soft">
           The middle takes whatever the panels give back.
         </span>
         <div className="flex gap-2">
@@ -37,7 +37,7 @@ function Frame({ startOpen }: { startOpen: boolean }) {
         </div>
       </div>
       <CollapsiblePanel open={right} width="w-72" gutter="-ml-4">
-        <div className="h-full rounded-surface border border-line bg-panel-solid p-4 text-ui-small text-ink-soft">
+        <div className="h-full rounded-surface border border-line bg-panel-solid p-4 text-ui-sm text-ink-soft">
           Right panel
         </div>
       </CollapsiblePanel>
@@ -57,13 +57,13 @@ export const SinglePanel: Story = {
     return (
       <div className="flex h-[360px] gap-4 bg-canvas p-4">
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2 rounded-surface border border-line bg-panel-solid p-4">
-          <span className="text-ui-small text-ink-soft">The canvas</span>
+          <span className="text-ui-sm text-ink-soft">The canvas</span>
           <Button size="sm" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
             {open ? 'Hide' : 'Show'} details
           </Button>
         </div>
         <CollapsiblePanel open={open} width="w-80" gutter="-ml-4">
-          <div className="h-full rounded-surface border border-line bg-panel-solid p-4 text-ui-small text-ink-soft">
+          <div className="h-full rounded-surface border border-line bg-panel-solid p-4 text-ui-sm text-ink-soft">
             Details
           </div>
         </CollapsiblePanel>

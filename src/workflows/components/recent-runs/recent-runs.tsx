@@ -23,7 +23,7 @@ const DOT: Record<RecentRun['state'], string> = {
 export function RecentRuns({ runs, activeId, onOpen, className = '' }: RecentRunsProps) {
   if (runs.length === 0) {
     return (
-      <p className={`px-2.5 text-ui-small leading-5 text-ink-soft ${className}`}>No recent runs.</p>
+      <p className={`px-2.5 text-ui-sm leading-5 text-ink-soft ${className}`}>No recent runs.</p>
     )
   }
   return (

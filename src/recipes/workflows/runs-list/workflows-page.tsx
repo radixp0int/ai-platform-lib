@@ -134,7 +134,7 @@ const EXPORT_COLUMNS: ExportColumn<WorkflowRow>[] = [
   { key: 'updated', header: 'Updated' },
 ]
 
-const caps = 'text-label-small font-extrabold tracking-[0.07em] text-ink-soft uppercase'
+const caps = 'text-label-sm font-extrabold tracking-[0.07em] text-ink-soft uppercase'
 
 function segments(row: WorkflowRow): StageStatus[] {
   return row.stages.map((stage) =>
@@ -251,7 +251,7 @@ export function WorkflowsPage({
         cellClassName: '!px-2.5 @max-[53rem]:hidden',
         cell: (w) => (
           <span className="flex min-w-0 flex-col">
-            <span className="line-clamp-2 text-ui-small leading-snug font-bold text-ink-strong">
+            <span className="line-clamp-2 text-ui-sm leading-snug font-bold text-ink-strong">
               {w.now}
             </span>
             <span className="truncate text-xs text-ink-soft">{w.nowSub}</span>
@@ -268,7 +268,7 @@ export function WorkflowsPage({
         headerClassName: '!px-2.5 w-27 @max-[61rem]:hidden',
         cellClassName: '!px-2.5 @max-[61rem]:hidden',
         cell: (w) => (
-          <span className="text-ui-compact whitespace-nowrap text-ink-soft">{w.updated}</span>
+          <span className="text-ui-xs whitespace-nowrap text-ink-soft">{w.updated}</span>
         ),
       },
     ],
@@ -516,7 +516,7 @@ export function WorkflowsPage({
   const expandedRow = (w: WorkflowRow) =>
     w.status === 'idle' ? (
       <div className="flex flex-col gap-3 rounded-[12px] bg-tint/4 px-4 py-3.5 shadow-[0_0_0_1px_var(--line)]">
-        <div className="flex flex-wrap items-center gap-x-9 gap-y-3 text-ui-small text-ink">
+        <div className="flex flex-wrap items-center gap-x-9 gap-y-3 text-ui-sm text-ink">
           {w.lastRun && (
             <div className="flex flex-col gap-1">
               <span className={caps}>Last run</span>
@@ -545,7 +545,7 @@ export function WorkflowsPage({
             Start a run
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-ui-compact text-ink-soft">
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-ui-xs text-ink-soft">
           <span>
             Started by {w.startedBy} · {w.version}
           </span>

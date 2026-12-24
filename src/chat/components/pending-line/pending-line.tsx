@@ -60,12 +60,12 @@ export function PendingLine({ label }: PendingLineProps) {
           beat the delay never says anything. */}
       <p
         role="status"
-        className={`px-1.5 py-1 font-medium ${compact ? 'min-h-6 text-xs' : 'min-h-[27.5px] text-ui-small'}`}
+        className={`px-1.5 py-1 font-medium ${compact ? 'min-h-6 text-xs' : 'min-h-[27.5px] text-ui-sm'}`}
       >
         {shown && (
           <span className="flex items-center gap-1.5 animate-fade-up">
             <span aria-hidden="true" className="size-3.5 shrink-0" />
-            <span className="shimmer-text">{text}</span>
+            <span className="ui-shimmer-text">{text}</span>
           </span>
         )}
       </p>

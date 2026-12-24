@@ -48,7 +48,7 @@ export const FilteringAList: Story = {
           ))}
         </ul>
         {shown.length === 0 && (
-          <p className="px-3 text-ui-small text-ink-soft">No tenant matches “{query.trim()}”.</p>
+          <p className="px-3 text-ui-sm text-ink-soft">No tenant matches “{query.trim()}”.</p>
         )}
       </div>
     )

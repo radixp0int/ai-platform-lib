@@ -34,7 +34,7 @@ export const BesideAnAction: Story = {
       <PageHeader {...args} />
       <button
         type="button"
-        className="inline-flex h-9 items-center rounded-control bg-brand-solid px-4 text-ui-small font-bold text-on-brand-solid"
+        className="inline-flex h-9 items-center rounded-control bg-brand-solid px-4 text-ui-sm font-bold text-on-brand-solid"
       >
         Add a source
       </button>

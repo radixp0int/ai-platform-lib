@@ -51,7 +51,7 @@ export function TileRadioGroup({
             }`}
           >
             {option.preview}
-            <span className="flex items-center justify-between gap-2 text-ui-compact font-bold text-ink-strong">
+            <span className="flex items-center justify-between gap-2 text-ui-xs font-bold text-ink-strong">
               <span id={labelId} className="truncate">
                 {option.label}
               </span>

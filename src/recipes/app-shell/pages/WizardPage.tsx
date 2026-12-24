@@ -97,7 +97,7 @@ export function WizardPage({
               ))}
             </fieldset>
           )}
-          <label className="flex flex-col gap-1.5 text-ui-small font-semibold text-ink">
+          <label className="flex flex-col gap-1.5 text-ui-sm font-semibold text-ink">
             Source name
             <TextInput
               value={data.name}
@@ -115,7 +115,7 @@ export function WizardPage({
       summary: (data) => data.endpoint?.trim() || 'No URL yet',
       skip: (data) => data.kind !== 'api',
       render: ({ data, setData }) => (
-        <label className="flex flex-col gap-1.5 text-ui-small font-semibold text-ink">
+        <label className="flex flex-col gap-1.5 text-ui-sm font-semibold text-ink">
           API URL (optional)
           <TextInput
             type="url"

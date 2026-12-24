@@ -42,7 +42,7 @@ const meta = {
     ],
     footer: (
       <>
-        <span className="flex-1 text-ui-small font-semibold text-ink-strong">Light or dark</span>
+        <span className="flex-1 text-ui-sm font-semibold text-ink-strong">Light or dark</span>
         <ThemeToggle />
       </>
     ),

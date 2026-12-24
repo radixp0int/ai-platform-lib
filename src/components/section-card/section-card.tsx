@@ -29,14 +29,12 @@ export function SectionCard({
           <Heading id={id} className="m-0 text-body font-bold text-ink-strong">
             {title}
           </Heading>
-          {description && <span className="text-ui-compact text-ink-soft">{description}</span>}
+          {description && <span className="text-ui-xs text-ink-soft">{description}</span>}
         </div>
         {action}
       </div>
       <div className={bodyClassName}>{children}</div>
-      {footer && (
-        <div className="border-t border-line px-5 py-3 text-ui-compact text-ink">{footer}</div>
-      )}
+      {footer && <div className="border-t border-line px-5 py-3 text-ui-xs text-ink">{footer}</div>}
     </section>
   )
 }

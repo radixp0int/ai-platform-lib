@@ -6,7 +6,7 @@ import type { DateRangeFilterField } from '../types'
 import type { DateSectionProps } from './types'
 
 const toggle =
-  'inline-flex h-8 min-w-0 items-center justify-center rounded-control border px-2 text-ui-compact font-bold transition pointer-coarse:h-11'
+  'inline-flex h-8 min-w-0 items-center justify-center rounded-control border px-2 text-ui-xs font-bold transition pointer-coarse:h-11'
 
 /** The picks and the exact range for one date. */
 function DateBody({ field }: { field: DateRangeFilterField }) {
@@ -67,14 +67,14 @@ export function DateSection({ fields, labels, expanded, onExpandedChange }: Date
     const [field] = fields
     return (
       <div className="flex flex-col gap-1.5">
-        <span className="text-ui-compact font-extrabold text-ink-strong">{field.label}</span>
+        <span className="text-ui-xs font-extrabold text-ink-strong">{field.label}</span>
         <DateBody field={field} />
       </div>
     )
   }
   return (
     <div role="group" aria-labelledby={`${base}-heading`} className="flex flex-col gap-1.5">
-      <span id={`${base}-heading`} className="text-ui-compact font-extrabold text-ink-strong">
+      <span id={`${base}-heading`} className="text-ui-xs font-extrabold text-ink-strong">
         {labels.dates}
       </span>
       {fields.map((field) => {
@@ -94,11 +94,11 @@ export function DateSection({ fields, labels, expanded, onExpandedChange }: Date
               onClick={() => onExpandedChange(field.id)}
               className="flex min-h-10 w-full items-center gap-2 px-3 text-left transition hover:bg-tint/5"
             >
-              <span className="grow truncate text-ui-small font-bold text-ink-strong">
+              <span className="grow truncate text-ui-sm font-bold text-ink-strong">
                 {field.label}
               </span>
               <span
-                className={`max-w-[55%] shrink-0 truncate text-ui-compact tabular-nums ${
+                className={`max-w-[55%] shrink-0 truncate text-ui-xs tabular-nums ${
                   set ? 'font-bold text-accent-fg' : 'font-semibold text-ink-soft'
                 }`}
               >

@@ -18,7 +18,7 @@ export function GridCard({ title, line, id, children, className = '' }: GridCard
         <h2 id={heading} className="text-body font-extrabold text-ink-strong">
           {title}
         </h2>
-        {line != null && <p className="text-ui-compact text-ink-soft tabular-nums">{line}</p>}
+        {line != null && <p className="text-ui-xs text-ink-soft tabular-nums">{line}</p>}
       </div>
       {children}
     </section>

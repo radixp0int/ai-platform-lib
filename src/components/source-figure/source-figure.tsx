@@ -69,7 +69,7 @@ export function SourceFigure({
         <div className="relative h-48 overflow-hidden">
           {backdrop}
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="shimmer-text text-sm font-medium">{labels.drawing}</span>
+            <span className="ui-shimmer-text text-sm font-medium">{labels.drawing}</span>
           </div>
         </div>
       </Frame>
@@ -183,7 +183,7 @@ function Frame({
 function Source({ code, compact }: { code: string; compact: boolean }) {
   return (
     <pre
-      className={`overflow-x-auto p-3.5 font-mono leading-relaxed text-ink-strong ${compact ? 'text-xs' : 'text-ui-small'}`}
+      className={`overflow-x-auto p-3.5 font-mono leading-relaxed text-ink-strong ${compact ? 'text-xs' : 'text-ui-sm'}`}
     >
       <code>{code}</code>
     </pre>

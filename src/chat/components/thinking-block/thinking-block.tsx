@@ -19,7 +19,7 @@ export function ThinkingBlock({ text, active, durationSec, labels }: ThinkingBlo
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`flex items-center gap-1.5 rounded-control px-1.5 py-1 font-medium transition hover:bg-tint/6 ${compact ? 'text-xs' : 'text-ui-small'}`}
+        className={`flex items-center gap-1.5 rounded-control px-1.5 py-1 font-medium transition hover:bg-tint/6 ${compact ? 'text-xs' : 'text-ui-sm'}`}
       >
         <ChevronRightIcon
           width={14}
@@ -27,7 +27,7 @@ export function ThinkingBlock({ text, active, durationSec, labels }: ThinkingBlo
           className={`text-ink-soft transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
         />
         {active ? (
-          <span className="shimmer-text">{labels?.thinking || 'Thinking…'}</span>
+          <span className="ui-shimmer-text">{labels?.thinking || 'Thinking…'}</span>
         ) : durationSec !== undefined ? (
           <span className="text-ink-soft">{thoughtWording(labels?.thought, durationSec)}</span>
         ) : (
@@ -46,9 +46,9 @@ export function ThinkingBlock({ text, active, durationSec, labels }: ThinkingBlo
         }`}
       >
         <div className="overflow-hidden">
-          <div className={`turn-rail mt-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
+          <div className={`ui-turn-rail mt-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
             <p
-              className={`leading-relaxed whitespace-pre-line text-ink-soft italic ${compact ? 'text-xs' : 'text-ui-small'}`}
+              className={`leading-relaxed whitespace-pre-line text-ink-soft italic ${compact ? 'text-xs' : 'text-ui-sm'}`}
             >
               {text}
               {active && <span className="not-italic">▍</span>}

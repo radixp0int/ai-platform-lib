@@ -8,7 +8,7 @@ test.describe('MessageActions', () => {
 
   test('with reveal, it is invisible until the turn is hovered', async ({ story }) => {
     const root = await story.open('chat-components-messageactions--reveal-on-hover')
-    const row = root.locator('.message-actions')
+    const row = root.locator('.ui-message-actions')
     await expect(row).toHaveCSS('opacity', '0')
     await expect(row).toHaveCSS('pointer-events', 'none')
     await root.getByText('Hover this turn to reveal its actions.').hover()
@@ -23,7 +23,7 @@ test.describe('MessageActions', () => {
     const root = await story.open('chat-components-messageactions--reveal-on-hover')
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Copy' })).toBeFocused()
-    await expect(root.locator('.message-actions')).toHaveCSS('opacity', '1')
+    await expect(root.locator('.ui-message-actions')).toHaveCSS('opacity', '1')
   })
 
   test('hidden or shown, it keeps its place so the transcript does not jump', async ({ story }) => {

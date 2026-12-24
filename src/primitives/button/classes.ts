@@ -15,8 +15,8 @@ import type { ButtonSize, ButtonVariant } from './types'
  */
 const sizes: Record<ButtonSize, string> = {
   xs: 'h-7 px-2.75 text-xs gap-1.25',
-  sm: 'h-8 px-3 text-ui-compact gap-1.5',
-  md: 'h-9 px-4 text-ui-small gap-2',
+  sm: 'h-8 px-3 text-ui-xs gap-1.5',
+  md: 'h-9 px-4 text-ui-sm gap-2',
   lg: 'h-11 px-5 text-sm gap-2',
 }
 

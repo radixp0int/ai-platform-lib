@@ -16,9 +16,9 @@ describe('MessageActions', () => {
 
   it('is always visible unless it is told to reveal on hover', () => {
     const { container, rerender } = render(<MessageActions>x</MessageActions>)
-    expect(container.firstElementChild).not.toHaveClass('message-actions')
+    expect(container.firstElementChild).not.toHaveClass('ui-message-actions')
     rerender(<MessageActions reveal>x</MessageActions>)
-    expect(container.firstElementChild).toHaveClass('message-actions')
+    expect(container.firstElementChild).toHaveClass('ui-message-actions')
   })
 
   it('takes a class', () => {

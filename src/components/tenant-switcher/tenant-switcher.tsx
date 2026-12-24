@@ -72,7 +72,7 @@ export function TenantSwitcher({
         text={current?.initials ?? '–'}
         shape="square"
         size={28}
-        style={{ fontSize: 'var(--font-label)' }}
+        style={{ fontSize: 'var(--type-label)' }}
         aria-hidden
         className={tile}
       ></Avatar>
@@ -207,7 +207,7 @@ export function TenantSwitcher({
         </ul>
 
         {shown.length === 0 && (
-          <p className="px-3 py-4 text-ui-small text-ink-soft">
+          <p className="px-3 py-4 text-ui-sm text-ink-soft">
             {labels.empty(query.trim(), remaining > 0)}
           </p>
         )}

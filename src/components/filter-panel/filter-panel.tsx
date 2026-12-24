@@ -257,14 +257,14 @@ export function FilterPanel({
                   <label
                     id={`${field.id}-label`}
                     htmlFor={`${field.id}-control`}
-                    className="text-ui-compact font-extrabold text-ink-strong"
+                    className="text-ui-xs font-extrabold text-ink-strong"
                   >
                     {field.label}
                   </label>
                 ) : (
                   <span
                     id={`${field.id}-label`}
-                    className="text-ui-compact font-extrabold text-ink-strong"
+                    className="text-ui-xs font-extrabold text-ink-strong"
                   >
                     {field.label}
                   </span>

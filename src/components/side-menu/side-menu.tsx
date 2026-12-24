@@ -22,7 +22,7 @@ const holds = (item: MenuDestination, id?: string): boolean =>
   (item.id === id || (item.children?.some((child) => holds(child, id)) ?? false))
 
 const railLink =
-  'relative flex w-13 flex-col items-center gap-[3px] rounded-control pt-[7px] pb-1.5 text-label-small font-bold transition'
+  'relative flex w-13 flex-col items-center gap-[3px] rounded-control pt-[7px] pb-1.5 text-label-sm font-bold transition'
 const railOn = 'bg-chip text-chip-fg'
 const railOff = 'text-ink-soft hover:bg-tint/5 hover:text-ink-strong'
 const quiet =
@@ -454,7 +454,7 @@ function AppsView({
               aria-current={current ? 'page' : undefined}
               onNavigate={onNavigate}
               onClick={(event) => onPick(item, event)}
-              className={`flex flex-col items-start gap-2 rounded-surface border p-3 text-ui-small font-bold text-ink-strong transition focus-visible:-outline-offset-2 ${
+              className={`flex flex-col items-start gap-2 rounded-surface border p-3 text-ui-sm font-bold text-ink-strong transition focus-visible:-outline-offset-2 ${
                 current
                   ? 'border-accent bg-chip'
                   : 'border-line hover:border-ink-soft/40 hover:bg-tint/5'
@@ -474,7 +474,7 @@ function AppsView({
         })}
       </div>
       {tiles.length === 0 && (
-        <p className="px-2 py-3 text-ui-small text-ink-soft">Nothing called “{query}”.</p>
+        <p className="px-2 py-3 text-ui-sm text-ink-soft">Nothing called “{query}”.</p>
       )}
       {places.length > 0 && (
         <>

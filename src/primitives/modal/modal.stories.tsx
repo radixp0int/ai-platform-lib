@@ -67,9 +67,7 @@ export const Playground: Story = {
             </>
           }
         >
-          <p className="text-ui-small text-ink">
-            Body content scrolls independently of the footer.
-          </p>
+          <p className="text-ui-sm text-ink">Body content scrolls independently of the footer.</p>
         </Modal>
       </>
     )

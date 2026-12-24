@@ -12,15 +12,15 @@ import type { RunBandProps } from './types'
 
 // danger-600, not danger-solid: that turns pink in dark mode and washes out the text on it.
 const PILL = {
-  needs: 'bg-notify/25 text-on-brand-attention',
-  failed: 'bg-(--danger-600)/25 text-on-brand-danger',
+  needs: 'bg-notify/25 text-band-attention',
+  failed: 'bg-(--danger-600)/25 text-band-danger',
   running: 'bg-brand-300/20 text-brand-100',
   done: 'bg-white/12 text-brand-100',
 }
 
 const COUNTER = {
-  needs: 'bg-notify/25 text-on-brand-attention hover:bg-notify/35',
-  failed: 'bg-(--danger-600)/25 text-on-brand-danger hover:bg-(--danger-600)/35',
+  needs: 'bg-notify/25 text-band-attention hover:bg-notify/35',
+  failed: 'bg-(--danger-600)/25 text-band-danger hover:bg-(--danger-600)/35',
 }
 
 /**
@@ -85,7 +85,7 @@ export function RunBand({
           </span>
         )}
       </div>
-      {facts != null && <p className="mt-1 text-ui-compact text-brand-100">{facts}</p>}
+      {facts != null && <p className="mt-1 text-ui-xs text-brand-100">{facts}</p>}
       {progress && (
         <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <StageProgress
@@ -102,7 +102,7 @@ export function RunBand({
             }
           />
           {progress.caption && (
-            <span className="text-ui-compact font-bold text-white">{progress.caption}</span>
+            <span className="text-ui-xs font-bold text-white">{progress.caption}</span>
           )}
           <span className="flex-1" />
           {counters.map((counter) => (

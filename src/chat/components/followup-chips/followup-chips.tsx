@@ -31,7 +31,7 @@ const SIZING = {
     spine: 'before:h-full last:before:h-[17px]',
     // 17px half-height − 3.5px half-node; −3px centres a 7px dot on the 1px spine
     node: 'after:top-[13.5px] after:-left-[3px] after:size-[7px]',
-    chip: 'px-3.5 py-1.5 text-ui-small rounded-control',
+    chip: 'px-3.5 py-1.5 text-ui-sm rounded-control',
     moreWrap: 'mt-1.5 -ml-7 pl-7',
     more: 'px-3 py-1 text-xs',
   },

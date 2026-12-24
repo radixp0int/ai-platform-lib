@@ -3,8 +3,8 @@ export function DescriptionList({
   rows,
   className = '',
   rowClassName = 'contents',
-  termClassName = 'text-ui-compact leading-5 text-ink-soft',
-  detailClassName = 'text-ui-small leading-5 font-medium text-ink-strong',
+  termClassName = 'text-ui-xs leading-5 text-ink-soft',
+  detailClassName = 'text-ui-sm leading-5 font-medium text-ink-strong',
 }: DescriptionListProps) {
   return (
     <dl className={className}>

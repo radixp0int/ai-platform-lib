@@ -56,7 +56,7 @@ export const Variants: Story = {
 export const Inverse: Story = {
   render: (args) => (
     <div className="flex items-center gap-2 rounded-control bg-brand-solid px-3 py-2">
-      <span className="text-ui-small font-bold text-on-brand-solid">3 selected</span>
+      <span className="text-ui-sm font-bold text-on-brand-solid">3 selected</span>
       <Button {...args} variant="inverse" size="sm">
         Change status
       </Button>

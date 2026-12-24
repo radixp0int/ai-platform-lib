@@ -106,21 +106,20 @@ section, control, body and display sizes are brand CSS variables in
 `brand/brand.css`; override them after the brand stylesheet to fit a host
 application. `text-display-xs` to `text-display-2xl` (22 to 50px at a 16px root)
 are for greetings, stat figures and large headings, and each has a
-`--font-display-*` variable. Take text size from these steps, not a fixed
+`--type-display-*` variable. Take text size from these steps, not a fixed
 `text-[Npx]`; in a stylesheet use the variable, for example
-`font-size: var(--font-ui-small)`. The
+`font-size: var(--type-ui-sm)`. The
 `text-ui` is for interface text across controls, cards, panels and table rows;
-`text-ui-compact` is the smaller fixed size for compact interface text.
-`text-control` and `text-control-compact` remain compatible legacy aliases;
-new code should use the UI names. Plan to deprecate the control aliases after
-callers have migrated; no removal is scheduled. The
+`text-ui-xs` is the smaller fixed size for compact interface text.
+`--type-*` names a size and `--font-*` a typeface. The older class and variable
+names still work for one release; see [UPGRADING.md](UPGRADING.md). The
 `text-2xs`, `text-ui` and `text-body` utilities use a line-height ratio of 1.5
 by default; `text-xs` and `text-sm` keep Tailwind's own (16px and 20px). At a 16px root, UI text is 13.5px and compact UI text is 12.5px;
 both scale with the root font size. A fork using `0.8125rem` for normal UI text
-can override `--font-control`. Density-aware components can override this
-variable with `--font-control-compact` inside their compact container.
-Controls that need the existing 13px intermediate size can use `text-ui-small`
-(`--font-ui-small`); `text-label` (`--font-label`) is for the existing 11px
+can override `--type-ui`. Density-aware components can override this
+variable with `--type-ui-xs` inside their compact container.
+Controls that need the existing 13px intermediate size can use `text-ui-sm`
+(`--type-ui-sm`); `text-label` (`--type-label`) is for the existing 11px
 small-label size. Both are rem-based and follow the root font size.
 
 For stacked notifications, mount `<Toaster />` once inside the themed app and

@@ -13,7 +13,7 @@ export function HowItGotHere({ trace }: HowItGotHereProps) {
   return (
     <div className="flex flex-col gap-2.5">
       <SectionLabel>How it got here</SectionLabel>
-      <ol className="turn-rail flex flex-col gap-1.5 pl-4 text-xs leading-4 text-ink-soft">
+      <ol className="ui-turn-rail flex flex-col gap-1.5 pl-4 text-xs leading-4 text-ink-soft">
         {trace.map(([at, label, ms]) => (
           <li key={`${at}-${label}`} className="flex items-baseline gap-3">
             <span className="w-9 shrink-0 font-mono tabular-nums">{at}</span>

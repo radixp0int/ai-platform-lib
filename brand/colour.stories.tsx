@@ -17,7 +17,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
     <section className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-bold text-ink-strong">{title}</h2>
-        {note && <p className="max-w-3xl text-ui-small leading-5 text-ink-soft">{note}</p>}
+        {note && <p className="max-w-3xl text-ui-sm leading-5 text-ink-soft">{note}</p>}
       </div>
       {children}
     </section>
@@ -28,7 +28,7 @@ function Swatch({ token, note, on }: { token: string; note?: string; on?: string
   return (
     <div className="flex w-40 flex-col gap-1.5">
       <div
-        className="grid h-16 place-items-center rounded-surface border border-line text-ui-small font-bold"
+        className="grid h-16 place-items-center rounded-surface border border-line text-ui-sm font-bold"
         style={{ background: `var(--${token})`, color: on ? `var(--${on})` : undefined }}
       >
         {on ? 'Aa' : null}
@@ -134,7 +134,7 @@ export const Meaning: Story = {
         note="A surface, a line and a foreground for each. Caution is gold so it is never mistaken for the orange that means someone is being waited on."
       >
         <div className={row}>
-          <Swatch token="caution-surface" on="caution" note="A caveat to weigh" />
+          <Swatch token="warning-surface" on="warning" note="A caveat to weigh" />
           <Swatch token="success-surface" on="success-fg" note="Done, approved" />
           <Swatch token="pill-green-surface" on="pill-green-fg" />
           <Swatch token="pill-yellow-surface" on="pill-yellow-fg" />
@@ -151,7 +151,7 @@ export const Meaning: Story = {
           <span className="text-accent-fg">--accent-fg · Links</span>
           <span className="text-danger-fg">--danger-fg · An error</span>
           <span className="text-success-fg">--success-fg · A success</span>
-          <span className="text-caution">--caution · A caveat</span>
+          <span className="text-warning">--warning · A caveat</span>
         </div>
       </Section>
     </div>
@@ -180,17 +180,15 @@ export const Palettes: Story = {
             key={palette.id}
             className={`chat-theme-${palette.id} flex flex-col gap-3 rounded-surface border border-line bg-canvas p-5`}
           >
-            <span className="text-ui-small font-bold text-ink-strong">{palette.label}</span>
+            <span className="text-ui-sm font-bold text-ink-strong">{palette.label}</span>
             <div className="flex flex-col gap-3 rounded-surface border border-line bg-panel-solid p-4">
               <span className="text-body font-bold text-ink-strong">A panel on the canvas</span>
-              <span className="text-ui-small text-ink-soft">
-                Secondary text, then the controls.
-              </span>
+              <span className="text-ui-sm text-ink-soft">Secondary text, then the controls.</span>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex h-9 items-center rounded-control bg-brand-solid px-4 text-ui-small font-bold text-on-brand-solid">
+                <span className="inline-flex h-9 items-center rounded-control bg-brand-solid px-4 text-ui-sm font-bold text-on-brand-solid">
                   Primary
                 </span>
-                <span className="inline-flex h-9 items-center rounded-control border border-line bg-panel-solid px-4 text-ui-small font-bold text-ink">
+                <span className="inline-flex h-9 items-center rounded-control border border-line bg-panel-solid px-4 text-ui-sm font-bold text-ink">
                   Secondary
                 </span>
                 <span className="inline-flex h-6 items-center rounded-control bg-chip px-2 text-xs font-bold text-chip-fg">
@@ -199,7 +197,7 @@ export const Palettes: Story = {
                 <span className="inline-flex h-6 items-center gap-1.5 rounded-control bg-notify px-2 text-xs font-bold text-on-notify">
                   Needs you
                 </span>
-                <span className="text-ui-small font-semibold text-accent-fg">A link</span>
+                <span className="text-ui-sm font-semibold text-accent-fg">A link</span>
               </div>
             </div>
           </div>
@@ -226,7 +224,7 @@ export const Highlights: Story = {
             <code className="text-xs text-ink-soft">chat-highlight-{swatch}</code>
             <p className="text-ui leading-6 text-ink">
               The supplier shall keep{' '}
-              <mark className="highlight-wash rounded-mark px-0.5 text-ink-strong">
+              <mark className="ui-highlight-wash rounded-mark px-0.5 text-ink-strong">
                 an on-time delivery rate of at least 95 percent
               </mark>{' '}
               at each review date.

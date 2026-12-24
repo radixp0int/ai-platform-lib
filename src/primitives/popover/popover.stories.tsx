@@ -43,7 +43,7 @@ function Demo({ align, width = 260 }: { align: PopoverAlign; width?: number }) {
         align={align}
       >
         <p className="px-3 pt-2 pb-1 text-sm font-bold text-ink-strong">A panel</p>
-        <p className="px-3 pb-2 text-ui-small leading-5 text-ink-soft">
+        <p className="px-3 pb-2 text-ui-sm leading-5 text-ink-soft">
           Whatever the host puts here. Press Escape, or click outside, to close it.
         </p>
       </Popover>

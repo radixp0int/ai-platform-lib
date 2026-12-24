@@ -72,7 +72,7 @@ function Widget({
   const controller = useRef(null) as WidgetController
   return (
     <div className="relative h-dvh bg-canvas p-8">
-      <p className="max-w-md text-ui-small text-ink-soft">
+      <p className="max-w-md text-ui-sm text-ink-soft">
         The launcher sits in the corner. Open it, ask a question, expand the panel, or try the side
         rail’s tabs.
       </p>
@@ -121,7 +121,7 @@ function HostPage({ network }: { network: NetworkCondition }) {
   return (
     <div className="min-h-dvh bg-canvas p-8">
       <h1 className="text-xl font-extrabold text-ink-strong">A page that embeds the widget</h1>
-      <p className="mt-2 max-w-md text-ui-small text-ink-soft">
+      <p className="mt-2 max-w-md text-ui-sm text-ink-soft">
         The launcher in the corner lives in a shadow root: this page’s styles cannot reach it, and
         its styles cannot leak out.
       </p>

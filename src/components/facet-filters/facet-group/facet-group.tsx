@@ -175,14 +175,14 @@ export function FacetGroupSection({
           ) : (
             <ChevronRightIcon width={13} height={13} className="shrink-0 text-ink-soft" />
           )}
-          <span className="min-w-0 flex-1 truncate text-ui-compact font-semibold text-ink-strong">
+          <span className="min-w-0 flex-1 truncate text-ui-xs font-semibold text-ink-strong">
             {group.label}
           </span>
           {mode === 'lookup' && (
             <SearchIcon width={11} height={11} className="shrink-0 text-ink-soft" />
           )}
           <span
-            className={`shrink-0 text-label-small font-semibold tabular-nums ${
+            className={`shrink-0 text-label-sm font-semibold tabular-nums ${
               selected.length ? 'text-brand-fg' : 'text-ink-soft'
             }`}
           >
@@ -223,7 +223,7 @@ export function FacetGroupSection({
           )}
 
           {tooMany && (
-            <div className="mb-1.5 rounded-control border border-caution-line bg-caution-surface px-2.5 py-2">
+            <div className="mb-1.5 rounded-control border border-warning-line bg-warning-surface px-2.5 py-2">
               <p className="text-label leading-relaxed text-ink-soft">
                 <strong className="font-semibold text-ink-strong tabular-nums">
                   {labels.matches(matchCount)}

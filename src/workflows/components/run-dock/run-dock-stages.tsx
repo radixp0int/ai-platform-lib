@@ -30,7 +30,7 @@ export function RunDockStages({ stages, facts = [] }: RunDockStagesProps) {
           >
             <span aria-hidden className={`mb-1.5 h-1.5 rounded-full ${BAR[stage.state]}`} />
             <span className="sr-only">{SAID[stage.state]}: </span>
-            <b className="truncate text-ui-compact font-extrabold text-ink-strong">{stage.name}</b>
+            <b className="truncate text-ui-xs font-extrabold text-ink-strong">{stage.name}</b>
             <small
               title={stage.note}
               className={`truncate text-xs ${
@@ -50,7 +50,7 @@ export function RunDockStages({ stages, facts = [] }: RunDockStagesProps) {
               className="flex min-w-0 flex-col gap-0.5 border-b border-line px-1 py-2.5"
             >
               <dt className="text-xs text-ink-soft">{label}</dt>
-              <dd title={value} className="m-0 truncate text-ui-small font-bold text-ink-strong">
+              <dd title={value} className="m-0 truncate text-ui-sm font-bold text-ink-strong">
                 {value}
               </dd>
             </div>

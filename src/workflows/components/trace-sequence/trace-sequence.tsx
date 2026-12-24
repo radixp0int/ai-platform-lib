@@ -28,7 +28,7 @@ export function TraceSequence({ calls, duration, className = '' }: TraceSequence
               </span>
             </span>
             <span
-              className={`text-ui-small break-words text-ink-strong sm:truncate ${
+              className={`text-ui-sm break-words text-ink-strong sm:truncate ${
                 call.kind === 'tool' ? 'font-mono' : ''
               }`}
             >

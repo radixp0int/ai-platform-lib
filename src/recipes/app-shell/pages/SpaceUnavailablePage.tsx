@@ -46,7 +46,7 @@ export function SpaceUnavailablePage({ space }: { space: SpaceId }) {
               size={36}
               tone="brand"
               aria-hidden
-              className="grid size-9 shrink-0 place-items-center rounded-control bg-brand-solid text-ui-small font-extrabold text-on-brand-solid"
+              className="grid size-9 shrink-0 place-items-center rounded-control bg-brand-solid text-ui-sm font-extrabold text-on-brand-solid"
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold text-ink-strong">{other.name}</span>
@@ -65,7 +65,7 @@ export function SpaceUnavailablePage({ space }: { space: SpaceId }) {
             Stay in {tenant.name}
           </Link>
           <span className="flex-1" />
-          <span className="text-ui-small text-ink-soft">
+          <span className="text-ui-sm text-ink-soft">
             A tenant admin decides which spaces a tenant has.
           </span>
         </div>

@@ -37,9 +37,7 @@ export function PageSection({
               >
                 {title}
               </h2>
-              {description != null && (
-                <p className="text-ui-compact text-ink-soft">{description}</p>
-              )}
+              {description != null && <p className="text-ui-xs text-ink-soft">{description}</p>}
             </div>
           </div>
           {actions && <div className="flex items-center gap-3.5">{actions}</div>}

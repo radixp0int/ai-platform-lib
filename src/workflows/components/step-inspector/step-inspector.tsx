@@ -36,8 +36,8 @@ export function StepInspector({
     return (
       <Panel title="Step details" onClose={onClose}>
         <EmptyState className="flex flex-1 flex-col items-center justify-center gap-2 px-8 text-center">
-          <Orb className="orb block size-8 rounded-full opacity-40" aria-hidden />
-          <p className="text-ui-small leading-5 text-ink-soft">
+          <Orb className="ui-orb block size-8 rounded-full opacity-40" aria-hidden />
+          <p className="text-ui-sm leading-5 text-ink-soft">
             Select a step on the canvas to see what it produced and what it is waiting on.
           </p>
         </EmptyState>
@@ -68,7 +68,7 @@ export function StepInspector({
           <h2 className="text-section-heading leading-[26px] font-bold tracking-tight text-ink-strong">
             {step.title}
           </h2>
-          <p className="text-ui-small leading-[21px] text-pretty text-ink-soft">{detail.summary}</p>
+          <p className="text-ui-sm leading-[21px] text-pretty text-ink-soft">{detail.summary}</p>
         </div>
 
         {/* Before the details: what a step works from is the first thing to

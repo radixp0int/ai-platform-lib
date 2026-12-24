@@ -25,7 +25,7 @@ export function StepPreview({
       <h2 className={`m-0 text-body font-bold text-ink-strong ${mono ? 'font-mono' : ''}`}>
         {title}
       </h2>
-      {summary && <p className="m-0 text-ui-small text-ink">{summary}</p>}
+      {summary && <p className="m-0 text-ui-sm text-ink">{summary}</p>}
       <div className="flex gap-2 pt-1">
         <Button variant="primary" size="sm" onClick={onOpen}>
           {openLabel}

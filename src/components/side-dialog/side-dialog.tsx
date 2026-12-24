@@ -31,7 +31,7 @@ export function SideDialog({
     >
       <div
         style={{ width, maxWidth: 'calc(100vw - 2rem)' }}
-        className={`glass flex max-h-[calc(100dvh-2rem)] flex-col rounded-dialog ${className}`}
+        className={`ui-glass flex max-h-[calc(100dvh-2rem)] flex-col rounded-dialog ${className}`}
       >
         <header className="flex items-start gap-3 px-5 pt-5 pb-4">
           <div className="min-w-0 flex-1">
@@ -39,7 +39,7 @@ export function SideDialog({
               {title}
             </h2>
             {description && (
-              <p className="mt-1 text-ui-small leading-snug text-ink-soft">{description}</p>
+              <p className="mt-1 text-ui-sm leading-snug text-ink-soft">{description}</p>
             )}
           </div>
           <IconButton size="md" onClick={onClose} aria-label={closeLabel} title={closeLabel}>

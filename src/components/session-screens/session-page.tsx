@@ -39,7 +39,7 @@ export function SignedOutBar({
         <Link
           variant="plain"
           href={signInHref}
-          className="inline-flex h-9 shrink-0 items-center rounded-control border border-white/40 px-4 text-ui-small font-bold transition hover:bg-white/10"
+          className="inline-flex h-9 shrink-0 items-center rounded-control border border-white/40 px-4 text-ui-sm font-bold transition hover:bg-white/10"
         >
           {signInLabel}
         </Link>

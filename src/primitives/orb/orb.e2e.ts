@@ -3,13 +3,13 @@ import { expect, test } from '../../../tests/story'
 test.describe('Orb', () => {
   test('it is decoration: hidden from assistive technology', async ({ story }) => {
     const root = await story.open('primitives-orb--default')
-    await expect(root.locator('.orb')).toHaveAttribute('aria-hidden', 'true')
+    await expect(root.locator('.ui-orb')).toHaveAttribute('aria-hidden', 'true')
     expect(await root.ariaSnapshot()).toBe('')
   })
 
   test('it is a circle at whatever size the caller gives it', async ({ story }) => {
     const root = await story.open('primitives-orb--sizes')
-    const sizes = await root.locator('.orb').evaluateAll((nodes) =>
+    const sizes = await root.locator('.ui-orb').evaluateAll((nodes) =>
       nodes.map((node) => {
         const box = node.getBoundingClientRect()
         return [box.width, box.height]

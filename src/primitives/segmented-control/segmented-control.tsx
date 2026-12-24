@@ -38,7 +38,7 @@ export function SegmentedControl({
           disabled={option.disabled}
           onClick={() => onValueChange(option.value)}
           aria-pressed={value === option.value}
-          className={`h-[30px] rounded-control px-4 text-ui-small whitespace-nowrap transition disabled:opacity-40 ${value === option.value ? look.on : look.off}`}
+          className={`h-[30px] rounded-control px-4 text-ui-sm whitespace-nowrap transition disabled:opacity-40 ${value === option.value ? look.on : look.off}`}
         >
           {option.label}
         </button>

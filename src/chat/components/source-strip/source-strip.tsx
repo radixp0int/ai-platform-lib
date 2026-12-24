@@ -30,7 +30,7 @@ const LABEL_SIZE: Record<
   },
   lg: {
     text: 'text-sm leading-5',
-    textCompact: 'text-ui-small leading-5',
+    textCompact: 'text-ui-sm leading-5',
     icon: 16,
     iconCompact: 15,
   },
@@ -77,7 +77,7 @@ export function SourceStrip({ sources, onCite, label }: SourceStripProps) {
             onClick={() => onCite(source.id)}
             title={source.title}
             className={`flex items-center gap-1.5 font-medium text-ink-soft transition hover:bg-tint/6 hover:text-ink-strong ${
-              compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-small'
+              compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-sm'
             }`}
           >
             <span className="grid size-4 shrink-0 place-items-center rounded bg-chip text-2xs font-semibold text-chip-fg">
@@ -104,7 +104,7 @@ export function SourceStrip({ sources, onCite, label }: SourceStripProps) {
           type="button"
           onClick={() => setShowAll((s) => !s)}
           className={`rounded-control border border-dashed border-line font-medium text-ink-soft transition hover:bg-tint/6 hover:text-ink-strong ${
-            compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-small'
+            compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-sm'
           }`}
         >
           {showAll ? 'Show fewer' : `+${overflow} more`}

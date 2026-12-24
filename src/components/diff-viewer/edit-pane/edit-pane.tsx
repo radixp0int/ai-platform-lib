@@ -33,7 +33,7 @@ export type PaneRow = {
  * textarea line is one row tall, and every row has to be.
  */
 const metrics =
-  'font-mono text-ui-small leading-5 whitespace-pre [font-variant-ligatures:none] py-0 pr-8 pl-1'
+  'font-mono text-ui-sm leading-5 whitespace-pre [font-variant-ligatures:none] py-0 pr-8 pl-1'
 
 /** Real-text offsets: where the selection started, and where it is now. */
 type Sel = { anchor: number; head: number }
@@ -292,7 +292,7 @@ export function EditPane({
         {/* Line numbers stay put while the code scrolls sideways. */}
         <div
           aria-hidden="true"
-          className="sticky left-0 z-10 shrink-0 bg-panel-solid font-mono text-ui-small leading-5 select-none"
+          className="sticky left-0 z-10 shrink-0 bg-panel-solid font-mono text-ui-sm leading-5 select-none"
         >
           {rows.map((row, i) => (
             <div

@@ -164,7 +164,7 @@ export const WizardGate: Story = {
         {step === 1 ? (
           <div className="flex flex-col gap-3">
             <div>
-              <div className="text-ui-small font-extrabold text-ink-strong">
+              <div className="text-ui-sm font-extrabold text-ink-strong">
                 Step 1 of 2 · Configuration
               </div>
               <div className="text-xs text-ink-soft">
@@ -202,7 +202,7 @@ export const WizardGate: Story = {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="text-ui-small font-extrabold text-ink-strong">Step 2 of 2 · Review</div>
+            <div className="text-ui-sm font-extrabold text-ink-strong">Step 2 of 2 · Review</div>
             <pre className="overflow-auto rounded-control bg-code-block p-3 text-xs text-ink">
               {code}
             </pre>

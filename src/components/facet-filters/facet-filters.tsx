@@ -216,7 +216,7 @@ export function FacetFilters({
           )}
 
           {error && (
-            <div className="rounded-surface border border-caution-line bg-caution-surface px-2.5 py-2">
+            <div className="rounded-surface border border-warning-line bg-warning-surface px-2.5 py-2">
               <p className="text-xs font-semibold text-ink-strong">{error}</p>
               {onRetry && (
                 <button

@@ -220,7 +220,7 @@ export function PieChart(props: PieChartProps) {
   )
   const key = (
     <ul
-      className={`flex max-w-80 min-w-44 flex-1 flex-col gap-1.5 ${compact ? 'text-xs' : 'text-ui-small'} ${fill ? '@max-[28rem]:max-w-none @max-[28rem]:flex-none' : ''}`}
+      className={`flex max-w-80 min-w-44 flex-1 flex-col gap-1.5 ${compact ? 'text-xs' : 'text-ui-sm'} ${fill ? '@max-[28rem]:max-w-none @max-[28rem]:flex-none' : ''}`}
     >
       {slices.map((s, k) => (
         <li

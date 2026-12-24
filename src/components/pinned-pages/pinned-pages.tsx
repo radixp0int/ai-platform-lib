@@ -73,7 +73,7 @@ export function PinnedPages({
                 </span>
               )}
               <span className="max-w-48 truncate font-bold">{page.label}</span>
-              {page.context && <span className="shrink-0 text-ui-small">{page.context}</span>}
+              {page.context && <span className="shrink-0 text-ui-sm">{page.context}</span>}
             </Link>
           )
         })}
@@ -108,9 +108,7 @@ export function PinnedPages({
           </span>
         </p>
 
-        {shown.length === 0 && (
-          <p className="px-3 pb-2 text-ui-small text-ink-soft">{labels.empty}</p>
-        )}
+        {shown.length === 0 && <p className="px-3 pb-2 text-ui-sm text-ink-soft">{labels.empty}</p>}
 
         <ul className="flex flex-col gap-0.5">
           {shown.map((page) => (

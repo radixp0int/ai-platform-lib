@@ -21,7 +21,7 @@ const STRIPE: Record<StepKind, string> = {
   trigger: 'bg-ink-soft',
   agent: 'bg-brand-fg',
   tool: 'bg-success',
-  decision: 'bg-caution',
+  decision: 'bg-warning',
   human: 'bg-notify',
   flow: 'bg-brand-solid',
 }
@@ -115,7 +115,7 @@ export function WorkflowDiagram({
                   width: `${(stage.columns.length / total) * 100}%`,
                 }}
               >
-                <span className="truncate text-ui-compact font-extrabold text-ink-strong">
+                <span className="truncate text-ui-xs font-extrabold text-ink-strong">
                   <i className="mr-1 font-mono text-xs font-semibold text-ink-soft not-italic">
                     {String(index + 1).padStart(2, '0')}
                   </i>

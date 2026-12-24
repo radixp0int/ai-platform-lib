@@ -86,7 +86,7 @@ export function Pagination({
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
           {onSizeChange && (
             <span className="inline-flex items-center gap-2">
-              <label htmlFor={sizeId} className="text-ui-compact whitespace-nowrap text-ink-soft">
+              <label htmlFor={sizeId} className="text-ui-xs whitespace-nowrap text-ink-soft">
                 {t.rows}
               </label>
               <Select
@@ -103,7 +103,7 @@ export function Pagination({
             </span>
           )}
 
-          <span className="text-ui-compact whitespace-nowrap text-ink-soft tabular-nums">
+          <span className="text-ui-xs whitespace-nowrap text-ink-soft tabular-nums">
             {totalElements > 0 ? t.range(from, to, totalElements) : ''}
           </span>
         </div>
@@ -125,7 +125,7 @@ export function Pagination({
                   <span
                     key={`gap-${i}`}
                     aria-hidden="true"
-                    className="min-w-5 text-center text-ui-small text-ink-soft"
+                    className="min-w-5 text-center text-ui-sm text-ink-soft"
                   >
                     …
                   </span>
@@ -137,7 +137,7 @@ export function Pagination({
                     aria-current={slot === page ? 'page' : undefined}
                     onClick={() => onPageChange(slot)}
                     className={[
-                      'h-8 min-w-8 rounded-control px-2 text-ui-small transition tabular-nums',
+                      'h-8 min-w-8 rounded-control px-2 text-ui-sm transition tabular-nums',
                       slot === page
                         ? 'bg-brand-solid font-extrabold text-on-brand-solid'
                         : 'font-bold text-ink hover:bg-tint/8',

@@ -195,7 +195,7 @@ function QuoteLooksGrid() {
           className="flex flex-col gap-3 rounded-surface border border-line bg-panel-solid p-4"
         >
           <header className="flex flex-col gap-0.5">
-            <h3 className="text-ui-small font-semibold text-ink-strong">{title}</h3>
+            <h3 className="text-ui-sm font-semibold text-ink-strong">{title}</h3>
             <span className="text-xs text-ink-soft">{note}</span>
           </header>
           <div className="text-sm text-ink">

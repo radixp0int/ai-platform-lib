@@ -22,7 +22,7 @@ A content surface drawn _open_: no rules between its parts. A brand-coloured `ey
 </Card>
 ```
 
-`icon` uses a 34px muted neutral IconTile. Use `iconTone="warning"` for a caution described by the card's title or text; it uses the shared gold caution tokens.
+`icon` uses a 34px muted neutral IconTile. Use `iconTone="warning"` for a warning described by the card's title or text; it uses the shared gold warning tokens.
 
 `href` makes the whole card one link: the title renders as a native `<a>` stretched over the card (modified clicks open a new tab), the card lifts on hover and shows the focus ring when the link has focus. `headerAction` and the actions disclosure stay clickable above it; keep other controls out of a link card. `headingLevel` (default 3) fits the card into the page outline.
 

@@ -5,7 +5,7 @@ test.describe('PendingLine', () => {
     await story.open('chat-components-pendingline--default')
     const line = page.getByRole('status')
     await expect(line).toContainText('Working on it…')
-    await expect(page.getByText('Working on it…')).toHaveClass(/shimmer-text/)
+    await expect(page.getByText('Working on it…')).toHaveClass(/ui-shimmer-text/)
   })
 
   test('says your own words', async ({ story, page }) => {

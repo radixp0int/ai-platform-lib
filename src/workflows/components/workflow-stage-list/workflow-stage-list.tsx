@@ -37,7 +37,7 @@ export function WorkflowStageList({
           What each stage does
         </h2>
         <span className="flex items-center gap-3.5">
-          {timeNote && <span className="text-ui-compact text-ink-soft">{timeNote}</span>}
+          {timeNote && <span className="text-ui-xs text-ink-soft">{timeNote}</span>}
           <Button
             variant="secondary"
             size="sm"
@@ -69,7 +69,7 @@ export function WorkflowStageList({
                   <span className="text-sm leading-[22px] font-bold text-ink-strong">
                     {stage.name}
                   </span>
-                  <span className="text-ui-compact text-ink-soft">
+                  <span className="text-ui-xs text-ink-soft">
                     {plural(stepCount(stage), 'step')}
                   </span>
                 </span>
@@ -77,7 +77,7 @@ export function WorkflowStageList({
                   {stageSteps.map((step) => (
                     <span
                       key={step.id}
-                      className={`inline-flex min-h-7.5 max-w-full items-center gap-1.5 rounded-control border py-0 pr-2.5 pl-1.5 text-ui-small text-ink-strong ${
+                      className={`inline-flex min-h-7.5 max-w-full items-center gap-1.5 rounded-control border py-0 pr-2.5 pl-1.5 text-ui-sm text-ink-strong ${
                         step.sometimes
                           ? 'border-dashed border-ink-soft/60 bg-panel-solid'
                           : 'border-transparent bg-tint/5'
@@ -95,7 +95,7 @@ export function WorkflowStageList({
                     </span>
                   ))}
                 </span>
-                <span className="pt-0.5 text-right text-ui-small font-semibold text-ink tabular-nums">
+                <span className="pt-0.5 text-right text-ui-sm font-semibold text-ink tabular-nums">
                   {stage.typicalTime}
                 </span>
                 <ChevronDownIcon

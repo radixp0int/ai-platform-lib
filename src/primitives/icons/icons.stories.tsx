@@ -115,7 +115,7 @@ export const WithAndWithoutALabel: Story = {
     const Search = ALL.find(([name]) => name === 'SearchIcon')![1]
     return (
       <div className="flex items-center gap-4 text-ink">
-        <span className="inline-flex items-center gap-2 text-ui-small font-semibold">
+        <span className="inline-flex items-center gap-2 text-ui-sm font-semibold">
           <Search width={16} height={16} /> Search chat
         </span>
         <button

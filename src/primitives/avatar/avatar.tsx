@@ -3,7 +3,7 @@ import type { AvatarProps, AvatarSize, AvatarTone } from './types'
 const sizes: Record<Exclude<AvatarSize, number>, string> = {
   xs: 'size-5 text-2xs',
   sm: 'size-7 text-label',
-  md: 'size-9 text-ui-small',
+  md: 'size-9 text-ui-sm',
   lg: 'size-16 text-display-sm',
 }
 

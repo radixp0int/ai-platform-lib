@@ -105,7 +105,7 @@ function StepContentBlock({ content }: { content: StepContent }) {
           {tools.map((tool) => (
             <span
               key={tool}
-              className="inline-flex h-[22px] shrink-0 items-center rounded-control bg-tint/8 px-1.5 font-mono text-label-small text-ink"
+              className="inline-flex h-[22px] shrink-0 items-center rounded-control bg-tint/8 px-1.5 font-mono text-label-sm text-ink"
             >
               {tool}
             </span>
@@ -146,7 +146,7 @@ function StepNodeView({ data, selected }: StepNodeProps) {
           <div className="flex min-w-0 flex-col gap-0.5">
             <span
               className={`truncate leading-[18px] ${
-                mono ? 'font-mono text-ui-compact font-medium' : 'text-ui font-bold'
+                mono ? 'font-mono text-ui-xs font-medium' : 'text-ui font-bold'
               } ${dim ? 'text-ink' : 'text-ink-strong'}`}
             >
               {title}

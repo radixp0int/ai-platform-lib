@@ -140,7 +140,7 @@ function Tile({ title, children }: { title: string; children: ReactNode }) {
       className="flex min-w-0 flex-col gap-3 rounded-surface border border-line bg-panel-solid p-4"
       data-tile={title}
     >
-      <h3 className="text-ui-small font-bold text-ink-strong">{title}</h3>
+      <h3 className="text-ui-sm font-bold text-ink-strong">{title}</h3>
       <div className="min-h-0 flex-1">{children}</div>
     </section>
   )

@@ -41,7 +41,7 @@ export const EveryType: Story = {
 export const BesideAName: Story = {
   render: () => (
     <span className="flex items-center gap-1.5">
-      <span className="font-mono text-ui-compact font-medium text-ink-strong">review_memo</span>
+      <span className="font-mono text-ui-xs font-medium text-ink-strong">review_memo</span>
       <IoTypePill type="file" />
     </span>
   ),

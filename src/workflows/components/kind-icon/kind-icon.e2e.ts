@@ -14,9 +14,9 @@ test.describe('KindIcon', () => {
 
   test('an agent is the orb, and a system call is not', async ({ story }) => {
     const agent = await story.open('workflows-components-kind-icon--default')
-    await expect(agent.locator('.orb')).toHaveCount(1)
+    await expect(agent.locator('.ui-orb')).toHaveCount(1)
     const tool = await story.open('workflows-components-kind-icon--tool')
-    await expect(tool.locator('.orb')).toHaveCount(0)
+    await expect(tool.locator('.ui-orb')).toHaveCount(0)
     await expect(tool.locator('svg')).toHaveCount(1)
   })
 

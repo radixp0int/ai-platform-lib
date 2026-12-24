@@ -373,7 +373,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
             </AccordionTrigger>
             <AccordionContent className="flex flex-col gap-5">
               <fieldset className="grid gap-2.5 sm:grid-cols-3">
-                <legend className="mb-2 text-ui-compact font-bold text-ink-strong">
+                <legend className="mb-2 text-ui-xs font-bold text-ink-strong">
                   Default role for new members
                 </legend>
                 {ROLES.map((r) => (
@@ -497,7 +497,7 @@ function SetupWizard({ rail }: { rail?: boolean }) {
 
       <aside className="flex flex-col gap-4 lg:pt-[4.75rem]" aria-label="Workspace summary">
         <Card title="Alder & Finch Operations">
-          <dl className="flex flex-col gap-2.5 text-ui-small">
+          <dl className="flex flex-col gap-2.5 text-ui-sm">
             {[
               ['Region', 'US East'],
               ['Default role', roleName],

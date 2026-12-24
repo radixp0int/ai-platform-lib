@@ -161,8 +161,8 @@ test.describe('Footer density', () => {
     await story.open('components-footer--compact')
     const home = page.getByRole('link', { name: 'Acme, go to Home' })
     await expect(home).toHaveAttribute('href', '#home')
-    await expect(home.locator('.orb')).toBeVisible()
-    const mark = await box(home.locator('.orb'))
+    await expect(home.locator('.ui-orb')).toBeVisible()
+    const mark = await box(home.locator('.ui-orb'))
     expect(mark.width).toBe(20)
     expect((await box(home)).height).toBeGreaterThanOrEqual(24)
     const print = await box(page.getByText('© 2026 Acme, Inc.'))
@@ -306,7 +306,7 @@ test.describe('Footer look props', () => {
     await story.open('components-footer--custom-mark')
     const logo = page.getByRole('img', { name: 'Acme logo' })
     await expect(logo).toBeVisible()
-    await expect(page.locator('.orb')).toHaveCount(0)
+    await expect(page.locator('.ui-orb')).toHaveCount(0)
     const size = await box(logo)
     expect([size.width, size.height]).toEqual([24, 24])
     await expect(page.getByRole('link', { name: 'Acme, go to Home' })).toBeVisible()
@@ -317,7 +317,7 @@ test.describe('Footer look props', () => {
     page,
   }) => {
     await story.open('components-footer--no-mark')
-    await expect(page.locator('.orb')).toHaveCount(0)
+    await expect(page.locator('.ui-orb')).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Acme, go to Home' })).toHaveCount(0)
     const print = await box(page.getByText('© 2026 Acme, Inc.'))
     expect(Math.abs(print.x - START)).toBeLessThanOrEqual(2)
@@ -400,7 +400,7 @@ test.describe('Footer look props', () => {
     page,
   }) => {
     await story.open('components-footer--full-width')
-    const mark = await box(page.locator('.orb'))
+    const mark = await box(page.locator('.ui-orb'))
     const nav = await box(page.getByRole('navigation'))
     expect(Math.abs(mark.x - 24)).toBeLessThanOrEqual(2)
     expect(Math.abs(1280 - 24 - (nav.x + nav.width))).toBeLessThanOrEqual(2)
@@ -416,10 +416,10 @@ test.describe('Footer and the Wide content width', () => {
     await story.open('components-footer--full')
     const nav = page.getByRole('navigation')
     // Centred: (1600 − 1180) ÷ 2 = 210, and the column's 32px of padding.
-    expect(Math.abs((await box(page.locator('.orb'))).x - 242)).toBeLessThanOrEqual(2)
+    expect(Math.abs((await box(page.locator('.ui-orb'))).x - 242)).toBeLessThanOrEqual(2)
 
     await page.evaluate(() => document.documentElement.setAttribute('data-content-width', 'wide'))
-    await expect.poll(async () => (await box(page.locator('.orb'))).x).toBeLessThanOrEqual(26)
+    await expect.poll(async () => (await box(page.locator('.ui-orb'))).x).toBeLessThanOrEqual(26)
     const right = await box(nav)
     expect(Math.abs(1600 - 24 - (right.x + right.width))).toBeLessThanOrEqual(2)
   })

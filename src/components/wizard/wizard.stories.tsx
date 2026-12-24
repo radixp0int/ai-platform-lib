@@ -233,7 +233,7 @@ function OutsideControls(args: StoryProps) {
         <Button size="sm" onClick={() => jump('review')}>
           Go to review
         </Button>
-        <p role="status" className="ml-2 text-ui-small text-ink-soft">
+        <p role="status" className="ml-2 text-ui-sm text-ink-soft">
           In view: {step}
         </p>
       </div>
@@ -402,7 +402,7 @@ export const PatternInClosedSection: Story = {
           <div className="flex flex-col gap-5">
             {steps[0].render(context)}
             <details className="rounded-control border border-line px-4 py-3">
-              <summary className="cursor-pointer text-ui-small font-semibold text-ink">
+              <summary className="cursor-pointer text-ui-sm font-semibold text-ink">
                 More options
               </summary>
               <div className="pt-4">{emailOwner.render(context)}</div>

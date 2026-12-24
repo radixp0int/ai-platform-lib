@@ -34,8 +34,8 @@ export const Dragging: Story = { args: { active: true } }
 export const BetweenTwoColumns: Story = {
   render: (args) => (
     <div className="flex h-48 w-[32rem] overflow-hidden rounded-control border border-line bg-panel-solid">
-      <div className="flex-1 p-4 text-ui-small text-ink-soft">The conversation</div>
-      <div className="relative w-56 border-l border-line p-4 text-ui-small text-ink-soft">
+      <div className="flex-1 p-4 text-ui-sm text-ink-soft">The conversation</div>
+      <div className="relative w-56 border-l border-line p-4 text-ui-sm text-ink-soft">
         <ResizeHandle {...args} />
         The reference panel
       </div>

@@ -50,7 +50,7 @@ describe('Card', () => {
     const { rerender } = render(<Card title="T" icon={<svg data-testid="icon" />} />)
     expect(screen.getByTestId('icon').parentElement).toHaveClass('bg-tint/6')
     rerender(<Card title="T" icon={<svg data-testid="icon" />} iconTone="warning" />)
-    expect(screen.getByTestId('icon').parentElement).toHaveClass('bg-caution-surface')
+    expect(screen.getByTestId('icon').parentElement).toHaveClass('bg-warning-surface')
   })
 
   it('becomes a link when it has an href', () => {

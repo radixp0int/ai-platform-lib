@@ -190,16 +190,16 @@ describe('TurnTraceFailure', () => {
       <TurnTraceFailure reason="x" trace={trace({ status: 'failed', steps })} />,
     )
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
-    expect(container.querySelector('.turn-rail-end')).toBeInTheDocument()
+    expect(container.querySelector('.ui-turn-rail__end')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveClass('mt-1.5')
   })
 
   it('draws no timeline for a turn that never started', () => {
     const { container, rerender } = render(<TurnTraceFailure reason="x" />)
-    expect(container.querySelector('.turn-rail')).toBeNull()
+    expect(container.querySelector('.ui-turn-rail')).toBeNull()
     expect(screen.getByRole('alert')).not.toHaveClass('mt-1.5')
     rerender(<TurnTraceFailure reason="x" trace={trace({ steps: [] })} />)
-    expect(container.querySelector('.turn-rail-end')).toBeNull()
+    expect(container.querySelector('.ui-turn-rail__end')).toBeNull()
   })
 
   it('offers Retry only when it can, and holds it while another turn runs', async () => {

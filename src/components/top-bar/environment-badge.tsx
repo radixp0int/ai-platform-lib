@@ -9,8 +9,8 @@ import type { TopBarEnvironment } from './types'
 const MARKS: Record<Exclude<TopBarEnvironment, 'prod'>, { name: string; dot: string }> = {
   local: { name: 'Local', dot: 'bg-white/55' },
   rnd: { name: 'RND', dot: 'bg-brand-300' },
-  uat: { name: 'UAT', dot: 'bg-on-brand-attention' },
-  qa: { name: 'QA', dot: 'bg-on-brand-success' },
+  uat: { name: 'UAT', dot: 'bg-band-attention' },
+  qa: { name: 'QA', dot: 'bg-band-success' },
 }
 
 /**

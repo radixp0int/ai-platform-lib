@@ -78,7 +78,7 @@ function RowsHost({ failOnce = false, ...props }: Partial<LoadMoreProps> & { fai
     >
       <ul>
         {Array.from({ length: count }, (_, index) => (
-          <li key={index} className="border-b border-line px-4 py-2.5 text-ui-small text-ink">
+          <li key={index} className="border-b border-line px-4 py-2.5 text-ui-sm text-ink">
             Row {index + 1}
           </li>
         ))}
@@ -147,7 +147,7 @@ function PagedHost() {
   })
   return (
     <div className="flex flex-col gap-2">
-      <p aria-live="polite" className="text-ui-small text-ink-soft">
+      <p aria-live="polite" className="text-ui-sm text-ink-soft">
         {total === null ? 'Loading…' : `${items.length} of ${total} rows`}
       </p>
       <div
@@ -158,7 +158,7 @@ function PagedHost() {
       >
         <ul>
           {items.map((row) => (
-            <li key={row.id} className="border-b border-line px-4 py-2.5 text-ui-small text-ink">
+            <li key={row.id} className="border-b border-line px-4 py-2.5 text-ui-sm text-ink">
               {row.id}
             </li>
           ))}

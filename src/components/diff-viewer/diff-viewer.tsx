@@ -501,9 +501,7 @@ export function DiffViewer({
       <div className="@container flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-1.5 pr-1.5 pl-4">
         <div className="flex min-w-0 grow items-center gap-2">
           {title && (
-            <span className="min-w-0 truncate text-ui-small font-bold text-ink-strong">
-              {title}
-            </span>
+            <span className="min-w-0 truncate text-ui-sm font-bold text-ink-strong">{title}</span>
           )}
           <Pill tone="brand" className="font-mono tabular-nums">
             <span className="sr-only">{labels.added} </span>+{added}
@@ -516,10 +514,7 @@ export function DiffViewer({
         {!hideControls && (
           <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
             <div className="flex items-center gap-0.5">
-              <span
-                aria-live="polite"
-                className="mr-1.5 text-ui-compact text-ink-soft tabular-nums"
-              >
+              <span aria-live="polite" className="mr-1.5 text-ui-xs text-ink-soft tabular-nums">
                 {labels.changes(current, changes)}
               </span>
               <IconButton
@@ -589,7 +584,7 @@ export function DiffViewer({
                   disabled={disabled}
                   onClick={() => setView(v)}
                   className={[
-                    'h-7 rounded-control px-3 text-ui-compact font-bold capitalize transition',
+                    'h-7 rounded-control px-3 text-ui-xs font-bold capitalize transition',
                     view === v
                       ? 'bg-panel-solid text-ink-strong shadow-sm ring-1 ring-line'
                       : 'text-ink-soft hover:text-ink-strong',
@@ -782,7 +777,7 @@ export function DiffViewer({
         ) : (
           <div
             ref={scroller}
-            className={`relative min-w-0 grow font-mono text-ui-small leading-5 [font-variant-ligatures:none] ${wordWrap ? 'overflow-y-auto' : 'overflow-auto'}`}
+            className={`relative min-w-0 grow font-mono text-ui-sm leading-5 [font-variant-ligatures:none] ${wordWrap ? 'overflow-y-auto' : 'overflow-auto'}`}
           >
             <div ref={content}>
               {rows.map((row, i) => {

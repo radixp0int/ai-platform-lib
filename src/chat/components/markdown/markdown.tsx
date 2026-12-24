@@ -17,7 +17,7 @@ import type { MarkdownChartOptions, MarkdownProps, MarkdownQuoteStyle } from './
 
 /**
  * The blockquote's classes. With every option at its default this is the
- * library quote as it always was (`turn-rail my-3 pl-4 text-ink-soft italic`).
+ * library quote as it always was (`ui-turn-rail my-3 pl-4 text-ink-soft italic`).
  * The options are independent so each part of the alternative look — the
  * accent rail, upright full-ink text, the extra room, the wash — can be taken
  * on its own.
@@ -29,8 +29,8 @@ function quoteClass({
   quoteTint = false,
 }: MarkdownQuoteStyle): string {
   return [
-    'turn-rail my-3',
-    quoteRail === 'accent' && 'turn-rail-accent',
+    'ui-turn-rail my-3',
+    quoteRail === 'accent' && 'ui-turn-rail--accent',
     quoteSpacing === 'roomy' ? 'px-3.5 py-3' : 'pl-4',
     quoteTint && 'bg-quote-tint',
     quoteFont === 'regular' ? 'text-ink' : 'text-ink-soft italic',
@@ -135,7 +135,7 @@ function Pre({ node, children }: ComponentProps<'pre'> & ExtraProps) {
 
   return (
     <pre
-      className={`my-3 overflow-x-auto rounded-surface border border-line bg-code-block p-3.5 font-mono leading-relaxed [&>code]:bg-transparent [&>code]:p-0 ${compact ? 'text-xs' : 'text-ui-small'}`}
+      className={`my-3 overflow-x-auto rounded-surface border border-line bg-code-block p-3.5 font-mono leading-relaxed [&>code]:bg-transparent [&>code]:p-0 ${compact ? 'text-xs' : 'text-ui-sm'}`}
     >
       {children}
     </pre>
@@ -172,7 +172,7 @@ const JsonBlock = memo(function JsonBlock({ code }: { code: string }) {
 /** Highlighted source passage. `data-hl` lets a surface scroll to it. */
 function Mark({ children }: ComponentProps<'mark'> & ExtraProps) {
   return (
-    <mark data-hl className="highlight-wash rounded px-0.5 text-ink-strong transition-colors">
+    <mark data-hl className="ui-highlight-wash rounded px-0.5 text-ink-strong transition-colors">
       {children}
     </mark>
   )
@@ -200,7 +200,7 @@ function Table({ children }: ComponentProps<'table'> & ExtraProps) {
   const compact = useUiSize() === 'compact'
   return (
     <div className="my-3 overflow-x-auto rounded-surface border border-line">
-      <table className={`w-full border-collapse ${compact ? 'text-ui-small' : 'text-sm'}`}>
+      <table className={`w-full border-collapse ${compact ? 'text-ui-sm' : 'text-sm'}`}>
         {children}
       </table>
     </div>

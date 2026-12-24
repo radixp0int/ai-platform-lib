@@ -8,7 +8,7 @@ import type { IoTypePillProps } from './types'
 export function IoTypePill({ type, className = '' }: IoTypePillProps) {
   return (
     <span
-      className={`inline-flex h-5 shrink-0 items-center rounded-control bg-tint/8 px-1.5 font-mono text-label-small text-ink ${className}`}
+      className={`inline-flex h-5 shrink-0 items-center rounded-control bg-tint/8 px-1.5 font-mono text-label-sm text-ink ${className}`}
     >
       {type}
     </span>

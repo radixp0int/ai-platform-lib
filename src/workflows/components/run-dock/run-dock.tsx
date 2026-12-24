@@ -20,7 +20,7 @@ const SEGMENTS_UP_TO = 8
 const SEGMENT: Record<RunDockSegment, { off: string; on: string }> = {
   done: { off: 'bg-brand-300', on: 'bg-brand-600' },
   // A lighter orange on the navy, so the current stage reads against the done ones.
-  current: { off: 'bg-on-brand-attention', on: 'bg-notify' },
+  current: { off: 'bg-band-attention', on: 'bg-notify' },
   failed: { off: 'bg-danger-solid', on: 'bg-(--danger-700)' },
   upcoming: { off: 'bg-white/22', on: 'bg-brand-900/18' },
 }
@@ -28,7 +28,7 @@ const SEGMENT: Record<RunDockSegment, { off: string; on: string }> = {
 const COUNT = { needs: 'bg-notify', error: 'bg-(--danger-700)' }
 
 const TAB =
-  'inline-flex h-9 min-w-0 items-center gap-2 rounded-full px-3.5 text-ui-small font-extrabold whitespace-nowrap transition-colors'
+  'inline-flex h-9 min-w-0 items-center gap-2 rounded-full px-3.5 text-ui-sm font-extrabold whitespace-nowrap transition-colors'
 const OFF = 'text-brand-100 hover:bg-white/10 hover:text-white'
 // The picked half turns white, in both modes: the pill itself stays navy.
 const ON = 'bg-white text-brand-900'

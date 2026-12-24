@@ -23,7 +23,7 @@ const EDGES: [EdgeState, string][] = [
 export function CanvasLegend() {
   return (
     <Panel position="bottom-left">
-      <div className="glass grid grid-cols-2 gap-x-7 gap-y-2.5 rounded-surface px-4 py-3.5">
+      <div className="ui-glass grid grid-cols-2 gap-x-7 gap-y-2.5 rounded-surface px-4 py-3.5">
         {KINDS.map(([kind, label], i) => (
           <div key={kind} className="contents">
             <div className="flex items-center gap-2.5 text-xs whitespace-nowrap text-ink">

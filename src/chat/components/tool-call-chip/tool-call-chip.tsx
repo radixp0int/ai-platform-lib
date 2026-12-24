@@ -30,7 +30,7 @@ export function ToolCallChip({ tool, labels }: ToolCallChipProps) {
         onClick={() => expandable && setOpen((o) => !o)}
         aria-expanded={expandable ? open : undefined}
         className={`flex items-center gap-1.5 rounded-control border font-medium transition ${
-          compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-small'
+          compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-sm'
         } ${
           failed ? 'border-danger/30 bg-danger/8 text-danger-fg-soft' : 'border-line text-ink-soft'
         } ${expandable ? 'cursor-pointer hover:bg-tint/6' : 'cursor-default'}`}
@@ -44,7 +44,7 @@ export function ToolCallChip({ tool, labels }: ToolCallChipProps) {
         )}
 
         {running ? (
-          <span className="shimmer-text">{text.running(tool.name)}</span>
+          <span className="ui-shimmer-text">{text.running(tool.name)}</span>
         ) : (
           <span className="font-mono">{tool.name}</span>
         )}
@@ -60,13 +60,13 @@ export function ToolCallChip({ tool, labels }: ToolCallChipProps) {
       </button>
 
       {failed && tool.error && (
-        <p className={`mt-1 pl-1 text-danger-fg-soft/90 ${compact ? 'text-xs' : 'text-ui-small'}`}>
+        <p className={`mt-1 pl-1 text-danger-fg-soft/90 ${compact ? 'text-xs' : 'text-ui-sm'}`}>
           {tool.error}
         </p>
       )}
 
       {expandable && open && (
-        <div className={`turn-rail mt-1.5 space-y-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
+        <div className={`ui-turn-rail mt-1.5 space-y-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
           {tool.input !== undefined && <ToolPayload label={text.input} value={tool.input} />}
           {tool.output !== undefined && <ToolPayload label={text.output} value={tool.output} />}
         </div>

@@ -106,7 +106,7 @@ export function TurnTracePanel({ trace, open, labels }: TurnTracePanelProps) {
       }`}
     >
       <div className="overflow-hidden">
-        <div className={`turn-rail mt-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
+        <div className={`ui-turn-rail mt-1.5 ${compact ? 'pl-3' : 'pl-4'}`}>
           <p className={`text-ink-soft ${text}`}>
             <span className="font-medium">{headlineFor(trace, words)}</span>
             {detail && <span> · {detail}</span>}
@@ -150,8 +150,8 @@ export function TurnTraceFailure({ reason, trace, onRetry, busy, labels }: TurnT
           with nothing alongside it is a stray mark, not a timeline. */}
       {steps.length > 0 && (
         <>
-          <TraceSteps steps={steps} className={`turn-rail ${compact ? 'pl-3' : 'pl-4'}`} />
-          <span aria-hidden className="turn-rail-end block h-6" />
+          <TraceSteps steps={steps} className={`ui-turn-rail ${compact ? 'pl-3' : 'pl-4'}`} />
+          <span aria-hidden className="ui-turn-rail__end block h-6" />
         </>
       )}
 
@@ -159,9 +159,7 @@ export function TurnTraceFailure({ reason, trace, onRetry, busy, labels }: TurnT
         <p className={`font-medium text-danger-fg ${compact ? 'text-xs' : 'text-sm'}`}>
           {text.couldNotAnswer}
         </p>
-        <p className={`mt-0.5 text-ink-soft ${compact ? 'text-label' : 'text-ui-small'}`}>
-          {reason}
-        </p>
+        <p className={`mt-0.5 text-ink-soft ${compact ? 'text-label' : 'text-ui-sm'}`}>{reason}</p>
       </div>
 
       {onRetry && (
@@ -170,7 +168,7 @@ export function TurnTraceFailure({ reason, trace, onRetry, busy, labels }: TurnT
           onClick={onRetry}
           disabled={busy}
           className={`mt-2.5 rounded-control border border-line font-medium text-ink-soft transition hover:bg-tint/6 disabled:cursor-not-allowed disabled:opacity-50 ${
-            compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-small'
+            compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-sm'
           }`}
         >
           {text.retry}

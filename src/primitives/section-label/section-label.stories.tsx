@@ -37,15 +37,11 @@ export const InAPanel: Story = {
     <div className="flex w-80 flex-col gap-5 rounded-surface border border-line bg-panel-solid p-5">
       <div className="flex flex-col gap-2">
         <SectionLabel>Details</SectionLabel>
-        <p className="text-ui-small leading-5 text-ink">
-          Assigned to Dana Whitfield, due in 3h 40m.
-        </p>
+        <p className="text-ui-sm leading-5 text-ink">Assigned to Dana Whitfield, due in 3h 40m.</p>
       </div>
       <div className="flex flex-col gap-2">
         <SectionLabel tone="caution">Policy exception</SectionLabel>
-        <p className="text-ui-small leading-5 text-ink">
-          Delivery time is above the 4-day guideline.
-        </p>
+        <p className="text-ui-sm leading-5 text-ink">Delivery time is above the 4-day guideline.</p>
       </div>
     </div>
   ),

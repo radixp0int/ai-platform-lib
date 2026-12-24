@@ -168,7 +168,7 @@ export function MiniPage({ turns, geometry, current, onJump, onScrub, labels }: 
               .filter(Boolean)
               .join(' · ')}
           </span>
-          <span className="line-clamp-2 text-ui-compact leading-snug font-bold text-ink-strong">
+          <span className="line-clamp-2 text-ui-xs leading-snug font-bold text-ink-strong">
             {card.question}
           </span>
           <span className="text-xs text-ink-soft">{labels.answer(labels.kinds[card.kind])}</span>

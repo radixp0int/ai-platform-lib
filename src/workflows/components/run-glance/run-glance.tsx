@@ -80,7 +80,7 @@ const Sep = ({ children }: { children: ReactNode }) => (
   </span>
 )
 
-const caps = 'text-label-small font-extrabold tracking-[0.07em] text-ink-soft uppercase'
+const caps = 'text-label-sm font-extrabold tracking-[0.07em] text-ink-soft uppercase'
 
 export function RunGlance({
   stages,
@@ -102,7 +102,7 @@ export function RunGlance({
     >
       <ol
         aria-label="Stages"
-        className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0 text-ui-compact"
+        className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0 text-ui-xs"
       >
         {windowStages(stages).map((entry, i) => (
           <li key={i} className="flex items-center gap-1.5">
@@ -143,7 +143,7 @@ export function RunGlance({
                 {entry.kind === 'item' ? (
                   <Chip
                     href={hrefFor?.({ stageId, stepId: entry.item.id })}
-                    className={`inline-flex h-7 items-center gap-1.5 rounded-control px-2.5 text-ui-compact font-bold whitespace-nowrap ${stepBox(entry.item)}`}
+                    className={`inline-flex h-7 items-center gap-1.5 rounded-control px-2.5 text-ui-xs font-bold whitespace-nowrap ${stepBox(entry.item)}`}
                   >
                     <Glyph state={entry.item.state} />
                     {entry.item.name}
@@ -159,7 +159,7 @@ export function RunGlance({
                 ) : (
                   <Chip
                     href={hrefFor?.({ stageId })}
-                    className="px-1 text-ui-compact font-bold whitespace-nowrap text-brand-fg hover:underline"
+                    className="px-1 text-ui-xs font-bold whitespace-nowrap text-brand-fg hover:underline"
                   >
                     +{entry.count} {entry.kind === 'done' ? 'done' : 'more'}
                   </Chip>
@@ -179,7 +179,7 @@ export function RunGlance({
             {latest.map((event, i) => (
               <li
                 key={i}
-                className="grid grid-cols-[3.25rem_minmax(0,12rem)_minmax(0,1fr)] gap-2 text-ui-compact text-ink max-md:grid-cols-[3rem_minmax(0,1fr)]"
+                className="grid grid-cols-[3.25rem_minmax(0,12rem)_minmax(0,1fr)] gap-2 text-ui-xs text-ink max-md:grid-cols-[3rem_minmax(0,1fr)]"
               >
                 <time className="text-ink-soft">{event.at}</time>
                 <b className="truncate font-bold text-ink-strong">{event.step}</b>
@@ -191,7 +191,7 @@ export function RunGlance({
       )}
 
       {(meta || actions) && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-ui-compact text-ink-soft">
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-ui-xs text-ink-soft">
           {meta && <span>{meta}</span>}
           <span className="flex-1" />
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

@@ -28,7 +28,7 @@ import type { CodeDiagnostic, CodeEditorProps } from './types'
  * underneath is what you read, so any difference in font, size, line height,
  * padding, tab size or ligatures slides the caret off the glyphs it sits in.
  */
-const metrics = 'font-mono text-ui-small leading-5 [font-variant-ligatures:none] py-3 pr-8 pl-4'
+const metrics = 'font-mono text-ui-sm leading-5 [font-variant-ligatures:none] py-3 pr-8 pl-4'
 
 /**
  * Inserts through the browser's own editing path so Cmd/Ctrl+Z still undoes
@@ -286,7 +286,7 @@ export function CodeEditor({
         .join(' ')}
     >
       <div className="flex min-h-11 shrink-0 items-center gap-2 border-b border-line py-1.5 pr-1.5 pl-4">
-        <div className="flex min-w-0 grow items-center gap-2 text-ui-small font-bold text-ink-strong">
+        <div className="flex min-w-0 grow items-center gap-2 text-ui-sm font-bold text-ink-strong">
           {title}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}

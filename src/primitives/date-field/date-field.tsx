@@ -32,7 +32,7 @@ const DEFAULT_LABELS = {
  */
 function shell(open: boolean, invalid: boolean, disabled: boolean, typed = false) {
   return [
-    'flex h-9 min-w-0 items-center gap-2 rounded-control border bg-panel-solid pr-1 pl-3 text-ui-small transition',
+    'flex h-9 min-w-0 items-center gap-2 rounded-control border bg-panel-solid pr-1 pl-3 text-ui-sm transition',
     typed ? 'cursor-text' : '',
     invalid
       ? 'border-danger focus-within:ring-3 focus-within:ring-danger/15'

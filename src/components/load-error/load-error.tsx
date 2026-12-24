@@ -52,7 +52,7 @@ export function LoadError({
       className={`flex flex-col items-center gap-3 text-center ${className ?? 'px-8 py-14'}`}
     >
       <h2 className="text-base font-bold text-ink-strong">{title}</h2>
-      <p className="max-w-md text-ui-small leading-relaxed text-ink-soft">{children}</p>
+      <p className="max-w-md text-ui-sm leading-relaxed text-ink-soft">{children}</p>
       <div className="flex gap-2">
         <Button variant="primary" size="sm" onClick={onRetry}>
           {retryLabel}

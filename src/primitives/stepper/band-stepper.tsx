@@ -15,17 +15,17 @@ type Look = StepperStatus | 'error'
 // Green says finished and red says failed; the step in view is plain white, so it
 // stands out from both, and what is still to come is a dim rule.
 const bar = {
-  complete: 'bg-on-brand-success',
+  complete: 'bg-band-success',
   current: 'bg-white',
   upcoming: 'bg-white/20',
-  error: 'bg-on-brand-danger',
+  error: 'bg-band-danger',
 } satisfies Record<Look, string>
 
 const eyebrow = {
-  complete: 'text-on-brand-success',
+  complete: 'text-band-success',
   current: 'text-brand-200',
   upcoming: 'text-brand-200/70',
-  error: 'text-on-brand-danger',
+  error: 'text-band-danger',
 } satisfies Record<Look, string>
 
 const name = {
@@ -89,7 +89,7 @@ export function BandStepper({
                 </span>
                 <span
                   aria-hidden={error || undefined}
-                  className={`mt-0.5 block min-h-4.5 truncate text-ui-compact leading-4.5 ${error ? 'font-semibold text-on-brand-danger' : 'text-brand-100'}`}
+                  className={`mt-0.5 block min-h-4.5 truncate text-ui-xs leading-4.5 ${error ? 'font-semibold text-band-danger' : 'text-brand-100'}`}
                 >
                   {error ? errorLabel : status === 'complete' ? summary : ''}
                 </span>
@@ -119,7 +119,7 @@ export function BandStepper({
         })}
       </ol>
       {current >= 0 && (
-        <p aria-hidden="true" className="mt-2.5 text-ui-compact text-brand-100 sm:hidden">
+        <p aria-hidden="true" className="mt-2.5 text-ui-xs text-brand-100 sm:hidden">
           <b className="font-extrabold text-white">
             Step {current + 1} of {items.length}
           </b>

@@ -270,7 +270,7 @@ export function ChatPage({
                     <div className="flex flex-col gap-7 [@media(max-height:760px)]:gap-4">
                       {/* Lifted over the band, the glass would show the navy
                       through; here it is the solid panel. */}
-                      <div className="[&_.glass]:bg-panel-solid">{composer}</div>
+                      <div className="[&_.ui-glass]:bg-panel-solid">{composer}</div>
                       {demo.flags.suggestions && (
                         <div
                           role="group"

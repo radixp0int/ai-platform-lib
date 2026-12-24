@@ -189,7 +189,7 @@ export function TasksPage() {
             />
 
             {!decided[selected.id] && (
-              <label className="mt-3.5 flex flex-col gap-1.5 text-ui-small font-semibold text-ink">
+              <label className="mt-3.5 flex flex-col gap-1.5 text-ui-sm font-semibold text-ink">
                 Note for {selected.run.startedBy.name.split(' ')[0]}
                 <Textarea rows={3} placeholder="Optional. Sent with your decision." />
               </label>

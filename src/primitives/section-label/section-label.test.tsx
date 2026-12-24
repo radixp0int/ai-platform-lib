@@ -11,7 +11,7 @@ describe('SectionLabel', () => {
   })
 
   it.each([
-    ['sm', 'text-label-small'],
+    ['sm', 'text-label-sm'],
     ['xs', 'text-2xs'],
     ['md', 'text-label'],
   ] as const)('draws the %s size', (size, cls) => {
@@ -21,9 +21,9 @@ describe('SectionLabel', () => {
 
   it('has a caution tone, and an inherit one that sets no colour', () => {
     const { rerender } = render(<SectionLabel tone="caution">Label</SectionLabel>)
-    expect(screen.getByText('Label')).toHaveClass('text-caution')
+    expect(screen.getByText('Label')).toHaveClass('text-warning')
     rerender(<SectionLabel tone="inherit">Label</SectionLabel>)
-    expect(screen.getByText('Label').className).not.toMatch(/text-ink-soft|text-caution/)
+    expect(screen.getByText('Label').className).not.toMatch(/text-ink-soft|text-warning/)
   })
 
   it('can be a heading, and takes a class and attributes', () => {

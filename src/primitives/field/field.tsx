@@ -170,7 +170,7 @@ export function FieldLabel({ className = '', htmlFor, ...rest }: FieldLabelProps
     <label
       htmlFor={htmlFor ?? field?.controlId}
       className={join(
-        'w-fit text-ui-compact font-bold text-ink-strong',
+        'w-fit text-ui-xs font-bold text-ink-strong',
         'group-data-[invalid=true]/field:text-danger-fg',
         'group-data-[disabled=true]/field:cursor-not-allowed',
         className,
@@ -222,7 +222,7 @@ export function FieldSet({ className = '', ...rest }: FieldSetProps) {
 export function FieldLegend({ className = '', ...rest }: FieldLegendProps) {
   return (
     <legend
-      className={join('mb-1 text-ui-small font-extrabold text-ink-strong', className)}
+      className={join('mb-1 text-ui-sm font-extrabold text-ink-strong', className)}
       {...rest}
     />
   )

@@ -36,7 +36,7 @@ describe('PendingLine, when it speaks', () => {
   it('says it with the same shimmer the reasoning toggle uses', () => {
     render(<PendingLine />)
     wait(200)
-    expect(screen.getByText('Working on it…')).toHaveClass('shimmer-text')
+    expect(screen.getByText('Working on it…')).toHaveClass('ui-shimmer-text')
   })
 
   it('keeps the chevron’s place empty, so the reasoning toggle can take over without a move', () => {
@@ -59,7 +59,7 @@ describe('PendingLine, when it speaks', () => {
 
   it('is the roomier size otherwise', () => {
     render(<PendingLine />)
-    expect(status()).toHaveClass('text-ui-small', 'min-h-[27.5px]')
+    expect(status()).toHaveClass('text-ui-sm', 'min-h-[27.5px]')
   })
 })
 

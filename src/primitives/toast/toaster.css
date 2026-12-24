@@ -28,9 +28,9 @@
 }
 
 .ui-toaster[data-sonner-toaster] [data-sonner-toast][data-type='warning'] {
-  --toast-tone: var(--caution);
-  --toast-tile: var(--caution-surface);
-  --toast-tile-line: var(--caution-line);
+  --toast-tone: var(--warning);
+  --toast-tile: var(--warning-surface);
+  --toast-tile-line: var(--warning-line);
 }
 
 .ui-toaster[data-sonner-toaster] [data-sonner-toast][data-type='error'] {
@@ -91,7 +91,7 @@
 
 .ui-toaster--compact[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
   padding: 0.625rem 0.75rem;
-  font-size: var(--text-ui-compact);
+  font-size: var(--type-ui-xs);
 }
 
 .ui-toaster[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has([data-close-button]) {

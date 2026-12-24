@@ -759,7 +759,7 @@ export const languageLabels: Record<CodeLanguage, string> = {
  * palette is built from lightness as much as hue: keys are the brand blue,
  * strings use the contrast-checked warm `--syntax-string`, numbers and
  * literals a deeper step of the blue, structure recedes to --ink-soft. Syntax
- * deliberately does not borrow semantic status tokens such as `--caution`.
+ * deliberately does not borrow semantic status tokens such as `--warning`.
  *
  * Nothing here changes weight: the highlight layer has to keep the textarea's
  * glyph advances exactly, and a bold run in some monospace fallbacks does not.

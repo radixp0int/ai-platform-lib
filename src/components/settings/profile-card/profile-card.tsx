@@ -29,10 +29,10 @@ export function ProfileCard({
             </span>
           )}
         </div>
-        <div className="mt-1 truncate text-ui-compact text-ink-soft">{email}</div>
+        <div className="mt-1 truncate text-ui-xs text-ink-soft">{email}</div>
       </div>
       {manageHref && (
-        <Link href={manageHref} className="shrink-0 text-ui-compact">
+        <Link href={manageHref} className="shrink-0 text-ui-xs">
           {manageLabel} ›
         </Link>
       )}

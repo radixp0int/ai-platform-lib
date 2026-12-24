@@ -52,7 +52,7 @@ export function OutlineDock({
       <div className="flex flex-none items-center gap-2 py-4 pr-3.5 pl-[18px]">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-body font-extrabold text-ink-strong">{labels.outlineTitle}</span>
-          <span className="text-ui-compact text-ink-soft">{labels.outlineCount(turns.length)}</span>
+          <span className="text-ui-xs text-ink-soft">{labels.outlineCount(turns.length)}</span>
         </div>
         <IconButton size="sm" aria-label={labels.minimizeOutline} onClick={onMinimize}>
           <MinusIcon width={18} height={18} />
@@ -96,7 +96,7 @@ export function OutlineDock({
                     >
                       {turn.question}
                     </span>
-                    <span className="text-ui-compact text-ink-soft">{metaOf(turn, labels)}</span>
+                    <span className="text-ui-xs text-ink-soft">{metaOf(turn, labels)}</span>
                   </span>
                 </button>
               </li>

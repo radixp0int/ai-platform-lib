@@ -24,7 +24,7 @@ export const Playground: Story = {}
 
 export const Widths: Story = {
   render: () => (
-    <div className="flex items-center gap-4 text-ui-small text-ink">
+    <div className="flex items-center gap-4 text-ui-sm text-ink">
       {[0, 1, 9, 42, 99, 100, 2048].map((n) => (
         <span key={n} className="flex items-center gap-1.5">
           {n}
@@ -37,7 +37,7 @@ export const Widths: Story = {
 
 export const Inline: Story = {
   render: () => (
-    <span className="flex items-center gap-1.5 text-ui-small font-bold text-ink-strong">
+    <span className="flex items-center gap-1.5 text-ui-sm font-bold text-ink-strong">
       Filters <CountBadge count={4} />
     </span>
   ),

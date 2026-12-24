@@ -50,12 +50,9 @@ const noop = () => {}
    deliberate act. A run too wide to read here is what folding stages is for. */
 const FIT_VIEW = { padding: 0.12, minZoom: 0.72 }
 
-/* Line colours are contrast-checked in both themes — every one clears 3:1
-   against the canvas it sits on (WCAG 2.2 SC 1.4.11). Light values are the ones
-   measured in docs/workflows/design.md; dark lifts them the way brand.css lifts --rail.
-   The kit reads these as CSS variables, so the host is what sets them. */
-export const EDGE_TOKENS =
-  '[--wf-done:var(--workflow-edge-done)] [--wf-active:var(--workflow-edge-active)] [--wf-pending:var(--workflow-edge-pending)] [--wf-skipped:var(--workflow-edge-skipped)]'
+/** @deprecated The lines read the `--workflow-edge-*` tokens by themselves, so there is
+ * nothing for a host to bind. Kept, empty, for one release so an import of it still works. */
+export const EDGE_TOKENS = ''
 
 export function WorkflowCanvas({
   graph,

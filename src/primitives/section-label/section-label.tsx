@@ -2,11 +2,11 @@ import type { SectionLabelProps } from './types'
 
 const SIZE = {
   md: 'text-label font-bold tracking-[0.14em]',
-  sm: 'text-label-small font-extrabold tracking-[0.08em]',
+  sm: 'text-label-sm font-extrabold tracking-[0.08em]',
   xs: 'text-2xs font-semibold tracking-[0.12em]',
 }
 
-const TONE = { soft: 'text-ink-soft', caution: 'text-caution', inherit: '' }
+const TONE = { soft: 'text-ink-soft', caution: 'text-warning', inherit: '' }
 
 /**
  * The small caps heading that names a block inside a panel, a menu or a list.

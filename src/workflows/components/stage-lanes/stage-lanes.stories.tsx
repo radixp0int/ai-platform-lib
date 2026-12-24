@@ -2,13 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ReactFlow, ReactFlowProvider } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { STORY_RUN } from '../../fixtures/storyRun'
-import { EDGE_TOKENS } from '../workflow-canvas'
 import { useState } from 'react'
 import { StageLanes } from './stage-lanes'
 function Canvas({ selected = null }: { selected?: string | null }) {
   const [stage, setStage] = useState<string | null>(selected)
   return (
-    <div className={`relative h-[620px] ${EDGE_TOKENS}`}>
+    <div className="relative h-[620px]">
       <ReactFlowProvider>
         <ReactFlow nodes={[]}>
           <StageLanes

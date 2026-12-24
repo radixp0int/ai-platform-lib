@@ -16,7 +16,7 @@ import type { PlatformBannerTone } from './types'
 export const TONES: Record<PlatformBannerTone, string> = {
   info: `${glassBlue} dark:bg-[color-mix(in_oklab,var(--brand-500)_16%,var(--panel-solid))] [--banner-accent:var(--brand-fg)]`,
   warning:
-    'bg-caution dark:bg-[color-mix(in_oklab,var(--caution)_8%,var(--panel-solid))] [--banner-accent:var(--caution)]',
+    'bg-warning dark:bg-[color-mix(in_oklab,var(--warning)_8%,var(--panel-solid))] [--banner-accent:var(--warning)]',
   error:
     'bg-(--danger-700) dark:bg-[color-mix(in_oklab,var(--danger)_11%,var(--panel-solid))] [--banner-accent:var(--danger-fg)]',
   success:

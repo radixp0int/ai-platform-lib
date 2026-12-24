@@ -61,7 +61,7 @@ describe('Modal', () => {
     ['brand', 'text-brand-fg'],
     ['neutral', 'text-ink-soft'],
     ['success', 'text-success-fg'],
-    ['warning', 'text-caution'],
+    ['warning', 'text-warning'],
     ['danger', 'text-danger-fg'],
   ] as const)('tones its icon %s', (tone, cls) => {
     render(

@@ -178,7 +178,7 @@ export function IngestionPage({
     {
       label: 'Sources syncing',
       value: sources.length ? (
-        <span className={failing.length ? 'text-on-brand-danger' : undefined}>
+        <span className={failing.length ? 'text-band-danger' : undefined}>
           {sources.length - failing.length} of {sources.length}
         </span>
       ) : (
@@ -190,11 +190,7 @@ export function IngestionPage({
     },
     {
       label: 'Added this week',
-      value: sources.length ? (
-        <span className="text-on-brand-success">+{ADDED_THIS_WEEK}</span>
-      ) : (
-        '0'
-      ),
+      value: sources.length ? <span className="text-band-success">+{ADDED_THIS_WEEK}</span> : '0',
       note: 'documents',
     },
     {

@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+CSS names now follow one set of rules: `--type-*` for sizes, `xs` and `sm` for
+steps, `warning` for amber, and `ui-` on our own classes. Old names work for one
+more release; the table is in [UPGRADING.md](UPGRADING.md), under
+**Since v1.35.1**. `font-sans` now
+follows a theme's typeface. Nothing else looks different.
+
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the

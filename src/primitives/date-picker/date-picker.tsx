@@ -65,7 +65,7 @@ export function DatePicker(props: DatePickerProps) {
     maxDate: parseDate(max) ?? undefined,
     disabled,
     filterDate: () => !disabled,
-    calendarClassName: 'ui-date-picker-calendar',
+    calendarClassName: 'ui-date-picker__calendar',
     formatWeekDay: (day: string) => day.slice(0, 2),
     renderCustomHeader: ({
       date,
@@ -112,7 +112,7 @@ export function DatePicker(props: DatePickerProps) {
     >
       {props.mode === 'range' && (
         <div
-          className="mb-3 flex justify-between gap-2 border-b border-line pb-3 text-ui-small"
+          className="mb-3 flex justify-between gap-2 border-b border-line pb-3 text-ui-sm"
           aria-live="polite"
         >
           <span aria-label={labels.startDate}>{readable(range.from) ?? labels.startDate}</span>

@@ -51,7 +51,7 @@ export function ThemeToggle({
         if (controlledDark === undefined) setLocalDark(!dark)
         onDarkChange?.(!dark)
       }}
-      className={`glass flex size-9 items-center justify-center rounded-full text-ink-soft transition hover:text-accent ${className}`}
+      className={`ui-glass flex size-9 items-center justify-center rounded-full text-ink-soft transition hover:text-accent ${className}`}
     >
       {dark ? <SunIcon width={16} height={16} /> : <MoonIcon width={16} height={16} />}
     </button>

@@ -47,7 +47,7 @@ import {
   TraceInspector,
   type TraceInspectorTab,
 } from '../../../workflows/components/trace-inspector'
-import { EDGE_TOKENS, WorkflowCanvas } from '../../../workflows/components/workflow-canvas'
+import { WorkflowCanvas } from '../../../workflows/components/workflow-canvas'
 import { resolveStepIO, type Decision } from '../../../workflows/engine'
 import { toast, Toaster } from '../../../primitives/toast'
 import { VENDOR_RUN, type RunRecord } from '../fixtures/runs'
@@ -412,7 +412,7 @@ export function WorkflowRunPage({
       className="!border-0 !bg-transparent !shadow-none"
     />
   ) : (
-    <EmptyState className="grid h-full place-items-center p-8 text-center text-ui-small text-ink-soft">
+    <EmptyState className="grid h-full place-items-center p-8 text-center text-ui-sm text-ink-soft">
       Pick a step to see what it did.
     </EmptyState>
   )
@@ -531,7 +531,7 @@ export function WorkflowRunPage({
             value={view}
             onValueChange={(next) => setView(next as RunView)}
             options={viewOptions}
-            className="[&_button]:!h-[26px] [&_button]:!px-2.5 [&_button]:!text-ui-compact"
+            className="[&_button]:!h-[26px] [&_button]:!px-2.5 [&_button]:!text-ui-xs"
           />
         }
         detailsOpen={inspect}
@@ -579,7 +579,7 @@ export function WorkflowRunPage({
         }}
         // On a phone the legend gives its corner to the dock, which stops short of
         // the zoom controls.
-        className={`relative flex min-h-0 flex-1 flex-col bg-panel-solid dark:bg-canvas max-sm:[&_.react-flow__panel.bottom.left]:hidden ${EDGE_TOKENS}`}
+        className="relative flex min-h-0 flex-1 flex-col bg-panel-solid dark:bg-canvas max-sm:[&_.react-flow__panel.bottom.left]:hidden"
       >
         <div className="relative min-h-0 flex-1">
           <ReactFlowProvider>
@@ -888,7 +888,7 @@ export function WorkflowRunPage({
         <div className="grid flex-1 place-items-center p-6">
           <EmptyState className="flex max-w-md flex-col items-center gap-2 rounded-surface border border-dashed border-line px-8 py-10 text-center">
             <h2 className="text-base font-bold text-ink-strong">No steps yet</h2>
-            <p className="text-ui-small leading-relaxed text-ink-soft">
+            <p className="text-ui-sm leading-relaxed text-ink-soft">
               The run’s steps show here as they begin.
             </p>
           </EmptyState>
@@ -903,7 +903,7 @@ export function WorkflowRunPage({
                 type="button"
                 aria-label="Back to the steps"
                 onClick={() => setPushed(false)}
-                className="inline-flex items-center gap-1 self-start rounded-control px-2 py-1 text-ui-small font-bold text-brand-fg hover:bg-tint/5"
+                className="inline-flex items-center gap-1 self-start rounded-control px-2 py-1 text-ui-sm font-bold text-brand-fg hover:bg-tint/5"
               >
                 <ChevronLeftIcon width={14} height={14} />
                 {selectedStage?.name} · {stepsInStage.length} step

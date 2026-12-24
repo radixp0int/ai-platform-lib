@@ -63,7 +63,7 @@ export function PersonaMenu({ personas, persona, onChange, compact }: PersonaMen
             onClick={() => setOpen((o) => !o)}
             aria-haspopup="listbox"
             aria-expanded={open}
-            className="hidden items-center gap-1.5 rounded-control bg-chip px-3.5 py-2 text-ui-small font-semibold text-chip-fg transition hover:bg-chip-hover @sm/composer:flex"
+            className="hidden items-center gap-1.5 rounded-control bg-chip px-3.5 py-2 text-ui-sm font-semibold text-chip-fg transition hover:bg-chip-hover @sm/composer:flex"
           >
             <SparkleIcon width={14} height={14} className="text-accent" />
             {activePersona.name}
@@ -93,9 +93,7 @@ export function PersonaMenu({ personas, persona, onChange, compact }: PersonaMen
                 className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left transition hover:bg-tint/8"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-ui-small font-semibold text-ink-strong">
-                    {p.name}
-                  </span>
+                  <span className="block text-ui-sm font-semibold text-ink-strong">{p.name}</span>
                   <span className="block text-xs text-ink-soft">{p.hint}</span>
                 </span>
                 {p.id === persona && <CheckIcon width={15} height={15} className="text-accent" />}

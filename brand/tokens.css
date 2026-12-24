@@ -22,27 +22,33 @@
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 1.5;
   /* UI text is shared by controls, cards, panels and table rows. */
-  --text-ui: var(--font-control);
+  --text-ui: var(--type-ui);
   --text-ui--line-height: 1.5;
-  --text-ui-compact: var(--font-control-compact);
-  --text-ui-small: var(--font-ui-small);
-  --text-label: var(--font-label);
-  /* Legacy aliases; deprecate only after callers migrate to the UI names. */
-  --text-control: var(--font-control);
-  --text-control--line-height: 1.5;
-  --text-control-compact: var(--font-control-compact);
-  --text-label-small: 0.65625rem;
-  --text-body: var(--font-body);
+  --text-ui-xs: var(--type-ui-xs);
+  --text-ui-sm: var(--type-ui-sm);
+  --text-ui-heading: var(--type-ui-heading);
+  --text-label: var(--type-label);
+  --text-label-sm: 0.65625rem;
+  --text-body: var(--type-body);
   --text-body--line-height: 1.5;
-  --text-control-heading: var(--font-control-heading);
-  --text-page-heading: var(--font-page-heading);
-  --text-section-heading: var(--font-section-heading);
-  --text-display-xs: var(--font-display-xs);
-  --text-display-sm: var(--font-display-sm);
-  --text-display-md: var(--font-display-md);
-  --text-display-lg: var(--font-display-lg);
-  --text-display-xl: var(--font-display-xl);
-  --text-display-2xl: var(--font-display-2xl);
+  --text-page-heading: var(--type-page-heading);
+  --text-section-heading: var(--type-section-heading);
+  --text-display-xs: var(--type-display-xs);
+  --text-display-sm: var(--type-display-sm);
+  --text-display-md: var(--type-display-md);
+  --text-display-lg: var(--type-display-lg);
+  --text-display-xl: var(--type-display-xl);
+  --text-display-2xl: var(--type-display-2xl);
+  /* Old class names, removed in the next release. */
+  --text-ui-compact: var(--type-ui-xs);
+  --text-ui-small: var(--type-ui-sm);
+  --text-label-small: 0.65625rem;
+  --text-control: var(--type-ui);
+  --text-control--line-height: 1.5;
+  --text-control-compact: var(--type-ui-xs);
+  --text-control-heading: var(--type-ui-heading);
+  /* The body font. `font-sans` follows the theme's typeface, like `body` does. */
+  --font-sans: var(--font-brand);
   /* surfaces */
   --color-canvas: var(--canvas);
   --color-panel: var(--panel);
@@ -75,9 +81,12 @@
   --color-brand-fg-hover: var(--brand-fg-hover);
   --color-brand-solid: var(--brand-solid);
   --color-on-brand-solid: var(--on-brand-solid);
-  --color-on-brand-attention: var(--on-brand-attention);
-  --color-on-brand-success: var(--on-brand-success);
-  --color-on-brand-danger: var(--on-brand-danger);
+  --color-band-attention: var(--band-attention);
+  --color-on-brand-attention: var(--band-attention); /* old name */
+  --color-band-success: var(--band-success);
+  --color-on-brand-success: var(--band-success); /* old name */
+  --color-band-danger: var(--band-danger);
+  --color-on-brand-danger: var(--band-danger); /* old name */
   /* The composer's primary button only — see --action in brand.css §1. */
   --color-action: var(--action);
   --color-on-action: var(--on-action);
@@ -93,9 +102,12 @@
   --color-on-notify: var(--on-notify);
   --color-marker: var(--marker);
   --color-on-marker: var(--on-marker);
-  --color-caution: var(--caution);
-  --color-caution-surface: var(--caution-surface);
-  --color-caution-line: var(--caution-line);
+  --color-warning: var(--warning);
+  --color-caution: var(--warning); /* old name */
+  --color-warning-surface: var(--warning-surface);
+  --color-caution-surface: var(--warning-surface); /* old name */
+  --color-warning-line: var(--warning-line);
+  --color-caution-line: var(--warning-line); /* old name */
   --color-syntax-string: var(--syntax-string);
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
@@ -155,8 +167,6 @@
 
 /* Not brand-owned: motion is shared by every theme. */
 @theme {
-  --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
-
   /* Architectural radius family. Component chrome uses these semantic steps;
      `rounded-full` is reserved for geometry that must remain circular (avatars,
      radios, switches, dots and circular icon actions). `mark` is for data marks:
@@ -260,6 +270,9 @@
 }
 
 @layer utilities {
+  /* Our classes are `ui-name`, `ui-name__part` and `ui-name--variant`. The second
+     selector on each rule here is the old name, removed in the next release. */
+  .ui-glass,
   .glass {
     background: var(--panel);
     border: 1px solid var(--line);
@@ -273,15 +286,17 @@
      Shared here rather than as a class string so the four call sites can't
      drift, and so the 7px offset is stated once. Callers add their own
      margin-top and padding-left (which forks on compact). */
+  .ui-turn-rail,
   .turn-rail {
     margin-left: 7px;
     border-left: 2px solid var(--rail);
   }
 
   /* The heavier, paler rail a markdown quote can opt into (Markdown
-     `quoteRail="accent"`). A modifier, not a change to .turn-rail: the other
-     call sites keep the 2px --rail. Compounded so it outranks .turn-rail
+     `quoteRail="accent"`). A modifier, not a change to .ui-turn-rail: the other
+     call sites keep the 2px --rail. Compounded so it outranks .ui-turn-rail
      whatever order the two land in. */
+  .ui-turn-rail.ui-turn-rail--accent,
   .turn-rail.turn-rail-accent {
     border-left: 3px solid var(--rail-accent);
   }
@@ -289,6 +304,7 @@
   /* Where a failed turn's rail runs out. The fade carries the meaning — a
      dropped stream trails off rather than being cut — so it ends in
      transparency instead of stopping flat. Callers set the height. */
+  .ui-turn-rail__end,
   .turn-rail-end {
     margin-left: 7px;
     width: 2px;
@@ -298,6 +314,7 @@
   /* The logo mark. `rgb(from … / 0)` fades each stop out through its own hue
      rather than through `transparent` (which is transparent *black* and would
      leave a grey fringe). */
+  .ui-orb,
   .orb {
     background:
       radial-gradient(
@@ -315,6 +332,7 @@
       0 10px 30px var(--orb-glow);
   }
 
+  .ui-shimmer-text,
   .shimmer-text {
     background: linear-gradient(
       90deg,
