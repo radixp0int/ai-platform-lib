@@ -49,7 +49,7 @@ const meta = {
 
 **Series colours.** Ten slots, \`--color-series-1\` to \`-10\`, each stepped for light and for dark. Give each series the next one in order, never cycle them, and fold the rest into "Other" (\`--color-series-other\`, a grey). The order is what keeps neighbours apart for colour-blind readers: every adjacent pair is checked in light on white and in dark on navy and graphite. Stacks and pies use up to six; a scatter plot the first three, the most that stay apart when every pair can meet. \`seriesColor(k)\` gives the \`k\`th.
 
-**Size.** A chart's \`height\` is pixels by default, or \`'fill'\` to take its parent's height (\`size\` for a pie), as the Fill story shows. Under 24rem wide, or in a compact UI, a chart draws compact (\`useCompact\`): shorter by default, its marks and key closer, no text under 11px. \`useBox\` measures the plot; \`useLabelStep\` and \`LabelProbe\` thin a chart's labels when they would run together.
+**Size.** A chart's \`height\` is pixels by default, or \`'fill'\` to take its parent's height (\`size\` for a pie), as the Fill story shows. Under 24rem wide, or in a compact UI, a chart draws compact: shorter by default, its marks and key closer, no text under 11px. A chart measures its plot and thins its labels when they would run together.
 
 **Surface.** Gaps and rings between touching marks are painted in \`--color-chart-surface\`, the panel by default. A frame with its own background sets \`--chart-surface\`, as the chart block's figure does.`,
       },

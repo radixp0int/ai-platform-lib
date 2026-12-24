@@ -35,7 +35,8 @@ one does not, and lists the few with no element of their own.
 
 A hook, helper or constant exported from an entry point is a promise to apps.
 `tests/public-surface.txt` lists them, so adding one is a decision; what only
-the library's own parts share stays in its module.
+the library's own parts share stays in its module. An entry file lists such a module's
+exports name by name, so a new public one has to be added to that list too.
 
 Every component is one folder, and the folder is the unit you copy when a
 component moves somewhere else.

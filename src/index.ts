@@ -2,6 +2,9 @@
 // settings plumbing. Nothing here knows about chat or workflows, and nothing
 // here may import from either; they build on this, never the reverse. Their
 // own entry points are `ai-platform-lib/chat` and `ai-platform-lib/workflows`.
+//
+// A module listed name by name also shares things with the library's own
+// parts, which apps do not get: add a new public export to its list here.
 
 // Primitives — one control or one visual atom each
 export * from './primitives/accordion'
@@ -42,7 +45,12 @@ export * from './primitives/pill'
 export * from './primitives/pill-list'
 export * from './primitives/popover'
 export * from './primitives/progress-line'
-export * from './primitives/radio-group'
+export { RadioGroup, RadioGroupItem } from './primitives/radio-group'
+export type {
+  RadioGroupItemProps,
+  RadioGroupOrientation,
+  RadioGroupProps,
+} from './primitives/radio-group'
 export * from './primitives/resize-handle'
 export * from './primitives/scroll-to-bottom-button'
 export * from './primitives/search-field'
@@ -69,16 +77,115 @@ export * from './components/account-menu'
 export * from './components/article-preview'
 export * from './components/bar-list'
 export * from './components/chart-block'
-export * from './components/chart-kit'
+export {
+  ChartEmpty,
+  ChartKey,
+  ChartLive,
+  OTHER_COLOR,
+  SERIES_COLORS,
+  Swatch,
+  TipRow,
+  TipTitle,
+  chartTooltipClass,
+  seriesColor,
+} from './components/chart-kit'
+export type {
+  BoxSize,
+  ChartEmptyProps,
+  ChartHeight,
+  ChartKeyItem,
+  ChartKeyProps,
+  Dash,
+  GapMaskProps,
+  LabelProbeProps,
+  SwatchProps,
+  SwatchShape,
+  TipRowProps,
+} from './components/chart-kit'
 export * from './components/code-editor'
 export * from './components/collapsible-panel'
 export * from './components/column-chart'
 export * from './components/data-grid'
-export * from './components/data-table'
-export * from './components/diff-viewer'
+export {
+  BulkBar,
+  DEFAULT_TABLE_LABELS,
+  DataTable,
+  DataTableView,
+  EmptyRow,
+  ROW_TONE_EDGE,
+  SkeletonRows,
+  StateMessage,
+  StateRow,
+  isColumnSortable,
+  sortRows,
+  toSortParam,
+} from './components/data-table'
+export type {
+  Column,
+  ColumnAlign,
+  DataTableLabels,
+  DataTablePagination,
+  DataTableProps,
+  PerRow,
+  RowAction,
+  RowTone,
+  SortType,
+} from './components/data-table'
+export { DiffViewer } from './components/diff-viewer'
+export type {
+  AlignedRow,
+  DiffBlock,
+  DiffEditable,
+  DiffOp,
+  DiffView,
+  DiffViewerLabels,
+  DiffViewerProps,
+} from './components/diff-viewer'
 export * from './components/document-preview'
-export * from './components/facet-filters'
-export * from './components/filter-panel'
+export {
+  ActiveFacetChips,
+  AddFacetRow,
+  FACET_DENSITY,
+  FACET_NULL_VALUE,
+  FACET_PAGE_SIZE,
+  FACET_SELECT_ALL_CAP,
+  FacetFilters,
+  FacetGroupSection,
+  FacetRow,
+  LoadControls,
+  toRows,
+} from './components/facet-filters'
+export type {
+  ActiveFacetChipsProps,
+  AddFacetRowProps,
+  CustomFacet,
+  FacetDensity,
+  FacetDensitySpec,
+  FacetFiltersLabels,
+  FacetFiltersProps,
+  FacetGroup,
+  FacetGroupMode,
+  FacetGroupSectionProps,
+  FacetQuery,
+  FacetRowModel,
+  FacetRowProps,
+  FacetScope,
+  FacetSelection,
+  FacetValue,
+  LoadControlsProps,
+} from './components/facet-filters'
+export { FilterPanel, hasRange } from './components/filter-panel'
+export type {
+  BooleanFilterField,
+  DateFilterField,
+  DateRangeFilterField,
+  FilterField,
+  FilterOption,
+  FilterPanelLabels,
+  FilterPanelProps,
+  OptionsFilterField,
+  StringFilterField,
+} from './components/filter-panel'
 export * from './components/footer'
 export * from './components/grid-card'
 export * from './components/heatmap'
@@ -88,12 +195,19 @@ export * from './components/load-error'
 export * from './components/load-more'
 export * from './components/mermaid-block'
 export * from './components/omnibox'
-export * from './components/page-header'
+export { PageBand, PageHeader } from './components/page-header'
+export type {
+  PageBandDetails,
+  PageBandProps,
+  PageBandStat,
+  PageHeaderProps,
+} from './components/page-header'
 export * from './components/page-section'
 export * from './components/pagination'
 export * from './components/paging'
 export * from './components/panel'
-export * from './components/pie-chart'
+export { MAX_SLICES, PieChart } from './components/pie-chart'
+export type { DrawnSlice, PieChartLabels, PieChartProps, PieSlice } from './components/pie-chart'
 export * from './components/pinned-pages'
 export * from './components/platform-banner'
 export * from './components/range-picker'
@@ -104,7 +218,31 @@ export * from './components/section-card'
 export * from './components/session-screens'
 export * from './components/settings'
 export * from './components/side-dialog'
-export * from './components/side-menu'
+export {
+  InSideMenu,
+  MenuPanelLabel,
+  MenuPanelRow,
+  MenuPanelSearch,
+  SideMenu,
+  SideMenuSlotProvider,
+  flattenMenu,
+  matchDestination,
+  parentOf,
+  useSideMenuHeadingShown,
+} from './components/side-menu'
+export type {
+  InSideMenuProps,
+  MenuDestination,
+  MenuPanelRowProps,
+  MenuPanelSearchProps,
+  MenuSection,
+  MenuStatus,
+  SideMenuAction,
+  SideMenuFootLink,
+  SideMenuPanel,
+  SideMenuPlace,
+  SideMenuProps,
+} from './components/side-menu'
 export * from './components/side-tabs'
 export * from './components/slide-over'
 export * from './components/source-figure'
@@ -128,162 +266,45 @@ export * from './hooks/useWheelToHorizontal'
 
 // Settings — feature catalogue, persistence, palettes and highlight swatches
 export * from './lib/columns'
-export * from './lib/settings'
+export {
+  CONTENT_WIDTHS,
+  CONTENT_WIDTH_KEY,
+  CONVERSATION_MAP_STYLES,
+  CONVERSATION_MAP_STYLE_KEY,
+  QUEUE_STYLES,
+  QUEUE_STYLE_KEY,
+  SHIPPED_HIGHLIGHTS,
+  SHIPPED_PALETTES,
+  THEME_MODES,
+  useContentWidth,
+  useFeatureFlags,
+  usePaletteClass,
+  useStoredChoice,
+  useThemeMode,
+} from './lib/settings'
+export type {
+  ContentWidth,
+  ContentWidthValue,
+  ConversationMapStyle,
+  FeatureCatalogue,
+  FeatureDescriptor,
+  FeatureFlags,
+  FeatureFlagsValue,
+  FeatureSection,
+  HighlightOption,
+  PaletteOption,
+  QueueStyle,
+  StorageLike,
+  ThemeMode,
+  ThemeModeValue,
+  UseContentWidthOptions,
+  UseFeatureFlagsOptions,
+  UseStoredChoiceOptions,
+  UseThemeModeOptions,
+} from './lib/settings'
 
 // Overlay stacking, sizing, key names
 export * from './lib/keyLabels'
-export * from './lib/overlay'
+export { OVERLAY_ROOT_ATTR, OverlayContainerProvider } from './lib/overlay'
+export type { OverlayContainer } from './lib/overlay'
 export * from './lib/uiSize'
-
-// Retiring. The library's own parts share these, and an app has no use for them.
-// They work for one more release, then leave the package.
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  RADIO_CLASS,
-} from './primitives/radio-group'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  AXIS_GAP,
-  /** @deprecated Internal to the library. Goes after one release. */
-  CHART_SURFACE,
-  /** @deprecated Internal to the library. Goes after one release. */
-  DASH,
-  /** @deprecated Internal to the library. Goes after one release. */
-  DEFAULT_SIZE,
-  /** @deprecated Internal to the library. Goes after one release. */
-  GapMask,
-  /** @deprecated Internal to the library. Goes after one release. */
-  LabelProbe,
-  /** @deprecated Internal to the library. Goes after one release. */
-  XAxisTitle,
-  /** @deprecated Internal to the library. Goes after one release. */
-  Y_TITLE_ROOM,
-  /** @deprecated Internal to the library. Goes after one release. */
-  YAxisTitle,
-  /** @deprecated Internal to the library. Goes after one release. */
-  drawnHeight,
-  /** @deprecated Internal to the library. Goes after one release. */
-  flushPitch,
-  /** @deprecated Internal to the library. Goes after one release. */
-  labelled,
-  /** @deprecated Internal to the library. Goes after one release. */
-  useAxisGutter,
-  /** @deprecated Internal to the library. Goes after one release. */
-  useBox,
-  /** @deprecated Internal to the library. Goes after one release. */
-  useCompact,
-  /** @deprecated Internal to the library. Goes after one release. */
-  useGapId,
-  /** @deprecated Internal to the library. Goes after one release. */
-  useLabelStep,
-} from './components/chart-kit'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  DEFAULT_SHOW_VISIBLE,
-  /** @deprecated Internal to the library. Goes after one release. */
-  MIN_BODY_HEIGHT,
-  /** @deprecated Internal to the library. Goes after one release. */
-  actionsColumnWidth,
-  /** @deprecated Internal to the library. Goes after one release. */
-  canSelectAll,
-  /** @deprecated Internal to the library. Goes after one release. */
-  clampSelection,
-  /** @deprecated Internal to the library. Goes after one release. */
-  directionFor,
-  /** @deprecated Internal to the library. Goes after one release. */
-  menuHeight,
-  /** @deprecated Internal to the library. Goes after one release. */
-  selectionLabel,
-  /** @deprecated Internal to the library. Goes after one release. */
-  splitRowActions,
-  /** @deprecated Internal to the library. Goes after one release. */
-  toggleAll,
-  /** @deprecated Internal to the library. Goes after one release. */
-  toggleSelection,
-  /** @deprecated Internal to the library. Goes after one release. */
-  toggleSort,
-} from './components/data-table'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  alignChange,
-  /** @deprecated Internal to the library. Goes after one release. */
-  changedRanges,
-  /** @deprecated Internal to the library. Goes after one release. */
-  diffBlocks,
-  /** @deprecated Internal to the library. Goes after one release. */
-  myersDiff,
-} from './components/diff-viewer'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  FACET_CHIP_COLLAPSE_AT,
-  /** @deprecated Internal to the library. Goes after one release. */
-  FACET_LOAD_ALL_HEAVY_BYTES,
-  /** @deprecated Internal to the library. Goes after one release. */
-  FACET_OPTION_BYTES,
-  /** @deprecated Internal to the library. Goes after one release. */
-  FACET_ROW_HEIGHT,
-  /** @deprecated Internal to the library. Goes after one release. */
-  FACET_SEARCH_THRESHOLD,
-  /** @deprecated Internal to the library. Goes after one release. */
-  FACET_VIRTUALIZE_THRESHOLD,
-  /** @deprecated Internal to the library. Goes after one release. */
-  isHeavyLoad,
-  /** @deprecated Internal to the library. Goes after one release. */
-  remainingOf,
-  /** @deprecated Internal to the library. Goes after one release. */
-  resolveMode,
-  /** @deprecated Internal to the library. Goes after one release. */
-  triState,
-  /** @deprecated Internal to the library. Goes after one release. */
-  useVirtualRows,
-  /** @deprecated Internal to the library. Goes after one release. */
-  weightOf,
-  /** @deprecated Internal to the library. Goes after one release. */
-  windowHeight,
-} from './components/facet-filters'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  activePreset,
-  /** @deprecated Internal to the library. Goes after one release. */
-  presetsOf,
-  /** @deprecated Internal to the library. Goes after one release. */
-  sameRange,
-} from './components/filter-panel'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  pageColumn,
-  /** @deprecated Internal to the library. Goes after one release. */
-  pageTitle,
-  /** @deprecated Internal to the library. Goes after one release. */
-  sectionTitle,
-} from './components/page-header'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  pieSlices,
-} from './components/pie-chart'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  MENU_STATUS_DOT,
-} from './components/side-menu'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  OVERLAY_LAYER_ATTR,
-  /** @deprecated Internal to the library. Goes after one release. */
-  TOOLTIP_LAYER_ATTR,
-  /** @deprecated Internal to the library. Goes after one release. */
-  overlayThemeClasses,
-  /** @deprecated Internal to the library. Goes after one release. */
-  resolveOverlayParent,
-  /** @deprecated Internal to the library. Goes after one release. */
-  useOverlayContainer,
-} from './lib/overlay'
-export {
-  /** @deprecated Internal to the library. Goes after one release. */
-  readJSON,
-  /** @deprecated Internal to the library. Goes after one release. */
-  readString,
-  /** @deprecated Internal to the library. Goes after one release. */
-  resolveStorage,
-  /** @deprecated Internal to the library. Goes after one release. */
-  write,
-} from './lib/settings'

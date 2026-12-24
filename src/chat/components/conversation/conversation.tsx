@@ -32,6 +32,8 @@ const EMPTY_SUGGESTIONS = 4
  * `loading` is for a past conversation on its way: the thread is placeholders
  * and the composer is docked but holds its send, so there is no flash of the
  * greeting before the messages arrive.
+ *
+ * With `useChat`, spread `chat.conversationProps` and add `suggestions`.
  */
 export function Conversation({
   className = '',
