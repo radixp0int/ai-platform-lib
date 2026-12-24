@@ -13,6 +13,8 @@ import type { ChatMenuProps } from './types'
 const MIN_WIDTH = 240
 const MAX_WIDTH = 560
 
+/** A chat app's side menu: new chat, recent chats, filters and the account. A slide-over below
+ * `lg`. */
 export function ChatMenu({
   widthStorageKey,
   appName,

@@ -10,6 +10,7 @@ import type { WorkflowApproversProps, WorkflowStatsProps, WorkflowSystemsProps }
 const CARD = 'flex flex-col rounded-dialog border border-line px-4.5 py-4'
 const HEADING = 'm-0 text-body font-bold text-ink-strong'
 
+/** A card of the people a workflow's decisions go to. */
 export function WorkflowApprovers({ approvers, className = '' }: WorkflowApproversProps) {
   const id = useId()
   return (
@@ -45,6 +46,7 @@ export function WorkflowApprovers({ approvers, className = '' }: WorkflowApprove
   )
 }
 
+/** A card of the systems a workflow reads and writes. */
 export function WorkflowSystems({ systems, className = '' }: WorkflowSystemsProps) {
   const id = useId()
   return (
@@ -66,6 +68,7 @@ export function WorkflowSystems({ systems, className = '' }: WorkflowSystemsProp
   )
 }
 
+/** A card of figures about a workflow's runs. */
 export function WorkflowStats({
   stats,
   note,

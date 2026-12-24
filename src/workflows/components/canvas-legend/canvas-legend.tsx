@@ -20,6 +20,7 @@ const EDGES: [EdgeState, string][] = [
   ['skipped', 'Skipped branch'],
 ]
 
+/** The key in the canvas's corner: step kinds and states. Render it inside a React Flow. */
 export function CanvasLegend() {
   return (
     <Panel position="bottom-left">

@@ -66,6 +66,7 @@ export function Breadcrumbs({
   )
 }
 
+/** The ordered list of steps inside a `Breadcrumbs` you compose yourself. */
 export function BreadcrumbList({ className = '', ...rest }: BreadcrumbListProps) {
   return (
     <ol
@@ -78,10 +79,12 @@ export function BreadcrumbList({ className = '', ...rest }: BreadcrumbListProps)
   )
 }
 
+/** One step of the trail: holds a `BreadcrumbLink` or a `BreadcrumbPage`. */
 export function BreadcrumbItem({ className = '', ...rest }: BreadcrumbItemProps) {
   return <li className={join('inline-flex min-w-0 items-center', className)} {...rest} />
 }
 
+/** A step that goes somewhere. */
 export function BreadcrumbLink({ className = '', ...rest }: BreadcrumbLinkProps) {
   return (
     <Link
@@ -97,6 +100,7 @@ export function BreadcrumbLink({ className = '', ...rest }: BreadcrumbLinkProps)
   )
 }
 
+/** The current page: the last step, marked for assistive technology and not a link. */
 export function BreadcrumbPage({ className = '', ...rest }: BreadcrumbPageProps) {
   return (
     <span
@@ -110,6 +114,7 @@ export function BreadcrumbPage({ className = '', ...rest }: BreadcrumbPageProps)
   )
 }
 
+/** The mark between two steps, a chevron unless given children. Hidden from screen readers. */
 export function BreadcrumbSeparator({
   children,
   className = '',

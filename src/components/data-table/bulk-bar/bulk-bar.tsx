@@ -18,8 +18,11 @@ export function BulkBar({
   countLabel,
   children,
 }: {
+  /** Drops the selection. */
   onClear: () => void
+  /** Words on the button that does. */
   clearLabel: string
+  /** How many rows are selected, already worded. */
   countLabel: string
   children?: ReactNode
 }) {

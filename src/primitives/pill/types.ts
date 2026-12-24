@@ -25,8 +25,11 @@ export type PillVariant = 'soft' | 'outline'
 export type PillSize = 'sm' | 'md' | 'lg'
 
 type PillBaseProps = Omit<HTMLAttributes<HTMLSpanElement>, 'onClick'> & {
+  /** What the pill means, or its literal colour. Defaults to `neutral`. */
   tone?: PillTone
+  /** Tinted fill (`soft`, the default) or `outline`. */
   variant?: PillVariant
+  /** Height and text size. Defaults to `md`. */
   size?: PillSize
   /** A leading dot, for scanning a dense column. Decoration, not a channel. */
   dot?: boolean
@@ -40,11 +43,14 @@ type PillBaseProps = Omit<HTMLAttributes<HTMLSpanElement>, 'onClick'> & {
 type ActionablePillProps = {
   /** Makes the entire pill a native button. Mutually exclusive with `onClose`. */
   onClick: MouseEventHandler<HTMLButtonElement>
+  /** Not on a pill that is itself a button. */
   onClose?: never
+  /** Only with `onClose`. */
   closeLabel?: never
 }
 
 type DismissiblePillProps = {
+  /** Not on a pill that has a dismiss button. */
   onClick?: never
   /** Adds a trailing dismiss button. */
   onClose?: MouseEventHandler<HTMLButtonElement>

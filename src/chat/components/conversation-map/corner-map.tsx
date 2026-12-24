@@ -7,6 +7,7 @@ import type { MapViewProps } from './types'
 export type CornerMapProps = MapViewProps & {
   /** Whether it is kept open. */
   pinned: boolean
+  /** Called when the reader pins the map open or lets it go. */
   onPinnedChange: (pinned: boolean) => void
   className?: string
 }

@@ -10,7 +10,9 @@ export type StartableWorkflow = {
 }
 
 export type StartRunDialogProps = {
+  /** Whether the dialog is showing, controlled. */
   open: boolean
+  /** Called with `false` when the reader closes it. */
   onOpenChange: (open: boolean) => void
   /** More than one adds a picker above the form. */
   workflows: StartableWorkflow[]
@@ -22,6 +24,7 @@ export type StartRunDialogProps = {
   error?: string
   /** The run is under way: the dialog says so instead of showing the form. */
   started?: boolean
+  /** Called with the workflow's id and the input values. */
   onStart: (workflowId: string, values: Record<string, string>) => void
   /** Present to offer "Open live run" once started. */
   onOpenRun?: (workflowId: string) => void

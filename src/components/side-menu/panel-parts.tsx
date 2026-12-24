@@ -8,12 +8,17 @@ import { StatusDot } from '../../primitives/status-dot'
 // as one menu: a search box, a small heading, and a row.
 
 export type MenuPanelSearchProps = {
+  /** Accessible name of the box. */
   label: string
+  /** Shown while empty. Defaults to `label`. */
   placeholder?: string
+  /** The typed text. */
   value?: string
+  /** Called as the reader types. */
   onChange?: (value: string) => void
 }
 
+/** The search box at the top of a side menu panel. */
 export function MenuPanelSearch({ label, placeholder, value, onChange }: MenuPanelSearchProps) {
   return (
     <label className="flex items-center gap-2 rounded-control bg-tint/5 px-2.5 py-2 text-ink-soft focus-within:ring-2 focus-within:ring-accent">
@@ -36,6 +41,7 @@ export function MenuPanelLabel({ children }: { children: ReactNode }) {
 }
 
 export type MenuPanelRowProps = {
+  /** The row's title. */
   name: ReactNode
   /** A second line under the name. */
   sub?: ReactNode
@@ -47,8 +53,11 @@ export type MenuPanelRowProps = {
   leading?: ReactNode
   /** The row is the page you are on. */
   current?: boolean
+  /** Where the row goes. */
   href?: string
+  /** Called when the row is chosen, for a row that is not a link. */
   onSelect?: () => void
+  /** Takes the click on `href`, so a client-side router can handle it. */
   onNavigate?: NavigateHandler
 }
 

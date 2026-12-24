@@ -10,6 +10,7 @@ import type { RecommendationProps } from './types'
 import { SectionLabel } from '../../../primitives/section-label'
 import { KindIcon } from '../index'
 
+/** An agent's recommendation at a decision: the verdict and the figures behind it. */
 export function Recommendation({ rec }: RecommendationProps) {
   return (
     <div className="flex flex-col gap-2.5">

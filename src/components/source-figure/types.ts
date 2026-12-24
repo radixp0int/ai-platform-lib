@@ -59,5 +59,6 @@ export type SourceFigureProps = DownloadControls & {
    * or change how it is made.
    */
   download?: string | false
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<SourceFigureLabels>
 }

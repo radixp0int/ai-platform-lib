@@ -65,10 +65,16 @@ export type CountLabel = (remaining: number, max: number) => string
  * way `maxLength` does, so an emoji is two.
  */
 export type CountedProps =
-  | { showCount?: undefined; countLabel?: undefined }
+  | {
+      /** Set with `maxLength` to show the count. */
+      showCount?: undefined
+      /** Only with `showCount`. */
+      countLabel?: undefined
+    }
   | {
       /** Shows "12 / 80" under the field. Needs `maxLength`. */
       showCount: true
+      /** The most characters the control takes, and the total the count shows. */
       maxLength: number
       /** What a screen reader hears; replace it to translate or reword. */
       countLabel?: CountLabel

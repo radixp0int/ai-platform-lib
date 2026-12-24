@@ -51,7 +51,9 @@ export type SourceScopeOptions = {
 }
 
 export type SourcePickerProps = SourceScopeOptions & {
+  /** The chosen scope, controlled. */
   value: SourceScope
+  /** Called with the whole next scope. */
   onChange: (scope: SourceScope) => void
   /**
    * The sources to list. All of them, and the picker searches them itself; or,
@@ -92,6 +94,7 @@ export type SourcePickerProps = SourceScopeOptions & {
   onAllFilters?: () => void
   /** Words on that button. Defaults to "All filters". */
   allFiltersLabel?: string
+  /** The picker cannot be opened. */
   disabled?: boolean
   className?: string
 }

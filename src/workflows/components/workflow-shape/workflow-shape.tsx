@@ -9,6 +9,7 @@ import type { WorkflowShapeProps } from './types'
 // It is the blueprint the runs list shows under a row, drawn as a card with a
 // legend, and it loads no React Flow.
 
+/** A card showing a workflow's shape without step names. */
 export function WorkflowShape({ stages, name, className = '' }: WorkflowShapeProps) {
   const steps = stages.reduce((sum, stage) => sum + stepCount(stage), 0)
   return (

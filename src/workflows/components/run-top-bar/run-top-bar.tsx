@@ -68,6 +68,7 @@ const LOOK = {
   },
 }
 
+/** The bar above a run's canvas: its name, status and controls. */
 export function RunTopBar({
   title,
   titleHref,

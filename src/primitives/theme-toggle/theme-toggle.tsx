@@ -6,6 +6,7 @@ import type { ThemeToggleProps } from './types'
 /** Default shared with brand/head.html. Hosts using a different key must align their bootstrap. */
 export const THEME_MODE_KEY = `${STORAGE_PREFIX}-theme`
 
+/** A button that switches between light and dark. */
 export function ThemeToggle({
   dark: controlledDark,
   defaultDark,

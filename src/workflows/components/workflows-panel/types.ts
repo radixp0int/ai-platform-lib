@@ -12,11 +12,13 @@ export type WorkflowPanelItem = {
 }
 
 export type WorkflowsFlyoutProps = {
+  /** The workflows to list. */
   workflows: WorkflowPanelItem[]
   /** Where a workflow's row goes. */
   hrefFor: (id: string) => string
   /** Where "All workflows" goes. */
   allHref: string
+  /** Takes a link's click, so a client-side router can handle it. */
   onNavigate?: NavigateHandler
 }
 

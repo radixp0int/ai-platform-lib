@@ -38,6 +38,7 @@ export type RangePickerProps = {
   onRangeChange: (range: PickedRange) => void
   /** The earliest and latest days that can be picked, inclusive. */
   min?: string
+  /** The latest day that can be picked. */
   max?: string
   /** `range` (default) takes both ends in one field; `pair` gives From and To their own. */
   fields?: 'range' | 'pair'
@@ -52,5 +53,6 @@ export type RangePickerProps = {
   /** The popover's width in pixels. Default 340. */
   width?: number
   className?: string
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<RangePickerLabels>
 }

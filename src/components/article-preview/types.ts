@@ -65,6 +65,7 @@ export type ArticlePreviewProps = {
    * time. Defaults to the browser's locale, medium length.
    */
   formatDate?: (value: string, kind: 'date' | 'dateTime') => string
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<ArticlePreviewLabels>
   className?: string
 }

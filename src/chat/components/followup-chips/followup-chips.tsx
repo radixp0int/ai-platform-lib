@@ -50,6 +50,7 @@ const SIZING = {
 // Past this many the branch reads as a menu, so the rest collapse behind a toggle.
 const VISIBLE_LIMIT = { default: 3, compact: 2 }
 
+/** Suggested next questions under an answer. */
 export function FollowupChips({ items, onPick, disabled }: FollowupChipsProps) {
   const size = useUiSize()
   const s = SIZING[size]

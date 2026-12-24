@@ -48,6 +48,7 @@ function tally(steps: StepSeed<RunDetail>[], statuses: StatusMap): string {
     .join(' · ')
 }
 
+/** A side panel for one stage: its steps and the state of each. */
 export function StageInspector({
   stage,
   steps,

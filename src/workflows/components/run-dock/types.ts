@@ -34,6 +34,7 @@ export type RunDockProps = {
   }
   /** The open sheet, or null. */
   open: RunDockPanel | null
+  /** Called with the sheet to open, or `null` to close. */
   onOpenChange: (open: RunDockPanel | null) => void
   /** Names the dock for assistive tech. */
   label?: string
@@ -42,6 +43,7 @@ export type RunDockProps = {
 }
 
 export type RunDockStagesProps = {
+  /** The stages, in order. */
   stages: {
     name: string
     /** "2 steps · 0:48", "Waiting on Dana W." */

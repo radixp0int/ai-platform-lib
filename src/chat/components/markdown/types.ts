@@ -39,10 +39,13 @@ export type MarkdownChartOptions = Pick<
 >
 
 export type MarkdownProps = {
+  /** The Markdown to draw. */
   text: string
+  /** More is on the way: a half-written citation marker is hidden and a cursor drawn. */
   streaming?: boolean
   /** When present, inline [n] markers matching a source id become chips. */
   sources?: Source[]
+  /** Called with the source's id when a citation chip is pressed. */
   onCite?: (sourceId: number) => void
   /** Passages to highlight, grouped by referenceNumber. */
   highlights?: Highlight[]

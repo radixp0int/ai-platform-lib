@@ -1,3 +1,6 @@
 import type { RunDetail } from '../../engine/wireProtocol'
 
-export type RecommendationProps = { rec: NonNullable<RunDetail['recommendation']> }
+export type RecommendationProps = {
+  /** The recommendation, from the run's detail. */
+  rec: NonNullable<RunDetail['recommendation']>
+}

@@ -5,6 +5,7 @@ import type { TraceStep } from '../run-trace'
 export type TraceInspectorTab = 'summary' | 'trace' | 'io' | 'raw'
 
 export type TraceInspectorProps = {
+  /** The step shown. */
   step: TraceStep
   /** The name of the stage the step belongs to, shown over its title. */
   stageName: string
@@ -12,7 +13,9 @@ export type TraceInspectorProps = {
   runId: string
   /** The open tab, when the host holds it. Leave it out and the inspector holds it. */
   tab?: TraceInspectorTab
+  /** The tab open at first, when `tab` is not given. */
   defaultTab?: TraceInspectorTab
+  /** Called when the reader picks a tab. */
   onTabChange?: (tab: TraceInspectorTab) => void
   /** Overrides the status pill's words: "Needs you", "Waiting on Dana W.". */
   statusLabel?: string

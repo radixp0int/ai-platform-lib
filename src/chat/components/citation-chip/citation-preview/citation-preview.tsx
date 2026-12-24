@@ -8,10 +8,12 @@ import { ExternalLinkIcon } from '../../../../primitives/icons'
 import { useUiSize } from '../../../../lib/uiSize'
 import type { CitationPreview } from '../../../engine/highlights'
 
+/** What a citation's hover card shows: the source's title and its cited passages. */
 export function CitationPreviewCard({
   preview,
   onOpenReference,
 }: {
+  /** The source to summarise. */
   preview: CitationPreview
   /** The chip's own click handler, mirrored here so "Open reference" in the
    *  footer is a real second way in, not just a repeated instruction. */

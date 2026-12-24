@@ -41,6 +41,7 @@ function Fact({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
+/** One step of a run's trace, with tabs for its summary, calls, inputs and outputs, and raw record. */
 export function TraceInspector({
   step,
   stageName,

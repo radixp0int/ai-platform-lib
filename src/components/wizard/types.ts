@@ -166,25 +166,32 @@ export type WizardProps<Data, Result = void> = {
   ) => void | Promise<void>
   /** Handles any failure. Overrides the default validation and save error toast. */
   onError?: (error: unknown, phase: WizardErrorPhase) => void
+  /** Given, a Cancel button shows and calls this. */
   onCancel?: () => void
+  /** Words on the final button. */
   submitLabel?: string
   /** The final button's words while the draft is validated and saved. */
   submittingLabel?: string
+  /** Said once submitted. Defaults to "Changes saved." */
   successMessage?: string
   /** Names the close button on a notice. */
   dismissNoticeLabel?: string
+  /** Words on the save-progress button. Defaults to "Save progress". */
   saveProgressLabel?: string
+  /** Said once progress is saved. Defaults to "Progress saved". */
   progressSavedMessage?: string
   className?: string
 } & (
   | {
       /** A new draft or an existing draft the caller already loaded. */
       initialData: Data
+      /** Not with `initialData`: the draft is already here. */
       loadData?: never
     }
   | {
       /** Load the draft on entry. Remount with a new key to load another record. */
       loadData: (signal: AbortSignal) => Data | Promise<Data>
+      /** Not with `loadData`. */
       initialData?: never
     }
 )

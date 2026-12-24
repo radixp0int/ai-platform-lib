@@ -13,9 +13,11 @@ export type ConversationExportPolicy = {
 }
 
 export type ConversationExportSettingsProps = {
+  /** Replaces the labels and hints of the formats. */
   wording?: ConversationExportWording
   /** Pass null until the current viewer's data has loaded. */
   policy: ConversationExportPolicy | null
+  /** The viewer's own choices. Pass `null` until they have loaded. */
   values: ExportPreferences | null
   /** Receives editable changes only. Omit for a read-only view. */
   onChange?: (changes: ExportPreferences) => void

@@ -37,7 +37,9 @@ export type ScatterChartProps = {
    * the chart or fold the rest together. A fourth is not drawn.
    */
   series: readonly ScatterSeries[]
+  /** The axis along the foot. */
   x: ScatterAxis
+  /** The axis up the side. */
   y: ScatterAxis
   /**
    * The plot's height in pixels, or `'fill'` for whatever its parent's height

@@ -22,6 +22,7 @@ import {
  */
 const INITIALS_MIN = 30
 
+/** The mark for a kind of step: trigger, agent, tool, person, decision or subflow. */
 export function KindIcon({ kind, initials, size = 20 }: KindIconProps) {
   if (kind === 'agent') {
     return (

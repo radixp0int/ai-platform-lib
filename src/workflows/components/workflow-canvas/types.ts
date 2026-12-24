@@ -3,12 +3,17 @@ import type { RunGraph } from '../../engine/index'
 import { type StatusMap } from '../index'
 
 export type WorkflowCanvasProps = {
+  /** The run's steps, stages and edges. */
   graph: RunGraph
+  /** Each step's state, by step id. */
   statuses: StatusMap
+  /** The step shown as selected, or `null`. */
   selectedId: string | null
+  /** Called with the picked step's id, or `null` to clear. */
   onSelect: (id: string | null) => void
   /** The stage being looked at — highlighted, but not re-framed on its own. */
   selectedStageId: string | null
+  /** Called with the picked stage's id. */
   onSelectStage: (id: string) => void
   /**
    * Bumped only when someone deliberately picks a stage. Framing keys on this

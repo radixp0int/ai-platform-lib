@@ -185,6 +185,7 @@ export type ChartBlockLabels = {
 export type ChartBlockProps = DownloadControls & {
   /** The caption over the block. Default: the chart's kind, such as Heatmap. */
   label?: string
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<ChartBlockLabels>
   /** The fence's body: one JSON object with a `type`. */
   code: string

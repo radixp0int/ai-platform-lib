@@ -121,7 +121,9 @@ export type DataGridProps<T> = Omit<DataTableProps<T>, 'toolbar' | 'labels'> & {
   defaultOpen?: boolean
   /** Whether it starts docked beside the table or floating over it. */
   defaultPinned?: boolean
+  /** Called when the filter panel is docked or set floating. */
   onPinnedChange?: (pinned: boolean) => void
+  /** Heading and accessible name of the filter panel. Defaults to "Filters". */
   panelTitle?: string
 
   /**
@@ -140,5 +142,6 @@ export type DataGridProps<T> = Omit<DataTableProps<T>, 'toolbar' | 'labels'> & {
   /** Anything else for the right end of the toolbar, after Export. */
   toolbarEnd?: ReactNode
 
+  /** Wording of the grid and its table. Any left out keeps the library's. */
   labels?: Partial<DataGridLabels>
 }

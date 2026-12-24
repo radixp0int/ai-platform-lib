@@ -10,6 +10,7 @@ export type ErrorDetailsLabels = {
 }
 
 export type StatusScreenProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
+  /** The message's headline. */
   title: ReactNode
   /** Under the title: what happened and what carries on. */
   children?: ReactNode
@@ -23,6 +24,7 @@ export type StatusScreenProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & 
   stacked?: boolean
   /** The raw error, folded away with a button that copies it. */
   details?: string
+  /** Wording of the raw-error disclosure. */
   detailsLabels?: Partial<ErrorDetailsLabels>
   /** Drawn on a card, for a page that is only this message. */
   framed?: boolean

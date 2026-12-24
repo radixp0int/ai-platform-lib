@@ -13,13 +13,18 @@ import type { ButtonProps } from '../../primitives/button'
  * default, so passing nothing is the normal case.
  */
 export type SectionCopy = {
+  /** Replaces the section's heading. */
   title?: string
+  /** Replaces the line under the heading. */
   description?: string
 }
 
 export type FeatureTogglesProps<Id extends string = string> = {
+  /** Which features exist, grouped, with their names and descriptions. */
   catalogue: FeatureCatalogue<Id>
+  /** Whether each feature is on. */
   flags: FeatureFlags<Id>
+  /** Called when one switch is changed. */
   onChange: (id: Id, on: boolean) => void
   /** Rendered above the first section — preamble that belongs to the whole
    *  list rather than to one group. */
@@ -34,14 +39,20 @@ export type FeatureTogglesProps<Id extends string = string> = {
 }
 
 export type PalettePickerProps = SectionCopy & {
+  /** The palettes to offer. */
   options: PaletteOption[]
+  /** Id of the palette in use. */
   value: string
+  /** Called with the picked palette's id. */
   onChange: (id: string) => void
 }
 
 export type HighlightPickerProps = SectionCopy & {
+  /** The highlight colours to offer. */
   options: HighlightOption[]
+  /** Id of the colour in use. */
   value: string
+  /** Called with the picked colour's id. */
   onChange: (id: string) => void
   /**
    * A line drawn in the chosen highlight. Every `<mark>` inside it takes the
@@ -51,12 +62,16 @@ export type HighlightPickerProps = SectionCopy & {
 }
 
 export type ThemeModePickerProps = SectionCopy & {
+  /** The mode in use. */
   value: ThemeMode
+  /** Called with the picked mode. */
   onChange: (mode: ThemeMode) => void
 }
 
 export type ContentWidthPickerProps = SectionCopy & {
+  /** The width in use. */
   value: ContentWidth
+  /** Called with the picked width. */
   onChange: (width: ContentWidth) => void
   /** Said under the tiles below 1024px, where there is little margin to give
    *  back. `null` leaves it out. */
@@ -64,7 +79,9 @@ export type ContentWidthPickerProps = SectionCopy & {
 }
 
 export type ConversationMapStylePickerProps = SectionCopy & {
+  /** The map style in use. */
   value: ConversationMapStyle
+  /** Called with the picked style. */
   onChange: (style: ConversationMapStyle) => void
   /** The name and the line under it for either style. A field left out keeps
    *  the English. */
@@ -76,7 +93,9 @@ export type ConversationMapStyleLabels = Partial<
 >
 
 export type QueueStylePickerProps = SectionCopy & {
+  /** The queue style in use. */
   value: QueueStyle
+  /** Called with the picked style. */
   onChange: (style: QueueStyle) => void
   /** The name and the line under it for either style. A field left out keeps
    *  the English. */
@@ -89,7 +108,9 @@ export type ContentWidthToggleProps = Omit<
   ButtonProps,
   'children' | 'icon' | 'trailingIcon' | 'block' | 'value' | 'onChange' | 'aria-label'
 > & {
+  /** The width in use. */
   value: ContentWidth
+  /** Called with the other width when pressed. */
   onChange: (width: ContentWidth) => void
   /** The button's name and tooltip while the width is Standard. */
   widenLabel?: string
@@ -98,7 +119,9 @@ export type ContentWidthToggleProps = Omit<
 }
 
 export type ProfileCardProps = {
+  /** The person's name. */
   name: string
+  /** Their email address, under the name. */
   email: string
   /** Drawn in the avatar. */
   initials: string
@@ -106,6 +129,7 @@ export type ProfileCardProps = {
   plan?: string
   /** Where "Manage account" goes. Leave it out to show no link. */
   manageHref?: string
+  /** Words of that link. */
   manageLabel?: string
 }
 
@@ -171,13 +195,17 @@ export type SettingsDialogSection = {
 }
 
 export type SettingsDialogProps = {
+  /** Whether the dialog is showing, controlled. */
   open: boolean
+  /** Called with `false` when the reader closes it. */
   onOpenChange: (open: boolean) => void
+  /** The sections listed at the side, each with its content. */
   sections: SettingsDialogSection[]
   /** The open section, controlled. Leave it out to let the dialog keep it. */
   section?: string
   /** The section to open first when `section` is not controlled. */
   defaultSection?: string
+  /** Called with the id of the section picked. */
   onSectionChange?: (id: string) => void
   /** Default "Settings". It names the dialog. */
   title?: string
@@ -188,5 +216,6 @@ export type SettingsDialogProps = {
   footnote?: ReactNode
   /** The note beside Done. Default "Saved"; `null` leaves it out. */
   status?: ReactNode
+  /** Words on the button that closes the dialog. */
   doneLabel?: string
 }

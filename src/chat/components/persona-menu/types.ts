@@ -1,8 +1,11 @@
 import type { Persona } from '../../engine/types'
 
 export type PersonaMenuProps = {
+  /** The personas to choose from. */
   personas: Persona[]
+  /** Id of the one in use. */
   persona: string
+  /** Called with the picked persona's id. */
   onChange: (id: string) => void
   /**
    * Compact renders an icon-only trigger — the label doesn't fit the widget

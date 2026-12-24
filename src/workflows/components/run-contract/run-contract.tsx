@@ -33,6 +33,7 @@ function Row({
   )
 }
 
+/** What a workflow takes and what it gives back. */
 export function RunContract({ inputs, outputs }: RunContractProps) {
   return (
     <div className="grid gap-6 @2xl:grid-cols-2">

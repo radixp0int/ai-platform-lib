@@ -25,15 +25,20 @@ export type TurnTraceLabels = {
 }
 
 export type TurnTraceHandleProps = {
+  /** What the turn did. */
   trace: TurnTrace
+  /** Whether the panel is showing. */
   open: boolean
+  /** Opens or closes the panel. */
   onToggle: () => void
   /** Any you leave out keep the library wording. */
   labels?: Partial<TurnTraceLabels>
 }
 
 export type TurnTracePanelProps = {
+  /** What the turn did. */
   trace: TurnTrace
+  /** Whether it is showing. */
   open: boolean
   /** Any you leave out keep the library wording. */
   labels?: Partial<TurnTraceLabels>

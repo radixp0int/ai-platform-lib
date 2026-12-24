@@ -38,6 +38,7 @@ export type SigningOutLabels = {
 }
 
 export type SignInErrorScreenProps = {
+  /** The product's name, in the top bar. */
   appName: string
   /** Where "Back to sign in" and the bar's "Sign in" go. */
   signInHref: string
@@ -45,6 +46,7 @@ export type SignInErrorScreenProps = {
   onRetry?: () => void
   /** The raw error, folded away with a button that copies it. */
   details?: string
+  /** Wording of the raw-error disclosure. */
   detailsLabels?: Partial<ErrorDetailsLabels>
   /** Who to ask. Without it, the line under the card is left out. */
   helpHref?: string
@@ -54,7 +56,9 @@ export type SignInErrorScreenProps = {
 }
 
 export type SignedOutScreenProps = {
+  /** The product's name, in the top bar. */
   appName: string
+  /** Where signing in again goes. */
   signInHref: string
   /** Offers "Use a different account". */
   switchAccountHref?: string
@@ -64,6 +68,7 @@ export type SignedOutScreenProps = {
 }
 
 export type SigningOutScreenProps = {
+  /** The product's name, in the top bar. */
   appName: string
   /** Where the logo of the plain bar goes. Default "/". */
   homeHref?: string

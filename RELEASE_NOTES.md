@@ -7,6 +7,10 @@
 queue and chain props of `Conversation` and `QueuedComposer` are now optional:
 leave the queue out and there is none. Nothing looks different.
 
+Exported components and their props now all carry doc comments, so editors and
+coding agents can say what each one does. A test keeps it that way. Comments
+only: no code changed.
+
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the

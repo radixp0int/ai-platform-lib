@@ -12,5 +12,6 @@ export type CancelRunDialogProps = {
   onClose: () => void
   /** The reader confirmed. */
   onCancel: () => void
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<CancelRunDialogLabels>
 }

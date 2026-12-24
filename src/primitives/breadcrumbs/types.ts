@@ -33,6 +33,7 @@ export type BreadcrumbsProps = BreadcrumbsBase &
         children?: never
       }
     | {
+        /** Not with `items`: you compose the trail. */
         items?: never
         /**
          * Compose the pieces yourself — `BreadcrumbList`, `BreadcrumbItem`,

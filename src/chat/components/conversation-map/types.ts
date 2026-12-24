@@ -39,7 +39,9 @@ export type MapGeometry = {
 
 /** What both drawings of the map are given. */
 export type MapViewProps = {
+  /** The questions in the thread, in order. */
   turns: import('../../engine/conversation-map').MapTurn[]
+  /** Where each sits in the scroller, from `useConversationMap`. */
   geometry: MapGeometry
   /** The index of the turn being read. */
   current: number
@@ -47,5 +49,6 @@ export type MapViewProps = {
   onJump: (index: number) => void
   /** Scroll so that this share (0 to 1) of the thread is mid-screen. */
   onScrub: (ratio: number, instant?: boolean) => void
+  /** The map's words. */
   labels: ConversationMapLabels
 }

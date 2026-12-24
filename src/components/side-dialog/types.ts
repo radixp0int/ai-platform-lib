@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react'
 export type SideDialogProps = {
+  /** Whether the dialog is showing, controlled. */
   open: boolean
+  /** Called when the reader closes or dismisses it. */
   onClose: () => void
+  /** The heading, which also names the dialog. */
   title: string
+  /** A line under the heading. */
   description?: ReactNode
   children: ReactNode
+  /** Actions pinned under the content. */
   footer?: ReactNode
+  /** Accessible name of the close button. Defaults to "Close" and the title. */
   closeLabel?: string
   /** Preferred panel width, capped to the viewport. CSS length or pixels. */
   width?: string | number

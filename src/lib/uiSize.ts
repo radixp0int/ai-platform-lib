@@ -9,6 +9,7 @@ export type UiSize = 'default' | 'compact'
 
 const UiSizeContext = createContext<UiSize>('default')
 
+/** Sets the density of everything under it: `default`, or `compact` for an embedded panel. */
 export const UiSizeProvider = UiSizeContext.Provider
 
 export function useUiSize(): UiSize {

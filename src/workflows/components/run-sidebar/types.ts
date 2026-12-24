@@ -4,25 +4,34 @@ import type { RecentRun } from '../recent-runs'
 import type { NeedsItem } from './run-sidebar'
 
 export type RunSidebarProps = {
+  /** The run's title and facts. */
   header: RunHeader
+  /** The stages, in order. */
   stages: StageSeed[]
+  /** What a person has to decide now. */
   needs: NeedsItem[]
   /** The stage being looked at, if any. */
   selectedStageId: string | null
+  /** Called with the picked stage's id. */
   onSelectStage: (id: string) => void
   /** Empty when there is nothing to switch between — the hard-coded route. */
   variants: VariantInfo[]
+  /** The variant shown. */
   variantId: string
+  /** Called with the picked variant's id. */
   onVariant: (id: string) => void
+  /** Called with the id of a step to open. */
   onOpenStep: (id: string) => void
   /** The step being looked at, if any — mirrors `selectedStageId` above. */
   selectedStepId: string | null
+  /** Puts the panel away. */
   onCollapse: () => void
   /**
    * Stages the canvas is drawing folded. Supplying `onToggleFold` puts an eye on
    * every stage row: open means the stage is drawn in full.
    */
   foldedStageIds?: readonly string[]
+  /** Given, each stage row folds or unfolds it on the canvas. */
   onToggleFold?: (id: string) => void
   /**
    * Other runs to switch to. Supplying this splits the panel into two tabs,
@@ -31,5 +40,6 @@ export type RunSidebarProps = {
   recent?: RecentRun[]
   /** Which of `recent` is the run on screen. */
   activeRecentId?: string | null
+  /** Called with the id of a picked recent run. */
   onOpenRecent?: (id: string) => void
 }

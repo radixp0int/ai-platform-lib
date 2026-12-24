@@ -17,6 +17,7 @@ export const defaultBranding: Branding = {
 
 const BrandingContext = createContext<Branding>(defaultBranding)
 
+/** Sets the assistant's name and disclaimer for everything under it. */
 export const BrandingProvider = BrandingContext.Provider
 
 export function useBranding(): Branding {

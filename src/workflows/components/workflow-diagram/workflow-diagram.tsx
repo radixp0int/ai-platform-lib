@@ -28,6 +28,7 @@ const STRIPE: Record<StepKind, string> = {
 
 const LEGEND: StepKind[] = ['agent', 'tool', 'decision', 'human']
 
+/** How every run of a workflow is built, each step named and pickable. Uses no React Flow. */
 export function WorkflowDiagram({
   stages,
   label,

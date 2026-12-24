@@ -15,6 +15,7 @@ const tones = {
   },
 }
 
+/** A short row of choices with one selected, for switching a view or a range. */
 export function SegmentedControl({
   label,
   value,

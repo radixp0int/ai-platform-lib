@@ -21,16 +21,21 @@ export type RunBandProps = {
   crumbs: { label: string; href: string }[]
   /** The picked view, such as `canvas` or `details`. */
   view: string
+  /** The views of the run, as tabs. */
   views: { value: string; label: ReactNode }[]
+  /** Called with the picked view's value. */
   onViewChange: (view: string) => void
   /** Buttons at the end of the top row: `RunBandButton`s. */
   actions?: ReactNode
   /** The run's heading. */
   title: ReactNode
+  /** The run's state, beside the heading. */
   status?: RunBandStatus
   /** A line of facts about the run. */
   facts?: ReactNode
+  /** How far the run has got. */
   progress?: RunBandProgress
+  /** Figures at the end of the progress line. */
   counters?: RunBandCounter[]
 }
 

@@ -32,6 +32,7 @@ const FILL = {
   },
 }
 
+/** How far through its stages a run has got, a segment per stage. */
 export function StageProgress({
   segments,
   label,

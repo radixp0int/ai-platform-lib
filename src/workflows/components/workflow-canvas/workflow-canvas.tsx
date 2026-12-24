@@ -54,6 +54,7 @@ const FIT_VIEW = { padding: 0.12, minZoom: 0.72 }
  * nothing for a host to bind. Kept, empty, for one release so an import of it still works. */
 export const EDGE_TOKENS = ''
 
+/** A run as a graph to pan and zoom, built on React Flow. */
 export function WorkflowCanvas({
   graph,
   statuses,

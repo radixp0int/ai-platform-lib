@@ -48,4 +48,5 @@ function FoldNodeView({ data }: FoldNodeProps) {
   )
 }
 
+/** The canvas node for a folded stage, a bar per step. Clicking it unfolds the stage. */
 export const FoldNode = memo(FoldNodeView)

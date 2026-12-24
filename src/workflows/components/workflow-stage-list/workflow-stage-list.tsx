@@ -16,6 +16,7 @@ import { plural } from '../../../lib/plural'
 const ROW =
   'grid w-full grid-cols-[2.5rem_minmax(0,9.5rem)_minmax(0,1fr)_4.75rem_1.25rem] items-start gap-x-3.5 border-0 bg-transparent py-3.5 pr-2 pl-1 text-left max-md:grid-cols-[2rem_minmax(0,1fr)_4.25rem_1.25rem] max-md:gap-y-2'
 
+/** What each stage does, a row per stage that opens to show its steps. */
 export function WorkflowStageList({
   stages,
   timeNote,

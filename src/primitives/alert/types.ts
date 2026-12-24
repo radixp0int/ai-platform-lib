@@ -20,9 +20,11 @@ export type AlertAction = {
 }
 
 export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
+  /** What kind of news it is: sets the colour and the default glyph. Defaults to `info`. */
   tone?: AlertTone
   /** `panel` (default): rounded card with an icon tile. `bar`: square status strip with a tone edge. */
   variant?: AlertVariant
+  /** The headline, always shown. */
   title: ReactNode
   /**
    * `stack` (default) puts the actions under the copy. `inline` keeps title,
@@ -40,10 +42,12 @@ export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   secondaryAction?: AlertAction
   /** Present to add a dismiss button. */
   onDismiss?: MouseEventHandler<HTMLButtonElement>
+  /** Accessible name of the dismiss button. */
   dismissLabel?: string
   /** Overrides the tone's default glyph; `false` removes it. */
   icon?: ReactNode | false
   /** Arbitrary content disclosed through a native, keyboard-accessible details element. */
   details?: ReactNode
+  /** The words that open `details`. */
   detailsLabel?: ReactNode
 }

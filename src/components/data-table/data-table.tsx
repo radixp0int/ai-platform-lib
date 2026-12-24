@@ -158,6 +158,7 @@ function useRowHeight(table: RefObject<HTMLTableElement | null>, on: boolean, ro
 }
 
 type ViewProps<T> = Omit<DataTableProps<T>, 'labels' | 'toolbar' | 'bulkActions' | 'className'> & {
+  /** Every word the table draws; the view has no defaults of its own. */
   labels: DataTableLabels
   /** Replaces the empty state when nothing matched the filters; `DataGrid` passes it. */
   noMatch?: ReactNode

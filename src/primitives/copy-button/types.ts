@@ -9,6 +9,7 @@ export type CopyButtonProps = Omit<IconButtonProps, 'children' | 'onClick'> & {
   copiedLabel?: string
   /** How long the confirmation holds, in ms. */
   holdMs?: number
+  /** Width and height of the glyph in pixels. Defaults to 15. */
   iconSize?: number
   /** Called with `text` after each copy. */
   onCopied?: (text: string) => void

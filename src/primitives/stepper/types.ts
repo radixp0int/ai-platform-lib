@@ -29,6 +29,7 @@ export type StepperProps = {
   onSelect?: (index: number) => void
   /** Which steps can be picked when `onSelect` is set. Defaults to all but the current one. */
   canSelect?: (index: number) => boolean
+  /** Accessible name of the list of steps. */
   label?: string
   /** The words under a step marked `error`, and what a screen reader hears after its name. */
   errorLabel?: string

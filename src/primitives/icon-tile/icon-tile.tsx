@@ -7,6 +7,7 @@ const tones = {
   warning: 'rounded-control bg-warning-surface text-warning',
   danger: 'rounded-control bg-danger/10 text-danger-fg',
 }
+/** A tinted tile holding a decorative icon. Hidden from screen readers. */
 export function IconTile({
   tone = 'soft',
   size = 32,

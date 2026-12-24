@@ -60,6 +60,7 @@ export type LineKeyProps = {
 export type LineChartProps = {
   /** Names the chart for a screen reader, with its headline numbers. */
   label: string
+  /** The lines, one value per point along the foot. */
   series: LineSeries[]
   /** One per value, along the foot. As many are written out as fit. */
   labels: readonly string[]

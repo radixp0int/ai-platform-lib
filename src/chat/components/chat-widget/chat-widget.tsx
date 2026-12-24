@@ -72,7 +72,9 @@ export type WidgetWording = Pick<
 
 /** Host-supplied content that makes the (otherwise brand-agnostic) widget concrete. */
 export type WidgetContent = {
+  /** Where answers come from. It must be the same function on every render. */
   responder: Responder
+  /** The assistant's name and disclaimer. */
   branding: Branding
   /** Saved transcript, including recorded votes, supplied when the widget is mounted. */
   initialMessages?: readonly Message[]
@@ -88,7 +90,9 @@ export type WidgetContent = {
    * settings change reaches the open widget. Defaults to suggestions and simple queuing.
    */
   useFeatures?: () => ComposerFeatures
+  /** Prompts offered on the empty greeting screen. */
   starters: string[]
+  /** Your own tabs for the side rail, each with its panel. Pass `[]` for none. */
   sidePanels: SidePanel[]
   /** Called when the reader presses a thumb under an answer, or takes it back:
    *  `{ serverId, vote, question, answer }`, for your backend. */
@@ -142,11 +146,15 @@ function useNoScope(): WidgetScope {
 }
 
 type ChatWidgetProps = WidgetContent & {
+  /** The theme when it mounts; change it later through `controller`. */
   initialTheme: ThemeMode
   /** `chat-theme-*` class from brand.css, applied to the widget's own root. */
   themeClass?: string
+  /** The corner the launcher sits in. */
   position: WidgetPosition
+  /** Stacking level of the launcher and panel on the host page. */
   zIndex: number
+  /** A ref the widget fills with `open`, `close`, `setTheme` and `loadHistory`. */
   controller: WidgetController
 }
 

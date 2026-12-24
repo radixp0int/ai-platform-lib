@@ -4,6 +4,7 @@ export const pageTitle =
   'text-page-heading leading-tight font-normal tracking-tight text-ink-strong'
 export const sectionTitle = 'text-section-heading font-normal text-ink-strong'
 export const pageColumn = `${centredColumn} flex flex-col px-10 pt-6 pb-10`
+/** A page's title and description. For the dark band at the top of a page, use `PageBand`. */
 export function PageHeader({
   title,
   description,

@@ -64,6 +64,7 @@ function headlineFor(trace: Trace, text: TurnTraceLabels) {
   return text.answered(total)
 }
 
+/** The one line under an answer that opens its trace. */
 export function TurnTraceHandle({ trace, open, onToggle, labels }: TurnTraceHandleProps) {
   const text = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'
@@ -90,6 +91,7 @@ export function TurnTraceHandle({ trace, open, onToggle, labels }: TurnTraceHand
   )
 }
 
+/** What a turn did: its steps, model, tokens and any faults. Opened by `TurnTraceHandle`. */
 export function TurnTracePanel({ trace, open, labels }: TurnTracePanelProps) {
   const words = { ...LABELS, ...labels }
   const compact = useUiSize() === 'compact'

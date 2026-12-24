@@ -24,6 +24,11 @@ an app can import any piece without the screen it was drawn for;
 `tests/exports.test.ts` fails when one is not. A sub-component nested inside a
 module is its parent's to publish or keep.
 
+Every exported component and each of its props has a `/** */` comment: it is
+what editors and coding agents show. `tests/doc-comments.test.ts` fails when one
+is missing. Icons are exempt, and so are `className`, `children`, `id`, `ref`,
+`key`, `style`, `aria-*` and `data-*`.
+
 Every component is one folder, and the folder is the unit you copy when a
 component moves somewhere else.
 

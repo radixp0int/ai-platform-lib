@@ -29,6 +29,7 @@ function segments(run: WorkflowRunRow, stageCount: number): StageStatus[] {
   )
 }
 
+/** A workflow's runs, newest first, each row a link to that run. */
 export function WorkflowRunsTable({
   runs,
   stageCount,

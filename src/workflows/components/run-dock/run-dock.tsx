@@ -65,6 +65,8 @@ const Chevron = ({ up }: { up: boolean }) => (
   />
 )
 
+/** The pill at the foot of a run's canvas: where the run is and what needs a look, each half
+ * opening a sheet. */
 export function RunDock({
   run,
   attention,

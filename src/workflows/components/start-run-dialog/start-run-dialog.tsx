@@ -11,6 +11,7 @@ import type { StartRunDialogProps } from './types'
 // start is in flight, refused or done is the caller's, because only the caller
 // hears back from the source.
 
+/** A dialog that collects a workflow's inputs and starts a run. */
 export function StartRunDialog({
   open,
   onOpenChange,

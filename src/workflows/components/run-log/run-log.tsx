@@ -35,6 +35,7 @@ const LEVEL_DOT: Record<LogEntry['level'], string> = {
   human: 'bg-ink-strong',
 }
 
+/** A drawer of what the backend says is happening, as it happens. */
 export function RunLog({ entries, trimmed, open, stepTitles, onSelectStep, onClose }: RunLogProps) {
   const { containerRef, contentRef, atBottom, scrollToBottom } = useStickToBottom({ threshold: 48 })
 

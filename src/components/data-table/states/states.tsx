@@ -45,7 +45,9 @@ export function SkeletonRows({
   columns,
   cellClasses = [],
 }: {
+  /** How many placeholder rows. */
   rows: number
+  /** How many cells in each. */
   columns: number
   /** One class string per column — the table's `hideBelow` classes, so a hidden column stays hidden here too. */
   cellClasses?: string[]
@@ -72,13 +74,17 @@ export function SkeletonRows({
 }
 
 type StateMessageProps = {
+  /** Glyph in the tile above the title. */
   icon?: ReactNode
   /** `danger` for a load that failed: the tile turns red and the message is an alert. */
   tone?: 'brand' | 'danger'
+  /** What happened, or what is missing. */
   title: ReactNode
+  /** More detail, or what to do next. */
   body?: ReactNode
   /** Anything between the body and the actions: the filters that are on, say. */
   children?: ReactNode
+  /** Buttons under the text. */
   actions?: ReactNode
   /** A CSS length, or `none`. */
   minHeight?: string
@@ -126,7 +132,13 @@ export function StateMessage({
 }
 
 /** `StateMessage` as a row that spans the table. */
-export function StateRow({ colSpan, ...message }: StateMessageProps & { colSpan: number }) {
+export function StateRow({
+  colSpan,
+  ...message
+}: StateMessageProps & {
+  /** Columns the row spans: the table's count. */
+  colSpan: number
+}) {
   return (
     <tr>
       <td colSpan={colSpan} className="p-0">
@@ -143,9 +155,13 @@ export function EmptyRow({
   body,
   minHeight,
 }: {
+  /** Columns the row spans: the table's count. */
   colSpan: number
+  /** What is missing. */
   title: string
+  /** What to do next. */
   body?: ReactNode
+  /** A CSS length the row keeps, so the table does not collapse. */
   minHeight?: string
 }) {
   return <StateRow colSpan={colSpan} title={title} body={body} minHeight={minHeight} />

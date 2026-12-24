@@ -164,8 +164,11 @@ export type FacetFiltersLabels = {
 }
 
 export type FacetFiltersProps = {
+  /** The facet groups and their values, as your backend gave them. */
   groups: FacetGroup[]
+  /** The selected values by group key, controlled. */
   selection: FacetSelection
+  /** Called with the whole next selection. */
   onSelectionChange: (next: FacetSelection) => void
 
   /** Items matching the whole selection. Rendered in the header. */
@@ -174,6 +177,7 @@ export type FacetFiltersProps = {
   refreshing?: boolean
   /** The facet call failed. Counts become em dashes and this shows with Retry. */
   error?: string | null
+  /** Given with `error`, adds a Retry button that calls this. */
   onRetry?: () => void
 
   /** Rendered above the groups, beside the total it governs. */
@@ -181,15 +185,20 @@ export type FacetFiltersProps = {
 
   /** Section one. Omit `facetTypes` to hide the whole add-a-facet block. */
   facetTypes?: string[]
+  /** Filters typed by hand, controlled. */
   customFacets?: CustomFacet[]
+  /** Adds a hand-typed filter. */
   onAddCustomFacet?: (facet: { type: string; value: string }) => void
+  /** Removes one by id. */
   onRemoveCustomFacet?: (id: string) => void
   /** Per-type placeholder and hint for the value field. */
   describeFacetType?: (type: string) => { placeholder?: string; hint?: string }
 
   /** Query chips produced when a select-all exceeds `selectAllCap`. */
   queries?: FacetQuery[]
+  /** Keeps a selection too large to list as a query. */
   onAddQuery?: (query: FacetQuery) => void
+  /** Removes such a query. */
   onRemoveQuery?: (query: FacetQuery) => void
 
   /**
@@ -216,6 +225,7 @@ export type FacetFiltersProps = {
    */
   loadMode?: 'button' | 'scroll'
 
+  /** Replaces the built-in clearing: Reset and Clear all call this instead. */
   onClearAll?: () => void
 
   /** Maximum enumerated bulk selection in any group; larger searches offer a query when supported. */
@@ -241,7 +251,9 @@ export type FacetFiltersProps = {
 
   /** Section header state. Uncontrolled when `open` is omitted. */
   open?: boolean
+  /** Whether the section starts open. Defaults to `true`. */
   defaultOpen?: boolean
+  /** Called when the section is opened or closed. */
   onOpenChange?: (open: boolean) => void
 
   /** The sidebar is a slim icon rail: render the entry point only. */
@@ -251,19 +263,27 @@ export type FacetFiltersProps = {
 
   /** Show the search across all groups. Per-group search uses group.searchable. */
   showSearch?: boolean
+  /** The chips of what is selected. Defaults to `true`. */
   showActiveFilters?: boolean
+  /** The total in the header, and the Reset link beside it. Defaults to `true`. */
   showTotal?: boolean
   /** Hide row counts without changing availability or selection semantics. */
   showCounts?: boolean
+  /** The Reset link. Defaults to `true`. */
   showReset?: boolean
+  /** The clear-all button under the chips. Defaults to `true`. */
   showClearAll?: boolean
   /** Hide the control without changing whether zero-count rows are shown. */
   showUnavailableToggle?: boolean
   /** Initial zero-count row visibility; selected rows always remain available. */
   defaultShowUnavailable?: boolean
+  /** Lines that explain a capped or complete selection. Defaults to `true`. */
   showSelectionHints?: boolean
+  /** Each group's select-all control. Defaults to `true`. */
   showSelectAll?: boolean
+  /** Each group's load-all button. Defaults to `true`. */
   showLoadAll?: boolean
+  /** The line saying how many are not loaded. Defaults to `true`. */
   showLoadHint?: boolean
   /** Optional host estimate instead of a guessed option payload size. */
   loadAllWarning?: (remaining: number) => string | null
@@ -279,6 +299,7 @@ export type FacetFiltersProps = {
     /** Fixed scrollable region in pixels. Defaults to 112, or 80 in compact density. */
     height?: number
   }
+  /** Wording. Any left out keeps the library's. */
   labels?: Partial<FacetFiltersLabels>
   className?: string
 }

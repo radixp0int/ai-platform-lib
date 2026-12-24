@@ -34,9 +34,13 @@ export type WidgetProfile = { name: string; loginId?: string }
 
 type WidgetPanelProps = QueueControls &
   WidgetWording & {
+    /** The transcript to draw. */
     messages: Message[]
+    /** Draws your own surfaces in answers that reference one. */
     renderAssistantSurface?: ChatMessageProps['renderAssistantSurface']
+    /** Whether the panel is in its wide layout. */
     expanded: boolean
+    /** The open reference frame's sources and the one shown, or `null`. */
     citation: { sources: Source[]; activeId: number; highlights?: Highlight[] } | null
     /** Suggested prompts shown on the empty greeting screen. */
     starters: string[]
@@ -44,22 +48,33 @@ type WidgetPanelProps = QueueControls &
     profile: WidgetProfile
     /** Filters in force now — a question recorded under different ones says so. */
     scopeChips?: AskedOverChip[]
+    /** Puts back the filters a question was asked over. */
     onRestoreScope?: (scope: AskedOverScope) => void
+    /** What a recorded scope's count is of. */
     scopeUnit?: ScopeUnit
     /** Host-injected side-rail tabs and their panels. */
     sidePanels: SidePanel[]
     /** Passed to the reference frame. */
     filterMinSources?: number | null
+    /** Shows another source in the reference frame. */
     onSelectCitation: (id: number) => void
+    /** Closes the reference frame. */
     onCloseCitation: () => void
+    /** Asks a failed turn again, by the answer's id. */
     onRetry: (id: number) => void
     /** Draws regenerate under each finished answer. */
     onRegenerate?: (id: number) => void
+    /** Called when a thumb is pressed or taken back. */
     onFeedback?: (feedback: MessageFeedback) => void
+    /** Records a changed vote on the local message. */
     onVoteChange?: ChatMessageProps['onVoteChange']
+    /** Starts a new chat. */
     onReset: () => void
+    /** Switches between the narrow and wide panel. */
     onToggleExpand: () => void
+    /** Hides the panel and keeps the conversation. */
     onMinimize: () => void
+    /** Hides the panel and ends the conversation. */
     onClose: () => void
   }
 

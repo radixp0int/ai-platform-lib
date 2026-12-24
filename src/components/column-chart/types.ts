@@ -50,6 +50,7 @@ type ColumnChartBase = {
 
 /** One bar a day, in the accent. */
 type SingleColumns = {
+  /** One figure a column, oldest or first on the left. */
   values: readonly number[]
   /** Names the bars in the key, which is drawn when there is a `line`. */
   name?: string
@@ -57,12 +58,15 @@ type SingleColumns = {
   part?: readonly number[]
   /** The tooltip for a column. */
   describe: (index: number) => ReactNode
+  /** Not with `values`: that is the single-series shape. */
   series?: undefined
+  /** Only for stacked columns. */
   legend?: undefined
 }
 
 /** Each column split into types, stacked in the order given, the first at the foot. */
 type StackedColumns = {
+  /** The types each column is split into. */
   series: readonly ColumnSeries[]
   /**
    * The tooltip for a column. By default it gives the column's label and total,
@@ -71,8 +75,11 @@ type StackedColumns = {
   describe?: (index: number) => ReactNode
   /** Draw a key for the types (and the line) above the plot. Default true. */
   legend?: boolean
+  /** Not with `series`. */
   values?: undefined
+  /** Not with `series`. */
   part?: undefined
+  /** Not with `series`. */
   name?: undefined
 }
 

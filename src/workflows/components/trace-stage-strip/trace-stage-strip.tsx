@@ -30,6 +30,7 @@ const MARK: Record<StepStatus, string> = {
   queued: 'border border-dashed border-ink-soft/70',
 }
 
+/** A row of tiles, one per stage, to pick whose steps are listed. */
 export function TraceStageStrip({
   stages,
   selectedId,

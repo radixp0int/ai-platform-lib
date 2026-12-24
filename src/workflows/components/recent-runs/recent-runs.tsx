@@ -20,6 +20,7 @@ const DOT: Record<RecentRun['state'], string> = {
   idle: 'bg-ink-soft/50',
 }
 
+/** Runs looked at lately, grouped by what each needs, to switch without going back to the list. */
 export function RecentRuns({ runs, activeId, onOpen, className = '' }: RecentRunsProps) {
   if (runs.length === 0) {
     return (

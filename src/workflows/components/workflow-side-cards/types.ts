@@ -1,6 +1,7 @@
 import type { WorkflowApprover } from '../workflow-spec'
 
 export type WorkflowApproversProps = {
+  /** Who can approve, and at which step. */
   approvers: WorkflowApprover[]
   className?: string
 }

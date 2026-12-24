@@ -7,6 +7,7 @@ export type RunInputsFormProps = {
   initialValues?: Record<string, string>
   /** The start is in flight: the submit button is held. */
   busy?: boolean
+  /** Words on the start button. Defaults to "Start run". */
   submitLabel?: string
   /** Called only once every required input has a value. */
   onSubmit: (values: Record<string, string>) => void

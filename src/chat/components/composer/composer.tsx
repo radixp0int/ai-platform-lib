@@ -51,6 +51,8 @@ const LABELS: ComposerLabels = {
   listeningPlaceholder: 'Listening… release to stop',
 }
 
+/** The message box, with send, stop, attachments, dictation and suggestions. For the queue above it
+ * too, use `QueuedComposer`. */
 export function Composer({
   docked,
   disabled = false,

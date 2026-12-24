@@ -124,6 +124,7 @@ function InputFor(props: InputProps) {
   }
 }
 
+/** The form that collects a run's inputs and starts it. */
 export function RunInputsForm({
   inputs,
   initialValues,

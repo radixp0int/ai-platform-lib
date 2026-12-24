@@ -6,6 +6,7 @@ import type { WorkflowVersionsProps } from './types'
 // start a draft. Changes never land in the version in use; they become the next
 // one when published, and the note says what that means for runs in progress.
 
+/** A workflow's published versions, and the way to draft the next. */
 export function WorkflowVersions({
   versions,
   nextVersion,
