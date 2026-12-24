@@ -1,34 +1,5 @@
 # Release notes
 
-## Unreleased
-
-### One name for each prop idea
-
-The same idea was spelled differently from one component to the next. Now a
-chosen value arrives at `onValueChange`, a switch at `onCheckedChange`,
-something with `open` asks through `onOpenChange`, a picked item arrives at
-`onSelect`, the current item is `activeId`, and sizes, tones and step states use
-the same words everywhere: `sm` and `lg`, `warning`, `danger`, `done`,
-`comfortable`. **Docs / Structure** lists the names to use in new code.
-
-The old names still work for one release. `UPGRADING.md` lists every one of
-them, and what to check now: `Footer` writes `data-density="comfortable"` where
-it wrote `"full"`, and the library's own failure messages write
-`data-tone="danger"` where they wrote `"error"`.
-
-### A catalog for coding agents
-
-The package ships `llms.txt`, a catalog of every export with its import path,
-what it says it is and its main props, generated from the doc comments with
-`npm run llms`. The hooks, helpers and constants that had no doc comment have one.
-No behaviour changed.
-
-### Internal exports are gone
-
-The 82 exports deprecated in v1.37.0, which only the library's own parts used,
-have left the package. The names are in [UPGRADING.md](UPGRADING.md), under
-**v1.36.0 to v1.37.0**.
-
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the
@@ -116,6 +87,44 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
+
+## v1.38.0 — One name for each prop · 2026-12-24
+
+[PR #143](https://github.com/radixp0int/ai-platform-lib/pull/143), [PR #144](https://github.com/radixp0int/ai-platform-lib/pull/144) and [PR #145](https://github.com/radixp0int/ai-platform-lib/pull/145).
+**An app that imports a retired export will no longer build;** the upgrade
+steps are under **v1.37.0 to v1.38.0** in [UPGRADING.md](UPGRADING.md).
+
+### One name for each prop idea
+
+The same idea was spelled differently from one component to the next. Now a
+chosen value arrives at `onValueChange`, a switch at `onCheckedChange`,
+something with `open` asks through `onOpenChange`, a picked item arrives at
+`onSelect`, the current item is `activeId`, and sizes, tones and step states use
+the same words everywhere: `sm` and `lg`, `warning`, `danger`, `done`,
+`comfortable`. **Docs / Structure** lists the names to use in new code.
+
+The old names still work for one release. `UPGRADING.md` lists every one of
+them, and what to check now: `Footer` writes `data-density="comfortable"` where
+it wrote `"full"`, and the library's own failure messages write
+`data-tone="danger"` where they wrote `"error"`.
+
+### A catalog for coding agents
+
+The package ships `llms.txt`, a catalog of every export with its import path,
+what it says it is and its main props, generated from the doc comments with
+`npm run llms`. The hooks, helpers and constants that had no doc comment have one.
+No behaviour changed.
+
+### Internal exports are gone
+
+The 82 exports deprecated in v1.37.0, which only the library's own parts used,
+have left the package. The names are in [UPGRADING.md](UPGRADING.md), under
+**v1.36.0 to v1.37.0**.
+
+### Docs caught up
+
+The Contracts page, the A2UI walkthrough and the hover text of `Conversation`
+and `QueuedComposer` now point to `conversationProps`.
 
 ## v1.37.0 — Easier to use from code · 2026-12-24
 
