@@ -1,24 +1,5 @@
 # Release notes
 
-## Unreleased
-
-`useChat` returns `conversationProps`, so a chat is
-`<Conversation {...chat.conversationProps} suggestions={suggestions} />`. The
-queue and chain props of `Conversation` and `QueuedComposer` are now optional:
-leave the queue out and there is none. Nothing looks different.
-
-Exported components and their props now all carry doc comments, so editors and
-coding agents can say what each one does. A test keeps it that way. Comments
-only: no code changed.
-
-Nearly every component takes `className`, so it can be spaced and placed
-without a wrapper. The class is added to the component's own, so one that sets
-the same property as a class already there may not win. The few that draw several siblings or nothing of their own do
-not. `Kbd` accepted one before and ignored it; it applies it now.
-
-82 exports that only the library's own parts used are deprecated and go after
-one release, so editors stop offering them to apps. See the upgrade guide.
-
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the
@@ -106,6 +87,25 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
+
+## v1.37.0 — Easier to use from code · 2026-12-24
+
+[PR #139](https://github.com/radixp0int/ai-platform-lib/pull/139), with [#140](https://github.com/radixp0int/ai-platform-lib/pull/140) and [#141](https://github.com/radixp0int/ai-platform-lib/pull/141) merged into it. Nothing looks different.
+
+- **One line for a chat.** `useChat` returns `conversationProps`, so a chat is
+  `<Conversation {...chat.conversationProps} suggestions={suggestions} />`. The
+  queue and chain props of `Conversation` and `QueuedComposer` are now optional:
+  leave the queue out and there is none.
+- **Doc comments.** Exported components and their props all carry one, so
+  editors and coding agents can say what each does.
+- **`className` nearly everywhere,** so a component can be spaced and placed
+  without a wrapper. The class is added to the component's own, so one that sets
+  the same property as a class already there may not win. The few that draw
+  several siblings or nothing of their own do not take it. `Kbd` accepted one
+  before and ignored it; it applies it now.
+- **A smaller public surface.** 82 exports that only the library's own parts
+  used are deprecated, so editors stop offering them to apps. They still work in
+  this release: see **v1.36.0 to v1.37.0** in [UPGRADING.md](UPGRADING.md).
 
 ## v1.36.0 — One set of CSS names · 2026-12-24
 

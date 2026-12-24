@@ -126,7 +126,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.34.1`       | before v1.35.0   | from **v1.34.1 to v1.35.0**         |
 | `package.json` says `1.35.0`       | before v1.35.1   | from **v1.35.0 to v1.35.1**         |
 | `package.json` says `1.35.1`       | before v1.36.0   | from **v1.35.1 to v1.36.0**         |
-| `package.json` says `1.36.0`       | v1.36.0 or later | **Since v1.36.0**                   |
+| `package.json` says `1.36.0`       | before v1.37.0   | from **v1.36.0 to v1.37.0**         |
+| `package.json` says `1.37.0`       | v1.37.0 or later | **Since v1.37.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1406,7 +1407,7 @@ Three things the old names do not cover:
 fixed to Nunito Sans, so a theme with its own face will see it in the printed
 transcript, `Kbd`, the diff viewer and the overview's count badge.
 
-## Since v1.36.0
+## v1.36.0 to v1.37.0
 
 Code that passes props to `Conversation` or `QueuedComposer` keeps working. Code
 that **reads** them needs a check:
@@ -1418,7 +1419,7 @@ that **reads** them needs a check:
   longer checks.
 
 Some exports that only the library's own parts used are deprecated. They work
-for one more release; the one after removes them. Stop importing these:
+in v1.37.0; the release after it removes them. Stop importing these:
 
 - From `ai-platform-lib`: `RADIO_CLASS`; the chart measuring parts `AXIS_GAP`,
   `CHART_SURFACE`, `DASH`, `DEFAULT_SIZE`, `GapMask`, `LabelProbe`,
@@ -1448,8 +1449,12 @@ Nearly every component now takes `className`. A copy that declared its own
 `className` on top of one of these props types can drop it. `Kbd` accepted one
 before and ignored it; it applies it now.
 
+## Since v1.37.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.36.0**. At a release, give that section the
+code does, add it under **Since v1.37.0**. At a release, give that section the
 version it led to and start a new one.
