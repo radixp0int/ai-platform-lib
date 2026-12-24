@@ -19,6 +19,7 @@ export type ComposerLabels = {
 }
 
 export type ComposerProps = {
+  className?: string
   /** `true` at the foot of a thread; `false` standing alone before the first message. */
   docked: boolean
   /** Holds sending; a draft can still be typed. */

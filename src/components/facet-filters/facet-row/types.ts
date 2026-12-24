@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import type { FacetRowModel } from '../facetRules'
 
 export type FacetRowProps = {
+  className?: string
   /** The value to draw, with its count and state. */
   row: FacetRowModel
   /** Counts are mid-flight: show a bar, keep the row clickable. */

@@ -4,6 +4,7 @@ import type { RecentRun } from '../recent-runs'
 import type { NeedsItem } from './run-sidebar'
 
 export type RunSidebarProps = {
+  className?: string
   /** The run's title and facts. */
   header: RunHeader
   /** The stages, in order. */

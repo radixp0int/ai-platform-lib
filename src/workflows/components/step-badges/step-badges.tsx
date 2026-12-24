@@ -22,9 +22,9 @@ const STATUS_LABEL: Record<StepStatus, string> = {
 }
 
 /** What kind of step this is, and where it has got to. */
-export function StepBadges({ step, status }: StepBadgesProps) {
+export function StepBadges({ className = '', step, status }: StepBadgesProps) {
   return (
-    <div className="flex items-center gap-2.5">
+    <div className={`flex items-center gap-2.5 ${className}`}>
       <span className="inline-flex h-5 items-center gap-1.5 rounded-control bg-chip px-2 text-label font-bold text-chip-fg">
         <KindIcon kind={step.kind} initials={step.initials} size={14} />
         {STEP_KIND_LABEL[step.kind]}

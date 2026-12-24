@@ -1,6 +1,7 @@
 import type { StageStatus } from '../types'
 
 export type LiveRunStripProps = {
+  className?: string
   /** What the run is about: "Harbor Street Supply Co.". */
   subject: string
   /** Where it stands, in words under the stage bar. */

@@ -23,6 +23,7 @@ export type PinnedPagesLabels = {
 }
 
 export type PinnedPagesProps = {
+  className?: string
   /** Wording. Any left out keeps the library's. */
   labels?: Partial<PinnedPagesLabels>
   /** Width in pixels of the panel that opens. Defaults to 348. */

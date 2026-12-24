@@ -5,6 +5,7 @@ import type { ControlAction, RunPhase } from '../../engine/index'
 export type RunTopBarStatus = { label: string; tone: 'needs' | 'failed' | 'running' | 'done' }
 
 export type RunTopBarProps = {
+  className?: string
   /** The run's name. */
   title: string
   /** Makes the title a link, to the workflow the run belongs to. */

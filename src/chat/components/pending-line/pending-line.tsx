@@ -29,7 +29,7 @@ function stepsFor(label: PendingLineProps['label']): PendingLineStep[] {
  * where the words stood and nothing moves. The line's own space is held from
  * the first moment for the same reason; only the words wait.
  */
-export function PendingLine({ label }: PendingLineProps) {
+export function PendingLine({ className = '', label }: PendingLineProps) {
   const compact = useUiSize() === 'compact'
   const steps = stepsFor(label)
   // The timings, not the list, decide when to schedule: a host passing a fresh
@@ -54,7 +54,7 @@ export function PendingLine({ label }: PendingLineProps) {
   const { text } = steps[Math.min(stage, steps.length - 1)]
 
   return (
-    <div className="mb-3">
+    <div className={`mb-3 ${className}`}>
       {/* A status region that exists from the start, with the words arriving
           in it: that is what reads out reliably, and a reply quick enough to
           beat the delay never says anything. */}

@@ -1,4 +1,5 @@
 export type AddFacetRowProps = {
+  className?: string
   /** The kinds of filter that can be added. */
   types: string[]
   /** Called with the chosen kind and the typed value. */

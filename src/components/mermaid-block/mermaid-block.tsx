@@ -19,6 +19,7 @@ export function MermaidBlock(props: MermaidBlockProps) {
     <Suspense
       fallback={
         <SourceFigure
+          className={props.className}
           status="pending"
           label={props.label ?? describeDiagram(props.code).label}
           source={props.code}

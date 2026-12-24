@@ -49,6 +49,7 @@ const SURFACE = [
  * its content and its reset. The dialog owns no setting.
  */
 export function SettingsDialog({
+  className = '',
   open,
   onOpenChange,
   sections,
@@ -112,6 +113,7 @@ export function SettingsDialog({
 
   return (
     <Modal
+      className={className}
       open={open}
       onOpenChange={onOpenChange}
       title={title}

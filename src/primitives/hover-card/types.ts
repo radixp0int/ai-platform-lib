@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 export type HoverCardProps = {
+  className?: string
   /** The element the card points at. Null until the trigger mounts. */
   anchor: HTMLElement | null
   /** Whether the card is showing. */

@@ -17,6 +17,7 @@ export type RunBandProgress = Pick<
 export type RunBandCounter = { label: string; tone: 'needs' | 'failed'; onClick: () => void }
 
 export type RunBandProps = {
+  className?: string
   /** The trail to the run, the last being its workflow. */
   crumbs: { label: string; href: string }[]
   /** The picked view, such as `canvas` or `details`. */

@@ -13,6 +13,7 @@ export type SideTab = {
 }
 
 export type SideTabRailProps = {
+  className?: string
   /** The tabs of the rail, in order. */
   tabs: SideTab[]
   /** The open tab, or `null` for none. */

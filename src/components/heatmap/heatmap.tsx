@@ -98,7 +98,11 @@ export function Heatmap(props: HeatmapProps) {
   const blank = !values.some((row) => row.some((v) => typeof v === 'number' && Number.isFinite(v)))
   if (!rows.length || !n || blank) {
     return (
-      <ChartEmpty label={label} height={Math.max(120, rows.length * (cellHeight + 2))}>
+      <ChartEmpty
+        className={props.className}
+        label={label}
+        height={Math.max(120, rows.length * (cellHeight + 2))}
+      >
         {props.empty}
       </ChartEmpty>
     )
@@ -125,7 +129,7 @@ export function Heatmap(props: HeatmapProps) {
   }
 
   return (
-    <div className="relative flex flex-col gap-3" data-chart="heatmap">
+    <div className={`relative flex flex-col gap-3 ${props.className ?? ''}`} data-chart="heatmap">
       {legend && (
         <div className="flex items-center gap-2 text-xs text-ink-soft" data-scale>
           <span className="tabular-nums">{format(domain[0])}</span>

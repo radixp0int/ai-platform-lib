@@ -6,6 +6,7 @@ export type HeatmapLabels = {
 }
 
 export type HeatmapProps = {
+  className?: string
   /** Names the chart for a screen reader, with what it counts. */
   label: string
   /** One per row, down the left side. */

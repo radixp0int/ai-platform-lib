@@ -5,6 +5,7 @@ import { LegendLine } from './legend-line'
 import { Panel } from '@xyflow/react'
 import { KindIcon } from '../kind-icon'
 import type { EdgeState, StepKind } from '../types'
+import type { CanvasLegendProps } from './types'
 
 const KINDS: [StepKind, string][] = [
   ['agent', 'Agent'],
@@ -21,9 +22,9 @@ const EDGES: [EdgeState, string][] = [
 ]
 
 /** The key in the canvas's corner: step kinds and states. Render it inside a React Flow. */
-export function CanvasLegend() {
+export function CanvasLegend({ className = '' }: CanvasLegendProps) {
   return (
-    <Panel position="bottom-left">
+    <Panel position="bottom-left" className={className}>
       <div className="ui-glass grid grid-cols-2 gap-x-7 gap-y-2.5 rounded-surface px-4 py-3.5">
         {KINDS.map(([kind, label], i) => (
           <div key={kind} className="contents">

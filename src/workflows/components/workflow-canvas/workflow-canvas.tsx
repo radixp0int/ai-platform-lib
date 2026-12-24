@@ -66,6 +66,7 @@ export function WorkflowCanvas({
   foldedStageIds = NO_FOLDS,
   onToggleFold,
   foldFocus,
+  className = '',
 }: WorkflowCanvasProps) {
   const { fitView, getZoom } = useReactFlow()
   const [nodes, setNodes, onNodesChange] = useNodesState<AppNode>([])
@@ -254,7 +255,7 @@ export function WorkflowCanvas({
             elevateNodesOnSelect={false}
             fitView
             fitViewOptions={FIT_VIEW}
-            className="!bg-transparent"
+            className={`!bg-transparent ${className}`}
           >
             <StageLanes
               stages={graph.stages}

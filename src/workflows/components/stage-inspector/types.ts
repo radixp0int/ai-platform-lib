@@ -2,6 +2,7 @@ import type { RunDetail } from '../../engine/index'
 import type { StageSeed, StatusMap, StepSeed } from '../index'
 
 export type StageInspectorProps = {
+  className?: string
   /** The stage shown. */
   stage: StageSeed
   /** Only this stage's steps, in graph order. */

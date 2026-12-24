@@ -1,6 +1,7 @@
 import type { RunInputSpec } from '../../engine/wireProtocol'
 
 export type RunInputsFormProps = {
+  className?: string
   /** One field per input, in this order. */
   inputs: RunInputSpec[]
   /** What the fields start with, by input name. Read once, on mount. */

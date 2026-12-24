@@ -1,4 +1,5 @@
 export type FollowupChipsProps = {
+  className?: string
   /** Suggested prompts, in the user's voice — a pick sends the label verbatim. */
   items: string[]
   /** Called with the picked prompt's text. */

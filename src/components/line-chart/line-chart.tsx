@@ -40,6 +40,7 @@ const W = 600
  * under the chart, with a window that picks the part to show.
  */
 export function LineChart({
+  className = '',
   label,
   labels,
   min,
@@ -171,14 +172,14 @@ export function LineChart({
   }
   if (!n || !series.length) {
     const blank = (
-      <ChartEmpty label={label} height={height}>
+      <ChartEmpty className={brush ? '' : className} label={label} height={height}>
         {empty}
       </ChartEmpty>
     )
     // A window with nothing in it keeps its strip, or there would be no way back.
     if (!brush) return blank
     return (
-      <div className={`flex flex-col gap-2 ${fill ? 'h-full' : ''}`}>
+      <div className={`flex flex-col gap-2 ${fill ? 'h-full' : ''} ${className}`}>
         {blank}
         {/* Room on the left for the handle, as the y labels give elsewhere. */}
         <RangeBrush {...brush} style={{ marginLeft: 24 }} />
@@ -193,7 +194,7 @@ export function LineChart({
       : Math.min(h, ...[...tops, upper?.values ?? []].map((v) => y(v[at])).filter(Number.isFinite))
 
   return (
-    <div className={`flex flex-col gap-2 ${fill ? 'h-full' : ''}`} data-chart="line">
+    <div className={`flex flex-col gap-2 ${fill ? 'h-full' : ''} ${className}`} data-chart="line">
       {upper && (
         <ChartKey
           compact={compact}

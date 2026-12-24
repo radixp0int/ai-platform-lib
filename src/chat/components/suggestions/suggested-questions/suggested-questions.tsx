@@ -13,6 +13,7 @@ import type { SuggestedQuestionsProps } from '../types'
  * it, where it reads as a label instead of competing with the question.
  */
 export function SuggestedQuestions({
+  className = '',
   suggestions,
   onPick,
   limit = 4,
@@ -25,7 +26,7 @@ export function SuggestedQuestions({
   const shown = suggestions.slice(0, limit)
   if (shown.length === 0) return null
   return (
-    <section aria-labelledby={headingId}>
+    <section className={className} aria-labelledby={headingId}>
       <h2
         id={headingId}
         className="mb-1.5 px-1 text-label font-bold tracking-wider text-ink-soft uppercase"

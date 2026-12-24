@@ -21,6 +21,7 @@ export type ThinkingBlockLabels = {
 }
 
 export type ThinkingBlockProps = {
+  className?: string
   /** The reasoning, as far as it has arrived. */
   text: string
   /** Still reasoning: the label shimmers. */

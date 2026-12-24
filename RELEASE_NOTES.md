@@ -11,6 +11,14 @@ Exported components and their props now all carry doc comments, so editors and
 coding agents can say what each one does. A test keeps it that way. Comments
 only: no code changed.
 
+Nearly every component takes `className`, so it can be spaced and placed
+without a wrapper. The class is added to the component's own, so one that sets
+the same property as a class already there may not win. The few that draw several siblings or nothing of their own do
+not. `Kbd` accepted one before and ignored it; it applies it now.
+
+82 exports that only the library's own parts used are deprecated and go after
+one release, so editors stop offering them to apps. See the upgrade guide.
+
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the

@@ -22,6 +22,7 @@ import type { QueueRowProps } from '../types'
  * which is the exact class of movement this whole dock exists to stop.
  */
 export function QueueRow({
+  className = '',
   item,
   index,
   total,
@@ -128,7 +129,7 @@ export function QueueRow({
     return (
       <li
         ref={rowRef}
-        className="rounded-control border border-accent/70 bg-panel-solid px-2.5 py-2 ring-3 ring-accent/15"
+        className={`rounded-control border border-accent/70 bg-panel-solid px-2.5 py-2 ring-3 ring-accent/15 ${className}`}
       >
         <label htmlFor={`queued-${item.id}`} className="sr-only">
           Edit queued message
@@ -222,7 +223,7 @@ export function QueueRow({
       }}
       className={`group/row relative flex items-center gap-1.5 rounded-control py-1 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-accent/25 ${
         dropping ? 'bg-chip' : 'hover:bg-tint/5 focus-visible:bg-tint/5'
-      }`}
+      } ${className}`}
     >
       {/* The ember edge is the promise that this one runs next. */}
       <span

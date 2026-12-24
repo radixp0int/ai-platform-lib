@@ -12,6 +12,7 @@ import type { FacetRowProps } from './types'
  * throws away the answer they came for: that this option is exhausted.
  */
 export function FacetRow({
+  className = '',
   row,
   refreshing,
   showCount = true,
@@ -36,7 +37,7 @@ export function FacetRow({
       data-facet-index={index}
       aria-posinset={posInSet}
       aria-setsize={setSize}
-      className="list-none"
+      className={`list-none ${className}`}
     >
       <label
         className={`flex h-full items-center gap-2.5 rounded-control px-2 ${height ? '' : 'py-1.5'} ${

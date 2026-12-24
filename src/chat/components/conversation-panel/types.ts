@@ -18,6 +18,7 @@ export type ConversationPanelLabels = {
 }
 
 export type ConversationPanelProps = {
+  className?: string
   /** In order. A section keeps its heading when it is empty. */
   sections: ConversationPanelSection[]
   /** What a search looks through. Default: every section's items. */

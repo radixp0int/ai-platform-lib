@@ -187,7 +187,7 @@ export function Histogram(props: HistogramProps) {
 
   if (!total || !(binWidth > 0)) {
     return (
-      <ChartEmpty label={label} height={height}>
+      <ChartEmpty className={props.className} label={label} height={height}>
         {props.empty}
       </ChartEmpty>
     )
@@ -196,7 +196,7 @@ export function Histogram(props: HistogramProps) {
   return (
     <div
       ref={bounds}
-      className={`flex flex-col gap-1.5 pt-2 ${fill ? 'h-full' : ''}`}
+      className={`flex flex-col gap-1.5 pt-2 ${fill ? 'h-full' : ''} ${props.className ?? ''}`}
       data-chart="histogram"
     >
       {!beside && shown.length > 0 && (

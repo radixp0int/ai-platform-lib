@@ -3,6 +3,7 @@ import type { Decision, RunDetail } from '../../engine/wireProtocol'
 import type { StepSeed, StepStatus } from '../index'
 
 export type StepInspectorProps = {
+  className?: string
   /** The step shown, or `null` for none. */
   step: StepSeed<RunDetail> | null
   /** Its state now. */

@@ -1,6 +1,7 @@
 import type { LogEntry } from '../../engine/index'
 
 export type RunLogProps = {
+  className?: string
   /** The log lines, oldest first. */
   entries: LogEntry[]
   /** How many older lines the cap dropped. */

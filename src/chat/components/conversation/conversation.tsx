@@ -34,6 +34,7 @@ const EMPTY_SUGGESTIONS = 4
  * greeting before the messages arrive.
  */
 export function Conversation({
+  className = '',
   disclaimer,
   greeting,
   composerTools,
@@ -128,7 +129,7 @@ export function Conversation({
   )
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className={`flex min-h-0 flex-1 ${className}`}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="relative min-h-0 flex-1">
           <div

@@ -23,6 +23,7 @@ import { StepInputsOutputs } from '../step-inputs-outputs'
 
 /** A side panel for the selected step, with the decision if it waits on a person. */
 export function StepInspector({
+  className = '',
   step,
   status,
   io,
@@ -35,7 +36,7 @@ export function StepInspector({
 }: StepInspectorProps) {
   if (!step) {
     return (
-      <Panel title="Step details" onClose={onClose}>
+      <Panel className={className} title="Step details" onClose={onClose}>
         <EmptyState className="flex flex-1 flex-col items-center justify-center gap-2 px-8 text-center">
           <Orb className="ui-orb block size-8 rounded-full opacity-40" aria-hidden />
           <p className="text-ui-sm leading-5 text-ink-soft">
@@ -51,6 +52,7 @@ export function StepInspector({
 
   return (
     <Panel
+      className={className}
       title="Step details"
       onClose={onClose}
       /* Expanding is navigation, not a decision, so it belongs up here with the

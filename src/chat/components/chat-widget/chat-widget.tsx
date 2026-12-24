@@ -145,7 +145,7 @@ function useNoScope(): WidgetScope {
   return NO_SCOPE
 }
 
-type ChatWidgetProps = WidgetContent & {
+type ChatWidgetProps = (WidgetContent & {
   /** The theme when it mounts; change it later through `controller`. */
   initialTheme: ThemeMode
   /** `chat-theme-*` class from brand.css, applied to the widget's own root. */
@@ -156,7 +156,7 @@ type ChatWidgetProps = WidgetContent & {
   zIndex: number
   /** A ref the widget fills with `open`, `close`, `setTheme` and `loadHistory`. */
   controller: WidgetController
-}
+}) & { className?: string }
 
 /**
  * The floating launcher orb plus the pop-in chat panel. Chat state lives
@@ -191,6 +191,7 @@ export function ChatWidget({
   useScope = useNoScope,
   initialTheme,
   themeClass,
+  className: hostClass = '',
   position,
   zIndex,
   controller,
@@ -301,7 +302,7 @@ export function ChatWidget({
           // every coordinate an overlay computes, and whose `overflow-hidden`
           // would then clip the result to the rounded panel.
           data-chat-overlay-root
-          className={`${dark ? 'dark' : ''} ${themeClass ?? ''} font-(family-name:--font-brand) text-ink antialiased`}
+          className={`${dark ? 'dark' : ''} ${themeClass ?? ''} font-(family-name:--font-brand) text-ink antialiased ${hostClass}`}
           style={
             {
               colorScheme: dark ? 'dark' : 'light',

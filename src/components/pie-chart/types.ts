@@ -18,6 +18,7 @@ export type PieChartLabels = {
 }
 
 export type PieChartProps = {
+  className?: string
   /** Names the chart for a screen reader, with what it splits. */
   label: string
   /**

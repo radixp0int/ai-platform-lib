@@ -12,6 +12,7 @@ import type { PalettePickerProps } from '../types'
  * `hint` sits under the cards as a one-line note.
  */
 export function PalettePicker({
+  className = '',
   options,
   value,
   onChange,
@@ -25,7 +26,7 @@ export function PalettePicker({
   const columns = options.length === 4 ? 'grid-cols-2 @md:grid-cols-4' : 'grid-cols-3'
 
   return (
-    <section className="@container">
+    <section className={`@container ${className}`}>
       <SectionHeading title={title} description={description} />
       <TileRadioGroup
         label={title}

@@ -12,6 +12,7 @@ import { SectionLabel } from '../../../primitives/section-label'
  * And Enter commits without moving focus, because these arrive in bursts.
  */
 export function AddFacetRow({
+  className = '',
   types,
   onAdd,
   describeType,
@@ -41,7 +42,7 @@ export function AddFacetRow({
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={false}
-        className="flex w-full items-center gap-2 rounded-surface border border-dashed border-line bg-panel px-2.5 py-1.5 text-left transition hover:bg-tint/8"
+        className={`flex w-full items-center gap-2 rounded-surface border border-dashed border-line bg-panel px-2.5 py-1.5 text-left transition hover:bg-tint/8 ${className}`}
       >
         <PlusIcon width={13} height={13} className="shrink-0 text-accent" />
         <span className="flex-1 text-xs font-semibold text-ink">{title}</span>
@@ -50,7 +51,7 @@ export function AddFacetRow({
   }
 
   return (
-    <div className="rounded-surface border border-line bg-panel p-2.5">
+    <div className={`rounded-surface border border-line bg-panel p-2.5 ${className}`}>
       <SectionLabel as="p" size="xs" className="mb-2">
         {title}
       </SectionLabel>

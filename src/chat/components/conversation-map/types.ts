@@ -39,6 +39,7 @@ export type MapGeometry = {
 
 /** What both drawings of the map are given. */
 export type MapViewProps = {
+  className?: string
   /** The questions in the thread, in order. */
   turns: import('../../engine/conversation-map').MapTurn[]
   /** Where each sits in the scroller, from `useConversationMap`. */

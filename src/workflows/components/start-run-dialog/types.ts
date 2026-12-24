@@ -10,6 +10,7 @@ export type StartableWorkflow = {
 }
 
 export type StartRunDialogProps = {
+  className?: string
   /** Whether the dialog is showing, controlled. */
   open: boolean
   /** Called with `false` when the reader closes it. */

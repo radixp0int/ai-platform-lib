@@ -24,6 +24,7 @@ const EDGE = 8
  * wrong top-level surface.
  */
 export function Tooltip({
+  className = '',
   content,
   children,
   placement = 'top',
@@ -136,7 +137,7 @@ export function Tooltip({
   return (
     <span
       ref={setAnchor}
-      className="inline-flex shrink-0"
+      className={`inline-flex shrink-0 ${className}`}
       onPointerEnter={(event) => {
         if (event.pointerType === 'touch') return
         openAfter(delay)

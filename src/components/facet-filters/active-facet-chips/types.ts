@@ -7,6 +7,7 @@ import type {
 } from '../types'
 
 export type ActiveFacetChipsProps = {
+  className?: string
   /** The facet groups, for the names behind the selected values. */
   groups: FacetGroup[]
   /** The selected values by group key. */

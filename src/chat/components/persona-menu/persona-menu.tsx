@@ -4,7 +4,13 @@ import type { PersonaMenuProps } from './types'
 
 /** Persona picker: a trigger (labelled pill, or icon-only when compact) and a
  *  pop-up listbox. Closes on outside click. */
-export function PersonaMenu({ personas, persona, onChange, compact }: PersonaMenuProps) {
+export function PersonaMenu({
+  className = '',
+  personas,
+  persona,
+  onChange,
+  compact,
+}: PersonaMenuProps) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const activePersona = personas.find((p) => p.id === persona) ?? personas[0]
@@ -24,7 +30,7 @@ export function PersonaMenu({ personas, persona, onChange, compact }: PersonaMen
   }, [open])
 
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={menuRef} className={`relative ${className}`}>
       {compact ? (
         <button
           type="button"

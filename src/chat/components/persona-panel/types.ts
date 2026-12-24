@@ -1,6 +1,7 @@
 import type { Persona, PromptTemplate } from '../../engine/types'
 
 export type PersonaPanelProps = {
+  className?: string
   /** The same personas the composer's persona menu offers. */
   personas: Persona[]
   /** Selected persona id. */

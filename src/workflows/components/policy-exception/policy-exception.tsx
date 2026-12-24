@@ -16,9 +16,9 @@ import { SectionLabel } from '../../../primitives/section-label'
  * easiest item on the page to skim past. Warm rather than --danger: an
  * exception is a caveat to weigh, not a failure.
  */
-export function PolicyException({ exc }: PolicyExceptionProps) {
+export function PolicyException({ className = '', exc }: PolicyExceptionProps) {
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className={`flex flex-col gap-2.5 ${className}`}>
       <SectionLabel tone="caution">{exc.label ?? 'Policy exception'}</SectionLabel>
       <div className="flex gap-3 rounded-surface bg-warning-surface p-3.5 ring-1 ring-warning-line">
         <FlagIcon width={17} height={17} className="mt-px shrink-0 text-warning" />

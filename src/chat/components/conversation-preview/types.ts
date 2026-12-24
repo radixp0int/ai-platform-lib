@@ -24,6 +24,7 @@ export type ConversationPreviewLabels = {
 }
 
 export type ConversationPreviewProps = {
+  className?: string
   /** The chat's title. */
   title: string
   /** What the chat was about, as a pill before the facts. */

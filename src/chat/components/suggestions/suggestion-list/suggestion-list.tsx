@@ -23,6 +23,7 @@ function highlight(text: string, query: string) {
  * blur it first — which hides this list before the click could land.
  */
 export function SuggestionList({
+  className = '',
   id,
   label,
   items,
@@ -34,7 +35,7 @@ export function SuggestionList({
 }: SuggestionListProps) {
   return (
     <div
-      className={`absolute inset-x-0 z-20 rounded-control ${placement === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu)`}
+      className={`absolute inset-x-0 z-20 rounded-control ${placement === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu) ${className}`}
     >
       <p
         id={`${id}-label`}

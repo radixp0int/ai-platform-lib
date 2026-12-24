@@ -29,6 +29,7 @@ const COUNTER = {
  * counters for what needs a look.
  */
 export function RunBand({
+  className = '',
   crumbs,
   view,
   views,
@@ -42,7 +43,7 @@ export function RunBand({
 }: RunBandProps) {
   return (
     <header
-      className={`relative shrink-0 px-7 pt-3 pb-3.5 text-white max-md:px-4 dark:border-b dark:border-line ${glassBand}`}
+      className={`relative shrink-0 px-7 pt-3 pb-3.5 text-white max-md:px-4 dark:border-b dark:border-line ${glassBand} ${className}`}
     >
       <GlassDots reveal="waves" />
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 max-md:grid-cols-[1fr_auto]">

@@ -70,6 +70,7 @@ const LOOK = {
 
 /** The bar above a run's canvas: its name, status and controls. */
 export function RunTopBar({
+  className = '',
   title,
   titleHref,
   parentHref,
@@ -144,7 +145,7 @@ export function RunTopBar({
     <div
       className={`shrink-0 overflow-hidden ${look.root} ${
         runPanelOpen ? (band ? 'pl-3.5' : 'pl-6') : 'pl-3'
-      }`}
+      } ${className}`}
     >
       {band && <GlassDots scale="small" reveal="corner" />}
       {/* With the run panel collapsed this is the app's top-left corner, which is

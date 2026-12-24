@@ -6,6 +6,7 @@ export type CancelRunDialogLabels = {
 }
 
 export type CancelRunDialogProps = {
+  className?: string
   /** The run being asked about; the dialog is shut without one. */
   runId: string | null
   /** The dialog was dismissed, or the run canceled. */

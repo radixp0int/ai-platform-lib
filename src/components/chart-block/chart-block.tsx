@@ -53,6 +53,7 @@ const axis = (ticks: readonly number[], unit?: string) => {
  * chart for its numbers.
  */
 export function ChartBlock({
+  className = '',
   code,
   streaming,
   label: customLabel,
@@ -107,7 +108,7 @@ export function ChartBlock({
     },
   }
 
-  if (!parsed) return <SourceFigure {...figure} status="pending" />
+  if (!parsed) return <SourceFigure className={className} {...figure} status="pending" />
 
   if (!parsed.ok) {
     const note =
@@ -116,13 +117,14 @@ export function ChartBlock({
         : parsed.reason === 'crowded'
           ? labels.crowded
           : labels.error
-    return <SourceFigure {...figure} status="failed" note={note} />
+    return <SourceFigure className={className} {...figure} status="failed" note={note} />
   }
 
   const { spec } = parsed
   const name = spec.title ?? label
   return (
     <SourceFigure
+      className={className}
       {...figure}
       status="drawn"
       download={download === false ? undefined : typeof download === 'string' ? download : name}

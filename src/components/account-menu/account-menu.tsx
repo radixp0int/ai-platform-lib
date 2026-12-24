@@ -7,6 +7,7 @@ import type { AccountMenuProps } from './types'
 
 /** One account entry point for a top bar or a sidebar footer. */
 export function AccountMenu({
+  className = '',
   user,
   items,
   footer,
@@ -31,11 +32,11 @@ export function AccountMenu({
         aria-label={triggerLabel}
         title={user.name}
         onClick={() => setOpen((value) => !value)}
-        className={
+        className={`${
           avatar
             ? 'grid size-11 shrink-0 place-items-center rounded-control transition hover:bg-white/10'
             : `flex w-full items-center gap-3 rounded-control p-1 text-left transition hover:bg-panel ${collapsed ? 'lg:justify-center' : ''}`
-        }
+        } ${className}`}
       >
         {avatar ? (
           <span

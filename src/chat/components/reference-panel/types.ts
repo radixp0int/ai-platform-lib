@@ -14,6 +14,7 @@ export type ReferenceOriginalProps = {
 }
 
 export type ReferencePanelProps = {
+  className?: string
   /** The answer's sources. */
   sources: Source[]
   /** The one shown. */

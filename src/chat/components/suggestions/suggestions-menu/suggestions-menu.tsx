@@ -14,6 +14,7 @@ import type { SuggestionsMenuProps } from '../types'
  * it ambient.
  */
 export function SuggestionsMenu({
+  className = '',
   suggestions,
   onPick,
   onQueue,
@@ -60,7 +61,7 @@ export function SuggestionsMenu({
   return (
     <div
       ref={menuRef}
-      className="relative"
+      className={`relative ${className}`}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           e.stopPropagation()

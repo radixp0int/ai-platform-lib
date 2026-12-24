@@ -12,6 +12,7 @@ export type PendingLineStep = {
 }
 
 export type PendingLineProps = {
+  className?: string
   /**
    * What the line says while a turn has started and nothing has come back.
    *

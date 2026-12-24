@@ -32,6 +32,7 @@ export type SourceStripLabel = {
 }
 
 export type SourceStripProps = {
+  className?: string
   /** The sources an answer used. */
   sources: Source[]
   /** Called with the id of the pressed source. */

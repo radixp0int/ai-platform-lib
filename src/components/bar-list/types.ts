@@ -8,6 +8,7 @@ export type BarRow = {
 }
 
 export type BarListProps = {
+  className?: string
   /** Names the list. */
   label: string
   /** The bars, in order. */

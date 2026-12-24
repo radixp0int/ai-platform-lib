@@ -10,10 +10,17 @@ const LABELS: CancelRunDialogLabels = {
 }
 
 /** Asks before a run is canceled, from a list of runs or from the run's own page. */
-export function CancelRunDialog({ runId, onClose, onCancel, labels }: CancelRunDialogProps) {
+export function CancelRunDialog({
+  className = '',
+  runId,
+  onClose,
+  onCancel,
+  labels,
+}: CancelRunDialogProps) {
   const text = { ...LABELS, ...labels }
   return (
     <Modal
+      className={className}
       open={runId !== null}
       onOpenChange={(open) => !open && onClose()}
       title={text.title(runId ?? '')}

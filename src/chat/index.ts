@@ -53,3 +53,20 @@ export * from './components/thinking-block'
 export * from './components/thread-header'
 export * from './components/tool-call-chip'
 export * from './components/turn-trace'
+
+// Retiring. The library's own parts share these, and an app has no use for them.
+// They work for one more release, then leave the package.
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  GHOST_TIMING,
+} from './components/composer'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  MAP_MIN_SCREENS,
+} from './components/conversation-map'
+export {
+  /** @deprecated Internal to the library. Goes after one release. */
+  answerKind,
+  /** @deprecated Internal to the library. Goes after one release. */
+  shapesOf,
+} from './engine/conversation-map'

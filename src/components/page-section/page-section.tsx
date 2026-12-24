@@ -7,6 +7,7 @@ import type { PageSectionProps } from './types'
  * then the content. It is a region named by its title.
  */
 export function PageSection({
+  className = '',
   id,
   title,
   description,
@@ -20,7 +21,7 @@ export function PageSection({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`scroll-mt-4 ${banded ? 'border-y border-line bg-tint/3' : ''}`}
+      className={`scroll-mt-4 ${banded ? 'border-y border-line bg-tint/3' : ''} ${className}`}
     >
       <div className={`${columnClassName} flex flex-col gap-4 pt-10 pb-11`}>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5">

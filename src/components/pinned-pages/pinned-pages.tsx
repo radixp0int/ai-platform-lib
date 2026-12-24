@@ -18,6 +18,7 @@ import type { PinnedPagesProps } from './types'
  * same pages as links, so nothing pinned is out of reach on a small screen.
  */
 export function PinnedPages({
+  className = '',
   pages,
   activeId,
   current,
@@ -51,7 +52,10 @@ export function PinnedPages({
 
   return (
     <>
-      <nav aria-label={labels.title} className="flex min-w-0 gap-0.5 self-stretch max-lg:hidden">
+      <nav
+        aria-label={labels.title}
+        className={`flex min-w-0 gap-0.5 self-stretch max-lg:hidden ${className}`}
+      >
         {shown.map((page) => {
           const active = page.id === activeId
           return (

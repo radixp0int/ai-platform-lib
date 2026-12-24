@@ -54,6 +54,7 @@ const LABELS: ComposerLabels = {
 /** The message box, with send, stop, attachments, dictation and suggestions. For the queue above it
  * too, use `QueuedComposer`. */
 export function Composer({
+  className = '',
   docked,
   disabled = false,
   streaming = false,
@@ -250,7 +251,7 @@ export function Composer({
       // Relative + z-10 so the suggestion panels open over what follows it.
       className={`ui-glass @container/composer relative z-10 w-full shadow-lg shadow-(color:--shadow-soft) transition-shadow duration-300 focus-within:shadow-xl focus-within:shadow-(color:--shadow-raised) ${
         compact ? 'rounded-control' : 'rounded-surface'
-      } ${docked ? '' : 'shadow-xl'}`}
+      } ${docked ? '' : 'shadow-xl'} ${className}`}
     >
       {attachments.length > 0 && (
         <div className={`flex flex-wrap gap-2 ${compact ? 'px-3 pt-2.5' : 'px-4 pt-3'}`}>

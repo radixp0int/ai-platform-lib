@@ -51,7 +51,7 @@ const SIZING = {
 const VISIBLE_LIMIT = { default: 3, compact: 2 }
 
 /** Suggested next questions under an answer. */
-export function FollowupChips({ items, onPick, disabled }: FollowupChipsProps) {
+export function FollowupChips({ items, onPick, disabled, className = '' }: FollowupChipsProps) {
   const size = useUiSize()
   const s = SIZING[size]
   const [showAll, setShowAll] = useState(false)
@@ -66,7 +66,7 @@ export function FollowupChips({ items, onPick, disabled }: FollowupChipsProps) {
       <ul
         aria-label="Suggested follow-ups"
         className={`relative flex flex-col items-start ${s.list}
-          before:absolute before:left-0 before:w-px before:bg-ink-soft/25 before:content-['']`}
+          before:absolute before:left-0 before:w-px before:bg-ink-soft/25 before:content-[''] ${className}`}
       >
         {visible.map((text, i) => (
           <li

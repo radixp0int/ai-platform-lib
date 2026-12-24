@@ -23,6 +23,7 @@ import { SectionLabel } from '../../../primitives/section-label'
  * category, and two identical chips is a bug report waiting to happen.
  */
 export function ActiveFacetChips({
+  className = '',
   groups,
   selection,
   queries,
@@ -79,7 +80,7 @@ export function ActiveFacetChips({
   const regionHeight = height ?? (maxChips <= 4 ? 80 : 112)
   if (count === 0)
     return (
-      <div style={{ height: regionHeight }} className="shrink-0">
+      <div style={{ height: regionHeight }} className={`shrink-0 ${className}`}>
         <p className="py-1 text-xs text-ink-soft">{emptyHint}</p>
       </div>
     )
@@ -191,7 +192,7 @@ export function ActiveFacetChips({
   const overflow = chipCount > budget
 
   return (
-    <div style={{ height: regionHeight }} className="flex min-h-0 shrink-0 flex-col">
+    <div style={{ height: regionHeight }} className={`flex min-h-0 shrink-0 flex-col ${className}`}>
       <div className="mb-1.5 shrink-0 flex items-baseline gap-2">
         <SectionLabel as="p" size="xs" className="flex-1">
           {title} · {labels.activeCount(count)}

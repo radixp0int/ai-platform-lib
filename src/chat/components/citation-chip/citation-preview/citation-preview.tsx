@@ -10,9 +10,11 @@ import type { CitationPreview } from '../../../engine/highlights'
 
 /** What a citation's hover card shows: the source's title and its cited passages. */
 export function CitationPreviewCard({
+  className = '',
   preview,
   onOpenReference,
 }: {
+  className?: string
   /** The source to summarise. */
   preview: CitationPreview
   /** The chip's own click handler, mirrored here so "Open reference" in the
@@ -23,7 +25,9 @@ export function CitationPreviewCard({
   const body = compact ? 'text-xs' : 'text-ui-sm'
 
   return (
-    <div className="overflow-hidden rounded-control border border-line bg-panel-solid shadow-xl shadow-(color:--shadow-menu)">
+    <div
+      className={`overflow-hidden rounded-control border border-line bg-panel-solid shadow-xl shadow-(color:--shadow-menu) ${className}`}
+    >
       {/* The same numbered square SourceStrip uses, so a marker, a source pill
           and this card read as one object at three sizes. */}
       <div

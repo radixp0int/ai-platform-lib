@@ -20,6 +20,7 @@ export type SectionCopy = {
 }
 
 export type FeatureTogglesProps<Id extends string = string> = {
+  className?: string
   /** Which features exist, grouped, with their names and descriptions. */
   catalogue: FeatureCatalogue<Id>
   /** Whether each feature is on. */
@@ -38,16 +39,16 @@ export type FeatureTogglesProps<Id extends string = string> = {
   spine?: boolean
 }
 
-export type PalettePickerProps = SectionCopy & {
+export type PalettePickerProps = (SectionCopy & {
   /** The palettes to offer. */
   options: PaletteOption[]
   /** Id of the palette in use. */
   value: string
   /** Called with the picked palette's id. */
   onChange: (id: string) => void
-}
+}) & { className?: string }
 
-export type HighlightPickerProps = SectionCopy & {
+export type HighlightPickerProps = (SectionCopy & {
   /** The highlight colours to offer. */
   options: HighlightOption[]
   /** Id of the colour in use. */
@@ -59,16 +60,16 @@ export type HighlightPickerProps = SectionCopy & {
    * chosen colour. Defaults to a sample sentence; `null` leaves it out.
    */
   preview?: ReactNode
-}
+}) & { className?: string }
 
-export type ThemeModePickerProps = SectionCopy & {
+export type ThemeModePickerProps = (SectionCopy & {
   /** The mode in use. */
   value: ThemeMode
   /** Called with the picked mode. */
   onChange: (mode: ThemeMode) => void
-}
+}) & { className?: string }
 
-export type ContentWidthPickerProps = SectionCopy & {
+export type ContentWidthPickerProps = (SectionCopy & {
   /** The width in use. */
   value: ContentWidth
   /** Called with the picked width. */
@@ -76,9 +77,9 @@ export type ContentWidthPickerProps = SectionCopy & {
   /** Said under the tiles below 1024px, where there is little margin to give
    *  back. `null` leaves it out. */
   narrowNote?: ReactNode
-}
+}) & { className?: string }
 
-export type ConversationMapStylePickerProps = SectionCopy & {
+export type ConversationMapStylePickerProps = (SectionCopy & {
   /** The map style in use. */
   value: ConversationMapStyle
   /** Called with the picked style. */
@@ -86,13 +87,13 @@ export type ConversationMapStylePickerProps = SectionCopy & {
   /** The name and the line under it for either style. A field left out keeps
    *  the English. */
   labels?: ConversationMapStyleLabels
-}
+}) & { className?: string }
 
 export type ConversationMapStyleLabels = Partial<
   Record<ConversationMapStyle, { label?: string; hint?: string }>
 >
 
-export type QueueStylePickerProps = SectionCopy & {
+export type QueueStylePickerProps = (SectionCopy & {
   /** The queue style in use. */
   value: QueueStyle
   /** Called with the picked style. */
@@ -100,7 +101,7 @@ export type QueueStylePickerProps = SectionCopy & {
   /** The name and the line under it for either style. A field left out keeps
    *  the English. */
   labels?: QueueStyleLabels
-}
+}) & { className?: string }
 
 export type QueueStyleLabels = Partial<Record<QueueStyle, { label?: string; hint?: string }>>
 
@@ -119,6 +120,7 @@ export type ContentWidthToggleProps = Omit<
 }
 
 export type ProfileCardProps = {
+  className?: string
   /** The person's name. */
   name: string
   /** Their email address, under the name. */
@@ -195,6 +197,7 @@ export type SettingsDialogSection = {
 }
 
 export type SettingsDialogProps = {
+  className?: string
   /** Whether the dialog is showing, controlled. */
   open: boolean
   /** Called with `false` when the reader closes it. */

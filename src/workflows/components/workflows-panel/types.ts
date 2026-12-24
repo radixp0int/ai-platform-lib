@@ -22,9 +22,9 @@ export type WorkflowsFlyoutProps = {
   onNavigate?: NavigateHandler
 }
 
-export type WorkflowsPanelProps = WorkflowsFlyoutProps & {
+export type WorkflowsPanelProps = (WorkflowsFlyoutProps & {
   /** The workflow being viewed, marked in the list. */
   currentId?: string
   /** Marks "All workflows": the list itself is the page. */
   allCurrent?: boolean
-}
+}) & { className?: string }
