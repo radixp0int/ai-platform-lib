@@ -13,7 +13,9 @@ import type {
   StepSeed,
 } from './types'
 
+/** The width of a step node on the canvas, in pixels. */
 export const NODE_W = 196
+/** The width of a gate node on the canvas, in pixels. */
 export const GATE_W = 170
 /** A step that carries `content`: facts and branches need the room to be read. */
 export const RICH_W = 248
@@ -62,6 +64,7 @@ export const foldHeight = (n: number) =>
 /** Where a folded stage sits. Its height follows from how many steps it holds. */
 export type FoldRect = { x: number; y: number }
 
+/** The node id of a folded stage. */
 export const foldNodeId = (stageId: string) => `fold-${stageId}`
 
 /**
@@ -109,6 +112,7 @@ export function edgeStyle(state: EdgeState, animated: boolean) {
   }
 }
 
+/** Turns step seeds and their statuses into canvas nodes. */
 export function buildStepNodes<D>(
   steps: StepSeed<D>[],
   statuses: StatusMap,
@@ -164,6 +168,7 @@ export function buildFoldNodes<D>(
     }))
 }
 
+/** Turns edge seeds and the step statuses into canvas edges. */
 export function buildStepEdges(seeds: EdgeSeed[], statuses: StatusMap, animate: boolean): Edge[] {
   return seeds.map(({ from, to, state }) => {
     const s = state(statuses)

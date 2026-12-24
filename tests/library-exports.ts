@@ -34,6 +34,8 @@ export function libraryExports() {
           entry,
           name,
           symbol,
+          // What the entry point itself names: a re-export can carry its own comment.
+          exported,
           declaration,
           component,
           deprecated: deprecated(exported) || deprecated(symbol),

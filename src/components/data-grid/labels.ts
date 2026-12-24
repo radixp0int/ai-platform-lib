@@ -1,6 +1,7 @@
 import { DEFAULT_TABLE_LABELS } from '../data-table'
 import type { DataGridLabels } from './types'
 
+/** `DataGrid`'s English wording; spread it and replace what you need. */
 export const DEFAULT_GRID_LABELS: DataGridLabels = {
   ...DEFAULT_TABLE_LABELS,
   filters: 'Filters',

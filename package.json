@@ -19,7 +19,8 @@
     "./workflows.css": "./src/workflows/workflows.css",
     "./widget.css": "./src/chat/components/chat-widget/widget.css",
     "./brand/tokens.css": "./brand/tokens.css",
-    "./brand/head.html": "./brand/head.html"
+    "./brand/head.html": "./brand/head.html",
+    "./llms.txt": "./llms.txt"
   },
   "scripts": {
     "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/package-build.mjs",
@@ -32,6 +33,7 @@
     "screenshots": "node scripts/story-screenshots.mjs storybook-static .screenshots/current",
     "screenshots:compare": "node scripts/compare-screenshots.mjs .screenshots/baseline .screenshots/current",
     "prepare": "node .husky/install.mjs",
+    "llms": "node scripts/llms-txt.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",

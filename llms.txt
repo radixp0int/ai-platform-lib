@@ -1,0 +1,535 @@
+# ai-platform-lib
+
+> The AI platform's component library with generic, chat and workflow entry points. Available as linked source or a prebuilt ESM package. React 19, Tailwind 4.
+
+Generated from the doc comments by `npm run llms`. Do not edit by hand.
+
+- Import from the entry point a name is listed under, never from a file under `src/`.
+- Stylesheets, after `@import 'tailwindcss';`: `ai-platform-lib/styles.css`, `ai-platform-lib/chat.css`, `ai-platform-lib/workflows.css`, `ai-platform-lib/widget.css`, `ai-platform-lib/brand/tokens.css`.
+- A `?` marks an optional prop. A component line names its main props; the type
+  declarations carry every prop, each with its own doc comment.
+- `className`, `children` and native element attributes are not listed.
+- Exported types are not listed; they ship in the declarations.
+
+## ai-platform-lib
+
+`import { … } from 'ai-platform-lib'`
+
+### Components
+
+- `Accordion`: Stacked sections that each show or hide their own content — the compound shape shadcn/Radix use: `Accordion` › `AccordionItem` › `AccordionTrigger` + `AccordionContent`. Props: `disabled?: boolean`, `headingLevel?: 2 | 3 | 4 | 5 | 6`, `rail?: boolean`, `type?: 'single' | 'multiple'`, `value?: string | null | string[]`, `defaultValue?: string | null | string[]`, `onValueChange?`, `collapsible?: boolean`
+- `AccordionContent`: The panel.
+- `AccordionItem`: One section. Owns its identity and ids; the root owns whether it is open. Props: `value: string`, `disabled?: boolean`
+- `AccordionTrigger`: The header row: a native button inside a heading, so section titles stay in the document outline and screen-reader heading navigation. Props: `icon?: ReactNode`, `meta?: ReactNode`, `summary?: ReactNode`, `step?: number`, `status?: 'upcoming' | 'current' | 'complete'`, `stepLabel?`
+- `AccountMenu`: One account entry point for a top bar or a sidebar footer. Props: `user`, `items`, `trigger: 'row' | 'avatar'`, `footer?: ReactNode`, `caption?: string`, `label?: string`, `triggerLabel?: string`, `actionsLabel?: string`, 2 more
+- `ActiveFacetChips`: Everything currently narrowing the answer, in one strip. Props: `groups: FacetGroup[]`, `selection: FacetSelection`, `queries: FacetQuery[]`, `customFacets: CustomFacet[]`, `onRemoveValue`, `onClearGroup: (groupKey: string) => void`, `onClearAll: () => void`, `title: string`, `clearAllLabel: string`, `emptyHint: string`, 9 more
+- `AdaptiveButton`: A labelled Button that falls back to an icon-only box when its nearest CSS query container becomes constrained. Props: `label: string`, `icon: ReactNode`, `variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive' | 'inverse' | 'inverse-solid'`, `size?: 'xs' | 'sm' | 'md' | 'lg'`, `loading?: boolean`, `collapseAt?: 'sm' | 'md' | 'lg'`, `tooltip?: ReactNode`
+- `AddFacetRow`: The escape hatch: a field the index never offered, entered by hand. Props: `types: string[]`, `onAdd`, `title: string`, `addLabel: string`, `describeType?`, `typeLabel?: string`, `valueLabel?: string`, `collapsible?: boolean`
+- `Alert`: A status message on a quiet panel. Props: `title: ReactNode`, `tone?: 'info' | 'success' | 'warning' | 'error'`, `variant?: 'panel' | 'bar'`, `layout?: 'stack' | 'inline'`, `items?: readonly ReactNode[]`, `action?: AlertAction`, `secondaryAction?: AlertAction`, `onDismiss?: MouseEventHandler<HTMLButtonElement>`, 4 more
+- `AmbientGlow`: The soft colour wash behind a full page. Draws behind its siblings and needs a positioned ancestor.
+- `AnswerPreview`: A small, static answer that shows or hides its parts as the feature switches beside it change — reasoning, tool calls, citations and the source strip, message actions, turn details and follow-ups. Props: `show`, `title?: string`, `labels?: Partial<AnswerPreviewLabels>`
+- `ArticlePreview`: A knowledge article drawn from its fields: a title and what is known about it, then each field under its label, in the article's own order. Props: `article: Article`, `zoom?: number`, `showEmpty?: boolean`, `formatDate?`, `labels?: Partial<ArticlePreviewLabels>`
+- `Avatar`: A person-sized identity mark. Content is explicit — image, short text, or icon — so fallbacks do not depend on an image error firing at the right time. Props: `variant: 'text' | 'image' | 'icon'`, `shape?: 'circle' | 'square'`, `size?: AvatarSize`, `tone?: 'neutral' | 'soft' | 'brand' | 'accent'`, `onClick?: MouseEventHandler<HTMLButtonElement>`, `text?: string`, `src?: string`, `alt?: string`, 2 more
+- `BarList`: Names, bars and values in rows: a ranking. With `onSelect` each row is a toggle button, pressed for `selected`. With no rows it shows `empty`. Props: `label: string`, `rows: readonly BarRow[]`, `format?: (value: number) => string`, `selected?: string | null`, `onSelect?: (name: string) => void`, `nameWidth?: string`, `empty?: ReactNode`
+- `BreadcrumbItem`: One step of the trail: holds a `BreadcrumbLink` or a `BreadcrumbPage`.
+- `BreadcrumbLink`: A step that goes somewhere. Props: `href: string`, `onNavigate?: NavigateHandler`
+- `BreadcrumbList`: The ordered list of steps inside a `Breadcrumbs` you compose yourself.
+- `BreadcrumbPage`: The current page: the last step, marked for assistive technology and not a link.
+- `Breadcrumbs`: A location trail: a `nav` landmark holding an ordered list of steps, the last of which is the page you are on. Props: `tone?: 'default' | 'inverse'`, `items?: BreadcrumbEntry[]`
+- `BreadcrumbSeparator`: The mark between two steps, a chevron unless given children. Hidden from screen readers.
+- `BulkBar`: The bar that appears once rows are selected. Props: `onClear: () => void`, `clearLabel: string`, `countLabel: string`
+- `Button`: The text button for the core set. Props: `variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive' | 'inverse' | 'inverse-solid'`, `size?: 'xs' | 'sm' | 'md' | 'lg'`, `icon?: ReactNode`, `trailingIcon?: ReactNode`, `block?: boolean`, `loading?: boolean`
+- `ButtonLink`: A link drawn as a button: for an action whose whole effect is going somewhere — "Open workflows", "Review", "Add a source". Props: `href: string`, `onNavigate?: NavigateHandler`, `variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive' | 'inverse' | 'inverse-solid'`, `size?: 'xs' | 'sm' | 'md' | 'lg'`, `icon?: ReactNode`, `trailingIcon?: ReactNode`, `block?: boolean`
+- `Card`: A content surface, drawn open: no rules between its parts. Props: `title: ReactNode`, `onDownload?`, `onDownloadError?: (error: unknown) => void`, `downloadScale?: DownloadButtonProps['scale']`, `downloadBackground?: DownloadButtonProps['background']`, `downloadExclude?: DownloadButtonProps['exclude']`, `eyebrow?: ReactNode`, `description?: ReactNode`, 21 more
+- `ChartBlock`: A ```chart fence: one JSON object with a `type`, drawn by the library's own charts — a heatmap, bars, lines, areas, a pie or a scatter plot — in the same figure a Mermaid diagram sits in. Props: `code: string`, `onDownload?`, `onDownloadError?: (error: unknown) => void`, `downloadScale?: DownloadButtonProps['scale']`, `downloadBackground?: DownloadButtonProps['background']`, `downloadExclude?: DownloadButtonProps['exclude']`, `label?: string`, `labels?: Partial<ChartBlockLabels>`, 3 more
+- `ChartEmpty`: A chart with nothing to draw: a dashed outline the chart's height (or its parent's, filling), so the page doesn't jump when data arrives, and one plain sentence. Props: `label: string`, `height?: ChartHeight`
+- `ChartKey`: A chart's key: each series' mark and name, in a row that wraps; closer and smaller, compact. Props: `items: readonly ChartKeyItem[]`, `compact?: boolean`
+- `ChartLive`: A chart's keyboard tooltip, said aloud; the pointer's is for the eye alone.
+- `Checkbox`: A native checkbox with a branded visual shell. Props: `indeterminate?: boolean`, `label?: ReactNode`, `meta?: ReactNode`
+- `ChoiceCard`: A controlled native radio or checkbox with the whole card as its hit target. Props: `name: string | undefined`, `type: 'checkbox' | 'radio'`, `checked: boolean`, `onChange: ChangeEventHandler<HTMLInputElement>`, `label: ReactNode`, `description?: ReactNode`, `icon?: ReactNode`
+- `CodeEditor`: A code editor for JSON, YAML, CSV, HTML and plain text — no editor library. Props: `label: string`, `labels?: Partial<EditorLabels>`, `showFind?: boolean`, `showOptions?: boolean`, `value?: string`, `defaultValue?: string`, `onChange?: (value: string) => void`, `language?: 'text' | 'json' | 'yaml' | 'csv' | 'html'`, 10 more
+- `CollapsiblePanel`: A side panel that collapses by animating its width. Props: `open: boolean`, `width: string`, `gutter?: string`
+- `ColumnChart`: One bar a day (or an hour), accent, rounded at the top. Props: `label: string`, `labels: readonly string[]`, `height?: ChartHeight`, `ticks?: readonly number[]`, `format?: (value: number) => string`, `yTitle?: string`, `xTitle?: string`, `line?: LineSeries`, 7 more
+- `ContentWidthPicker`: Standard or Wide content, each drawn as the window it gives. Props: `value: 'standard' | 'wide'`, `onChange: (width: ContentWidth) => void`, `title?: string`, `description?: string`, `narrowNote?: ReactNode`
+- `ContentWidthToggle`: The content width as one icon button, for a page where the room matters while you read, such as a chat. Props: `value: 'standard' | 'wide'`, `onChange: (width: ContentWidth) => void`, `variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive' | 'inverse' | 'inverse-solid'`, `size?: 'xs' | 'sm' | 'md' | 'lg'`, `loading?: boolean`, `widenLabel?: string`, `narrowLabel?: string`
+- `ConversationMapStylePicker`: Outline or Hover corner, each drawn as the chat it gives. Props: `value: 'outline' | 'corner'`, `onChange: (style: ConversationMapStyle) => void`, `title?: string`, `description?: string`, `labels?: ConversationMapStyleLabels`
+- `CopyButton`: Copy-to-clipboard with its own confirmation. Props: `text: string`, `size?: 'sm' | 'md' | 'lg'`, `inverse?: boolean`, `shape?: 'circle' | 'rounded'`, `active?: boolean`, `label?: string`, `copiedLabel?: string`, `holdMs?: number`, 2 more
+- `CopyMenuButton`: A copy button for when there is more than one thing to copy: it opens a menu of them, and confirms the same way `CopyButton` does. Props: `choices: CopyChoice[]`, `size?: 'sm' | 'md' | 'lg'`, `inverse?: boolean`, `shape?: 'circle' | 'rounded'`, `active?: boolean`, `label?: string`, `copiedLabel?: string`, `holdMs?: number`, 4 more
+- `CountBadge`: A count in a pill: one digit is a circle, more digits widen it. Props: `count: number`, `max?: number`, `placement?: 'inline' | 'corner'`
+- `DataGrid`: A table with its search, filters, selection and export, as one component. Props: `columns: Column<T>[]`, `rows: T[]`, `rowId: (row: T) => string`, `caption: string`, `searchLabel: string`, `loading?: boolean`, `error?: boolean | ReactNode`, `empty?: ReactNode`, 43 more
+- `DataTable`: The table. Props: `columns: Column<T>[]`, `rows: T[]`, `rowId: (row: T) => string`, `caption: string`, `minWidth?: string`, `actionsWidth?: string`, `loading?: boolean`, `skeletonRows?: number`, 26 more
+- `DataTableView`: The table and its footer, with no frame around them. Props: `columns: Column<T>[]`, `rows: T[]`, `rowId: (row: T) => string`, `caption: string`, `labels: DataTableLabels`, `loading?: boolean`, `error?: boolean | ReactNode`, `empty?: ReactNode`, 25 more
+- `DateField`: One date. Props: `label: string`, `value: IsoDate`, `onChange: (value: IsoDate) => void`, `labels?: Partial<DateFieldLabels>`, `calendarProps?`, `min?: string`, `max?: string`, `disabled?: boolean`, 6 more
+- `DatePicker`: A calendar on its own surface, for one date or a range. Use `DateField` when people should also be able to type. Props: `label: string`, `value: IsoDate | DateRange`, `onChange`, `labels?: Partial<DatePickerLabels>`, `locale?: ReactDatePickerProps['locale']`, `displayLocale?: string | string[]`, `min?: string`, `max?: string`, 4 more
+- `DateRangeField`: Two dates that bound each other, chosen in one calendar: the first click sets the start, the second the end, and Apply commits both — an impossible range is never entered, so there is no error to write for one. Props: `label: string`, `value: DateRange`, `onChange: (value: DateRange) => void`, `labels?: Partial<DateFieldLabels>`, `calendarProps?`, `min?: string`, `max?: string`, `disabled?: boolean`, 6 more
+- `DescriptionList`: Pairs of term and value, as a `dl`. Props: `rows`, `rowClassName?: string`, `termClassName?: string`, `detailClassName?: string`
+- `DiffViewer`: A comparison of two texts, side by side or inline — read-only by default, with either side, or both, editable through `editable`. Props: `original: string`, `modified: string`, `labels?: Partial<DiffViewerLabels>`, `language?: 'text' | 'json' | 'yaml' | 'csv' | 'html'`, `defaultLanguage?: 'text' | 'json' | 'yaml' | 'csv' | 'html'`, `disabled?: boolean`, `title?: ReactNode`, `originalLabel?: string`, 14 more
+- `DocumentPreview`: A PDF, Word or PowerPoint file, drawn in place. Props: `src: DocumentSource`, `kind: 'pdf' | 'docx' | 'pptx'`, `labels?: Partial<DocumentPreviewLabels>`, `renderLoading?: () => ReactNode`, `zoom?: number`, `title?: string`, `onLoad?: (info: DocumentLoadInfo) => void`, `onPageChange?: (page: number) => void`, 2 more
+- `DownloadButton`: Saves what `target` shows as a PNG, with a confirmation the way `CopyButton` gives one: the glyph changes, and the words are spoken for anyone not watching it. Props: `name: string | undefined`, `target`, `size?: 'sm' | 'md' | 'lg'`, `inverse?: boolean`, `shape?: 'circle' | 'rounded'`, `active?: boolean`, `onDownload?`, `onDownloadError?: (error: unknown) => void`, 6 more
+- `EmptyRow`: The plain empty state: a title, and optionally a line under it. Props: `colSpan: number`, `title: string`, `body?: ReactNode`, `minHeight?: string`
+- `EmptyState`: An empty body with optional copy. Arrangement stays with the host. Props: `title?: string | undefined`, `body?: ReactNode`, `titleClassName?: string`, `bodyClassName?: string`
+- `FacetFilters`: The Filters section of a side rail: a scope control, a hand-entry row, the active chips, and the counted facet groups. Props: `groups: FacetGroup[]`, `selection: FacetSelection`, `onSelectionChange: (next: FacetSelection) => void`, `total?: number | null`, `refreshing?: boolean`, `error?: string | null`, `onRetry?: () => void`, `scope?: FacetScope`, 40 more
+- `FacetGroupSection`: One collapsible group of options. Props: `group: FacetGroup`, `selected: string[]`, `refreshing: boolean`, `globalQuery: string`, `selectAllCap: number`, `onToggleValue`, `onSetGroup`, `onBulkAdd?`, 20 more
+- `FacetRow`: One option. The whole row is the target because the `<label>` wraps the input — a small checkbox is a legal target only in the sense that nobody measured it. Props: `row: FacetRowModel`, `refreshing: boolean`, `onToggle: (value: string) => void`, `showCount?: boolean`, `countText?`, `resultsText?: (count: number) => string`, `height?: number`, `posInSet?: number`, 4 more
+- `FeatureToggles`: The switch list for a feature catalogue — sections, each with a heading, an optional description, and its rows. Props: `catalogue: FeatureCatalogue<Id>`, `flags: FeatureFlags<Id>`, `onChange: (id: Id, on: boolean) => void`, `intro?: string`, `spine?: boolean`
+- `Field`: A control with its label, notes and counter. Props: `label?: ReactNode`, `description?: ReactNode`, `error?: ReactNode`, `optional?: boolean | string`, `info?: string`
+- `FieldDescription`: Help under a control, read with it.
+- `FieldError`: What is wrong with a control, announced when it appears.
+- `FieldGroup`: A column of fields with the spacing of a form.
+- `FieldLabel`: The label of a `Field` composed by hand. It points at the field's control by itself.
+- `FieldLegend`: The name of a `FieldSet`.
+- `FieldSet`: A native `fieldset` for controls that answer one question; disabling it disables them all.
+- `FilterChip`: A single filter, as a chip. Props: `label: string`, `tone?: 'value' | 'custom' | 'query'`, `prefix?: string`, `count?: number`, `onRemove?: () => void`, `removeLabel?: string`, `on?: 'panel' | 'tint'`
+- `FilterPanel`: The filter rail, in one component, wherever it is shown. Props: `fields: FilterField[]`, `labels?: Partial<FilterPanelLabels>`, `title?: string`, `activeCount?: number`, `onReset?: () => void`, `pinned?: boolean`, `onPinnedChange?: (pinned: boolean) => void`, `onClose?: () => void`, 4 more
+- `Footer`: The foot of a platform page: the small print with its rights line, three or four help and policy links, and the UI's and the API's builds. Props: `appName: string`, `copyright: ReactNode`, `homeHref?: string`, `rights?: string | false`, `links?: FooterLink[]`, `linksLabel?: string`, `externalLabel?: string`, `builds?: FooterBuild[]`, 12 more
+- `GlassDots`: The animated lattice of dots on a navy surface. Draw it as the first child of a `relative isolate` surface; it paints behind the rest. Props: `scale?: 'band' | 'small'`, `reveal?: 'corner' | 'pool' | 'waves'`
+- `GridCard`: The card a list page's grid sits in, drawn to lift over the bottom of a `PageBand`: a heading, a line under it, then the grid. Props: `title: ReactNode`, `line?: ReactNode`
+- `Heading`: A semantic heading with reusable page or section typography. Props: `level?: 1 | 2 | 3 | 4 | 5 | 6`, `size?: 'xs' | 'sm' | 'lg' | 'page' | 'base' | 'section' | '2xs' | 'xl' | '2xl' | '3xl'`
+- `Heatmap`: A grid of cells, each shaded by its value: one hue, more is stronger. Props: `label: string`, `rows: readonly string[]`, `columns: readonly string[]`, `values: readonly (readonly (number | null)[])[]`, `unit?: string`, `format?: (value: number) => string`, `domain?: readonly [number, number]`, `color?: string`, 7 more
+- `HighlightPicker`: Pick the `<mark>` colour behind a cited passage — the reference panel and a citation chip's hover preview both use it. Props: `options: HighlightOption[]`, `value: string`, `onChange: (id: string) => void`, `title?: string`, `description?: string`, `preview?: ReactNode`
+- `Histogram`: How a set of values is spread: a column a bin, a hairline apart while there is room for one, with the x axis labelled on round values and `marks` ruled across, such as the median and the 95th percentile. Props: `label: string`, `counts: readonly number[]`, `binWidth: number`, `start?: number`, `openEnded?: boolean`, `marks?: readonly HistogramMark[]`, `format?: (value: number) => string`, `formatCount?: (count: number) => string`, 5 more
+- `HoverCard`: A card that opens beside an element on hover or focus. Pair it with the `useHoverCard` hook, which supplies the open state and pointer handlers. Props: `anchor: HTMLElement | null`, `open: boolean`, `maxWidth?: number`, `maxHeight?: number`, `onPointerEnter?: () => void`, `onPointerLeave?: () => void`
+- `IconButton`: Icon-only ghost button — the recurring control in the chat UI (header actions, reference nav, message actions, panel close). Props: `size?: 'sm' | 'md' | 'lg'`, `shape?: 'circle' | 'rounded'`, `active?: boolean`, `inverse?: boolean`
+- `IconTile`: A tinted tile holding a decorative icon. Hidden from screen readers. Props: `tone?: 'danger' | 'warning' | 'soft' | 'chip' | 'plain' | 'muted'`, `size?: number`
+- `InfoLabel`: A label with a small "i" that explains it on hover, focus or tap. Props: `label: string`, `info: string`
+- `InfoTip`: The small "i" that explains something on hover, keyboard focus or a tap. `InfoLabel` and `Field`'s `info` are both this beside their words. Props: `name: string`, `info: string`
+- `InlineTip`: A small, dismissible callout for surfacing one piece of product knowledge right where it's relevant — never a modal, never a tour. Props: `icon?: ReactNode`, `onDismiss?: () => void`, `dismissLabel?: string`
+- `InSideMenu`: Adds to the platform menu's panel. Renders nothing where there is no panel to add to — a page on its own, or a panel folded away. Props: `action?: SideMenuAction | SideMenuAction[]`
+- `Kbd`: One key of a keyboard shortcut, drawn as a key cap.
+- `LineChart`: A line chart over a run of labels: thin accent lines, a recessive grid, the y ticks on the left and x labels under it, as many as fit. Props: `label: string`, `series: LineSeries[]`, `labels: readonly string[]`, `min: number`, `max: number`, `ticks: readonly number[]`, `format: (value: number) => string`, `titles?: readonly string[]`, 11 more
+- `LineKey`: A short line in the series' dash, for a legend or a tooltip row. Props: `dash?: 'solid' | 'dashed' | 'dotted'`, `color?: string`
+- `Link`: A real anchor that a host can route on the client. Props: `href: string`, `variant?: 'text' | 'plain'`, `onNavigate?: NavigateHandler`
+- `LoadControls`: The two ways to get more of a paged list, both on a button that names its number. Props: `remaining: number`, `pageSize?: number`, `onLoadMore?: () => void`, `onLoadAll?: () => void`, `showHint?: boolean`, `loadAllWarning?: (remaining: number) => string | null`, `labels?`
+- `LoadError`: Something that couldn't be fetched: try again, or go back. Props: `title: ReactNode`, `onRetry?: () => void`, `retryLabel?: string`, `back?`, `size?: 'panel' | 'page'`, `details?: string`, `detailsLabels?: Partial<ErrorDetailsLabels>`
+- `LoadMore`: The tail of a list that grows: put it after the last row and it asks for the next page as the reader gets near it. Props: `hasMore: boolean`, `onLoadMore: () => void`, `loading?: boolean`, `error?: ReactNode`, `auto?: boolean`, `lead?: number`, `showEnd?: boolean`, `labels?: Partial<LoadMoreLabels>`
+- `Menu`: A list of actions, usually inside a `Popover`.
+- `MenuItem`: One action in a `Menu`: a glyph, a label, and optionally what it does. Props: `label: ReactNode`, `onSelect: () => void`, `hint?: ReactNode`, `icon?: ReactNode`, `trailing?: ReactNode`, `disabled?: boolean`, `checked?: boolean`, `tone?: 'default' | 'danger'`
+- `MenuPanelLabel`: A small heading over a group of rows.
+- `MenuPanelRow`: One row: a dot or a control, a name, and what is worth a glance beside it. Props: `name: ReactNode`, `sub?: ReactNode`, `count?: ReactNode`, `dot?: string`, `leading?: ReactNode`, `current?: boolean`, `href?: string`, `onSelect?: () => void`, 1 more
+- `MenuPanelSearch`: The search box at the top of a side menu panel. Props: `label: string`, `placeholder?: string`, `value?: string`, `onChange?: (value: string) => void`
+- `MenuSeparator`: A rule between groups of items — before a destructive one, say. Arrow keys pass over it.
+- `MermaidBlock`: A ```mermaid fence, drawn. Props: `code: string`, `label?: string`, `labels?: Partial<MermaidBlockLabels>`, `previewIntervalMs?: number`, `streaming?: boolean`
+- `Meter`: How much of something is used: the figures in words, a thin bar under them, and a note once it is nearly all used. Props: `value: number`, `max: number`, `format?`, `warnAt?: number`, `note?: ReactNode`
+- `Modal`: A controlled modal built on the native top-layer `<dialog>`. Props: `open: boolean`, `onOpenChange: (open: boolean) => void`, `title: ReactNode`, `description?: ReactNode`, `footer?: ReactNode`, `size?: 'sm' | 'md' | 'lg'`, `icon?: ReactNode`, `iconTone?: 'danger' | 'success' | 'warning' | 'neutral' | 'brand'`, 9 more
+- `NavigateProvider`: Tells every `Link` below it how to navigate. An app with a client-side router sets it once at the root. Props: `value: NavigateHandler`
+- `Notice`: A one-line status band: the whole strip takes the tone, a glyph leads, and an optional tag names the state in words. Props: `tone?: 'info' | 'success' | 'warning' | 'error'`, `label?: ReactNode`, `icon?: ReactNode | false`, `action?`, `onDismiss?: MouseEventHandler<HTMLButtonElement>`, `dismissLabel?: string`
+- `Omnibox`: A search box with a menu of grouped destinations under it. The host does the matching; this draws the results and reports the choice. Props: `label: string`, `value: string`, `onValueChange: (value: string) => void`, `placeholder?: string`, `autoFocus?: boolean`, `menuPlacement?: 'inline' | 'overlay'`, `chips?: OmniboxChip[]`, `groups?: OmniboxGroup[]`, 7 more
+- `Orb`: Brand mark. The caller keeps the size and motion appropriate to its surface.
+- `OverlayContainerProvider`: Supplies a ready-made portal container to every overlay in the tree. Props: `value`
+- `PageBand`: The navy title band at the top of a page: an optional trail, the title, a line about the page, the page's actions on the right, and an optional "Show details" link that opens a strip of figures. Props: `title: ReactNode`, `description?: ReactNode`, `breadcrumbs?: BreadcrumbEntry[]`, `actions?: ReactNode`, `facts?`, `details?: PageBandDetails`, `align?: 'start' | 'center'`, `width?: 'compact' | 'full'`, 3 more
+- `PageHeader`: A page's title and description. For the dark band at the top of a page, use `PageBand`. Props: `title: ReactNode`, `description?: ReactNode`, `titleClassName?: string`, `descriptionClassName?: string`
+- `PageSection`: A titled stretch of a long page: a heading with a glyph, a line and actions, then the content. It is a region named by its title. Props: `title: string`, `description?: ReactNode`, `icon?: ReactNode`, `actions?: ReactNode`, `banded?: boolean`, `columnClassName?: string`
+- `Pagination`: The table footer: rows-per-page, a plain-language range readout, and the numbered rail. Props: `page: number`, `size: number`, `totalElements: number`, `totalPages: number`, `onPageChange: (page: number) => void`, `boundaryCount?: number`, `siblingCount?: number`, `offset?: number`, 6 more
+- `PalettePicker`: Pick a `chat-theme-*` palette. Props: `options: PaletteOption[]`, `value: string`, `onChange: (id: string) => void`, `title?: string`, `description?: string`
+- `Panel`: A docked side panel's frame: a title, a close button, and whatever is being looked at. Props: `title: string`, `onClose: () => void`, `closeLabel?: string`, `actions?: ReactNode`
+- `PieChart`: One whole split into its parts: a pie, or a donut with the total in the middle. Props: `label: string`, `slices: readonly PieSlice[]`, `donut?: boolean`, `unit?: string`, `format?: (value: number) => string`, `size?: ChartHeight`, `labels?: Partial<PieChartLabels>`, `empty?: ReactNode`
+- `Pill`: A small piece of state in a rounded label — a row's status, a tag, a count qualifier. Props: `tone?: 'danger' | 'success' | 'warning' | 'neutral' | 'brand' | 'green' | 'orange' | 'yellow' | 'red'`, `variant?: 'soft' | 'outline'`, `size?: 'sm' | 'md' | 'lg'`, `dot?: boolean`, `leadingIcon?: ReactNode`, `avatar?: ReactNode`, `onClick?: MouseEventHandler<HTMLButtonElement>`, `onClose?: MouseEventHandler<HTMLButtonElement>`, 1 more
+- `PillList`: A row of pills that shows some of them and folds the rest into a count. Props: `items: PillListItem[]`, `max?: number`, `tone?: 'danger' | 'success' | 'warning' | 'neutral' | 'brand' | 'green' | 'orange' | 'yellow' | 'red'`, `variant?: 'soft' | 'outline'`, `size?: 'sm' | 'md' | 'lg'`, `overflowCap?: number`, `label?: string`, `overflowLabel?: (hidden: number) => string`, 2 more
+- `PinnedPages`: The user's pinned pages, as tabs in the top bar — the few places someone moves between all day, one click away instead of in separate browser tabs. Props: `pages: PinnedPage[]`, `onPagesChange: (pages: PinnedPage[]) => void`, `labels?: Partial<PinnedPagesLabels>`, `popoverWidth?: number`, `activeId?: string`, `current?: PinnedPage`, `onNavigate?: NavigateHandler`, `max?: number`
+- `PlatformBanner`: A notice for the whole platform, across the very top of the page: above the top bar, edge to edge, one line. Props: `tone?: 'info' | 'success' | 'warning' | 'error'`, `label?: ReactNode`, `when?: ReactNode`, `action?: PlatformBannerAction`, `onDismiss?: MouseEventHandler<HTMLButtonElement>`, `dismissLabel?: string`, `externalLabel?: string`, `icon?: ReactNode | false`, 2 more
+- `Popover`: A panel anchored to a control: the tenant list, the pinned-pages manager, the account menu, a collapsed menu item's sub-sections. Props: `anchor: HTMLElement | null`, `open: boolean`, `onClose: () => void`, `label: string`, `width: number`, `align?: 'start' | 'end' | 'side' | 'above' | 'above-end'`, `role?: 'dialog' | 'menu'`
+- `ProfileCard`: Who is signed in, at the top of their settings: avatar, name, an optional plan pill, the email, and a link out to wherever the account is managed. Props: `name: string`, `email: string`, `initials: string`, `plan?: string`, `manageHref?: string`, `manageLabel?: string`
+- `ProgressLine`: A thin line with a short orange light crossing it: something is under way and there is no telling how far along it is. Props: `label?: string`
+- `QueueStylePicker`: Advanced or Simple, each drawn as the queue it gives. Props: `value: 'simple' | 'advanced'`, `onChange: (style: QueueStyle) => void`, `title?: string`, `description?: string`, `labels?: QueueStyleLabels`
+- `RadioGroup`: A set of radio buttons where one is chosen. Holds `RadioGroupItem`s and moves between them with the arrow keys. Props: `name: string`, `value?: string`, `defaultValue?: string`, `onValueChange?: (value: string) => void`, `orientation?: 'horizontal' | 'vertical'`, `disabled?: boolean`
+- `RadioGroupItem`: One radio button of a `RadioGroup`. Props: `value: string`
+- `RangePicker`: Preset date ranges with a custom one picked in a popover under the control. Props: `label: string`, `options: RangeOption[]`, `value: string`, `onValueChange: (value: string) => void`, `range: PickedRange`, `onRangeChange: (range: PickedRange) => void`, `min?: string`, `max?: string`, 7 more
+- `RecordList`: Open grid records. The caller supplies each row's link or selection semantics. Props: `items: readonly T[]`, `columns: readonly ReactNode[]`, `headerClassName: string`, `getKey: (item: T) => string`, `renderRow: (item: T, index: number) => ReactNode`, `empty?: ReactNode`
+- `ResizableColumn`: A right-hand column with a drag handle on its left edge, for splitting a card into chat + document panes. Props: `initial: number`, `storageKey?: string`, `minWidth?: number`, `minRemainder?: number`
+- `ResizeHandle`: A thin vertical grip pinned to a panel's left edge for drag-to-resize. Presentational only — width state and the drag lifecycle live in `useResizablePanel`. Props: `onPointerDown: (e: PointerEvent) => void`, `active?: boolean`
+- `ReviewSection`: One step's answers on the Review step, with an Edit button that goes back to that step. Props: `title: ReactNode`, `editLabel: string`, `onEdit: () => void`, `rows?`
+- `ReviewSections`: The frame a Review step puts its sections in: one bordered card, a hairline between them.
+- `ScatterChart`: Two measures of the same things, one along each axis: one dot a thing. Props: `label: string`, `series: readonly ScatterSeries[]`, `x: ScatterAxis`, `y: ScatterAxis`, `height?: ChartHeight`, `describe?`, `empty?: ReactNode`
+- `ScrollToBottomButton`: Floating pill that appears once the reader has scrolled away from the bottom of a stream, and jumps back down on click. Props: `visible: boolean`, `onClick: () => void`, `label?: string`
+- `SearchField`: A tinted text box with a search glyph, its label read to screen readers only. Props: `label: string`, `fieldSize?: 'sm' | 'md' | 'lg'`, `containerClassName?: string`
+- `SectionCard`: A bordered section of a page: a header with a title and one action, the content, and an optional strip under it. Props: `title: ReactNode`, `description?: ReactNode`, `action?: ReactNode`, `footer?: ReactNode`, `headingLevel?: 2 | 3 | 4`, `bodyClassName?: string`
+- `SectionLabel`: The small caps heading that names a block inside a panel, a menu or a list. Props: `tone?: 'soft' | 'caution' | 'inherit'`, `size?: 'xs' | 'sm' | 'md'`, `as?: 'h2' | 'h3' | 'h4' | 'label' | 'p' | 'span'`
+- `SegmentedControl`: A short row of choices with one selected, for switching a view or a range. Props: `label: string`, `value: string`, `options`, `onValueChange: (value: string) => void`, `tone?: 'default' | 'inverse'`
+- `Select`: A button that opens a list of options, the same list in every browser. Props: `options: SelectOption[]`, `label?: ReactNode`, `action?: SelectAction`, `value?: SelectValue | null`, `defaultValue?: SelectValue | null`, `onChange?: (value: SelectValue) => void`, `placeholder?: ReactNode`, `listAction?: SelectAction`, 5 more
+- `SettingsDialog`: One settings dialog with a list of sections on the left — a row of tabs across the top below 900px — and the open section's pane beside it. Props: `open: boolean`, `onOpenChange: (open: boolean) => void`, `sections: SettingsDialogSection[]`, `section?: string`, `defaultSection?: string`, `onSectionChange?: (id: string) => void`, `title?: string`, `sectionsLabel?: string`, 3 more
+- `SideDialog`: A modal panel that opens from the side of the page, with a title, scrolling content and a footer. Props: `open: boolean`, `onClose: () => void`, `title: string`, `description?: ReactNode`, `footer?: ReactNode`, `closeLabel?: string`, `width?: string | number`
+- `SideMenu`: The platform's side menu: a rail of the apps, and beside it a panel for the one you are in. Props: `sections: MenuSection[]`, `rail: string[]`, `activeId?: string`, `panels?: Record<string, SideMenuPanel>`, `appsHeading?: string`, `places?: SideMenuPlace[]`, `footLinks?: SideMenuFootLink[]`, `panelOpen?: boolean`, 5 more
+- `SideMenuSlotProvider`: Wraps the menu and the page beside it, so they can find each other.
+- `SideTabPanel`: Shared chrome for a tab's panel: titled header with close, scrollable body. Props: `title: string`, `onClose: () => void`, `closeLabel?: string`, `fill?: boolean`
+- `SideTabRail`: A vertical icon rail with slide-in panels, modeled after the side tabs in builder-style UIs. Props: `tabs: SideTab[]`, `activeId: string | null`, `onSelect: (id: string | null) => void`
+- `SignedOutScreen`: The session is over. The bar now belongs to a visitor, with a single way back in. Props: `appName: string`, `signInHref: string`, `switchAccountHref?: string`, `labels?: Partial<SignedOutLabels>`
+- `SignInErrorScreen`: The sign-in came back with an error: a card under the signed-out bar. Props: `appName: string`, `signInHref: string`, `onRetry?: () => void`, `details?: string`, `detailsLabels?: Partial<ErrorDetailsLabels>`, `helpHref?: string`, `labels?: Partial<SignInErrorLabels>`
+- `SigningOutScreen`: The moment between asking to sign out and being signed out. Props: `appName: string`, `homeHref?: string`, `topBar?: ReactNode`, `labels?: Partial<SigningOutLabels>`
+- `Skeleton`: A pulsing placeholder for something loading. Size it with `className`.
+- `SkeletonRows`: Loading keeps the frame and the column widths — only the cell contents go grey. Props: `rows: number`, `columns: number`, `cellClasses?: string[]`
+- `SlideOver`: A contained drawer. Focus returns to its trigger when it closes. Props: `open: boolean`, `onClose: () => void`, `label: string`, `position?: 'absolute' | 'fixed'`, `scrimClassName?: string`, `shadow?: boolean`, `side?: 'left' | 'right'`
+- `Slider`: A native range input with its value shown beside it. Props: `value?: number`, `defaultValue?: number`, `onValueChange?: (value: number) => void`, `showValue?: boolean`, `formatValue?: (value: number) => ReactNode`
+- `SourceFigure`: A figure drawn from source an answer sent — a Mermaid diagram, a chart — with its source one click away. Props: `label: string`, `source: string`, `status: 'failed' | 'pending' | 'drawn'`, `onDownload?`, `onDownloadError?: (error: unknown) => void`, `downloadScale?: DownloadButtonProps['scale']`, `downloadBackground?: DownloadButtonProps['background']`, `downloadExclude?: DownloadButtonProps['exclude']`, 5 more
+- `SplitBar`: A whole split into its parts, as one bar with a legend that gives each figure. Props: `parts: SplitBarPart[]`, `format?: (value: number) => string`, `empty?: ReactNode`
+- `StateMessage`: A message in place of the rows: empty, no matches, or an error. Props: `title: ReactNode`, `icon?: ReactNode`, `tone?: 'danger' | 'brand'`, `body?: ReactNode`, `actions?: ReactNode`, `minHeight?: string`
+- `StateRow`: `StateMessage` as a row that spans the table. Props: `title: ReactNode`, `colSpan: number`, `icon?: ReactNode`, `tone?: 'danger' | 'brand'`, `body?: ReactNode`, `actions?: ReactNode`, `minHeight?: string`
+- `StatTile`: A figure and what it counts. Props: `value: ReactNode`, `label: ReactNode`, `unit?: ReactNode`, `change?: StatTileChange`, `sparkline?: readonly number[]`, `footer?: ReactNode`, `size?: 'small' | 'large'`, `valueClassName?: string`, 1 more
+- `StatusDot`: A state marker; colour is supplied by the surrounding status contract. Props: `size?: number`
+- `StatusScreen`: The one thing a page has to say when it has nothing else to show: something failed, something is under way, or the reader has been signed out. Props: `title: ReactNode`, `announce?: 'alert' | 'status'`, `progress?: string`, `actions?: ReactNode`, `stacked?: boolean`, `details?: string`, `detailsLabels?: Partial<ErrorDetailsLabels>`, `framed?: boolean`, 2 more
+- `Stepper`: The steps of a flow, in order. Props: `steps: readonly (string | StepperStep)[]`, `current: number`, `completed?: number`, `orientation?: 'band' | 'horizontal' | 'vertical'`, `onSelect?: (index: number) => void`, `canSelect?: (index: number) => boolean`, `label?: string`, `errorLabel?: string`
+- `Swatch`: The mark a series is drawn with, small: in a key, a tooltip row, or as a scatter plot's dot. Props: `color?: string`, `shape?: 'circle' | 'square' | 'line' | 'diamond'`, `dash?: 'solid' | 'dashed' | 'dotted'`, `size?: 'sm' | 'md'`
+- `Switch`: A boolean that takes effect immediately. Props: `label: ReactNode`, `checked: boolean`, `onChange: (checked: boolean) => void`, `hideLabel?: boolean`, `description?: ReactNode`, `disabled?: boolean`
+- `Tabs`: A branded tab set with the same compound shape as shadcn/Radix: root, list, trigger, and content. It supports controlled and uncontrolled selection. Props: `value?: string | null`, `defaultValue?: string | null`, `onValueChange?: (value: string | null) => void`, `allowDeselect?: boolean`, `orientation?: 'horizontal' | 'vertical'`, `activationMode?: 'automatic' | 'manual'`
+- `TabsContent`: The panel paired to a trigger with the same `value`. Props: `value: string`
+- `TabsList`: The tab rail: `line` by default, `segmented` for switching views of one thing. Props: `variant?: 'line' | 'segmented' | 'unstyled'`
+- `TabsTrigger`: A native button with roving focus and automatic or manual activation. Props: `value: string`, `icon?: ReactNode`, `count?: ReactNode`, `controls?: string | false`
+- `TenantSwitcher`: The tenant control in the top bar: the current tenant's name on a button, and a searchable list of the others underneath it. Props: `tenants: TenantOption[]`, `currentId: string`, `onSelect: (id: string) => void`, `compactOnMobile?: boolean`, `labels?: Partial<TenantSwitcherLabels>`, `popoverWidth?: number`, `remaining?: number`, `pageSize?: number`, 4 more
+- `Textarea`: A multi-line text field. Props: `pattern?: string`, `maxLength?: number | undefined`, `showCount?: true`, `countLabel?: CountLabel`
+- `TextInput`: A text field and the things that sit beside it. Props: `pattern?: string | undefined`, `size?: 'sm' | 'md' | 'lg'`, `focusRing?: 'outer' | 'inset'`, `icon?: ReactNode`, `prefix?: ReactNode`, `suffix?: ReactNode`, `maxLength?: number | undefined`, `showCount?: true`, 6 more
+- `ThemeModePicker`: Light, dark, or match the operating system — three equal segments across the section. Pair it with `useThemeMode`, which persists the choice and applies it. Props: `value: 'light' | 'dark' | 'system'`, `onChange: (mode: ThemeMode) => void`, `title?: string`, `description?: string`
+- `ThemeToggle`: A button that switches between light and dark. Props: `dark?: boolean`, `defaultDark?: boolean`, `onDarkChange?: (dark: boolean) => void`, `storageKey?: string | null`, `applyToDocument?: boolean`, `lightLabel?: string`, `darkLabel?: string`, `lightTitle?: string`, 1 more
+- `TipRow`: A tooltip row: a name, with its mark, and its value at the far side. Props: `name: ReactNode`, `value: ReactNode`, `swatch?: Omit<SwatchProps, 'size'>`, `strong?: boolean`
+- `TipTitle`: A tooltip's first line: what the tooltip is about.
+- `Toaster`: The region `toast` calls appear in. Mount it once, inside the themed app. Props: `density?: 'compact' | 'normal'`, `iconAlign?: 'start' | 'center'`
+- `Tooltip`: Supplementary text for an already-labelled control. Props: `content: ReactNode`, `placement?: 'top' | 'bottom'`, `disabled?: boolean`, `delay?: number`, `tapToOpen?: boolean`
+- `TopBar`: The bar across the top of every platform page. Props: `appName: string`, `homeHref: string`, `leading: ReactNode`, `trailing: ReactNode`, `onNavigate?: NavigateHandler`, `environment?: 'local' | 'rnd' | 'uat' | 'qa' | 'prod'`, `favorites?: PinnedPagesProps`, `search?: TopBarSearchProps`
+- `TopBarButton`: An icon button sized and coloured for the bar's navy field. Props: `active?: boolean`
+- `UiSizeProvider`: Sets the density of everything under it: `default`, or `compact` for an embedded panel. Props: `value: 'default' | 'compact'`
+- `Wizard`: A form in steps with validation, a review and a single submit. Holds the draft; you supply the steps and `onSubmit`. Props: `steps: readonly WizardStep<Data>[]`, `onSubmit`, `orientation?: 'band' | 'vertical'`, `sidePanel?: boolean`, `stepNavigation?: 'none' | 'any' | 'visited'`, `initialStep?: string`, `onStepChange?: (stepId: string) => void`, `returnLabel?: (stepTitle: string) => string`, 14 more
+- `WizardFields`: A step's fields in a grid: two columns while the card has room for them, one when it is narrow, as on a compact page or a phone.
+
+### Hooks
+
+- `useAutoGrowTextarea(value, expanded, caps)`: Grows a textarea with its content up to the active cap.
+- `useCharacterCount(options)`: The length of a text control's value, for its counter.
+- `useContentWidth(options)`: The content width as a persisted choice, applied as `data-content-width="wide"` on `<html>`.
+- `useDismissableTip(key)`: Tracks whether a one-time inline tip has been dismissed, persisted in localStorage per browser so it survives reloads without needing an account-level setting.
+- `useFeatureFlags(options)`: Owns the on/off state for a catalogue of features, and persists it.
+- `useFieldControl(options)`: What a form control takes from the `Field` around it.
+- `useGlassLight(enabled?)`: Drives the pool of light on a glass band (`GlassDots` with `reveal="pool"`): it follows the pointer while the pointer is on the band or just under it, and drifts on its own otherwise.
+- `useHoverCard(enabled?)`: Open and close state for a hover card that stays reachable and closes on Escape (WCAG 1.4.13).
+- `useInfinitePages(fetchPage, options)`: Pages of a `Page<T>` endpoint, appended into one growing list.
+- `useMediaQuery(query, fallback?)`: Subscribe to one viewport condition; server rendering starts at the supplied fallback.
+- `useNavigate()`: The handler in force here: the nearest provider's, if any.
+- `useOverlayLayer(anchor, kind?)`: The layer for `anchor`, or null until the anchor is mounted.
+- `usePaletteClass(palette, target?)`: Applies a palette as a `chat-theme-*` class, removing whichever one was there before.
+- `usePattern(options)`: Makes `pattern` mean the same on every text control.
+- `useResizablePanel(options)`: Owns a panel's width and the pointer-drag lifecycle for a resize handle.
+- `useResizableWidth(options)`: A panel's width, changed by dragging its right edge or by the arrow keys while that edge has focus.
+- `useSideMenuHeadingShown()`: Whether the menu panel's heading is on screen to hold an `InSideMenu` action.
+- `useSpeechRecognition(options)`: Wraps the browser Speech Recognition API as press-and-hold: `start` while the button is down, `stop` when it comes up.
+- `useStickToBottom(options?)`: Keeps a scroll container at the bottom as its content grows, until the reader scrolls up.
+- `useStoredChoice(options)`: One persisted choice from a fixed set — the palette, the highlight swatch, anything else that is one-of-N rather than on/off.
+- `useThemeMode(options)`: The colour mode as a three-way choice, persisted, and applied as the `dark` / `light` class on `<html>`.
+- `useUiSize()`: The density set by the nearest `UiSizeProvider`: `default` or `compact`.
+- `useWheelToHorizontal(ref)`: Translate vertical wheel deltas into horizontal scrolling on `ref`.
+
+### Functions and classes
+
+- `articleFromSalesforce(detail)`: Experimental, and more so than the component: this is written from Salesforce's documentation and has never been run against a response from a real org.
+- `datePresets(today?)`: The built-in single-date picks, relative to `today`.
+- `dateRangePresets(today?)`: The built-in range picks, each ending today.
+- `describeChart(code)`: The chart's kind, read from source that may still be arriving: a `"type"` is usually among the first things written, long before the JSON is whole.
+- `djangoPageAdapter(envelope)`: Our Django envelope.
+- `documentKindOf(hint)`: Which renderer a file needs, read from whatever the host knows about it: a file-type label ("PDF"), a MIME type, a file name or a URL.
+- `downloadFile(name, content, type?)`: Saves text as a file in the browser: `downloadFile('tenants.csv', toCsv(...), 'text/csv')`.
+- `downloadRows(name, format, rows, columns)`: The whole export in one call, for a host with the rows in hand: `onExport={(format, scope) => downloadRows('tenants', format, pick(scope), COLUMNS)}`.
+- `findMatches(query, rows, termFields, read?)`: Values from loaded rows that contain the query, for the Matches group: up to three per field and five in all, each value once.
+- `flattenMenu(sections)`: Every destination, children at any depth included, in menu order.
+- `followLink(event, href, onNavigate?)`: Runs `onNavigate` for a plain left click and leaves every other kind alone, so ⌘-click, middle-click and "copy link" keep working on what is still a real anchor.
+- `formatCode(language, source, indent?)`: Pretty-prints supported formats. Invalid input and plain text come back as is.
+- `formatDisplay(value, withYear?)`: "Sep 30, 2026" — or "Sep 30" when the year goes without saying.
+- `formatRange(options)`: "Sep 6 – Sep 15, 2026", with the year once when both ends share it.
+- `formatSort(sort)`: `sort=` query-param form. The inverse of `parseSort`.
+- `hasRange(range)`: Whether a range is set at all.
+- `isColumnSortable(column, tableSortable?)`: Whether a column's header sorts.
+- `lintCode(language, source)`: Checks `source` as `language` and returns the first problem found, or null. Plain text always passes.
+- `matchDestination(sections, pathname)`: The destination a path belongs to: the longest href that the path starts with.
+- `matchesShortcut(event, shortcut)`: Whether a key press is the shortcut.
+- `pageWindow(page, totalPages, options?)`: The `1 2 3 … 128 129` rail.
+- `parentOf(sections, id)`: The item a destination sits under, for a pinned page's context label.
+- `parseChart(code)`: Reads a ```chart fence's body, refusing anything that would draw a misleading chart.
+- `parseShortcut(spec)`: Reads a shortcut written as modifiers and a key joined by `+`: `mod+k` (⌘K on a Mac, Ctrl+K elsewhere), `/`, `ctrl+shift+p`, `alt+n`.
+- `parseSort(raw)`: Sort arrives in more shapes than anything else in these envelopes: Django hands back whatever `sort_info` was built as, Spring sends objects, and a hand-rolled Node endpoint usually sends the raw `sort=name,asc` string.
+- `patternMismatch(control, pattern)`: Whether a text control's value breaks its `pattern`.
+- `plainPageAdapter(envelope)`: The flat shape a Node service usually returns: rows plus a total, with the page already 1-based.
+- `seriesColor(k)`: The `k`th series colour, from zero; past the last, the grey of "Other".
+- `shortcutAria(spec)`: The shortcut as `aria-keyshortcuts` takes it. `mod` is offered both ways, "Control+K Meta+K", since either key works.
+- `shortcutLabel(spec, apple?)`: The shortcut as a badge says it, for this platform: `mod+k` is "⌘K" on Apple hardware and "Ctrl+K" on Windows and Linux; `/` is "/" everywhere.
+- `sortRows(rows, sort, columns, tableSortable?)`: Orders rows in the browser, by the type each sorted column says it is.
+- `springPageAdapter(envelope)`: Spring Data `Page` (Java). Zero-based `number`, and no offset of its own — it is computed, which is safe because Spring's `number`/`size` are authoritative.
+- `staticPage(rows, sort?)`: An already-loaded array as a single page — for fixtures and demos.
+- `termMatches(term, value)`: Whether one value passes one typed term: equal to it when the term was picked from the data (`exact`), containing it otherwise.
+- `toast`: Shows a notification in the mounted `Toaster`; also `toast.success`, `.error`, `.promise` and more.
+- `toCsv(rows, columns)`: Rows as CSV, with a header line. Lines end in CRLF, which every spreadsheet reads.
+- `toJson(rows, columns?)`: Rows as a JSON array of objects, keyed by each column's `key`. Pass no columns to write the rows exactly as they are.
+- `tokenizeLine(language, line)`: The tokens of one line, as colours need them. The array is shared between callers: read it, never change it.
+- `toRows(group, selected)`: The group's values as rows, with the "no value" row appended last when the field is nullable.
+- `toSortParam(sort, columns, tableSortable?)`: The `sort=` value for a request, or `undefined` when no enabled column is sorted.
+- `upcomingRangePresets(today?)`: The built-in range picks for a date that lies ahead — a renewal, a due date. "Last 30 days" would be the wrong question there, so these look forward, and `Overdue` is the one pick with no start.
+- `WizardFieldErrors`: Throw this from a step's `validate` to say which fields are wrong.
+
+### Values
+
+- `centredColumn`: What a page's column starts from: centred, 16px sides on a phone, and ready for Wide. Add the column's own cap and padding.
+- `chartTooltipClass`: The box a chart's tooltip is drawn in: as wide as its text, to 18rem, then it wraps. Each chart adds where it sits.
+- `CONTENT_WIDTH_KEY`: Where the choice is kept. brand/head.html reads the same key before first paint.
+- `CONTENT_WIDTHS`: The content width choices with their labels and hints, for a picker.
+- `CONVERSATION_MAP_STYLE_KEY`: Where the style is kept. Scope it per viewer in a real app.
+- `CONVERSATION_MAP_STYLES`: The conversation map styles with their labels and hints, for a picker.
+- `DEFAULT_ANSWER_PREVIEW_LABELS`: The preview's English. Spread it to change a few words and keep the rest.
+- `DEFAULT_GRID_LABELS`: `DataGrid`'s English wording; spread it and replace what you need.
+- `DEFAULT_TABLE_LABELS`: `DataTable`'s English wording; spread it and replace what you need.
+- `EXPORT_MIME`: The MIME type for a built-in format.
+- `FACET_DENSITY`: Compact exists for the widget, whose Filters panel has roughly 530px of scroll and covers the conversation while it is open.
+- `FACET_NULL_VALUE`: The option value that stands for rows with no value, unless a group sets its own `nullValue`.
+- `FACET_PAGE_SIZE`: Default page for a lookup group.
+- `FACET_SELECT_ALL_CAP`: Select-all past this many values offers a query chip instead.
+- `glassBand`: The fill of a band wearing `<GlassDots />`.
+- `glassBlue`: The fill of a small blue rectangle that wears `<GlassDots scale="small" />`: a primary button, a selected tab, the send button.
+- `keyLabels`: Key names for shortcut hints, as this platform writes them: ⌘ and ↵ on Apple hardware, words elsewhere.
+- `languageLabels`: The display name of each language the code editor knows.
+- `MAX_SLICES`: The most slices a pie draws.
+- `OTHER_COLOR`: What is left over — "Other", "Everything else" — in grey: not one more thing.
+- `OVERLAY_ROOT_ATTR`: Marks the element an overlay layer should be appended to.
+- `pageContainer`: The column of a page with a title band: PageBand and PageSection share it.
+- `pageContainerCompact`: The compact column of a page with a title band, for a short form or flow. It stays compact under Wide: a line of fields that long is already comfortable.
+- `QUEUE_STYLE_KEY`: Where the style is kept. Scope it per viewer in a real app.
+- `QUEUE_STYLES`: The message queue styles with their labels and hints, for a picker.
+- `ROW_TONE_EDGE`: The edge for each tone, as an inset shadow so it takes no layout: the cells stay exactly where an untoned row puts them.
+- `SERIES_COLORS`: The categorical series colours, in order: give each series the next one, never cycle them, and fold whatever is past the last into "Other".
+- `SHIPPED_HIGHLIGHTS`: The highlight colours the brand stylesheet ships, for a highlight picker.
+- `SHIPPED_PALETTES`: The palettes brand.css ships. A consuming app may offer its own, or a subset — a tenant that has bought one brand offers one.
+- `THEME_MODE_KEY`: Default shared with brand/head.html. Hosts using a different key must align their bootstrap.
+- `THEME_MODES`: The theme mode choices with their labels, for a picker.
+- `threadColumn`: The chat's column, for the thread and the composer docked under it.
+- `wideAnswer`: A chat answer under Wide takes the whole column, for its tables and charts, while its sentences still stop at a line that can be read.
+- `wideAsk`: A box to type a question into, before there is anything to read: it grows a little under Wide, but a line that long stops being comfortable.
+- `wideBubble`: A question's bubble under Wide.
+- `wideColumn`: Add to any centred column: under Wide it loses its cap and keeps 24px margins (16px on a phone).
+
+### Icons
+
+Each draws what its name says.
+
+`AppsIcon`, `ArrowDownIcon`, `ArrowRightIcon`, `ArrowToTopIcon`, `ArrowUpIcon`, `BellIcon`, `BuildingIcon`, `BulbIcon`, `CalendarIcon`, `ChatIcon`, `CheckIcon`, `ChevronDownIcon`, `ChevronLeftIcon`, `ChevronRightIcon`, `ChevronUpIcon`, `CircleCheckIcon`, `CircleInfoIcon`, `CircleXIcon`, `ClockIcon`, `CollapseDiagonalIcon`, `CollapseVerticalIcon`, `ComposeIcon`, `CopyIcon`, `DiamondIcon`, `DocumentIcon`, `DotsIcon`, `DownloadIcon`, `ExpandDiagonalIcon`, `ExpandVerticalIcon`, `ExternalLinkIcon`, `EyeIcon`, `EyeOffIcon`, `FlagIcon`, `FormatIcon`, `FunnelIcon`, `GripIcon`, `HelpIcon`, `HistoryIcon`, `HomeIcon`, `ImageIcon`, `InboxIcon`, `IngestionIcon`, `InsightsIcon`, `LibraryIcon`, `ListIcon`, `MailIcon`, `MenuIcon`, `MicIcon`, `MinimapIcon`, `MinusIcon`, `MoonIcon`, `NarrowIcon`, `PanelCollapseIcon`, `PanelRightIcon`, `PaperclipIcon`, `PauseIcon`, `PencilIcon`, `PersonIcon`, `PinIcon`, `PlanIcon`, `PlayIcon`, `PlugIcon`, `PlusIcon`, `PopOutIcon`, `QueueIcon`, `RefreshIcon`, `SearchIcon`, `SendIcon`, `SendToQueueIcon`, `SideMenuIcon`, `SkipIcon`, `SlidersIcon`, `SparkleIcon`, `SparklesIcon`, `StarIcon`, `StopIcon`, `SummarizeIcon`, `SunIcon`, `SwitchIcon`, `TasksIcon`, `ThumbDownIcon`, `ThumbUpIcon`, `TrashIcon`, `TriangleAlertIcon`, `UndoIcon`, `UserIcon`, `UsersIcon`, `WidenIcon`, `WorkflowIcon`, `WorkflowPauseIcon`, `WorkflowPlayIcon`, `WorkflowPlugIcon`, `XIcon`
+
+## ai-platform-lib/chat
+
+`import { … } from 'ai-platform-lib/chat'`
+
+### Components
+
+- `AskedOverStrip`: What a question was asked over, recorded on the question. Props: `scope: AskedOverScope`, `current?: AskedOverChip[]`, `onRestore?: () => void`, `unit?: 'items' | 'documents'`, `density?: 'compact' | 'comfortable'`
+- `AssistantAvatar`: The assistant's mark wherever it speaks for itself — inside the composer while it types a suggestion, beside an answer, in the widget. Props: `size: number`, `state?: 'idle' | 'thinking' | 'talking'`, `kind?: 'orb' | 'marble-bust'`
+- `AssistantAvatarProvider`: Sets the assistant's mark for everything inside. Props: `value: 'orb' | 'marble-bust'`
+- `BrandingProvider`: Sets the assistant's name and disclaimer for everything under it. Props: `value: Branding`
+- `ChatMenu`: A chat app's side menu: new chat, recent chats, filters and the account. A slide-over below `lg`. Props: `appName: string`, `recentChats`, `facets`, `account`, `open: boolean`, `collapsed: boolean`, `onToggleCollapse: () => void`, `onClose: () => void`, `onNewChat: () => void`, 3 more
+- `ChatMenuBody`: What the chat menu holds, apart from the shell around it: New chat, search, the filters, and recent conversations. Props: `recentChats`, `facets`, `onNewChat: () => void`, `recentPaging?: ListPaging`, `onSelectChat?: (id: string) => void`, `collapsed?: boolean`, `onToggleCollapse?: () => void`, `inset?: boolean`
+- `ChatMessage`: One turn of a transcript: the reader's bubble, or the assistant's answer with its reasoning, tool calls, sources and actions. Props: `message: Message`, `renderAssistantSurface?: (message: Message) => ReactNode`, `onFollowup?: (text: string) => void`, `onRetry?: (id: number) => void`, `busy?: boolean`, `onRegenerate?: (id: number) => void`, `onFeedback?: (feedback: MessageFeedback) => void`, `onVoteChange?`, 15 more
+- `ChatWidget`: The floating launcher orb plus the pop-in chat panel. Props: `responder: Responder`, `branding: Branding`, `starters: string[]`, `sidePanels: SidePanel[]`, `useProfile: () => WidgetProfile`, `initialTheme: 'auto' | 'light' | 'dark'`, `position: 'bottom-right' | 'bottom-left'`, `zIndex: number`, `controller: WidgetController`, 21 more
+- `CitationChip`: An inline [n] citation marker rendered as a small clickable chip. Props: `n: number`, `onClick?: () => void`, `preview?: CitationPreviewLookup`
+- `CitationPreviewCard`: What a citation's hover card shows: the source's title and its cited passages. Props: `preview: CitationPreview`, `onOpenReference?: () => void`
+- `CitationsProvider`: Sets what happens when a citation chip under it is pressed. Props: `value: CiteHandler`
+- `Composer`: The message box, with send, stop, attachments, dictation and suggestions. For the queue above it too, use `QueuedComposer`. Props: `docked: boolean`, `onSubmit`, `disabled?: boolean`, `streaming?: boolean`, `onStop?: () => void`, `onSendNow?`, `onSteer?`, `onArrowUp?: () => void`, 14 more
+- `Conversation`: The center column: the greeting hero before the first message, the message list after, and the composer — centered at first, then docked to the bottom. Props: `busy: boolean`, `onSubmit`, `onStop: () => void`, `suggestions: Suggestion[]`, `messages: Message[]`, `onRetry: (id: number) => void`, `onSteer?: ComposerProps['onSteer']`, `features?: ComposerFeatures`, 40 more
+- `ConversationExport`: Place in a ThreadHeader or ConversationPreview. An empty list hides the trigger. Props: `title: string`, `messages: readonly Message[]`, `formats: readonly ConversationExportFormat[]`, `conversationId?: string`, `wording?: ConversationExportWording`, `variant?: 'secondary' | 'inverse'`, `busy?: boolean`
+- `ConversationExportSettings`: Controlled preferences for the current viewer. Render in a SettingsDialog section. Props: `policy: ConversationExportPolicy | null`, `values: ExportPreferences | null`, `wording?: ConversationExportWording`, `onChange?: (changes: ExportPreferences) => void`
+- `ConversationPanel`: A chat app's side panel: find a chat by its title, a row to the history, then the chats in the host's groups. Props: `sections: ConversationPanelSection[]`, `searchable?: ConversationLink[]`, `currentId?: string`, `history?`, `fresh?`, `labels?: Partial<ConversationPanelLabels>`
+- `ConversationPreview`: A past chat beside a list of them: its title and facts, what can be done with it, the last answer, its sources and the questions to carry on with. Props: `title: string`, `continueHref: string`, `pinned: boolean`, `onTogglePin: () => void`, `onRename: (title: string) => void`, `onDelete: () => void`, `tag?: string`, `facts?: string[]`, 8 more
+- `ConversationSkeleton`: Placeholders for a thread on its way: a question bubble on the right, an answer with its avatar on the left, twice over. Props: `label?: string`
+- `CornerMap`: The conversation map as a handle in a corner. Props: `turns`, `geometry: MapGeometry`, `current: number`, `onJump: (index: number) => void`, `onScrub`, `labels: ConversationMapLabels`, `pinned: boolean`, `onPinnedChange: (pinned: boolean) => void`
+- `FollowupChips`: Suggested next questions under an answer. Props: `items: string[]`, `onPick: (text: string) => void`, `disabled?: boolean`
+- `Greeting`: The empty conversation's headline, in two tones: the greeting in ink, then the assistant's question in a quieter colour. Props: `name: string`, `salutation?: string`, `question?: string`
+- `Markdown`: Shared markdown renderer for assistant messages and reference documents. Props: `text: string`, `streaming?: boolean`, `sources?: Source[]`, `onCite?: (sourceId: number) => void`, `highlights?: Highlight[]`, `activeRef?: number | null`, `quoteRail?: 'accent' | 'subtle'`, `quoteFont?: 'italic' | 'regular'`, 3 more
+- `MessageActions`: The row of controls under a message. Props: `reveal?: boolean`
+- `MiniPage`: The conversation in miniature, drawn to scale: each question a small bubble, each answer its blocks, and a window over what is on screen. Props: `turns`, `geometry: MapGeometry`, `current: number`, `onJump: (index: number) => void`, `onScrub`, `labels: ConversationMapLabels`
+- `OutlineDock`: The conversation map as a list: each question the reader asked, in order, in a panel beside the chat. Props: `current: number`, `labels: ConversationMapLabels`, `turns`, `geometry: MapGeometry`, `onJump: (index: number) => void`, `onMinimize: () => void`
+- `OutlineHandle`: The outline folded away: one button, to put in the thread's top corner. Props: `onClick: () => void`, `label: string`
+- `PendingLine`: The words under the orb between "sent" and the first thing back — a reply's first event can take ten seconds, and the orb alone does not say anything. Props: `label?`
+- `PersonaMenu`: Persona picker: a trigger (labelled pill, or icon-only when compact) and a pop-up listbox. Closes on outside click. Props: `personas: Persona[]`, `persona: string`, `onChange: (id: string) => void`, `compact: boolean`
+- `PersonaPanel`: Persona selection: which voice answers, and the stack of prompt templates that frames each message sent under it. Props: `personas: Persona[]`, `personaId: string`, `onPersonaChange: (id: string) => void`, `templates: PromptTemplate[]`
+- `QueuedComposer`: The composer with its send queue parked on top, wired to each other: the draft shows as the dock's ghost row, Up on an empty box reaches into the queue, and Cmd/Ctrl+Enter sends now. Props: `busy: boolean`, `onSubmit`, `onStop: () => void`, `onSteer?: ComposerProps['onSteer']`, `features?: ComposerFeatures`, `suggestions?: Suggestion[]`, `typeaheadPool?: Suggestion[]`, `queue?: QueuedMessage[]`, 17 more
+- `QueueDock`: The send queue, parked on the composer's lip. Props: `items: QueuedMessage[]`, `held: boolean`, `busy: boolean`, `onSendNow: (id: number) => void`, `onEdit: (id: number, text: string) => void`, `onMove: (id: number, to: QueueMove) => void`, `onRemove: (id: number) => void`, `onHold: () => void`, `onResume: () => void`, `onClear: () => void`, 5 more
+- `QueueDraft`: Holds the draft on its way from the composer to the dock's ghost row.
+- `QueueRow`: One queued message. Props: `item: QueuedMessage`, `index: number`, `total: number`, `next: boolean`, `held: boolean`, `busy: boolean`, `compact: boolean`, `minimized: boolean`, `onSendNow: (id: number) => void`, `onEdit: (id: number, text: string) => void`, `onMove: (id: number, to: QueueMove) => void`, `onRemove: (id: number) => void`, `onFocusSibling: (from: number, delta: -1 | 1) => void`, `registerRef`, 4 more
+- `QueueToggle`: The composer's way into the queue: starts building a queue — questions that run one after another — or stops building one. Props: `compact: boolean`, `pressed: boolean`, `onClick: () => void`
+- `RecentChatsPanel`: Recent conversations to switch between. Selection is UI only for now. Props: `chats: RecentChat[]`, `activeId: string`, `onSelect: (id: string) => void`, `paging?: ListPaging`, `emptyLabel?: string`
+- `ReferencePanel`: The markdown frame: renders one reference document with fast navigation between all of a message's sources — prev/next, a numbered pill rail, and arrow-key support, so jumping from reference 2 to 21 is one gesture. Props: `sources: Source[]`, `activeId: number`, `onSelect: (id: number) => void`, `onClose: () => void`, `highlights?: Highlight[]`, `backLabel?: string`, `renderOriginal?`, `popOut?: boolean`, 1 more
+- `ResumeList`: The latest chats under a heading, each a link that opens it again. Props: `items: ResumeItem[]`, `heading?: string`, `icon?: (item: ResumeItem) => ReactNode`, `fit?: boolean`
+- `SourcePicker`: What the next question reads, chosen where it is asked: a button in the composer that says so, and a short list under it. Props: `value: SourceScope`, `onChange: (scope: SourceScope) => void`, `sources: PickerSource[]`, `noun?: SourceNoun`, `ranges?: SourceRange[]`, `defaultRange?: string`, `onSearch?: (query: string) => void`, `total?: number`, 9 more
+- `SourceStrip`: Compact row of numbered source pills under an assistant message. Props: `sources: Source[]`, `onCite: (id: number) => void`, `label?: SourceStripLabel | null | false`
+- `SuggestedQuestions`: Today's suggested questions laid out in the open, under the composer on an empty conversation. Props: `suggestions: Suggestion[]`, `onPick: (text: string) => void`, `limit?: number`, `compact?: boolean`, `activeIndex?: number`, `labels?: Partial<SuggestionsLabels>`
+- `SuggestionList`: The floating list above the composer while suggest-as-you-type is on. Props: `label: string`, `items: Suggestion[]`, `query: string`, `active: number`, `onPick: (text: string) => void`, `compact: boolean`, `placement?: 'up' | 'down'`
+- `SuggestionsMenu`: Today's suggested questions for the tenant, behind the composer's sparkle. Props: `suggestions: Suggestion[]`, `onPick: (text: string) => void`, `typeahead: boolean`, `onTypeaheadChange: (on: boolean) => void`, `compact: boolean`, `onQueue?: (text: string) => void`, `placement?: 'up' | 'down'`, `labels?: Partial<SuggestionsLabels>`
+- `ThinkingBlock`: An answer's reasoning, folded behind a line saying how long it took. Props: `text: string`, `active: boolean`, `durationSec?: number`, `labels?: ThinkingBlockLabels`
+- `ThreadHeader`: The slim navy band over a chat's thread: its title, a line about it, and its actions. Props: `title: ReactNode`, `meta?: ReactNode`, `actions?: ReactNode`
+- `ToolCallChip`: One tool call as a status chip: pulsing while running, check when done, red with the failure reason when it fails. Props: `tool: ToolCall`, `labels?: Partial<ToolCallChipLabels>`
+- `TurnTraceFailure`: A turn that produced no answer. Props: `reason: string`, `trace?: TurnTrace`, `onRetry?: () => void`, `busy?: boolean`, `labels?: Partial<TurnTraceLabels>`
+- `TurnTraceHandle`: The one line under an answer that opens its trace. Props: `trace: TurnTrace`, `open: boolean`, `onToggle: () => void`, `labels?: Partial<TurnTraceLabels>`
+- `TurnTracePanel`: What a turn did: its steps, model, tokens and any faults. Opened by `TurnTraceHandle`. Props: `trace: TurnTrace`, `open: boolean`, `labels?: Partial<TurnTraceLabels>`
+- `WidgetPanel`: The inside of the widget: header, message list (or greeting), composer, and — when a citation is open — the reference frame (side-by-side split in the expanded layout, slide-over on the mobile full-screen sheet). Props: `busy: boolean`, `onSubmit`, `onStop: () => void`, `messages: Message[]`, `expanded: boolean`, `citation`, `starters: string[]`, `profile: WidgetProfile`, `sidePanels: SidePanel[]`, `onSelectCitation: (id: number) => void`, `onCloseCitation: () => void`, `onRetry: (id: number) => void`, `onReset: () => void`, `onToggleExpand: () => void`, `onMinimize: () => void`, `onClose: () => void`, 34 more
+
+### Hooks
+
+- `useAssistantAvatarKind()`: Which assistant mark the nearest `AssistantAvatarProvider` asks for.
+- `useBranding()`: The assistant's name and disclaimer set by the nearest `BrandingProvider`.
+- `useChat(responder, options?)`: The chat state for one `responder`: messages, the queue and every action; spread `conversationProps` onto `Conversation`.
+- `useCite()`: The handler for a pressed citation chip, set by the nearest `CitationsProvider`.
+- `useConversationMap(containerRef, turns, enabled?)`: Where a conversation stands in its scroller, and the ways to move it: for the conversation map.
+- `useExportPreferences(scope, store)`: Supply a stable store and a scope unique to the viewer and organization.
+- `useFollowedThread(given, options?)`: A thread that follows its bottom edge, and the controls to hand `QueuedComposer`: the ones given, with everything that puts a question on screen also bringing it into view.
+- `useGhostPrompt(options)`: The assistant suggesting a question by typing it into the empty composer: type it, hold it, erase it, then the next.
+- `useHighlightRanges(highlights, activeRef, textLength)`: Memoized ranges for the active reference, resolved against the doc text.
+- `useHostTheme(mode)`: Whether to draw dark: `auto` follows the host page's `dark` or `light` class, then the system.
+- `useTypeahead(options)`: Suggest-as-you-type for any text input: one surface in two states.
+
+### Functions and classes
+
+- `applyFeatureGate(messages, flags, fields?)`: Hides switched-off features by stripping the fields that drive them, just before render.
+- `assistantAvatarFor(options)`: The mark for a humanized assistant or a plain one: humanized is Aristotle as a marble bust, otherwise the Orb.
+- `citationPreview(source, highlights, limit?)`: The preview for one cited source.
+- `citedSources(sources?)`: The sources an answer cites.
+- `completionFor(text, draft)`: The rest of `text` after `draft`, when `text` begins with it — the ghost completion drawn after the caret. Empty when it doesn't.
+- `createCannedResponder(turns)`: Builds a Responder that replays canned turns word by word, cycling through them. Stands in for a real model while keeping the same streaming contract.
+- `createWsResponder(url, connect?, options?)`: A `Responder` that streams each reply over a WebSocket at `url`.
+- `emptySourceScope(options?)`: A scope that narrows nothing.
+- `isCited(source)`: Whether the answer cites a source: it does unless marked `used: false`.
+- `isEvent(event, type)`: One type guard that works for every event type.
+- `isSourceScopeNarrowed(scope, options?)`: Whether a scope picks, searches or dates anything narrower than the default.
+- `mapTurns(messages)`: The stops on the conversation map: each question the reader asked, with what came back for it.
+- `markRanges(text, ranges)`: Wraps each range of `text` in a `<mark>`, rebuilding the string from the original offsets so multiple ranges never drift.
+- `matchSuggestions(pool, draft, limit)`: Suggestions matching a draft, best first: those the draft begins, then those with a word that begins with it, then any other occurrence.
+- `mountWidget(content, options)`: Mount the chat widget into a shadow root so host-page CSS can't restyle it and the widget's (Tailwind) CSS can't leak out.
+- `plainExcerpt(markdown)`: Markdown → one readable line of text.
+- `previewDescription(preview)`: A preview as one line of text, for the marker's accessible description.
+- `rangesForReference(highlights, referenceNumber, textLength)`: The ranges to highlight for a given citation marker.
+- `resolveConversationExports(options)`: Derive both controls and menu from the same snapshot. Never persist policy overrides.
+- `sourceHighlights(sources, specs)`: Authoring helper for mock data: turns `{ referenceNumber, phrase }` specs into the nested highlight shape by locating each phrase in the matching source's markdown (the source whose `id` equals `referenceNumber`).
+- `sourceScopeChips(scope, options?)`: The scope as chips, to record on a question (`useChat`'s `captureScope`) and to compare with later. Empty when nothing is narrowed.
+- `sourceScopeFromChips(chips, options?)`: Recorded chips back to a scope, for "Use these filters again".
+- `sourceScopeLabel(scope, options?)`: The picker's own words: "All sources", "2 sources, last 30 days".
+- `sourceScopePhrase(scope, options?)`: The same, to sit inside a sentence: "Reading from all sources".
+
+### Values
+
+- `DEFAULT_MAP_LABELS`: `ConversationMap`'s English wording; spread it and replace what you need.
+- `defaultBranding`: Neutral fallback used when no BrandingProvider is present.
+- `EXPORT_FORMATS`: Every way a conversation can be exported.
+- `MESSAGE_FEATURE_FIELDS`: The field map for the features this library actually renders.
+- `SOURCE_NOUN`: What a source scope calls what it picks, unless you pass your own noun.
+- `SOURCE_RANGES`: The date ranges a source scope offers unless you pass your own.
+
+## ai-platform-lib/workflows
+
+`import { … } from 'ai-platform-lib/workflows'`
+
+### Components
+
+- `CancelRunDialog`: Asks before a run is canceled, from a list of runs or from the run's own page. Props: `runId: string | null`, `onClose: () => void`, `onCancel: () => void`, `labels?: Partial<CancelRunDialogLabels>`
+- `CanvasLegend`: The key in the canvas's corner: step kinds and states. Render it inside a React Flow.
+- `DecisionForm`: The note and the answers. Props: `decisions: Decision[]`, `busy: boolean`, `onDecide`, `noteRequiredFor?: Decision[]`
+- `FlowBlueprint`: A run's shape in miniature, a bar per step, for a list of runs. Uses no React Flow. Props: `stages: BlueprintStage[]`, `label: string`, `edges?`, `appearance?: 'definition' | 'run'`
+- `FoldNode`: The canvas node for a folded stage, a bar per step. Clicking it unfolds the stage.
+- `HowItGotHere`: The steps a run took to reach the decision it waits on, each with its time. Props: `trace: NonNullable<RunDetail['trace']>`
+- `IoTypePill`: The type of an input or output, in the mono face. Props: `type: 'number' | 'boolean' | 'object' | 'list' | 'text' | 'date' | 'money' | 'file' | 'choice' | 'person'`
+- `KindIcon`: The mark for a kind of step: trigger, agent, tool, person, decision or subflow. Props: `kind: 'tool' | 'trigger' | 'agent' | 'human' | 'decision' | 'flow'`, `initials?: string`, `size?: number`
+- `LiveRunStrip`: The run a workflow has going, as a status strip: where it stands and the ways into it. Props: `subject: string`, `line: string`, `segments: StageStatus[]`, `stageLabel: string`, `detailsHref: string`, `liveHref: string`, `needsYou?: boolean`, `reviewHref?: string`
+- `NextIfApproved`: What a yes sets running. Props: `steps: StepSeed<RunDetail>[]`
+- `PolicyException`: A callout rather than a paragraph. Props: `exc: NonNullable<RunDetail['exception']>`
+- `RecentRuns`: Runs looked at lately, grouped by what each needs, to switch without going back to the list. Props: `runs: RecentRun[]`, `onOpen: (id: string) => void`, `activeId?: string | null`
+- `Recommendation`: An agent's recommendation at a decision: the verdict and the figures behind it. Props: `rec: NonNullable<RunDetail['recommendation']>`
+- `RunBand`: The slim navy band over one run: the trail, a view toggle and the run's actions, then its title and status, a line of facts, and the stage bar with counters for what needs a look. Props: `crumbs`, `view: string`, `views`, `onViewChange: (view: string) => void`, `title: ReactNode`, `actions?: ReactNode`, `status?: RunBandStatus`, `facts?: ReactNode`, 2 more
+- `RunBandButton`: A button drawn for the navy band over a run. Props: `iconOnly?: boolean`
+- `RunContract`: What a workflow takes and what it gives back. Props: `inputs: RunInputSpec[]`, `outputs: RunOutputSpec[]`
+- `RunDock`: The pill at the foot of a run's canvas: where the run is and what needs a look, each half opening a sheet. Props: `run`, `open: 'run' | 'attention'`, `onOpenChange: (open: RunDockPanel | null) => void`, `attention?`, `label?: string`
+- `RunDockAttention`: The attention sheet on a `RunDock`: what waits on someone, then what went wrong. Props: `groups`
+- `RunDockStages`: The run's sheet on a `RunDock`: each stage with where it stands, then a few facts. Props: `stages`, `facts?: [label: string, value: string][]`
+- `RunGlance`: A live run at a glance, for an opened row of a runs list. Props: `stages: GlanceStage[]`, `steps: GlanceStep[]`, `hrefFor?: (target: GlanceTarget) => string`, `status?: ReactNode`, `latest?: GlanceEvent[]`, `meta?: ReactNode`, `actions?: ReactNode`
+- `RunInputsForm`: The form that collects a run's inputs and starts it. Props: `inputs: RunInputSpec[]`, `onSubmit: (values: Record<string, string>) => void`, `initialValues?: Record<string, string>`, `busy?: boolean`, `submitLabel?: string`, `onCancel?: () => void`
+- `RunLog`: A drawer of what the backend says is happening, as it happens. Props: `entries: LogEntry[]`, `trimmed: number`, `open: boolean`, `stepTitles: Map<string, string>`, `onSelectStep: (id: string) => void`, `onClose: () => void`
+- `RunSidebar`: A run's side panel: what it is, its stages, and what is waiting on you. Props: `header: RunHeader`, `stages: StageSeed[]`, `needs: NeedsItem[]`, `selectedStageId: string | null`, `onSelectStage: (id: string) => void`, `variants: VariantInfo[]`, `variantId: string`, `onVariant: (id: string) => void`, `onOpenStep: (id: string) => void`, `selectedStepId: string | null`, `onCollapse: () => void`, 5 more
+- `RunStepGroups`: Every step of a run under its stage, with search and filters. Props: `trace: RunTrace`, `onSelect: (stepId: string) => void`, `selectedId?: string`, `waitingLabel?: (step: TraceStep) => string`, `filter?: 'done' | 'queued' | 'failed' | 'all' | 'needs'`, `onFilterChange?: (filter: StepFilter) => void`, `openStageId?: string`
+- `RunTopBar`: The bar above a run's canvas: its name, status and controls. Props: `title: string`, `waitingCount: number`, `phase: 'running' | 'failed' | 'idle' | 'paused' | 'awaiting' | 'finished'`, `onControl: (action: ControlAction) => void`, `detailsOpen: boolean`, `onToggleDetails: () => void`, `logOpen: boolean`, `onToggleLog: () => void`, 8 more
+- `SelectStageProvider`: Sets what picking a stage does. Props: `value: (id: string) => void`
+- `SelectStepProvider`: Sets what picking a step does, for the canvas nodes under it. Props: `value: (id: string) => void`
+- `StageInspector`: A side panel for one stage: its steps and the state of each. Props: `stage: StageSeed`, `steps: StepSeed<RunDetail>[]`, `statuses: StatusMap`, `selectedStepId: string | null`, `onSelectStep: (id: string) => void`, `onClose: () => void`
+- `StageLanes`: The stage columns behind the canvas's steps. Render it inside a React Flow. Props: `stages: StageSeed[]`, `lanes: Record<string, Lane>`, `top: number`, `bottom: number`, `selectedStageId: string | null`, `onSelectStage: (id: string) => void`, `foldedStageIds?: readonly string[]`, `onToggleFold?: (id: string) => void`
+- `StageMarker`: The mark for a stage's state. Props: `status: 'done' | 'upcoming' | 'current'`, `size?: number`
+- `StageProgress`: How far through its stages a run has got, a segment per stage. Props: `segments: StageStatus[]`, `label: string`, `current?: 'running' | 'waiting' | 'failed'`, `names?: string[]`, `failed?: number[]`, `tone?: 'default' | 'inverse'`
+- `StartRunDialog`: A dialog that collects a workflow's inputs and starts a run. Props: `open: boolean`, `onOpenChange: (open: boolean) => void`, `workflows: StartableWorkflow[]`, `onStart`, `workflowId?: string`, `busy?: boolean`, `error?: string`, `started?: boolean`, 1 more
+- `StatusMark`: Words at the detail tier, a bare marker below it. Props: `status: 'done' | 'running' | 'waiting' | 'queued' | 'skipped' | 'failed' | 'approved' | 'changes'`, `text?: string`, `tier?: 'detail' | 'simplified' | 'glyph'`
+- `StepBadges`: What kind of step this is, and where it has got to. Props: `step: StepSeed<RunDetail>`, `status: 'done' | 'running' | 'waiting' | 'queued' | 'skipped' | 'failed' | 'approved' | 'changes'`
+- `StepDetail`: One step as a full page, with its decision beside the evidence. Props: `step: StepSeed<RunDetail>`, `status: 'done' | 'running' | 'waiting' | 'queued' | 'skipped' | 'failed' | 'approved' | 'changes'`, `runTitle: string`, `next: StepSeed<RunDetail>[]`, `decisions: Decision[]`, `busy: boolean`, `onClose: () => void`, `onDecide`, 1 more
+- `StepDetails`: Who it is waiting on, and the flat facts under them. Props: `step: StepSeed<RunDetail>`
+- `StepInputsOutputs`: What a step took and what it produced. Nothing is drawn when both are empty. Props: `io: ResolvedIO`
+- `StepInspector`: A side panel for the selected step, with the decision if it waits on a person. Props: `step: StepSeed<RunDetail> | null`, `status: 'done' | 'running' | 'waiting' | 'queued' | 'skipped' | 'failed' | 'approved' | 'changes'`, `decisions: Decision[]`, `busy: boolean`, `onClose: () => void`, `onExpand: () => void`, `onDecide`, `io?: ResolvedIO | null`, 1 more
+- `StepNode`: The canvas node for one step, drawn in less detail as the canvas zooms out.
+- `StepPreview`: The card a picked step opens over a canvas: what it is, and a way into it. Props: `title: string`, `onOpen: () => void`, `onClose: () => void`, `stage?: string`, `mono?: boolean`, `summary?: string`, `openLabel?: string`
+- `ToggleFoldProvider`: Sets what folding or unfolding a stage does. Props: `value: (id: string) => void`
+- `TraceInspector`: One step of a run's trace, with tabs for its summary, calls, inputs and outputs, and raw record. Props: `step: TraceStep`, `stageName: string`, `runId: string`, `tab?: 'summary' | 'trace' | 'io' | 'raw'`, `defaultTab?: 'summary' | 'trace' | 'io' | 'raw'`, `onTabChange?: (tab: TraceInspectorTab) => void`, `statusLabel?: string`, `context?: string`, 1 more
+- `TraceKindTag`: A small tag for the kinds worth picking out of a list: an agent, a person. Props: `kind: 'tool' | 'trigger' | 'agent' | 'human' | 'decision' | 'flow'`
+- `TraceSequence`: A step's model and tool calls on a timeline. Props: `calls: TraceCall[]`, `duration: number`
+- `TraceStageStrip`: A row of tiles, one per stage, to pick whose steps are listed. Props: `stages: TraceStageSummary[]`, `selectedId: string`, `onSelect: (stageId: string) => void`, `label?: string`
+- `TraceStatusIcon`: A step's state as a mark whose shape, not only colour, tells it apart. Props: `status: 'done' | 'running' | 'waiting' | 'queued' | 'skipped' | 'failed' | 'approved' | 'changes'`, `size?: number`, `label?: string`
+- `TraceStepList`: The steps of a stage, to pick whose trace is shown. Props: `steps: TraceStep[]`, `onSelect: (stepId: string) => void`, `selectedId?: string`, `heading?: ReactNode`, `empty?: ReactNode`
+- `WorkflowApprovers`: A card of the people a workflow's decisions go to. Props: `approvers: WorkflowApprover[]`
+- `WorkflowCanvas`: A run as a graph to pan and zoom, built on React Flow. Props: `graph: RunGraph`, `statuses: StatusMap`, `selectedId: string | null`, `onSelect: (id: string | null) => void`, `selectedStageId: string | null`, `onSelectStage: (id: string) => void`, `stageFocusSeq: number`, `foldedStageIds?: readonly string[]`, 2 more
+- `WorkflowDiagram`: How every run of a workflow is built, each step named and pickable. Uses no React Flow. Props: `stages: WorkflowStageSpec[]`, `label: string`, `onSelect: (stepId: string) => void`, `selectedId?: string`, `progress?: DiagramProgress`
+- `WorkflowRunsTable`: A workflow's runs, newest first, each row a link to that run. Props: `runs: WorkflowRunRow[]`, `stageCount: number`, `total: number`, `hrefFor`, `rowTone?`, `onShowAll?: () => void`
+- `WorkflowsFlyout`: The short version of `WorkflowsPanel`, for the card over the rail while the panel is folded. Props: `workflows: WorkflowPanelItem[]`, `hrefFor: (id: string) => string`, `allHref: string`, `onNavigate?: NavigateHandler`
+- `WorkflowShape`: A card showing a workflow's shape without step names. Props: `stages: WorkflowStageSpec[]`, `name: string`
+- `WorkflowsPanel`: The side panel of a workflows app: find a workflow, All workflows, then each workflow under where its live run stands. Built from the side menu's pieces. Props: `workflows: WorkflowPanelItem[]`, `hrefFor: (id: string) => string`, `allHref: string`, `onNavigate?: NavigateHandler`, `currentId?: string`, `allCurrent?: boolean`
+- `WorkflowStageList`: What each stage does, a row per stage that opens to show its steps. Props: `stages: WorkflowStageSpec[]`, `timeNote?: string`, `defaultOpenIds?: string[]`
+- `WorkflowStats`: A card of figures about a workflow's runs. Props: `stats: [label: string, value: string][]`, `note?: string`, `heading?: string`
+- `WorkflowStepCard`: One step's definition: what it does and where its inputs come from. Props: `step: WorkflowStepSpec`, `titleOf?: (stepId: string) => string | undefined`, `layout?: 'panel' | 'card'`, `stage?: string`, `actions?: ReactNode`
+- `WorkflowSystems`: A card of the systems a workflow reads and writes. Props: `systems: string[]`
+- `WorkflowVersions`: A workflow's published versions, and the way to draft the next. Props: `versions: WorkflowVersionRow[]`, `nextVersion: string`, `draftNote: string`, `onStartDraft?: () => void`, `onCompare?: (versionId: string) => void`
+- `ZoomCluster`: Zoom controls and the current level on the canvas. Render it inside a React Flow.
+
+### Hooks
+
+- `useRun(source)`: The state and controls of one run from a `RunSource`; keep the source stable across renders.
+- `useSelectStage()`: The stage picker set by the nearest `SelectStageProvider`.
+- `useSelectStep()`: The step picker set by the nearest `SelectStepProvider`, for canvas nodes.
+- `useToggleFold()`: The fold toggle set by the nearest `ToggleFoldProvider`.
+- `useZoomPercent()`: The live zoom, for the readout only — this one does change every frame.
+- `useZoomTier()`: How much detail the canvas draws at its current zoom; re-renders only when the tier changes.
+
+### Functions and classes
+
+- `buildFoldEdges(seeds, steps, folded, statuses, animate)`: Edges for a run with folded stages.
+- `buildFoldNodes(stages, steps, folds, statuses)`: One node per folded stage, standing in for all of its steps.
+- `buildStepEdges(seeds, statuses, animate)`: Turns edge seeds and the step statuses into canvas edges.
+- `buildStepNodes(steps, statuses, selectedId)`: Turns step seeds and their statuses into canvas nodes.
+- `createStaticRunSource()`: A run with no server behind it.
+- `createWsRunSource(url)`: A new `RunSource` over its own WebSocket at `url`.
+- `currentStageId(stages)`: Where a reader should land: the stage that is waiting, else the one that is running, else the last one that began. A finished run opens on its last stage.
+- `currentStepId(trace, stageId)`: The step to open in a stage: the one still going, else the first one.
+- `feeds(target)`: An edge is "active" only while the step it feeds is the one being waited on.
+- `foldHeight(n)`: How tall a folded stage of `n` steps draws.
+- `foldNodeId(stageId)`: The node id of a folded stage.
+- `foldRun(graph, folded)`: Re-places a run that has already been laid out, with some of its stages folded.
+- `formatDuration(seconds)`: "0.4s", "41.2s", "2m 05s", "3h 12m". Tenths only where they still matter.
+- `formatOffset(seconds)`: When something began, relative to what it sits inside: "+7.8s".
+- `formatTokens(count)`: "21.1k" for the thousands, the whole number below that.
+- `initialRunState()`: The run state before anything has arrived.
+- `never()`: A branch the run will never take, whatever the statuses say.
+- `placeRun(steps, stages, options?)`: Places every step, then derives the lanes from where the steps landed.
+- `resolveStepIO(graph, statuses, stepId)`: A step's inputs and outputs with their current values, or null when the step declares none.
+- `runReducer(state, event)`: Applies one run event to the run state.
+- `shapeLine(spec)`: "5 stages · 12 steps".
+- `shapeOf(stages)`: The workflow's shape for `FlowBlueprint`.
+- `spanRecord(step, runId)`: The step as a plain record, for the raw view.
+- `stepCount(stage)`: The number of steps in a stage.
+- `stepHeight(content?)`: How tall a step draws at the detail tier, from its content alone.
+- `summarizeStages(trace)`: Each stage of a run, reduced to what its tile draws.
+- `totalSteps(spec)`: The number of steps in a workflow.
+- `validateIO(run, runInputs?)`: Everything wrong with a run's I/O wiring, as sentences. Empty means sound.
+- `wsRunSource(url)`: The shared `RunSource` for `url`: the same one on every call.
+
+### Values
+
+- `DEFAULT_STATUS_LABEL`: Status NAMES are kit vocabulary, so they have defaults. `waiting` has none: a countdown is one run's content, and comes in per step as `statusLabel`.
+- `FOLD_W`: A folded stage's column of bars.
+- `GATE_W`: The width of a gate node on the canvas, in pixels.
+- `MAX_ZOOM`: The closest the workflow canvas zooms in.
+- `MIN_ZOOM`: Below this, even the icons stop reading — so there is nothing to gain.
+- `NODE_W`: The width of a step node on the canvas, in pixels.
+- `PENDING_OUTPUT`: What an output says in place of a value, by its step's status.
+- `RICH_W`: A step that carries `content`: facts and branches need the room to be read.
+- `staticRunSource`: One instance for the whole app — stable across renders, as useRun requires.
+- `STEP_H`: A step with a title and a result line and nothing else, at the detail tier.
+- `STEP_KIND_LABEL`: Who does the work, in words. One copy, so the step node, its badges, the workflow's step cards and the trace page cannot drift apart.
+- `TRACE_STATUS_LABEL`: The status in words.
+- `TRACE_STATUS_TONE`: The tone a status takes when it is written out as a pill.

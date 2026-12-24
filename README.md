@@ -68,6 +68,25 @@ canvas fills the window already and does not change.
 
 ## Using it in an app
 
+**Quickstart.** Read [llms.txt](llms.txt) first. It lists every export with what it
+is, where to import it from and its main props, and it ships in the package as
+`ai-platform-lib/llms.txt`. Import the stylesheets shown further down this section, then:
+
+```tsx
+import { Button } from 'ai-platform-lib'
+
+export function Save() {
+  return (
+    <Button variant="primary" onClick={() => {}}>
+      Save
+    </Button>
+  )
+}
+```
+
+The catalog is generated from the doc comments: after changing an export, a prop
+or its comment, run `npm run llms` and commit the file.
+
 The library has three ESM entry points. Linked checkouts expose TypeScript
 source for the app's Vite to compile. A prebuilt package exposes the same
 imports with JavaScript and TypeScript declarations.
@@ -285,6 +304,7 @@ Browser print and copy commands remain available.
 | `npm run storybook`           | Storybook dev server on port 6006                                            |
 | `npm run build-storybook`     | Static Storybook in `storybook-static/`                                      |
 | `npm run typecheck`           | The library alone, then everything including stories                         |
+| `npm run llms`                | Rewrite `llms.txt`, the catalog of exports, from the doc comments            |
 | `npm run lint`                | oxlint                                                                       |
 | `npm test`                    | The unit tests, with Vitest: beside modules, and `tests/*.test.ts`           |
 | `npm run test:coverage`       | The same unit tests, with a coverage report in `coverage/`                   |

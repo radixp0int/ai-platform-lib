@@ -23,6 +23,7 @@ const CitationsContext = createContext<CiteHandler>(() => {})
 /** Sets what happens when a citation chip under it is pressed. */
 export const CitationsProvider = CitationsContext.Provider
 
+/** The handler for a pressed citation chip, set by the nearest `CitationsProvider`. */
 export function useCite(): CiteHandler {
   return useContext(CitationsContext)
 }

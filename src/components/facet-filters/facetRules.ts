@@ -82,6 +82,7 @@ export function weightOf(count: number): string {
   return `${(bytes / 1048576).toFixed(1)} MB`
 }
 
+/** The option value that stands for rows with no value, unless a group sets its own `nullValue`. */
 export const FACET_NULL_VALUE = '__null__'
 
 export type FacetRowModel = {

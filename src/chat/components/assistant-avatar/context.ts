@@ -10,6 +10,7 @@ const AssistantAvatarContext = createContext<AssistantAvatarKind>('orb')
  */
 export const AssistantAvatarProvider = AssistantAvatarContext.Provider
 
+/** Which assistant mark the nearest `AssistantAvatarProvider` asks for. */
 export function useAssistantAvatarKind(): AssistantAvatarKind {
   return useContext(AssistantAvatarContext)
 }

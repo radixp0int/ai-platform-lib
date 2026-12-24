@@ -4,6 +4,7 @@ import { readString, resolveStorage, write, type StorageLike } from './safeStora
 /** Light, dark, or whatever the operating system prefers. */
 export type ThemeMode = 'light' | 'dark' | 'system'
 
+/** The theme mode choices with their labels, for a picker. */
 export const THEME_MODES: { value: ThemeMode; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },

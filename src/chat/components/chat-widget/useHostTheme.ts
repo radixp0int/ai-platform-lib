@@ -15,6 +15,7 @@ function resolveAuto(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
+/** Whether to draw dark: `auto` follows the host page's `dark` or `light` class, then the system. */
 export function useHostTheme(mode: ThemeMode): boolean {
   const [dark, setDark] = useState(() => (mode === 'auto' ? resolveAuto() : mode === 'dark'))
 

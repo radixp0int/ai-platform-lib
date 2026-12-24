@@ -6,6 +6,7 @@ import { useStoredChoice } from './useStoredChoice'
 /** How much of the window a page's content uses. The menu is the same in both. */
 export type ContentWidth = 'standard' | 'wide'
 
+/** The content width choices with their labels and hints, for a picker. */
 export const CONTENT_WIDTHS: { value: ContentWidth; label: string; hint: string }[] = [
   {
     value: 'standard',

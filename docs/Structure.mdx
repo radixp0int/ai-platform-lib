@@ -269,6 +269,7 @@ failing on it. CI runs both on a pull request and on `main`.
 
 ```sh
 npm run typecheck          # the library alone, then everything with the stories
+npm run llms               # after changing an export or its doc comment: rewrites llms.txt
 npm run lint
 npm run format:check       # Prettier; `npm run format` rewrites the files
 npm test                   # the unit tests (Vitest); `npm run test:watch` reruns on save

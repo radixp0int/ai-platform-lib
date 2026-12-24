@@ -48,6 +48,7 @@ function jumpToBottom(el: HTMLElement) {
 /** How long a smooth jump gets before following resumes — see scrollToBottom. */
 const SMOOTH_SETTLE_MS = 600
 
+/** Keeps a scroll container at the bottom as its content grows, until the reader scrolls up. */
 export function useStickToBottom({ threshold = 120, follow = true }: UseStickToBottomOptions = {}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)

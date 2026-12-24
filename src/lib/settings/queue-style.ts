@@ -14,6 +14,7 @@ import { STORAGE_PREFIX } from './storage-prefix'
  */
 export type QueueStyle = 'simple' | 'advanced'
 
+/** The message queue styles with their labels and hints, for a picker. */
 export const QUEUE_STYLES: {
   value: QueueStyle
   label: string

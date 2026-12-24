@@ -44,6 +44,7 @@ const NOT_READY = 'Not ready yet'
 const NOT_PROVIDED = 'Not provided'
 export const RUN_SOURCE = 'the run’s inputs'
 
+/** A step's inputs and outputs with their current values, or null when the step declares none. */
 export function resolveStepIO(
   graph: RunGraph,
   statuses: StatusMap,

@@ -1,6 +1,7 @@
 import { citedSources } from '../../engine/citations'
 import type { Message } from '../../engine/types'
 
+/** Every way a conversation can be exported. */
 export const EXPORT_FORMATS = ['pdf', 'copy', 'diagnostics'] as const
 export type ConversationExportFormat = (typeof EXPORT_FORMATS)[number]
 

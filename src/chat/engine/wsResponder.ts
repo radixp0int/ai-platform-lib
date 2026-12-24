@@ -90,6 +90,8 @@ export type WsResponderOptions = {
 }
 
 /**
+ * A `Responder` that streams each reply over a WebSocket at `url`.
+ *
  * @param connect Opens the socket. Defaults to the browser's `WebSocket`;
  *   pass your own to add auth to the handshake, or to stand in for the server.
  */

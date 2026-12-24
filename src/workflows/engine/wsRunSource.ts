@@ -79,6 +79,7 @@ function toGraph(run: WireRun, epoch: number): RunGraph {
   }
 }
 
+/** A new `RunSource` over its own WebSocket at `url`. */
 export function createWsRunSource(url: string): RunSource {
   const listeners = new Set<(event: RunEvent) => void>()
 
@@ -295,6 +296,7 @@ export function createWsRunSource(url: string): RunSource {
 /** One source per url, because the socket behind it is shared. */
 const sources = new Map<string, RunSource>()
 
+/** The shared `RunSource` for `url`: the same one on every call. */
 export function wsRunSource(url: string): RunSource {
   const existing = sources.get(url)
   if (existing) return existing

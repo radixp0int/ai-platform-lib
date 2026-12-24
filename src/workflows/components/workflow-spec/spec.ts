@@ -20,9 +20,11 @@ export function shapeOf(stages: WorkflowStageSpec[]): BlueprintStage[] {
   }))
 }
 
+/** The number of steps in a stage. */
 export const stepCount = (stage: WorkflowStageSpec): number =>
   stage.columns.reduce((sum, column) => sum + column.length, 0)
 
+/** The number of steps in a workflow. */
 export const totalSteps = (spec: WorkflowSpec): number =>
   spec.stages.reduce((sum, stage) => sum + stepCount(stage), 0)
 
