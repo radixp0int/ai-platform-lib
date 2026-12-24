@@ -84,21 +84,7 @@ function Thread() {
   const responder = useMemo(() => createCannedResponder(cannedTurns), [])
   const chat = useChat(responder)
   const { containerRef, contentRef, atBottom, scrollToBottom, controls } = useFollowedThread({
-    busy: chat.busy,
-    queue: chat.queue,
-    held: chat.held,
-    onSubmit: chat.send,
-    onStop: chat.stop,
-    onSendNow: chat.sendNow,
-    onSendQueuedNow: chat.sendQueuedNow,
-    onEditQueued: chat.editQueued,
-    onEditingQueued: chat.setEditingQueued,
-    onMoveQueued: chat.moveQueued,
-    onRemoveQueued: chat.removeQueued,
-    onHold: chat.hold,
-    onResume: chat.resume,
-    onClearQueue: chat.clearQueue,
-    chain: chat.chain,
+    ...chat.conversationProps,
     suggestions,
     typeaheadPool,
   })

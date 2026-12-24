@@ -736,7 +736,38 @@ export function useChat(
     [chain, startChain, addToChain, runChain, cancelChain],
   )
 
+  const steerIfSupported = responder.steer ? steer : undefined
+
+  /**
+   * The same state and actions under the names `Conversation` takes them by:
+   * `<Conversation {...chat.conversationProps} suggestions={...} />`. A prop
+   * written after the spread replaces the one here. `onRegenerate` is left to
+   * the host, because passing it is what draws the button.
+   */
+  const conversationProps = {
+    messages,
+    busy,
+    queue,
+    held,
+    chain: chainControls,
+    onSubmit: send,
+    onSendNow: sendNow,
+    onSteer: steerIfSupported,
+    onStop: stop,
+    onHold: hold,
+    onResume: resume,
+    onRetry: retry,
+    onVoteChange: setVote,
+    onSendQueuedNow: sendQueuedNow,
+    onEditQueued: editQueued,
+    onEditingQueued: setEditingQueued,
+    onMoveQueued: moveQueued,
+    onRemoveQueued: removeQueued,
+    onClearQueue: clearQueue,
+  }
+
   return {
+    conversationProps,
     messages,
     setVote,
     busy,
@@ -746,7 +777,7 @@ export function useChat(
     chain: chainControls,
     send,
     sendNow,
-    steer: responder.steer ? steer : undefined,
+    steer: steerIfSupported,
     stop,
     hold,
     resume,

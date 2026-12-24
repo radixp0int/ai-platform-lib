@@ -176,15 +176,15 @@ describe('QueuedComposer', () => {
 describe('useFollowedThread', () => {
   it.each([
     ['onSubmit', (controls: QueuedComposerProps) => controls.onSubmit('a')],
-    ['onSendNow', (controls: QueuedComposerProps) => controls.onSendNow('a')],
-    ['chain.run', (controls: QueuedComposerProps) => controls.chain.run()],
+    ['onSendNow', (controls: QueuedComposerProps) => controls.onSendNow!('a')],
+    ['chain.run', (controls: QueuedComposerProps) => controls.chain!.run()],
   ])('%s runs, then brings the question into view', (name, call) => {
     const order: string[] = []
     scrollToBottom.mockImplementation(() => order.push('scroll'))
     const given = props({
       onSubmit: () => order.push('onSubmit'),
       onSendNow: () => order.push('onSendNow'),
-      chain: { ...props().chain, run: () => order.push('chain.run') },
+      chain: { ...props().chain!, run: () => order.push('chain.run') },
     })
     const { result } = renderHook(() => useFollowedThread(given))
     call(result.current.controls)
@@ -205,5 +205,46 @@ describe('QueuedComposer, your own words', () => {
     render(<QueuedComposer {...props({ suggestionsLabels: { menuName: 'Things to try' } })} />)
     await userEvent.click(screen.getByRole('button', { name: /suggested questions/i }))
     expect(screen.getByRole('dialog', { name: 'Things to try' })).toBeInTheDocument()
+  })
+})
+
+describe('QueuedComposer without a queue', () => {
+  const basic = (over: { busy?: boolean } = {}): QueuedComposerProps => ({
+    busy: false,
+    onSubmit: vi.fn(),
+    onStop: vi.fn(),
+    typeaheadStorageKey: 'composer-typeahead:test',
+    ...over,
+  })
+
+  it('sends a message while idle, with no dock or queue button', async () => {
+    const given = basic()
+    render(<QueuedComposer {...given} />)
+    await userEvent.type(box(), 'hello{Enter}')
+    expect(given.onSubmit).toHaveBeenCalledWith('hello', undefined)
+    expect(dock()).not.toBeInTheDocument()
+    expect(chainButton()).not.toBeInTheDocument()
+  })
+
+  it('keeps the draft while an answer runs, and offers Stop', async () => {
+    const given = basic({ busy: true })
+    render(<QueuedComposer {...given} />)
+    await userEvent.type(box(), 'later{Enter}')
+    expect(box()).toHaveValue('later')
+    expect(given.onSubmit).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: /stop/i }))
+    expect(given.onStop).toHaveBeenCalled()
+  })
+
+  it('follows the thread with nothing to jump or chain', () => {
+    const { result } = renderHook(() => useFollowedThread(basic()))
+    expect(result.current.controls.onSendNow).toBeUndefined()
+    expect(result.current.controls.chain).toBeUndefined()
+  })
+
+  it('takes the whole queue or none of it', () => {
+    // @ts-expect-error A queue with no way to act on it would draw dead buttons.
+    const half: QueuedComposerProps = { ...basic(), queue: [], held: false }
+    expect(half.queue).toEqual([])
   })
 })

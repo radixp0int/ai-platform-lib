@@ -57,6 +57,30 @@ The id arrives ahead of the summary, so the finished answer carries it. A reader
 
 ---
 
+## `useChat` to `Conversation`
+
+```tsx
+const chat = useChat(responder)
+<Conversation {...chat.conversationProps} suggestions={suggestions} />
+```
+
+`conversationProps` is the hook's own state and actions under the names the
+component takes them by: `send` is `onSubmit`, `stop` is `onStop`, `retry` is
+`onRetry`, and so on. It also fits `QueuedComposer`, directly or through
+`useFollowedThread`. A prop written after the spread replaces the one in it, so
+`messages={shown}` draws your own list.
+
+Two things stay yours, because passing them changes what is drawn or stored:
+`onRegenerate` (`chat.retry` fits) and `onFeedback`.
+
+Without `useChat`, a chat needs `messages`, `busy`, `onSubmit`, `onStop`,
+`onRetry` and `suggestions`. The queue's props (`queue`, `held`, `onSendNow` and
+the rest) come all together or not at all. Without them there is no queue: while
+an answer runs the box offers only Stop and keeps the draft. `chain` needs the
+queue, and can be left out on its own.
+
+---
+
 ## Attachments and saved chats
 
 Selecting a file puts its browser `File` in `ChatAttachment.file`, together with

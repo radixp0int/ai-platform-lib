@@ -201,29 +201,8 @@ export function ChatWidget({
   const scope = useScope()
   const features = useFeatures()
 
-  const {
-    messages,
-    setVote,
-    busy,
-    queue,
-    held,
-    send,
-    stop,
-    sendNow,
-    steer,
-    sendQueuedNow,
-    editQueued,
-    setEditingQueued,
-    moveQueued,
-    removeQueued,
-    hold,
-    resume,
-    clearQueue,
-    chain,
-    retry,
-    reset,
-    loadHistory,
-  } = useChat(responder, { captureScope: scope.capture, initialMessages })
+  const chat = useChat(responder, { captureScope: scope.capture, initialMessages })
+  const { messages, retry, reset, loadHistory } = chat
 
   useEffect(() => {
     controller.current = {
@@ -351,7 +330,7 @@ export function ChatWidget({
                   scopeChips={scope.chips}
                   onRestoreScope={scope.onRestore}
                   scopeUnit={scope.unit}
-                  messages={messages}
+                  {...chat.conversationProps}
                   renderAssistantSurface={renderAssistantSurface}
                   quote={quote}
                   chart={chart}
@@ -363,7 +342,6 @@ export function ChatWidget({
                   traceLabels={traceLabels}
                   composerLabels={composerLabels}
                   suggestionsLabels={suggestionsLabels}
-                  busy={busy}
                   expanded={expanded}
                   citation={citation}
                   suggestions={suggestions}
@@ -374,28 +352,11 @@ export function ChatWidget({
                   filterMinSources={filterMinSources}
                   onSelectCitation={(id) => setCitation((c) => c && { ...c, activeId: id })}
                   onCloseCitation={() => setCitation(null)}
-                  queue={queue}
-                  held={held}
-                  onSubmit={send}
-                  onStop={stop}
-                  onSendNow={sendNow}
-                  onSteer={steer}
-                  onSendQueuedNow={sendQueuedNow}
-                  onEditQueued={editQueued}
-                  onEditingQueued={setEditingQueued}
-                  onMoveQueued={moveQueued}
-                  onRemoveQueued={removeQueued}
-                  onHold={hold}
-                  onResume={resume}
-                  onClearQueue={clearQueue}
-                  chain={chain}
                   features={features}
-                  onRetry={retry}
                   // The widget runs its own chat, so regenerate asks the turn
                   // again the way Retry does.
                   onRegenerate={retry}
                   onFeedback={onFeedback}
-                  onVoteChange={setVote}
                   onReset={newChat}
                   onToggleExpand={toggleExpand}
                   onMinimize={minimize}

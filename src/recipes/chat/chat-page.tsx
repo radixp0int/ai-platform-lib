@@ -186,27 +186,10 @@ export function ChatPage({
             />
           )}
           <Conversation
+            {...chat.conversationProps}
             messages={shown}
-            onVoteChange={chat.setVote}
             loading={loading}
-            busy={chat.busy}
-            queue={chat.queue}
-            held={chat.held}
-            onSubmit={chat.send}
-            onStop={chat.stop}
-            onSendNow={chat.sendNow}
-            onSteer={chat.steer}
-            onSendQueuedNow={chat.sendQueuedNow}
-            onEditQueued={chat.editQueued}
-            onEditingQueued={chat.setEditingQueued}
-            onMoveQueued={chat.moveQueued}
-            onRemoveQueued={chat.removeQueued}
-            onHold={chat.hold}
-            onResume={chat.resume}
-            onClearQueue={chat.clearQueue}
-            onRetry={chat.retry}
             onRegenerate={chat.retry}
-            chain={chat.chain}
             features={{
               suggestions: demo.flags.suggestions,
               queue: demo.flags.queue ? demo.queueStyle : false,

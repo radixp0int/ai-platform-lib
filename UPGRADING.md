@@ -1408,7 +1408,14 @@ transcript, `Kbd`, the diff viewer and the overview's count badge.
 
 ## Since v1.36.0
 
-Nothing to change yet.
+Code that passes props to `Conversation` or `QueuedComposer` keeps working. Code
+that **reads** them needs a check:
+
+- On `QueueControls`, `ConversationProps` and `QueuedComposerProps`, `queue`,
+  `held`, `chain` and the queue's callbacks can now be `undefined`. A wrapper
+  that calls `props.onHold()` or reads `props.queue.length` has to allow for it.
+- The queue's props go together. A type that passes some and not others no
+  longer checks.
 
 ## Keeping this page current
 

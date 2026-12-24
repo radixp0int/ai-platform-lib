@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+`useChat` returns `conversationProps`, so a chat is
+`<Conversation {...chat.conversationProps} suggestions={suggestions} />`. The
+queue and chain props of `Conversation` and `QueuedComposer` are now optional:
+leave the queue out and there is none. Nothing looks different.
+
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the

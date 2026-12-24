@@ -2,6 +2,8 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { suggestions } from '../../fixtures/chat'
+import { useChat } from '../../engine/useChat'
+import type { Responder } from '../../engine/chatEngine'
 import type { Message, Source } from '../../engine/types'
 import { Conversation } from './conversation'
 import type { ConversationProps } from './types'
@@ -40,7 +42,6 @@ function props(over: Partial<ConversationProps> = {}): ConversationProps {
     onClearQueue: vi.fn(),
     chain: { state: null, start: vi.fn(), add: vi.fn(), run: vi.fn(), cancel: vi.fn() },
     suggestions,
-    typeaheadStorageKey: 'composer-typeahead:test',
     messages: [],
     onRetry: vi.fn(),
     ...over,
@@ -592,5 +593,23 @@ describe('Conversation, with a conversation map', () => {
       />,
     )
     expect(await screen.findByText('Your questions')).toBeInTheDocument()
+  })
+})
+
+describe('Conversation on useChat', () => {
+  const respond: Responder = async function* () {
+    yield { type: 'content', delta: 'Two approvals.' }
+    yield { type: 'done' }
+  }
+  function Chat() {
+    const chat = useChat(respond)
+    return <Conversation {...chat.conversationProps} suggestions={[]} />
+  }
+
+  it('runs a turn from the spread alone', async () => {
+    render(<Chat />)
+    await userEvent.type(screen.getByRole('textbox'), 'What renews?{Enter}')
+    expect(await screen.findByText('Two approvals.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /regenerate/i })).not.toBeInTheDocument()
   })
 })

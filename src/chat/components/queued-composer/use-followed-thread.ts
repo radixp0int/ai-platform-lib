@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useStickToBottom } from '../../../hooks/useStickToBottom'
-import type { ChainControls } from '../../engine/types'
+import type { ChainControls, ChatInputOptions } from '../../engine/types'
 import type { QueueControls } from './types'
 
 /**
@@ -24,14 +24,15 @@ export function useFollowedThread<Controls extends QueueControls>(
   const { onSubmit, onSendNow, chain } = given
 
   // Running a chain puts its first question on screen, so bring it into view.
-  const followedChain = useMemo<ChainControls>(
-    () => ({
-      ...chain,
-      run: () => {
-        chain.run()
-        scrollToBottom()
+  const followedChain = useMemo<ChainControls | undefined>(
+    () =>
+      chain && {
+        ...chain,
+        run: () => {
+          chain.run()
+          scrollToBottom()
+        },
       },
-    }),
     [chain, scrollToBottom],
   )
 
@@ -40,16 +41,19 @@ export function useFollowedThread<Controls extends QueueControls>(
   // following automatically because this also re-arms `atBottom`.
   const controls: Controls = {
     ...given,
-    onSubmit: (text: string, options?: Parameters<Controls['onSubmit']>[1]) => {
+    onSubmit: (text: string, options?: ChatInputOptions) => {
       if (options) onSubmit(text, options)
       else onSubmit(text)
       scrollToBottom()
     },
-    onSendNow: (text: string, options?: Parameters<Controls['onSendNow']>[1]) => {
-      if (options) onSendNow(text, options)
-      else onSendNow(text)
-      scrollToBottom()
-    },
+    // Left out when there is no queue to jump.
+    onSendNow:
+      onSendNow &&
+      ((text: string, options?: ChatInputOptions) => {
+        if (options) onSendNow(text, options)
+        else onSendNow(text)
+        scrollToBottom()
+      }),
     chain: followedChain,
   }
 

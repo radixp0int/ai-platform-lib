@@ -16,7 +16,7 @@ import { Alert } from '../../../primitives/alert'
 import { Greeting } from '../greeting'
 import { Conversation } from './conversation'
 import type { ConversationProps } from './types'
-/** `useChat` over a responder, wired to every one of the component's callbacks. */
+/** `useChat` over a responder: `conversationProps` carries the state and the callbacks. */
 function Live({ responder, hint }: { responder: Responder; hint?: string }) {
   const chat = useChat(responder)
   return (
@@ -25,25 +25,9 @@ function Live({ responder, hint }: { responder: Responder; hint?: string }) {
       <Conversation
         greeting={<Greeting name="Joe" salutation="Good morning" />}
         disclaimer="AI can make mistakes. Verify important details."
-        messages={chat.messages}
-        busy={chat.busy}
-        queue={chat.queue}
-        held={chat.held}
-        onSubmit={chat.send}
-        onStop={chat.stop}
-        onSendNow={chat.sendNow}
-        onSendQueuedNow={chat.sendQueuedNow}
-        onEditQueued={chat.editQueued}
-        onEditingQueued={chat.setEditingQueued}
-        onMoveQueued={chat.moveQueued}
-        onRemoveQueued={chat.removeQueued}
-        onHold={chat.hold}
-        onResume={chat.resume}
-        onClearQueue={chat.clearQueue}
-        onRetry={chat.retry}
+        {...chat.conversationProps}
         onRegenerate={chat.retry}
         onFeedback={fn()}
-        chain={chat.chain}
         suggestions={suggestions}
         typeaheadPool={typeaheadPool}
       />
