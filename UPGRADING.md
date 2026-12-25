@@ -127,7 +127,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.35.0`       | before v1.35.1   | from **v1.35.0 to v1.35.1**         |
 | `package.json` says `1.35.1`       | before v1.36.0   | from **v1.35.1 to v1.36.0**         |
 | `package.json` says `1.36.0`       | before v1.37.0   | from **v1.36.0 to v1.37.0**         |
-| `package.json` says `1.37.0`       | v1.37.0 or later | **Since v1.37.0**                   |
+| `package.json` says `1.37.0`       | before v1.38.0   | from **v1.37.0 to v1.38.0**         |
+| `package.json` says `1.38.0`       | v1.38.0 or later | **Since v1.38.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1449,7 +1450,7 @@ Nearly every component now takes `className`. A copy that declared its own
 `className` on top of one of these props types can drop it. `Kbd` accepted one
 before and ignored it; it applies it now.
 
-## Since v1.37.0
+## v1.37.0 to v1.38.0
 
 Each idea now has one prop name across the library. The old names below **still
 work for one release**; change to the new ones before the release after it.
@@ -1522,8 +1523,12 @@ build. They are listed under **v1.36.0 to v1.37.0**, above. They were the
 library's own measuring parts, class strings and helpers, so there are no new
 names for them: a copy that used one keeps its own.
 
+## Since v1.38.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.37.0**. At a release, give that section the
+code does, add it under **Since v1.38.0**. At a release, give that section the
 version it led to and start a new one.
