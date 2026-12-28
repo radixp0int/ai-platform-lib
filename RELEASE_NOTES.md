@@ -88,7 +88,11 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
-## Unreleased
+## v1.40.0 — Long chats and review fixes · 2026-12-28
+
+[PR #149](https://github.com/radixp0int/ai-platform-lib/pull/149).
+**A copy of `markdown` needs the new `rehype-sanitize` package;** the upgrade
+steps are under **v1.39.0 to v1.40.0** in [UPGRADING.md](UPGRADING.md).
 
 ### Added
 
