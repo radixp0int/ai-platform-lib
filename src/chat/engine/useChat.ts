@@ -184,7 +184,11 @@ export function useChat(
   const [queue, setQueue] = useState<QueuedMessage[]>([])
   const [held, setHeld] = useState(false)
   const sessionRef = useRef(0)
-  const activeReply = useRef<{ controller: AbortController; responder: Responder } | null>(null)
+  const activeReply = useRef<{
+    controller: AbortController
+    responder: Responder
+    assistantId: number
+  } | null>(null)
   // Source of truth for the drain loop — the async pump can't read fresh React
   // state mid-flight, so every queue mutation goes through `writeQueue`.
   const queueRef = useRef<QueuedMessage[]>([])
@@ -237,10 +241,10 @@ export function useChat(
         if (sessionRef.current === session) patch(id, apply)
       }
       const controller = new AbortController()
-      activeReply.current = { controller, responder }
+      const assistantId = nextId++
+      activeReply.current = { controller, responder, assistantId }
       const { signal } = controller
 
-      const assistantId = nextId++
       const startedAt = Date.now()
       // The user turn joins the transcript HERE, at the moment it starts — not
       // when it was written. That is the whole reason the thread never jumps:
@@ -717,14 +721,42 @@ export function useChat(
     if (chain?.phase === 'running' && !busy && queue.length === 0) setChain(null)
   }, [busy, chain, queue.length, setChain])
 
-  useEffect(
-    () => () => {
-      sessionRef.current++
-      queueRef.current = []
-      activeReply.current?.controller.abort()
-    },
-    [],
-  )
+  // React runs an effect's cleanup and then the effect again while keeping the
+  // state: StrictMode does it at once, `<Activity>` when the chat is hidden and
+  // shown again. So the run is given up only if the effect has not come back by
+  // the end of the tick, and what it left behind is settled when it does.
+  const mountedRef = useRef(true)
+  const abandonedReply = useRef<number | null>(null)
+  const pumpRef = useRef(pump)
+  pumpRef.current = pump
+  useEffect(() => {
+    mountedRef.current = true
+    const abandoned = abandonedReply.current
+    if (abandoned !== null) {
+      abandonedReply.current = null
+      patch(abandoned, (m) => ({
+        streaming: false,
+        thinkingActive: false,
+        stopped: true,
+        ...traced(m, (t) => endTrace(asStopped(t), Date.now())),
+      }))
+      setBusy(false)
+      void pumpRef.current()
+    }
+    return () => {
+      mountedRef.current = false
+      queueMicrotask(() => {
+        if (mountedRef.current) return
+        // Both refs are read now, not when the effect ran, on purpose.
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
+        sessionRef.current++
+        busyRef.current = false
+        abandonedReply.current = activeReply.current?.assistantId ?? null
+        activeReply.current?.controller.abort()
+        activeReply.current = null
+      })
+    }
+  }, [patch])
 
   const chainControls = useMemo<ChainControls>(
     () => ({

@@ -289,6 +289,27 @@ describe('createWsRunSource', () => {
     })
   })
 
+  describe('after a server restart', () => {
+    it('starts again even though the server counts from the bottom, and only once', () => {
+      const { socket, take } = connected()
+      socket.say({ type: 'run.phase', phase: 'running', ...envelope(40) })
+      take()
+      const gone = {
+        type: 'run.error',
+        message: 'gone',
+        code: 'RUN_NOT_FOUND',
+        recoverable: true,
+        runId: '',
+        seq: 1,
+        timestamp: 0,
+      }
+      const sent = socket.sent.length
+      socket.say(gone)
+      socket.say({ ...gone, seq: 2 })
+      expect(socket.sent.slice(sent)).toEqual([{ type: 'run.start', variantId: 'rfp-response' }])
+    })
+  })
+
   describe('what the reader asks for', () => {
     it('sends a decision for the run being watched, with its note', () => {
       const { source, socket } = connected()
@@ -362,7 +383,11 @@ describe('createWsRunSource', () => {
       vi.advanceTimersByTime(1000)
       expect(sockets()).toHaveLength(2)
       last().open()
-      expect(last().sent).toEqual([{ type: 'run.control', runId: 'r1', action: 'resume' }])
+      // The attach is what tells the server this new socket is watching.
+      expect(last().sent).toEqual([
+        { type: 'run.attach', runId: 'r1' },
+        { type: 'run.control', runId: 'r1', action: 'resume' },
+      ])
     })
 
     it('reattaches to the run on a new socket when nothing was asked for', () => {

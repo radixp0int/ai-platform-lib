@@ -729,11 +729,39 @@ function formatHtml(source: string, indent: number): string {
   return /[\r\n]$/.test(source) && formatted ? `${formatted}\n` : formatted
 }
 
+/**
+ * Re-indents JSON that is already known to parse, copying every string and
+ * number as written. A `JSON.parse`/`stringify` round trip would not: it rounds
+ * integers past 2^53 and drops all but the last of a repeated key.
+ */
+function formatJson(source: string, indent: number): string {
+  const unit = ' '.repeat(Math.max(0, Math.min(indent, 10)))
+  const tokens = source.match(/"(?:\\.|[^"\\])*"|[{}[\],:]|[^\s{}[\],:"]+/g) ?? []
+  let out = ''
+  let depth = 0
+  const line = () => (unit ? `\n${unit.repeat(depth)}` : '')
+  tokens.forEach((token, i) => {
+    if (token === '{' || token === '[') {
+      depth++
+      const next = tokens[i + 1]
+      out += next === '}' || next === ']' ? token : token + line()
+    } else if (token === '}' || token === ']') {
+      depth--
+      const previous = tokens[i - 1]
+      out += previous === '{' || previous === '[' ? token : line() + token
+    } else if (token === ',') out += token + line()
+    else if (token === ':') out += unit ? ': ' : ':'
+    else out += token
+  })
+  return out
+}
+
 /** Pretty-prints supported formats. Invalid input and plain text come back as is. */
 export function formatCode(language: CodeLanguage, source: string, indent = 2): string {
   if (language === 'json') {
     try {
-      return JSON.stringify(JSON.parse(source), null, indent)
+      JSON.parse(source)
+      return formatJson(source, indent)
     } catch {
       return source
     }

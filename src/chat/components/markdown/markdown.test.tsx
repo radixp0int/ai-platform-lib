@@ -171,6 +171,24 @@ describe('Markdown citations', () => {
 })
 
 describe('Markdown highlights', () => {
+  it('drops anything that could run or take over the page from a highlighted source', () => {
+    const text = [
+      'Hello world <sup>1</sup>',
+      '<iframe srcdoc="<script>alert(1)</script>"></iframe>',
+      '<meta http-equiv="refresh" content="0;url=https://example.com">',
+      '<style>body { display: none }</style>',
+      '<img src="x" onerror="alert(1)">',
+      '<a href="javascript:alert(1)">link</a>',
+    ].join('\n\n')
+    const highlights = [{ referenceNumber: 3, sections: [{ idx: 1, start: 0, end: 5 }] }]
+    const { container } = render(<Markdown text={text} highlights={highlights} activeRef={3} />)
+
+    expect(container.querySelector('mark[data-hl]')?.textContent).toBe('Hello')
+    expect(container.querySelector('sup')).not.toBeNull()
+    expect(container.querySelector('iframe, meta, style, script, [onerror]')).toBeNull()
+    expect(container.innerHTML).not.toContain('javascript:')
+  })
+
   const HIGHLIGHTS: Highlight[] = [
     { referenceNumber: 3, sections: [{ idx: 0, start: 6, end: 11 }] },
   ]

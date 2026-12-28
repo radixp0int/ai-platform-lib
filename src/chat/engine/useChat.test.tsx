@@ -1,4 +1,5 @@
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { Activity, StrictMode, useEffect, useRef } from 'react'
+import { act, renderHook, waitFor, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { ChatEvent, Responder } from './chatEngine'
 import type { AskedOverScope, ToolCall, TurnFault } from './types'
@@ -1107,7 +1108,63 @@ describe('useChat', () => {
       act(() => result.current.send('q'))
       await waitFor(() => expect(signals).toHaveLength(1))
       unmount()
-      expect(signals[0].aborted).toBe(true)
+      await waitFor(() => expect(signals[0].aborted).toBe(true))
+      hold.release()
+    })
+
+    it('keeps the run going through the effects re-running at once, as StrictMode does', async () => {
+      const signals: AbortSignal[] = []
+      const respond: Responder = async function* (_prompt, signal) {
+        signals.push(signal)
+        await Promise.resolve()
+        yield { type: 'content', delta: 'answer' }
+      }
+      const { result } = renderHook(
+        () => {
+          const chat = useChat(respond)
+          const sent = useRef(false)
+          useEffect(() => {
+            if (sent.current) return
+            sent.current = true
+            chat.send('q')
+          })
+          return chat
+        },
+        { wrapper: StrictMode },
+      )
+      await waitFor(() => expect(result.current.busy).toBe(false))
+      await waitFor(() => expect(result.current.messages[1]?.content).toBe('answer'))
+      expect(signals[0].aborted).toBe(false)
+    })
+
+    it('takes new questions after being hidden mid-answer and shown again', async () => {
+      const hold = gate()
+      const respond: Responder = async function* (prompt) {
+        yield { type: 'content', delta: `re ${prompt}` }
+        if (prompt === 'first') await hold.promise
+      }
+      let chat!: ReturnType<typeof useChat>
+      function Host() {
+        chat = useChat(respond)
+        return null
+      }
+      const tree = (mode: 'visible' | 'hidden') => (
+        <Activity mode={mode}>
+          <Host />
+        </Activity>
+      )
+      const { rerender } = render(tree('visible'))
+      act(() => chat.send('first'))
+      await waitFor(() => expect(chat.messages[1]?.content).toBe('re first'))
+
+      rerender(tree('hidden'))
+      await act(async () => {})
+      rerender(tree('visible'))
+      await waitFor(() => expect(chat.busy).toBe(false))
+      expect(chat.messages[1]).toMatchObject({ stopped: true, streaming: false })
+
+      act(() => chat.send('second'))
+      await waitFor(() => expect(chat.messages[3]?.content).toBe('re second'))
       hold.release()
     })
   })

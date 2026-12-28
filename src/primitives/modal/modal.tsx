@@ -82,11 +82,17 @@ export function Modal({
       ]
         .filter(Boolean)
         .join(' ')}
+      // React bubbles `cancel` and `close`, so both arrive from a dialog nested
+      // in this one, and `cancel` from a file picker too. Only our own count.
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
         if (dismissOnEscape) requestClose()
       }}
-      onClose={requestClose}
+      // Closing because `open` went false is not a dismissal to report.
+      onClose={(event) => {
+        if (event.target === event.currentTarget && open) requestClose()
+      }}
       onClick={(event) => {
         if (dismissOnBackdrop && event.target === event.currentTarget) requestClose()
       }}

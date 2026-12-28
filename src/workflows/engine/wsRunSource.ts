@@ -177,14 +177,18 @@ export function createWsRunSource(url: string): RunSource {
     ws.onopen = () => {
       backoff = RECONNECT_MIN_MS
       emit({ type: 'connection', state: 'open' })
-      // Resume the run this tab was already watching; otherwise begin one.
-      const first: ClientMessage =
-        queued ??
-        (runId
-          ? { type: 'run.attach', runId }
-          : { type: 'run.start', variantId: wantedVariant as never })
+      // Resume the run this tab was already watching, otherwise begin one. The
+      // attach goes even when a decision or control is waiting: it is what tells
+      // the server this new socket is watching. A queued start replaces both.
+      const waiting = queued
       queued = null
-      ws.send(JSON.stringify(first))
+      if (waiting?.type !== 'run.start') {
+        const first: ClientMessage = runId
+          ? { type: 'run.attach', runId }
+          : { type: 'run.start', variantId: wantedVariant as never }
+        ws.send(JSON.stringify(first))
+      }
+      if (waiting) ws.send(JSON.stringify(waiting))
     }
 
     ws.onmessage = (raw) => {
@@ -194,20 +198,24 @@ export function createWsRunSource(url: string): RunSource {
       } catch {
         return
       }
+      // A run the server has forgotten is not an error the reader can act on;
+      // start a fresh one instead of showing them a dead end. Checked before the
+      // count below: a server that restarted counts from the bottom again.
+      if (message.type === 'run.error' && message.code === 'RUN_NOT_FOUND') {
+        // One decision and one attach can both be refused; start only once.
+        if (runId === null) return
+        runId = null
+        lastSeq = -1
+        remember(RUN_ID_KEY, null)
+        ws.send(JSON.stringify({ type: 'run.start', variantId: wantedVariant }))
+        return
+      }
       // Monotonic per run, reset by every snapshot — which is what makes an
       // attach that lands mid-flight idempotent rather than a replay.
       if (message.type === 'run.snapshot') lastSeq = message.seq
       else if (message.seq <= lastSeq) return
       else lastSeq = message.seq
 
-      // A run the server has forgotten is not an error the reader can act on;
-      // start a fresh one instead of showing them a dead end.
-      if (message.type === 'run.error' && message.code === 'RUN_NOT_FOUND') {
-        runId = null
-        remember(RUN_ID_KEY, null)
-        ws.send(JSON.stringify({ type: 'run.start', variantId: wantedVariant }))
-        return
-      }
       translate(message).forEach(emit)
     }
 

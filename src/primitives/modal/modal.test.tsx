@@ -211,6 +211,35 @@ describe('Modal dismissal', () => {
     expect(onOpenChange).not.toHaveBeenCalled()
   })
 
+  it('leaves a dialog nested in it, and a file picker, to themselves', () => {
+    const outer = vi.fn()
+    const inner = vi.fn()
+    render(
+      <Modal open onOpenChange={outer} title="Outer">
+        <input type="file" aria-label="File" />
+        <Modal open onOpenChange={inner} title="Inner" />
+      </Modal>,
+    )
+    const nested = screen.getByRole('dialog', { name: 'Inner' })
+    act(() => {
+      nested.dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }))
+      nested.dispatchEvent(new Event('close'))
+      screen.getByLabelText('File').dispatchEvent(new Event('cancel', { bubbles: true }))
+    })
+    expect(inner).toHaveBeenCalled()
+    expect(outer).not.toHaveBeenCalled()
+  })
+
+  it('does not report a close it was told to make', () => {
+    const onOpenChange = vi.fn()
+    const { rerender } = render(<Modal open onOpenChange={onOpenChange} title="T" />)
+    rerender(<Modal open={false} onOpenChange={onOpenChange} title="T" />)
+    act(() => {
+      dialog().dispatchEvent(new Event('close'))
+    })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
   it('reports the browser closing it', () => {
     const onOpenChange = vi.fn()
     render(<Modal open onOpenChange={onOpenChange} title="T" />)

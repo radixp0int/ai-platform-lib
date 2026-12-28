@@ -423,6 +423,15 @@ describe('lintCode', () => {
 })
 
 describe('formatCode', () => {
+  it('keeps every JSON number, string and repeated key as written', () => {
+    expect(formatCode('json', '{"id":9007199254740993,"id":1.50,"s":"a\\/b {[,:]} \\" c"}')).toBe(
+      '{\n  "id": 9007199254740993,\n  "id": 1.50,\n  "s": "a\\/b {[,:]} \\" c"\n}',
+    )
+    expect(formatCode('json', ' { "a" : [ ] , "b" : { } , "c" : null } ')).toBe(
+      '{\n  "a": [],\n  "b": {},\n  "c": null\n}',
+    )
+  })
+
   describe('json', () => {
     it('re-indents, and honours the indent', () => {
       expect(formatCode('json', '{"a":[1,2]}')).toBe('{\n  "a": [\n    1,\n    2\n  ]\n}')
