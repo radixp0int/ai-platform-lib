@@ -9,11 +9,6 @@ export type SwitchProps = {
   checked: boolean
   /** Called with the new state. */
   onCheckedChange?: (checked: boolean) => void
-  /**
-   * The old name of `onCheckedChange`.
-   * @deprecated Renamed to `onCheckedChange`. Goes after one release.
-   */
-  onChange?: (checked: boolean) => void
   /** Secondary line under the label. */
   description?: ReactNode
   /** The switch cannot be changed. */

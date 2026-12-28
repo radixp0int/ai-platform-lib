@@ -104,9 +104,6 @@ export function useTypeahead({
           query: value,
           activeIndex: at,
           onSelect: accept,
-          // The old names, for a host that reads them from `list`. They go after one release.
-          active: at,
-          onPick: accept,
         }
       : null,
     ghost,

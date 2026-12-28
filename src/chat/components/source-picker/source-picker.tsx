@@ -55,7 +55,6 @@ function placeBy(anchor: HTMLElement) {
 export function SourcePicker({
   value,
   onValueChange,
-  onChange,
   sources,
   onSearch,
   total = sources.length,
@@ -73,7 +72,7 @@ export function SourcePicker({
   disabled = false,
   className = '',
 }: SourcePickerProps) {
-  const change = (scope: SourceScope) => (onValueChange ?? onChange)?.(scope)
+  const change = (scope: SourceScope) => onValueChange?.(scope)
   const options = { noun, ranges, defaultRange }
   const long = !!onSearch
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)

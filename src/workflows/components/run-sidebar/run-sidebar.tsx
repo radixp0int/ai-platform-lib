@@ -30,18 +30,15 @@ export function RunSidebar({
   variantId,
   onVariantChange,
   onSelectStep,
-  onVariant,
-  onOpenStep,
   selectedStepId,
   onCollapse,
   foldedStageIds = [],
   onToggleFold,
   recent,
   activeId,
-  activeRecentId,
   onOpenRecent,
 }: RunSidebarProps) {
-  const shownRunId = activeId === undefined ? activeRecentId : activeId
+  const shownRunId = activeId
   const current = variants.find((v) => v.id === variantId)
   const [tab, setTab] = useState<'stages' | 'recent'>('stages')
   const showRecent = recent !== undefined && tab === 'recent'
@@ -78,7 +75,7 @@ export function RunSidebar({
             <span className="relative block">
               <select
                 value={variantId}
-                onChange={(e) => (onVariantChange ?? onVariant)?.(e.target.value)}
+                onChange={(e) => onVariantChange?.(e.target.value)}
                 className="h-9 w-full appearance-none rounded-control border border-line bg-panel-solid pr-9 pl-3 text-ui-sm font-semibold text-ink outline-none focus-visible:border-accent"
               >
                 {variants.map((v) => (
@@ -255,7 +252,7 @@ export function RunSidebar({
                 <button
                   key={item.stepId}
                   type="button"
-                  onClick={() => (onSelectStep ?? onOpenStep)?.(item.stepId)}
+                  onClick={() => onSelectStep?.(item.stepId)}
                   aria-pressed={selected}
                   className={`flex w-full items-start gap-3 rounded-surface bg-panel-solid p-3 text-left ring-1 transition ${
                     selected ? 'ring-accent' : 'ring-line hover:ring-accent/40'

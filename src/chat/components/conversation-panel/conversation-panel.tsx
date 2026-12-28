@@ -19,7 +19,6 @@ export function ConversationPanel({
   sections,
   searchable,
   activeId,
-  currentId,
   history,
   fresh,
   labels,
@@ -30,13 +29,7 @@ export function ConversationPanel({
   const all = searchable ?? sections.flatMap((s) => s.items)
   const matching = all.filter((c) => c.title.toLowerCase().includes(needle))
   const row = (c: ConversationLink) => (
-    <MenuPanelRow
-      key={c.id}
-      href={c.href}
-      name={c.title}
-      sub={c.sub}
-      current={c.id === (activeId ?? currentId)}
-    />
+    <MenuPanelRow key={c.id} href={c.href} name={c.title} sub={c.sub} current={c.id === activeId} />
   )
 
   return (

@@ -43,11 +43,6 @@ export type CodeEditorProps = {
   defaultValue?: string
   /** Called after an edit in either controlled or uncontrolled mode. */
   onValueChange?: (value: string) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: string) => void
   /** Controlled language. */
   language?: CodeLanguage
   /** Initial language used when `language` is not provided. */

@@ -49,7 +49,6 @@ export function ConversationMapStylePicker({
   className = '',
   value,
   onValueChange,
-  onChange,
   title = 'Map style',
   description,
   labels,
@@ -60,7 +59,7 @@ export function ConversationMapStylePicker({
       <TileRadioGroup
         label={title}
         value={value}
-        onValueChange={(id) => (onValueChange ?? onChange)?.(id as ConversationMapStyle)}
+        onValueChange={(id) => onValueChange?.(id as ConversationMapStyle)}
         className="mt-3 grid-cols-2 max-sm:grid-cols-1"
         options={CONVERSATION_MAP_STYLES.map(({ value: id, label, hint }) => ({
           id,

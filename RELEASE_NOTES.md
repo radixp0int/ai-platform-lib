@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-28 — Old names removed
+
+### Removed
+
+- **Old prop names and values** from v1.38.0, and the **old CSS names** from
+  v1.36.0, including `--wf-*` and `EDGE_TOKENS`. See **Since v1.38.0** in
+  [UPGRADING.md](UPGRADING.md) for what to change.
+
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the

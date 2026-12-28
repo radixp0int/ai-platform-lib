@@ -21,7 +21,6 @@ export function WorkflowsPanel({
   hrefFor,
   allHref,
   activeId,
-  currentId,
   allCurrent,
   onNavigate,
 }: WorkflowsPanelProps) {
@@ -34,7 +33,7 @@ export function WorkflowsPanel({
       key={item.id}
       item={item}
       href={hrefFor(item.id)}
-      current={item.id === (activeId ?? currentId)}
+      current={item.id === activeId}
       onNavigate={onNavigate}
     />
   )

@@ -25,11 +25,6 @@ export type ConversationPanelProps = {
   searchable?: ConversationLink[]
   /** The open chat, marked in the list. */
   activeId?: string
-  /**
-   * The old name of `activeId`.
-   * @deprecated Renamed to `activeId`. Goes after one release.
-   */
-  currentId?: string
   /** A row to the full history above the sections. */
   history?: { href: string; sub?: string; current?: boolean }
   /** A chat started here and not saved yet, listed first in the section it names. */

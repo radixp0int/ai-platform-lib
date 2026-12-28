@@ -104,21 +104,18 @@ export function Pill({
   size = 'md',
   dot = false,
   icon,
-  leadingIcon,
   avatar,
   onClick,
   onRemove,
   removeLabel,
-  onClose,
-  closeLabel,
   className = '',
   children,
   ...rest
 }: PillProps) {
   const metrics = sizes[size]
-  const glyph = icon ?? leadingIcon
-  const remove = onRemove ?? onClose
-  const removeName = removeLabel ?? closeLabel
+  const glyph = icon
+  const remove = onRemove
+  const removeName = removeLabel
   const childLabel = plainText(children)
   const cls = [
     'inline-flex max-w-full shrink-0 items-center rounded-control border font-bold whitespace-nowrap',

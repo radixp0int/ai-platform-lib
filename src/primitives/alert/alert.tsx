@@ -41,7 +41,6 @@ const tones: Record<
     link: 'text-warning',
   },
   danger: DANGER,
-  error: DANGER,
 }
 
 /**

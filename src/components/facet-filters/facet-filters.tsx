@@ -242,7 +242,7 @@ export function FacetFilters({
               <select
                 id={scopeId}
                 value={scope.value}
-                onChange={(event) => (scope.onValueChange ?? scope.onChange)?.(event.target.value)}
+                onChange={(event) => scope.onValueChange?.(event.target.value)}
                 className="min-w-0 flex-1 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-xs font-medium text-ink"
               >
                 {scope.options.map((option) => (

@@ -97,14 +97,13 @@ export type FooterProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
    */
   glass?: GlassDotsReveal | false
   /**
-   * `full` is two rows with the name and its mark. `compact` is one row of
+   * `comfortable` is two rows with the name and its mark. `compact` is one row of
    * small print, builds and links, and leaves the name to the top bar above: it
    * keeps the mark.
    * `auto`, the default, is `compact` when the window is no wider than
    * `compactMaxWidth`: a smaller laptop or a tablet.
-   * @oldValues full
    */
-  density?: 'auto' | 'comfortable' | 'compact' | 'full'
+  density?: 'auto' | 'comfortable' | 'compact'
   /** The widest window, in px, that `auto` calls compact. Defaults to 1366. */
   compactMaxWidth?: number
   /**

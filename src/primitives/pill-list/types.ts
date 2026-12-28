@@ -9,11 +9,6 @@ export type PillListItem = {
   tone?: PillTone
   /** A decorative leading glyph. */
   icon?: ReactNode
-  /**
-   * The old name of `icon`.
-   * @deprecated Renamed to `icon`. Goes after one release.
-   */
-  leadingIcon?: ReactNode
 }
 
 export type PillListProps = {

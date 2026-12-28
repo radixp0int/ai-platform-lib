@@ -90,7 +90,7 @@ export function PillList({
     tone: item.tone ?? tone,
     variant,
     size,
-    icon: item.icon ?? item.leadingIcon,
+    icon: item.icon,
   })
 
   return (

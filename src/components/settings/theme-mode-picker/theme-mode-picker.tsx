@@ -12,7 +12,6 @@ export function ThemeModePicker({
   className = '',
   value,
   onValueChange,
-  onChange,
   title = 'Theme',
   description,
 }: ThemeModePickerProps) {
@@ -23,7 +22,7 @@ export function ThemeModePicker({
         label={title}
         value={value}
         options={THEME_MODES}
-        onValueChange={(next) => (onValueChange ?? onChange)?.(next as ThemeMode)}
+        onValueChange={(next) => onValueChange?.(next as ThemeMode)}
         className="mt-3 w-full [&>button]:flex-1"
       />
     </section>

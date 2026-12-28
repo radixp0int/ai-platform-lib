@@ -19,5 +19,4 @@ export const ROW_TONE_EDGE: Record<RowTone, string> = {
   success: 'shadow-[inset_3px_0_0_var(--success-fg)]',
   warning: 'shadow-[inset_3px_0_0_var(--warning)]',
   danger: 'shadow-[inset_3px_0_0_var(--danger-fg)]',
-  error: 'shadow-[inset_3px_0_0_var(--danger-fg)]',
 }

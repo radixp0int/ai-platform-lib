@@ -105,11 +105,6 @@ export type FacetScope = {
   value: string
   options: { value: string; label: string }[]
   onValueChange?: (value: string) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: string) => void
 }
 
 export type FacetFiltersLabels = {

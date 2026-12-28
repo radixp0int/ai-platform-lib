@@ -68,8 +68,6 @@ export function useExportPreferences(scope: string, store: ExportPreferenceStore
           }
         : undefined,
   }
-  // Also under its old name for a release, for a host that calls `props.onChange`.
-  props.onChange = props.onValueChange
   return {
     props,
     ...resolveConversationExports(props),

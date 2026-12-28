@@ -28,13 +28,9 @@ export function ChatMenu({
   collapsed,
   onToggleCollapse,
   onOpenChange,
-  onClose,
   onNewChat,
 }: ChatMenuProps) {
-  const close = () => {
-    if (onOpenChange) onOpenChange(false)
-    else onClose?.()
-  }
+  const close = () => onOpenChange?.(false)
   const asideRef = useRef<HTMLElement>(null)
   // Desktop only, and only while expanded: the mobile slide-over and the slim
   // rail keep their fixed widths.

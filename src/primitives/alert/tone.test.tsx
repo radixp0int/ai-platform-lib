@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { TONE_TAG, toneGlyph, toneRole } from './tone'
 import type { AlertTone } from './types'
 
-const TONES: AlertTone[] = ['info', 'success', 'warning', 'error']
+const TONES: AlertTone[] = ['info', 'success', 'warning', 'danger']
 
 describe('tone', () => {
   it('gives every tone a glyph of its own, at the size asked for', () => {
@@ -26,7 +26,7 @@ describe('tone', () => {
     ['info', 'status'],
     ['success', 'status'],
     ['warning', 'status'],
-    ['error', 'alert'],
+    ['danger', 'alert'],
   ] as const)('announces %s as a %s', (tone, role) => {
     expect(toneRole(tone)).toBe(role)
   })

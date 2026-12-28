@@ -162,7 +162,6 @@ const STATUS_LABEL = {
   upcoming: '',
   current: ', current',
   done: ', done',
-  complete: ', done',
 } as const
 
 /**
@@ -210,11 +209,7 @@ export function AccordionTrigger({
         {stepped ? (
           <>
             <span aria-hidden="true" className="ui-accordion__marker">
-              {status === 'done' || status === 'complete' ? (
-                <CheckIcon width={12} height={12} strokeWidth={3} />
-              ) : (
-                step
-              )}
+              {status === 'done' ? <CheckIcon width={12} height={12} strokeWidth={3} /> : step}
             </span>
             <span className="sr-only">{stepLabel(step!, status)}</span>
           </>

@@ -9,11 +9,9 @@ export function PersonaMenu({
   personas,
   personaId,
   onPersonaChange,
-  persona,
-  onChange,
   compact,
 }: PersonaMenuProps) {
-  const current = personaId ?? persona
+  const current = personaId
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const activePersona = personas.find((p) => p.id === current) ?? personas[0]
@@ -96,7 +94,7 @@ export function PersonaMenu({
               <button
                 type="button"
                 onClick={() => {
-                  ;(onPersonaChange ?? onChange)?.(p.id)
+                  onPersonaChange?.(p.id)
                   setOpen(false)
                 }}
                 className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left transition hover:bg-tint/8"

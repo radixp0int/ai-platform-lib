@@ -318,7 +318,7 @@ describe('DataTable rowTone', () => {
   it('marks each toned row with its tone and its edge', () => {
     table({ rowTone: (r) => r.tone })
     expect(rowOf('Failed run')).toHaveAttribute('data-tone', 'danger')
-    expect(rowOf('Failed run').className).toContain(ROW_TONE_EDGE.error)
+    expect(rowOf('Failed run').className).toContain(ROW_TONE_EDGE.danger)
     expect(rowOf('Waiting run')).toHaveAttribute('data-tone', 'warning')
     expect(rowOf('Waiting run').className).toContain(ROW_TONE_EDGE.warning)
   })
@@ -361,10 +361,10 @@ describe('DataTable rowTone', () => {
       renderExpanded: (r) => <p>Detail for {r.name}</p>,
     })
     const row = rowOf('Failed run')
-    expect(row.className).toContain(ROW_TONE_EDGE.error)
+    expect(row.className).toContain(ROW_TONE_EDGE.danger)
     expect(row.className).not.toContain('var(--brand-solid)]')
     const panel = screen.getByText('Detail for Failed run').closest('tr')!
-    expect(panel.className).toContain(ROW_TONE_EDGE.error)
+    expect(panel.className).toContain(ROW_TONE_EDGE.danger)
   })
 
   it('with a chevron toggle, only the chevron opens a row and an untoned open row has no rail', () => {

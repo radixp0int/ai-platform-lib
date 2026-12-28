@@ -37,11 +37,9 @@ export type StatTileProps = {
   /**
    * Draws the tile as a card, label above value: `lg` for the headline row of
    * a page, `sm` for the denser row under it. Leave it out for a bare figure
-   * (value above label) styled with the class props. `large` and `small` are
-   * the old words for the same two and go after one release.
-   * @oldValues large small
+   * (value above label) styled with the class props.
    */
-  size?: 'lg' | 'sm' | 'large' | 'small'
+  size?: 'lg' | 'sm'
   className?: string
   /** Classes on the figure. */
   valueClassName?: string

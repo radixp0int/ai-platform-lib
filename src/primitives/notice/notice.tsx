@@ -10,7 +10,6 @@ const tones: Record<NoticeTone, { band: string; ink: string }> = {
   success: { band: 'border-success-line bg-success-surface', ink: 'text-success-fg' },
   warning: { band: 'border-warning-line bg-warning-surface', ink: 'text-warning' },
   danger: DANGER,
-  error: DANGER,
 }
 
 /**

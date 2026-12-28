@@ -17,11 +17,6 @@ export type MenuPanelSearchProps = {
   value?: string
   /** Called as the reader types. */
   onValueChange?: (value: string) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: string) => void
 }
 
 /** The search box at the top of a side menu panel. */
@@ -31,7 +26,6 @@ export function MenuPanelSearch({
   placeholder,
   value,
   onValueChange,
-  onChange,
 }: MenuPanelSearchProps) {
   return (
     <label
@@ -43,7 +37,7 @@ export function MenuPanelSearch({
         type="search"
         placeholder={placeholder ?? label}
         value={value}
-        onChange={(event) => (onValueChange ?? onChange)?.(event.target.value)}
+        onChange={(event) => onValueChange?.(event.target.value)}
         className="w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft"
       />
     </label>

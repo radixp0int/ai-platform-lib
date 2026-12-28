@@ -16,7 +16,6 @@ export function SuggestedQuestions({
   className = '',
   suggestions,
   onSelect,
-  onPick,
   limit = 4,
   compact,
   activeIndex = -1,
@@ -41,7 +40,7 @@ export function SuggestedQuestions({
             <li key={s.text} className="flex border-t border-line">
               <button
                 type="button"
-                onClick={() => (onSelect ?? onPick)?.(s.text)}
+                onClick={() => onSelect?.(s.text)}
                 data-active={active || undefined}
                 className={`group flex w-full items-center gap-4 rounded-check text-left transition-colors hover:bg-tint/6 ${
                   compact ? 'px-1.5 py-2.5' : 'px-2 py-3'

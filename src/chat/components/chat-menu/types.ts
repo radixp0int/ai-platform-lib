@@ -34,11 +34,6 @@ export type ChatMenuProps = {
   onToggleCollapse: () => void
   /** Called with `false` to dismiss the slide-over. */
   onOpenChange?: (open: boolean) => void
-  /**
-   * The old name of `onOpenChange`.
-   * @deprecated Renamed to `onOpenChange`. Goes after one release.
-   */
-  onClose?: () => void
   /** Starts a new chat. */
   onNewChat: () => void
 }

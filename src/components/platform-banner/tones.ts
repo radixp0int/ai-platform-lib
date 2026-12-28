@@ -21,7 +21,6 @@ export const TONES: Record<PlatformBannerTone, string> = {
   warning:
     'bg-warning dark:bg-[color-mix(in_oklab,var(--warning)_8%,var(--panel-solid))] [--banner-accent:var(--warning)]',
   danger: DANGER,
-  error: DANGER,
   success:
     'bg-success dark:bg-[color-mix(in_oklab,var(--success)_9%,var(--panel-solid))] [--banner-accent:var(--success-fg)]',
 }

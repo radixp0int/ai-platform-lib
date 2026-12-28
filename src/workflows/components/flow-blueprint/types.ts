@@ -27,10 +27,5 @@ export type FlowBlueprintProps = {
    * only runs sometimes keeps its dashed outline.
    */
   variant?: 'run' | 'definition'
-  /**
-   * The old name of `variant`.
-   * @deprecated Renamed to `variant`. Goes after one release.
-   */
-  appearance?: 'run' | 'definition'
   className?: string
 }

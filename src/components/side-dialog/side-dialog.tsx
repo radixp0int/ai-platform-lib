@@ -7,7 +7,6 @@ import type { SideDialogProps } from './types'
 export function SideDialog({
   open,
   onOpenChange,
-  onClose,
   title,
   description,
   children,
@@ -16,10 +15,7 @@ export function SideDialog({
   width = '26rem',
   className = '',
 }: SideDialogProps) {
-  const close = () => {
-    if (onOpenChange) onOpenChange(false)
-    else onClose?.()
-  }
+  const close = () => onOpenChange?.(false)
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   useEffect(() => {

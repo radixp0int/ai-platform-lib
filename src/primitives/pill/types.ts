@@ -35,11 +35,6 @@ type PillBaseProps = Omit<HTMLAttributes<HTMLSpanElement>, 'onClick'> & {
   dot?: boolean
   /** A decorative leading glyph. The visible pill label carries its meaning. */
   icon?: ReactNode
-  /**
-   * The old name of `icon`.
-   * @deprecated Renamed to `icon`. Goes after one release.
-   */
-  leadingIcon?: ReactNode
   /** A leading identity mark. Usually an `Avatar` with no click action of its own. */
   avatar?: ReactNode
   children: ReactNode
@@ -65,16 +60,6 @@ type DismissiblePillProps = {
   onRemove?: MouseEventHandler<HTMLButtonElement>
   /** Accessible name for the remove button. Inferred from string children when omitted. */
   removeLabel?: string
-  /**
-   * The old name of `onRemove`.
-   * @deprecated Renamed to `onRemove`. Goes after one release.
-   */
-  onClose?: MouseEventHandler<HTMLButtonElement>
-  /**
-   * The old name of `removeLabel`.
-   * @deprecated Renamed to `removeLabel`. Goes after one release.
-   */
-  closeLabel?: string
 }
 
 export type PillProps = PillBaseProps & (ActionablePillProps | DismissiblePillProps)

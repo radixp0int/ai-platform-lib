@@ -12,12 +12,11 @@ export function LoadError({
   retryLabel = 'Try again',
   back,
   variant,
-  size,
   details,
   detailsLabels,
   className,
 }: LoadErrorProps) {
-  if ((variant ?? size) === 'page') {
+  if (variant === 'page') {
     return (
       <StatusScreen
         announce="alert"

@@ -2,17 +2,23 @@ import { CheckIcon, TriangleAlertIcon } from '../icons'
 import { BandStepper } from './band-stepper'
 import type { StepperProps, StepperStatus, StepperStep } from './types'
 
-type Status = Exclude<StepperStatus, 'complete'>
-
 const marker = {
   done: 'bg-brand-solid text-on-brand-solid',
   current: 'border-2 border-brand-solid bg-panel-solid text-ink-strong ring-4 ring-tint/10',
   upcoming: 'border border-rail bg-panel-solid text-ink-soft',
   // A failed step keeps its position's weight (ring if in view) but reads red.
   error: 'border-2 border-danger bg-panel-solid text-danger-fg ring-4 ring-danger/15',
-} satisfies Record<Status | 'error', string>
+} satisfies Record<StepperStatus | 'error', string>
 
-function Marker({ status, number, error }: { status: Status; number: number; error?: boolean }) {
+function Marker({
+  status,
+  number,
+  error,
+}: {
+  status: StepperStatus
+  number: number
+  error?: boolean
+}) {
   return (
     <span
       aria-hidden="true"
@@ -61,7 +67,7 @@ export function Stepper({
       error = false,
       complete = index < completed,
     }: StepperStep = typeof step === 'string' ? { label: step } : step
-    const status: Status = index === current ? 'current' : complete ? 'done' : 'upcoming'
+    const status: StepperStatus = index === current ? 'current' : complete ? 'done' : 'upcoming'
     const pick = onSelect && canSelect(index) ? () => onSelect(index) : undefined
     return { text, summary, status, error, pick }
   })

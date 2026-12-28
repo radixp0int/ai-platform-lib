@@ -54,7 +54,6 @@ const variants: Record<ButtonVariant, string> = {
   ghost: 'text-ink-soft hover:bg-tint/8 hover:text-ink-strong',
   danger: 'border border-line bg-panel-solid text-danger-fg hover:bg-danger/10',
   'danger-solid': DANGER_SOLID,
-  destructive: DANGER_SOLID,
   inverse:
     'border border-transparent bg-on-brand-solid/16 text-on-brand-solid hover:bg-on-brand-solid/28',
   'inverse-solid': 'border border-transparent bg-white text-brand-900 hover:bg-brand-100',

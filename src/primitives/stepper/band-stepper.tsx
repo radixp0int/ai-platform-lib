@@ -4,15 +4,13 @@ import type { StepperStatus } from './types'
 export type BandStepperItem = {
   text: string
   summary?: string
-  status: Status
+  status: StepperStatus
   error?: boolean
   /** Set when the step can be picked; it then draws as a button. */
   pick?: () => void
 }
 
-type Status = Exclude<StepperStatus, 'complete'>
-
-type Look = Status | 'error'
+type Look = StepperStatus | 'error'
 
 // Green says finished and red says failed; the step in view is plain white, so it
 // stands out from both, and what is still to come is a dim rule.

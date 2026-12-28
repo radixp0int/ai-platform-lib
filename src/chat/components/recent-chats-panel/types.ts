@@ -27,9 +27,4 @@ export type RecentChatsPanelProps = {
    * An empty string shows nothing, as the panel did before it said anything.
    */
   empty?: ReactNode
-  /**
-   * The old name of `empty`.
-   * @deprecated Renamed to `empty`. Goes after one release.
-   */
-  emptyLabel?: string
 }

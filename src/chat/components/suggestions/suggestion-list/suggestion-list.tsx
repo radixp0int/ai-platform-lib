@@ -29,13 +29,11 @@ export function SuggestionList({
   items,
   query,
   activeIndex,
-  active,
   onSelect,
-  onPick,
   compact,
   placement = 'up',
 }: SuggestionListProps) {
-  const current = activeIndex ?? active ?? -1
+  const current = activeIndex ?? -1
   return (
     <div
       className={`absolute inset-x-0 z-20 rounded-control ${placement === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} border border-line bg-panel-solid p-1.5 shadow-xl shadow-(color:--shadow-menu) ${className}`}
@@ -55,7 +53,7 @@ export function SuggestionList({
             aria-selected={i === current}
             onMouseDown={(e) => {
               e.preventDefault()
-              ;(onSelect ?? onPick)?.(s.text)
+              onSelect?.(s.text)
             }}
             className={`flex cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 transition ${
               i === current ? 'bg-tint/10' : 'hover:bg-tint/6'

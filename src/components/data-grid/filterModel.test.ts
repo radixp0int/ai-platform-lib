@@ -21,7 +21,7 @@ const termFields: FilterTermField[] = [
 ]
 const labels = { searchFor: 'Search for', contains: (f: string) => `${f} contains` }
 
-/** A field list with every kind of control, each onChange a spy. */
+/** A field list with every kind of control, each onValueChange a spy. */
 function fixture(overrides: Record<string, unknown> = {}) {
   const on = {
     status: vi.fn(),
@@ -39,7 +39,7 @@ function fixture(overrides: Record<string, unknown> = {}) {
       label: 'Status',
       type: 'options',
       value: [],
-      onChange: on.status,
+      onValueChange: on.status,
       options: [
         { value: 'active', label: 'Active', count: 9 },
         { value: 'pending', label: 'Pending', count: 3 },
@@ -52,22 +52,28 @@ function fixture(overrides: Record<string, unknown> = {}) {
       type: 'options',
       multiple: false,
       value: [],
-      onChange: on.plan,
+      onValueChange: on.plan,
       options: [
         { value: 'ent', label: 'Enterprise' },
         { value: 'gro', label: 'Growth' },
       ],
     },
-    { id: 'region', label: 'Region', type: 'string', value: '', onChange: on.region },
-    { id: 'seated', label: 'Has active seats', type: 'boolean', value: false, onChange: on.seated },
-    { id: 'renewal', label: 'Renewal', type: 'date', value: null, onChange: on.renewal },
+    { id: 'region', label: 'Region', type: 'string', value: '', onValueChange: on.region },
+    {
+      id: 'seated',
+      label: 'Has active seats',
+      type: 'boolean',
+      value: false,
+      onValueChange: on.seated,
+    },
+    { id: 'renewal', label: 'Renewal', type: 'date', value: null, onValueChange: on.renewal },
     {
       id: 'created',
       label: 'Created',
       type: 'dateRange',
       presets: true,
       value: NONE,
-      onChange: on.created,
+      onValueChange: on.created,
     },
     {
       id: 'due',
@@ -76,7 +82,7 @@ function fixture(overrides: Record<string, unknown> = {}) {
       presets: true,
       direction: 'future',
       value: NONE,
-      onChange: on.due,
+      onValueChange: on.due,
     },
     {
       id: 'lastActive',
@@ -84,7 +90,7 @@ function fixture(overrides: Record<string, unknown> = {}) {
       type: 'dateRange',
       presets: true,
       value: NONE,
-      onChange: on.lastActive,
+      onValueChange: on.lastActive,
     },
   ].map((f) => ({ ...f, ...(overrides[f.id] as object) })) as FilterField[]
   return { fields, on }

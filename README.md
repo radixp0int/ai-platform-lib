@@ -149,8 +149,7 @@ are for greetings, stat figures and large headings, and each has a
 `font-size: var(--type-ui-sm)`. The
 `text-ui` is for interface text across controls, cards, panels and table rows;
 `text-ui-xs` is the smaller fixed size for compact interface text.
-`--type-*` names a size and `--font-*` a typeface. The older class and variable
-names still work for one release; see [UPGRADING.md](UPGRADING.md). The
+`--type-*` names a size and `--font-*` a typeface. The
 `text-2xs`, `text-ui` and `text-body` utilities use a line-height ratio of 1.5
 by default; `text-xs` and `text-sm` keep Tailwind's own (16px and 20px). At a 16px root, UI text is 13.5px and compact UI text is 12.5px;
 both scale with the root font size. A fork using `0.8125rem` for normal UI text

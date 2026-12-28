@@ -4,11 +4,6 @@ export type SideDialogProps = {
   open: boolean
   /** Called with `false` when the reader closes or dismisses it. */
   onOpenChange?: (open: boolean) => void
-  /**
-   * The old name of `onOpenChange`.
-   * @deprecated Renamed to `onOpenChange`. Goes after one release.
-   */
-  onClose?: () => void
   /** The heading, which also names the dialog. */
   title: string
   /** A line under the heading. */

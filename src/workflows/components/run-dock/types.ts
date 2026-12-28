@@ -10,8 +10,7 @@ export type RunDockSegment = 'done' | 'current' | 'failed' | 'upcoming'
 export type RunDockCount = {
   count: number
   label: string
-  /** `error` is the old word for `danger` and goes after one release. */
-  tone: 'needs' | 'danger' | 'error'
+  tone: 'needs' | 'danger'
 }
 
 export type RunDockProps = {
@@ -73,5 +72,5 @@ export type RunDockItem = {
 export type RunDockAttentionProps = {
   className?: string
   /** A headed list for each kind of thing. A group with no items draws nothing. */
-  groups: { title: string; tone: 'needs' | 'danger' | 'error'; items: RunDockItem[] }[]
+  groups: { title: string; tone: 'needs' | 'danger'; items: RunDockItem[] }[]
 }

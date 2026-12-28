@@ -21,7 +21,6 @@ const tile =
 export function TenantSwitcher({
   tenants,
   activeId,
-  currentId,
   onSelect,
   remaining = 0,
   pageSize = 10,
@@ -54,7 +53,7 @@ export function TenantSwitcher({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
-  const shownId = activeId ?? currentId
+  const shownId = activeId
   const current = tenants.find((tenant) => tenant.id === shownId)
   const term = query.trim().toLocaleLowerCase()
   const shown = useMemo(

@@ -13,11 +13,6 @@ export type PopoverProps = {
    * control.
    */
   onOpenChange?: (open: boolean) => void
-  /**
-   * The old name of `onOpenChange`.
-   * @deprecated Renamed to `onOpenChange`. Goes after one release.
-   */
-  onClose?: () => void
   /** Accessible name for the panel. */
   label: string
   /** Width in pixels. The panel is fixed-width so it can be placed before it paints. */

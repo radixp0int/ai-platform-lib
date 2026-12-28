@@ -59,7 +59,6 @@ export function Popover({
   anchor,
   open,
   onOpenChange,
-  onClose,
   label,
   width,
   align = 'start',
@@ -67,10 +66,7 @@ export function Popover({
   className = '',
   children,
 }: PopoverProps) {
-  const close = useCallback(() => {
-    if (onOpenChange) onOpenChange(false)
-    else onClose?.()
-  }, [onOpenChange, onClose])
+  const close = useCallback(() => onOpenChange?.(false), [onOpenChange])
   const panelRef = useRef<HTMLDivElement>(null)
   const insideMouseDown = useRef<Event | null>(null)
   // Resolved only while open, so the layer re-reads the theme classes each time.

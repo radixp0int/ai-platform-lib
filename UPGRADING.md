@@ -1525,7 +1525,21 @@ names for them: a copy that used one keeps its own.
 
 ## Since v1.38.0
 
-Nothing to change yet.
+**The old names are gone.** Everything listed under **v1.35.1 to v1.36.0** and
+**v1.37.0 to v1.38.0** as still working has been removed:
+
+- the old prop names and old values in the v1.38.0 tables
+- the old CSS class names, variables and utilities in the v1.36.0 table,
+  including `--wf-*` and `EDGE_TOKENS`
+- the extra `ui-toaster--normal` class (use `ui-toaster--comfortable`)
+
+Change to the new name in each table. Two things to watch:
+
+- **CSS fails quietly.** A theme that sets `--caution` or `--font-control` now
+  does nothing, and nothing reports it. Search your CSS for the old names.
+- **So can props in an object you spread.** The type checker flags an old name
+  written on an element, but not one that arrives through a spread or plain
+  JavaScript.
 
 ## Keeping this page current
 
