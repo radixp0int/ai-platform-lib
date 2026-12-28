@@ -8,25 +8,22 @@ type TextMatch = {
 export function findTextMatches(source: string, query: string): TextMatch[] {
   if (!query) return []
   const matches: TextMatch[] = []
-  const haystack = source.toLocaleLowerCase()
-  const needle = query.toLocaleLowerCase()
-  let start = 0
+  // Matched against the source itself: lowercasing a copy moves every later
+  // offset when a letter lowercases to more than one, as `İ` does.
+  const pattern = new RegExp(query.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'), 'giu')
   // Line and column are carried forward from the previous match, so the text
   // is walked once. Splitting everything before each match instead made a
   // search for `"` in a long document quadratic.
   let line = 1
   let lineStart = 0
   let nextBreak = source.indexOf('\n')
-  while (start <= source.length - needle.length) {
-    const found = haystack.indexOf(needle, start)
-    if (found < 0) break
+  for (const { index: found, 0: text } of source.matchAll(pattern)) {
     while (nextBreak !== -1 && nextBreak < found) {
       line++
       lineStart = nextBreak + 1
       nextBreak = source.indexOf('\n', lineStart)
     }
-    matches.push({ start: found, end: found + query.length, line, column: found - lineStart })
-    start = found + needle.length
+    matches.push({ start: found, end: found + text.length, line, column: found - lineStart })
   }
   return matches
 }

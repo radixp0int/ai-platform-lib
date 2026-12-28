@@ -137,7 +137,20 @@ describe('createWsRunSource', () => {
       const later: RunEvent[] = []
       source.subscribe((e) => later.push(e))
       expect(sockets()).toHaveLength(1)
-      expect(types(later)).toEqual(['snapshot'])
+      expect(types(later)).toEqual(['snapshot', 'connection'])
+    })
+
+    it('hands a late listener the run as it is now, not as it first was', () => {
+      const { source, socket } = connected()
+      socket.say({ type: 'step.update', stepId: 'two', patch: { status: 'done' }, ...envelope(1) })
+      socket.say({ type: 'run.phase', phase: 'finished', ...envelope(2) })
+      const later: RunEvent[] = []
+      source.subscribe((e) => later.push(e))
+      expect(later[0]).toMatchObject({
+        type: 'snapshot',
+        phase: 'finished',
+        statuses: { one: 'done', two: 'done' },
+      })
     })
 
     it('picks up the run this tab was watching, and the variant it asked for', () => {

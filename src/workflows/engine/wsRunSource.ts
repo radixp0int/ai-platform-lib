@@ -12,6 +12,7 @@
 //     `run.start`s and two runs on the server — the second one invisible.
 import { feeds, never, type EdgeSeed, type StatusMap } from '../components/index'
 import { placeRun } from './layout'
+import { initialRunState, replayOf, runReducer } from './runReducer'
 import type { RunEvent, RunGraph, RunSource } from './types'
 import type {
   ClientMessage,
@@ -90,15 +91,16 @@ export function createWsRunSource(url: string): RunSource {
   let variants: VariantInfo[] = []
   let runId: string | null = recall(RUN_ID_KEY)
   let wantedVariant = recall(VARIANT_KEY) ?? 'loan-review'
-  /** Replayed to a late subscriber so a second panel needs no round trip. */
-  let lastSnapshot: RunEvent | null = null
+  /** The run as the events so far leave it, replayed to a late subscriber so a
+   *  second panel needs no round trip. */
+  let seen = initialRunState()
   let lastSeq = -1
   let epoch = 0
   /** Set while the user asked for something the socket wasn't up for yet. */
   let queued: ClientMessage | null = null
 
   const emit = (event: RunEvent) => {
-    if (event.type === 'snapshot') lastSnapshot = event
+    seen = runReducer(seen, event)
     listeners.forEach((l) => l(event))
   }
 
@@ -224,7 +226,7 @@ export function createWsRunSource(url: string): RunSource {
       emit({ type: 'connection', state: 'closed' })
       // A socket that closed without ever delivering a run never connected. Say
       // so, or the page waits on a skeleton forever for a server that isn't there.
-      if (!lastSnapshot) {
+      if (!seen.graph) {
         emit({
           type: 'error',
           message: `No workflow server at ${url}. Start it with \`npm run dev\` in workflow-ws-server.`,
@@ -258,7 +260,7 @@ export function createWsRunSource(url: string): RunSource {
         clearTimeout(closeTimer)
         closeTimer = null
       }
-      if (lastSnapshot) listener(lastSnapshot)
+      replayOf(seen).forEach(listener)
       open()
 
       return () => {

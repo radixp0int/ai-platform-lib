@@ -25,6 +25,13 @@
   `Modal` or `SideDialog` around it.
 - The WebSocket run source attaches again after a reconnect even when a decision
   is waiting, and starts a new run after a server restart.
+- A second subscriber to a run source now gets the run as it is, not as it began.
+- The run canvas redraws only what changed, and a dragged step stays put.
+- A very long changed line no longer freezes `DiffViewer`.
+- With two queued messages open for editing, saving one no longer sends the
+  other. Retry while building a chain no longer runs the planned steps.
+- Find and replace keeps its place after letters such as `İ`.
+- Picking a step in `RunStepGroups` no longer folds its stage.
 
 ## 2026-12-28 — Old names removed
 

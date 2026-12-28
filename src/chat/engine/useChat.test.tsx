@@ -1169,6 +1169,29 @@ describe('useChat', () => {
     })
   })
 
+  describe('retry while a chain is being built', () => {
+    it('asks that question again alone and leaves the planned steps held', async () => {
+      const asked: string[] = []
+      const respond: Responder = async function* (prompt) {
+        asked.push(prompt)
+        yield { type: 'content', delta: `re ${prompt}` }
+      }
+      const { result } = renderHook(() => useChat(respond))
+      act(() => result.current.send('first'))
+      await waitFor(() => expect(result.current.busy).toBe(false))
+      act(() => {
+        result.current.chain.add('step one')
+        result.current.chain.add('step two')
+      })
+      act(() => result.current.retry(result.current.messages[1].id))
+      await waitFor(() => expect(asked).toEqual(['first', 'first']))
+      await waitFor(() => expect(result.current.busy).toBe(false))
+      expect(result.current.held).toBe(true)
+      expect(result.current.chain.state).toEqual({ phase: 'planning' })
+      expect(result.current.queue.map((q) => q.text)).toEqual(['step one', 'step two'])
+    })
+  })
+
   describe('conversationProps', () => {
     it('hands over the same state and actions under the names Conversation takes', () => {
       const { result } = setup(scripted())

@@ -168,6 +168,37 @@ export type Range = [number, number]
 
 const WORDS = /\s+|\w+|[^\s\w]/g
 
+/** Past this many tokens, the two lines together, a word diff would stall the page. */
+const MAX_WORD_TOKENS = 3000
+
+/** The word diff, or for very long lines only what their shared ends leave. */
+function wordDiff(a: readonly string[], b: readonly string[]): DiffOp[] {
+  if (a.length + b.length <= MAX_WORD_TOKENS) return myersDiff(a, b)
+  const shortest = Math.min(a.length, b.length)
+  let head = 0
+  while (head < shortest && a[head] === b[head]) head++
+  let tail = 0
+  while (tail < shortest - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++
+  const midA = a.slice(head, a.length - tail)
+  const midB = b.slice(head, b.length - tail)
+  // Still too long between the ends: all of it counts as changed. Only the
+  // edits are returned, which is all `changedRanges` reads.
+  const middle: DiffOp[] =
+    midA.length + midB.length <= MAX_WORD_TOKENS
+      ? myersDiff(midA, midB)
+      : [
+          ...midA.map((_, a) => ({ type: 'delete' as const, a })),
+          ...midB.map((_, b) => ({ type: 'insert' as const, b })),
+        ]
+  return middle.map((op) =>
+    op.type === 'delete'
+      ? { type: 'delete', a: op.a + head }
+      : op.type === 'insert'
+        ? { type: 'insert', b: op.b + head }
+        : { type: 'equal', a: op.a + head, b: op.b + head },
+  )
+}
+
 /**
  * The character ranges that differ inside a changed line pair — what gets the
  * stronger wash. Split into words, whitespace runs and single symbols, so
@@ -195,7 +226,7 @@ export function changedRanges(before: string, after: string): [Range[], Range[]]
   const startsA = starts(A)
   const startsB = starts(B)
 
-  for (const op of myersDiff(A, B)) {
+  for (const op of wordDiff(A, B)) {
     if (op.type === 'delete') push(left, startsA[op.a], startsA[op.a] + A[op.a].length)
     else if (op.type === 'insert') push(right, startsB[op.b], startsB[op.b] + B[op.b].length)
   }

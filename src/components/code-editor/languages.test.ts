@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { findTextMatches, replaceAllText } from './find-replace/find-replace-model'
 import { formatCode, languageLabels, lintCode, tokenClass, tokenizeLine } from './languages'
 import type { CodeLanguage } from './types'
 
@@ -419,6 +420,17 @@ describe('lintCode', () => {
 
   it('has nothing to say about plain text', () => {
     expect(lintCode('text', '{{ anything')).toBeNull()
+  })
+})
+
+describe('findTextMatches', () => {
+  it('keeps offsets on the original text past a letter that lowercases to two', () => {
+    const source = 'İİ name: foo (FOO) a+b'
+    expect(replaceAllText(source, findTextMatches(source, 'foo'), 'bar')).toBe(
+      'İİ name: bar (bar) a+b',
+    )
+    expect(findTextMatches(source, 'a+b').map((m) => m.start)).toEqual([source.indexOf('a+b')])
+    expect(findTextMatches(source, '(').map((m) => m.start)).toEqual([source.indexOf('(')])
   })
 })
 

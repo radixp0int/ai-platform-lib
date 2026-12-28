@@ -38,6 +38,7 @@ import {
   type AppNode,
 } from '../index'
 import { StageLanes } from '../stage-lanes'
+import { reconcile } from './reconcile'
 
 const nodeTypes = { step: StepNode, fold: FoldNode }
 const NO_FOLDS: readonly string[] = []
@@ -106,10 +107,15 @@ export function WorkflowCanvas({
   const next = foldGraph ?? stepGraph
   const lanes = foldLayout ?? graph
 
+  // A new graph (a new epoch) is taken whole. An update to the one on screen is
+  // merged in, so only what changed is drawn again and dragged nodes stay put.
+  const lastBuild = useRef<{ epoch: number; nodes: AppNode[]; edges: Edge[] }>(null)
   useEffect(() => {
-    setNodes(next.nodes)
-    setEdges(next.edges)
-  }, [next, setNodes, setEdges])
+    const before = lastBuild.current?.epoch === graph.epoch ? lastBuild.current : null
+    lastBuild.current = { epoch: graph.epoch, nodes: next.nodes, edges: next.edges }
+    setNodes((held) => (before ? reconcile(held, next.nodes, before.nodes) : next.nodes))
+    setEdges((held) => (before ? reconcile(held, next.edges, before.edges) : next.edges))
+  }, [next, graph.epoch, setNodes, setEdges])
 
   // Re-frame when a new graph arrives. A fold is not that — it has its own
   // effect below. Gated on measurement — fitting before React Flow has measured the
@@ -122,9 +128,8 @@ export function WorkflowCanvas({
   const framedShape = useRef('')
   useEffect(() => {
     if (!nodesInitialized) return
-    // `nodesInitialized` flips back to false every time the node objects are
-    // rebuilt — which is every status change, several times a second in a live
-    // run — so it cannot be the trigger on its own, only the gate. Remembering
+    // `nodesInitialized` flips back to false whenever nodes are replaced or added,
+    // as a fold does, so it cannot be the trigger on its own, only the gate. Remembering
     // what has already been framed is what stops this re-framing the canvas
     // under the reader, and what stops it stamping on the stage fit below, which
     // it otherwise overrode about 40ms later.

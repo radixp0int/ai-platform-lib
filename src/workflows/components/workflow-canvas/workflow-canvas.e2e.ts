@@ -67,4 +67,25 @@ test.describe('WorkflowCanvas', () => {
     await expect(root.getByText('Skipped branch')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible()
   })
+
+  test('a dragged step stays put when something else changes', async ({ story, page }) => {
+    await story.open('workflows-components-workflow-canvas--nothing-selected')
+    await expect(page.locator('.react-flow__node')).toHaveCount(12)
+    const node = page.locator('.react-flow__node').filter({ hasText: 'Risk scoring' })
+    const at = () => node.evaluate((el) => (el as HTMLElement).style.transform)
+    const placed = await at()
+    const box = (await node.boundingBox())!
+    await page.mouse.move(box.x + 20, box.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 20, box.y + 100, { steps: 8 })
+    await page.mouse.up()
+    const dragged = await at()
+    expect(dragged).not.toBe(placed)
+
+    // Picking another step rebuilds the graph.
+    const other = page.locator('.react-flow__node').filter({ hasText: 'Draft review memo' })
+    await other.click()
+    await expect(other).toHaveClass(/selected/)
+    expect(await at()).toBe(dragged)
+  })
 })
