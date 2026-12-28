@@ -33,6 +33,8 @@ import {
 import { QuickFilters } from './quick-filters'
 import { DEFAULT_GRID_LABELS } from './labels'
 import type { DataGridLabels, DataGridProps } from './types'
+import { observeSize } from '../../lib/observeSize'
+import { useOutsidePress } from '../../hooks/useOutsidePress'
 
 const kbd =
   'shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 text-label font-bold text-ink-soft pointer-coarse:hidden'
@@ -124,28 +126,25 @@ export function DataGrid<T>({
       if (!narrow) setInlineOpen(false)
       setCompact(narrow)
     }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(grid)
-    return () => observer.disconnect()
+    return observeSize(measure, grid)
   }, [hasPanel])
 
   // Floating only: a docked panel is part of the page and must not vanish when
   // you click the table it is filtering.
+  useOutsidePress(
+    floating,
+    () => [anchorRef.current],
+    (event) => {
+      if (insidePointer.current !== event) setOpen(false)
+    },
+  )
   useEffect(() => {
     if (!floating) return
-    const onDown = (e: PointerEvent) => {
-      if (insidePointer.current !== e && !e.composedPath().includes(anchorRef.current as Node))
-        setOpen(false)
-    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) setOpen(false)
     }
-    document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
     }
   }, [floating])

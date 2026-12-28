@@ -7,6 +7,7 @@ import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useFollowAnchor } from '../../../hooks/useFollowAnchor'
 import { useOverlayLayer } from '../../../hooks/useOverlayLayer'
+import { useOutsidePress } from '../../../hooks/useOutsidePress'
 
 /**
  * The calendar arrives with the first open, not with the field: a filter rail
@@ -83,18 +84,12 @@ export function DatePopover({
 
   // A press anywhere else closes it. composedPath, so a field inside the
   // widget's shadow root still recognises its own popover.
-  useEffect(() => {
-    if (!open) return
-    const onPointerDown = (event: PointerEvent) => {
-      const path = event.composedPath()
-      if (ref.current && path.includes(ref.current)) return
-      if (anchor && path.includes(anchor)) return
-      onClose(false)
-    }
-    const doc = anchor?.ownerDocument ?? document
-    doc.addEventListener('pointerdown', onPointerDown, true)
-    return () => doc.removeEventListener('pointerdown', onPointerDown, true)
-  }, [open, anchor, onClose])
+  useOutsidePress(
+    open,
+    () => [anchor, ref.current],
+    () => onClose(false),
+    { capture: true },
+  )
 
   if (!open || !layer) return null
 

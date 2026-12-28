@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { elementToPng } from '../../lib/elementToPng'
 import { fileName, saveBlob } from '../../lib/saveBlob'
 import { IconButton } from '../icon-button'
 import { CheckIcon, DownloadIcon } from '../icons'
 import type { DownloadButtonProps } from './types'
+import { useTimer } from '../../hooks/useTimer'
 
 type State = 'idle' | 'busy' | 'done' | 'failed'
 
@@ -49,13 +50,7 @@ export function DownloadButton({
 }: DownloadButtonProps) {
   const [state, setState] = useState<State>('idle')
   const button = useRef<HTMLButtonElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current)
-    },
-    [],
-  )
+  const timer = useTimer()
 
   const save = async () => {
     const self = button.current
@@ -79,8 +74,8 @@ export function DownloadButton({
       onDownloadError?.(error)
     }
     setState(next)
-    if (timer.current) clearTimeout(timer.current)
-    if (next !== 'idle') timer.current = setTimeout(() => setState('idle'), 2000)
+    if (next === 'idle') timer.stop()
+    else timer.start(() => setState('idle'), 2000)
   }
 
   const words = state === 'done' ? doneLabel : state === 'failed' ? failedLabel : label

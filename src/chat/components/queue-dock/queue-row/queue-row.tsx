@@ -13,6 +13,7 @@ import {
 import { IconButton } from '../../../../primitives/icon-button'
 import { keyLabels } from '../../../../lib/keyLabels'
 import type { QueueRowProps } from '../types'
+import { useOutsidePress } from '../../../../hooks/useOutsidePress'
 
 /**
  * One queued message.
@@ -54,14 +55,12 @@ export function QueueRow({
   // Close on outside click. composedPath() (not contains()) because inside the
   // widget's shadow root, events reaching the document are retargeted to the
   // shadow host and contains() would always fail.
-  useEffect(() => {
-    if (!menuOpen) return
-    const close = (e: MouseEvent) => {
-      if (menuRef.current && !e.composedPath().includes(menuRef.current)) setMenuOpen(false)
-    }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [menuOpen])
+  useOutsidePress(
+    menuOpen,
+    () => [menuRef.current],
+    () => setMenuOpen(false),
+    { type: 'mousedown' },
+  )
 
   // A menu button opens onto its first item: role="menu" promises keyboard
   // navigation, and a menu you can only reach with a mouse does not keep it.

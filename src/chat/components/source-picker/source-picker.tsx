@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '../../../primitives/button'
 import { Checkbox } from '../../../primitives/checkbox'
 import { FilterChip } from '../../../primitives/filter-chip'
@@ -15,6 +15,7 @@ import {
   sourceScopeLabel,
 } from './source-scope'
 import type { PickerSource, SourcePickerProps, SourceScope } from './types'
+import { useTimer } from '../../../hooks/useTimer'
 
 const WIDTH = 360
 /** The height the open picker would like, with a few rows showing. */
@@ -80,15 +81,9 @@ export function SourcePicker({
   const [place, setPlace] = useState<ReturnType<typeof placeBy> | null>(null)
   const [find, setFind] = useState('')
   const [typing, setTyping] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const timer = useTimer()
   const askRef = useRef(onSearch)
   askRef.current = onSearch
-
-  const stopTimer = () => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-  }
-  useEffect(() => stopTimer, [])
 
   useLayoutEffect(() => {
     if (!open || !anchor) return
@@ -100,7 +95,7 @@ export function SourcePicker({
 
   const toggleOpen = () => {
     if (!open) {
-      stopTimer()
+      timer.stop()
       setFind('')
       setTyping(false)
       askRef.current?.('')
@@ -111,9 +106,8 @@ export function SourcePicker({
   const search = (words: string) => {
     setFind(words)
     if (!long) return
-    stopTimer()
     setTyping(true)
-    timer.current = setTimeout(() => {
+    timer.start(() => {
       setTyping(false)
       askRef.current?.(words.trim())
     }, SETTLE_MS)

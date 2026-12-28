@@ -3,6 +3,7 @@ import { Link } from '../../../primitives/link'
 import { SectionLabel } from '../../../primitives/section-label'
 import { AssistantAvatar } from '../assistant-avatar'
 import type { ResumeListProps } from './types'
+import { observeSize } from '../../../lib/observeSize'
 
 /** How many of the list's rows fit whole in the box. All of them unless `on`. */
 function useWholeRows(box: RefObject<HTMLElement | null>, on: boolean, count: number) {
@@ -15,14 +16,8 @@ function useWholeRows(box: RefObject<HTMLElement | null>, on: boolean, count: nu
       const cut = items.findIndex((li) => li.offsetTop + li.offsetHeight > el.clientHeight)
       setRows(cut < 0 ? items.length : cut)
     }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
     // The box changes with the window, the list with its words and its font.
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    const list = el.querySelector(':scope > ul')
-    if (list) observer.observe(list)
-    return () => observer.disconnect()
+    return observeSize(measure, el, el.querySelector(':scope > ul'))
   }, [box, on, count])
   return on ? Math.min(rows, count) : count
 }

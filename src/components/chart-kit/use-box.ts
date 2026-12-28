@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useAttached } from './use-attached'
+import { observeSize } from '../../lib/observeSize'
 
 /** A box's size in pixels; 0 until it is measured. */
 export type BoxSize = { width: number; height: number }
@@ -24,11 +25,7 @@ export function useBox<T extends HTMLElement>(
       const { width, height } = el.getBoundingClientRect()
       setSize((was) => (was.width === width && was.height === height ? was : { width, height }))
     }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
+    return observeSize(measure, el)
   }, [on, el])
   return [ref, size]
 }

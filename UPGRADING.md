@@ -1541,6 +1541,19 @@ Change to the new name in each table. Two things to watch:
   written on an element, but not one that arrives through a spread or plain
   JavaScript.
 
+**Copied folders need five more files.** Code that several components repeated
+now lives in one place each. Take the ones your folders import:
+
+| File                                   | What it does                                |
+| -------------------------------------- | ------------------------------------------- |
+| `src/lib/observeSize.ts`               | Measures again when an element changes size |
+| `src/hooks/useOutsidePress.ts`         | Notices a press outside a menu or popover   |
+| `src/hooks/useControllableState.ts`    | A value the host may control or leave alone |
+| `src/hooks/useTimer.ts`                | One timeout at a time, cancelled on unmount |
+| `src/components/chart-kit/y-ticks.tsx` | A chart's y-axis labels and gridlines       |
+
+Nothing to change in an app that imports the library.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing

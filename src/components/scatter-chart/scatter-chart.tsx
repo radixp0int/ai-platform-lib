@@ -2,7 +2,6 @@ import { useRef, type ReactNode } from 'react'
 import { chartTooltipClass, stepThrough, useChartTooltip } from '../../hooks/useChartTooltip'
 import { formatNumber, tickFormatter } from '../../lib/numbers'
 import {
-  AXIS_GAP,
   ChartEmpty,
   ChartKey,
   ChartLive,
@@ -22,6 +21,7 @@ import {
   type SwatchShape,
 } from '../chart-kit'
 import type { ScatterAxis, ScatterChartProps, ScatterPoint, ScatterSeries } from './types'
+import { YTickLabels } from '../chart-kit/y-ticks'
 
 /**
  * The most series one plot draws. Every pair of points can sit side by side,
@@ -168,16 +168,13 @@ export function ScatterChart({
         style={fill ? undefined : { height }}
       >
         {y.title && <YAxisTitle>{y.title}</YAxisTitle>}
-        {y.ticks.map((t) => (
-          <span
-            key={t}
-            aria-hidden="true"
-            className="absolute -translate-y-1/2 text-right text-label whitespace-nowrap text-ink-soft tabular-nums"
-            style={{ top: pct(1 - along(y, t)), left: lead, width: left - lead - AXIS_GAP }}
-          >
-            {fy(t)}
-          </span>
-        ))}
+        <YTickLabels
+          ticks={y.ticks}
+          format={fy}
+          top={(t) => pct(1 - along(y, t))}
+          left={lead}
+          room={left - lead}
+        />
         <div
           className="absolute inset-y-0"
           style={{ left, right }}

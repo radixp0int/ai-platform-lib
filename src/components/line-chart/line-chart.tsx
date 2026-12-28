@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { byPointer, chartTooltipClass, useTapAway } from '../../hooks/useChartTooltip'
 import {
-  AXIS_GAP,
   ChartEmpty,
   ChartKey,
   DASH,
@@ -25,6 +24,7 @@ import {
 import { brokenPath, runs } from '../chart-kit/path'
 import { RangeBrush } from './range-brush'
 import type { LineChartProps } from './types'
+import { YTickLabels } from '../chart-kit/y-ticks'
 
 const W = 600
 
@@ -219,16 +219,13 @@ export function LineChart({
       >
         {/* The gridlines start 8px down, so the title is centred along them. */}
         {yTitle && <YAxisTitle className="pt-2">{yTitle}</YAxisTitle>}
-        {ticks.map((t) => (
-          <span
-            key={t}
-            aria-hidden="true"
-            className="absolute -translate-y-1/2 text-right text-label whitespace-nowrap text-ink-soft tabular-nums"
-            style={{ top: pct(y(t), h), left: lead, width: gutter - AXIS_GAP }}
-          >
-            {format(t)}
-          </span>
-        ))}
+        <YTickLabels
+          ticks={ticks}
+          format={format}
+          top={(t) => pct(y(t), h)}
+          left={lead}
+          room={gutter}
+        />
         <div
           className="absolute inset-y-0 right-0 touch-pan-y"
           style={{ left: gutter + lead }}

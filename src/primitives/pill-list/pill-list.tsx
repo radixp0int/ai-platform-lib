@@ -3,6 +3,7 @@ import { useHoverCard } from '../../hooks/useHoverCard'
 import { HoverCard } from '../hover-card'
 import { Pill } from '../pill'
 import type { PillListProps } from './types'
+import { useOutsidePress } from '../../hooks/useOutsidePress'
 
 const DEFAULT_MAX = 3
 
@@ -59,23 +60,27 @@ export function PillList({
 
   // A tap pins the card. It lets go on a press anywhere else, or Escape. The
   // card is portalled out of the list, so "elsewhere" has to know about it.
+  useOutsidePress(
+    pinned,
+    () => [anchor],
+    (event) => {
+      // A press on the document itself is not one elsewhere.
+      if (!(event.target instanceof Element)) return
+      const onCard = event
+        .composedPath()
+        .some((el) => el instanceof Element && el.hasAttribute('data-pill-list-card'))
+      if (!onCard) setPinned(false)
+    },
+  )
   useEffect(() => {
     if (!pinned) return
-    const onDown = (e: PointerEvent) => {
-      const target = e.target
-      if (!(target instanceof Element)) return
-      if (anchor?.contains(target) || target.closest('[data-pill-list-card]')) return
-      setPinned(false)
-    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopPropagation()
       setPinned(false)
     }
-    document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey, true)
     return () => {
-      document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey, true)
     }
   }, [pinned, anchor])

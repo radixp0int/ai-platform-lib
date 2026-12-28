@@ -8,6 +8,18 @@
   v1.36.0, including `--wf-*` and `EDGE_TOKENS`. See **Since v1.38.0** in
   [UPGRADING.md](UPGRADING.md) for what to change.
 
+### Changed
+
+- **Five pieces of repeated code are now shared:** size watching, closing on an
+  outside press, controlled or uncontrolled state, timers and chart y-axes. The
+  public API is unchanged.
+
+### Fixed
+
+- In the chat widget's shadow root, a press inside the omnibox, the editor
+  options, a pinned pill list or a tapped tooltip's trigger no longer counts as
+  a press outside.
+
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the

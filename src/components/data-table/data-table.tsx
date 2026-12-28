@@ -42,6 +42,7 @@ import {
 } from './labels'
 import { ROW_TONE_EDGE } from './row-tone'
 import type { Column, DataTableLabels, DataTableProps } from './types'
+import { observeSize } from '../../lib/observeSize'
 
 /** A radio in the selection column, for `maxSelections={1}`. */
 function RowRadio({
@@ -148,11 +149,7 @@ function useRowHeight(table: RefObject<HTMLTableElement | null>, on: boolean, ro
       // Nothing measures in a table that is not being drawn (a hidden tab).
       if (total > 0) setHeight(total / all.length)
     }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
+    return observeSize(measure, el)
   }, [table, on, rows])
   return height
 }
@@ -247,11 +244,7 @@ export function DataTableView<T>({
       const shown = [...headerRow.cells].filter((c) => c.offsetParent !== null).length
       setVisibleCols(shown || totalCols)
     }
-    count()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(count)
-    observer.observe(table)
-    return () => observer.disconnect()
+    return observeSize(count, table)
   }, [totalCols])
 
   const toggleAll = () => onSelectionChange?.(toggleAllOnPage(selected, pageIds, maxSelections))

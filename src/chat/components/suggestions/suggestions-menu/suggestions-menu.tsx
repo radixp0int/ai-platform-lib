@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { QueueIcon, SparkleIcon } from '../../../../primitives/icons'
 import { IconButton } from '../../../../primitives/icon-button'
 import { SUGGESTIONS_LABELS } from '../labels'
 import type { SuggestionsMenuProps } from '../types'
+import { useOutsidePress } from '../../../../hooks/useOutsidePress'
 
 /**
  * Today's suggested questions for the tenant, behind the composer's sparkle.
@@ -34,14 +35,12 @@ export function SuggestionsMenu({
   // Close on outside click. composedPath() (not contains()) because inside the
   // widget's shadow root, events reaching the document are retargeted to the
   // shadow host and contains() would always fail.
-  useEffect(() => {
-    if (!open) return
-    const close = (e: MouseEvent) => {
-      if (menuRef.current && !e.composedPath().includes(menuRef.current)) setOpen(false)
-    }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [open])
+  useOutsidePress(
+    open,
+    () => [menuRef.current],
+    () => setOpen(false),
+    { type: 'mousedown' },
+  )
 
   const today = new Date().toLocaleDateString(undefined, {
     weekday: 'short',

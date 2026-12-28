@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { CheckIcon, ChevronDownIcon, SparkleIcon } from '../../../primitives/icons'
 import type { PersonaMenuProps } from './types'
+import { useOutsidePress } from '../../../hooks/useOutsidePress'
 
 /** Persona picker: a trigger (labelled pill, or icon-only when compact) and a
  *  pop-up listbox. Closes on outside click. */
@@ -19,16 +20,12 @@ export function PersonaMenu({
   // Close on outside click. composedPath() (not contains()) because inside the
   // widget's shadow root, events reaching the document are retargeted to the
   // shadow host and contains() would always fail.
-  useEffect(() => {
-    if (!open) return
-    const close = (e: MouseEvent) => {
-      if (menuRef.current && !e.composedPath().includes(menuRef.current)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [open])
+  useOutsidePress(
+    open,
+    () => [menuRef.current],
+    () => setOpen(false),
+    { type: 'mousedown' },
+  )
 
   return (
     <div ref={menuRef} className={`relative ${className}`}>

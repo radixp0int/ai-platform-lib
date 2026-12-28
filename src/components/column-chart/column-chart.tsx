@@ -4,7 +4,6 @@ import { formatNumber, niceTicks } from '../../lib/numbers'
 import {
   CHART_SURFACE,
   ChartEmpty,
-  AXIS_GAP,
   ChartKey,
   ChartLive,
   DASH,
@@ -27,6 +26,7 @@ import {
 import { brokenPath } from '../chart-kit/path'
 import type { LineSeries } from '../line-chart'
 import type { ColumnChartProps, ColumnSeries } from './types'
+import { YGridFromFoot } from '../chart-kit/y-ticks'
 
 /** A stacked series with its colour settled: its own, or the next series colour. */
 type Painted = ColumnSeries & { color: string }
@@ -188,17 +188,7 @@ export function ColumnChart(props: ColumnChartProps) {
         {...plot}
       >
         {props.yTitle && <YAxisTitle style={{ left: -(gutter + lead) }}>{props.yTitle}</YAxisTitle>}
-        {ticks.map((t) => (
-          <span key={t} aria-hidden="true">
-            <span className="absolute inset-x-0 h-px bg-line" style={{ bottom: (t / peak) * h }} />
-            <span
-              className="absolute translate-y-1/2 text-right text-label whitespace-nowrap text-ink-soft tabular-nums"
-              style={{ bottom: (t / peak) * h, left: -gutter, width: gutter - AXIS_GAP }}
-            >
-              {format(t)}
-            </span>
-          </span>
-        ))}
+        <YGridFromFoot ticks={ticks} format={format} peak={peak} height={h} gutter={gutter} />
         <div className="absolute inset-0 flex items-end" style={{ gap }}>
           {totals.map((total, j) => {
             const whole = (total / peak) * h

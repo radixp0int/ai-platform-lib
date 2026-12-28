@@ -27,6 +27,7 @@ import { Gutter, Sign, Tokens } from './parts'
 import { HATCH, tone } from './tone'
 import type { Segment, Side, SideKind } from './tone'
 import type { DiffView, DiffViewerProps } from './types'
+import { observeSize } from '../../lib/observeSize'
 
 type Row =
   | { type: 'fold'; block: number; count: number }
@@ -450,11 +451,7 @@ export function DiffViewer({
       }
       setMarks(next)
     }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(sc)
-    ro.observe(body)
-    return () => ro.disconnect()
+    return observeSize(measure, sc, body)
   }, [rows, blocks, editing, view])
 
   // A functional update, so clicks that land before the re-render still

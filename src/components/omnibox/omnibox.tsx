@@ -4,6 +4,7 @@ import { matchesShortcut, parseShortcut, shortcutAria } from '../../lib/keyLabel
 import { SearchIcon, XIcon } from '../../primitives/icons'
 import type { OmniboxProps, OmniboxSuggestion } from './types'
 import { SectionLabel } from '../../primitives/section-label'
+import { useOutsidePress } from '../../hooks/useOutsidePress'
 
 const DEFAULT_HINTS = (
   <>
@@ -112,14 +113,11 @@ export function Omnibox({
 
   // Pointer-down, not click: a click on a suggestion would otherwise blur the
   // input and close the menu before the selection landed.
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: PointerEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', onDown)
-    return () => document.removeEventListener('pointerdown', onDown)
-  }, [open])
+  useOutsidePress(
+    open,
+    () => [wrapRef.current],
+    () => setOpen(false),
+  )
 
   useEffect(() => {
     onMenuChange?.(showMenu)

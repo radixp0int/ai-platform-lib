@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -7,6 +6,7 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react'
+import { useOutsidePress } from './useOutsidePress'
 
 /**
  * Which mark is showing its tooltip, and what put it there: a mouse or pen
@@ -137,14 +137,5 @@ export function useTapAway(
   on: boolean,
   away: () => void,
 ): void {
-  const latest = useRef(away)
-  latest.current = away
-  useEffect(() => {
-    if (!on) return
-    const down = (e: globalThis.PointerEvent) => {
-      if (!inside.current?.contains(e.target as Node)) latest.current()
-    }
-    document.addEventListener('pointerdown', down, true)
-    return () => document.removeEventListener('pointerdown', down, true)
-  }, [inside, on])
+  useOutsidePress(on, () => [inside.current], away, { capture: true })
 }

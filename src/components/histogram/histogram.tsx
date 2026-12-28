@@ -2,7 +2,6 @@ import { useMemo, type PointerEvent } from 'react'
 import { chartTooltipClass, stepThrough, useChartTooltip } from '../../hooks/useChartTooltip'
 import { formatNumber, niceTicks } from '../../lib/numbers'
 import {
-  AXIS_GAP,
   ChartEmpty,
   ChartKey,
   ChartLive,
@@ -22,6 +21,7 @@ import {
 import { axisLabels, columnPath, columnsPath, markNames } from './layout'
 import { useTextWidths } from './use-text-widths'
 import type { HistogramLabels, HistogramProps } from './types'
+import { YGridFromFoot } from '../chart-kit/y-ticks'
 
 const LABELS: HistogramLabels = {
   count: 'Count',
@@ -224,17 +224,7 @@ export function Histogram(props: HistogramProps) {
         onPointerLeave={hover(0).onPointerLeave}
       >
         {yTitle && <YAxisTitle style={{ left: -(gutter + lead) }}>{yTitle}</YAxisTitle>}
-        {ticks.map((t) => (
-          <span key={t} aria-hidden="true">
-            <span className="absolute inset-x-0 h-px bg-line" style={{ bottom: (t / peak) * h }} />
-            <span
-              className="absolute translate-y-1/2 text-right text-label whitespace-nowrap text-ink-soft tabular-nums"
-              style={{ bottom: (t / peak) * h, left: -gutter, width: gutter - AXIS_GAP }}
-            >
-              {formatCount(t)}
-            </span>
-          </span>
-        ))}
+        <YGridFromFoot ticks={ticks} format={formatCount} peak={peak} height={h} gutter={gutter} />
         <svg
           aria-hidden="true"
           viewBox={`0 0 ${width} ${h}`}

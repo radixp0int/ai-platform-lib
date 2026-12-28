@@ -12,6 +12,7 @@
 //   persistent  no auto-dismiss timer. It stays while hover or focus does.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTimer } from './useTimer'
 
 /** Long enough that sweeping a cursor across a paragraph of markers doesn't
  *  strobe a card per marker; short enough to still feel like an answer. */
@@ -52,41 +53,34 @@ export type HoverCardState = {
 export function useHoverCard(enabled = true): HoverCardState {
   const [open, setOpen] = useState(false)
   const id = useRef(Symbol('hover-card')).current
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const timer = useTimer()
   // A click opens the reference panel; the card that was already up would
   // otherwise hang over the panel it just opened, and the pointer still resting
   // on the chip would reopen it the moment it closed.
   const suppressed = useRef(false)
 
-  const clear = () => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-  }
-
   const close = useCallback(() => {
-    clear()
+    timer.stop()
     setOpen(false)
     if (openCard === id) openCard = null
-  }, [id])
+  }, [id, timer])
 
   const openAfter = (ms: number) => {
-    clear()
-    timer.current = setTimeout(() => {
+    timer.start(() => {
       claim(id)
       setOpen(true)
     }, ms)
   }
 
   const closeAfter = () => {
-    clear()
-    timer.current = setTimeout(close, CLOSE_MS)
+    timer.start(close, CLOSE_MS)
   }
 
   // Yield when another card claims the slot.
   useEffect(() => {
     const check = () => {
       if (openCard !== id) {
-        clear()
+        timer.stop()
         setOpen(false)
       }
     }
@@ -94,9 +88,7 @@ export function useHoverCard(enabled = true): HoverCardState {
     return () => {
       listeners.delete(check)
     }
-  }, [id])
-
-  useEffect(() => clear, [])
+  }, [id, timer])
 
   // Escape, captured at the document so it runs before React's root listener —
   // otherwise one press would close the card *and* the reference panel behind
@@ -145,7 +137,7 @@ export function useHoverCard(enabled = true): HoverCardState {
       onBlur: close,
     },
     cardProps: {
-      onPointerEnter: clear,
+      onPointerEnter: timer.stop,
       onPointerLeave: closeAfter,
     },
     close,
