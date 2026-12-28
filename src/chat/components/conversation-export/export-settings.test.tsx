@@ -14,8 +14,8 @@ const snapshot = { policy, values }
 
 describe('managed exports', () => {
   it('shows forced values and sends only user changes, including reset', () => {
-    const onChange = vi.fn()
-    const props = { ...snapshot, onChange }
+    const onValueChange = vi.fn()
+    const props = { ...snapshot, onValueChange }
     render(<ConversationExportSettings {...props} />)
     const pdf = screen.getByRole('switch', { name: /Print.*Managed/ })
     expect(pdf).toBeDisabled()
@@ -27,18 +27,18 @@ describe('managed exports', () => {
     expect(state.formats).toEqual(['pdf'])
     state.set('pdf', false)
     state.set('diagnostics', true)
-    expect(onChange).not.toHaveBeenCalled()
+    expect(onValueChange).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('switch', { name: /Copy/ }))
     state.reset?.()
-    expect(onChange.mock.calls).toEqual([[{ copy: true }], [{ enabled: true, copy: true }]])
+    expect(onValueChange.mock.calls).toEqual([[{ copy: true }], [{ enabled: true, copy: true }]])
   })
   it('keeps hidden controls out of resets and applies refreshed locks immediately', () => {
-    const onChange = vi.fn()
-    const props = { values: {}, onChange, policy: { ...policy, formats: ['copy'] as const } }
+    const onValueChange = vi.fn()
+    const props = { values: {}, onValueChange, policy: { ...policy, formats: ['copy'] as const } }
     const state = resolveConversationExports(props)
     state.set('pdf', true)
     state.reset?.()
-    expect(onChange.mock.calls).toEqual([[{ enabled: true, copy: true }]])
+    expect(onValueChange.mock.calls).toEqual([[{ enabled: true, copy: true }]])
     const { rerender } = render(<ConversationExportSettings {...props} />)
     expect(screen.getAllByRole('switch')).toHaveLength(2)
     const off = { ...props, policy: { ...policy, locked: { enabled: false } } }

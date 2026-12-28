@@ -69,14 +69,13 @@ export const foldNodeId = (stageId: string) => `fold-${stageId}`
 
 /**
  * The four line styles, as CSS variables so a host can theme them per mode.
- * `--wf-*` is the old name, read for one more release so a host that sets it keeps its colour.
  * Every one is contrast-checked against the canvas it sits on — see docs/workflows/design.md.
  */
 export const EDGE_STROKE: Record<EdgeState, string> = {
-  done: 'var(--wf-done, var(--workflow-edge-done))',
-  active: 'var(--wf-active, var(--workflow-edge-active))',
-  pending: 'var(--wf-pending, var(--workflow-edge-pending))',
-  skipped: 'var(--wf-skipped, var(--workflow-edge-skipped))',
+  done: 'var(--workflow-edge-done)',
+  active: 'var(--workflow-edge-active)',
+  pending: 'var(--workflow-edge-pending)',
+  skipped: 'var(--workflow-edge-skipped)',
 }
 
 /** Dotted for "not reached", sparser dots for a branch that will never run. */

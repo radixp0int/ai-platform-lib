@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { DownloadButton } from '../download-button'
 import { IconButton } from '../icon-button'
 import { DotsIcon, GripIcon } from '../icons'
 import { useUiSize } from '../../lib/uiSize'
 import { IconTile } from '../icon-tile'
 import type { CardProps } from './types'
+import { useOutsidePress } from '../../hooks/useOutsidePress'
 
 /**
  * A content surface, drawn open: no rules between its parts. An eyebrow names
@@ -55,15 +56,11 @@ export function Card({
   const previous = useRef<{ x: number; y: number } | null>(null)
   const [open, setOpen] = useState(false)
   const [moving, setMoving] = useState(false)
-  useEffect(() => {
-    if (!open) return
-    const dismiss = (event: PointerEvent) => {
-      if (!event.composedPath().includes(root.current!)) setOpen(false)
-    }
-    const document = root.current?.ownerDocument
-    document?.addEventListener('pointerdown', dismiss)
-    return () => document?.removeEventListener('pointerdown', dismiss)
-  }, [open])
+  useOutsidePress(
+    open,
+    () => [root.current],
+    () => setOpen(false),
+  )
   const finishMove = (cancelled: boolean) => {
     if (!previous.current) return
     previous.current = null

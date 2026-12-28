@@ -18,7 +18,6 @@ export function Switch({
   hideLabel = false,
   checked,
   onCheckedChange,
-  onChange,
   description,
   disabled = false,
   className = '',
@@ -36,7 +35,7 @@ export function Switch({
         aria-checked={checked}
         aria-labelledby={labelId}
         disabled={disabled}
-        onClick={() => (onCheckedChange ?? onChange)?.(!checked)}
+        onClick={() => onCheckedChange?.(!checked)}
         className={[
           'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition',
           'disabled:pointer-events-none disabled:opacity-40',

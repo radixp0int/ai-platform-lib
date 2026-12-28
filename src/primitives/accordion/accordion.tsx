@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, useRef, useState } from 'react'
+import { createContext, useContext, useId, useRef } from 'react'
 import type { KeyboardEvent, RefObject } from 'react'
 import { CheckIcon, ChevronDownIcon } from '../icons'
 import { mergeRefs } from '../../lib/mergeRefs'
@@ -9,6 +9,7 @@ import type {
   AccordionProps,
   AccordionTriggerProps,
 } from './types'
+import { useControllableState } from '../../hooks/useControllableState'
 
 type AccordionContextValue = {
   openValues: string[]
@@ -76,9 +77,10 @@ export function Accordion(props: AccordionProps) {
   } = props as AccordionProps & { collapsible?: boolean }
   const compact = useUiSize() === 'compact'
   const root = useRef<HTMLDivElement>(null)
-  const [uncontrolled, setUncontrolled] = useState(() => toArray(defaultValue))
-  const controlled = controlledValue !== undefined
-  const openValues = controlled ? toArray(controlledValue) : uncontrolled
+  const [openValues, setOpenValues] = useControllableState(
+    controlledValue === undefined ? undefined : toArray(controlledValue),
+    () => toArray(defaultValue),
+  )
 
   const toggle = (value: string) => {
     const isOpen = openValues.includes(value)
@@ -89,7 +91,7 @@ export function Accordion(props: AccordionProps) {
       if (isOpen && !collapsible) return
       next = isOpen ? [] : [value]
     }
-    if (!controlled) setUncontrolled(next)
+    setOpenValues(next)
     if (type === 'multiple') (onValueChange as ((v: string[]) => void) | undefined)?.(next)
     else (onValueChange as ((v: string | null) => void) | undefined)?.(next[0] ?? null)
   }
@@ -162,7 +164,6 @@ const STATUS_LABEL = {
   upcoming: '',
   current: ', current',
   done: ', done',
-  complete: ', done',
 } as const
 
 /**
@@ -210,11 +211,7 @@ export function AccordionTrigger({
         {stepped ? (
           <>
             <span aria-hidden="true" className="ui-accordion__marker">
-              {status === 'done' || status === 'complete' ? (
-                <CheckIcon width={12} height={12} strokeWidth={3} />
-              ) : (
-                step
-              )}
+              {status === 'done' ? <CheckIcon width={12} height={12} strokeWidth={3} /> : step}
             </span>
             <span className="sr-only">{stepLabel(step!, status)}</span>
           </>

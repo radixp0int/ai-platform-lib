@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { QueueIcon, SparkleIcon } from '../../../../primitives/icons'
 import { IconButton } from '../../../../primitives/icon-button'
 import { SUGGESTIONS_LABELS } from '../labels'
 import type { SuggestionsMenuProps } from '../types'
+import { useOutsidePress } from '../../../../hooks/useOutsidePress'
 
 /**
  * Today's suggested questions for the tenant, behind the composer's sparkle.
@@ -17,7 +18,6 @@ export function SuggestionsMenu({
   className = '',
   suggestions,
   onSelect,
-  onPick,
   onQueue,
   typeahead,
   onTypeaheadChange,
@@ -35,14 +35,12 @@ export function SuggestionsMenu({
   // Close on outside click. composedPath() (not contains()) because inside the
   // widget's shadow root, events reaching the document are retargeted to the
   // shadow host and contains() would always fail.
-  useEffect(() => {
-    if (!open) return
-    const close = (e: MouseEvent) => {
-      if (menuRef.current && !e.composedPath().includes(menuRef.current)) setOpen(false)
-    }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [open])
+  useOutsidePress(
+    open,
+    () => [menuRef.current],
+    () => setOpen(false),
+    { type: 'mousedown' },
+  )
 
   const today = new Date().toLocaleDateString(undefined, {
     weekday: 'short',
@@ -112,7 +110,7 @@ export function SuggestionsMenu({
                   <button
                     type="button"
                     onClick={() => {
-                      ;(onSelect ?? onPick)?.(s.text)
+                      onSelect?.(s.text)
                       setOpen(false)
                     }}
                     className="flex min-w-0 flex-1 items-center gap-2.5 rounded-control px-2.5 py-2 text-left transition hover:bg-tint/8"

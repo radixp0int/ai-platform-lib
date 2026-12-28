@@ -21,6 +21,8 @@ import { findTextMatches, replaceAllText } from './find-replace/find-replace-mod
 import { lintCode, tokenizeLine } from './languages'
 import { indentLines, nextLineIndent } from './text-edits'
 import type { CodeDiagnostic, CodeEditorProps } from './types'
+import { observeSize } from '../../lib/observeSize'
+import { useControllableState } from '../../hooks/useControllableState'
 
 /**
  * The type metrics the textarea and the highlight layer share. They are one
@@ -73,7 +75,6 @@ export function CodeEditor({
   value: valueProp,
   defaultValue = '',
   onValueChange,
-  onChange,
   language: languageProp,
   defaultLanguage = 'text',
   labels: overrides,
@@ -98,14 +99,13 @@ export function CodeEditor({
   const fieldId = id ?? `${auto}-code`
   const helpId = `${fieldId}-help`
   const problemId = `${fieldId}-problem`
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
+  const [value, setValue] = useControllableState(valueProp, defaultValue)
   const [initialLanguage] = useState(defaultLanguage)
   const controlled = valueProp !== undefined
-  const value = valueProp ?? uncontrolledValue
   const language = languageProp ?? initialLanguage
   // A controlled value without an update handler remains a convenient
   // read-only viewer. An uncontrolled editor owns its updates itself.
-  const locked = disabled || readOnly || (controlled && !(onValueChange ?? onChange))
+  const locked = disabled || readOnly || (controlled && !onValueChange)
 
   const [caret, setCaret] = useState({ line: 1, column: 1 })
   const [focused, setFocused] = useState(false)
@@ -178,8 +178,8 @@ export function CodeEditor({
   const activeMatch = searchMatches[find.index]
 
   const updateValue = (next: string) => {
-    if (!controlled) setUncontrolledValue(next)
-    ;(onValueChange ?? onChange)?.(next)
+    setValue(next)
+    onValueChange?.(next)
   }
   const replaceCurrent = () => {
     if (locked || !activeMatch) return
@@ -208,13 +208,10 @@ export function CodeEditor({
           : next,
       )
     }
-    measure()
     // The box alone: a line only changes height when the text does (measured
     // above) or when the box changes width or, with it, height. Watching each
     // line as well put one observer entry per line on every editor.
-    const observer = new ResizeObserver(measure)
-    observer.observe(highlighted)
-    return () => observer.disconnect()
+    return observeSize(measure, highlighted)
   }, [lines, showLineNumbers, wordWrap])
 
   const trackCaret = (e: SyntheticEvent<HTMLTextAreaElement>) => {

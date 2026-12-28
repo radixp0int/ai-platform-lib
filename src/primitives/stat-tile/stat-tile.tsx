@@ -40,8 +40,7 @@ export function StatTile({
   valueClassName,
   labelClassName,
 }: StatTileProps) {
-  const step = size === 'large' ? 'lg' : size === 'small' ? 'sm' : size
-  const look = looks[step ?? 'bare']
+  const look = looks[size ?? 'bare']
   const valueNode = (
     <span className={valueClassName ?? look.value}>
       {value}

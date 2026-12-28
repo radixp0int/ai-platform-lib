@@ -121,7 +121,6 @@ export function DateField({
   showLabel = false,
   value,
   onValueChange,
-  onChange,
   min,
   max,
   disabled = false,
@@ -135,7 +134,7 @@ export function DateField({
   formatValue = formatDisplay,
   parseValue = parseTyped,
 }: DateFieldProps) {
-  const change = onValueChange ?? onChange
+  const change = onValueChange
   const labels = withDefaults(DEFAULT_LABELS, overrides)
   const auto = useId()
   const inputId = id ?? auto
@@ -287,7 +286,6 @@ export function DateRangeField({
   showLabel = true,
   value,
   onValueChange,
-  onChange,
   min,
   max,
   disabled = false,
@@ -319,7 +317,7 @@ export function DateRangeField({
     if (refocus) trigger.current?.focus()
   }, [])
   const pick = (next: DateRange) => {
-    ;(onValueChange ?? onChange)?.(next)
+    onValueChange?.(next)
     close(true)
   }
 

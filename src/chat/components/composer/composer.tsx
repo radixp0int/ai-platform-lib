@@ -25,6 +25,7 @@ import { SuggestionList, SuggestionsMenu, useTypeahead } from '../suggestions'
 import { resolveReplySendOptions, type ReplySendOption } from '../../engine/reply-send-options'
 import type { ChatAttachment, ChatInputOptions, ReplySendAction } from '../../engine/types'
 import type { ComposerLabels, ComposerProps } from './types'
+import { useTimer } from '../../../hooks/useTimer'
 
 // Textarea growth behavior per density. `expandThreshold` is the draft length
 // at which the expand button appears; `expandedCap` is the max height while
@@ -628,17 +629,12 @@ function SendControl({
 }) {
   const [open, setOpen] = useState(false)
   const { label, name, Icon } = SEND_OPTIONS[action]
-  const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const hold = useTimer()
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   // Escape closes the list and hands focus back to the button — whose focus
   // handler would open it straight back up. This swallows that one re-open.
   const dismissedRef = useRef(false)
-
-  const cancelHold = () => {
-    if (holdRef.current) clearTimeout(holdRef.current)
-    holdRef.current = null
-  }
 
   /** Walk the open menu. Hover opens this list too, so focus is only ever
    *  moved by a key — a pointer passing over the button must not steal it
@@ -695,10 +691,10 @@ function SendControl({
         // Touch has no hover: a long press opens the same list.
         onPointerDown={(e) => {
           if (e.pointerType !== 'touch') return
-          holdRef.current = setTimeout(() => setOpen(true), 450)
+          hold.start(() => setOpen(true), 450)
         }}
-        onPointerUp={cancelHold}
-        onPointerCancel={cancelHold}
+        onPointerUp={hold.stop}
+        onPointerCancel={hold.stop}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={name}

@@ -27,11 +27,6 @@ export type FeatureTogglesProps<Id extends string = string> = {
   flags: FeatureFlags<Id>
   /** Called when one switch is changed. */
   onFlagChange?: (id: Id, on: boolean) => void
-  /**
-   * The old name of `onFlagChange`.
-   * @deprecated Renamed to `onFlagChange`. Goes after one release.
-   */
-  onChange?: (id: Id, on: boolean) => void
   /** Rendered above the first section — preamble that belongs to the whole
    *  list rather than to one group. */
   intro?: string
@@ -51,11 +46,6 @@ export type PalettePickerProps = (SectionCopy & {
   value: string
   /** Called with the picked palette's id. */
   onValueChange?: (id: string) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (id: string) => void
 }) & { className?: string }
 
 export type HighlightPickerProps = (SectionCopy & {
@@ -65,11 +55,6 @@ export type HighlightPickerProps = (SectionCopy & {
   value: string
   /** Called with the picked colour's id. */
   onValueChange?: (id: string) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (id: string) => void
   /**
    * A line drawn in the chosen highlight. Every `<mark>` inside it takes the
    * chosen colour. Defaults to a sample sentence; `null` leaves it out.
@@ -82,11 +67,6 @@ export type ThemeModePickerProps = (SectionCopy & {
   value: ThemeMode
   /** Called with the picked mode. */
   onValueChange?: (mode: ThemeMode) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (mode: ThemeMode) => void
 }) & { className?: string }
 
 export type ContentWidthPickerProps = (SectionCopy & {
@@ -94,11 +74,6 @@ export type ContentWidthPickerProps = (SectionCopy & {
   value: ContentWidth
   /** Called with the picked width. */
   onValueChange?: (width: ContentWidth) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (width: ContentWidth) => void
   /** Said under the tiles below 1024px, where there is little margin to give
    *  back. `null` leaves it out. */
   narrowNote?: ReactNode
@@ -109,11 +84,6 @@ export type ConversationMapStylePickerProps = (SectionCopy & {
   value: ConversationMapStyle
   /** Called with the picked style. */
   onValueChange?: (style: ConversationMapStyle) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (style: ConversationMapStyle) => void
   /** The name and the line under it for either style. A field left out keeps
    *  the English. */
   labels?: ConversationMapStyleLabels
@@ -128,11 +98,6 @@ export type QueueStylePickerProps = (SectionCopy & {
   value: QueueStyle
   /** Called with the picked style. */
   onValueChange?: (style: QueueStyle) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (style: QueueStyle) => void
   /** The name and the line under it for either style. A field left out keeps
    *  the English. */
   labels?: QueueStyleLabels
@@ -148,11 +113,6 @@ export type ContentWidthToggleProps = Omit<
   value: ContentWidth
   /** Called with the other width when pressed. */
   onValueChange?: (width: ContentWidth) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (width: ContentWidth) => void
   /** The button's name and tooltip while the width is Standard. */
   widenLabel?: string
   /** The button's name and tooltip while the width is Wide. */

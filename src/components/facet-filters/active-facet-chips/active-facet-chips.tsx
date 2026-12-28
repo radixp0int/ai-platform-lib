@@ -32,7 +32,6 @@ export function ActiveFacetChips({
   onClearGroup,
   onRemoveQuery,
   onRemoveCustomFacet,
-  onRemoveCustom,
   onClearAll,
   title,
   clearAllLabel,
@@ -45,7 +44,7 @@ export function ActiveFacetChips({
   showClearAll = true,
   labels: overrides,
 }: ActiveFacetChipsProps) {
-  const removeCustom = onRemoveCustomFacet ?? onRemoveCustom
+  const removeCustom = onRemoveCustomFacet
   const labels = withDefaults(DEFAULT_FACET_LABELS, overrides)
   const [expandedGroups, setExpandedGroups] = useState<string[]>([])
   const [showAll, setShowAll] = useState(false)

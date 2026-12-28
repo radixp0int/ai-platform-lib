@@ -14,9 +14,4 @@ export type RunLogProps = {
   onSelectStep: (id: string) => void
   /** Called with `false` when the reader closes the drawer. */
   onOpenChange?: (open: boolean) => void
-  /**
-   * The old name of `onOpenChange`.
-   * @deprecated Renamed to `onOpenChange`. Goes after one release.
-   */
-  onClose?: () => void
 }

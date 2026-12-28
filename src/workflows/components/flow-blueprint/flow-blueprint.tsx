@@ -52,10 +52,9 @@ export function FlowBlueprint({
   edges,
   label,
   variant,
-  appearance,
   className = '',
 }: FlowBlueprintProps) {
-  const definition = (variant ?? appearance) === 'definition'
+  const definition = variant === 'definition'
   const columns = stages.flatMap((stage) => stage.columns)
   const total = Math.max(1, columns.length)
   const rows = Math.max(1, ...columns.map((column) => column.length))

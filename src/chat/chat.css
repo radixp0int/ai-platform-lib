@@ -63,8 +63,7 @@
      would keep :root's hue and strength no matter what a `.dark` ancestor or a
      swatch class redeclared below it. Composing here means the mix resolves on
      the <mark> itself, against whatever it actually inherits. */
-  .ui-highlight-wash,
-  .highlight-wash {
+  .ui-highlight-wash {
     background-color: color-mix(
       in oklab,
       var(--highlight) var(--highlight-strength, 25%),

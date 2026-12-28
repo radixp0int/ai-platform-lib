@@ -8,7 +8,6 @@ import type { MenuStatus } from './types'
 export const MENU_STATUS_DOT: Record<MenuStatus, string> = {
   warning: 'bg-notify',
   danger: 'bg-danger-fg',
-  error: 'bg-danger-fg',
   info: 'bg-brand-fg',
   success: 'bg-success',
   idle: 'bg-transparent shadow-[inset_0_0_0_1.5px_var(--ink-soft)]',

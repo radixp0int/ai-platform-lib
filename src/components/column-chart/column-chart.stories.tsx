@@ -120,7 +120,7 @@ export const StackedOwnTooltip: Story = {
     legend: false,
     series: [
       { name: 'Answered', values: ANSWERED, color: 'var(--color-success)' },
-      { name: 'No answer', values: NO_ANSWER, color: 'var(--color-caution)' },
+      { name: 'No answer', values: NO_ANSWER, color: 'var(--color-warning)' },
     ],
     describe: (i) => `${DAYS[i]}: ${ANSWERED[i]} answered, ${NO_ANSWER[i]} not`,
   },

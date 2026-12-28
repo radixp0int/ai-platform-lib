@@ -102,7 +102,7 @@ export function buildChips({
             prefix,
             text: field.value,
             name: `${prefix} ${field.value}`,
-            remove: () => (field.onValueChange ?? field.onChange)?.(''),
+            remove: () => field.onValueChange?.(''),
           })
         }
         break
@@ -114,10 +114,7 @@ export function buildChips({
             prefix,
             text: option.label,
             name: `${prefix} ${option.label}`,
-            remove: () =>
-              (field.onValueChange ?? field.onChange)?.(
-                field.value.filter((v) => v !== option.value),
-              ),
+            remove: () => field.onValueChange?.(field.value.filter((v) => v !== option.value)),
           })
         }
         break
@@ -128,7 +125,7 @@ export function buildChips({
             prefix: '',
             text: field.label,
             name: field.label,
-            remove: () => (field.onValueChange ?? field.onChange)?.(false),
+            remove: () => field.onValueChange?.(false),
           })
         }
         break
@@ -140,7 +137,7 @@ export function buildChips({
             prefix,
             text,
             name: `${prefix} ${text}`,
-            remove: () => (field.onValueChange ?? field.onChange)?.(null),
+            remove: () => field.onValueChange?.(null),
           })
         }
         break
@@ -154,7 +151,7 @@ export function buildChips({
           text,
           detail: preset ? describeDates(field.value) : undefined,
           name: `${prefix} ${text}`,
-          remove: () => (field.onValueChange ?? field.onChange)?.(NONE),
+          remove: () => field.onValueChange?.(NONE),
         })
         break
       }
@@ -311,7 +308,7 @@ export function buildSuggestionGroups({
             lead: `${field.label} · `,
             strong: preset.label,
             hint: `${field.id}=${slug(preset.label)}`,
-            run: () => (field.onValueChange ?? field.onChange)?.(preset.value),
+            run: () => field.onValueChange?.(preset.value),
           } satisfies SuggestionSpec,
         })),
     )
@@ -333,7 +330,7 @@ export function buildSuggestionGroups({
             strong: option.label,
             hint: `${field.id}=${option.value}`,
             run: () =>
-              (field.onValueChange ?? field.onChange)?.(
+              field.onValueChange?.(
                 field.multiple === false ? [option.value] : [...field.value, option.value],
               ),
           },
@@ -347,7 +344,7 @@ export function buildSuggestionGroups({
           lead: '',
           strong: field.label,
           hint: `${field.id}=true`,
-          run: () => (field.onValueChange ?? field.onChange)?.(true),
+          run: () => field.onValueChange?.(true),
         },
       })
     }
@@ -458,7 +455,7 @@ export function buildQuickRows(fields: FilterField[], today?: Date): QuickRow[] 
             id: `${field.id}:${slug(preset.label)}`,
             label: preset.short as string,
             pressed,
-            toggle: () => (field.onValueChange ?? field.onChange)?.(pressed ? NONE : preset.value),
+            toggle: () => field.onValueChange?.(pressed ? NONE : preset.value),
           }
         })
       dates.push({
@@ -484,7 +481,7 @@ export function buildQuickRows(fields: FilterField[], today?: Date): QuickRow[] 
             count: option.count,
             pressed,
             toggle: () =>
-              (field.onValueChange ?? field.onChange)?.(
+              field.onValueChange?.(
                 pressed
                   ? field.value.filter((v) => v !== option.value)
                   : field.multiple === false
@@ -506,7 +503,7 @@ export function buildQuickRows(fields: FilterField[], today?: Date): QuickRow[] 
             id: field.id,
             label: field.label,
             pressed: field.value,
-            toggle: () => (field.onValueChange ?? field.onChange)?.(!field.value),
+            toggle: () => field.onValueChange?.(!field.value),
           },
         ],
       })

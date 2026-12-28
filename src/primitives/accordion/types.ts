@@ -1,8 +1,7 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react'
 
 /** Where a step stands in a sequence. Drives the marker, not the open state. */
-/** `complete` is the old word for `done` and goes after one release. */
-export type AccordionStepStatus = 'upcoming' | 'current' | 'done' | 'complete'
+export type AccordionStepStatus = 'upcoming' | 'current' | 'done'
 
 type AccordionBaseProps = Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -86,7 +85,6 @@ export type AccordionTriggerProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>
    * The step's standing, shown on its marker: a check once `done`,
    * emphasised while `current`. Only meaningful with `step`. Open state is
    * separate — a completed step can be reopened to edit.
-   * @oldValues complete
    */
   status?: AccordionStepStatus
   /** Accessible step prefix, including any status. Default English step/status wording. */

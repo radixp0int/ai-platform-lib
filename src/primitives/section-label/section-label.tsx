@@ -9,7 +9,6 @@ const SIZE = {
 const TONE = {
   soft: 'text-ink-soft',
   warning: 'text-warning',
-  caution: 'text-warning',
   inherit: '',
 }
 

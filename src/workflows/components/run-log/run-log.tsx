@@ -44,12 +44,8 @@ export function RunLog({
   stepTitles,
   onSelectStep,
   onOpenChange,
-  onClose,
 }: RunLogProps) {
-  const close = () => {
-    if (onOpenChange) onOpenChange(false)
-    else onClose?.()
-  }
+  const close = () => onOpenChange?.(false)
   const { containerRef, contentRef, atBottom, scrollToBottom } = useStickToBottom({ threshold: 48 })
 
   // While closed the container is zero-height, so the ResizeObserver never fires

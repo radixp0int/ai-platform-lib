@@ -6,6 +6,7 @@ import { Breadcrumbs } from '../../primitives/breadcrumbs'
 import { GlassDots, glassBand } from '../../primitives/glass-dots'
 import { PageBandSteps } from './band-steps'
 import type { PageBandProps, PageBandStat } from './types'
+import { useControllableState } from '../../hooks/useControllableState'
 
 // The band's foot sits two fifths of the way down the page (the window, less the
 // app's top bar), and never closer to the top than the words need. The words keep
@@ -104,11 +105,10 @@ export function PageBand({
   const stripId = useId()
   // A flow inside the band (a Wizard) draws its steps here, under the title.
   const [stepsSlot, setStepsSlot] = useState<HTMLDivElement | null>(null)
-  const [ownOpen, setOwnOpen] = useState(details?.defaultOpen ?? false)
-  const open = details?.open ?? ownOpen
+  const [open, setOpen] = useControllableState(details?.open, details?.defaultOpen ?? false)
   const toggle = () => {
     const next = !open
-    if (details?.open === undefined) setOwnOpen(next)
+    setOpen(next)
     details?.onOpenChange?.(next)
   }
 

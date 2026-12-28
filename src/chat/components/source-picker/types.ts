@@ -56,11 +56,6 @@ export type SourcePickerProps = SourceScopeOptions & {
   /** Called with the whole next scope. */
   onValueChange?: (scope: SourceScope) => void
   /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (scope: SourceScope) => void
-  /**
    * The sources to list. All of them, and the picker searches them itself; or,
    * with `onSearch`, what to show now: those used lately before anything is
    * typed, the matches afterwards.

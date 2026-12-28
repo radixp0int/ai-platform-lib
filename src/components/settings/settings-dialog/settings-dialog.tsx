@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
 import { Button } from '../../../primitives/button'
 import { Modal } from '../../../primitives/modal'
 import type { SettingsDialogProps } from '../types'
+import { useControllableState } from '../../../hooks/useControllableState'
 
 /**
  * Laid onto Modal's surface, whose children are its `<header>` (the dialog
@@ -62,15 +63,14 @@ export function SettingsDialog({
   status = 'Saved',
   doneLabel = 'Done',
 }: SettingsDialogProps) {
-  const [ownSection, setOwnSection] = useState(defaultSection ?? sections[0]?.id)
-  const activeId = section ?? ownSection
+  const [activeId, setSection] = useControllableState(section, defaultSection ?? sections[0]?.id)
   const active = sections.find((s) => s.id === activeId) ?? sections[0]
   const baseId = useId()
   const paneRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef(new Map<string, HTMLButtonElement>())
 
   const select = (id: string) => {
-    if (section === undefined) setOwnSection(id)
+    setSection(id)
     onSectionChange?.(id)
   }
 

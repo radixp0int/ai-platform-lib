@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { useTimer } from '../../hooks/useTimer'
 
 /**
  * Writes to the clipboard and holds `copied` for `holdMs`. The timer is cleared
@@ -6,20 +7,12 @@ import { useEffect, useRef, useState } from 'react'
  */
 export function useCopyConfirmation(holdMs: number) {
   const [copied, setCopied] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current)
-    },
-    [],
-  )
+  const timer = useTimer()
 
   const copy = (text: string) => {
     navigator.clipboard?.writeText(text)
     setCopied(true)
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => setCopied(false), holdMs)
+    timer.start(() => setCopied(false), holdMs)
   }
 
   return { copied, copy }

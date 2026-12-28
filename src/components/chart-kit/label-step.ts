@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useAttached } from './use-attached'
+import { observeSize } from '../../lib/observeSize'
 
 /** Room to leave between two labels, in pixels. */
 const SPACE = 8
@@ -61,11 +62,7 @@ export function useLabelStep(
       const widest = probe.current?.getBoundingClientRect().width
       setStep(room && widest ? labelStep(widest, room) : fallback)
     }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
+    return observeSize(measure, el)
   }, [el, probe, n, fallback])
   return step
 }

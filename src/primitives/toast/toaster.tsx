@@ -4,10 +4,8 @@ import { Toaster as SonnerToaster, type ToasterProps as SonnerToasterProps } fro
 export type ToasterProps = SonnerToasterProps & {
   /**
    * Padding and text size of the notifications. Defaults to `comfortable`.
-   * `normal` is the old word for it and goes after one release.
-   * @oldValues normal
    */
-  density?: 'comfortable' | 'compact' | 'normal'
+  density?: 'comfortable' | 'compact'
   /** Place the icon at the top of the content or center it vertically. */
   iconAlign?: 'start' | 'center'
 }
@@ -24,10 +22,7 @@ export function Toaster({
       {...props}
       className={[
         'ui-toaster',
-        // The old class stays beside the new one for a release, for a host's own CSS.
-        density === 'compact'
-          ? 'ui-toaster--compact'
-          : 'ui-toaster--comfortable ui-toaster--normal',
+        `ui-toaster--${density}`,
         `ui-toaster--icon-${iconAlign}`,
         className,
       ]

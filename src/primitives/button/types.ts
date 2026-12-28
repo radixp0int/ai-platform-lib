@@ -1,23 +1,14 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import type { LinkProps } from '../link'
 
-/** `destructive` is the old name for `danger-solid` and goes after one release. */
 export type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'ghost'
-  | 'danger'
-  | 'danger-solid'
-  | 'inverse'
-  | 'inverse-solid'
-  | 'destructive'
+  'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-solid' | 'inverse' | 'inverse-solid'
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 export type AdaptiveButtonCollapse = 'sm' | 'md' | 'lg'
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /**
    * How much weight the button carries. Defaults to `secondary`.
-   * @oldValues destructive
    */
   variant?: ButtonVariant
   /** Height and text size. Defaults to `md`. */
@@ -42,7 +33,6 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 export type ButtonLinkProps = Omit<LinkProps, 'variant'> & {
   /**
    * How much weight the link carries, on the same scale as `Button`.
-   * @oldValues destructive
    */
   variant?: ButtonVariant
   /** Height and text size, on the same scale as `Button`. */

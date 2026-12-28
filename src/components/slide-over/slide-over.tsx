@@ -4,7 +4,6 @@ import type { SlideOverProps } from './types'
 export function SlideOver({
   open,
   onOpenChange,
-  onClose,
   label,
   children,
   position = 'absolute',
@@ -13,10 +12,7 @@ export function SlideOver({
   side = 'left',
   className = '',
 }: SlideOverProps) {
-  const dismiss = () => {
-    if (onOpenChange) onOpenChange(false)
-    else onClose?.()
-  }
+  const dismiss = () => onOpenChange?.(false)
   // The key listener is added once per opening, so it reads the latest handler from here.
   const latest = useRef(dismiss)
   latest.current = dismiss

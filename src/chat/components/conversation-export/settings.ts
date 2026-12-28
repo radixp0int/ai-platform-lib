@@ -22,11 +22,6 @@ export type ConversationExportSettingsProps = {
   values: ExportPreferences | null
   /** Receives editable changes only. Omit for a read-only view. */
   onValueChange?: (changes: ExportPreferences) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (changes: ExportPreferences) => void
 }
 
 /** Derive both controls and menu from the same snapshot. Never persist policy overrides. */
@@ -34,9 +29,8 @@ export function resolveConversationExports({
   policy,
   values,
   onValueChange,
-  onChange,
 }: ConversationExportSettingsProps) {
-  const change = onValueChange ?? onChange
+  const change = onValueChange
   const available =
     policy?.enabled && values ? EXPORT_FORMATS.filter((id) => policy.formats.includes(id)) : []
   const visible = available.length > 0

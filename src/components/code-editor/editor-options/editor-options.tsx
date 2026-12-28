@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DotsIcon } from '../../../primitives/icons'
 import { IconButton } from '../../../primitives/icon-button'
 import { Switch } from '../../../primitives/switch'
+import { useOutsidePress } from '../../../hooks/useOutsidePress'
 
 export type EditorOptions = {
   /** Monaco-compatible value: wrap long lines at the editor viewport. */
@@ -32,18 +33,18 @@ export function EditorOptionsMenu({
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
+  useOutsidePress(
+    open,
+    () => [root.current],
+    () => setOpen(false),
+  )
   useEffect(() => {
     if (!open) return
-    const onPointerDown = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false)
-    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
     }
-    document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])

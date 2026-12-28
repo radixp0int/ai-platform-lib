@@ -11,6 +11,8 @@ import { createPortal } from 'react-dom'
 import { useFollowAnchor } from '../../hooks/useFollowAnchor'
 import { useOverlayLayer } from '../../hooks/useOverlayLayer'
 import type { TooltipProps } from './types'
+import { useOutsidePress } from '../../hooks/useOutsidePress'
+import { useTimer } from '../../hooks/useTimer'
 
 const GAP = 7
 const EDGE = 8
@@ -35,25 +37,21 @@ export function Tooltip({
   const id = useId()
   const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const timer = useTimer()
   // How the last press arrived, and whether the bubble was already up: a press
   // closes it, so a tap on the trigger of an open one has to read as "close".
   const press = useRef({ type: '', wasOpen: false })
   const [open, setOpen] = useState(false)
   const layer = useOverlayLayer(anchor, 'tooltip')
 
-  const clearTimer = () => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-  }
   const close = useCallback(() => {
-    clearTimer()
+    timer.stop()
     setOpen(false)
-  }, [])
+  }, [timer])
   const openAfter = (ms: number) => {
-    clearTimer()
+    timer.stop()
     if (disabled) return
-    timer.current = setTimeout(() => setOpen(true), ms)
+    timer.start(() => setOpen(true), ms)
   }
 
   const place = useRef(() => {})
@@ -115,20 +113,11 @@ export function Tooltip({
 
   // A phone gives a tap on the trigger no blur (Safari does not even focus a
   // button), so a tap elsewhere is what closes a bubble the person opened.
-  useEffect(() => {
-    if (!open || !tapToOpen) return
-    const onPress = (event: PointerEvent) => {
-      if (!anchor?.contains(event.target as Node)) close()
-    }
-    document.addEventListener('pointerdown', onPress, true)
-    return () => document.removeEventListener('pointerdown', onPress, true)
-  }, [anchor, close, open, tapToOpen])
+  useOutsidePress(open && tapToOpen, () => [anchor], close, { capture: true })
 
   useEffect(() => {
     if (disabled) close()
   }, [close, disabled])
-
-  useEffect(() => clearTimer, [])
 
   const describedBy = [children.props['aria-describedby'], open ? id : undefined]
     .filter(Boolean)

@@ -91,7 +91,7 @@ const PILL: Record<WorkflowStatus, PillTone> = {
 const ROW_TONE: Partial<Record<WorkflowStatus, RowTone>> = {
   needs: 'warning',
   waiting: 'warning',
-  failed: 'error',
+  failed: 'danger',
 }
 
 /** The current stage's colour: orange when it waits on a person, red when a step failed. */

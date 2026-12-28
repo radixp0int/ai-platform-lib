@@ -4,12 +4,11 @@ import type { SearchFieldProps } from './types'
 export function SearchField({
   label,
   size,
-  fieldSize,
   containerClassName = '',
   className = '',
   ...rest
 }: SearchFieldProps) {
-  const height = { sm: 'h-8', md: 'h-9', lg: 'h-11' }[size ?? fieldSize ?? 'lg']
+  const height = { sm: 'h-8', md: 'h-9', lg: 'h-11' }[size ?? 'lg']
   return (
     <label
       className={`flex ${height} min-w-0 shrink-0 items-center gap-2 rounded-control bg-tint/5 px-3 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-(--focus-ring) ${containerClassName}`}

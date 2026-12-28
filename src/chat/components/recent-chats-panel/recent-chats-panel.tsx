@@ -25,9 +25,8 @@ export function RecentChatsPanel({
   onSelect,
   paging,
   empty,
-  emptyLabel,
 }: RecentChatsPanelProps) {
-  const nothing = empty ?? emptyLabel ?? 'No recent chats yet.'
+  const nothing = empty ?? 'No recent chats yet.'
   const {
     loadingLabel = 'Loading recent chats…',
     hasMore = false,

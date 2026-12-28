@@ -4,7 +4,6 @@ import {
   isValidElement,
   useContext,
   useId,
-  useState,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
@@ -17,6 +16,7 @@ import type {
   TabsProps,
   TabsTriggerProps,
 } from './types'
+import { useControllableState } from '../../hooks/useControllableState'
 
 type TabsContextValue = {
   value: string | null | undefined
@@ -59,14 +59,12 @@ export function Tabs({
   children,
   ...rest
 }: TabsProps) {
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
+  const [value, setValue] = useControllableState(controlledValue, defaultValue)
   const baseId = useId()
-  const controlled = controlledValue !== undefined
-  const value = controlled ? controlledValue : uncontrolledValue
 
   const select = (next: string) => {
     const selected = allowDeselect && next === value ? null : next
-    if (!controlled) setUncontrolledValue(selected)
+    setValue(selected)
     if (selected !== value) onValueChange?.(selected)
   }
 

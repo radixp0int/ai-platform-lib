@@ -21,7 +21,7 @@ const SELECT_THRESHOLD = 8
 
 function OptionsField({ field, labels }: { field: OptionsFilterField; labels: FilterPanelLabels }) {
   const { options, value, multiple = true, selectThreshold = SELECT_THRESHOLD } = field
-  const onChange = (next: string[]) => (field.onValueChange ?? field.onChange)?.(next)
+  const onChange = (next: string[]) => field.onValueChange?.(next)
 
   // Multiple choice stays multiple choice as the option count grows.
   // Large lists gain a scroll region; only an explicitly single choice uses a select.
@@ -83,8 +83,8 @@ function Field({
           placeholder={field.placeholder ?? labels.any}
           icon={<SearchIcon width={13} height={13} />}
           value={field.value}
-          onChange={(e) => (field.onValueChange ?? field.onChange)?.(e.target.value)}
-          onClear={() => (field.onValueChange ?? field.onChange)?.('')}
+          onChange={(e) => field.onValueChange?.(e.target.value)}
+          onClear={() => field.onValueChange?.('')}
           clearLabel={labels.clearField(field.label)}
           className="w-full"
         />
@@ -97,7 +97,7 @@ function Field({
           label={field.label}
           hideLabel
           checked={field.value}
-          onCheckedChange={field.onValueChange ?? field.onChange}
+          onCheckedChange={field.onValueChange}
         />
       )
     case 'date':
@@ -109,7 +109,7 @@ function Field({
           min={field.min}
           max={field.max}
           presets={field.presets}
-          onValueChange={field.onValueChange ?? field.onChange}
+          onValueChange={field.onValueChange}
         />
       )
   }
@@ -281,7 +281,7 @@ export function FilterPanel({
                     label={field.label}
                     hideLabel
                     checked={field.value}
-                    onCheckedChange={field.onValueChange ?? field.onChange}
+                    onCheckedChange={field.onValueChange}
                   />
                 )}
               </div>

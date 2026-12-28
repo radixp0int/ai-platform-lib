@@ -276,7 +276,7 @@ test.describe('Recipes/Workflows, row edges', () => {
     for (const [name, tone] of [
       ['Vendor contract review', 'warning'],
       ['Support escalation', 'warning'],
-      ['Invoice processing', 'error'],
+      ['Invoice processing', 'danger'],
     ] as const) {
       await expect(row(page, name)).toHaveAttribute('data-tone', tone)
       expect(await edgeOf(row(page, name))).not.toBe('none')

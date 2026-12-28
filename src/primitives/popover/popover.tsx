@@ -9,6 +9,7 @@ import {
 import { createPortal } from 'react-dom'
 import { useOverlayLayer } from '../../hooks/useOverlayLayer'
 import type { PopoverProps } from './types'
+import { useOutsidePress } from '../../hooks/useOutsidePress'
 
 const GAP = 6
 const EDGE = 8
@@ -59,7 +60,6 @@ export function Popover({
   anchor,
   open,
   onOpenChange,
-  onClose,
   label,
   width,
   align = 'start',
@@ -67,10 +67,7 @@ export function Popover({
   className = '',
   children,
 }: PopoverProps) {
-  const close = useCallback(() => {
-    if (onOpenChange) onOpenChange(false)
-    else onClose?.()
-  }, [onOpenChange, onClose])
+  const close = useCallback(() => onOpenChange?.(false), [onOpenChange])
   const panelRef = useRef<HTMLDivElement>(null)
   const insideMouseDown = useRef<Event | null>(null)
   // Resolved only while open, so the layer re-reads the theme classes each time.
@@ -107,15 +104,16 @@ export function Popover({
   // the panel, so a close that takes focus with it still reads as "had focus".
   const hadFocus = useRef(false)
 
+  useOutsidePress(
+    open,
+    () => [anchor, panelRef.current],
+    (event) => {
+      if (insideMouseDown.current !== event) close()
+    },
+    { type: 'mousedown' },
+  )
   useEffect(() => {
     if (!open) return
-    const onDown = (event: MouseEvent) => {
-      const path = event.composedPath()
-      if (insideMouseDown.current === event) return
-      if (anchor && path.includes(anchor)) return
-      if (panelRef.current && path.includes(panelRef.current)) return
-      close()
-    }
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return
       event.preventDefault()
@@ -126,11 +124,9 @@ export function Popover({
     const onFocusIn = (event: FocusEvent) => {
       hadFocus.current = !!panelRef.current && event.composedPath().includes(panelRef.current)
     }
-    document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     document.addEventListener('focusin', onFocusIn)
     return () => {
-      document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('focusin', onFocusIn)
     }

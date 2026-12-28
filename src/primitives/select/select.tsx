@@ -5,6 +5,8 @@ import { useOverlayLayer } from '../../hooks/useOverlayLayer'
 import { FieldLabel, useFieldControl } from '../field'
 import { CheckIcon, ChevronDownIcon, PlusIcon } from '../icons'
 import type { SelectAction, SelectOption, SelectProps, SelectSize, SelectValue } from './types'
+import { useOutsidePress } from '../../hooks/useOutsidePress'
+import { useControllableState } from '../../hooks/useControllableState'
 
 const insides: Record<SelectSize, string> = {
   sm: 'gap-1.5 pr-2 pl-2.5 text-ui-xs',
@@ -90,13 +92,11 @@ export function Select({
   value: controlled,
   defaultValue = null,
   onValueChange,
-  onChange,
   placeholder,
   label,
   action,
   listAction,
   empty,
-  emptyLabel,
   size = 'md',
   disabled = false,
   name,
@@ -125,11 +125,10 @@ export function Select({
   const typed = useRef({ text: '', at: 0 })
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const [pos, setPos] = useState<Placement | null>(null)
   const layer = useOverlayLayer(open ? triggerRef.current : null)
 
-  const value = controlled !== undefined ? controlled : uncontrolled
+  const [value, setValue] = useControllableState(controlled, defaultValue)
   const invalid = control['aria-invalid'] === true || control['aria-invalid'] === 'true'
   const selected = options.find((o) => same(o.value, value))
 
@@ -179,8 +178,8 @@ export function Select({
     close()
     if (item.kind === 'action') return item.action.onSelect()
     const next = item.option.value
-    if (controlled === undefined) setUncontrolled(next)
-    if (!same(next, value)) (onValueChange ?? onChange)?.(next)
+    setValue(next)
+    if (!same(next, value)) onValueChange?.(next)
   }
 
   /** Jumps to the option starting with what has been typed in the last half-second. */
@@ -313,17 +312,7 @@ export function Select({
     }
   }, [open, layer, items])
 
-  useEffect(() => {
-    if (!open) return
-    const onDown = (event: MouseEvent) => {
-      const path = event.composedPath()
-      if (triggerRef.current && path.includes(triggerRef.current)) return
-      if (panelRef.current && path.includes(panelRef.current)) return
-      close()
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [open, close])
+  useOutsidePress(open, () => [triggerRef.current, panelRef.current], close, { type: 'mousedown' })
 
   useEffect(() => {
     if (!open || active < 0 || !pos) return
@@ -413,10 +402,8 @@ export function Select({
             </div>
           )
         })}
-        {options.length === 0 && (empty ?? emptyLabel) != null && (
-          <div className={`flex items-center text-ink-soft ${rows[size]}`}>
-            {empty ?? emptyLabel}
-          </div>
+        {options.length === 0 && empty != null && (
+          <div className={`flex items-center text-ink-soft ${rows[size]}`}>{empty}</div>
         )}
         {listAction && (
           <>

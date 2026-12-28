@@ -50,10 +50,6 @@ const noop = () => {}
    deliberate act. A run too wide to read here is what folding stages is for. */
 const FIT_VIEW = { padding: 0.12, minZoom: 0.72 }
 
-/** @deprecated The lines read the `--workflow-edge-*` tokens by themselves, so there is
- * nothing for a host to bind. Kept, empty, for one release so an import of it still works. */
-export const EDGE_TOKENS = ''
-
 /** A run as a graph to pan and zoom, built on React Flow. */
 export function WorkflowCanvas({
   graph,

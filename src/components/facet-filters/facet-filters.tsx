@@ -15,6 +15,7 @@ import { FACET_DENSITY, FACET_SELECT_ALL_CAP, resolveMode } from './facetRules'
 import { DEFAULT_FACET_LABELS } from './labels'
 import type { FacetFiltersProps, FacetSelection } from './types'
 import { SectionLabel } from '../../primitives/section-label'
+import { useControllableState } from '../../hooks/useControllableState'
 
 /**
  * The Filters section of a side rail: a scope control, a hand-entry row, the
@@ -86,17 +87,16 @@ export function FacetFilters({
   const scopeId = useId()
   const spec = withDefaults(FACET_DENSITY[density], layout)
   const compact = density === 'compact'
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
+  const [isOpen, setOwnOpen] = useControllableState(open, defaultOpen)
   const [find, setFind] = useState('')
   // Remembers only the last bulk add, so Undo reverses that batch and not the
   // picks that were already there. A bulk select is the easiest action here to
   // take by accident and the most tedious to reverse by hand.
   const [lastBulk, setLastBulk] = useState<{ groupKey: string; values: string[] } | null>(null)
 
-  const isOpen = open ?? uncontrolledOpen
   const setOpen = (next: boolean) => {
     onOpenChange?.(next)
-    if (open === undefined) setUncontrolledOpen(next)
+    setOwnOpen(next)
   }
 
   const activeCount = useMemo(
@@ -242,7 +242,7 @@ export function FacetFilters({
               <select
                 id={scopeId}
                 value={scope.value}
-                onChange={(event) => (scope.onValueChange ?? scope.onChange)?.(event.target.value)}
+                onChange={(event) => scope.onValueChange?.(event.target.value)}
                 className="min-w-0 flex-1 rounded-control border border-line bg-panel-solid px-2 py-1.5 text-xs font-medium text-ink"
               >
                 {scope.options.map((option) => (

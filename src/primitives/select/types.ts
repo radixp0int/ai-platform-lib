@@ -53,22 +53,12 @@ export type SelectProps = Labelled & {
   defaultValue?: SelectValue | null
   /** Called with the chosen option's own value, number or string. */
   onValueChange?: (value: SelectValue) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: SelectValue) => void
   /** Shown in the box while nothing is chosen. */
   placeholder?: ReactNode
   /** The last row of the open list, under a rule. */
   listAction?: SelectAction
   /** Shown in the open list when there are no options. */
   empty?: ReactNode
-  /**
-   * The old name of `empty`.
-   * @deprecated Renamed to `empty`. Goes after one release.
-   */
-  emptyLabel?: ReactNode
   /** Height of the box. Defaults to `md`. */
   size?: SelectSize
   /** The box cannot be opened. */

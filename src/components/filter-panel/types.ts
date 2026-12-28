@@ -17,11 +17,6 @@ export type StringFilterField = Base & {
   type: 'string'
   value: string
   onValueChange?: (value: string) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: string) => void
   placeholder?: string
 }
 
@@ -38,11 +33,6 @@ export type OptionsFilterField = Base & {
   value: string[]
   onValueChange?: (value: string[]) => void
   /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: string[]) => void
-  /**
    * Many-of (checkboxes) or one-of (a select). Defaults to many.
    *
    * Large multiple-choice lists scroll; cardinality never changes the
@@ -58,22 +48,12 @@ export type BooleanFilterField = Base & {
   type: 'boolean'
   value: boolean
   onValueChange?: (value: boolean) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: boolean) => void
 }
 
 export type DateFilterField = Base & {
   type: 'date'
   value: IsoDate
   onValueChange?: (value: IsoDate) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: IsoDate) => void
   min?: string
   max?: string
   /** Quick picks instead of typing — see `DateField`'s `presets`. */
@@ -84,11 +64,6 @@ export type DateRangeFilterField = Base & {
   type: 'dateRange'
   value: DateRange
   onValueChange?: (value: DateRange) => void
-  /**
-   * The old name of `onValueChange`.
-   * @deprecated Renamed to `onValueChange`. Goes after one release.
-   */
-  onChange?: (value: DateRange) => void
   min?: string
   max?: string
   /**
