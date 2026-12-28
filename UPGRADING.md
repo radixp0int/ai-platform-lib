@@ -128,7 +128,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.35.1`       | before v1.36.0   | from **v1.35.1 to v1.36.0**         |
 | `package.json` says `1.36.0`       | before v1.37.0   | from **v1.36.0 to v1.37.0**         |
 | `package.json` says `1.37.0`       | before v1.38.0   | from **v1.37.0 to v1.38.0**         |
-| `package.json` says `1.38.0`       | v1.38.0 or later | **Since v1.38.0**                   |
+| `package.json` says `1.38.0`       | before v1.39.0   | from **v1.38.0 to v1.39.0**         |
+| `package.json` says `1.39.0`       | v1.39.0 or later | **Since v1.39.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1523,7 +1524,7 @@ build. They are listed under **v1.36.0 to v1.37.0**, above. They were the
 library's own measuring parts, class strings and helpers, so there are no new
 names for them: a copy that used one keeps its own.
 
-## Since v1.38.0
+## v1.38.0 to v1.39.0
 
 **The old names are gone.** Everything listed under **v1.35.1 to v1.36.0** and
 **v1.37.0 to v1.38.0** as still working has been removed:
@@ -1554,8 +1555,12 @@ now lives in one place each. Take the ones your folders import:
 
 Nothing to change in an app that imports the library.
 
+## Since v1.39.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.38.0**. At a release, give that section the
+code does, add it under **Since v1.39.0**. At a release, give that section the
 version it led to and start a new one.
