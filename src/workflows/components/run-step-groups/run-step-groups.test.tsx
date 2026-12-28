@@ -42,6 +42,24 @@ describe('RunStepGroups', () => {
     expect(stepButton('Reply to the customer')).toBeVisible()
   })
 
+  it('keeps a stage the reader opened when they pick a step in it', async () => {
+    const trace = { trace: SUPPORT_RUN, onSelect: () => {} }
+    const { rerender } = render(<RunStepGroups {...trace} selectedId="approve-the-refund" />)
+    await userEvent.click(header('Intake'))
+    rerender(<RunStepGroups {...trace} selectedId="case-opened" />)
+    expect(header('Intake')).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('lets a stage be folded after Expand all, and shows it again on a selection', async () => {
+    const trace = { trace: SUPPORT_RUN, onSelect: () => {} }
+    const { rerender } = render(<RunStepGroups {...trace} selectedId="approve-the-refund" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }))
+    await userEvent.click(header('Intake'))
+    expect(header('Intake')).toHaveAttribute('aria-expanded', 'false')
+    rerender(<RunStepGroups {...trace} selectedId="case-opened" />)
+    expect(header('Intake')).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('opens the stage a link points at', () => {
     list({ openStageId: 'research' })
     expect(header('Research')).toHaveAttribute('aria-expanded', 'true')

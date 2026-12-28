@@ -91,6 +91,8 @@ export type RunEvent =
       log: LogEntry[]
       /** Gates already open when this snapshot was taken. */
       awaiting: OpenGate[]
+      /** How many older log entries are already left out of `log`. */
+      logTrimmed?: number
     }
   | { type: 'step'; stepId: string; change: StepChange }
   | { type: 'stage'; stageId: string; change: StageChange }

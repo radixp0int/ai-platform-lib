@@ -10,7 +10,7 @@
 //  2. `graph.epoch` moves only on a snapshot. The canvas refits on epoch, and
 //     the node set only ever changes when a whole new graph arrives.
 import type { StatusMap } from '../components/index'
-import type { RunAction, RunState, StepChange } from './types'
+import type { RunAction, RunEvent, RunState, StepChange } from './types'
 
 /** Rows past this are dropped from the head; the log says how many. */
 export const LOG_CAP = 500
@@ -97,6 +97,26 @@ function withIO(graph: RunState['graph'], stepId: string, change: StepChange): R
   return { ...graph, io: { ...graph.io, [stepId]: change.io } }
 }
 
+/**
+ * The events that bring a new listener to `state`: what a source sends one who
+ * subscribes after the run has moved on. Nothing before the first snapshot.
+ */
+export function replayOf(state: RunState): RunEvent[] {
+  const { graph, statuses, phase, log, logTrimmed, decisionsFor, error, connection } = state
+  if (!graph) return []
+  const awaiting = Object.entries(decisionsFor).map(([stepId, decisions]) => ({
+    stepId,
+    decisions,
+  }))
+  const events: RunEvent[] = [
+    { type: 'snapshot', graph, statuses, phase, log, logTrimmed, awaiting },
+  ]
+  // A snapshot clears the error, so one that came after it has to be restated.
+  if (error) events.push({ type: 'error', ...error, recoverable: true })
+  if (connection !== 'idle') events.push({ type: 'connection', state: connection })
+  return events
+}
+
 /** Applies one run event to the run state. */
 export function runReducer(state: RunState, event: RunAction): RunState {
   switch (event.type) {
@@ -112,7 +132,7 @@ export function runReducer(state: RunState, event: RunAction): RunState {
         statuses: event.statuses,
         phase: event.phase,
         log: event.log.slice(-LOG_CAP),
-        logTrimmed: Math.max(0, event.log.length - LOG_CAP),
+        logTrimmed: (event.logTrimmed ?? 0) + Math.max(0, event.log.length - LOG_CAP),
         // Restated by every snapshot rather than accumulated: an attach to a
         // run already at a gate has to learn what that gate accepts.
         decisionsFor: Object.fromEntries(event.awaiting.map((g) => [g.stepId, g.decisions])),

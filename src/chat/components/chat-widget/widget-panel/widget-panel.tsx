@@ -22,9 +22,8 @@ import type {
   Source,
   ScopeUnit,
 } from '../../../engine/types'
-import { ChatMessage, type ChatMessageProps } from '../../chat-message'
-import { citedSources } from '../../../engine/citations'
-import { questionBefore } from '../../../engine/thread'
+import type { ChatMessageProps } from '../../chat-message'
+import { MessageList } from '../../conversation/message-list'
 import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
 import { ReferencePanel } from '../../reference-panel'
 import type { WidgetWording } from '../chat-widget'
@@ -120,11 +119,6 @@ export function WidgetPanel({
   const { containerRef, contentRef, atBottom, scrollToBottom, controls } = useFollowedThread(given)
   const { busy, onSubmit: submit } = controls
   const inChat = messages.length > 0
-  // Only the newest turn offers follow-ups, so branches don't stack up the thread.
-  const lastId = messages[messages.length - 1]?.id
-  // The discoverability tip belongs on the first answer that actually has
-  // something to click — not every cited message, or it'd pile up.
-  const firstCitedId = messages.find((m) => citedSources(m.sources).length > 0)?.id
 
   // Side rail: openTab drives visibility; lastTab keeps the panel's title and
   // content stable while the close animation plays.
@@ -202,35 +196,29 @@ export function WidgetPanel({
             <div ref={containerRef} className="h-full overflow-y-auto px-4 py-4">
               <div ref={contentRef}>
                 {inChat ? (
-                  <div className="flex flex-col gap-5">
-                    {messages.map((m, i) => (
-                      <ChatMessage
-                        key={m.id}
-                        message={m}
-                        renderAssistantSurface={renderAssistantSurface}
-                        quote={quote}
-                        chart={chart}
-                        sourcesLabel={sourcesLabel}
-                        thinkingLabels={thinkingLabels}
-                        pendingLabel={pendingLabel}
-                        messageLabels={messageLabels}
-                        toolLabels={toolLabels}
-                        traceLabels={traceLabels}
-                        question={questionBefore(messages, i)?.content}
-                        onFeedback={onFeedback}
-                        onVoteChange={onVoteChange}
-                        onRetry={onRetry}
-                        onRegenerate={onRegenerate}
-                        onFollowup={m.id === lastId ? submit : undefined}
-                        busy={busy}
-                        awaiting={busy && m.id === lastId}
-                        scopeChips={scopeChips}
-                        onRestoreScope={onRestoreScope}
-                        scopeUnit={scopeUnit}
-                        showSourceTip={m.id === firstCitedId}
-                      />
-                    ))}
-                  </div>
+                  <MessageList
+                    messages={messages}
+                    scrollRef={containerRef}
+                    gap={20}
+                    renderAssistantSurface={renderAssistantSurface}
+                    quote={quote}
+                    chart={chart}
+                    sourcesLabel={sourcesLabel}
+                    thinkingLabels={thinkingLabels}
+                    pendingLabel={pendingLabel}
+                    messageLabels={messageLabels}
+                    toolLabels={toolLabels}
+                    traceLabels={traceLabels}
+                    onFeedback={onFeedback}
+                    onVoteChange={onVoteChange}
+                    onRetry={onRetry}
+                    onRegenerate={onRegenerate}
+                    onFollowup={submit}
+                    busy={busy}
+                    scopeChips={scopeChips}
+                    onRestoreScope={onRestoreScope}
+                    scopeUnit={scopeUnit}
+                  />
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
                     <AssistantAvatar size={48} />

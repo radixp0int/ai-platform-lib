@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { findTextMatches, replaceAllText } from './find-replace/find-replace-model'
 import { formatCode, languageLabels, lintCode, tokenClass, tokenizeLine } from './languages'
 import type { CodeLanguage } from './types'
 
@@ -422,7 +423,27 @@ describe('lintCode', () => {
   })
 })
 
+describe('findTextMatches', () => {
+  it('keeps offsets on the original text past a letter that lowercases to two', () => {
+    const source = 'İİ name: foo (FOO) a+b'
+    expect(replaceAllText(source, findTextMatches(source, 'foo'), 'bar')).toBe(
+      'İİ name: bar (bar) a+b',
+    )
+    expect(findTextMatches(source, 'a+b').map((m) => m.start)).toEqual([source.indexOf('a+b')])
+    expect(findTextMatches(source, '(').map((m) => m.start)).toEqual([source.indexOf('(')])
+  })
+})
+
 describe('formatCode', () => {
+  it('keeps every JSON number, string and repeated key as written', () => {
+    expect(formatCode('json', '{"id":9007199254740993,"id":1.50,"s":"a\\/b {[,:]} \\" c"}')).toBe(
+      '{\n  "id": 9007199254740993,\n  "id": 1.50,\n  "s": "a\\/b {[,:]} \\" c"\n}',
+    )
+    expect(formatCode('json', ' { "a" : [ ] , "b" : { } , "c" : null } ')).toBe(
+      '{\n  "a": [],\n  "b": {},\n  "c": null\n}',
+    )
+  })
+
   describe('json', () => {
     it('re-indents, and honours the indent', () => {
       expect(formatCode('json', '{"a":[1,2]}')).toBe('{\n  "a": [\n    1,\n    2\n  ]\n}')

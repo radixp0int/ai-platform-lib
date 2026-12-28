@@ -184,7 +184,11 @@ export function useChat(
   const [queue, setQueue] = useState<QueuedMessage[]>([])
   const [held, setHeld] = useState(false)
   const sessionRef = useRef(0)
-  const activeReply = useRef<{ controller: AbortController; responder: Responder } | null>(null)
+  const activeReply = useRef<{
+    controller: AbortController
+    responder: Responder
+    assistantId: number
+  } | null>(null)
   // Source of truth for the drain loop — the async pump can't read fresh React
   // state mid-flight, so every queue mutation goes through `writeQueue`.
   const queueRef = useRef<QueuedMessage[]>([])
@@ -237,10 +241,10 @@ export function useChat(
         if (sessionRef.current === session) patch(id, apply)
       }
       const controller = new AbortController()
-      activeReply.current = { controller, responder }
+      const assistantId = nextId++
+      activeReply.current = { controller, responder, assistantId }
       const { signal } = controller
 
-      const assistantId = nextId++
       const startedAt = Date.now()
       // The user turn joins the transcript HERE, at the moment it starts — not
       // when it was written. That is the whole reason the thread never jumps:
@@ -409,33 +413,40 @@ export function useChat(
 
   /** Single consumer: drains the queue in FIFO order until empty, held, or the
    *  next message is open in the editor. */
-  const pump = useCallback(async () => {
-    if (busyRef.current) return
-    const session = sessionRef.current
-    busyRef.current = true
-    setBusy(true)
-    try {
-      while (
-        sessionRef.current === session &&
-        queueRef.current.length > 0 &&
-        !heldRef.current &&
-        editingRef.current !== queueRef.current[0].id
-      ) {
-        const [next, ...rest] = queueRef.current
-        writeQueue(rest)
-        await runTurn(
+  const pump = useCallback(
+    async (first?: QueuedMessage) => {
+      if (busyRef.current) return
+      const session = sessionRef.current
+      busyRef.current = true
+      setBusy(true)
+      const run = (next: QueuedMessage) =>
+        runTurn(
           next.text,
           next.id,
           next.attachments?.length ? { attachments: next.attachments } : undefined,
         )
+      try {
+        // A turn asked for on its own runs whether or not the queue is held.
+        if (first) await run(first)
+        while (
+          sessionRef.current === session &&
+          queueRef.current.length > 0 &&
+          !heldRef.current &&
+          editingRef.current !== queueRef.current[0].id
+        ) {
+          const [next, ...rest] = queueRef.current
+          writeQueue(rest)
+          await run(next)
+        }
+      } finally {
+        if (sessionRef.current === session) {
+          busyRef.current = false
+          setBusy(false)
+        }
       }
-    } finally {
-      if (sessionRef.current === session) {
-        busyRef.current = false
-        setBusy(false)
-      }
-    }
-  }, [runTurn, writeQueue])
+    },
+    [runTurn, writeQueue],
+  )
 
   /** Queue a message behind whatever is running. With nothing running and no
    *  hold in place it dispatches immediately, which is the idle case. */
@@ -597,19 +608,25 @@ export function useChat(
       if (at === -1) return
       const user = questionBefore(messages, at)
       if (!user) return
+      // While a chain is being built, releasing the hold would run every step
+      // planned so far. The question is asked again alone and the hold stays.
+      const planning = chainRef.current?.phase === 'planning'
+      if (planning && busyRef.current) return
       setMessages((ms) => ms.filter((m) => m.id !== assistantId && m.id !== user.id))
+      const again = {
+        id: user.id,
+        text: user.content,
+        ...(user.attachments?.length ? { attachments: user.attachments } : {}),
+      }
+      if (planning) {
+        void pump(again)
+        return
+      }
       heldRef.current = false
       setHeld(false)
       // Re-asking is not an interrupt: it takes its turn at the back, and shows
       // in the dock while it waits like anything else queued.
-      writeQueue([
-        ...queueRef.current,
-        {
-          id: user.id,
-          text: user.content,
-          ...(user.attachments?.length ? { attachments: user.attachments } : {}),
-        },
-      ])
+      writeQueue([...queueRef.current, again])
       void pump()
     },
     [messages, pump, writeQueue],
@@ -632,14 +649,16 @@ export function useChat(
 
   /** The reader opened a queued message in the editor (its id), or closed it
    *  (null). If it is the next to run it waits for them, and the queue carries
-   *  on when they save or cancel: the saved text goes, not the old one.
+   *  on when they save or cancel: the saved text goes, not the old one. With
+   *  several editors open, name the one nearest the front.
    *
    *  Releasing is deferred a tick. An editor that re-announces itself closes
    *  and reopens in one commit, and the pump must not slip a send into the gap. */
   const setEditingQueued = useCallback(
     (id: number | null) => {
       editingRef.current = id
-      if (id === null) queueMicrotask(() => void pump())
+      // Naming another message releases the last one, as null does.
+      queueMicrotask(() => void pump())
     },
     [pump],
   )
@@ -717,14 +736,42 @@ export function useChat(
     if (chain?.phase === 'running' && !busy && queue.length === 0) setChain(null)
   }, [busy, chain, queue.length, setChain])
 
-  useEffect(
-    () => () => {
-      sessionRef.current++
-      queueRef.current = []
-      activeReply.current?.controller.abort()
-    },
-    [],
-  )
+  // React runs an effect's cleanup and then the effect again while keeping the
+  // state: StrictMode does it at once, `<Activity>` when the chat is hidden and
+  // shown again. So the run is given up only if the effect has not come back by
+  // the end of the tick, and what it left behind is settled when it does.
+  const mountedRef = useRef(true)
+  const abandonedReply = useRef<number | null>(null)
+  const pumpRef = useRef(pump)
+  pumpRef.current = pump
+  useEffect(() => {
+    mountedRef.current = true
+    const abandoned = abandonedReply.current
+    if (abandoned !== null) {
+      abandonedReply.current = null
+      patch(abandoned, (m) => ({
+        streaming: false,
+        thinkingActive: false,
+        stopped: true,
+        ...traced(m, (t) => endTrace(asStopped(t), Date.now())),
+      }))
+      setBusy(false)
+      void pumpRef.current()
+    }
+    return () => {
+      mountedRef.current = false
+      queueMicrotask(() => {
+        if (mountedRef.current) return
+        // Both refs are read now, not when the effect ran, on purpose.
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
+        sessionRef.current++
+        busyRef.current = false
+        abandonedReply.current = activeReply.current?.assistantId ?? null
+        activeReply.current?.controller.abort()
+        activeReply.current = null
+      })
+    }
+  }, [patch])
 
   const chainControls = useMemo<ChainControls>(
     () => ({

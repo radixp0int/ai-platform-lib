@@ -16,6 +16,7 @@ import {
   STEP_IO,
   STEPS,
 } from '../fixtures/vendorRun'
+import { initialRunState, runReducer } from './runReducer'
 import type { Decision, LogEntry, RunEvent, RunGraph, RunSource } from './types'
 
 /** The extent the authored positions were drawn against. */
@@ -88,7 +89,12 @@ export function createStaticRunSource(): RunSource {
   let statuses = INITIAL_STATUS
   let logSeq = SEED_LOG.length
 
-  const emit = (event: RunEvent) => listeners.forEach((l) => l(event))
+  /** What the events so far add up to, for a listener who arrives after them. */
+  let seen = initialRunState()
+  const emit = (event: RunEvent) => {
+    seen = runReducer(seen, event)
+    listeners.forEach((l) => l(event))
+  }
 
   const log = (level: LogEntry['level'], stepId: string, source: string, text: string) => {
     const elapsedMs = Date.now() - START
@@ -100,7 +106,7 @@ export function createStaticRunSource(): RunSource {
     })
   }
 
-  const snapshot = (): RunEvent => ({
+  const snapshot = (): Extract<RunEvent, { type: 'snapshot' }> => ({
     type: 'snapshot',
     graph: GRAPH,
     statuses,
@@ -112,13 +118,16 @@ export function createStaticRunSource(): RunSource {
         : [],
   })
 
+  seen = runReducer(seen, snapshot())
+
   return {
     variants: [],
 
     subscribe(listener) {
       listeners.add(listener)
       // The snapshot already states the open gate, so there is nothing to add.
-      listener(snapshot())
+      // It carries the log and outputs that decisions have added since it began.
+      listener({ ...snapshot(), graph: seen.graph!, log: seen.log, phase: seen.phase })
       listener({ type: 'connection', state: 'open' })
       return () => listeners.delete(listener)
     },

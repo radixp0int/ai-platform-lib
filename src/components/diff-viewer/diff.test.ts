@@ -247,3 +247,22 @@ describe('alignChange', () => {
     expect(alignChange(['needle'], inserted, 0.4, 9).some((row) => row.similar)).toBe(true)
   })
 })
+
+describe('changedRanges on very long lines', () => {
+  const words = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`).join(' ')
+
+  it('still marks a small edit exactly', () => {
+    const before = `${words(20_000)} old ${words(20_000)}`
+    const after = before.replace(' old ', ' new ')
+    const at = before.indexOf(' old ') + 1
+    expect(changedRanges(before, after)).toEqual([[[at, at + 3]], [[at, at + 3]]])
+  })
+
+  it('marks everything between the shared ends when there is too much to compare', () => {
+    const before = `[${words(20_000)}]`
+    const after = `[${words(20_000).replaceAll('w', 'x')}]`
+    const [left, right] = changedRanges(before, after)
+    expect(left).toEqual([[1, before.length - 1]])
+    expect(right).toEqual([[1, after.length - 1]])
+  })
+})

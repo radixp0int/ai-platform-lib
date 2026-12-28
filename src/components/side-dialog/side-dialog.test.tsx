@@ -23,6 +23,17 @@ afterEach(() => vi.restoreAllMocks())
 const dialog = (container: HTMLElement) => container.querySelector('dialog')!
 
 describe('SideDialog', () => {
+  it('does not close when a dialog nested in it does', () => {
+    const onOpenChange = vi.fn()
+    render(
+      <SideDialog open onOpenChange={onOpenChange} title="Filters">
+        <dialog data-testid="inner" />
+      </SideDialog>,
+    )
+    fireEvent(screen.getByTestId('inner'), new Event('close'))
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
   it('is a dialog named by its title, with its content', () => {
     const { container } = render(
       <SideDialog open onOpenChange={vi.fn()} title="Filters">

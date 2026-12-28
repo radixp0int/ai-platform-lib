@@ -88,6 +88,39 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## Unreleased
+
+### Added
+
+- **Long chats are virtualized.** Past 40 messages, `Conversation` and the chat
+  widget keep only the messages near the screen in the page, plus the newest two
+  and any the reader has clicked or focused. The browser's find-in-page and
+  select-all reach only what is in the page. Export and print are unchanged.
+- A new dependency, `rehype-sanitize`.
+
+### Changed
+
+- A message that has not changed is no longer redrawn while another streams.
+- **Formatting JSON** keeps numbers, escapes and repeated keys as written.
+
+### Fixed
+
+- Raw HTML in a highlighted source document is sanitized: it could run script,
+  redirect the app or restyle the page.
+- A chat hidden with `<Activity>` mid-answer, or sending from a mount effect
+  under StrictMode, no longer stays busy for good.
+- Closing a nested dialog, or cancelling a file picker, no longer closes the
+  `Modal` or `SideDialog` around it.
+- The WebSocket run source attaches again after a reconnect even when a decision
+  is waiting, and starts a new run after a server restart.
+- A second subscriber to a run source now gets the run as it is, not as it began.
+- The run canvas redraws only what changed, and a dragged step stays put.
+- A very long changed line no longer freezes `DiffViewer`.
+- With two queued messages open for editing, saving one no longer sends the
+  other. Retry while building a chain no longer runs the planned steps.
+- Find and replace keeps its place after letters such as `İ`.
+- Picking a step in `RunStepGroups` no longer folds its stage.
+
 ## v1.39.0 — Old names removed · 2026-12-28
 
 [PR #147](https://github.com/radixp0int/ai-platform-lib/pull/147).

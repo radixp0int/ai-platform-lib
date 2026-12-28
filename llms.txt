@@ -366,7 +366,7 @@ Each draws what its name says.
 - `useBranding()`: The assistant's name and disclaimer set by the nearest `BrandingProvider`.
 - `useChat(responder, options?)`: The chat state for one `responder`: messages, the queue and every action; spread `conversationProps` onto `Conversation`.
 - `useCite()`: The handler for a pressed citation chip, set by the nearest `CitationsProvider`.
-- `useConversationMap(containerRef, turns, enabled?)`: Where a conversation stands in its scroller, and the ways to move it: for the conversation map.
+- `useConversationMap(containerRef, turns, enabled?, thread?)`: Where a conversation stands in its scroller, and the ways to move it: for the conversation map.
 - `useExportPreferences(scope, store)`: Supply a stable store and a scope unique to the viewer and organization.
 - `useFollowedThread(given, options?)`: A thread that follows its bottom edge, and the controls to hand `QueuedComposer`: the ones given, with everything that puts a question on screen also bringing it into view.
 - `useGhostPrompt(options)`: The assistant suggesting a question by typing it into the empty composer: type it, hold it, erase it, then the next.

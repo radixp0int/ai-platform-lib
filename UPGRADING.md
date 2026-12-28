@@ -1557,7 +1557,11 @@ Nothing to change in an app that imports the library.
 
 ## Since v1.39.0
 
-Nothing to change yet.
+No names changed. If you copied these folders, or rely on how they behave:
+
+- `markdown` now imports `rehype-sanitize`, so add that package.
+- `conversation` draws only the messages near the screen past 40 of them. A test
+  or script that looks for an older message has to scroll to it first.
 
 ## Keeping this page current
 

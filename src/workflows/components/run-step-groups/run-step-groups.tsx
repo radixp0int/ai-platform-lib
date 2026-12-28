@@ -61,10 +61,10 @@ export function RunStepGroups({
   const filter = heldFilter ?? ownFilter
   const [query, setQuery] = useState('')
   const needle = query.trim().toLowerCase()
-  // Which stages the reader has flipped from their default. Finished and queued
-  // stages start folded; the stage holding the selection never is.
-  const [flipped, setFlipped] = useState<string[]>([])
-  const [allOpen, setAllOpen] = useState(false)
+  // What the reader has opened or folded by hand, which then stays as they left
+  // it. Otherwise finished and queued stages are folded, apart from the one
+  // holding the selection and the one the host points at.
+  const [chosen, setChosen] = useState<Record<string, boolean>>({})
 
   const setFilter = (next: StepFilter) => {
     setOwnFilter(next)
@@ -79,13 +79,27 @@ export function RunStepGroups({
   const foldedByDefault = (id: string, state: string) =>
     (state === 'done' || state === 'queued') && id !== stageOfSelected && id !== openStageId
   const isOpen = (id: string, state: string) =>
-    narrowed || allOpen || foldedByDefault(id, state) === flipped.includes(id)
+    narrowed || (chosen[id] ?? !foldedByDefault(id, state))
   const foldedFinished = stages.filter(
     (stage) => stage.state === 'done' && !isOpen(stage.id, stage.state),
   ).length
 
-  const toggle = (id: string) =>
-    setFlipped((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+  const toggle = (id: string, open: boolean) => setChosen((was) => ({ ...was, [id]: !open }))
+
+  // A selection or link that moves into a stage the reader folded shows it.
+  const [pointed, setPointed] = useState({ selected: stageOfSelected, open: openStageId })
+  if (pointed.selected !== stageOfSelected || pointed.open !== openStageId) {
+    const moved = [
+      pointed.selected !== stageOfSelected && stageOfSelected,
+      pointed.open !== openStageId && openStageId,
+    ].filter((id): id is string => Boolean(id) && chosen[id as string] === false)
+    setPointed({ selected: stageOfSelected, open: openStageId })
+    if (moved.length) {
+      setChosen((was) =>
+        Object.fromEntries(Object.entries(was).filter(([id]) => !moved.includes(id))),
+      )
+    }
+  }
 
   return (
     <div className={`flex min-h-0 min-w-0 flex-col ${className}`}>
@@ -130,7 +144,7 @@ export function RunStepGroups({
           </span>
           <button
             type="button"
-            onClick={() => setAllOpen(true)}
+            onClick={() => setChosen(Object.fromEntries(stages.map((s) => [s.id, true])))}
             className="ml-auto font-bold text-brand-fg hover:underline"
           >
             Expand all
@@ -152,7 +166,7 @@ export function RunStepGroups({
                 <button
                   type="button"
                   aria-expanded={open}
-                  onClick={() => toggle(stage.id)}
+                  onClick={() => toggle(stage.id, open)}
                   className="flex w-full items-center gap-2 px-3.5 pt-3 pb-1.5 text-left text-xs text-ink-soft hover:text-ink"
                 >
                   <ChevronRightIcon

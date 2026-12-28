@@ -1,11 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { threadColumn, wideAsk } from '../../../lib/columns'
 import { ScrollToBottomButton } from '../../../primitives/scroll-to-bottom-button'
-import { citedSources } from '../../engine/citations'
 import { mapTurns } from '../../engine/conversation-map'
-import { questionBefore } from '../../engine/thread'
 import { AssistantAvatar } from '../assistant-avatar'
-import { ChatMessage } from '../chat-message'
 import {
   CornerMap,
   DEFAULT_MAP_LABELS,
@@ -17,6 +14,7 @@ import { useGhostPrompt } from '../composer'
 import { QueuedComposer, useFollowedThread } from '../queued-composer'
 import { SuggestedQuestions } from '../suggestions'
 import { ConversationSkeleton } from './conversation-skeleton'
+import { MessageList, type MessageListHandle } from './message-list'
 import type { ConversationProps } from './types'
 
 /** How many of today's suggestions the empty state offers, as rows and as ghost text. */
@@ -80,8 +78,18 @@ export function Conversation({
   const { busy, suggestions, onSubmit: submit } = controls
 
   // The map: where each question sits in the scroller, and how to move it.
-  const turns = useMemo(() => mapTurns(messages), [messages])
-  const map = useConversationMap(containerRef, turns, inChat && !loading && !!conversationMap)
+  // Parsing every answer for its shape is only worth it when there is a map.
+  const turns = useMemo(
+    () => (conversationMap ? mapTurns(messages) : []),
+    [conversationMap, messages],
+  )
+  const listRef = useRef<MessageListHandle>(null)
+  const map = useConversationMap(
+    containerRef,
+    turns,
+    inChat && !loading && !!conversationMap,
+    listRef,
+  )
   const showMap = !!conversationMap && map.worth
   const labels = { ...DEFAULT_MAP_LABELS, ...mapLabels }
   const [cornerPinned, setCornerPinned] = useState(false)
@@ -94,12 +102,6 @@ export function Conversation({
     onScrub: map.scrub,
     labels,
   }
-  // Only the newest turn offers follow-ups, so branches don't stack up the thread.
-  const lastId = messages[messages.length - 1]?.id
-  // The discoverability tip belongs on the first answer that actually has
-  // something to click — not every cited message, or it'd pile up.
-  const firstCitedId = messages.find((m) => citedSources(m.sources).length > 0)?.id
-
   // The empty state's draft, so the ghost prompt steps aside the moment the
   // reader starts writing their own question.
   const [emptyDraft, setEmptyDraft] = useState('')
@@ -160,36 +162,31 @@ export function Conversation({
                 {loading ? (
                   <ConversationSkeleton label={loadingLabel} />
                 ) : inChat ? (
-                  <div className="flex flex-col gap-7">
-                    {messages.map((m, i) => (
-                      <ChatMessage
-                        key={m.id}
-                        message={m}
-                        renderAssistantSurface={renderAssistantSurface}
-                        question={questionBefore(messages, i)?.content}
-                        onFeedback={onFeedback}
-                        onVoteChange={onVoteChange}
-                        onRetry={onRetry}
-                        onRegenerate={onRegenerate}
-                        onFollowup={m.id === lastId ? submit : undefined}
-                        busy={busy}
-                        showActions={showActions}
-                        scopeChips={scopeChips}
-                        onRestoreScope={onRestoreScope}
-                        scopeUnit={scopeUnit}
-                        showSourceTip={m.id === firstCitedId}
-                        quote={quote}
-                        chart={chart}
-                        sourcesLabel={sourcesLabel}
-                        thinkingLabels={thinkingLabels}
-                        awaiting={busy && m.id === lastId}
-                        pendingLabel={pendingLabel}
-                        messageLabels={messageLabels}
-                        toolLabels={toolLabels}
-                        traceLabels={traceLabels}
-                      />
-                    ))}
-                  </div>
+                  <MessageList
+                    messages={messages}
+                    scrollRef={containerRef}
+                    handleRef={listRef}
+                    gap={28}
+                    renderAssistantSurface={renderAssistantSurface}
+                    onFeedback={onFeedback}
+                    onVoteChange={onVoteChange}
+                    onRetry={onRetry}
+                    onRegenerate={onRegenerate}
+                    onFollowup={submit}
+                    busy={busy}
+                    showActions={showActions}
+                    scopeChips={scopeChips}
+                    onRestoreScope={onRestoreScope}
+                    scopeUnit={scopeUnit}
+                    quote={quote}
+                    chart={chart}
+                    sourcesLabel={sourcesLabel}
+                    thinkingLabels={thinkingLabels}
+                    pendingLabel={pendingLabel}
+                    messageLabels={messageLabels}
+                    toolLabels={toolLabels}
+                    traceLabels={traceLabels}
+                  />
                 ) : (
                   /* my-auto centers when there is room, without clipping on short viewports */
                   <div className={`mx-auto my-auto w-full py-8 ${wideAsk}`}>

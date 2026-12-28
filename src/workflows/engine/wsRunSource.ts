@@ -12,6 +12,7 @@
 //     `run.start`s and two runs on the server — the second one invisible.
 import { feeds, never, type EdgeSeed, type StatusMap } from '../components/index'
 import { placeRun } from './layout'
+import { initialRunState, replayOf, runReducer } from './runReducer'
 import type { RunEvent, RunGraph, RunSource } from './types'
 import type {
   ClientMessage,
@@ -90,15 +91,16 @@ export function createWsRunSource(url: string): RunSource {
   let variants: VariantInfo[] = []
   let runId: string | null = recall(RUN_ID_KEY)
   let wantedVariant = recall(VARIANT_KEY) ?? 'loan-review'
-  /** Replayed to a late subscriber so a second panel needs no round trip. */
-  let lastSnapshot: RunEvent | null = null
+  /** The run as the events so far leave it, replayed to a late subscriber so a
+   *  second panel needs no round trip. */
+  let seen = initialRunState()
   let lastSeq = -1
   let epoch = 0
   /** Set while the user asked for something the socket wasn't up for yet. */
   let queued: ClientMessage | null = null
 
   const emit = (event: RunEvent) => {
-    if (event.type === 'snapshot') lastSnapshot = event
+    seen = runReducer(seen, event)
     listeners.forEach((l) => l(event))
   }
 
@@ -177,14 +179,18 @@ export function createWsRunSource(url: string): RunSource {
     ws.onopen = () => {
       backoff = RECONNECT_MIN_MS
       emit({ type: 'connection', state: 'open' })
-      // Resume the run this tab was already watching; otherwise begin one.
-      const first: ClientMessage =
-        queued ??
-        (runId
-          ? { type: 'run.attach', runId }
-          : { type: 'run.start', variantId: wantedVariant as never })
+      // Resume the run this tab was already watching, otherwise begin one. The
+      // attach goes even when a decision or control is waiting: it is what tells
+      // the server this new socket is watching. A queued start replaces both.
+      const waiting = queued
       queued = null
-      ws.send(JSON.stringify(first))
+      if (waiting?.type !== 'run.start') {
+        const first: ClientMessage = runId
+          ? { type: 'run.attach', runId }
+          : { type: 'run.start', variantId: wantedVariant as never }
+        ws.send(JSON.stringify(first))
+      }
+      if (waiting) ws.send(JSON.stringify(waiting))
     }
 
     ws.onmessage = (raw) => {
@@ -194,20 +200,24 @@ export function createWsRunSource(url: string): RunSource {
       } catch {
         return
       }
+      // A run the server has forgotten is not an error the reader can act on;
+      // start a fresh one instead of showing them a dead end. Checked before the
+      // count below: a server that restarted counts from the bottom again.
+      if (message.type === 'run.error' && message.code === 'RUN_NOT_FOUND') {
+        // One decision and one attach can both be refused; start only once.
+        if (runId === null) return
+        runId = null
+        lastSeq = -1
+        remember(RUN_ID_KEY, null)
+        ws.send(JSON.stringify({ type: 'run.start', variantId: wantedVariant }))
+        return
+      }
       // Monotonic per run, reset by every snapshot — which is what makes an
       // attach that lands mid-flight idempotent rather than a replay.
       if (message.type === 'run.snapshot') lastSeq = message.seq
       else if (message.seq <= lastSeq) return
       else lastSeq = message.seq
 
-      // A run the server has forgotten is not an error the reader can act on;
-      // start a fresh one instead of showing them a dead end.
-      if (message.type === 'run.error' && message.code === 'RUN_NOT_FOUND') {
-        runId = null
-        remember(RUN_ID_KEY, null)
-        ws.send(JSON.stringify({ type: 'run.start', variantId: wantedVariant }))
-        return
-      }
       translate(message).forEach(emit)
     }
 
@@ -216,7 +226,7 @@ export function createWsRunSource(url: string): RunSource {
       emit({ type: 'connection', state: 'closed' })
       // A socket that closed without ever delivering a run never connected. Say
       // so, or the page waits on a skeleton forever for a server that isn't there.
-      if (!lastSnapshot) {
+      if (!seen.graph) {
         emit({
           type: 'error',
           message: `No workflow server at ${url}. Start it with \`npm run dev\` in workflow-ws-server.`,
@@ -250,7 +260,7 @@ export function createWsRunSource(url: string): RunSource {
         clearTimeout(closeTimer)
         closeTimer = null
       }
-      if (lastSnapshot) listener(lastSnapshot)
+      replayOf(seen).forEach(listener)
       open()
 
       return () => {

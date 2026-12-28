@@ -28,7 +28,9 @@ export function SideDialog({
     <dialog
       ref={ref}
       aria-labelledby={id}
-      onClose={close}
+      // React bubbles `close` from a dialog nested in this one; and closing
+      // because `open` went false is not a dismissal to report.
+      onClose={(e) => e.target === e.currentTarget && open && close()}
       onClick={(e) => e.target === ref.current && close()}
       className="fixed top-1/2 right-4 left-auto m-0 max-w-none -translate-y-1/2 border-0 bg-transparent p-0 backdrop:bg-scrim/25"
     >

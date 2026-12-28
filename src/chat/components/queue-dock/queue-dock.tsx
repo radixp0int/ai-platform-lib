@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -75,6 +76,35 @@ export function QueueDock({
     if (el) rowRefs.current.set(id, el)
     else rowRefs.current.delete(id)
   }, [])
+
+  // Several rows can be open at once, and the queue has to wait at whichever of
+  // them comes first. So the rows report here, and one id goes up.
+  const editing = useRef(new Set<number>())
+  const latestItems = useRef(items)
+  latestItems.current = items
+  const reportEditing = useCallback(() => {
+    onEditing?.(latestItems.current.find((q) => editing.current.has(q.id))?.id ?? null)
+  }, [onEditing])
+  // One callback per row, kept: a row announces itself again when it changes.
+  const editingFor = useMemo(() => {
+    const rows = new Map<number, (open: number | null) => void>()
+    return (id: number) => {
+      let row = rows.get(id)
+      if (!row) {
+        row = (open) => {
+          if (open === null) editing.current.delete(id)
+          else editing.current.add(id)
+          reportEditing()
+        }
+        rows.set(id, row)
+      }
+      return row
+    }
+  }, [reportEditing])
+  // Reordering can change which open row is first.
+  useEffect(() => {
+    if (editing.current.size > 1) reportEditing()
+  }, [items, reportEditing])
 
   useImperativeHandle(ref, () => ({
     focusLast: () => {
@@ -340,7 +370,7 @@ export function QueueDock({
             minimized={minimized}
             onSendNow={onSendNow}
             onEdit={onEdit}
-            onEditing={onEditing}
+            onEditing={onEditing && editingFor(item.id)}
             onMove={onMove}
             onRemove={onRemove}
             onPull={onPull}

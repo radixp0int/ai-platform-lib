@@ -1,7 +1,15 @@
-import { createContext, memo, useContext, useMemo, type ComponentProps } from 'react'
+import {
+  createContext,
+  memo,
+  useContext,
+  useDeferredValue,
+  useMemo,
+  type ComponentProps,
+} from 'react'
 import ReactMarkdown, { type Components, type ExtraProps } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import type { Source } from '../../engine/types'
 import { citationPreview, markRanges, type CitationPreview } from '../../engine/highlights'
 import { useHighlightRanges } from '../../engine/useHighlights'
@@ -64,6 +72,17 @@ function linkifyCitations(text: string, sources: Source[] | undefined, streaming
 }
 
 const CITE_PREFIX = '#cite-'
+
+/**
+ * Highlighting needs raw HTML read, and the text it is read from is a source
+ * document somebody else wrote. So what comes out of it is cut back to the safe
+ * list (GitHub's), plus the `<mark>` that carries a highlight: no scripts,
+ * frames, styles, redirects or event handlers.
+ */
+const HIGHLIGHT_PLUGINS: ComponentProps<typeof ReactMarkdown>['rehypePlugins'] = [
+  rehypeRaw,
+  [rehypeSanitize, { ...defaultSchema, tagNames: [...(defaultSchema.tagNames ?? []), 'mark'] }],
+]
 
 /**
  * What the elements below need to know about the whole message.
@@ -260,7 +279,7 @@ const components: Components = {
 
 /** Shared markdown renderer for assistant messages and reference documents. */
 export function Markdown({
-  text,
+  text: latest,
   streaming,
   sources,
   onCite,
@@ -272,6 +291,12 @@ export function Markdown({
   quoteTint,
   chart,
 }: MarkdownProps) {
+  // While an answer streams, a long one can take longer to parse than the next
+  // token takes to arrive. Deferring lets React skip to the newest text rather
+  // than work through every step behind it.
+  const deferred = useDeferredValue(latest)
+  const text = streaming ? deferred : latest
+
   // Ranges are resolved against the original `text`, then wrapped in <mark>
   // *before* citation linkify, so highlight offsets are never disturbed by the
   // [n] → [n](#cite-n) rewrite. Rebuilding from original offsets (markRanges)
@@ -301,7 +326,7 @@ export function Markdown({
     () => (
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={hasHighlights ? [rehypeRaw] : undefined}
+        rehypePlugins={hasHighlights ? HIGHLIGHT_PLUGINS : undefined}
         components={components}
       >
         {rendered}
