@@ -32,11 +32,18 @@ function reducedMotion(): boolean {
  *
  * Each question is found by the `data-message-id` the thread puts on its
  * messages. `enabled` false stops the measuring, for a chat with no map.
+ *
+ * A virtualized thread leaves far-off messages out of the page; `thread` says
+ * where those are, and jumps to them.
  */
 export function useConversationMap(
   containerRef: RefObject<HTMLElement | null>,
   turns: MapTurn[],
   enabled = true,
+  thread?: RefObject<{
+    offsetOf: (id: number) => number | undefined
+    jumpTo: (id: number) => boolean
+  } | null>,
 ) {
   const [geometry, setGeometry] = useState<MapGeometry>(EMPTY)
   const ids = turns.map((t) => t.id).join(',')
@@ -48,7 +55,11 @@ export function useConversationMap(
     const tops: number[] = []
     for (const id of ids === '' ? [] : ids.split(',')) {
       const node = el.querySelector(`[data-message-id="${id}"]`)
-      tops.push(node ? node.getBoundingClientRect().top - base : (tops[tops.length - 1] ?? 0))
+      tops.push(
+        node
+          ? node.getBoundingClientRect().top - base
+          : (thread?.current?.offsetOf(Number(id)) ?? tops[tops.length - 1] ?? 0),
+      )
     }
     const next = {
       tops,
@@ -57,7 +68,7 @@ export function useConversationMap(
       scrollHeight: el.scrollHeight,
     }
     setGeometry((prev) => (same(prev, next) ? prev : next))
-  }, [containerRef, ids])
+  }, [containerRef, ids, thread])
 
   useEffect(() => {
     const el = containerRef.current
@@ -97,8 +108,12 @@ export function useConversationMap(
   latest.current = geometry
 
   const jump = useCallback(
-    (index: number) => scrollTo((latest.current.tops[index] ?? 0) - JUMP_MARGIN, false),
-    [scrollTo],
+    (index: number) => {
+      const id = Number(ids.split(',')[index])
+      if (thread?.current?.jumpTo(id)) return
+      scrollTo((latest.current.tops[index] ?? 0) - JUMP_MARGIN, false)
+    },
+    [ids, scrollTo, thread],
   )
   const scrub = useCallback(
     (ratio: number, instant = false) => {

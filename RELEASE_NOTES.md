@@ -1,5 +1,31 @@
 # Release notes
 
+## Unreleased
+
+### Added
+
+- **Long chats are virtualized.** Past 40 messages, `Conversation` and the chat
+  widget keep only the messages near the screen in the page, plus the newest two
+  and any the reader has clicked or focused. The browser's find-in-page and
+  select-all reach only what is in the page. Export and print are unchanged.
+- A new dependency, `rehype-sanitize`.
+
+### Changed
+
+- A message that has not changed is no longer redrawn while another streams.
+- **Formatting JSON** keeps numbers, escapes and repeated keys as written.
+
+### Fixed
+
+- Raw HTML in a highlighted source document is sanitized: it could run script,
+  redirect the app or restyle the page.
+- A chat hidden with `<Activity>` mid-answer, or sending from a mount effect
+  under StrictMode, no longer stays busy for good.
+- Closing a nested dialog, or cancelling a file picker, no longer closes the
+  `Modal` or `SideDialog` around it.
+- The WebSocket run source attaches again after a reconnect even when a decision
+  is waiting, and starts a new run after a server restart.
+
 ## 2026-12-28 — Old names removed
 
 ### Removed

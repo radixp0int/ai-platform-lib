@@ -400,3 +400,29 @@ export const MapWithClassicScrollbar: Story = {
     </div>
   ),
 }
+
+/** Three hundred exchanges, each question numbered. */
+const VERY_LONG_CHAT: Message[] = Array.from({ length: 300 }, (_, i): Message[] => [
+  { id: i * 2 + 1, role: 'user', content: `Question ${i + 1} of 300` },
+  { ...messages.answer, id: i * 2 + 2 },
+]).flat()
+
+function LongLive() {
+  const responder = useMemo(() => createCannedResponder(cannedTurns), [])
+  const chat = useChat(responder, { initialMessages: VERY_LONG_CHAT })
+  return (
+    <div className="flex h-[760px] flex-col">
+      <Conversation
+        {...chat.conversationProps}
+        suggestions={suggestions}
+        conversationMap="outline"
+      />
+    </div>
+  )
+}
+
+/**
+ * A very long chat. Only the messages near the screen are kept in the page, so
+ * it scrolls, streams and jumps from the outline as a short one does.
+ */
+export const VeryLong: Story = { render: () => <LongLive /> }

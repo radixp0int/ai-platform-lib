@@ -442,3 +442,89 @@ test.describe('Conversation map', () => {
     await expect(page.getByRole('complementary', { name: 'In this chat' })).toBeHidden()
   })
 })
+
+test.describe('Conversation, very long', () => {
+  const question = (page: Page, n: number) =>
+    page.locator('[data-message-id]').getByText(`Question ${n} of 300`, { exact: true })
+  const scroller = (page: Page) => page.locator('div.overflow-y-auto:has([data-message-id])')
+  const gapBelow = (page: Page) =>
+    scroller(page).evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)
+
+  test('opens at the newest message with only part of the thread in the page', async ({
+    story,
+    page,
+  }) => {
+    await story.open('chat-components-conversation--very-long')
+    // The last answer is tall: its question can sit above the screen.
+    const newest = page.locator('[data-message-id="600"]')
+    await expect(newest).toBeInViewport()
+    // Still there once everything on screen has been measured.
+    await page.waitForTimeout(500)
+    await expect(newest).toBeInViewport()
+    expect(await gapBelow(page)).toBeLessThan(2)
+    expect(await page.locator('[data-message-id]').count()).toBeLessThan(40)
+  })
+
+  test('scrolls smoothly up to the first message and back down', async ({ story, page }) => {
+    await story.open('chat-components-conversation--very-long')
+    await expect(question(page, 300)).toBeVisible()
+    await scroller(page).hover()
+    // Scrolling up, whatever stays on screen moves down by what was scrolled:
+    // a measured message above must not throw the view somewhere else.
+    for (let step = 0; step < 12; step++) {
+      const anchor = await scroller(page).evaluate((el) => {
+        const middle = el.getBoundingClientRect().top + el.clientHeight / 2
+        const node = [...el.querySelectorAll('[data-message-id]')].find(
+          (m) => m.getBoundingClientRect().bottom > middle,
+        )!
+        return { id: node.getAttribute('data-message-id'), top: node.getBoundingClientRect().top }
+      })
+      await page.mouse.wheel(0, -300)
+      await expect
+        .poll(async () => {
+          const box = await page.locator(`[data-message-id="${anchor.id}"]`).boundingBox()
+          return Math.abs(box!.y - anchor.top - 300)
+        })
+        .toBeLessThan(30)
+    }
+    await scroller(page).evaluate((el) => (el.scrollTop = 0))
+    await expect(question(page, 1)).toBeVisible()
+    await page.getByRole('button', { name: 'New messages' }).click()
+    await expect(question(page, 300)).toBeVisible()
+    await expect.poll(() => gapBelow(page)).toBeLessThan(2)
+  })
+
+  test('follows a streamed answer, and leaves a reader who scrolled up where they are', async ({
+    story,
+    page,
+  }) => {
+    await page.clock.install()
+    await story.open('chat-components-conversation--very-long')
+    await ask(page, 'hello')
+    for (let i = 0; i < 6; i++) {
+      await page.clock.runFor(500)
+      await expect.poll(() => gapBelow(page)).toBeLessThan(2)
+    }
+    await scroller(page).hover()
+    await page.mouse.wheel(0, -900)
+    await expect.poll(() => gapBelow(page)).toBeGreaterThan(500)
+    const top = await scroller(page).evaluate((el) => el.scrollTop)
+    await page.clock.runFor(60_000)
+    expect(Math.abs((await scroller(page).evaluate((el) => el.scrollTop)) - top)).toBeLessThan(2)
+  })
+
+  test('jumps from the outline to a message that was not in the page', async ({ story, page }) => {
+    await story.open('chat-components-conversation--very-long')
+    await expect(question(page, 300)).toBeVisible()
+    await expect(question(page, 20)).toHaveCount(0)
+    await page.getByRole('button', { name: /Question 20 of 300/ }).click()
+    await expect
+      .poll(async () => {
+        const box = await question(page, 20).boundingBox()
+        const view = await scroller(page).boundingBox()
+        return box && view ? box.y - view.y : -1000
+      })
+      .toBeLessThan(120)
+    await expect(question(page, 20)).toBeInViewport()
+  })
+})
