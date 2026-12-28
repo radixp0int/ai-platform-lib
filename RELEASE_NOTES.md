@@ -1,25 +1,5 @@
 # Release notes
 
-## 2026-12-28 — Old names removed
-
-### Removed
-
-- **Old prop names and values** from v1.38.0, and the **old CSS names** from
-  v1.36.0, including `--wf-*` and `EDGE_TOKENS`. See **Since v1.38.0** in
-  [UPGRADING.md](UPGRADING.md) for what to change.
-
-### Changed
-
-- **Five pieces of repeated code are now shared:** size watching, closing on an
-  outside press, controlled or uncontrolled state, timers and chart y-axes. The
-  public API is unchanged.
-
-### Fixed
-
-- In the chat widget's shadow root, a press inside the omnibox, the editor
-  options, a pinned pill list or a tapped tooltip's trigger no longer counts as
-  a press outside.
-
 ## Additions recorded 2026-12-16
 
 The dates below identify the original changes. The upgrade guide lists the
@@ -107,6 +87,30 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
+
+## v1.39.0 — Old names removed · 2026-12-28
+
+[PR #147](https://github.com/radixp0int/ai-platform-lib/pull/147).
+**An app that still uses an old name will need changes;** the upgrade steps are
+under **v1.38.0 to v1.39.0** in [UPGRADING.md](UPGRADING.md).
+
+### Removed
+
+- **Old prop names and values** from v1.38.0, and the **old CSS names** from
+  v1.36.0, including `--wf-*` and `EDGE_TOKENS`. See **v1.38.0 to v1.39.0** in
+  [UPGRADING.md](UPGRADING.md) for what to change.
+
+### Changed
+
+- **Five pieces of repeated code are now shared:** size watching, closing on an
+  outside press, controlled or uncontrolled state, timers and chart y-axes. The
+  public API is unchanged.
+
+### Fixed
+
+- In the chat widget's shadow root, a press inside the omnibox, the editor
+  options, a pinned pill list or a tapped tooltip's trigger no longer counts as
+  a press outside.
 
 ## v1.38.0 — One name for each prop · 2026-12-24
 
