@@ -1566,7 +1566,18 @@ No names changed. If you copied these folders, or rely on how they behave:
 
 ## Since v1.40.0
 
-Nothing to change yet.
+Nothing was removed or renamed. Two changes can break a test or a copy:
+
+- **`LineChart`'s plot is a focusable `group` named by `label`, not an `img`.**
+  Find it with `getByRole('group', { name })`. Its pointer read-out is no longer
+  a `status` region; find it with `[data-tooltip]`.
+- **A finished reply's words are in the page twice for a few seconds:** on screen,
+  and in the hidden region a screen reader hears. A test that looks a reply up
+  by its text should look inside the message.
+- **Copying single components?** `ResizableColumn` and `useResizableWidth` need
+  `src/lib/splitterKeys.ts`; `Conversation` and the chat widget need
+  `reply-announcer.tsx` and `spoken-text.ts` beside `conversation.tsx`. The
+  canvas focus outline is in `workflows.css`.
 
 ## Keeping this page current
 

@@ -28,6 +28,13 @@ const SPEC = {
 const SOURCE = JSON.stringify(SPEC, null, 2)
 const withSpec = (change: Record<string, unknown>) => JSON.stringify({ ...SPEC, ...change })
 
+/** The chart's drawing, inside the plot the keys and the pointer work on. */
+const drawing = (name?: string) =>
+  screen.getByRole('group', name ? { name } : undefined).querySelector('svg')!
+
+/** The read-out as drawn. What the keys say aloud is a copy of it. */
+const readout = () => document.querySelector<HTMLElement>('[data-tooltip]')!
+
 describe('parseChart', () => {
   it('reads a heatmap', () => {
     const parsed = parseChart(SOURCE)
@@ -504,14 +511,14 @@ describe('ChartBlock bars and lines', () => {
     render(<ChartBlock code={json(LINES)} />)
     expect(screen.getByRole('figure')).toHaveTextContent('Line chart')
     expect(screen.getByRole('list')).toHaveTextContent('MedianSlowest tenth')
-    const svg = screen.getByRole('img', { name: 'First reply' })
+    const svg = drawing('First reply')
     expect(svg.querySelectorAll('[data-series]')).toHaveLength(2)
     // From zero, since every value is above it, to a tidy top past the highest.
     for (const tick of ['0', '5', '10', '15']) expect(screen.getByText(tick)).toBeInTheDocument()
     const plot = svg.parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 0 })
-    expect(within(within(plot).getByRole('status')).getByText('11.8 hours')).toBeInTheDocument()
+    expect(within(readout()).getByText('11.8 hours')).toBeInTheDocument()
   })
 
   it('draws a green line in the success colour, its key too', () => {
@@ -522,7 +529,7 @@ describe('ChartBlock bars and lines', () => {
         })}
       />,
     )
-    const svg = screen.getByRole('img', { name: 'First reply' })
+    const svg = drawing('First reply')
     expect(svg.querySelector('[data-series="Target"]')).toHaveAttribute(
       'stroke',
       'var(--color-success)',
@@ -805,15 +812,13 @@ describe('ChartBlock areas, pies and scatter plots', () => {
   it('draws one area as a line shaded under, from zero, its read-out in the unit', () => {
     render(<ChartBlock code={json(AREA)} />)
     expect(screen.getByRole('figure')).toHaveTextContent('Area chart')
-    const svg = screen.getByRole('img', { name: 'Answered per day' })
+    const svg = drawing('Answered per day')
     expect(svg.querySelector('[fill-opacity]')).toBeInTheDocument()
     expect(screen.queryByRole('list')).toBeNull()
     const plot = svg.parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 300 })
-    expect(within(plot).getByRole('status')).toHaveTextContent(
-      /Tue\s*Answered per day\s*6 questions/,
-    )
+    expect(readout()).toHaveTextContent(/Tue\s*Answered per day\s*6 questions/)
   })
 
   it('stacks several areas in the series colours, keyed, with a total read-out and table column', async () => {
@@ -830,7 +835,7 @@ describe('ChartBlock areas, pies and scatter plots', () => {
       />,
     )
     expect(screen.getByRole('list')).toHaveTextContent('ChatEmail')
-    const svg = screen.getByRole('img', { name: 'Answered per day' })
+    const svg = drawing('Answered per day')
     expect(svg.querySelector('[data-series="Chat"]')).toHaveAttribute(
       'fill',
       'var(--color-series-1)',
@@ -842,7 +847,7 @@ describe('ChartBlock areas, pies and scatter plots', () => {
     const plot = svg.parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 0 })
-    expect(within(plot).getByRole('status')).toHaveTextContent(
+    expect(readout()).toHaveTextContent(
       /Mon\s*Email\s*3 questions\s*Chat\s*1 questions\s*All\s*4 questions/,
     )
     await userEvent.click(screen.getByRole('button', { name: 'Show chart as a table' }))

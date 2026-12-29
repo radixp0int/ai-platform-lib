@@ -88,6 +88,21 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## Unreleased — keyboard and screen reader fixes
+
+### Fixed
+
+- **A screen reader now hears assistant replies.** `Conversation` and the chat
+  widget say each one when it has finished arriving, or that it was stopped.
+  `messageLabels.replyAnnouncement` changes the words.
+- **`LineChart` works from the keyboard**, like the other charts: Tab to it,
+  step along the points with the arrows, and each is read out.
+- **`ResizableColumn` can be resized from the keyboard** with the arrows, Home
+  and End. `ResizeHandle` takes `onKeyDown`, `value`, `min` and `max`.
+- **Workflow canvas:** the focused step is outlined and named by its kind, title
+  and state. Connectors are no longer tab stops.
+- The focus outline shows on `FilterPanel`'s date rows and on source chips.
+
 ## v1.40.0 — Long chats and review fixes · 2026-12-28
 
 [PR #149](https://github.com/radixp0int/ai-platform-lib/pull/149).

@@ -15,6 +15,7 @@ import { QueuedComposer, useFollowedThread } from '../queued-composer'
 import { SuggestedQuestions } from '../suggestions'
 import { ConversationSkeleton } from './conversation-skeleton'
 import { MessageList, type MessageListHandle } from './message-list'
+import { ReplyAnnouncer } from './reply-announcer'
 import type { ConversationProps } from './types'
 
 /** How many of today's suggestions the empty state offers, as rows and as ghost text. */
@@ -230,6 +231,9 @@ export function Conversation({
             />
           )}
         </div>
+
+        {/* Here from the start: a live region has to be in the page before its words are. */}
+        <ReplyAnnouncer messages={messages} label={messageLabels?.replyAnnouncement} />
 
         {inChat && (
           <div className={`${threadColumn} pb-5 animate-fade-up`}>

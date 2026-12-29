@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react'
+import { widthForKey } from '../lib/splitterKeys'
 
 type Options = {
   initial: number
@@ -67,19 +68,10 @@ export function useResizableWidth({ initial, min, max, storageKey, step = 16 }: 
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      const next =
-        event.key === 'ArrowLeft'
-          ? widthRef.current - step
-          : event.key === 'ArrowRight'
-            ? widthRef.current + step
-            : event.key === 'Home'
-              ? min
-              : event.key === 'End'
-                ? max
-                : null
+      const next = widthForKey(event.key, { width: widthRef.current, min, max, step })
       if (next === null) return
       event.preventDefault()
-      setWidth(clamp(next, min, max))
+      setWidth(next)
     },
     [min, max, step],
   )

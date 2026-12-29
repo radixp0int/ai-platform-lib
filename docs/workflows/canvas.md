@@ -64,6 +64,11 @@ const nodeTypes = { step: StepNode }
 4. **Clickable things inside a node need `nodrag`** plus `stopPropagation`, or
    mousedown drags the node and the canvas's own click handler fires after yours.
 
+From the keyboard, Tab moves between steps and Enter or Space opens one.
+Connectors are not tab stops. `buildStepNodes` names each step for a screen
+reader; if you draw your own canvas, keep `edgesFocusable={false}` and import
+`workflows.css`, which draws the focus outline React Flow leaves off.
+
 ## Colours
 
 Everything else is a semantic token from `ai-platform-lib/brand/tokens.css` (`--panel-solid`,

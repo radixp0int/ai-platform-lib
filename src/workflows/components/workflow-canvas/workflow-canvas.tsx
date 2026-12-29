@@ -43,6 +43,8 @@ import { reconcile } from './reconcile'
 const nodeTypes = { step: StepNode, fold: FoldNode }
 const NO_FOLDS: readonly string[] = []
 const noop = () => {}
+// React Flow's own hint talks of deleting and dragging, which this canvas is not for.
+const ARIA = { 'node.a11yDescription.default': 'Press Enter or Space to open the step.' }
 
 /* Never OPEN below the detail tier. The canvas pane is ~718px wide on a 1440
    screen and the run is ~1670px, so an honest fit lands around 38% — correct,
@@ -253,6 +255,9 @@ export function WorkflowCanvas({
             onlyRenderVisibleElements
             nodesDraggable={interactive}
             nodesConnectable={false}
+            // A connector does nothing, so it is not a tab stop: there are more of them than steps.
+            edgesFocusable={false}
+            ariaLabelConfig={ARIA}
             elevateNodesOnSelect={false}
             fitView
             fitViewOptions={FIT_VIEW}

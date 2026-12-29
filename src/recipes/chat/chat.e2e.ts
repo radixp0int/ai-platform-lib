@@ -378,7 +378,9 @@ test.describe('Recipes/Chat, chat settings', () => {
     await expect(page.getByRole('button', { name: 'Add this to the reply' })).toBeVisible()
     await box.press('Enter')
     await expect(
-      page.getByText('I’m preparing your summary. I’ll focus this reply on: The latest result'),
+      page.getByRole('paragraph').filter({
+        hasText: 'I’m preparing your summary. I’ll focus this reply on: The latest result',
+      }),
     ).toBeVisible()
     await expect(page.getByText('The latest result', { exact: true })).toHaveCount(0)
     await expect(page.getByRole('list', { name: 'Queued messages' })).toHaveCount(0)

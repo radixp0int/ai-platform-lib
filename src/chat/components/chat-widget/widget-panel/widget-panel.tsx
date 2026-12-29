@@ -24,6 +24,7 @@ import type {
 } from '../../../engine/types'
 import type { ChatMessageProps } from '../../chat-message'
 import { MessageList } from '../../conversation/message-list'
+import { ReplyAnnouncer } from '../../conversation/reply-announcer'
 import { QueuedComposer, useFollowedThread, type QueueControls } from '../../queued-composer'
 import { ReferencePanel } from '../../reference-panel'
 import type { WidgetWording } from '../chat-widget'
@@ -192,6 +193,7 @@ export function WidgetPanel({
         {hasRail && <SideTabRail tabs={sideTabs} activeId={openTab} onSelect={selectTab} />}
 
         <div className="relative flex min-w-0 flex-1 flex-col">
+          <ReplyAnnouncer messages={messages} label={messageLabels?.replyAnnouncement} />
           <div className="relative min-h-0 flex-1">
             <div ref={containerRef} className="h-full overflow-y-auto px-4 py-4">
               <div ref={contentRef}>

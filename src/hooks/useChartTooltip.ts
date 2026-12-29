@@ -73,17 +73,23 @@ export function useChartTooltip<T>(
 
   useTapAway(bounds, cursor?.by === 'touch', () => setCursor(null))
 
+  // A finger leaves as it lifts: its tooltip stays until a tap elsewhere.
+  const leave = (e: PointerEvent) => {
+    if (byPointer(e) === 'pointer') setCursor((c) => (c?.by === 'pointer' ? null : c))
+  }
+
   return {
     cursor,
     shift,
     bounds,
     tip,
+    /** Puts the tooltip on a mark, for a chart that works out the mark from where the pointer is. */
+    point: (mark: T, by: 'pointer' | 'touch') => setCursor({ at: mark, by }),
+    /** The pointer left the plot: what it opened closes, and what a finger or the keys did stays. */
+    leave,
     hover: (mark: T) => ({
       onPointerEnter: (e: PointerEvent) => setCursor({ at: mark, by: byPointer(e) }),
-      // A finger leaves as it lifts: its tooltip stays until a tap elsewhere.
-      onPointerLeave: (e: PointerEvent) => {
-        if (byPointer(e) === 'pointer') setCursor((c) => (c?.by === 'pointer' ? null : c))
-      },
+      onPointerLeave: leave,
     }),
     plot: {
       onKeyDown: (e: KeyboardEvent<HTMLElement>) => {

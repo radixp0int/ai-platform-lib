@@ -113,7 +113,9 @@ test.describe('ChatWidget mounted on a host page', () => {
     await openAndAsk(page, 'How is support doing?')
     await page.clock.runFor(20_000)
     await expect(page.getByRole('button', { name: 'get_ticket_volume' })).toBeVisible()
-    await expect(page.getByText('There is no urgency to add cover.')).toBeVisible()
+    await expect(
+      page.getByRole('paragraph').filter({ hasText: 'There is no urgency to add cover.' }),
+    ).toBeVisible()
     // The panel is in the shadow root, not in the page's own tree.
     expect(
       await page.evaluate(() => {

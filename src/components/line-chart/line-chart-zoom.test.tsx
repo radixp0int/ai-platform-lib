@@ -17,6 +17,13 @@ const PROPS: LineChartProps = {
 
 afterEach(() => vi.restoreAllMocks())
 
+/** The chart's drawing, inside the plot the keys and the pointer work on. */
+const drawing = (name?: string) =>
+  screen.getByRole('group', name ? { name } : undefined).querySelector('svg')!
+
+/** The read-out as drawn. What the keys say aloud is a copy of it. */
+const readout = () => document.querySelector<HTMLElement>('[data-tooltip]')!
+
 describe('LineChart with a band', () => {
   it('shades from the line up to the band, and names both in a key and the read-out', () => {
     render(<LineChart {...PROPS} />)
@@ -24,13 +31,13 @@ describe('LineChart with a band', () => {
     // Along the band's top, then back along the line.
     expect(band.getAttribute('d')).toMatch(/^M0\.0,\S+ L300\.0,\S+ L600\.0,\S+ L600\.0,.+ Z$/)
     expect(screen.getByRole('list')).toHaveTextContent('MedianMedian to 95th percentile')
-    const plot = screen.getByRole('img').parentElement!
+    const plot = drawing().parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 300 })
-    const readout = within(screen.getByRole('status'))
-    expect(readout.getByText('Tue, 08:00')).toBeInTheDocument()
-    expect(readout.getByText('95th percentile')).toBeInTheDocument()
-    expect(readout.getByText('8 s')).toBeInTheDocument()
+    const tip = within(readout())
+    expect(tip.getByText('Tue, 08:00')).toBeInTheDocument()
+    expect(tip.getByText('95th percentile')).toBeInTheDocument()
+    expect(tip.getByText('8 s')).toBeInTheDocument()
   })
 
   it('skips the points the band has no value for', () => {
@@ -76,11 +83,11 @@ describe('LineChart with gaps', () => {
 
   it('gives no total over a gap in every stacked series', () => {
     draw({ stacked: true })
-    const plot = screen.getByRole('img').parentElement!
+    const plot = drawing().parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 200 })
-    expect(screen.getByRole('status')).toHaveTextContent('Day 2')
-    expect(screen.getByRole('status')).not.toHaveTextContent('Total')
+    expect(readout()).toHaveTextContent('Day 2')
+    expect(readout()).not.toHaveTextContent('Total')
   })
 
   it('breaks the overview strip at a gap too', () => {

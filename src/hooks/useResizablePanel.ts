@@ -60,5 +60,16 @@ export function useResizablePanel({ initial, storageKey }: UseResizablePanelOpti
     [storageKey],
   )
 
-  return { width, dragging, startResize }
+  /** Sets the width outright, as a key press does, and keeps it. */
+  const resizeTo = useCallback(
+    (next: number) => {
+      setWidth(next)
+      if (storageKey && typeof window !== 'undefined') {
+        window.localStorage.setItem(storageKey, String(next))
+      }
+    },
+    [storageKey],
+  )
+
+  return { width, dragging, startResize, resizeTo }
 }

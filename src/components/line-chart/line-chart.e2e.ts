@@ -1,16 +1,20 @@
 import { expect, test } from '../../../tests/story'
 
 test.describe('LineChart', () => {
-  test('is a picture named by its label', async ({ story, page }) => {
+  test('is named by its label, and Tab and the arrows read it', async ({ story, page }) => {
     await story.open('components-line-chart--default')
-    await expect(page.getByRole('img', { name: 'Questions per day, 1,284 in all' })).toBeVisible()
+    const plot = page.getByRole('group', { name: 'Questions per day, 1,284 in all' })
+    await page.keyboard.press('Tab')
+    await expect(plot).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator('[aria-live="polite"]')).not.toBeEmpty()
   })
 
   test('pointing at it reads out the label and each series', async ({ story, page }) => {
     await story.open('components-line-chart--several-series')
-    const plot = (await page.getByRole('img').last().boundingBox())!
+    const plot = (await page.locator('[aria-roledescription="chart"]').last().boundingBox())!
     await page.mouse.move(plot.x + plot.width - 2, plot.y + plot.height / 2)
-    const readout = page.getByRole('status')
+    const readout = page.locator('[data-tooltip]')
     await expect(readout).toContainText('Nov 15')
     await expect(readout).toContainText('Grounded')
     await expect(readout).toContainText('94%')
