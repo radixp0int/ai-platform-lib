@@ -39,12 +39,12 @@ test.describe('Chat charts', () => {
 
   test('a chart fence draws as lines', async ({ story, page }) => {
     await story.open('chat-charts--line-chart')
-    await expect(page.getByRole('img', { name: 'Time to first reply' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Time to first reply' })).toBeVisible()
   })
 
   test('a chart fence draws as areas, one shaded or several stacked', async ({ story, page }) => {
     await story.open('chat-charts--area-chart')
-    await expect(page.getByRole('img', { name: 'Questions answered per day' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Questions answered per day' })).toBeVisible()
     await story.open('chat-charts--stacked-area-chart')
     await expect(page.locator('[data-series="Phone"]')).toBeVisible()
   })

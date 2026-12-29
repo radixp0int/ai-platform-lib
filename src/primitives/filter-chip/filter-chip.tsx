@@ -36,14 +36,12 @@ export function FilterChip({
       } ${skin} ${className}`}
     >
       {prefix && (
-        <span className={tone === 'custom' ? 'text-ink-soft' : 'opacity-70'}>
+        <span className={tone === 'custom' ? 'text-ink-soft' : ''}>
           {tone === 'query' ? prefix : `${prefix}:`}
         </span>
       )}
       <span className="tabular-nums">{label}</span>
-      {typeof count === 'number' && (
-        <span className="tabular-nums opacity-70">{count.toLocaleString()}</span>
-      )}
+      {typeof count === 'number' && <span className="tabular-nums">{count.toLocaleString()}</span>}
       {onRemove && (
         <IconButton
           size="sm"

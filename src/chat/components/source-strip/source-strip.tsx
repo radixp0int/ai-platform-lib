@@ -65,6 +65,8 @@ export function SourceStrip({ className = '', sources, onCite, label }: SourceSt
   // anything else is drawn as given.
   const glyph = icon === true ? <DocumentIcon width={iconSize} height={iconSize} /> : icon
 
+  // The pill's rounded box clips what stands outside its two halves, so their
+  // focus outline is drawn inside.
   const pills = (
     <>
       {visible.map((source) => (
@@ -76,7 +78,7 @@ export function SourceStrip({ className = '', sources, onCite, label }: SourceSt
             type="button"
             onClick={() => onCite(source.id)}
             title={source.title}
-            className={`flex items-center gap-1.5 font-medium text-ink-soft transition hover:bg-tint/6 hover:text-ink-strong ${
+            className={`flex items-center gap-1.5 font-medium text-ink-soft transition hover:bg-tint/6 hover:text-ink-strong focus-visible:-outline-offset-2 ${
               compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1 text-ui-sm'
             }`}
           >
@@ -92,7 +94,7 @@ export function SourceStrip({ className = '', sources, onCite, label }: SourceSt
               rel="noreferrer"
               aria-label={`Open original document: ${source.title}`}
               title="Open original ↗"
-              className="flex shrink-0 items-center border-l border-line px-1.5 text-ink-soft transition hover:bg-tint/8 hover:text-brand-fg"
+              className="flex shrink-0 items-center border-l border-line px-1.5 text-ink-soft transition hover:bg-tint/8 hover:text-brand-fg focus-visible:-outline-offset-2"
             >
               <ExternalLinkIcon width={12} height={12} />
             </a>

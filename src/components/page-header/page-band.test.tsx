@@ -11,6 +11,9 @@ const stats = [
   { label: 'Suspended', value: '2', note: 'Nobody can sign in' },
 ]
 
+/** The band itself, which has no role of its own. */
+const band = (container: HTMLElement) => container.querySelector('header')!
+
 describe('PageBand facts', () => {
   it('lists each fact as a term and its value, and draws none when not given', () => {
     const { rerender, container } = render(
@@ -136,7 +139,7 @@ describe('PageBand', () => {
     rerender(<PageBand title="Insights" footer={<h2>Overview</h2>} />)
     const footer = container.querySelector('[data-page-band-footer]')
     expect(footer).toContainElement(screen.getByRole('heading', { level: 2, name: 'Overview' }))
-    expect(screen.getByRole('banner')).toContainElement(footer as HTMLElement)
+    expect(band(container)).toContainElement(footer as HTMLElement)
   })
 })
 
@@ -159,13 +162,13 @@ describe('PageBand glass', () => {
   it('keeps the flat band, with no dots, with glass={false}', () => {
     const { container } = render(<PageBand title="Tenants" glass={false} />)
     expect(container.querySelector('[data-glass-dots]')).toBeNull()
-    expect(screen.getByRole('banner')).toHaveClass('bg-brand-900')
+    expect(band(container)).toHaveClass('bg-brand-900')
   })
 
   it('draws the band as a gradient, framing the dots', () => {
-    render(<PageBand title="Tenants" />)
-    expect(screen.getByRole('banner')).toHaveClass('relative', 'isolate')
-    expect(screen.getByRole('banner').className).toContain('linear-gradient(to_bottom')
+    const { container } = render(<PageBand title="Tenants" />)
+    expect(band(container)).toHaveClass('relative', 'isolate')
+    expect(band(container).className).toContain('linear-gradient(to_bottom')
   })
 
   it('moves the pool only for the pool: the corner is fixed and needs no pointer', () => {
@@ -198,5 +201,12 @@ describe('PageBand steps place', () => {
   it('takes no room when nothing draws there', () => {
     const { container } = render(<PageBand title="Add source" />)
     expect(container.querySelector('[data-page-band-steps]')).toBeEmptyDOMElement()
+  })
+})
+
+describe('PageBand landmarks', () => {
+  it('is not a second banner under the top bar', () => {
+    render(<PageBand title="Tenants" />)
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
   })
 })

@@ -322,3 +322,34 @@ describe('DataGrid minBodyHeight="page"', () => {
     expect(message.style.minHeight).toBe('22rem')
   })
 })
+
+describe('DataGrid and a screen reader', () => {
+  const said = () => screen.getByRole('status')
+
+  it('says nothing on arrival, then what each search came to', async () => {
+    render(<Host />)
+    expect(said()).toBeEmptyDOMElement()
+    const box = screen.getByRole('combobox', { name: 'Search tenants' })
+    await userEvent.type(box, 'crest{Enter}')
+    await vi.waitFor(() => expect(said()).toHaveTextContent(/^1 result$/))
+    await userEvent.type(box, 'zzz{Enter}')
+    await vi.waitFor(() => expect(said()).toHaveTextContent('Nothing matches'))
+  })
+
+  it('waits for the rows, and counts every page', async () => {
+    const term = { id: 't', field: null, value: 'a' }
+    const props = {
+      searchLabel: 'Search tenants',
+      caption: 'Tenants',
+      columns: COLUMNS,
+      rowId: (r: Row) => r.id,
+      onTermsChange: () => {},
+    }
+    const { rerender } = render(<DataGrid {...props} rows={ROWS} />)
+    rerender(<DataGrid {...props} rows={ROWS} terms={[term]} loading />)
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(said()).toBeEmptyDOMElement()
+    rerender(<DataGrid {...props} rows={ROWS} terms={[term]} totalCount={1284} />)
+    await vi.waitFor(() => expect(said()).toHaveTextContent('1,284 results'))
+  })
+})

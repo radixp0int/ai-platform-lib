@@ -200,7 +200,16 @@ export function Omnibox({
   }
 
   return (
-    <div ref={wrapRef} className={['relative min-w-0', className].filter(Boolean).join(' ')}>
+    <div
+      ref={wrapRef}
+      // Focus moving on, as by Tab, closes the menu. With nowhere named it stays: a press
+      // on the menu's own padding blurs the field, and `useOutsidePress` has the rest.
+      onBlur={(e) => {
+        const next = e.relatedTarget
+        if (next && !e.currentTarget.contains(next)) setOpen(false)
+      }}
+      className={['relative min-w-0', className].filter(Boolean).join(' ')}
+    >
       <label htmlFor={`${baseId}-input`} className="sr-only">
         {label}
       </label>
@@ -222,9 +231,7 @@ export function Omnibox({
             title={chip.title}
             className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-control bg-chip py-0.5 pr-1 pl-2 text-ui-xs font-bold text-chip-fg"
           >
-            {chip.prefix && (
-              <span className="shrink-0 font-semibold opacity-65">{chip.prefix}</span>
-            )}
+            {chip.prefix && <span className="shrink-0 font-semibold">{chip.prefix}</span>}
             <span className="min-w-0 truncate">{chip.label}</span>
             {chip.onRemove && (
               <button

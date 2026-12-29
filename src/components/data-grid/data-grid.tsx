@@ -31,6 +31,7 @@ import {
   type SuggestionGroupSpec,
 } from './filterModel'
 import { QuickFilters } from './quick-filters'
+import { useResultAnnouncement } from './useResultAnnouncement'
 import { DEFAULT_GRID_LABELS } from './labels'
 import type { DataGridLabels, DataGridProps } from './types'
 import { observeSize } from '../../lib/observeSize'
@@ -160,7 +161,7 @@ export function DataGrid<T>({
     label: (
       <>
         {chip.text}
-        {chip.detail && <span className="ml-1 font-medium opacity-60">{chip.detail}</span>}
+        {chip.detail && <span className="ml-1 font-medium">{chip.detail}</span>}
       </>
     ),
     removeLabel: t.removeFilter(chip.name),
@@ -296,6 +297,13 @@ export function DataGrid<T>({
       </StateMessage>
     ) : undefined
 
+  const count = totalCount ?? table.pagination?.totalElements ?? table.rows.length
+  const announced = useResultAnnouncement({
+    filters: chipSpecs.map((chip) => `${chip.id} ${chip.text} ${chip.detail ?? ''}`).join('\n'),
+    message: count === 0 && filtering ? t.noMatchTitle : t.resultCount!(count),
+    busy,
+  })
+
   const panel = (docked || floating) && (
     <FilterPanel
       title={panelTitle}
@@ -326,6 +334,11 @@ export function DataGrid<T>({
       ref={gridRef}
       className={['flex min-w-0 flex-col gap-3', className].filter(Boolean).join(' ')}
     >
+      {/* What a search or filter came to, for a screen reader. Always here: a live
+      region has to be in the page before its words are. */}
+      <div role="status" className="sr-only">
+        {announced}
+      </div>
       {showSearch && (
         <div
           ref={anchorRef}

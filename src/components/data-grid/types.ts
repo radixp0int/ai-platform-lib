@@ -77,6 +77,9 @@ export type DataGridLabels = DataTableLabels & {
   noMatchTitle: string
   noMatchBody: string
   clearAll: string
+  /** What a screen reader hears once a search or filter has settled: "12 results".
+   *  With nothing found it hears `noMatchTitle`. */
+  resultCount?: (count: number) => string
 }
 
 export type DataGridProps<T> = Omit<DataTableProps<T>, 'toolbar' | 'labels'> & {

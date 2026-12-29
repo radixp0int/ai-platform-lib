@@ -1,8 +1,14 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { byPointer, chartTooltipClass, useTapAway } from '../../hooks/useChartTooltip'
+import { useLayoutEffect, useRef, type PointerEvent } from 'react'
+import {
+  byPointer,
+  chartTooltipClass,
+  stepThrough,
+  useChartTooltip,
+} from '../../hooks/useChartTooltip'
 import {
   ChartEmpty,
   ChartKey,
+  ChartLive,
   DASH,
   DEFAULT_SIZE,
   drawnHeight,
@@ -61,13 +67,16 @@ export function LineChart({
   brush,
   ...props
 }: LineChartProps) {
-  const [hover, setHover] = useState<number | null>(null)
-  // A finger's read-out stays when it lifts, until a tap outside the plot.
-  const [touched, setTouched] = useState(false)
-  const reader = useRef<HTMLDivElement>(null)
-  useTapAway(reader, hover != null && touched, () => setHover(null))
   const gaps = useGapId()
   const n = labels.length
+  // The read-out follows the pointer, or steps along the points with the arrows.
+  const {
+    cursor,
+    bounds: reader,
+    point: showAt,
+    leave,
+    plot,
+  } = useChartTooltip(stepThrough(n, { vertical: false }), (k) => k < n)
   const fill = given === 'fill'
   // The plot is measured: a filled one is drawn at the height it was laid out
   // at, so its top keeps an 8px margin, and a narrow one draws compact.
@@ -116,9 +125,7 @@ export function LineChart({
     el.style.left = `${Math.max(-spare, left)}px`
     el.style.transform = 'translate(0, calc(-100% - 12px))'
   })
-  // The data can shrink under an open readout: with its point gone, it is put away for good.
-  if (hover != null && hover >= n) setHover(null)
-  const at = hover != null && hover < n ? hover : null
+  const at = cursor?.at ?? null
   // One point makes no line, so it is marked at rest too, or nothing would show.
   const marked = at ?? (n === 1 ? 0 : null)
   const y = (v: number) => h - ((v - min) / (max - min)) * (h - 8)
@@ -167,8 +174,7 @@ export function LineChart({
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     const k = Math.round(((event.clientX - box.left) / box.width) * (n - 1))
-    setHover(Math.max(0, Math.min(n - 1, k)))
-    setTouched(byPointer(event) === 'touch')
+    showAt(Math.max(0, Math.min(n - 1, k)), byPointer(event))
   }
   if (!n || !series.length) {
     const blank = (
@@ -192,6 +198,43 @@ export function LineChart({
     at == null
       ? 0
       : Math.min(h, ...[...tops, upper?.values ?? []].map((v) => y(v[at])).filter(Number.isFinite))
+
+  const readoutAt = (k: number) => (
+    <>
+      <TipTitle>{titles[k] ?? labels[k]}</TipTitle>
+      {/* A stack reads top down, as it is drawn. */}
+      {(stacked ? [...series].reverse() : series).map(
+        (s) =>
+          Number.isFinite(s.values[k]) && (
+            <TipRow
+              key={s.name}
+              name={s.name}
+              value={readout(s.values[k])}
+              swatch={
+                stacked
+                  ? { color: s.color }
+                  : series.length > 1
+                    ? { shape: 'line', dash: s.dash, color: s.color }
+                    : undefined
+              }
+            />
+          ),
+      )}
+      {upper && Number.isFinite(upper.values[k]) && (
+        <TipRow
+          name={upper.name}
+          value={readout(upper.values[k])}
+          swatch={{ color: `color-mix(in srgb, ${bandColor} 22%, transparent)` }}
+        />
+      )}
+      {/* Over a gap in every series there is no total, not one of zero. */}
+      {stacked && series.some((s) => Number.isFinite(s.values[k])) && (
+        <div className="mt-0.5 border-t border-line pt-0.5">
+          <TipRow name={totalLabel} value={readout(tops.at(-1)![k])} />
+        </div>
+      )}
+    </>
+  )
 
   return (
     <div className={`flex flex-col gap-2 ${fill ? 'h-full' : ''} ${className}`} data-chart="line">
@@ -227,19 +270,23 @@ export function LineChart({
           room={gutter}
         />
         <div
-          className="absolute inset-y-0 right-0 touch-pan-y"
+          className="absolute inset-y-0 right-0 touch-pan-y rounded-control"
           style={{ left: gutter + lead }}
           ref={reader}
           onPointerMove={onMove}
           onPointerDown={onMove}
-          onPointerLeave={(e) => byPointer(e) === 'pointer' && setHover(null)}
+          onPointerLeave={leave}
+          role="group"
+          aria-roledescription="chart"
+          aria-label={label}
+          tabIndex={0}
+          {...plot}
         >
           <svg
             viewBox={`0 0 ${W} ${h}`}
             preserveAspectRatio="none"
             className="block h-full w-full overflow-visible text-accent"
-            role="img"
-            aria-label={label}
+            aria-hidden="true"
           >
             {ticks.map((t) => (
               <path
@@ -320,55 +367,24 @@ export function LineChart({
                 ),
             )}
           {at != null && (
-            <>
-              <div
-                ref={tip}
-                role="status"
-                data-at={tipX}
-                className={`${chartTooltipClass} leading-relaxed`}
-                style={{
-                  left: `${tipX}%`,
-                  top: `${(tipTop / h) * 100}%`,
-                  transform: `translate(${tipX < 14 ? '-10%' : tipX > 86 ? '-90%' : '-50%'}, calc(-100% - 12px))`,
-                }}
-              >
-                <TipTitle>{titles[at] ?? labels[at]}</TipTitle>
-                {/* A stack reads top down, as it is drawn. */}
-                {(stacked ? [...series].reverse() : series).map(
-                  (s) =>
-                    Number.isFinite(s.values[at]) && (
-                      <TipRow
-                        key={s.name}
-                        name={s.name}
-                        value={readout(s.values[at])}
-                        swatch={
-                          stacked
-                            ? { color: s.color }
-                            : series.length > 1
-                              ? { shape: 'line', dash: s.dash, color: s.color }
-                              : undefined
-                        }
-                      />
-                    ),
-                )}
-                {upper && Number.isFinite(upper.values[at]) && (
-                  <TipRow
-                    name={upper.name}
-                    value={readout(upper.values[at])}
-                    swatch={{ color: `color-mix(in srgb, ${bandColor} 22%, transparent)` }}
-                  />
-                )}
-                {/* Over a gap in every series there is no total, not one of zero. */}
-                {stacked && series.some((s) => Number.isFinite(s.values[at])) && (
-                  <div className="mt-0.5 border-t border-line pt-0.5">
-                    <TipRow name={totalLabel} value={readout(tops.at(-1)![at])} />
-                  </div>
-                )}
-              </div>
-            </>
+            <div
+              ref={tip}
+              data-tooltip
+              aria-hidden="true"
+              data-at={tipX}
+              className={`${chartTooltipClass} leading-relaxed`}
+              style={{
+                left: `${tipX}%`,
+                top: `${(tipTop / h) * 100}%`,
+                transform: `translate(${tipX < 14 ? '-10%' : tipX > 86 ? '-90%' : '-50%'}, calc(-100% - 12px))`,
+              }}
+            >
+              {readoutAt(at)}
+            </div>
           )}
         </div>
       </div>
+      <ChartLive>{cursor?.by === 'key' && readoutAt(cursor.at)}</ChartLive>
       <div
         ref={foot}
         aria-hidden="true"

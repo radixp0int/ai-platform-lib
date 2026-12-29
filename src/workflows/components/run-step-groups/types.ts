@@ -21,5 +21,7 @@ export type RunStepGroupsProps = {
   onFilterChange?: (filter: StepFilter) => void
   /** A stage to unfold whatever else is folded: the one a link pointed at. */
   openStageId?: string
+  /** The heading level of each stage's name. Defaults to 3. */
+  headingLevel?: 2 | 3 | 4
   className?: string
 }

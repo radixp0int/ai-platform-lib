@@ -6,3 +6,19 @@
    Tailwind only auto-scans the app's own Vite root, and this package is
    outside it. It resolves against this file's real path. */
 @source "./**/*.{js,ts,tsx}";
+
+/* React Flow takes the focus outline off its nodes. Without it a keyboard user
+   can't see which step Enter will open. The extra class outranks its rule. */
+.react-flow .react-flow__node.selectable:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-surface);
+}
+
+/* React Flow's credit link is grey on white, under 4.5:1 in both modes. */
+.react-flow .react-flow__attribution {
+  background: var(--panel-solid);
+}
+.react-flow .react-flow__attribution a {
+  color: var(--ink-soft);
+}

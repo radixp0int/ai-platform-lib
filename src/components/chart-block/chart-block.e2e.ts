@@ -184,7 +184,8 @@ test.describe('ChartBlock', () => {
   test('a ragged row is shown as source, not drawn', async ({ story, page }) => {
     await story.open('components-chartblock--invalid')
     await expect(page.getByRole('figure')).toContainText('This chart has an error')
-    await expect(page.getByRole('group')).toHaveCount(0)
+    // A drawn chart's plot is a group. The only one here may be the source, which scrolls.
+    await expect(page.getByRole('figure').locator('[role="group"]:not(pre)')).toHaveCount(0)
   })
 
   test('a type it cannot draw says so plainly', async ({ story, page }) => {
@@ -218,10 +219,10 @@ test.describe('ChartBlock', () => {
     await story.open('components-chartblock--line-chart')
     await expect(page.getByRole('figure')).toContainText('Line chart')
     await expect(page.getByRole('list')).toHaveText(/Median\s*Slowest tenth/)
-    const chart = page.getByRole('img', { name: 'Time to first reply' })
+    const chart = page.getByRole('group', { name: 'Time to first reply' })
     const box = (await chart.boundingBox())!
     await page.mouse.move(box.x + 2, box.y + box.height / 2)
-    const readout = page.getByRole('figure').getByRole('status').filter({ hasText: 'Jan' })
+    const readout = page.getByRole('figure').locator('[data-tooltip]')
     await expect(readout).toContainText('5.2 hours')
     await expect(readout).toContainText('11.8 hours')
   })
@@ -295,12 +296,10 @@ test.describe('ChartBlock', () => {
   test('stacked areas carry a key, and the read-out their total', async ({ story, page }) => {
     await story.open('components-chartblock--stacked-area-chart')
     await expect(page.getByRole('list')).toHaveText(/Chat\s*Email\s*Phone/)
-    const plot = page.getByRole('img', { name: 'Questions answered per day, by channel' })
+    const plot = page.getByRole('group', { name: 'Questions answered per day, by channel' })
     const box = (await plot.boundingBox())!
     await page.mouse.move(box.x + 2, box.y + box.height / 2)
-    await expect(page.getByRole('status').filter({ hasText: 'Total' })).toContainText(
-      '162 questions',
-    )
+    await expect(page.locator('[data-tooltip]')).toContainText('162 questions')
   })
 
   test('a donut folds its smallest parts into Other, with the total in the middle', async ({

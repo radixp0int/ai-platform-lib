@@ -75,3 +75,16 @@ describe('RunBand', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 })
+
+it('is not a second banner under the top bar', () => {
+  render(
+    <RunBand
+      crumbs={[]}
+      title="New run"
+      view="details"
+      views={[{ value: 'details', label: 'Details' }]}
+      onViewChange={vi.fn()}
+    />,
+  )
+  expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+})

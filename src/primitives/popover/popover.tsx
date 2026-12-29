@@ -10,26 +10,10 @@ import { createPortal } from 'react-dom'
 import { useOverlayLayer } from '../../hooks/useOverlayLayer'
 import type { PopoverProps } from './types'
 import { useOutsidePress } from '../../hooks/useOutsidePress'
+import { focused, TABBABLE, tabbables } from '../../lib/tabbables'
 
 const GAP = 6
 const EDGE = 8
-
-const TABBABLE =
-  'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]'
-
-/**
- * The controls Tab stops on inside `root`, in order. `checkVisibility` drops
- * any that CSS hides; jsdom has no such method, so there every one counts.
- */
-function tabbables(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter(
-    (el) => el.tabIndex >= 0 && (el.checkVisibility?.({ checkVisibilityCSS: true }) ?? true),
-  )
-}
-
-/** What has focus in `el`'s own tree. Inside a shadow root (the chat widget)
- *  the page only knows that the host has it. */
-const focused = (el: Node) => (el.getRootNode() as Document | ShadowRoot).activeElement
 
 /** The anchor, or the first control inside it when it is only a wrapper. */
 function focusAnchor(anchor: HTMLElement | null) {

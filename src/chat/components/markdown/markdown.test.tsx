@@ -358,3 +358,12 @@ describe('Markdown while it streams', () => {
     expect(cell.isConnected).toBe(true)
   })
 })
+
+describe('Markdown task lists', () => {
+  it('names each checkbox by its item', () => {
+    render(<Markdown text={'- [x] Call Ana\n- [ ] Send the **policy**\n- A note'} />)
+    expect(screen.getByRole('checkbox', { name: 'Call Ana' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Send the policy' })).not.toBeChecked()
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2)
+  })
+})

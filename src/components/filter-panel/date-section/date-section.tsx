@@ -87,12 +87,13 @@ export function DateSection({ fields, labels, expanded, onExpandedChange }: Date
               open ? 'border-accent/40' : 'border-line'
             }`}
           >
+            {/* Inside: the rounded box round it clips an outline that stands out. */}
             <button
               type="button"
               aria-expanded={open}
               aria-controls={`${base}-${field.id}`}
               onClick={() => onExpandedChange(field.id)}
-              className="flex min-h-10 w-full items-center gap-2 px-3 text-left transition hover:bg-tint/5"
+              className="flex min-h-10 w-full items-center gap-2 px-3 text-left transition hover:bg-tint/5 focus-visible:-outline-offset-2"
             >
               <span className="grow truncate text-ui-sm font-bold text-ink-strong">
                 {field.label}

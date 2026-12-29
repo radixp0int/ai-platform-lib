@@ -24,7 +24,7 @@ export function PolicyException({ className = '', exc }: PolicyExceptionProps) {
         <FlagIcon width={17} height={17} className="mt-px shrink-0 text-warning" />
         <div className="flex flex-col gap-0.5">
           <span className="text-ui leading-5 font-semibold text-ink-strong">{exc.text}</span>
-          <span className="text-xs leading-[18px] text-ink-soft">{exc.mitigant}</span>
+          <span className="text-xs leading-[18px] text-ink">{exc.mitigant}</span>
         </div>
       </div>
     </div>

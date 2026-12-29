@@ -6,7 +6,7 @@ import type { RunLogProps } from './types'
 // arrive and the node it names change colour in the same glance. Like the two
 // side panels it animates its height rather than unmounting, which keeps React
 // Flow re-measuring smoothly instead of snapping.
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useStickToBottom } from '../../../hooks/useStickToBottom'
 import { IconButton } from '../../../primitives/icon-button'
 import { XIcon } from '../../../primitives/icons'
@@ -14,6 +14,8 @@ import { ScrollToBottomButton } from '../../../primitives/scroll-to-bottom-butto
 import { SectionLabel } from '../../../primitives/section-label'
 import type { LogEntry } from '../../engine/index'
 import { plural } from '../../../lib/plural'
+import { useScrollRegion } from '../../../hooks/useScrollRegion'
+import { mergeRefs } from '../../../lib/mergeRefs'
 
 export const LOG_HEIGHT = 240
 
@@ -47,6 +49,9 @@ export function RunLog({
 }: RunLogProps) {
   const close = () => onOpenChange?.(false)
   const { containerRef, contentRef, atBottom, scrollToBottom } = useStickToBottom({ threshold: 48 })
+  // Lines with no step to open are plain text, with nothing to Tab to.
+  const lines = useScrollRegion({ 'aria-label': 'Run log' })
+  const linesRef = useMemo(() => mergeRefs(containerRef, lines.ref), [containerRef, lines.ref])
 
   // While closed the container is zero-height, so the ResizeObserver never fires
   // and the list would open scrolled to the top — on the oldest line, which is
@@ -80,7 +85,11 @@ export function RunLog({
         </div>
 
         <div className="relative min-h-0 flex-1">
-          <div ref={containerRef} className="h-full overflow-y-auto px-5 py-2.5">
+          <div
+            {...lines}
+            ref={linesRef}
+            className="h-full overflow-y-auto px-5 py-2.5 focus-visible:-outline-offset-2"
+          >
             {/* The hook observes this wrapper's height; the <ol> is what the
                 list semantics need, so they are two elements rather than one. */}
             <div ref={contentRef}>

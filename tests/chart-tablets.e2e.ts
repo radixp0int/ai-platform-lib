@@ -103,7 +103,7 @@ for (const tablet of TABLETS) {
     test('a tap on a line reads out its values, until a tap outside', async ({ story, page }) => {
       await story.open('chat-charts--line-chart')
       await page.locator('[data-chart="line"] svg').tap()
-      const readout = page.locator('[data-chart="line"] [role="status"]')
+      const readout = page.locator('[data-chart="line"] [data-tooltip]')
       await expect(readout).toBeVisible()
       await page.waitForTimeout(300)
       await expect(readout).toBeVisible()

@@ -118,7 +118,7 @@ export function RunGlance({
                 <span className="sr-only">, {STATE_WORD[entry.item.state]}</span>
               </Chip>
             ) : entry.kind === 'done' ? (
-              <span className="inline-flex items-center gap-1.5 font-extrabold whitespace-nowrap text-success">
+              <span className="inline-flex items-center gap-1.5 font-extrabold whitespace-nowrap text-success-fg">
                 <CheckIcon width={13} height={13} />
                 {entry.count} stage{entry.count === 1 ? '' : 's'} done
               </span>

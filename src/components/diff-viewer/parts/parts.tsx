@@ -18,8 +18,10 @@ export function Tokens({
     const contents = (
       <span
         className={[
-          tokenClass[part.source.kind],
-          part.source.changed ? `rounded-mark ${tone[side.kind].mark}` : '',
+          // A syntax colour on the highlight falls under 4.5:1; ink does not.
+          part.source.changed
+            ? `rounded-mark text-ink-strong ${tone[side.kind].mark}`
+            : tokenClass[part.source.kind],
         ]
           .filter(Boolean)
           .join(' ')}

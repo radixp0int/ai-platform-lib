@@ -2,6 +2,13 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LineChart } from './line-chart'
 
+/** The chart's drawing, inside the plot the keys and the pointer work on. */
+const drawing = (name?: string) =>
+  screen.getByRole('group', name ? { name } : undefined).querySelector('svg')!
+
+/** The read-out as drawn. What the keys say aloud is a copy of it. */
+const readout = () => document.querySelector<HTMLElement>('[data-tooltip]')!
+
 describe('LineChart', () => {
   it('reads values under the pointer, clamps its bounds and clears the readout on leave', () => {
     const labels = Array.from({ length: 12 }, (_, i) => `Day ${i + 1}`)
@@ -21,7 +28,7 @@ describe('LineChart', () => {
         endMarker
       />,
     )
-    const svg = screen.getByRole('img', { name: 'Requests' }),
+    const svg = drawing('Requests'),
       plot = svg.parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 100, width: 600 } as DOMRect)
     for (const [clientX, day, value] of [
@@ -30,11 +37,11 @@ describe('LineChart', () => {
       [800, 'Day 12', '11 requests'],
     ] as const) {
       fireEvent.pointerMove(plot, { clientX })
-      expect(within(screen.getByRole('status')).getByText(day)).toBeInTheDocument()
-      expect(within(screen.getByRole('status')).getByText(value)).toBeInTheDocument()
+      expect(within(readout()).getByText(day)).toBeInTheDocument()
+      expect(within(readout()).getByText(value)).toBeInTheDocument()
     }
     fireEvent.pointerLeave(plot)
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(readout()).not.toBeInTheDocument()
     expect(svg.querySelectorAll('[data-series]')).toHaveLength(2)
     expect(screen.queryByText('Day 2')).not.toBeInTheDocument()
   })
@@ -50,10 +57,7 @@ describe('LineChart', () => {
         format={String}
       />,
     )
-    expect(screen.getByRole('img').querySelector('[data-series]')).toHaveAttribute(
-      'd',
-      'M300.0,111.2',
-    )
+    expect(drawing().querySelector('[data-series]')).toHaveAttribute('d', 'M300.0,111.2')
     // A lone move draws no line, so the point carries a marker of its own.
     expect(document.querySelectorAll('[data-marker]')).toHaveLength(1)
     rerender(
@@ -101,10 +105,10 @@ describe('LineChart', () => {
         readout={(v) => `${v} hours`}
       />,
     )
-    const plot = screen.getByRole('img', { name: 'Hours' }).parentElement!
+    const plot = drawing('Hours').parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 0 })
-    expect(within(screen.getByRole('status')).getByText('5.2 hours')).toBeInTheDocument()
+    expect(within(readout()).getByText('5.2 hours')).toBeInTheDocument()
     expect(screen.getByText('6')).toBeInTheDocument()
   })
 
@@ -123,7 +127,7 @@ describe('LineChart', () => {
         format={String}
       />,
     )
-    const svg = screen.getByRole('img', { name: 'Hours' })
+    const svg = drawing('Hours')
     expect(svg.querySelector('[data-series="Median"]')).toHaveAttribute('stroke', 'currentColor')
     expect(svg.querySelector('[data-series="Target"]')).toHaveAttribute(
       'stroke',
@@ -132,7 +136,7 @@ describe('LineChart', () => {
     const plot = svg.parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 0 })
-    const keys = [...screen.getByRole('status').querySelectorAll('svg')]
+    const keys = [...readout().querySelectorAll('svg')]
     expect(keys.map((k) => k.style.color)).toEqual(['', 'var(--color-success)'])
     const markers = [...plot.querySelectorAll<HTMLElement>('span.rounded-full')]
     expect(markers.map((m) => m.style.background)).toEqual(['', 'var(--color-success)'])
@@ -194,10 +198,10 @@ describe('LineChart stacked', () => {
         stacked
       />,
     )
-    const plot = screen.getByRole('img').parentElement!
+    const plot = drawing().parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 590 })
-    const rows = [...screen.getByRole('status').children].map((row) => row.textContent)
+    const rows = [...readout().children].map((row) => row.textContent)
     expect(rows).toEqual(['Tue', 'Email3 asked', 'Chat6 asked', 'All9 asked'])
     const tops = [...container.querySelectorAll<HTMLElement>('.rounded-full')].map(
       (m) => m.style.top,
@@ -233,7 +237,7 @@ describe('LineChart axis labels', () => {
         format={(v) => `$${v}`}
       />,
     )
-  const plot = () => screen.getByRole('img', { name: 'Sales' }).parentElement!
+  const plot = () => drawing('Sales').parentElement!
   const foot = () => document.querySelector<HTMLElement>('[data-chart] > div:last-child')!
 
   it('keeps its 40px for short y labels', () => {
@@ -272,7 +276,7 @@ describe('LineChart axis titles', () => {
         {...props}
       />,
     )
-  const plot = () => screen.getByRole('img', { name: 'Sales' }).parentElement!
+  const plot = () => drawing('Sales').parentElement!
   const foot = () => document.querySelector<HTMLElement>('[data-chart] > .h-4')!
 
   it('draws neither unless asked, and keeps the plot where it was', () => {
@@ -324,7 +328,7 @@ describe('LineChart filling its parent', () => {
       return this.classList.contains('flex-1') ? rect(500, 240) : rect(0, 0)
     })
     const { container } = draw()
-    const svg = screen.getByRole('img', { name: 'Questions' })
+    const svg = drawing('Questions')
     expect(svg).toHaveAttribute('viewBox', '0 0 600 240')
     const plot = svg.closest('.relative')!
     expect(plot).toHaveClass('flex-1', 'min-h-24')
@@ -334,7 +338,7 @@ describe('LineChart filling its parent', () => {
 
   it('draws at its usual height until it has been laid out', () => {
     draw()
-    expect(screen.getByRole('img', { name: 'Questions' })).toHaveAttribute('viewBox', '0 0 600 180')
+    expect(drawing('Questions')).toHaveAttribute('viewBox', '0 0 600 180')
   })
 
   it('thins the labels along its foot when they would run together', () => {
@@ -373,19 +377,19 @@ describe('LineChart by touch, and compact', () => {
   it('keeps a tap’s read-out when the finger lifts, until a tap outside', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(400, 180))
     draw()
-    const reader = screen.getByRole('img', { name: 'Questions' }).parentElement!
+    const reader = drawing('Questions').parentElement!
     expect(reader).toHaveClass('touch-pan-y')
     fireEvent.pointerDown(reader, { pointerType: 'touch', clientX: 200 })
     fireEvent.pointerLeave(reader, { pointerType: 'touch' })
-    expect(screen.getByRole('status')).toHaveTextContent('Tue')
+    expect(readout()).toHaveTextContent('Tue')
     fireEvent.pointerDown(screen.getByText('Elsewhere'), { pointerType: 'touch' })
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(readout()).toBeNull()
   })
 
   it('is shorter under 24rem', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(300, 0))
     draw()
-    expect(screen.getByRole('img', { name: 'Questions' })).toHaveAttribute('viewBox', '0 0 600 140')
+    expect(drawing('Questions')).toHaveAttribute('viewBox', '0 0 600 140')
   })
 })
 
@@ -427,7 +431,7 @@ describe('LineChart when its data changes under a readout', () => {
     />
   )
   const pointAtEnd = () => {
-    const plot = screen.getByRole('img', { name: 'Scores' }).parentElement!
+    const plot = drawing('Scores').parentElement!
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 600 } as DOMRect)
     fireEvent.pointerMove(plot, { clientX: 600 })
   }
@@ -436,15 +440,43 @@ describe('LineChart when its data changes under a readout', () => {
     const { rerender } = render(draw(['a', 'b', 'c'], [1, 2, 3]))
     pointAtEnd()
     rerender(draw(['a', 'b'], [1, 2]))
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(readout()).not.toBeInTheDocument()
     rerender(draw(['a', 'b', 'c'], [1, 2, 3]))
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(readout()).not.toBeInTheDocument()
   })
 
   it('leaves a series with no value out of the readout', () => {
     render(draw(['a', 'b', 'c'], [1, 2]))
     pointAtEnd()
-    expect(screen.getByRole('status')).toHaveTextContent('c')
-    expect(screen.getByRole('status')).not.toHaveTextContent('Score')
+    expect(readout()).toHaveTextContent('c')
+    expect(readout()).not.toHaveTextContent('Score')
+  })
+})
+
+describe('LineChart by keyboard', () => {
+  it('steps along its points with the arrows, saying each, and Escape puts the read-out away', () => {
+    render(
+      <LineChart
+        label="Questions"
+        labels={['Mon', 'Tue', 'Wed']}
+        series={[{ name: 'Asked', values: [1, 2, 3] }]}
+        min={0}
+        max={4}
+        ticks={[0, 2, 4]}
+        format={(v) => `${v} asked`}
+      />,
+    )
+    const plot = screen.getByRole('group', { name: 'Questions' })
+    const said = () => document.querySelector('[aria-live="polite"]')!
+    expect(plot).toHaveAttribute('tabindex', '0')
+    fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(said()).toHaveTextContent('Mon')
+    expect(said()).toHaveTextContent('1 asked')
+    fireEvent.keyDown(plot, { key: 'End' })
+    expect(said()).toHaveTextContent('3 asked')
+    expect(readout()).toHaveTextContent('Wed')
+    fireEvent.keyDown(plot, { key: 'Escape' })
+    expect(readout()).toBeNull()
+    expect(said()).toBeEmptyDOMElement()
   })
 })

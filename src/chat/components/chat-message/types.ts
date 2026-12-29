@@ -45,6 +45,10 @@ export type ChatMessageLabels = {
   /** The tip over the first cited answer, given that answer's first source
    *  number so it can point at `[1]`. */
   sourceTip: (firstSourceId: number) => ReactNode
+  /** What a screen reader hears when a reply finishes: given its words, without
+   *  markdown or `[n]` markers. Default `Reply: …`, or `Reply stopped`. Used by
+   *  `Conversation` and the chat widget. */
+  replyAnnouncement?: (reply: { text: string; stopped: boolean }) => string
 }
 
 export type ChatMessageProps = {

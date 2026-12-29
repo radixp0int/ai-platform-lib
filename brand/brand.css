@@ -250,7 +250,8 @@
 
   --danger: var(--danger-500);
   --danger-fg: var(--danger-700);
-  --danger-fg-soft: var(--danger-600);
+  /* Between the two: 600 alone is under 4.5:1 on the canvas at small sizes. */
+  --danger-fg-soft: color-mix(in oklab, var(--danger-600) 45%, var(--danger-700));
   --danger-solid: var(--danger-600);
   --danger-solid-hover: var(--danger-700);
   --on-danger-solid: #ffffff;

@@ -124,8 +124,11 @@ export function PageBand({
         onPointerLeave={glass === 'pool' ? light.onPointerLeave : undefined}
         className={`flex flex-col ${place.root} ${className}`}
       >
+        {/* No role: a page under a TopBar has its banner there, and a second one
+        would leave a screen reader two to choose between. */}
         <header
           ref={light.bandRef}
+          role="none"
           className={`relative isolate pt-6 ${onNavy} dark:border-b ${glass ? glassBand : navyFill} ${place.band}`}
           {...rest}
         >

@@ -435,7 +435,8 @@ export function AppShell({
                 here — a full-viewport page is told to fill this box instead.
                 Done from the outside so those pages, and their stories, still
                 stand on their own. */}
-                <div className="relative min-w-0 flex-1 overflow-y-auto [&>.h-dvh]:h-full [&>.min-h-dvh]:min-h-full">
+                {/* A `main`, so a page's own `header` is not a second banner. */}
+                <main className="relative min-w-0 flex-1 overflow-y-auto [&>.h-dvh]:h-full [&>.min-h-dvh]:min-h-full">
                   {unavailable ? (
                     <SpaceUnavailablePage space={unavailable} />
                   ) : (
@@ -509,7 +510,7 @@ export function AppShell({
                       )}
                     </Suspense>
                   )}
-                </div>
+                </main>
               </div>
             </div>
           </SideMenuSlotProvider>

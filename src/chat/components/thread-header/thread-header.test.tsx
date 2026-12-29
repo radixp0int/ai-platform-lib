@@ -6,7 +6,8 @@ describe('ThreadHeader', () => {
   it('shows the chat’s title as a heading', () => {
     render(<ThreadHeader title="Renewal terms" />)
     expect(screen.getByRole('heading', { level: 2, name: 'Renewal terms' })).toBeInTheDocument()
-    expect(screen.getByRole('banner')).toBeInTheDocument()
+    // The app's top bar is the page's banner; this is not a second one.
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
   })
 
   it('shows a line about it and its actions, only when it has them', () => {

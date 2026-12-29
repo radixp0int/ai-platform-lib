@@ -121,11 +121,11 @@ describe('QueueRow', () => {
     })
   })
 
-  it('dims its text while the queue is held', () => {
+  it('sets its text in soft ink while the queue is held', () => {
     const { rerenderWith } = setup({ held: true })
-    expect(screen.getByText(item.text).parentElement).toHaveClass('opacity-60')
+    expect(screen.getByText(item.text)).toHaveClass('text-ink-soft')
     rerenderWith({ held: false })
-    expect(screen.getByText(item.text).parentElement).not.toHaveClass('opacity-60')
+    expect(screen.getByText(item.text)).not.toHaveClass('text-ink-soft')
   })
 })
 
@@ -579,5 +579,13 @@ describe('QueueRow menu', () => {
     createEvent.click(screen.getByRole('menuitem', { name: /^Edit/ }))
     await userEvent.click(screen.getByRole('menuitem', { name: /^Edit/ }))
     expect(menu()).not.toBeInTheDocument()
+  })
+})
+
+describe('QueueRow and Escape', () => {
+  it('claims the press that leaves the row, so nothing around it takes it too', () => {
+    const { row } = setup()
+    // `false` is a press the row called `preventDefault` on.
+    expect(fireEvent.keyDown(row(), { key: 'Escape' })).toBe(false)
   })
 })

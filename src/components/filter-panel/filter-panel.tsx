@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { withDefaults } from '../../lib/withDefaults'
 import { PinIcon, SearchIcon, XIcon } from '../../primitives/icons'
 import { IconButton } from '../../primitives/icon-button'
@@ -19,7 +19,16 @@ import type {
 
 const SELECT_THRESHOLD = 8
 
-function OptionsField({ field, labels }: { field: OptionsFilterField; labels: FilterPanelLabels }) {
+/** `id` starts the DOM ids: the field's own id can be on the page twice, in two panels. */
+function OptionsField({
+  field,
+  labels,
+  id,
+}: {
+  field: OptionsFilterField
+  labels: FilterPanelLabels
+  id: string
+}) {
   const { options, value, multiple = true, selectThreshold = SELECT_THRESHOLD } = field
   const onChange = (next: string[]) => field.onValueChange?.(next)
 
@@ -28,8 +37,8 @@ function OptionsField({ field, labels }: { field: OptionsFilterField; labels: Fi
   if (!multiple) {
     return (
       <Select
-        id={`${field.id}-control`}
-        aria-labelledby={`${field.id}-label`}
+        id={`${id}-control`}
+        aria-labelledby={`${id}-label`}
         size="sm"
         value={value[0] ?? ''}
         onValueChange={(next) => onChange(next ? [String(next)] : [])}
@@ -47,6 +56,8 @@ function OptionsField({ field, labels }: { field: OptionsFilterField; labels: Fi
 
   return (
     <div
+      role="group"
+      aria-labelledby={`${id}-label`}
       className={`flex flex-col gap-2 ${options.length > selectThreshold ? 'max-h-64 overflow-y-auto p-1' : ''}`}
     >
       {options.map((o) => (
@@ -69,16 +80,18 @@ function OptionsField({ field, labels }: { field: OptionsFilterField; labels: Fi
 function Field({
   field,
   labels,
+  id,
 }: {
   field: Exclude<FilterField, DateRangeFilterField>
   labels: FilterPanelLabels
+  id: string
 }) {
   switch (field.type) {
     case 'string':
       return (
         <TextInput
-          id={`${field.id}-control`}
-          aria-labelledby={`${field.id}-label`}
+          id={`${id}-control`}
+          aria-labelledby={`${id}-label`}
           size="sm"
           placeholder={field.placeholder ?? labels.any}
           icon={<SearchIcon width={13} height={13} />}
@@ -90,7 +103,7 @@ function Field({
         />
       )
     case 'options':
-      return <OptionsField field={field} labels={labels} />
+      return <OptionsField field={field} labels={labels} id={id} />
     case 'boolean':
       return (
         <Switch
@@ -103,7 +116,7 @@ function Field({
     case 'date':
       return (
         <DateField
-          id={`${field.id}-control`}
+          id={`${id}-control`}
           label={field.label}
           value={field.value}
           min={field.min}
@@ -156,6 +169,7 @@ export function FilterPanel({
     overrides,
   )
 
+  const uid = useId()
   // Date fields share one section, drawn where the first of them sits.
   const dateFields = fields.filter((f): f is DateRangeFilterField => f.type === 'dateRange')
   const [ownExpanded, setOwnExpanded] = useState<string | undefined>()
@@ -256,28 +270,29 @@ export function FilterPanel({
               />
             )
           }
+          const id = `${uid}-${field.id}`
+          // A list of checkboxes has no one control for a `<label>` to point at.
+          const labelled =
+            field.type === 'string' || (field.type === 'options' && field.multiple === false)
           return (
             <div key={field.id} className="flex min-w-0 flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-2">
-                {field.type === 'string' || field.type === 'options' ? (
+                {labelled ? (
                   <label
-                    id={`${field.id}-label`}
-                    htmlFor={`${field.id}-control`}
+                    id={`${id}-label`}
+                    htmlFor={`${id}-control`}
                     className="text-ui-xs font-extrabold text-ink-strong"
                   >
                     {field.label}
                   </label>
                 ) : (
-                  <span
-                    id={`${field.id}-label`}
-                    className="text-ui-xs font-extrabold text-ink-strong"
-                  >
+                  <span id={`${id}-label`} className="text-ui-xs font-extrabold text-ink-strong">
                     {field.label}
                   </span>
                 )}
                 {field.type === 'boolean' && (
                   <Switch
-                    id={`${field.id}-control`}
+                    id={`${id}-control`}
                     label={field.label}
                     hideLabel
                     checked={field.value}
@@ -286,7 +301,7 @@ export function FilterPanel({
                 )}
               </div>
               {field.hint && <span className="text-xs text-ink-soft">{field.hint}</span>}
-              {field.type !== 'boolean' && <Field field={field} labels={labels} />}
+              {field.type !== 'boolean' && <Field field={field} labels={labels} id={id} />}
             </div>
           )
         })}

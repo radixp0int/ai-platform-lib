@@ -88,4 +88,18 @@ test.describe('WorkflowCanvas', () => {
     await expect(other).toHaveClass(/selected/)
     expect(await at()).toBe(dragged)
   })
+
+  test('Tab reaches steps by name, with an outline, and skips the connectors', async ({
+    story,
+    page,
+  }) => {
+    await story.open('workflows-components-workflow-canvas--default')
+    const step = page.getByRole('group', { name: 'Trigger: Request received, Done' })
+    for (let i = 0; i < 40 && !(await step.evaluate((el) => el === document.activeElement)); i++) {
+      await page.keyboard.press('Tab')
+    }
+    await expect(step).toBeFocused()
+    await expect(step).toHaveCSS('outline-style', 'solid')
+    await expect(page.locator('.react-flow__edge[tabindex]')).toHaveCount(0)
+  })
 })

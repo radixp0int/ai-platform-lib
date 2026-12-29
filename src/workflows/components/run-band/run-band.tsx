@@ -42,7 +42,9 @@ export function RunBand({
   counters = [],
 }: RunBandProps) {
   return (
+    // Not a banner: the app's top bar is that, and a page has one.
     <header
+      role="none"
       className={`relative shrink-0 px-7 pt-3 pb-3.5 text-white max-md:px-4 dark:border-b dark:border-line ${glassBand} ${className}`}
     >
       <GlassDots reveal="waves" />

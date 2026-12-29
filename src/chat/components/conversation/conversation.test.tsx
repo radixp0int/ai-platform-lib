@@ -613,3 +613,33 @@ describe('Conversation on useChat', () => {
     expect(screen.queryByRole('button', { name: /regenerate/i })).not.toBeInTheDocument()
   })
 })
+
+describe('Conversation, the first send', () => {
+  const box = () => screen.getByRole<HTMLTextAreaElement>('textbox')
+
+  it.each([
+    ['the empty state', undefined],
+    ['a host’s landing', ((composer) => <div>{composer}</div>) as ConversationProps['landing']],
+  ])('keeps focus in the message box from %s', (_, landing) => {
+    const { rerender } = render(<Conversation {...props({ landing })} />)
+    const opening = box()
+    opening.focus()
+    rerender(<Conversation {...props({ landing, messages: [question] })} />)
+    expect(box()).not.toBe(opening)
+    expect(box()).toHaveFocus()
+  })
+
+  it('moves focus to the box from a suggestion that goes with the page', () => {
+    const landing = () => <button type="button">Ask this</button>
+    const { rerender } = render(<Conversation {...props({ landing })} />)
+    screen.getByRole('button', { name: 'Ask this' }).focus()
+    rerender(<Conversation {...props({ landing, messages: [question] })} />)
+    expect(box()).toHaveFocus()
+  })
+
+  it('takes focus from nowhere else', () => {
+    const { rerender } = render(<Conversation {...props()} />)
+    rerender(<Conversation {...props({ messages: [question] })} />)
+    expect(document.body).toHaveFocus()
+  })
+})

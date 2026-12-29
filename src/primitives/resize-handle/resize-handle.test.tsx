@@ -28,4 +28,26 @@ describe('ResizeHandle', () => {
     rerender(<ResizeHandle onPointerDown={() => {}} active />)
     expect(mark()).toHaveClass('bg-accent/70')
   })
+
+  it('is a tab stop only when given keys and a width to say', () => {
+    const { rerender } = render(<ResizeHandle onPointerDown={() => {}} />)
+    const grip = screen.getByRole('separator')
+    expect(grip).not.toHaveAttribute('tabindex')
+    const onKeyDown = vi.fn()
+    rerender(
+      <ResizeHandle
+        onPointerDown={() => {}}
+        onKeyDown={onKeyDown}
+        value={300.4}
+        min={200}
+        max={500}
+      />,
+    )
+    expect(grip).toHaveAttribute('tabindex', '0')
+    expect(grip).toHaveAttribute('aria-valuenow', '300')
+    expect(grip).toHaveAttribute('aria-valuemin', '200')
+    expect(grip).toHaveAttribute('aria-valuemax', '500')
+    fireEvent.keyDown(grip, { key: 'ArrowLeft' })
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+  })
 })

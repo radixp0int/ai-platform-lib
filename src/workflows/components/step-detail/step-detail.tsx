@@ -22,6 +22,7 @@ import { Recommendation } from '../recommendation'
 import { StepBadges } from '../step-badges'
 import { StepDetails } from '../step-details'
 import { StepInputsOutputs } from '../step-inputs-outputs'
+import { useScrollRegion } from '../../../hooks/useScrollRegion'
 
 /** One step as a full page, with its decision beside the evidence. */
 export function StepDetail({
@@ -47,6 +48,7 @@ export function StepDetail({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const body = useScrollRegion({ 'aria-label': step.title })
   const { detail } = step
   const canDecide = status === 'waiting' && decisions.length > 0
 
@@ -73,7 +75,10 @@ export function StepDetail({
           this view lives in the run's column, which is ~690px on a 1024 screen
           once the sidebar has its 288. `lg:` fired there and squeezed the left
           column to 238px. */}
-      <div className="@container min-h-0 flex-1 overflow-y-auto">
+      <div
+        {...body}
+        className="@container min-h-0 flex-1 overflow-y-auto focus-visible:-outline-offset-2"
+      >
         <div className="mx-auto flex max-w-5xl flex-col gap-7 px-10 py-8">
           <div className="flex flex-col gap-2.5">
             <StepBadges step={step} status={status} />

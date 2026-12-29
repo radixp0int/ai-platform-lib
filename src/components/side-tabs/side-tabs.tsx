@@ -3,6 +3,7 @@ import { XIcon } from '../../primitives/icons'
 import { IconButton } from '../../primitives/icon-button'
 import { Tabs, TabsList, TabsTrigger } from '../../primitives/tabs'
 import type { SideTabRailProps, SideTabPanelProps } from './types'
+import { useScrollRegion } from '../../hooks/useScrollRegion'
 
 /**
  * A vertical icon rail with slide-in panels, modeled after the side tabs in
@@ -61,6 +62,8 @@ export function SideTabPanel({
   closeLabel = `Close ${title.toLowerCase()}`,
   className = '',
 }: SideTabPanelProps) {
+  // With `fill` the content scrolls itself, and this box never overflows.
+  const body = useScrollRegion({ 'aria-label': title })
   return (
     <>
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
@@ -70,7 +73,8 @@ export function SideTabPanel({
         </IconButton>
       </div>
       <div
-        className={`${fill ? 'flex min-h-0 flex-1 flex-col' : 'min-h-0 flex-1 overflow-y-auto px-4 py-3'} ${className}`}
+        {...body}
+        className={`${fill ? 'flex min-h-0 flex-1 flex-col' : 'min-h-0 flex-1 overflow-y-auto px-4 py-3 focus-visible:-outline-offset-2'} ${className}`}
       >
         {children}
       </div>

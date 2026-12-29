@@ -457,3 +457,26 @@ describe('Omnibox', () => {
     })
   })
 })
+
+describe('Omnibox when focus moves on', () => {
+  it('closes its menu', async () => {
+    render(
+      <>
+        <Host initial="cre" groups={groups()} />
+        <button type="button">after</button>
+      </>,
+    )
+    await userEvent.click(field())
+    expect(field()).toHaveAttribute('aria-expanded', 'true')
+    screen.getByRole('button', { name: 'after' }).focus()
+    await vi.waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'))
+  })
+
+  it('stays open while focus is inside it, as among the quick picks', async () => {
+    render(<Host quick={<button type="button">30D</button>} />)
+    await userEvent.click(field())
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: '30D' })).toHaveFocus()
+    expect(field()).toHaveAttribute('aria-expanded', 'true')
+  })
+})

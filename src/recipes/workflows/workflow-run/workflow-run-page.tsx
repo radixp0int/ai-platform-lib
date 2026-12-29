@@ -195,6 +195,7 @@ export function WorkflowRunPage({
     return (
       <div className="flex h-full min-h-0 flex-col bg-canvas">
         <header
+          role="none"
           className={`relative px-7 py-4 text-white max-md:px-4 dark:border-b dark:border-line ${glassBand}`}
         >
           <GlassDots reveal="corner" />
@@ -426,6 +427,7 @@ export function WorkflowRunPage({
       filter={filter}
       onFilterChange={setFilter}
       openStageId={stage}
+      headingLevel={2}
       className="h-full"
     />
   )

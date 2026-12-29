@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { IconButton } from '../../primitives/icon-button'
 import { XIcon } from '../../primitives/icons'
 import type { SideDialogProps } from './types'
+import { useScrollRegion } from '../../hooks/useScrollRegion'
 /** A modal panel that opens from the side of the page, with a title, scrolling content and a
  * footer. */
 export function SideDialog({
@@ -18,6 +19,7 @@ export function SideDialog({
   const close = () => onOpenChange?.(false)
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
+  const body = useScrollRegion({ 'aria-labelledby': id })
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -51,7 +53,12 @@ export function SideDialog({
             <XIcon width={16} height={16} />
           </IconButton>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-3">{children}</div>
+        <div
+          {...body}
+          className="min-h-0 flex-1 overflow-y-auto px-5 pb-3 focus-visible:-outline-offset-2"
+        >
+          {children}
+        </div>
         {footer && <footer className="border-t border-line px-5 py-3">{footer}</footer>}
       </div>
     </dialog>

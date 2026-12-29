@@ -61,9 +61,9 @@ export function AskedOverStrip({
             in the middle give way. */}
         <span className="shrink-0 text-label font-semibold text-ink tabular-nums">{counted}</span>
         {preview.length > 0 && (
-          <span className="min-w-0 truncate text-label text-ink-soft">· {preview.join(' · ')}</span>
+          <span className="min-w-0 truncate text-label text-ink">· {preview.join(' · ')}</span>
         )}
-        {rest > 0 && <span className="shrink-0 text-label text-ink-soft/70">+{rest}</span>}
+        {rest > 0 && <span className="shrink-0 text-label text-ink">+{rest}</span>}
         {changed && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />}
         <ChevronDownIcon width={10} height={10} className="shrink-0 text-ink-soft/70" />
       </button>

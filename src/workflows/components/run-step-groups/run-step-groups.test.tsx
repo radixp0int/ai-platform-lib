@@ -22,6 +22,12 @@ const header = (stage: string) => {
 const stepButton = (title: string) => screen.queryByRole('button', { name: new RegExp(title) })
 
 describe('RunStepGroups', () => {
+  it('takes the heading level its page needs', () => {
+    list({ headingLevel: 2 })
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
+  })
+
   it('folds finished and queued stages, and leaves the waiting and failed ones open', () => {
     list()
     expect(header('Intake')).toHaveAttribute('aria-expanded', 'false')

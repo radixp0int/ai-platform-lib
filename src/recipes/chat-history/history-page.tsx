@@ -248,9 +248,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                       onClick={() => setShow(item.id)}
                     >
                       {item.label}
-                      <span className="ml-1 opacity-70 tabular-nums">
-                        {load === 'ready' ? count : ''}
-                      </span>
+                      <span className="ml-1 tabular-nums">{load === 'ready' ? count : ''}</span>
                     </Pill>
                   )
                 })}
@@ -272,7 +270,7 @@ export function ChatHistoryPage({ base, initialLoad = 'ready' }: ChatHistoryPage
                   {groups.map((group) => (
                     <section key={group.name} aria-label={group.name}>
                       <SectionLabel
-                        as="h3"
+                        as="h2"
                         size="sm"
                         className="flex items-center gap-2 px-4 pt-3.5 pb-1.5"
                       >
@@ -453,7 +451,7 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
       <span className="grid size-12 place-items-center rounded-xl bg-danger-fg/10 text-danger-fg">
         <TriangleAlertIcon width={22} height={22} />
       </span>
-      <h3 className="text-lg font-extrabold text-ink-strong">Couldn’t load your history</h3>
+      <h2 className="text-lg font-extrabold text-ink-strong">Couldn’t load your history</h2>
       <p className="max-w-[420px] text-ui leading-normal text-ink-soft">
         The connection dropped before your chats came back. Nothing is lost; try again in a moment.
       </p>
@@ -471,7 +469,7 @@ function EmptyHistory({ base }: { base: string }) {
       <span className="grid size-12 place-items-center rounded-xl bg-chip text-chip-fg">
         <ChatIcon width={22} height={22} />
       </span>
-      <h3 className="text-lg font-extrabold text-ink-strong">No chats yet</h3>
+      <h2 className="text-lg font-extrabold text-ink-strong">No chats yet</h2>
       <p className="max-w-[420px] text-ui leading-normal text-ink-soft">
         Questions you ask the assistant show up here, grouped by day, so you can pick any of them
         back up.

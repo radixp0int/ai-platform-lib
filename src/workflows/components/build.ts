@@ -12,6 +12,7 @@ import type {
   StepNodeType,
   StepSeed,
 } from './types'
+import { DEFAULT_STATUS_LABEL, STEP_KIND_LABEL } from './types'
 
 /** The width of a step node on the canvas, in pixels. */
 export const NODE_W = 196
@@ -111,6 +112,16 @@ export function edgeStyle(state: EdgeState, animated: boolean) {
   }
 }
 
+/** What a step node is called by a screen reader: its kind, title and state. A
+ *  done step and a waiting one show no words for it, so they are given some. */
+function stepName<D>(step: StepSeed<D>, status: StatusMap[string]) {
+  const state =
+    step.statusLabel ??
+    DEFAULT_STATUS_LABEL[status] ??
+    (status === 'done' ? 'Done' : status === 'waiting' ? 'Waiting' : '')
+  return [`${STEP_KIND_LABEL[step.kind]}: ${step.title}`, state].filter(Boolean).join(', ')
+}
+
 /** Turns step seeds and their statuses into canvas nodes. */
 export function buildStepNodes<D>(
   steps: StepSeed<D>[],
@@ -122,6 +133,7 @@ export function buildStepNodes<D>(
     type: 'step' as const,
     position: { x: s.x, y: s.y },
     selected: s.id === selectedId,
+    ariaLabel: stepName(s, statuses[s.id]),
     style: { width: s.w ?? (s.content ? RICH_W : NODE_W) },
     data: {
       kind: s.kind,
@@ -153,8 +165,10 @@ export function buildFoldNodes<D>(
       type: 'fold' as const,
       position: folds[stage.id],
       style: { width: FOLD_W },
-      // The node is a button of its own; dragging it would only fight the click.
+      // The node is a button of its own; dragging it would only fight the click,
+      // and a second tab stop round the button would do nothing.
       draggable: false,
+      focusable: false,
       data: {
         stageId: stage.id,
         name: stage.name,

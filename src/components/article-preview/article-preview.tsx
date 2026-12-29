@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { withDefaults } from '../../lib/withDefaults'
 import { looksLikeHtml, sanitizeRichText } from './rich-text'
 import type {
@@ -8,6 +8,8 @@ import type {
   ArticlePreviewLabels,
   ArticlePreviewProps,
 } from './types'
+import { observeSize } from '../../lib/observeSize'
+import { tabbables } from '../../lib/tabbables'
 
 // Every kind this version draws. A Record, so adding a kind to the type without
 // listing it here fails to compile.
@@ -204,7 +206,27 @@ export function ArticlePreview({
 /** A rich text field, sanitised. Its typography is article-preview.css. */
 function RichText({ html }: { html: string }) {
   const safe = useMemo(() => sanitizeRichText(html), [html])
+  const root = useRef<HTMLDivElement>(null)
+  // A wide table scrolls by itself. With no link in it to Tab to, it takes a stop of its own.
+  useEffect(() => {
+    const tables = [...(root.current?.querySelectorAll('table') ?? [])]
+    if (!tables.length) return
+    return observeSize(
+      () => {
+        for (const table of tables) {
+          if (table.scrollWidth > table.clientWidth + 1 && !tabbables(table).length)
+            table.setAttribute('tabindex', '0')
+          else table.removeAttribute('tabindex')
+        }
+      },
+      ...tables,
+    )
+  }, [safe])
   return (
-    <div className="ui-article-preview__rich-text" dangerouslySetInnerHTML={{ __html: safe }} />
+    <div
+      ref={root}
+      className="ui-article-preview__rich-text"
+      dangerouslySetInnerHTML={{ __html: safe }}
+    />
   )
 }
