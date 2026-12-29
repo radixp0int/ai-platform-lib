@@ -56,6 +56,9 @@ function scrollTo(id: string) {
 }
 
 /** A tile footer that scrolls to a section further down. */
+/** A card's picture button, named for the card: a page of them would all sound alike. */
+const png = (name: string) => ({ download: name, downloadLabel: `Download ${name} as PNG` })
+
 function JumpLink({ to, children }: { to: string; children: ReactNode }) {
   return (
     <a
@@ -304,7 +307,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
               className={span2}
               headingLevel={3}
               title={w.hours ? 'Questions per hour' : 'Questions per day'}
-              download={w.hours ? 'Questions per hour' : 'Questions per day'}
+              {...png(w.hours ? 'Questions per hour' : 'Questions per day')}
               description={
                 w.hours
                   ? `${fmt(questions.total)} so far today`
@@ -316,7 +319,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             <Card
               headingLevel={3}
               title="Top topics"
-              download="Top topics"
+              {...png('Top topics')}
               description={`Questions, ${w.short}`}
             >
               <BarList label="Questions by topic" rows={w.topics} />
@@ -401,7 +404,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             className={span2}
             headingLevel={3}
             title="Scores over time"
-            download="Scores over time"
+            {...png('Scores over time')}
             description={
               <span data-export-skip="">Hover for the day · press a score to hide it</span>
             }
@@ -452,7 +455,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <Card
             headingLevel={3}
             title="Low-scoring answers by source"
-            download="Low-scoring answers by source"
+            {...png('Low-scoring answers by source')}
             description="Groundedness under 80%"
             footer={
               <p className="text-ui-xs text-ink-soft">
@@ -547,7 +550,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
             className={span2}
             headingLevel={3}
             title="Rated helpful over time"
-            download="Rated helpful over time"
+            {...png('Rated helpful over time')}
             description="Share of rated answers"
           >
             <LineChart
@@ -566,7 +569,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <Card
             headingLevel={3}
             title="Ratings"
-            download="Ratings"
+            {...png('Ratings')}
             description={`${feedback.ratedPct}% of answers rated`}
           >
             <SplitBar
@@ -585,7 +588,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <Card
             headingLevel={3}
             title="Why answers weren’t helpful"
-            download="Why answers weren’t helpful"
+            {...png('Why answers weren’t helpful')}
             description={<span data-export-skip="">Press one to read its comments</span>}
           >
             <BarList
@@ -765,7 +768,7 @@ export function InsightsPage({ base, initialRange = { id: '14d' } }: InsightsPag
           <Card
             headingLevel={3}
             title={`Errors by ${by}`}
-            download={`Errors by ${by}`}
+            {...png(`Errors by ${by}`)}
             description={
               hot ? (
                 `${hot.name}, against all errors`

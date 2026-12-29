@@ -54,8 +54,10 @@ export function RunStepGroups({
   filter: heldFilter,
   onFilterChange,
   openStageId,
+  headingLevel = 3,
   className = '',
 }: RunStepGroupsProps) {
+  const Heading = `h${headingLevel}` as const
   const stages = useMemo(() => summarizeStages(trace), [trace])
   const [ownFilter, setOwnFilter] = useState<StepFilter>('all')
   const filter = heldFilter ?? ownFilter
@@ -131,7 +133,7 @@ export function RunStepGroups({
                     : 'border-line bg-panel-solid text-ink hover:bg-tint/5'
                 }`}
               >
-                {f.label} <span className="tabular-nums opacity-70">{count}</span>
+                {f.label} <span className="tabular-nums">{count}</span>
               </button>
             )
           })}
@@ -162,7 +164,7 @@ export function RunStepGroups({
             stage.state === 'waiting' && waiting ? waitingLabel(waiting) : stage.stateLabel
           return (
             <section key={stage.id} aria-label={stage.name}>
-              <h3 className="m-0">
+              <Heading className="m-0">
                 <button
                   type="button"
                   aria-expanded={open}
@@ -190,7 +192,7 @@ export function RunStepGroups({
                     {stage.duration === undefined ? '—' : formatDuration(stage.duration)}
                   </span>
                 </button>
-              </h3>
+              </Heading>
               {open && (
                 <ul className="m-0 flex list-none flex-col gap-0.5 px-2 p-0">
                   {shown.map((step) => {
@@ -226,7 +228,7 @@ export function RunStepGroups({
                               >
                                 {step.title}
                               </b>
-                              <span className="shrink-0 rounded-check bg-chip px-1.5 text-2xs leading-[18px] font-extrabold tracking-[0.06em] text-ink-soft uppercase">
+                              <span className="shrink-0 rounded-check bg-chip px-1.5 text-2xs leading-[18px] font-extrabold tracking-[0.06em] text-chip-fg uppercase">
                                 {STEP_KIND_LABEL[step.kind]}
                               </span>
                             </span>

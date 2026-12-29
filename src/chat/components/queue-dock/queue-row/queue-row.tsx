@@ -236,14 +236,14 @@ export function QueueRow({
 
       <span className="w-2 shrink-0" aria-hidden />
 
-      <div className={`min-w-0 flex-1 ${held ? 'opacity-60' : ''}`}>
+      <div className="min-w-0 flex-1">
         {/* Clicking the text is how a message is edited: no pencil to find. The
             row's own Enter key does the same for the keyboard. */}
         <p
           onClick={startEdit}
           title="Click to edit"
           className={`cursor-text text-ui-sm leading-snug hover:underline hover:decoration-ink-soft hover:decoration-dotted hover:underline-offset-3 ${
-            next ? 'font-semibold text-ink-strong' : 'text-ink'
+            held ? 'text-ink-soft' : next ? 'font-semibold text-ink-strong' : 'text-ink'
           } truncate`}
         >
           {summary}

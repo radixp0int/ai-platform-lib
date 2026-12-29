@@ -231,9 +231,7 @@ export function Omnibox({
             title={chip.title}
             className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-control bg-chip py-0.5 pr-1 pl-2 text-ui-xs font-bold text-chip-fg"
           >
-            {chip.prefix && (
-              <span className="shrink-0 font-semibold opacity-65">{chip.prefix}</span>
-            )}
+            {chip.prefix && <span className="shrink-0 font-semibold">{chip.prefix}</span>}
             <span className="min-w-0 truncate">{chip.label}</span>
             {chip.onRemove && (
               <button

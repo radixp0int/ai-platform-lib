@@ -121,11 +121,11 @@ describe('QueueRow', () => {
     })
   })
 
-  it('dims its text while the queue is held', () => {
+  it('sets its text in soft ink while the queue is held', () => {
     const { rerenderWith } = setup({ held: true })
-    expect(screen.getByText(item.text).parentElement).toHaveClass('opacity-60')
+    expect(screen.getByText(item.text)).toHaveClass('text-ink-soft')
     rerenderWith({ held: false })
-    expect(screen.getByText(item.text).parentElement).not.toHaveClass('opacity-60')
+    expect(screen.getByText(item.text)).not.toHaveClass('text-ink-soft')
   })
 })
 

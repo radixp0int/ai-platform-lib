@@ -160,7 +160,7 @@ export function ChatMenuBody({
                       <span className="min-w-0 flex-1 truncate text-ui-sm text-ink-soft transition group-hover:text-ink">
                         {title}
                       </span>
-                      <span className="shrink-0 text-label text-ink-soft/70">{when}</span>
+                      <span className="shrink-0 text-label text-ink-soft">{when}</span>
                     </button>
                   </li>
                 ))}

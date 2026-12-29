@@ -427,6 +427,7 @@ export function WorkflowRunPage({
       filter={filter}
       onFilterChange={setFilter}
       openStageId={stage}
+      headingLevel={2}
       className="h-full"
     />
   )

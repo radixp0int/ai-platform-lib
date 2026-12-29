@@ -230,7 +230,7 @@ export function WidgetPanel({
                     <p className="text-sm text-ink-soft">
                       {firstName ? `I'm ${appName} — how can I help?` : `Ask ${appName} anything.`}
                     </p>
-                    {loginId && <p className="text-xs text-ink-soft/70">Signed in as {loginId}</p>}
+                    {loginId && <p className="text-xs text-ink-soft">Signed in as {loginId}</p>}
                     <div className="mt-4 flex flex-col items-stretch gap-2 self-stretch px-2">
                       {starters.map((prompt) => (
                         <button
@@ -263,7 +263,7 @@ export function WidgetPanel({
               labels={composerLabels}
               suggestionsLabels={suggestionsLabels}
             />
-            <p className="mt-1.5 text-center text-2xs text-ink-soft/70">{disclaimer}</p>
+            <p className="mt-1.5 text-center text-2xs text-ink-soft">{disclaimer}</p>
           </div>
 
           {/* Side-tab panel — slides over the chat column, next to the rail. */}

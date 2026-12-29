@@ -264,7 +264,7 @@ export function Conversation({
             {notice && <div className="mb-2">{notice}</div>}
             <QueuedComposer {...composerProps} />
             {!notice && disclaimer && (
-              <p className="mt-2.5 text-center text-xs text-ink-soft/80">{disclaimer}</p>
+              <p className="mt-2.5 text-center text-xs text-ink-soft">{disclaimer}</p>
             )}
           </div>
         )}

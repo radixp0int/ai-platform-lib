@@ -120,6 +120,14 @@ entry names the modules it touches so the sidebar entry is easy to find.
 - **One banner on a page.** `PageBand`, `ThreadHeader` and the run band are no
   longer announced as a second one under the top bar, and the app shell recipe
   puts its pages in a `main`.
+- **Markdown task lists:** each checkbox is named by its item.
+- **Insights recipe:** each download button says which chart it saves.
+- **No skipped heading levels** on Chat history or Workflow run.
+  `RunStepGroups` takes `headingLevel`.
+- **Small text meets 4.5:1 contrast** in light and dark. Text that was faded a
+  second time (chat menu dates, disclaimers, filter chips, held queue rows) is
+  now plain soft ink, the soft red is a little deeper in light mode, and a
+  changed word in `DiffViewer` is set in ink on its highlight.
 
 ## v1.40.0 — Long chats and review fixes · 2026-12-28
 

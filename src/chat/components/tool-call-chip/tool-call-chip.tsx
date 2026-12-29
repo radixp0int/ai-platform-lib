@@ -60,7 +60,7 @@ export function ToolCallChip({ className = '', tool, labels }: ToolCallChipProps
       </button>
 
       {failed && tool.error && (
-        <p className={`mt-1 pl-1 text-danger-fg-soft/90 ${compact ? 'text-xs' : 'text-ui-sm'}`}>
+        <p className={`mt-1 pl-1 text-danger-fg-soft ${compact ? 'text-xs' : 'text-ui-sm'}`}>
           {tool.error}
         </p>
       )}

@@ -401,7 +401,7 @@ export function QueueDock({
       {ghost && (
         <p
           aria-hidden
-          className="mx-1.5 mb-1.5 flex items-center gap-2 rounded-control border border-dashed border-line bg-tint/4 py-1.5 pr-2 pl-3"
+          className="mx-1.5 mb-1.5 flex items-center gap-2 rounded-control border border-dashed border-line bg-tint/4 py-1.5 pr-2 pl-3 dark:bg-transparent"
         >
           <span className="min-w-0 flex-1 truncate text-ui-sm text-ink-soft">{ghost}</span>
           <span className="shrink-0 text-2xs font-bold tracking-wider text-marker uppercase">

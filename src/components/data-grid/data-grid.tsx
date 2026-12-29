@@ -161,7 +161,7 @@ export function DataGrid<T>({
     label: (
       <>
         {chip.text}
-        {chip.detail && <span className="ml-1 font-medium opacity-60">{chip.detail}</span>}
+        {chip.detail && <span className="ml-1 font-medium">{chip.detail}</span>}
       </>
     ),
     removeLabel: t.removeFilter(chip.name),

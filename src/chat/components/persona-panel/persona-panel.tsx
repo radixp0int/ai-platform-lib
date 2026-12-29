@@ -112,7 +112,7 @@ export function PersonaPanel({
         </ol>
       )}
 
-      <p className="text-label leading-relaxed text-ink-soft/80">
+      <p className="text-label leading-relaxed text-ink-soft">
         The persona sets the voice; these layers set the standing instructions, applied in priority
         order. They're shown here for reference — edit them where they're defined.
       </p>

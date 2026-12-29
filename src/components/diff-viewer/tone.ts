@@ -22,7 +22,7 @@ export const tone: Record<SideKind, { row: string; gutter: string; sign: string;
   },
   insert: {
     row: 'bg-accent/8',
-    gutter: 'bg-accent/15 text-accent-fg',
+    gutter: 'bg-accent/15 text-accent-fg dark:text-brand-200',
     sign: 'text-accent-fg',
     mark: 'bg-accent/25',
   },

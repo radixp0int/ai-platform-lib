@@ -5,6 +5,7 @@ import {
   useDeferredValue,
   useMemo,
   type ComponentProps,
+  useId,
 } from 'react'
 import ReactMarkdown, { type Components, type ExtraProps } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -215,6 +216,23 @@ function Anchor({ href, children }: ComponentProps<'a'> & ExtraProps) {
   )
 }
 
+/** The id of the task item being drawn, which names its checkbox. */
+const TaskItemContext = createContext<string | undefined>(undefined)
+
+function ListItem({ children, className }: ComponentProps<'li'> & ExtraProps) {
+  const id = useId()
+  const task = className?.includes('task-list-item') ? id : undefined
+  return (
+    <li id={task} className="[&>p]:my-0">
+      <TaskItemContext value={task}>{children}</TaskItemContext>
+    </li>
+  )
+}
+
+function TaskBox({ node: _node, ...rest }: ComponentProps<'input'> & ExtraProps) {
+  return <input {...rest} aria-labelledby={useContext(TaskItemContext)} />
+}
+
 function Table({ children }: ComponentProps<'table'> & ExtraProps) {
   const compact = useUiSize() === 'compact'
   return (
@@ -250,7 +268,8 @@ const components: Components = {
   ),
   ul: ({ children }) => <ul className="my-2.5 list-disc space-y-1 pl-5">{children}</ul>,
   ol: ({ children }) => <ol className="my-2.5 list-decimal space-y-1 pl-5">{children}</ol>,
-  li: ({ children }) => <li className="[&>p]:my-0">{children}</li>,
+  li: ListItem,
+  input: TaskBox,
   strong: ({ children }) => <strong className="font-semibold text-ink-strong">{children}</strong>,
   code: ({ children }) => (
     <code className="rounded bg-code px-1.5 py-0.5 font-mono text-[0.85em] text-ink-strong">

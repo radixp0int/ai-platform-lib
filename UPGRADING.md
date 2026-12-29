@@ -1586,6 +1586,11 @@ Nothing was removed or renamed. These can break a test or a copy:
 - **Escape minimizes the chat widget.** A host that handles Escape around the
   widget gets it only when `defaultPrevented` is false. Your own side panel in
   the widget should call `preventDefault()` on an Escape it uses.
+- **Colours moved for contrast.** `--danger-fg-soft` is deeper in light mode, so
+  copy `brand/brand.css` if you copy components that use it, and `workflows.css`
+  for the React Flow credit link. Re-record screenshot tests.
+- **In the recipes,** Insights download buttons are named "Download <chart> as
+  PNG", and the Chat history group headings are `h2`.
 - **Copying single components?** Take the new files they import:
   `src/lib/splitterKeys.ts` (`ResizableColumn`, `useResizableWidth`);
   `reply-announcer.tsx` and `spoken-text.ts` beside `conversation.tsx` (also for

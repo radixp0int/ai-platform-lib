@@ -14,3 +14,11 @@
   outline-offset: 2px;
   border-radius: var(--radius-surface);
 }
+
+/* React Flow's credit link is grey on white, under 4.5:1 in both modes. */
+.react-flow .react-flow__attribution {
+  background: var(--panel-solid);
+}
+.react-flow .react-flow__attribution a {
+  color: var(--ink-soft);
+}

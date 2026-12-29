@@ -142,7 +142,7 @@ test.describe('Recipes/Insights', () => {
       await card.scrollIntoViewIfNeeded()
       const [download] = await Promise.all([
         page.waitForEvent('download'),
-        card.getByRole('button', { name: 'Download as PNG' }).click(),
+        card.getByRole('button', { name: /^Download .* as PNG$/ }).click(),
       ])
       expect(download.suggestedFilename()).toBe(file)
       const look = await lookAtPng(page, download)
@@ -151,7 +151,7 @@ test.describe('Recipes/Insights', () => {
     // The cards that are not charts have no button.
     await expect(
       page.getByRole('region', { name: 'Latest comments' }).getByRole('button', {
-        name: 'Download as PNG',
+        name: /^Download .* as PNG$/,
       }),
     ).toHaveCount(0)
   })
@@ -162,7 +162,7 @@ test.describe('Recipes/Insights', () => {
     await card.scrollIntoViewIfNeeded()
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      card.getByRole('button', { name: 'Download as PNG' }).click(),
+      card.getByRole('button', { name: /^Download .* as PNG$/ }).click(),
     ])
     expect(download.suggestedFilename()).toBe('errors-by-day.png')
     const look = await lookAtPng(page, download)

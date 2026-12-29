@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Pagination } from '../pagination'
 import { Tabs, TabsList, TabsTrigger } from '../../primitives/tabs'
@@ -61,6 +61,7 @@ function AdapterExplorer({
   const [backend, setBackend] = useState<Backend>(initialBackend)
   const [page, setPage] = useState(initialPage)
   const [size, setSize] = useState(10)
+  const panel = useId()
   const wire = useMemo(() => envelope(backend, page, size), [backend, page, size])
   const normalized = useMemo(() => ADAPTERS[backend]<unknown>(wire), [backend, wire])
   const pre = 'overflow-x-auto rounded-control bg-code-block p-3 text-xs leading-relaxed text-ink'
@@ -69,39 +70,52 @@ function AdapterExplorer({
     <div className="flex flex-col gap-4">
       <Tabs value={backend} onValueChange={(v) => v && setBackend(v as Backend)}>
         <TabsList variant="segmented">
-          <TabsTrigger value="django">Django</TabsTrigger>
-          <TabsTrigger value="spring">Spring</TabsTrigger>
-          <TabsTrigger value="plain">Plain / Node</TabsTrigger>
+          <TabsTrigger value="django" controls={panel}>
+            Django
+          </TabsTrigger>
+          <TabsTrigger value="spring" controls={panel}>
+            Spring
+          </TabsTrigger>
+          <TabsTrigger value="plain" controls={panel}>
+            Plain / Node
+          </TabsTrigger>
         </TabsList>
       </Tabs>
-      <div className="overflow-hidden rounded-control border border-line">
-        <Pagination
-          page={normalized.page}
-          size={normalized.size}
-          totalElements={normalized.totalElements}
-          totalPages={normalized.totalPages}
-          offset={normalized.offset}
-          elements={normalized.elements}
-          onPageChange={setPage}
-          onSizeChange={(n) => {
-            setSize(n)
-            setPage(1)
-          }}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-        <div className="flex flex-col gap-2">
-          <span className={label}>Wire — {backend}</span>
-          <pre className={pre}>{JSON.stringify(wire, null, 2)}</pre>
+      <div
+        id={panel}
+        role="tabpanel"
+        aria-label={`${backend} backend`}
+        className="flex flex-col gap-4"
+      >
+        <div className="overflow-hidden rounded-control border border-line">
+          <Pagination
+            page={normalized.page}
+            size={normalized.size}
+            totalElements={normalized.totalElements}
+            totalPages={normalized.totalPages}
+            offset={normalized.offset}
+            elements={normalized.elements}
+            onPageChange={setPage}
+            onSizeChange={(n) => {
+              setSize(n)
+              setPage(1)
+            }}
+          />
         </div>
-        <div className="flex flex-col gap-2">
-          <span className={label}>Normalised — Page</span>
-          <pre className={pre}>{JSON.stringify(pick(normalized), null, 2)}</pre>
-          <span className="text-ui-xs text-ink">
-            <code className="rounded bg-code px-1.5 py-0.5">
-              sort={formatSort(normalized.sort)}
-            </code>
-          </span>
+        <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+          <div className="flex flex-col gap-2">
+            <span className={label}>Wire — {backend}</span>
+            <pre className={pre}>{JSON.stringify(wire, null, 2)}</pre>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className={label}>Normalised — Page</span>
+            <pre className={pre}>{JSON.stringify(pick(normalized), null, 2)}</pre>
+            <span className="text-ui-xs text-ink">
+              <code className="rounded bg-code px-1.5 py-0.5">
+                sort={formatSort(normalized.sort)}
+              </code>
+            </span>
+          </div>
         </div>
       </div>
     </div>
