@@ -88,7 +88,17 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
-## Unreleased — accessibility fixes
+## v1.41.0 — Accessibility fixes · 2026-12-29
+
+[PR #151](https://github.com/radixp0int/ai-platform-lib/pull/151). Nothing was
+removed or renamed. **A test can break** on the new `LineChart` and `PageBand`
+roles; the steps are under **v1.40.0 to v1.41.0** in [UPGRADING.md](UPGRADING.md).
+
+### Added
+
+- `messageLabels.replyAnnouncement`, `DataGrid`'s `labels.resultCount`,
+  `RunStepGroups` `headingLevel`, and `ResizeHandle`'s `onKeyDown`, `value`,
+  `min` and `max`.
 
 ### Fixed
 
