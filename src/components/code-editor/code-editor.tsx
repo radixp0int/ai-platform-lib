@@ -23,6 +23,7 @@ import { indentLines, nextLineIndent } from './text-edits'
 import type { CodeDiagnostic, CodeEditorProps } from './types'
 import { observeSize } from '../../lib/observeSize'
 import { useControllableState } from '../../hooks/useControllableState'
+import { useScrollRegion } from '../../hooks/useScrollRegion'
 
 /**
  * The type metrics the textarea and the highlight layer share. They are one
@@ -99,6 +100,8 @@ export function CodeEditor({
   const fieldId = id ?? `${auto}-code`
   const helpId = `${fieldId}-help`
   const problemId = `${fieldId}-problem`
+  // Only a disabled textarea gives up its Tab stop, so only then is the box measured.
+  const scroller = useScrollRegion({ 'aria-label': label }, disabled)
   const [value, setValue] = useControllableState(valueProp, defaultValue)
   const [initialLanguage] = useState(defaultLanguage)
   const controlled = valueProp !== undefined
@@ -329,7 +332,11 @@ export function CodeEditor({
         />
       )}
 
-      <div className={`min-h-0 grow ${wordWrap ? 'overflow-y-auto' : 'overflow-auto'}`}>
+      {/* Disabled, the textarea takes no focus, and a long file still has to scroll. */}
+      <div
+        {...scroller}
+        className={`min-h-0 grow focus-visible:-outline-offset-2 ${wordWrap ? 'overflow-y-auto' : 'overflow-auto'}`}
+      >
         <div className={`flex min-h-full min-w-full ${wordWrap ? '' : 'w-max'}`}>
           {showLineNumbers && (
             <div

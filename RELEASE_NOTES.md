@@ -88,7 +88,7 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
-## Unreleased — keyboard and screen reader fixes
+## Unreleased — accessibility fixes
 
 ### Fixed
 
@@ -102,6 +102,24 @@ entry names the modules it touches so the sidebar entry is easy to find.
 - **Workflow canvas:** the focused step is outlined and named by its kind, title
   and state. Connectors are no longer tab stops.
 - The focus outline shows on `FilterPanel`'s date rows and on source chips.
+- **Tab out of a date field's calendar closes it** and goes on from the field.
+- **Escape returns focus to the button** from the CodeEditor and DiffViewer
+  options menu, and now closes `PersonaMenu`.
+- **The first message keeps focus in the message box** in `Conversation`.
+- **`Omnibox` closes its menu when focus moves on**, as in `DataGrid`.
+- **`DataGrid` tells a screen reader what a search or filter came to**: the number
+  of results, or your `noMatchTitle`. `labels.resultCount` changes the words.
+- **Escape minimizes the chat widget** and returns focus to its launcher.
+- **Settings tiles and highlight colours work as radio buttons:** one Tab stop,
+  and the arrows move and choose.
+- **Two `FilterPanel`s on a page no longer share ids**, and each list of
+  checkboxes is a group named by its field.
+- **A scrolling box with nothing to Tab to can be scrolled from the keyboard**:
+  side dialogs and tab panels, a disabled CodeEditor, chart and diagram source,
+  wide article tables, the run log, step details and the workflow shape.
+- **One banner on a page.** `PageBand`, `ThreadHeader` and the run band are no
+  longer announced as a second one under the top bar, and the app shell recipe
+  puts its pages in a `main`.
 
 ## v1.40.0 — Long chats and review fixes · 2026-12-28
 

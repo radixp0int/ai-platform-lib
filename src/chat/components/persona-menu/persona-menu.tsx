@@ -2,9 +2,10 @@ import { useRef, useState } from 'react'
 import { CheckIcon, ChevronDownIcon, SparkleIcon } from '../../../primitives/icons'
 import type { PersonaMenuProps } from './types'
 import { useOutsidePress } from '../../../hooks/useOutsidePress'
+import { useEscapeDismiss } from '../../../hooks/useEscapeDismiss'
 
 /** Persona picker: a trigger (labelled pill, or icon-only when compact) and a
- *  pop-up listbox. Closes on outside click. */
+ *  pop-up listbox. Closes on outside click and Escape. */
 export function PersonaMenu({
   className = '',
   personas,
@@ -26,9 +27,10 @@ export function PersonaMenu({
     () => setOpen(false),
     { type: 'mousedown' },
   )
+  const onKeyDown = useEscapeDismiss(open, menuRef, () => setOpen(false))
 
   return (
-    <div ref={menuRef} className={`relative ${className}`}>
+    <div ref={menuRef} onKeyDown={onKeyDown} className={`relative ${className}`}>
       {compact ? (
         <button
           type="button"

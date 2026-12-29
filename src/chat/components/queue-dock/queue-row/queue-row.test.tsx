@@ -581,3 +581,11 @@ describe('QueueRow menu', () => {
     expect(menu()).not.toBeInTheDocument()
   })
 })
+
+describe('QueueRow and Escape', () => {
+  it('claims the press that leaves the row, so nothing around it takes it too', () => {
+    const { row } = setup()
+    // `false` is a press the row called `preventDefault` on.
+    expect(fireEvent.keyDown(row(), { key: 'Escape' })).toBe(false)
+  })
+})

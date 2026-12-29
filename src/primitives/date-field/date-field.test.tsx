@@ -559,3 +559,35 @@ function DatePopoverClose({ onClose }: { onClose: (refocus: boolean) => void }) 
     </>
   )
 }
+
+describe('Tab out of the calendar', () => {
+  const setup = async () => {
+    render(
+      <>
+        <button type="button">before</button>
+        <Field start="2026-09-30" />
+        <button type="button">after</button>
+      </>,
+    )
+    await user.click(calendarButton())
+    const open = await dialog()
+    await waitFor(() => expect(open).toContainElement(document.activeElement as HTMLElement))
+    return open
+  }
+
+  it('closes it and goes on past the field', async () => {
+    await setup()
+    // The day the calendar opens on is its last stop.
+    await user.tab()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'after' })).toHaveFocus()
+  })
+
+  it('closes it and goes back to the field with Shift+Tab from its first control', async () => {
+    await setup()
+    screen.getByRole('button', { name: 'Previous month' }).focus()
+    await user.tab({ shift: true })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(input()).toHaveFocus()
+  })
+})

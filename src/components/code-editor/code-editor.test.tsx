@@ -601,3 +601,16 @@ describe('CodeEditor', () => {
     })
   })
 })
+
+describe('CodeEditor options', () => {
+  it('returns focus to the button when Escape closes the menu', async () => {
+    render(<Controlled />)
+    const button = screen.getByRole('button', { name: 'Editor options' })
+    await userEvent.click(button)
+    await userEvent.tab()
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(button).toHaveFocus()
+  })
+})

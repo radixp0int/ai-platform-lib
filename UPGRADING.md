@@ -1566,7 +1566,7 @@ No names changed. If you copied these folders, or rely on how they behave:
 
 ## Since v1.40.0
 
-Nothing was removed or renamed. Two changes can break a test or a copy:
+Nothing was removed or renamed. These can break a test or a copy:
 
 - **`LineChart`'s plot is a focusable `group` named by `label`, not an `img`.**
   Find it with `getByRole('group', { name })`. Its pointer read-out is no longer
@@ -1574,10 +1574,28 @@ Nothing was removed or renamed. Two changes can break a test or a copy:
 - **A finished reply's words are in the page twice for a few seconds:** on screen,
   and in the hidden region a screen reader hears. A test that looks a reply up
   by its text should look inside the message.
-- **Copying single components?** `ResizableColumn` and `useResizableWidth` need
-  `src/lib/splitterKeys.ts`; `Conversation` and the chat widget need
-  `reply-announcer.tsx` and `spoken-text.ts` beside `conversation.tsx`. The
-  canvas focus outline is in `workflows.css`.
+- **`PageBand`, `ThreadHeader` and `RunBand` are not a `banner` any more.** They
+  are still `header` elements, with `role="none"`. A test that used
+  `getByRole('banner')` for one should find it by its heading or by `header`.
+- **Put your pages in a `main`** if you have your own shell, so that a
+  `PageHeader` under the top bar is not a second banner.
+- **`FilterPanel`'s ids are generated.** Find a control by its label, not by
+  `#<field id>-control`.
+- **A radio tile is one Tab stop per group.** A test that pressed Tab from one
+  tile to the next should press an arrow.
+- **Escape minimizes the chat widget.** A host that handles Escape around the
+  widget gets it only when `defaultPrevented` is false. Your own side panel in
+  the widget should call `preventDefault()` on an Escape it uses.
+- **Copying single components?** Take the new files they import:
+  `src/lib/splitterKeys.ts` (`ResizableColumn`, `useResizableWidth`);
+  `reply-announcer.tsx` and `spoken-text.ts` beside `conversation.tsx` (also for
+  the chat widget);
+  `src/lib/tabbables.ts` (`Popover`, date fields, `Conversation`);
+  `src/lib/radioKeys.ts` (settings tiles and highlight picker);
+  `src/hooks/useEscapeDismiss.ts` (editor options, `PersonaMenu`);
+  `src/hooks/useScrollRegion.ts` (the scrolling boxes) and
+  `data-grid/useResultAnnouncement.ts`. The canvas focus outline is in
+  `workflows.css`.
 
 ## Keeping this page current
 

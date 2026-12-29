@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import { useFollowAnchor } from '../../../hooks/useFollowAnchor'
 import { useOverlayLayer } from '../../../hooks/useOverlayLayer'
 import { useOutsidePress } from '../../../hooks/useOutsidePress'
+import { focused, tabbables } from '../../../lib/tabbables'
 
 /**
  * The calendar arrives with the first open, not with the field: a filter rail
@@ -111,7 +112,24 @@ export function DatePopover({
         if (event.key === 'Escape') {
           event.stopPropagation()
           onClose(true)
+          return
         }
+        if (event.key !== 'Tab' || event.defaultPrevented) return
+        // The calendar sits at the end of the page, so Tab past either end of it
+        // would leave for the page's edge with it still open. It closes instead,
+        // and focus goes on from the field.
+        const items = tabbables(event.currentTarget)
+        const at = focused(event.currentTarget)
+        if (at !== items[event.shiftKey ? 0 : items.length - 1]) return
+        if (event.shiftKey) {
+          event.preventDefault()
+          onClose(true)
+          return
+        }
+        // From the field's last stop, the browser's own Tab carries on past it.
+        const last = anchor ? tabbables(anchor).at(-1) : undefined
+        last?.focus()
+        onClose(false)
       }}
       onBlur={(event) => {
         const next = event.relatedTarget as Node | null

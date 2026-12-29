@@ -184,7 +184,8 @@ test.describe('ChartBlock', () => {
   test('a ragged row is shown as source, not drawn', async ({ story, page }) => {
     await story.open('components-chartblock--invalid')
     await expect(page.getByRole('figure')).toContainText('This chart has an error')
-    await expect(page.getByRole('group')).toHaveCount(0)
+    // A drawn chart's plot is a group. The only one here may be the source, which scrolls.
+    await expect(page.getByRole('figure').locator('[role="group"]:not(pre)')).toHaveCount(0)
   })
 
   test('a type it cannot draw says so plainly', async ({ story, page }) => {

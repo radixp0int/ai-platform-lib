@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { threadColumn, wideAsk } from '../../../lib/columns'
+import { focused } from '../../../lib/tabbables'
 import { ScrollToBottomButton } from '../../../primitives/scroll-to-bottom-button'
 import { mapTurns } from '../../engine/conversation-map'
 import { AssistantAvatar } from '../assistant-avatar'
@@ -78,6 +79,27 @@ export function Conversation({
   )
   const { busy, suggestions, onSubmit: submit } = controls
 
+  // The first send swaps the opening page, and the composer in it, for the thread
+  // and a composer of its own. Focus on anything that goes moves to the new box.
+  const leftFocus = useRef(false)
+  const dockRef = useRef<HTMLDivElement>(null)
+  // A ref's cleanup runs before the node leaves the page, while it still holds focus.
+  const openingPage = useCallback((node: HTMLDivElement) => {
+    return () => {
+      const held = focused(node)
+      // A tapped suggestion keeps focus on some phones: no keyboard for that.
+      leftFocus.current =
+        !!held &&
+        node.contains(held) &&
+        (held.tagName === 'TEXTAREA' || !window.matchMedia?.('(pointer: coarse)').matches)
+    }
+  }, [])
+  useLayoutEffect(() => {
+    if (!inChat || !leftFocus.current) return
+    leftFocus.current = false
+    dockRef.current?.querySelector('textarea')?.focus({ preventScroll: true })
+  }, [inChat])
+
   // The map: where each question sits in the scroller, and how to move it.
   // Parsing every answer for its shape is only worth it when there is a map.
   const turns = useMemo(
@@ -151,7 +173,9 @@ export function Conversation({
               // the scroller, so a short window can reach all of it. A column, so
               // the host's page can take the full height with `flex-1`.
               <div ref={contentRef} className="flex min-h-full flex-col">
-                {landing(openingComposer)}
+                <div ref={openingPage} className="contents">
+                  {landing(openingComposer)}
+                </div>
               </div>
             ) : (
               <div
@@ -190,7 +214,7 @@ export function Conversation({
                   />
                 ) : (
                   /* my-auto centers when there is room, without clipping on short viewports */
-                  <div className={`mx-auto my-auto w-full py-8 ${wideAsk}`}>
+                  <div ref={openingPage} className={`mx-auto my-auto w-full py-8 ${wideAsk}`}>
                     {greeting}
                     <div className="mt-8 mb-8 flex flex-col gap-7">
                       {openingComposer}
@@ -236,7 +260,7 @@ export function Conversation({
         <ReplyAnnouncer messages={messages} label={messageLabels?.replyAnnouncement} />
 
         {inChat && (
-          <div className={`${threadColumn} pb-5 animate-fade-up`}>
+          <div ref={dockRef} className={`${threadColumn} pb-5 animate-fade-up`}>
             {notice && <div className="mb-2">{notice}</div>}
             <QueuedComposer {...composerProps} />
             {!notice && disclaimer && (

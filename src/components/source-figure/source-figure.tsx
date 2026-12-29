@@ -4,6 +4,7 @@ import { withDefaults } from '../../lib/withDefaults'
 import { CopyButton } from '../../primitives/copy-button'
 import { DownloadButton } from '../../primitives/download-button'
 import type { SourceFigureProps } from './types'
+import { useScrollRegion } from '../../hooks/useScrollRegion'
 
 /** The figure's surface, solid: the frame's tint is see-through, and a picture of it must not be. */
 function figureSurface(drawing: HTMLElement): string | undefined {
@@ -86,7 +87,7 @@ export function SourceFigure({
       iconSize={14}
     />
   )
-  const code = <Source code={source} compact={compact} />
+  const code = <Source code={source} compact={compact} label={label} />
 
   if (status === 'failed') {
     return (
@@ -184,10 +185,12 @@ function Frame({
   )
 }
 
-function Source({ code, compact }: { code: string; compact: boolean }) {
+function Source({ code, compact, label }: { code: string; compact: boolean; label: string }) {
+  const region = useScrollRegion({ 'aria-label': label })
   return (
     <pre
-      className={`overflow-x-auto p-3.5 font-mono leading-relaxed text-ink-strong ${compact ? 'text-xs' : 'text-ui-sm'}`}
+      {...region}
+      className={`overflow-x-auto p-3.5 focus-visible:-outline-offset-2 font-mono leading-relaxed text-ink-strong ${compact ? 'text-xs' : 'text-ui-sm'}`}
     >
       <code>{code}</code>
     </pre>

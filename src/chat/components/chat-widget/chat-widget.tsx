@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { BrandingProvider, type Branding } from '../../engine/branding'
 import { CitationsProvider } from '../../engine/citations'
 import { XIcon } from '../../../primitives/icons'
@@ -230,6 +236,7 @@ export function ChatWidget({
   }, [controller, loadHistory])
 
   const right = position === 'bottom-right'
+  const launcherRef = useRef<HTMLButtonElement>(null)
 
   // The launcher's label is an EMPTY-THREAD affordance, not once-per-visitor
   // onboarding: `fresh` resets on reload by design, so someone returning to a
@@ -265,6 +272,17 @@ export function ChatWidget({
 
   // Minimize keeps the conversation for later; close ends it.
   const minimize = () => setOpen(false)
+  // Escape minimizes, from anywhere in the widget. What is open over the panel
+  // (a menu, the reference frame) claims the press first.
+  const onKeyDown = (event: ReactKeyboardEvent) => {
+    if (!open || event.key !== 'Escape' || event.defaultPrevented) return
+    // A native dialog opened from the panel closes itself, through `cancel`.
+    if ((event.target as Element).closest('dialog')) return
+    event.preventDefault()
+    minimize()
+    // The panel goes inert, so focus would be left on nothing.
+    launcherRef.current?.focus()
+  }
   const close = () => {
     setOpen(false)
     setExpanded(false)
@@ -302,6 +320,7 @@ export function ChatWidget({
           // every coordinate an overlay computes, and whose `overflow-hidden`
           // would then clip the result to the rounded panel.
           data-chat-overlay-root
+          onKeyDown={onKeyDown}
           className={`${dark ? 'dark' : ''} ${themeClass ?? ''} font-(family-name:--font-brand) text-ink antialiased ${hostClass}`}
           style={
             {
@@ -385,6 +404,7 @@ export function ChatWidget({
               }`}
             >
               <button
+                ref={launcherRef}
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}

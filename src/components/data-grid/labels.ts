@@ -32,4 +32,5 @@ export const DEFAULT_GRID_LABELS: DataGridLabels = {
   noMatchTitle: 'Nothing matches',
   noMatchBody: 'Remove a filter below, or clear them all.',
   clearAll: 'Clear all filters',
+  resultCount: (n) => `${n.toLocaleString()} result${n === 1 ? '' : 's'}`,
 }

@@ -78,3 +78,16 @@ describe('PalettePicker', () => {
     expect(screen.getByText('Pick one.')).toBeInTheDocument()
   })
 })
+
+describe('PalettePicker keys', () => {
+  it('is one Tab stop, on the chosen tile, and the arrows choose', async () => {
+    const onChange = vi.fn()
+    render(<PalettePicker options={OPTIONS} value="deep" onValueChange={onChange} />)
+    await userEvent.tab()
+    expect(screen.getByRole('radio', { name: 'Deep' })).toHaveFocus()
+    expect(screen.getByRole('radio', { name: 'Navy' })).toHaveAttribute('tabindex', '-1')
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('radio', { name: 'Navy' })).toHaveFocus()
+    expect(onChange).toHaveBeenLastCalledWith('navy')
+  })
+})

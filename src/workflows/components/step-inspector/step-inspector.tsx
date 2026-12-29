@@ -20,6 +20,7 @@ import { Recommendation } from '../recommendation'
 import { StepBadges } from '../step-badges'
 import { StepDetails } from '../step-details'
 import { StepInputsOutputs } from '../step-inputs-outputs'
+import { useScrollRegion } from '../../../hooks/useScrollRegion'
 
 /** A side panel for the selected step, with the decision if it waits on a person. */
 export function StepInspector({
@@ -34,6 +35,7 @@ export function StepInspector({
   onDecide,
   noteRequiredFor,
 }: StepInspectorProps) {
+  const body = useScrollRegion({ 'aria-label': step?.title })
   if (!step) {
     return (
       <Panel className={className} title="Step details" onClose={onClose}>
@@ -65,7 +67,10 @@ export function StepInspector({
         </IconButton>
       }
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+      <div
+        {...body}
+        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5 focus-visible:-outline-offset-2"
+      >
         <div className="flex flex-col gap-2.5">
           <StepBadges step={step} status={status} />
           <h2 className="text-section-heading leading-[26px] font-bold tracking-tight text-ink-strong">

@@ -68,3 +68,28 @@ describe('HighlightPicker', () => {
     expect(screen.getByText('Pick one.')).toBeInTheDocument()
   })
 })
+
+describe('HighlightPicker keys', () => {
+  it('takes Tab once, on the chosen colour, and chooses with the arrows', async () => {
+    const onChange = vi.fn()
+    render(<HighlightPicker options={OPTIONS} value="orange" onValueChange={onChange} />)
+    const [orange, teal] = screen.getAllByRole('radio')
+    expect(orange).toHaveAttribute('tabindex', '0')
+    expect(teal).toHaveAttribute('tabindex', '-1')
+    await userEvent.tab()
+    expect(orange).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(teal).toHaveFocus()
+    expect(onChange).toHaveBeenLastCalledWith('teal')
+    // Round the end, and back.
+    await userEvent.keyboard('{ArrowDown}')
+    expect(orange).toHaveFocus()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(teal).toHaveFocus()
+  })
+
+  it('takes Tab on the first when none is chosen', () => {
+    render(<HighlightPicker options={OPTIONS} value="gone" onValueChange={vi.fn()} />)
+    expect(screen.getByRole('radio', { name: 'Orange' })).toHaveAttribute('tabindex', '0')
+  })
+})

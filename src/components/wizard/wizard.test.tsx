@@ -389,12 +389,12 @@ describe('Wizard', () => {
     })
 
     it('makes the band the default, with no orientation given', () => {
-      render(
+      const { container } = render(
         <PageBand title="Add record">
           {<Wizard steps={steps} initialData={{ name: '' }} onSubmit={vi.fn()} />}
         </PageBand>,
       )
-      expect(screen.getByRole('banner').querySelector('[data-page-band-steps]')).toContainElement(
+      expect(container.querySelector('header [data-page-band-steps]')).toContainElement(
         screen.getByRole('list', { name: 'Steps' }),
       )
     })

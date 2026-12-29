@@ -364,3 +364,15 @@ describe('ChatWidget references', () => {
     expect(screen.getByTestId('panel')).toHaveAttribute('data-citation', '')
   })
 })
+
+describe('ChatWidget and Escape', () => {
+  it('minimizes, keeps the conversation and returns focus to the launcher', async () => {
+    setup()
+    const launcher = document.querySelector<HTMLElement>('.ui-launcher')!
+    fireEvent.click(launcher)
+    screen.getByRole('button', { name: 'send', hidden: true }).focus()
+    await userEvent.keyboard('{Escape}')
+    expect(launcher).toHaveAttribute('aria-expanded', 'false')
+    expect(launcher).toHaveFocus()
+  })
+})

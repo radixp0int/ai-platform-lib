@@ -123,3 +123,16 @@ test.describe('App shell — content width', () => {
     await expect.poll(() => widthOf(box)).toBe(standard)
   })
 })
+
+test.describe('App shell — landmarks', () => {
+  test('a page has one banner, the top bar, and its content is the main', async ({
+    story,
+    page,
+  }) => {
+    for (const id of ['recipes-overview--default', 'recipes-app-shell--notifications']) {
+      await story.open(id)
+      await expect(page.getByRole('banner')).toHaveCount(1)
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
+    }
+  })
+})

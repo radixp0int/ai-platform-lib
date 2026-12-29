@@ -217,6 +217,8 @@ export function QueueRow({
             if (!simple) onMove(item.id, up ? 'up' : 'down')
           } else onFocusSibling(index, up ? -1 : 1)
         } else if (e.key === 'Escape') {
+          // Claimed, so the press leaves the row and nothing around it.
+          e.preventDefault()
           rowRef.current?.blur()
         }
       }}

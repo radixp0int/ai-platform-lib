@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { CheckIcon } from '../../primitives/icons'
+import { radioKeys, radioTabIndex } from '../../lib/radioKeys'
 
 export type TileOption = {
   id: string
@@ -32,8 +33,13 @@ export function TileRadioGroup({
   const auto = useId()
 
   return (
-    <div role="radiogroup" aria-label={label} className={`grid gap-2.5 ${className}`}>
-      {options.map((option) => {
+    <div
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={radioKeys}
+      className={`grid gap-2.5 ${className}`}
+    >
+      {options.map((option, index) => {
         const on = option.id === value
         const labelId = `${auto}-${option.id}-label`
         const hintId = `${auto}-${option.id}-hint`
@@ -43,6 +49,7 @@ export function TileRadioGroup({
             type="button"
             role="radio"
             aria-checked={on}
+            tabIndex={radioTabIndex(options, value, index)}
             aria-labelledby={labelId}
             aria-describedby={option.hint ? hintId : undefined}
             onClick={() => onValueChange(option.id)}

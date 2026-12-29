@@ -144,3 +144,32 @@ describe('ArticlePreview', () => {
     expect(fact('Validated')).toHaveTextContent('Sí')
   })
 })
+
+describe('ArticlePreview, a table too wide for the sheet', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('takes a Tab stop only when it scrolls and has nothing to Tab to', () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(200)
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(600)
+    const table = (cell: string) => `<table><tbody><tr><td>${cell}</td></tr></tbody></table>`
+    render(
+      <ArticlePreview
+        article={{
+          title: 'Limits',
+          fields: [
+            { name: 'plain', label: 'Plain', value: table('One'), kind: 'richText' },
+            {
+              name: 'linked',
+              label: 'Linked',
+              value: table('<a href="https://x.test">Two</a>'),
+              kind: 'richText',
+            },
+          ],
+        }}
+      />,
+    )
+    const [plain, linked] = screen.getAllByRole('table')
+    expect(plain).toHaveAttribute('tabindex', '0')
+    expect(linked).not.toHaveAttribute('tabindex')
+  })
+})

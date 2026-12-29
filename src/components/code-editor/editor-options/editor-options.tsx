@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { DotsIcon } from '../../../primitives/icons'
 import { IconButton } from '../../../primitives/icon-button'
 import { Switch } from '../../../primitives/switch'
 import { useOutsidePress } from '../../../hooks/useOutsidePress'
+import { useEscapeDismiss } from '../../../hooks/useEscapeDismiss'
 
 export type EditorOptions = {
   /** Monaco-compatible value: wrap long lines at the editor viewport. */
@@ -38,19 +39,10 @@ export function EditorOptionsMenu({
     () => [root.current],
     () => setOpen(false),
   )
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open])
+  const onKeyDown = useEscapeDismiss(open, root, () => setOpen(false))
 
   return (
-    <div ref={root} className="relative shrink-0">
+    <div ref={root} onKeyDown={onKeyDown} className="relative shrink-0">
       <IconButton
         size="sm"
         shape="rounded"

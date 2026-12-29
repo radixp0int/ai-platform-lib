@@ -1,3 +1,4 @@
+import { radioKeys, radioTabIndex } from '../../../lib/radioKeys'
 import { SectionHeading } from '../section-heading'
 import type { HighlightPickerProps } from '../types'
 
@@ -30,8 +31,13 @@ export function HighlightPicker({
   return (
     <section className={className}>
       <SectionHeading title={title} description={description} />
-      <div role="radiogroup" aria-label={title} className="mt-3 flex flex-wrap gap-2">
-        {options.map(({ id, label, swatch }) => {
+      <div
+        role="radiogroup"
+        aria-label={title}
+        onKeyDown={radioKeys}
+        className="mt-3 flex flex-wrap gap-2"
+      >
+        {options.map(({ id, label, swatch }, index) => {
           const on = id === value
           return (
             <button
@@ -39,6 +45,7 @@ export function HighlightPicker({
               type="button"
               role="radio"
               aria-checked={on}
+              tabIndex={radioTabIndex(options, value, index)}
               onClick={() => onValueChange?.(id)}
               className={`inline-flex h-8 items-center gap-2 rounded-full pr-3 pl-2 text-ui-xs font-semibold transition ${
                 on
