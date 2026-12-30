@@ -732,6 +732,21 @@ describe('DataTable selection, focus and announcement', () => {
     expect(region(container)).not.toBeInTheDocument()
   })
 
+  it('select all speaks for the rows on this page only', async () => {
+    const { rerender } = render(<Picking />)
+    const all = () => screen.getByRole('checkbox', { name: 'Select all rows on this page' })
+    await userEvent.click(pick('Failed run'))
+    expect(all()).toBePartiallyChecked()
+
+    // The next page, with the first page's pick still held.
+    rerender(<Picking rows={[{ id: 'd', name: 'Later run' }]} />)
+    expect(all()).not.toBePartiallyChecked()
+    expect(all()).not.toBeChecked()
+    await userEvent.click(all())
+    expect(all()).toBeChecked()
+    expect(screen.getByText('2 selected')).toBeInTheDocument()
+  })
+
   it('Clear gives focus to select all', async () => {
     render(<Picking />)
     await userEvent.click(pick('Waiting run'))

@@ -129,7 +129,9 @@ should open nothing.
 
 # DataTable selection, focus and announcements
 
-`onSelectionChange` adds the selection column and the bulk bar. The count is said to a screen
+`onSelectionChange` adds the selection column and the bulk bar. Select all speaks for the rows on
+screen: mixed when some of them are picked, unchecked when none are, even with rows picked on
+other pages. The bulk bar counts them all. The count is said to a screen
 reader from the first row picked. **Clear** moves focus to select all before the bar goes; with
 `maxSelections={1}` it goes to the picked radio, and with no row on screen to the table.
 

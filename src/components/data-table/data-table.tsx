@@ -222,7 +222,8 @@ export function DataTableView<T>({
   // The error state shows no rows, so select-all has none to take.
   const pageIds = error ? [] : rows.map(rowId)
   const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.includes(id))
-  const someSelected = selected.length > 0 && !allSelected
+  // Mixed speaks for this page alone; the bulk bar counts what is picked elsewhere.
+  const someSelected = !allSelected && pageIds.some((id) => selected.includes(id))
   const showSelectAll = canSelectAll(pageIds.length, maxSelections)
 
   // `rowActions` is a function that draws a row's controls, or a list the table draws itself.

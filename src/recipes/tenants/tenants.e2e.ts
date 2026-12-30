@@ -298,6 +298,18 @@ test.describe('Recipes/Tenants, the grid', () => {
     await expect(page.getByText('9–15 of 15')).toBeVisible()
   })
 
+  test('select all is unchecked on a page with nothing picked', async ({ story, page }) => {
+    await story.open(id('default'))
+    const all = page.getByRole('checkbox', { name: 'Select all rows on this page' })
+    await page.getByRole('checkbox', { name: 'Select Bayshore Foods' }).check()
+    await expect(all).toHaveAttribute('aria-checked', 'mixed')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByText('9–15 of 15')).toBeVisible()
+    await expect(page.getByText('1 selected', { exact: true })).toBeVisible()
+    await expect(all).not.toHaveAttribute('aria-checked', 'mixed')
+    await expect(all).not.toBeChecked()
+  })
+
   test('Clear in the bulk bar gives focus to select all', async ({ story, page }) => {
     await story.open(id('default'))
     await page.getByRole('checkbox', { name: 'Select Bayshore Foods' }).check()

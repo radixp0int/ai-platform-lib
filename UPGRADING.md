@@ -1632,6 +1632,9 @@ Nothing was removed or renamed. These can break a test or a copy:
 - **A table with selection always holds the bulk bar's live region,** empty and
   out of sight until a row is picked. A test that counts `[aria-live]` elements
   finds one more. Clear now moves focus to select all, or to a row's control.
+- **Select all is unchecked, not mixed, when nothing on the page is picked,**
+  even with rows picked on other pages. A test that expects `mixed` there should
+  expect unchecked and read the count from the bulk bar.
 - **If you draw `BulkBar` yourself,** keep it mounted and pass `open`, or the
   first selection is not announced.
 - **In the Tenants recipe,** columns drop by the grid's width, not the screen's:
