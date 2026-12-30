@@ -104,7 +104,7 @@ export function Pagination({
           )}
 
           <span className="text-ui-xs whitespace-nowrap text-ink-soft tabular-nums">
-            {totalElements > 0 ? t.range(from, to, totalElements) : ''}
+            {totalElements > 0 && from <= totalElements ? t.range(from, to, totalElements) : ''}
           </span>
         </div>
 

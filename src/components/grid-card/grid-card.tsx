@@ -10,7 +10,8 @@ import type { GridCardProps } from './types'
 export function GridCard({ title, line, label, id, children, className = '' }: GridCardProps) {
   const own = useId()
   const heading = id ?? own
-  const titled = title != null
+  // `title={flag && 'x'}` must not leave an empty heading and a nameless region.
+  const titled = Boolean(title) || title === 0
   return (
     <section
       id={titled ? undefined : id}

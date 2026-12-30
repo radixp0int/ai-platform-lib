@@ -211,7 +211,10 @@ export function TenantsGrid({
         downloadRows(
           'tenants',
           format,
-          scope === 'selected' ? sorted.filter((t) => selected.includes(t.id)) : sorted,
+          scope === 'selected'
+            ? // Picked rows stay picked when a filter hides them.
+              sortRows(source, sort, COLUMNS).filter((t) => selected.includes(t.id))
+            : sorted,
           EXPORT_COLUMNS,
         )
       }

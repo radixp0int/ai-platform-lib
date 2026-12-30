@@ -406,3 +406,16 @@ describe('Popover in a shadow root', () => {
     done()
   })
 })
+
+describe('Popover when the page scrolls', () => {
+  it('follows its anchor', () => {
+    const rect = { top: 400, bottom: 420 }
+    render(<Host rect={rect} />)
+    const panel = screen.getByRole('dialog', { name: 'Tenants' })
+    const before = parseFloat(panel.style.top)
+    rect.top -= 250
+    rect.bottom -= 250
+    fireEvent.scroll(document)
+    expect(parseFloat(panel.style.top)).toBe(before - 250)
+  })
+})

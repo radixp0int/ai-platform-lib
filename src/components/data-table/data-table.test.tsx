@@ -655,3 +655,42 @@ describe('DataTable minBodyHeight="page"', () => {
     expect(screen.getByRole('table').style.marginBottom).toBe('')
   })
 })
+
+describe('DataTable selection in odd states', () => {
+  const props: DataTableProps<ActionRow> = {
+    caption: 'Rows',
+    columns: [{ id: 'name', header: <b>Name</b>, sortKey: 'name', cell: (r) => r.name }],
+    rows: [
+      { id: 'org 1', name: 'Bayshore Foods' },
+      { id: 'org 2', name: 'Crestview Builders' },
+    ],
+    rowId: (r) => r.id,
+    selectedIds: [],
+    onSelectionChange: () => {},
+  }
+
+  it('offers no rows to select-all in the error state', async () => {
+    const onSelectionChange = vi.fn()
+    render(<DataTable {...props} error onSelectionChange={onSelectionChange} />)
+    const all = screen.queryByRole('checkbox', { name: /Select all/ })
+    if (all) await userEvent.click(all)
+    expect(onSelectionChange).not.toHaveBeenCalledWith(['org 1', 'org 2'])
+  })
+
+  it('puts one group of radios behind a limit of one', () => {
+    render(<DataTable {...props} maxSelections={1} />)
+    const [first, second] = screen.getAllByRole<HTMLInputElement>('radio')
+    expect(first.name).not.toBe('')
+    expect(second.name).toBe(first.name)
+  })
+
+  it('says "1 selected", not the id, for a pick on another page', () => {
+    render(<DataTable {...props} maxSelections={1} selectedIds={['org 9']} />)
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
+  })
+
+  it('gives a sortable element header no "[object Object]" tooltip', () => {
+    render(<DataTable {...props} onSortChange={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Name' })).not.toHaveAttribute('title')
+  })
+})

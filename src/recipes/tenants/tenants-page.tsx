@@ -512,7 +512,10 @@ export function TenantsPage({
           onExport={(format, scope) =>
             exportRows(
               format,
-              scope === 'selected' ? sorted.filter((o) => selected.includes(o.id)) : sorted,
+              scope === 'selected'
+                ? // Picked rows stay picked when a filter hides them.
+                  sortRows(orgs, sort, columns).filter((o) => selected.includes(o.id))
+                : sorted,
             )
           }
           pagination={{

@@ -38,7 +38,9 @@ export function selectionLabel<T>(
 ): string {
   if (max === 1 && selected.length === 1) {
     const row = rows.find((r) => rowId(r) === selected[0])
-    return t.selectedOne(row && rowLabel ? rowLabel(row) : selected[0])
+    // Picked on another page, its name is not here to say, and its id means nothing.
+    if (!row) return t.selected(1)
+    return t.selectedOne(rowLabel ? rowLabel(row) : selected[0])
   }
   return max ? t.selectedOf(selected.length, max) : t.selected(selected.length)
 }

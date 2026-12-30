@@ -79,8 +79,16 @@ export function Popover({
       setPos({ left: Math.max(EDGE, Math.min(left, max)), top: r.bottom + GAP })
     }
     place()
+    // Capture, since a scroll does not bubble: follow the anchor when anything around it moves.
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Node && event.target.contains(anchor)) place()
+    }
     window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
+    window.addEventListener('scroll', onScroll, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', onScroll, true)
+    }
   }, [open, anchor, width, align])
 
   // Whether focus was last inside the panel. Kept from the open and from

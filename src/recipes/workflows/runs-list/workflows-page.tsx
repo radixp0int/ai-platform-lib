@@ -719,19 +719,22 @@ export function WorkflowsPage({
             errorBody: 'The workflow service didn’t answer. Runs already going carry on.',
           }}
           exportFormats={['csv', 'json']}
-          totalCount={sorted.length}
+          totalCount={ready ? sorted.length : 0}
           onExport={(format, scope) =>
             downloadRows(
               'workflows',
               format,
-              scope === 'selected' ? sorted.filter((w) => selected.includes(w.id)) : sorted,
+              scope === 'selected'
+                ? // Picked rows stay picked when a filter hides them.
+                  sortRows(workflows, sort, columns).filter((w) => selected.includes(w.id))
+                : sorted,
               EXPORT_COLUMNS,
             )
           }
           pagination={{
             page: safePage,
             size,
-            totalElements: sorted.length,
+            totalElements: ready ? sorted.length : 0,
             onPageChange: setPage,
             onSizeChange: (n) => {
               setSize(n)

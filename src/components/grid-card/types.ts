@@ -10,7 +10,7 @@ export type GridCardProps = {
   line?: ReactNode
   /** The region's name when there is no `title`. */
   label?: string
-  /** The heading's id, when something else needs to point at it. */
+  /** The heading's id, or the card's without a `title`, when something needs to point at it. */
   id?: string
   /** The grid, or whatever the card holds. */
   children: ReactNode

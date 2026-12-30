@@ -112,3 +112,12 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Seite 5' })).toBeInTheDocument()
   })
 })
+
+describe('Pagination past the end', () => {
+  it('gives no range rather than "41–40 of 15"', () => {
+    render(
+      <Pagination page={5} size={10} totalElements={15} totalPages={2} onPageChange={() => {}} />,
+    )
+    expect(screen.queryByText(/of 15/)).not.toBeInTheDocument()
+  })
+})

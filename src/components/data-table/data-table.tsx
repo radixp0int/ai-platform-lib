@@ -46,10 +46,13 @@ import { observeSize } from '../../lib/observeSize'
 
 /** A radio in the selection column, for `maxSelections={1}`. */
 function RowRadio({
+  name,
   checked,
   label,
   onPick,
 }: {
+  /** One group per table, so the arrow keys move between its radios. */
+  name: string
   checked: boolean
   label: string
   onPick: () => void
@@ -58,6 +61,7 @@ function RowRadio({
     <span className="relative inline-grid size-6 shrink-0 place-items-center">
       <input
         type="radio"
+        name={name}
         aria-label={label}
         checked={checked}
         onChange={onPick}
@@ -213,7 +217,8 @@ export function DataTableView<T>({
   const single = maxSelections === 1
   const selected = clampSelection(selectedIds ?? [], maxSelections)
 
-  const pageIds = rows.map(rowId)
+  // The error state shows no rows, so select-all has none to take.
+  const pageIds = error ? [] : rows.map(rowId)
   const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.includes(id))
   const someSelected = selected.length > 0 && !allSelected
   const showSelectAll = canSelectAll(pageIds.length, maxSelections)
@@ -418,7 +423,7 @@ export function DataTableView<T>({
                       <button
                         type="button"
                         onClick={() => onSortChange?.(toggleSort(c.sortKey!, sort))}
-                        title={t.sortBy(String(c.header))}
+                        title={typeof c.header === 'string' ? t.sortBy(c.header) : undefined}
                         className={[
                           'group inline-flex max-w-full items-center gap-1 transition hover:text-ink-strong',
                           dir ? 'text-ink-strong' : '',
@@ -480,7 +485,8 @@ export function DataTableView<T>({
                 const id = rowId(row)
                 const isOpen = expandedIds.includes(id)
                 const isSelected = selected.includes(id)
-                const panelId = `${baseId}-panel-${id}`
+                // `aria-controls` is a list split on spaces, so an id can hold none.
+                const panelId = `${baseId}-panel-${id.replace(/\s+/g, '-')}`
                 const [first, ...rest] = columns
                 const tone = rowTone?.(row)
                 // The state edge, or for an open row with no tone, the brand rail. With a
@@ -543,6 +549,7 @@ export function DataTableView<T>({
                         <td className="px-4">
                           {single ? (
                             <RowRadio
+                              name={baseId}
                               label={t.selectRow(nameOf(row))}
                               checked={isSelected}
                               onPick={() => toggleRow(id)}

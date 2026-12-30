@@ -391,7 +391,10 @@ export function IngestionPage({
           totalCount={sorted.length}
           onExport={(format, scope) => {
             const rows =
-              scope === 'selected' ? sorted.filter((s) => selected.includes(s.id)) : sorted
+              scope === 'selected'
+                ? // Picked rows stay picked when a filter hides them.
+                  sortRows(sources, sort, COLUMNS).filter((s) => selected.includes(s.id))
+                : sorted
             downloadRows('sources', format, rows, EXPORT_COLUMNS)
             say(`Downloaded sources.${format} · ${plural(rows.length, 'row')}`)
           }}
