@@ -130,7 +130,8 @@ Take the first row that is true of your copy.
 | `package.json` says `1.37.0`       | before v1.38.0   | from **v1.37.0 to v1.38.0**         |
 | `package.json` says `1.38.0`       | before v1.39.0   | from **v1.38.0 to v1.39.0**         |
 | `package.json` says `1.39.0`       | before v1.40.0   | from **v1.39.0 to v1.40.0**         |
-| `package.json` says `1.40.0`       | v1.40.0 or later | **Since v1.40.0**                   |
+| `package.json` says `1.40.0`       | before v1.41.0   | from **v1.40.0 to v1.41.0**         |
+| `package.json` says `1.41.0`       | v1.41.0 or later | **Since v1.41.0**                   |
 
 Dates are 2026. Work through the sections in order; each assumes the ones above
 it are done.
@@ -1564,7 +1565,7 @@ No names changed. If you copied these folders, or rely on how they behave:
 - `conversation` draws only the messages near the screen past 40 of them. A test
   or script that looks for an older message has to scroll to it first.
 
-## Since v1.40.0
+## v1.40.0 to v1.41.0
 
 Nothing was removed or renamed. These can break a test or a copy:
 
@@ -1602,8 +1603,12 @@ Nothing was removed or renamed. These can break a test or a copy:
   `data-grid/useResultAnnouncement.ts`. The canvas focus outline is in
   `workflows.css`.
 
+## Since v1.41.0
+
+Nothing to change yet.
+
 ## Keeping this page current
 
 When a change removes or renames an export or a prop, or changes what existing
-code does, add it under **Since v1.40.0**. At a release, give that section the
+code does, add it under **Since v1.41.0**. At a release, give that section the
 version it led to and start a new one.
