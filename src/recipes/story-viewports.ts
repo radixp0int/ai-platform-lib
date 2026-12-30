@@ -20,6 +20,20 @@ export const PAGE_VIEWPORTS = { options: frames(1366, 1194) }
 /** For `parameters.viewport` on a page that fills the screen and scrolls inside. */
 export const SCREEN_VIEWPORTS = { options: frames(768, 1112) }
 
+/** The narrowest screen supported, as one more viewport beside a page's own. */
+export const NARROW_VIEWPORTS = {
+  options: {
+    ...PAGE_VIEWPORTS.options,
+    narrow768: {
+      name: 'Narrow tablet, 768',
+      styles: { width: '768px', height: '1024px' },
+      type: 'tablet' as const,
+    },
+  },
+}
+
+export const NARROW_TABLET = { viewport: { value: 'narrow768', isRotated: false } }
+
 /** A Tablet story's `globals`: 1024 wide. */
 export const TABLET = { viewport: { value: 'tablet1024', isRotated: false } }
 

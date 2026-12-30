@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Button } from '../../primitives/button'
+import { Button, type ButtonSize, type ButtonVariant } from '../../primitives/button'
 import { ChevronDownIcon, DownloadIcon } from '../../primitives/icons'
 import { Menu, MenuItem } from '../../primitives/menu'
 import { Popover } from '../../primitives/popover'
@@ -35,6 +35,10 @@ export function ExportMenu({
   disabled,
   onExport,
   labels,
+  fixedScope,
+  label,
+  variant = 'secondary',
+  size = 'lg',
 }: {
   formats: ExportFormat[]
   selectedCount: number
@@ -42,6 +46,12 @@ export function ExportMenu({
   disabled: boolean
   onExport: (format: string, scope: ExportScope) => void
   labels: DataGridLabels
+  /** The button says which rows it covers, so the menu does not ask. */
+  fixedScope?: ExportScope
+  /** The button's words, in place of "Export" or "Export CSV". */
+  label?: string
+  variant?: ButtonVariant
+  size?: ButtonSize
 }) {
   const scopeId = useId()
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
@@ -50,20 +60,21 @@ export function ExportMenu({
   const list = normalizeFormats(formats, labels)
   if (list.length === 0) return null
 
-  const hasSelection = selectedCount > 0
-  const effectiveScope: ExportScope = hasSelection ? scope : 'all'
+  const hasSelection = !fixedScope && selectedCount > 0
+  const effectiveScope: ExportScope = fixedScope ?? (hasSelection ? scope : 'all')
   const icon = <DownloadIcon width={15} height={15} />
 
   if (list.length === 1 && !hasSelection) {
     return (
       <Button
-        size="lg"
+        variant={variant}
+        size={size}
         icon={icon}
         disabled={disabled}
-        onClick={() => onExport(list[0].id, 'all')}
+        onClick={() => onExport(list[0].id, effectiveScope)}
         className="shrink-0"
       >
-        {labels.exportAs(list[0].label)}
+        {label ?? labels.exportAs(list[0].label)}
       </Button>
     )
   }
@@ -72,7 +83,8 @@ export function ExportMenu({
     <>
       <Button
         ref={setAnchor}
-        size="lg"
+        variant={variant}
+        size={size}
         icon={icon}
         trailingIcon={<ChevronDownIcon width={13} height={13} />}
         aria-haspopup="menu"
@@ -84,7 +96,7 @@ export function ExportMenu({
         }}
         className="shrink-0"
       >
-        {labels.export}
+        {label ?? labels.export}
       </Button>
       <Popover
         anchor={anchor}

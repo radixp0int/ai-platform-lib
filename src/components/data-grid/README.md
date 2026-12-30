@@ -28,6 +28,63 @@ rest are in the [DataTable notes](../data-table/README.md)), plus these.
 />
 ```
 
+## With TanStack Query
+
+Pass the `useQuery` result as `query`, and the rows yourself:
+
+```tsx
+const tenants = useQuery({
+  queryKey: ['tenants', filters, page, sort],
+  queryFn: () => fetchTenants({ filters, page, sort }),
+  placeholderData: keepPreviousData,
+})
+
+<DataGrid
+  query={tenants}
+  rows={tenants.data?.rows ?? []}
+  totalCount={tenants.data?.total}
+  detail="Sorted by name, A to Z"
+  {...rest}
+/>
+```
+
+That gives the two loading lines while it fetches, the error state with Try
+again when the first load fails, a Refresh button and "updated 2 min ago". A
+refetch that fails keeps the rows, shows a red cross on the button and raises an
+error toast, so mount `Toaster` once. The grid needs no query library: it reads
+`isFetching`, `isLoadingError`, `dataUpdatedAt` and `refetch`. `loading`,
+`error`, `onRetry`, `onRefresh` and `updatedAt` each win over `query`.
+
+## The header
+
+It is drawn once there is something for it: `query`, `onRefresh`, `updatedAt`,
+`summary`, `detail`, `title` or `headerEnd`. Without any of them the grid looks
+as before.
+
+| Prop        | What it does                                                                        |
+| ----------- | ----------------------------------------------------------------------------------- |
+| `summary`   | The first row: "12 of 15 tenants". Left out, the `resultCount` label over the total |
+| `detail`    | After it, such as the sort, then how old the rows are                               |
+| `title`     | Only for a grid no page heading names. It takes the first row, `summary` the second |
+| `headerEnd` | Anything else on the right, after Refresh and Export                                |
+
+With a header, Export moves into it and picked rows export from the bulk bar:
+"Export 2 rows", while the header's button says "Export all".
+
+## Refresh without a query
+
+`onRefresh` alone draws the button. Return the promise to get the tick or the
+cross; it failed if it rejects, or resolves to `{ isError: true }`.
+
+```tsx
+<DataGrid onRefresh={reload} updatedAt={loadedAt} loading={loading} {...rest} />
+```
+
+`onRefreshSuccess` hears of a refresh that landed. `onRefreshError` replaces the
+error toast, so say the failure there. The lines run while the promise is
+pending, so `loading` is only needed for fetches the button did not start.
+`RefreshButton` is the same button on its own, for a `DataTable`'s `toolbar`.
+
 ## The search box
 
 | You do                    | It shows                                                                                                                     |
@@ -37,6 +94,11 @@ rest are in the [DataTable notes](../data-table/README.md)), plus these.
 | Press Enter               | The top suggestion becomes a chip and the menu closes.                                                                       |
 | Click it again            | The quick picks.                                                                                                             |
 | Backspace while empty     | Removes the last chip.                                                                                                       |
+
+Chips that would not fit on one line with room left to type fold into the count
+on the Filters button, and so does every chip in a grid narrower than 840px.
+The panel then lists them under **Applied**, each removable, with Clear all.
+Without a panel (no `fields`, or `showPanel={false}`) they wrap onto more lines.
 
 A value picked from the data is a term with `exact: true` (its chip says "name
 is"). Filter it as an exact match. Matches come from `rows` by default; pass
@@ -81,7 +143,8 @@ oldest. Select-all only shows when the page fits under the limit.
 
 One format and no selection: a plain "Export CSV" button. Two formats, or rows
 selected: a menu, which with a selection asks for selected or all matching rows.
-The grid builds no file. `toCsv`, `toJson` and `downloadFile` do it for rows in
+With a [header](#the-header) there is no asking: the header exports every match
+and the bulk bar exports the picked rows. The grid builds no file. `toCsv`, `toJson` and `downloadFile` do it for rows in
 hand.
 
 ## Pagination
@@ -105,6 +168,5 @@ offers 10, 25 and 50 unless `sizeOptions` says otherwise.
 `loading` with no rows yet (the first load) draws skeleton rows. With rows on screen
 (a refresh after a filter, sort or page change) they stay as they are, unblurred, and two
 orange lines run left to right, one under the header and one under the last row.
-With TanStack Query, `rows={data?.rows ?? []}` and `loading={isFetching}` give both, and
-`placeholderData: keepPreviousData` keeps the old rows up between pages. The DataTable README has
-that and the React 19 `useTransition` version.
+[With TanStack Query](#with-tanstack-query), `query` does this. The DataTable README has the
+React 19 `useTransition` version.

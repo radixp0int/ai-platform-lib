@@ -189,7 +189,9 @@ test.describe('DataGrid, narrow layouts', () => {
     await panel.getByRole('button', { name: 'Done' }).tap()
     await expect(panel).toBeHidden()
     await expect(trigger).toBeFocused()
-    await expect(page.getByTitle('status: Pending', { exact: true })).toBeVisible()
+    // Narrow, so the chip has folded into the count.
+    await expect(page.getByTitle('status: Pending', { exact: true })).toBeHidden()
+    await expect(trigger).toHaveAccessibleName(/^Filters 1 ?applied$/)
     await expect(bodyRows(page)).toHaveCount(3)
 
     await page.setViewportSize({ width: 1440, height: 900 })

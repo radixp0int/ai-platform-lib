@@ -33,4 +33,21 @@ export const DEFAULT_GRID_LABELS: DataGridLabels = {
   noMatchBody: 'Remove a filter below, or clear them all.',
   clearAll: 'Clear all filters',
   resultCount: (n) => `${n.toLocaleString()} result${n === 1 ? '' : 's'}`,
+  filtersApplied: 'applied',
+  appliedFilters: (n) => `Applied · ${n.toLocaleString()}`,
+  appliedClear: 'Clear all',
+  exportEvery: 'Export all',
+  refresh: 'Refresh',
+  refreshing: 'Refreshing…',
+  refreshed: 'Updated',
+  refreshFailed: 'Couldn’t refresh',
+  updatedAgo: (ms) => {
+    const minutes = Math.floor(ms / 60_000)
+    if (minutes < 1) return 'updated just now'
+    if (minutes < 60) return `updated ${minutes} min ago`
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `updated ${hours} hr ago`
+    const days = Math.floor(hours / 24)
+    return `updated ${days} day${days === 1 ? '' : 's'} ago`
+  },
 }

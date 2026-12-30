@@ -1605,7 +1605,19 @@ Nothing was removed or renamed. These can break a test or a copy:
 
 ## Since v1.41.0
 
-Nothing to change yet.
+Nothing was removed or renamed. These can break a test or a copy:
+
+- **`DataGrid` folds its chips** into the count on Filters when they would not
+  fit on one line, or in a grid under 840px. A test that looks for a chip at a
+  narrow width should open the filters first.
+- **In the Tenants recipe,** the card is named "Tenants" and has no "All
+  tenants" heading, the line reads "15 tenants" then "Sorted by name, A to Z",
+  and picked rows export through "Export 2 rows", which opens the format menu.
+- **`GridCard`'s `title` may be absent,** for code that reads `GridCardProps`.
+- **Copying single components?** Take the new files they import:
+  `components/refresh-button` and `primitives/toast` (`DataGrid`), and
+  `data-grid`'s `grid-header.tsx`, `applied-chips.tsx`, `useChipFold.ts` and
+  `useUpdatedAgo.ts`. `omnibox` and `filter-panel` changed with them.
 
 ## Keeping this page current
 

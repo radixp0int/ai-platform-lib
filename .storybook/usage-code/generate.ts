@@ -51,6 +51,15 @@ const SUPPORT = /\.(stories|example|fixtures)\.tsx?$|\/fixtures\//
  * shows the replacement, not the machinery.
  */
 const SHOW_AS: Record<string, { code: string; imports: [from: string, name: string][] }> = {
+  'src/components/data-grid/demo-query.fixtures.ts#useDemoQuery': {
+    code: `// Yours is TanStack Query, and the grid takes its result as it is:
+//   return useQuery({ queryKey: ['tenants'], queryFn: fetchTenants, placeholderData: keepPreviousData })
+function useDemoQuery(_options?: { fails?: (attempt: number) => boolean }) {
+  const [dataUpdatedAt] = useState(Date.now)
+  return { isFetching: false, dataUpdatedAt, refetch: () => Promise.resolve({ isError: false }) }
+}`,
+    imports: [['react', 'useState']],
+  },
   'src/chat/fixtures/simulatedNetwork.ts#useSimulatedResponder': {
     code: `// Your server's address: this speaks the library's WebSocket protocol.
 function useSimulatedResponder(_condition?: string) {

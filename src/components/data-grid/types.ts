@@ -78,11 +78,44 @@ export type DataGridLabels = DataTableLabels & {
   noMatchBody: string
   clearAll: string
   /** What a screen reader hears once a search or filter has settled: "12 results".
-   *  With nothing found it hears `noMatchTitle`. */
+   *  With nothing found it hears `noMatchTitle`. Also the header's `summary` when none is given. */
   resultCount?: (count: number) => string
+  /** Said after the count on a Filters button the chips have folded into: "Filters 5 applied". */
+  filtersApplied?: string
+  /** Heading over the folded filters in the panel. */
+  appliedFilters?: (count: number) => string
+  /** Clears the folded filters and the typed terms. */
+  appliedClear?: string
+  /** The header's export while rows are picked, which export from the bulk bar. */
+  exportEvery?: string
+  /** The Refresh button's name. */
+  refresh?: string
+  /** Under the header, and announced, while a refresh runs. */
+  refreshing?: string
+  /** Announced when a refresh lands. */
+  refreshed?: string
+  /** The error toast's words. */
+  refreshFailed?: string
+  /** "updated 2 min ago", from how long ago in milliseconds. */
+  updatedAgo?: (elapsedMs: number) => string
 }
 
-export type DataGridProps<T> = Omit<DataTableProps<T>, 'toolbar' | 'labels'> & {
+/**
+ * The parts of a query result the grid reads. TanStack Query's `useQuery`
+ * result has all of them, and so passes as it is.
+ */
+export type DataGridQuery = {
+  /** Fetching, first or again: the loading lines run and the arrow turns. */
+  isFetching: boolean
+  /** The first load failed: there are no rows to keep, so the error state shows. */
+  isLoadingError?: boolean
+  /** When the rows on screen arrived; `0` before the first. */
+  dataUpdatedAt?: number
+  /** Fetch again. A result with `isError` set, or a rejection, is a failure. */
+  refetch: () => unknown
+}
+
+export type DataGridProps<T> = Omit<DataTableProps<T>, 'toolbar' | 'labels' | 'title'> & {
   /** The search box's accessible name. Nothing draws it. */
   searchLabel: string
   /**
@@ -142,8 +175,43 @@ export type DataGridProps<T> = Omit<DataTableProps<T>, 'toolbar' | 'labels'> & {
   onExport?: (format: string, scope: ExportScope) => void
   /** How many rows match in all, for the export menu. Defaults to `rows.length`. */
   totalCount?: number
-  /** Anything else for the right end of the toolbar, after Export. */
+  /** Anything else for the right end of the search row. */
   toolbarEnd?: ReactNode
+
+  /**
+   * A query to run the grid from, such as `useQuery`'s result. It gives the
+   * loading lines, the first-load error and its Try again, the Refresh button
+   * and the "updated" time. Pass the rows yourself. Any of `loading`, `error`,
+   * `onRetry`, `onRefresh` and `updatedAt` given as well wins over it.
+   */
+  query?: DataGridQuery
+  /**
+   * Fetch again, without a `query`. Gives the header a Refresh button. Return
+   * the promise to get the tick on success and the cross on failure.
+   */
+  onRefresh?: () => unknown
+  /** Hears of a refresh that landed. */
+  onRefreshSuccess?: () => void
+  /** Replaces the error toast a failed refresh raises (which needs `Toaster`). */
+  onRefreshError?: (error: unknown) => void
+  /** When the rows arrived, for "updated 2 min ago". */
+  updatedAt?: number | Date
+
+  /**
+   * The header: given any of `title`, `summary`, `detail`, `headerEnd`,
+   * `updatedAt`, `onRefresh` or `query`, the grid draws one, with Refresh and
+   * Export on its right.
+   *
+   * `summary` is what the table holds, "12 of 15 tenants"; left out, it is the
+   * `resultCount` label over `totalCount`.
+   */
+  summary?: ReactNode
+  /** After the summary, such as "Sorted by name, A to Z". */
+  detail?: ReactNode
+  /** Only for a table no page heading names: on its own, or one of several on a page. */
+  title?: ReactNode
+  /** Anything else for the right end of the header, after Export. */
+  headerEnd?: ReactNode
 
   /** Wording of the grid and its table. Any left out keeps the library's. */
   labels?: Partial<DataGridLabels>

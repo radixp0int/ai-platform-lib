@@ -111,7 +111,7 @@ test.describe('Recipes/Tenants, the grid', () => {
       'aria-sort',
       'descending',
     )
-    await expect(page.getByText(/sorted by newest first/)).toBeVisible()
+    await expect(page.getByText(/Sorted by newest first/)).toBeVisible()
     await expect(bodyRows(page).first()).toContainText('Pinecrest Retail')
   })
 
@@ -141,11 +141,12 @@ test.describe('Recipes/Tenants, the grid', () => {
     await panel.getByRole('button', { name: 'Reset' }).click()
 
     await panel.getByRole('switch', { name: /Has active seats/ }).click()
-    await expect(page.getByText('15 tenants · sorted by name, A to Z')).toBeVisible()
+    await expect(page.getByText('15 tenants', { exact: true })).toBeVisible()
+    await expect(page.getByText(/Sorted by name, A to Z/)).toBeVisible()
     await panel.getByRole('switch', { name: /Has active seats/ }).click()
 
     await panel.getByRole('button', { name: /Last 30 days/ }).click()
-    await expect(page.getByText('3 of 15 tenants match', { exact: false })).toBeVisible()
+    await expect(page.getByText('3 of 15 tenants', { exact: true })).toBeVisible()
   })
 
   test('selecting rows shows Change plan, Export and Delete', async ({ story, page }) => {
@@ -156,8 +157,11 @@ test.describe('Recipes/Tenants, the grid', () => {
     // The bulk bar: the count, then its actions.
     const bar = page.locator('div', { has: page.getByText('2 selected', { exact: true }) }).last()
     await expect(bar.getByRole('button', { name: 'Change plan', exact: true })).toBeVisible()
+    // The header's button says it exports everything; the bar's, the two picked.
+    await expect(page.getByRole('button', { name: 'Export all' })).toBeVisible()
+    await bar.getByRole('button', { name: 'Export 2 rows' }).click()
     const download = page.waitForEvent('download')
-    await bar.getByRole('button', { name: 'Export', exact: true }).click()
+    await page.getByRole('menuitem', { name: /^CSV/ }).click()
     expect((await download).suggestedFilename()).toBe('tenants.csv')
     await expect(page.locator('[data-sonner-toast] [data-title]').first()).toHaveText(
       'Downloaded tenants.csv · 2 rows',
@@ -326,7 +330,8 @@ test.describe('Recipes/Tenants, Add a tenant', () => {
     await expect(bodyRows(page).first()).toContainText('Juniper Ridge Health')
     await expect(bodyRows(page).first()).toContainText('Enterprise · US East')
     await expect(bodyRows(page).first()).toContainText('0 of 200')
-    await expect(page.getByText('16 tenants · sorted by newest first')).toBeVisible()
+    await expect(page.getByText('16 tenants', { exact: true })).toBeVisible()
+    await expect(page.getByText(/Sorted by newest first/)).toBeVisible()
   })
 
   test('cuts nothing off at 1024 or 834', async ({ story, page }) => {

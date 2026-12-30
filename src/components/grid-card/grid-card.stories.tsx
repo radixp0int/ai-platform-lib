@@ -24,7 +24,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The card a list page’s grid sits in: a heading, a line under it, then the grid. Put it in a `PageBand` and it lifts over the bottom of the band.',
+          'The card a list page’s grid sits in: a heading, a line under it, then the grid. The heading is optional: under a page title that already names the list, give `label` instead and let the grid lead with its count. Put the card in a `PageBand` and it lifts over the bottom of the band.',
       },
     },
   },
@@ -41,6 +41,12 @@ export const Default: Story = {}
 
 /** No line under the title. */
 export const TitleOnly: Story = { args: { line: undefined } }
+
+/**
+ * No title: the page heading already names the list, so the grid leads with its
+ * own count and `label` names the region.
+ */
+export const Untitled: Story = { args: { title: undefined, line: undefined, label: 'Sources' } }
 
 /** Under a page's band, where it is drawn to sit. */
 export const OverAPageBand: Story = {

@@ -196,7 +196,9 @@ const { data, isFetching, isError, refetch } = useQuery({
 - **A failed refetch** keeps the old `data` but sets `isError`, and `error` replaces the rows with the
   error state. Pass `error={isError && !data}` to leave the last good rows on screen instead.
 
-`DataGrid` takes the same props.
+`DataGrid` takes the same props, or the whole result as `query`, which also draws its Refresh
+button: see the [DataGrid notes](../data-grid/README.md#with-tanstack-query). Here, put
+`<RefreshButton onRefresh={refetch} busy={isFetching} />` in the `toolbar`.
 
 ## Loading with React 19 transitions
 

@@ -195,6 +195,7 @@ export function TenantsPage({
   const [page, setPage] = useState(1)
   const [size, setSize] = useState(8)
   const [selected, setSelected] = useState<string[]>([])
+  const [updatedAt, setUpdatedAt] = useState(() => Date.now())
 
   const columns = useMemo(() => columnsFor(currentId), [currentId])
   const filtered = useMemo(
@@ -320,13 +321,20 @@ export function TenantsPage({
 
   const { field: sortField = 'name', direction = 'asc' } = sort[0] ?? {}
   const sortWords = SORT_WORDS[sortField]?.[direction === 'asc' ? 0 : 1] ?? 'name, A to Z'
-  const line = !orgs.length
-    ? 'Nothing here yet'
-    : `${
-        sorted.length === orgs.length
-          ? plural(orgs.length, 'tenant')
-          : `${sorted.length} of ${plural(orgs.length, 'tenant')} match`
-      } · sorted by ${sortWords}`
+  const summary = !orgs.length
+    ? 'No tenants'
+    : sorted.length === orgs.length
+      ? plural(orgs.length, 'tenant')
+      : `${sorted.length} of ${plural(orgs.length, 'tenant')}`
+  // The recipe holds its own rows, so a refresh only takes a moment and marks the time. With a
+  // server, pass `query={tenants}` from TanStack Query instead of these two.
+  const refresh = () =>
+    new Promise<void>((resolve) =>
+      setTimeout(() => {
+        setUpdatedAt(Date.now())
+        resolve()
+      }, 700),
+    )
 
   const exportRows = (format: string, rows: Org[]) => {
     downloadRows('tenants', format, rows, EXPORT_COLUMNS)
@@ -422,8 +430,12 @@ export function TenantsPage({
         </>
       }
     >
-      <GridCard id="tenants-all" title="All tenants" line={line}>
+      <GridCard id="tenants-all" label="Tenants">
         <DataGrid
+          summary={summary}
+          detail={orgs.length ? `Sorted by ${sortWords}` : undefined}
+          updatedAt={updatedAt}
+          onRefresh={refresh}
           searchLabel="Search and filter tenants"
           caption="Tenants"
           columns={columns}
@@ -461,18 +473,6 @@ export function TenantsPage({
                 variant="inverse"
                 size="sm"
                 onClick={() =>
-                  exportRows(
-                    'csv',
-                    sorted.filter((o) => selected.includes(o.id)),
-                  )
-                }
-              >
-                Export
-              </Button>
-              <Button
-                variant="inverse"
-                size="sm"
-                onClick={() =>
                   say(
                     selected.includes(currentId)
                       ? 'You can’t delete the tenant you are in. Clear it from the selection first.'
@@ -504,6 +504,8 @@ export function TenantsPage({
             noMatchBody: 'Remove a filter, or clear them all.',
             emptyTitle: 'No tenants yet',
             emptyBody: 'Each organisation you add shows up here, with its plan, contact and seats.',
+            refresh: 'Refresh tenants',
+            refreshFailed: 'Couldn’t refresh tenants',
           }}
           exportFormats={['csv', 'json']}
           totalCount={sorted.length}

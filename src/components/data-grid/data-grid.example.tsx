@@ -40,6 +40,10 @@ export type TenantsGridProps = {
   initialStatuses?: Status[]
   initialTerms?: FilterTerm[]
   searchShortcut?: DataGridProps<Tenant>['searchShortcut']
+  /** Draws the header from a query, with the count and the sort in words. */
+  query?: DataGridProps<Tenant>['query']
+  /** The header's title, for a grid no page heading names. */
+  title?: ReactNode
 }
 
 /** The tenants list, wired end to end. */
@@ -61,6 +65,8 @@ export function TenantsGrid({
   initialStatuses = [],
   initialTerms = [],
   searchShortcut,
+  query,
+  title,
 }: TenantsGridProps) {
   const [terms, setTerms] = useState<FilterTerm[]>(initialTerms)
   const [statuses, setStatuses] = useState<Status[]>(initialStatuses)
@@ -141,8 +147,19 @@ export function TenantsGrid({
     },
   ]
 
+  const total = `${source.length} ${source.length === 1 ? 'tenant' : 'tenants'}`
+  const words = sorted.length === source.length ? total : `${sorted.length} of ${total}`
+  const by = sort[0]
+  const order = !by
+    ? undefined
+    : `Sorted by ${by.field}, ${by.direction === 'asc' ? 'ascending' : 'descending'}`
+
   return (
     <DataGrid
+      query={query}
+      title={title}
+      summary={query ? words : undefined}
+      detail={query ? order : undefined}
       searchLabel="Search and filter tenants"
       searchShortcut={searchShortcut}
       caption="Tenants"

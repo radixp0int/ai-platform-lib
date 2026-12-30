@@ -5,6 +5,7 @@ export { findMatches, termMatches } from './filterModel'
 export type {
   DataGridLabels,
   DataGridProps,
+  DataGridQuery,
   ExportFormat,
   ExportScope,
   FilterMatch,

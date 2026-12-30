@@ -9,7 +9,7 @@ import {
 import { shortcutLabel } from '../../lib/keyLabels'
 import { withDefaults } from '../../lib/withDefaults'
 import { Button } from '../../primitives/button'
-import { FilterChip } from '../../primitives/filter-chip'
+import { SectionLabel } from '../../primitives/section-label'
 import { CalendarIcon, FunnelIcon } from '../../primitives/icons'
 import {
   BulkBar,
@@ -21,6 +21,9 @@ import {
 } from '../data-table'
 import { FilterPanel } from '../filter-panel'
 import { Omnibox, type OmniboxChip, type OmniboxGroup } from '../omnibox'
+import { RefreshControl } from '../refresh-button/refresh-control'
+import { useRefresh } from '../refresh-button/useRefresh'
+import { AppliedChips } from './applied-chips'
 import { ExportMenu } from './export-menu'
 import {
   buildChips,
@@ -30,7 +33,10 @@ import {
   findMatches as findInRows,
   type SuggestionGroupSpec,
 } from './filterModel'
+import { GridHeader } from './grid-header'
 import { QuickFilters } from './quick-filters'
+import { useChipFold } from './useChipFold'
+import { useUpdatedAgo } from './useUpdatedAgo'
 import { useResultAnnouncement } from './useResultAnnouncement'
 import { DEFAULT_GRID_LABELS } from './labels'
 import type { DataGridLabels, DataGridProps } from './types'
@@ -57,7 +63,15 @@ const DOCK_MIN_WIDTH = 1120
  * the rows and shares the table's frame.
  *
  * **Selection** is the table's, with `maxSelections` for a limit, and the bulk
- * bar spans the grid. **Export** sits right of the search box.
+ * bar spans the grid.
+ *
+ * **The header** appears once there is something for it: a `query` or
+ * `onRefresh`, a `summary`, `detail`, `title` or `headerEnd`. Refresh and Export
+ * sit on its right, and picked rows export from the bulk bar. Without a header,
+ * Export sits right of the search box.
+ *
+ * **Chips** that would not fit beside the typing, or any at all in a narrow
+ * grid, fold into the count on Filters and are listed in the panel.
  *
  * Inert about data, like everything in the library: it holds only what is on
  * screen (the text being typed, whether the panel is open and where). Rows,
@@ -83,6 +97,15 @@ export function DataGrid<T>({
   totalCount,
   toolbarEnd,
   bulkActions,
+  query,
+  onRefresh,
+  onRefreshSuccess,
+  onRefreshError,
+  updatedAt,
+  summary,
+  detail,
+  title,
+  headerEnd,
   labels: overrides,
   className = '',
   ...table
@@ -256,7 +279,24 @@ export function DataGrid<T>({
   // Selection, and what the bulk bar and export say about it.
   const selectable = Boolean(table.onSelectionChange)
   const selected = clampSelection(table.selectedIds ?? [], table.maxSelections)
-  const busy = Boolean(table.loading || table.error)
+
+  // A `query` fills in whatever the host did not say for itself.
+  const fetchAgain = onRefresh ?? (query ? () => query.refetch() : undefined)
+  // With the error state on screen, a toast would only say it twice.
+  const shownInPlace = Boolean(table.error ?? query?.isLoadingError) && table.rows.length === 0
+  const { phase, refresh } = useRefresh({
+    onRefresh: fetchAgain,
+    onSuccess: onRefreshSuccess,
+    onError: onRefreshError ?? (shownInPlace ? () => {} : undefined),
+    failedMessage: t.refreshFailed!,
+  })
+  const fetching = Boolean(table.loading ?? query?.isFetching)
+  const loading = fetching || phase === 'busy'
+  const error = table.error ?? query?.isLoadingError
+  const onRetry = table.onRetry ?? (fetchAgain ? refresh : undefined)
+  const arrived = updatedAt ?? query?.dataUpdatedAt
+  const ago = useUpdatedAgo(arrived ? Number(arrived) : undefined)
+  const busy = Boolean(loading || error)
   const matching = totalCount ?? table.rows.length
 
   const filtering = active > 0 || terms.length > 0
@@ -264,7 +304,7 @@ export function DataGrid<T>({
   const floor =
     !table.minBodyHeight || table.minBodyHeight === 'page' ? MIN_BODY_HEIGHT : table.minBodyHeight
   const noMatch =
-    filtering && !table.loading && !table.error && table.rows.length === 0 ? (
+    filtering && !loading && !error && table.rows.length === 0 ? (
       <StateMessage
         icon={<FunnelIcon width={20} height={20} />}
         title={t.noMatchTitle}
@@ -276,24 +316,11 @@ export function DataGrid<T>({
           </Button>
         }
       >
-        <ul className="flex max-w-[44rem] flex-wrap justify-center gap-1.5">
-          {chipSpecs.map((chip) => (
-            <li key={chip.id} title={chip.name}>
-              <FilterChip
-                // The chip draws its own colon after a field name. A phrase ("name is") is
-                // not a field name, so it stays part of the label.
-                prefix={chip.prefix.endsWith(':') ? chip.prefix.slice(0, -1) : undefined}
-                label={
-                  chip.prefix && !chip.prefix.endsWith(':')
-                    ? `${chip.prefix} ${chip.text}`
-                    : chip.text
-                }
-                onRemove={chip.remove}
-                removeLabel={t.removeFilter(chip.name)}
-              />
-            </li>
-          ))}
-        </ul>
+        <AppliedChips
+          chips={chipSpecs}
+          removeLabel={t.removeFilter}
+          className="flex max-w-[44rem] flex-wrap justify-center gap-1.5"
+        />
       </StateMessage>
     ) : undefined
 
@@ -304,8 +331,45 @@ export function DataGrid<T>({
     busy,
   })
 
+  // Chips that would not fit fold into the count, and are listed in the panel instead.
+  // Without a panel there is nowhere else to list them, so they stay and wrap.
+  const folded = useChipFold({
+    gridRef,
+    enabled: hasPanel && showSearch,
+    signature: chipSpecs.map((chip) => `${chip.id} ${chip.text} ${chip.detail ?? ''}`).join('\n'),
+    onFold: (field) => {
+      const chip = document.activeElement?.closest('[data-omnibox-chip]')
+      if (chip && field.contains(chip)) filtersRef.current?.focus({ preventScroll: true })
+    },
+  })
+  const applied = folded && chipSpecs.length > 0 && (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <SectionLabel size="sm">{t.appliedFilters!(chipSpecs.length)}</SectionLabel>
+        <button
+          type="button"
+          onClick={() => {
+            filtersRef.current?.focus({ preventScroll: true })
+            clearAll()
+          }}
+          className="min-h-6 px-1 text-xs font-bold text-brand-fg"
+        >
+          {t.appliedClear}
+        </button>
+      </div>
+      <AppliedChips
+        chips={chipSpecs}
+        removeLabel={t.removeFilter}
+        className="flex flex-wrap gap-1.5"
+        onEmptied={() => filtersRef.current?.focus({ preventScroll: true })}
+      />
+    </div>
+  )
+  const filterCount = folded ? chipSpecs.length : active
+
   const panel = (docked || floating) && (
     <FilterPanel
+      applied={applied}
       title={panelTitle}
       fields={fields}
       activeCount={active}
@@ -328,6 +392,26 @@ export function DataGrid<T>({
   )
 
   const canExport = Boolean(onExport && exportFormats && exportFormats.length > 0)
+  const hasHeader = [title, summary, detail, headerEnd, updatedAt, fetchAgain].some(
+    (part) => part != null,
+  )
+  const picked = selectable ? selected.length : 0
+  const exportDisabled = busy || (matching === 0 && selected.length === 0)
+  // With a header, export of everything sits there, and picked rows export from the bulk bar.
+  const headerExport = canExport && (
+    <ExportMenu
+      formats={exportFormats!}
+      selectedCount={0}
+      totalCount={matching}
+      disabled={busy || matching === 0}
+      onExport={onExport!}
+      labels={t}
+      fixedScope="all"
+      label={picked ? t.exportEvery : undefined}
+    />
+  )
+  // Before the first rows, there is no count to give.
+  const counted = table.rows.length === 0 && (loading || error) ? '\u00a0' : t.resultCount!(count)
 
   return (
     <div
@@ -339,6 +423,39 @@ export function DataGrid<T>({
       <div role="status" className="sr-only">
         {announced}
       </div>
+      {hasHeader && (
+        <GridHeader
+          title={title}
+          summary={summary ?? counted}
+          detail={detail}
+          updated={
+            loading && table.rows.length > 0
+              ? t.refreshing!.toLowerCase()
+              : ago !== undefined
+                ? t.updatedAgo!(ago)
+                : undefined
+          }
+          actions={
+            (fetchAgain || canExport || headerEnd) && (
+              <>
+                {fetchAgain && (
+                  <RefreshControl
+                    phase={phase}
+                    busy={loading}
+                    label={t.refresh!}
+                    refreshingLabel={t.refreshing!}
+                    refreshedLabel={t.refreshed!}
+                    onClick={refresh}
+                    size="lg"
+                  />
+                )}
+                {headerExport}
+                {headerEnd}
+              </>
+            )
+          }
+        />
+      )}
       {showSearch && (
         <div
           ref={anchorRef}
@@ -361,23 +478,25 @@ export function DataGrid<T>({
               icon={<FunnelIcon width={15} height={15} />}
             >
               {t.filters}
-              {active > 0 && (
+              {filterCount > 0 && (
                 <span
                   className={`inline-grid min-w-5 place-items-center rounded-control px-1.5 text-label font-extrabold tabular-nums ${panelOpen ? 'bg-on-brand-solid/20' : 'bg-chip text-chip-fg'}`}
                 >
-                  {active}
+                  {filterCount}
                 </span>
               )}
+              {folded && filterCount > 0 && <span className="sr-only">{t.filtersApplied}</span>}
             </Button>
           )}
 
           <Omnibox
             label={searchLabel}
             className="min-w-[min(100%,16rem)] basis-64 grow"
-            placeholder={chips.length ? t.placeholderMore : t.placeholder}
+            placeholder={chips.length && !folded ? t.placeholderMore : t.placeholder}
             value={draft}
             onValueChange={setDraft}
             chips={chips}
+            chipsHidden={folded}
             groups={groups}
             shortcut={searchShortcut || undefined}
             // The field announces the shortcut itself (aria-keyshortcuts), so the badge is for the eye.
@@ -388,7 +507,8 @@ export function DataGrid<T>({
                 </kbd>
               ) : undefined
             }
-            onRemoveLast={() => chipSpecs[chipSpecs.length - 1]?.remove()}
+            // A filter that cannot be seen is not one to delete from the keyboard.
+            onRemoveLast={folded ? undefined : () => chipSpecs[chipSpecs.length - 1]?.remove()}
             onMenuChange={(shown) => {
               if (shown && !compact && !pinned) setOpen(false)
             }}
@@ -410,12 +530,12 @@ export function DataGrid<T>({
             }
           />
 
-          {canExport && (
+          {canExport && !hasHeader && (
             <ExportMenu
               formats={exportFormats!}
-              selectedCount={selectable ? selected.length : 0}
+              selectedCount={picked}
               totalCount={matching}
-              disabled={busy || (matching === 0 && selected.length === 0)}
+              disabled={exportDisabled}
               onExport={onExport!}
               labels={t}
             />
@@ -450,6 +570,20 @@ export function DataGrid<T>({
           clearLabel={t.clearSelection}
           onClear={() => table.onSelectionChange?.([])}
         >
+          {canExport && hasHeader && (
+            <ExportMenu
+              formats={exportFormats!}
+              selectedCount={selected.length}
+              totalCount={matching}
+              disabled={busy}
+              onExport={onExport!}
+              labels={t}
+              fixedScope="selected"
+              label={t.exportSelection(selected.length)}
+              variant="inverse"
+              size="sm"
+            />
+          )}
           {bulkActions}
         </BulkBar>
       )}
@@ -489,6 +623,7 @@ export function DataGrid<T>({
             onKeyDown={handleInlineEscape}
           >
             <FilterPanel
+              applied={applied}
               fields={fields}
               layout="inline"
               expandedDate={expandedDate}
@@ -507,7 +642,14 @@ export function DataGrid<T>({
           </div>
         )}
         <div className="flex min-w-0 flex-col">
-          <DataTableView {...table} noMatch={noMatch} labels={t} />
+          <DataTableView
+            {...table}
+            loading={loading}
+            error={error}
+            onRetry={onRetry}
+            noMatch={noMatch}
+            labels={t}
+          />
         </div>
       </div>
     </div>
