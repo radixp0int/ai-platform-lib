@@ -266,9 +266,12 @@ describe('DataGrid loading', () => {
 
   it('keeps export off while it loads, and turns it back on after', () => {
     const { rerender } = render(<Host exportFormats={['csv']} onExport={vi.fn()} loading />)
-    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
     rerender(<Host exportFormats={['csv']} onExport={vi.fn()} />)
-    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Export CSV' })).not.toHaveAttribute('aria-disabled')
   })
 })
 
@@ -401,6 +404,12 @@ describe('DataGrid header', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('Try again moves focus to Refresh, which outlasts the error state', async () => {
+    render(<Host query={query({ isLoadingError: true })} rows={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(screen.getByRole('button', { name: 'Refresh' })).toHaveFocus()
+  })
+
   it('a failed Try again leaves the error state to say it, with no toast', async () => {
     const toasted = vi.spyOn(toast, 'error')
     const refetch = vi.fn(() => Promise.resolve({ isError: true }))
@@ -441,5 +450,36 @@ describe('DataGrid header', () => {
     await new Promise((resolve) => setTimeout(resolve, 900))
     // Still the words from before: the region never emptied to say them again.
     expect(said()).toHaveTextContent('3 results')
+  })
+})
+
+describe('DataGrid header in odd states', () => {
+  it('takes an invalid updatedAt for no time at all', () => {
+    render(<Host summary="3 tenants" updatedAt={new Date(Number.NaN)} />)
+    expect(screen.getByText('3 tenants')).toBeInTheDocument()
+    expect(screen.queryByText(/updated/)).not.toBeInTheDocument()
+  })
+
+  it('takes title={false} for no title', () => {
+    render(<Host title={false} summary="3 tenants" />)
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+  })
+
+  it('shows loading, not an empty list, when offline before the first answer', () => {
+    const query = {
+      isFetching: false,
+      isPending: true,
+      fetchStatus: 'paused',
+      refetch: () => Promise.resolve(),
+    }
+    render(<Host query={query} rows={[]} />)
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.queryByText('Nothing here yet')).not.toBeInTheDocument()
+    expect(screen.queryByText('0 results')).not.toBeInTheDocument()
+  })
+
+  it('keeps the count of a list that came back empty while it fetches again', () => {
+    render(<Host rows={[]} updatedAt={Date.now()} loading />)
+    expect(screen.getByText('0 results')).toBeInTheDocument()
   })
 })

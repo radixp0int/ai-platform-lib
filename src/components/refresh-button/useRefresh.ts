@@ -14,6 +14,10 @@ const isThenable = (value: unknown): value is PromiseLike<unknown> =>
 const isFailedResult = (value: unknown): value is { isError: true; error?: unknown } =>
   (value as { isError?: unknown } | null | undefined)?.isError === true
 
+/** Resolved while still fetching: another fetch took its place, as when the query key changes. */
+const isSuperseded = (value: unknown) =>
+  (value as { isFetching?: unknown } | null | undefined)?.isFetching === true
+
 /**
  * Runs a host's refresh and says how it went. A refresh that returns a promise
  * is busy until it settles; it failed if the promise rejects, or resolves to
@@ -63,6 +67,7 @@ export function useRefresh({
     result.then((value) => {
       if (isFailedResult(value)) return fail(value.error)
       pending.current = false
+      if (isSuperseded(value)) return setPhase('idle')
       setPhase('done')
       onSuccess?.()
     }, fail)

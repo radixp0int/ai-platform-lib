@@ -90,8 +90,10 @@ export type DataGridLabels = DataTableLabels & {
   exportEvery?: string
   /** The Refresh button's name. */
   refresh?: string
-  /** Under the header, and announced, while a refresh runs. */
+  /** Announced while a refresh that was asked for runs. */
   refreshing?: string
+  /** Under the header while a fetch runs, in place of the age. */
+  updating?: string
   /** Announced when a refresh lands. */
   refreshed?: string
   /** The error toast's words. */
@@ -107,6 +109,9 @@ export type DataGridLabels = DataTableLabels & {
 export type DataGridQuery = {
   /** Fetching, first or again: the loading lines run and the arrow turns. */
   isFetching: boolean
+  /** Nothing has arrived yet. With `fetchStatus: 'paused'` (offline) the rows still show loading. */
+  isPending?: boolean
+  fetchStatus?: string
   /** The first load failed: there are no rows to keep, so the error state shows. */
   isLoadingError?: boolean
   /** When the rows on screen arrived; `0` before the first. */

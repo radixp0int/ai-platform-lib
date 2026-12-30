@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -162,16 +163,23 @@ export function DataGrid<T>({
       if (insidePointer.current !== event) setOpen(false)
     },
   )
+  // Closed from inside, by Escape or its ×: focus goes back to the button that opened it.
+  const closeFloating = useCallback(() => {
+    if (panelRef.current?.contains(document.activeElement)) {
+      filtersRef.current?.focus({ preventScroll: true })
+    }
+    setOpen(false)
+  }, [])
   useEffect(() => {
     if (!floating) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) setOpen(false)
+      if (e.key === 'Escape' && !e.defaultPrevented) closeFloating()
     }
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
     }
-  }, [floating])
+  }, [floating, closeFloating])
 
   const setTerms = onTermsChange ?? (() => {})
   // Read once: "Last 30 days" means the same days for as long as the grid is open.
@@ -290,12 +298,23 @@ export function DataGrid<T>({
     onError: onRefreshError ?? (shownInPlace ? () => {} : undefined),
     failedMessage: t.refreshFailed!,
   })
-  const fetching = Boolean(table.loading ?? query?.isFetching)
+  // Offline before the first answer, nothing is fetching and nothing is known: not an empty list.
+  const waiting = query?.isPending && query.fetchStatus === 'paused'
+  const fetching = Boolean(table.loading ?? (query?.isFetching || waiting))
   const loading = fetching || phase === 'busy'
   const error = table.error ?? query?.isLoadingError
-  const onRetry = table.onRetry ?? (fetchAgain ? refresh : undefined)
-  const arrived = updatedAt ?? query?.dataUpdatedAt
-  const ago = useUpdatedAgo(arrived ? Number(arrived) : undefined)
+  // The error state, and Try again with it, gives way to loading rows. Focus moves to
+  // Refresh first, which stays.
+  const refreshRef = useRef<HTMLButtonElement>(null)
+  const retry = () => {
+    refreshRef.current?.focus({ preventScroll: true })
+    refresh()
+  }
+  const onRetry = table.onRetry ?? (fetchAgain ? retry : undefined)
+  // `0` and an invalid `Date` both mean no rows have arrived.
+  const stamp = Number(updatedAt ?? query?.dataUpdatedAt)
+  const arrived = stamp > 0 ? stamp : undefined
+  const ago = useUpdatedAgo(arrived)
   const busy = Boolean(loading || error)
   const matching = totalCount ?? table.rows.length
 
@@ -337,25 +356,34 @@ export function DataGrid<T>({
     gridRef,
     enabled: hasPanel && showSearch,
     signature: chipSpecs.map((chip) => `${chip.id} ${chip.text} ${chip.detail ?? ''}`).join('\n'),
-    onFold: (field) => {
-      const chip = document.activeElement?.closest('[data-omnibox-chip]')
-      if (chip && field.contains(chip)) filtersRef.current?.focus({ preventScroll: true })
+    // Focus must not go with what is about to: a chip in the box, or one in the panel's list.
+    onChange: (next, field) => {
+      const held = document.activeElement?.closest(
+        next ? '[data-omnibox-chip]' : '[data-applied-filters]',
+      )
+      if (held && (next ? field : gridRef.current)?.contains(held)) {
+        filtersRef.current?.focus({ preventScroll: true })
+      }
     },
   })
+  // Clearing a field filter takes `onReset`. Without it, only typed terms can all go.
+  const clearable = Boolean(onReset) || chipSpecs.every((chip) => chip.id.startsWith('term:'))
   const applied = folded && chipSpecs.length > 0 && (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
+    <div data-applied-filters="" className="flex flex-col gap-2">
+      <div className="flex min-h-6 items-center justify-between gap-2">
         <SectionLabel size="sm">{t.appliedFilters!(chipSpecs.length)}</SectionLabel>
-        <button
-          type="button"
-          onClick={() => {
-            filtersRef.current?.focus({ preventScroll: true })
-            clearAll()
-          }}
-          className="min-h-6 px-1 text-xs font-bold text-brand-fg"
-        >
-          {t.appliedClear}
-        </button>
+        {clearable && (
+          <button
+            type="button"
+            onClick={() => {
+              filtersRef.current?.focus({ preventScroll: true })
+              clearAll()
+            }}
+            className="min-h-6 px-1 text-xs font-bold text-brand-fg"
+          >
+            {t.appliedClear}
+          </button>
+        )}
       </div>
       <AppliedChips
         chips={chipSpecs}
@@ -383,7 +411,7 @@ export function DataGrid<T>({
               onPinnedChange?.(next)
             }
       }
-      onClose={railOnly ? undefined : () => setOpen(false)}
+      onClose={railOnly ? undefined : closeFloating}
       expandedDate={expandedDate}
       onExpandedDateChange={setExpandedDate}
       layout={docked ? 'fill' : 'card'}
@@ -392,9 +420,10 @@ export function DataGrid<T>({
   )
 
   const canExport = Boolean(onExport && exportFormats && exportFormats.length > 0)
-  const hasHeader = [title, summary, detail, headerEnd, updatedAt, fetchAgain].some(
-    (part) => part != null,
-  )
+  // `title={flag && 'x'}` is no title.
+  const given = (part: unknown) => part != null && part !== false && part !== ''
+  const titled = given(title)
+  const hasHeader = [title, summary, detail, headerEnd, updatedAt, fetchAgain].some(given)
   const picked = selectable ? selected.length : 0
   const exportDisabled = busy || (matching === 0 && selected.length === 0)
   // With a header, export of everything sits there, and picked rows export from the bulk bar.
@@ -411,7 +440,8 @@ export function DataGrid<T>({
     />
   )
   // Before the first rows, there is no count to give.
-  const counted = table.rows.length === 0 && (loading || error) ? '\u00a0' : t.resultCount!(count)
+  const unknown = table.rows.length === 0 && (loading || error) && !arrived
+  const counted = unknown ? undefined : t.resultCount!(count)
 
   return (
     <div
@@ -425,12 +455,12 @@ export function DataGrid<T>({
       </div>
       {hasHeader && (
         <GridHeader
-          title={title}
+          title={titled ? title : undefined}
           summary={summary ?? counted}
           detail={detail}
           updated={
             loading && table.rows.length > 0
-              ? t.refreshing!.toLowerCase()
+              ? t.updating
               : ago !== undefined
                 ? t.updatedAgo!(ago)
                 : undefined
@@ -440,6 +470,7 @@ export function DataGrid<T>({
               <>
                 {fetchAgain && (
                   <RefreshControl
+                    buttonRef={refreshRef}
                     phase={phase}
                     busy={loading}
                     label={t.refresh!}

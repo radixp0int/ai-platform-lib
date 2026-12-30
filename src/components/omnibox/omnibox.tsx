@@ -6,7 +6,7 @@ import type { OmniboxProps, OmniboxSuggestion } from './types'
 import { SectionLabel } from '../../primitives/section-label'
 import { useOutsidePress } from '../../hooks/useOutsidePress'
 
-const DEFAULT_HINTS = (
+const hintsFor = (removes: boolean) => (
   <>
     <span>
       <kbd className="font-bold text-ink">↑↓</kbd> move
@@ -14,9 +14,11 @@ const DEFAULT_HINTS = (
     <span>
       <kbd className="font-bold text-ink">↵</kbd> apply
     </span>
-    <span>
-      <kbd className="font-bold text-ink">⌫</kbd> remove last chip
-    </span>
+    {removes && (
+      <span>
+        <kbd className="font-bold text-ink">⌫</kbd> remove last chip
+      </span>
+    )}
   </>
 )
 
@@ -77,7 +79,8 @@ export function Omnibox({
   quick,
   shortcut,
   onMenuChange,
-  hints = DEFAULT_HINTS,
+  // Chips shown elsewhere are not ones to delete from here.
+  hints = hintsFor(!chipsHidden),
   tone = 'default',
   className = '',
 }: OmniboxProps) {

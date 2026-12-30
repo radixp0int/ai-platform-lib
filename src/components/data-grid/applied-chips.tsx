@@ -27,20 +27,25 @@ export function AppliedChips({
   }
   return (
     <ul ref={list} className={className}>
-      {chips.map((chip, index) => (
-        <li key={chip.id} title={chip.name}>
-          <FilterChip
-            // The chip draws its own colon after a field name. A phrase ("name is") is
-            // not a field name, so it stays part of the label.
-            prefix={chip.prefix.endsWith(':') ? chip.prefix.slice(0, -1) : undefined}
-            label={
-              chip.prefix && !chip.prefix.endsWith(':') ? `${chip.prefix} ${chip.text}` : chip.text
-            }
-            onRemove={() => remove(index)}
-            removeLabel={removeLabel(chip.name)}
-          />
-        </li>
-      ))}
+      {chips.map((chip, index) => {
+        // The chip draws its own colon after a field name. A phrase ("name is") is
+        // not a field name, so it stays part of the label.
+        const prefix = chip.prefix.endsWith(':') ? chip.prefix.slice(0, -1) : undefined
+        const value = chip.prefix && !prefix ? `${chip.prefix} ${chip.text}` : chip.text
+        return (
+          <li key={chip.id} title={chip.name} className="max-w-full min-w-0">
+            <FilterChip
+              prefix={prefix}
+              label={value}
+              onRemove={() => remove(index)}
+              removeLabel={removeLabel(chip.name)}
+              // A long value wraps rather than pushing its × out of a narrow panel.
+              // The field's name before it stays whole.
+              className={`wrap-anywhere ${prefix ? '*:first:shrink-0 *:first:whitespace-nowrap' : ''}`}
+            />
+          </li>
+        )
+      })}
     </ul>
   )
 }

@@ -40,7 +40,12 @@ export function GridHeader({
   return (
     <div className="flex min-h-11 items-center gap-3">
       <div className="flex min-w-0 grow flex-col">
-        {title != null ? <h2 className={lead}>{title}</h2> : <p className={lead}>{summary}</p>}
+        {title != null ? (
+          <h2 className={lead}>{title}</h2>
+        ) : (
+          // Kept at its height before there is a count to give.
+          <p className={lead}>{summary ?? '\u00a0'}</p>
+        )}
         <p className="text-ui-xs text-ink-soft tabular-nums">
           <Parts parts={second} />
         </p>

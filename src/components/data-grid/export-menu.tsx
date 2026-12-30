@@ -19,8 +19,11 @@ function normalizeFormats(formats: ExportFormat[], labels: DataGridLabels): Form
   )
 }
 
+// Not `disabled`, which drops focus when a fetch starts under it.
+const BUTTON = 'shrink-0 aria-disabled:cursor-default aria-disabled:opacity-40'
+
 /**
- * Export, right of the search box.
+ * Export, in the header or right of the search box.
  *
  * A menu only when there is something to choose. One format and no selection
  * is a plain button that names the format, so nobody wonders what they will
@@ -70,9 +73,9 @@ export function ExportMenu({
         variant={variant}
         size={size}
         icon={icon}
-        disabled={disabled}
-        onClick={() => onExport(list[0].id, effectiveScope)}
-        className="shrink-0"
+        aria-disabled={disabled || undefined}
+        onClick={disabled ? undefined : () => onExport(list[0].id, effectiveScope)}
+        className={BUTTON}
       >
         {label ?? labels.exportAs(list[0].label)}
       </Button>
@@ -89,12 +92,13 @@ export function ExportMenu({
         trailingIcon={<ChevronDownIcon width={13} height={13} />}
         aria-haspopup="menu"
         aria-expanded={open}
-        disabled={disabled}
+        aria-disabled={disabled || undefined}
         onClick={() => {
+          if (disabled) return
           setScope('selected')
           setOpen((v) => !v)
         }}
-        className="shrink-0"
+        className={BUTTON}
       >
         {label ?? labels.export}
       </Button>
@@ -151,7 +155,7 @@ export function ExportMenu({
               }
               onSelect={() => {
                 setOpen(false)
-                onExport(f.id, effectiveScope)
+                if (!disabled) onExport(f.id, effectiveScope)
               }}
             />
           ))}

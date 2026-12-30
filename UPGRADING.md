@@ -1614,6 +1614,11 @@ Nothing was removed or renamed. These can break a test or a copy:
   tenants" heading, the line reads "15 tenants" then "Sorted by name, A to Z",
   and picked rows export through "Export 2 rows", which opens the format menu.
 - **`GridCard`'s `title` may be absent,** for code that reads `GridCardProps`.
+- **The grid's Export is `aria-disabled`, not `disabled`,** while there is
+  nothing to export or a fetch runs, so it keeps focus. A test should check the
+  attribute, not `toBeDisabled()` from jest-dom.
+- **With `maxSelections={1}`,** a row picked on another page reads "1 selected",
+  no longer its id.
 - **Copying single components?** Take the new files they import:
   `components/refresh-button` and `primitives/toast` (`DataGrid`), and
   `data-grid`'s `grid-header.tsx`, `applied-chips.tsx`, `useChipFold.ts` and

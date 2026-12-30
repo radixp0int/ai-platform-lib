@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { Button, type ButtonSize } from '../../primitives/button'
 import { CheckIcon, RefreshIcon, XIcon } from '../../primitives/icons'
 import type { RefreshPhase } from './useRefresh'
@@ -18,7 +19,9 @@ export function RefreshControl({
   onClick,
   size,
   className = '',
+  buttonRef,
 }: {
+  buttonRef?: Ref<HTMLButtonElement>
   phase: RefreshPhase
   /** Fetching, whether this button asked or not. */
   busy: boolean
@@ -33,6 +36,7 @@ export function RefreshControl({
   return (
     <>
       <Button
+        ref={buttonRef}
         size={size}
         aria-label={label}
         title={label}

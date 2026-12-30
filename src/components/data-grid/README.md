@@ -52,7 +52,8 @@ That gives the two loading lines while it fetches, the error state with Try
 again when the first load fails, a Refresh button and "updated 2 min ago". A
 refetch that fails keeps the rows, shows a red cross on the button and raises an
 error toast, so mount `Toaster` once. The grid needs no query library: it reads
-`isFetching`, `isLoadingError`, `dataUpdatedAt` and `refetch`. `loading`,
+`isFetching`, `isLoadingError`, `dataUpdatedAt` and `refetch`, with `isPending` and `fetchStatus`
+so that a first load that is offline shows loading, not an empty list. `loading`,
 `error`, `onRetry`, `onRefresh` and `updatedAt` each win over `query`.
 
 ## The header

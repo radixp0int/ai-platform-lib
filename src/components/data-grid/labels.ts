@@ -39,6 +39,7 @@ export const DEFAULT_GRID_LABELS: DataGridLabels = {
   exportEvery: 'Export all',
   refresh: 'Refresh',
   refreshing: 'Refreshing…',
+  updating: 'refreshing…',
   refreshed: 'Updated',
   refreshFailed: 'Couldn’t refresh',
   updatedAgo: (ms) => {

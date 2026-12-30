@@ -72,3 +72,18 @@ describe('RefreshButton', () => {
     expect(button()).toHaveAttribute('data-phase', 'idle')
   })
 })
+
+describe('RefreshButton when another fetch takes over', () => {
+  it('claims no success for a result that is still fetching', async () => {
+    const onRefreshSuccess = vi.fn()
+    render(
+      <RefreshButton
+        onRefresh={() => Promise.resolve({ isFetching: true })}
+        onRefreshSuccess={onRefreshSuccess}
+      />,
+    )
+    await userEvent.click(button())
+    expect(button()).toHaveAttribute('data-phase', 'idle')
+    expect(onRefreshSuccess).not.toHaveBeenCalled()
+  })
+})

@@ -108,6 +108,10 @@ card** and **Recipes / Tenants**. Nothing was removed or renamed.
   Tenants recipe drops "All tenants" and lets the count lead.
 - **A search result is not announced again** after a refresh that changed
   nothing.
+- **Fixed in the table:** exporting picked rows includes those a filter hides;
+  select-all takes nothing in the error state; a popover follows its anchor when
+  the page scrolls; the radios of a single-pick table work with the arrow keys;
+  no "41–40 of 15" past the last page.
 
 ## v1.41.0 — Accessibility fixes · 2026-12-29
 

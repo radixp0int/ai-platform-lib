@@ -82,6 +82,10 @@ describe('ExportMenu', () => {
         labels={labels}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeDisabled()
+    const blocked = screen.getByRole('button', { name: 'Export CSV' })
+    expect(blocked).toHaveAttribute('aria-disabled', 'true')
+    onExport.mockClear()
+    fireEvent.click(blocked)
+    expect(onExport).not.toHaveBeenCalled()
   })
 })
