@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Pagination } from './pagination'
 import type { PaginationProps } from './types'
@@ -68,6 +69,40 @@ describe('Pagination', () => {
     setup({ page: 129 })
     expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+  })
+
+  it.each([
+    ['Next', 128],
+    ['Previous', 2],
+  ])('%s keeps focus when a press takes it to the end', async (name, start) => {
+    const onPageChange = vi.fn()
+    function Live() {
+      const [page, setPage] = useState(start)
+      return (
+        <Pagination
+          page={page}
+          size={10}
+          totalElements={1284}
+          totalPages={129}
+          onPageChange={(next) => {
+            onPageChange(next)
+            setPage(next)
+          }}
+        />
+      )
+    }
+    render(<Live />)
+    const button = screen.getByRole('button', { name })
+    await userEvent.click(button)
+    // Still in the tab order and focused, and marked as doing nothing.
+    expect(button).not.toHaveAttribute('disabled')
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(button).toHaveFocus()
+    await userEvent.click(button)
+    expect(onPageChange).toHaveBeenCalledTimes(1)
+    // Once focus has left, it is disabled like any other.
+    await userEvent.tab()
+    expect(button).toBeDisabled()
   })
 
   it('drops the numbered rail when compact, keeping the readout and both buttons', () => {

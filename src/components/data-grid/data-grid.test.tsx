@@ -358,6 +358,27 @@ describe('DataGrid and a screen reader', () => {
   })
 })
 
+describe('DataGrid selection, focus and announcement', () => {
+  const pick = (name: string) => screen.getByRole('checkbox', { name: `Select ${name}` })
+
+  it('announces the first pick from a region that was already there', async () => {
+    const { container } = render(<Host />)
+    const regions = () => [...container.querySelectorAll('[aria-live]')]
+    const before = regions()
+    await userEvent.click(pick('Bayshore Foods'))
+    const said = before.find((region) => region.textContent === '1 selected')
+    expect(said).toBeDefined()
+    expect(said).toBeInTheDocument()
+  })
+
+  it('Clear gives focus to select all', async () => {
+    render(<Host />)
+    await userEvent.click(pick('Bayshore Foods'))
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.getByRole('checkbox', { name: 'Select all rows on this page' })).toHaveFocus()
+  })
+})
+
 describe('DataGrid header', () => {
   const query = (over: Partial<DataGridQuery> = {}): DataGridQuery => ({
     isFetching: false,

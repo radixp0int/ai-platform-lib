@@ -101,6 +101,8 @@ test.describe('Recipes/Tenants, the grid', () => {
   })
 
   test('sorts by name, then by created, newest first', async ({ story, page }) => {
+    // Created needs the wider screen, with the side menu open.
+    await page.setViewportSize({ width: 1440, height: 900 })
     await story.open(id('default'))
     await expect(bodyRows(page).first()).toContainText(CURRENT_ORG_NAME)
     await table(page).getByRole('button', { name: 'Tenant', exact: true }).click()
@@ -263,6 +265,48 @@ test.describe('Recipes/Tenants, the grid', () => {
     await expect(page.getByRole('button', { name: 'Add a tenant' })).toHaveCount(2)
   })
 
+  test('reads every tenant name in full at 1280 and 1440, with the side menu open', async ({
+    story,
+    page,
+  }) => {
+    for (const width of [1200, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await story.open(id('default'))
+      await expect(page.getByRole('complementary', { name: 'Home' })).toBeVisible()
+      await expect(bodyRows(page)).toHaveCount(8)
+      const cut = () =>
+        table(page)
+          .locator('[data-row-title]')
+          .evaluateAll((names) =>
+            names.filter((n) => n.scrollWidth > n.clientWidth).map((n) => n.textContent),
+          )
+      await expect.poll(cut, `names cut at ${width}`).toEqual([])
+    }
+    // With the room for it, Created is still there.
+    await expect(page.getByRole('columnheader', { name: /Created/ })).toBeVisible()
+  })
+
+  test('Next to the last page keeps focus on the button', async ({ story, page }) => {
+    await story.open(id('default'))
+    const nextPage = page.getByRole('button', { name: 'Next', exact: true })
+    await nextPage.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('9–15 of 15')).toBeVisible()
+    await expect(nextPage).toBeFocused()
+    await expect(nextPage).toBeDisabled()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('9–15 of 15')).toBeVisible()
+  })
+
+  test('Clear in the bulk bar gives focus to select all', async ({ story, page }) => {
+    await story.open(id('default'))
+    await page.getByRole('checkbox', { name: 'Select Bayshore Foods' }).check()
+    await page.getByRole('button', { name: 'Clear', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: 'Clear', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('checkbox', { name: 'Select all rows on this page' })).toBeFocused()
+  })
+
   test('drops Created at 1024 and Primary contact at 834, cutting nothing off', async ({
     story,
     page,
@@ -291,6 +335,25 @@ test.describe('Recipes/Tenants, Add a tenant', () => {
     await expect(heading(page, 'Organisation')).toBeVisible()
     await page.getByRole('button', { name: 'Cancel' }).click()
     await expect(table(page)).toBeVisible()
+  })
+
+  test('focus follows into the wizard, and Cancel gives it back', async ({ story, page }) => {
+    await story.open(id('default'))
+    const add = page.getByRole('button', { name: 'Add a tenant' })
+    await add.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { level: 1 }).getByText('Add a tenant')).toBeFocused()
+    await page.getByRole('button', { name: 'Cancel' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(add).toBeFocused()
+  })
+
+  test('Create tenant gives focus back to Add a tenant', async ({ story, page }) => {
+    await story.open(id('add-tenant-review'))
+    await page.getByRole('button', { name: 'Create tenant' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(table(page)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Add a tenant' })).toBeFocused()
   })
 
   test('holds an empty step and marks each field', async ({ story, page }) => {

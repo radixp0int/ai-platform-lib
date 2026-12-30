@@ -694,3 +694,64 @@ describe('DataTable selection in odd states', () => {
     expect(screen.getByRole('button', { name: 'Name' })).not.toHaveAttribute('title')
   })
 })
+
+describe('DataTable selection, focus and announcement', () => {
+  function Picking(props: Partial<DataTableProps<Row>>) {
+    const [selected, setSelected] = useState<string[]>([])
+    return (
+      <DataTable
+        caption="Runs"
+        columns={COLUMNS}
+        rows={ROWS}
+        rowId={(r) => r.id}
+        rowLabel={(r) => r.name}
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        {...props}
+      />
+    )
+  }
+  const region = (container: HTMLElement) => container.querySelector('[aria-live]')
+  const pick = (name: string) => screen.getByRole('checkbox', { name: `Select ${name}` })
+  const clear = () => screen.getByRole('button', { name: 'Clear' })
+
+  it('has its live region before the first pick, so that pick is announced', async () => {
+    const { container } = render(<Picking />)
+    const before = region(container)
+    expect(before).toBeInTheDocument()
+    expect(before).toBeEmptyDOMElement()
+    await userEvent.click(pick('Failed run'))
+    expect(region(container)).toBe(before)
+    expect(before).toHaveTextContent('1 selected')
+    await userEvent.click(clear())
+    expect(before).toBeEmptyDOMElement()
+  })
+
+  it('has no live region without selection', () => {
+    const { container } = table()
+    expect(region(container)).not.toBeInTheDocument()
+  })
+
+  it('Clear gives focus to select all', async () => {
+    render(<Picking />)
+    await userEvent.click(pick('Waiting run'))
+    await userEvent.click(clear())
+    expect(screen.getByRole('checkbox', { name: 'Select all rows on this page' })).toHaveFocus()
+  })
+
+  it('Clear gives focus to the picked radio where one row is picked at a time', async () => {
+    render(<Picking maxSelections={1} />)
+    const radio = screen.getByRole('radio', { name: 'Select Waiting run' })
+    await userEvent.click(radio)
+    await userEvent.click(clear())
+    expect(radio).toHaveFocus()
+  })
+
+  it('Clear gives focus to the table when no row is left to pick', async () => {
+    const { rerender } = render(<Picking />)
+    await userEvent.click(pick('Failed run'))
+    rerender(<Picking rows={[]} />)
+    await userEvent.click(clear())
+    expect(screen.getByRole('table', { name: 'Runs' })).toHaveFocus()
+  })
+})

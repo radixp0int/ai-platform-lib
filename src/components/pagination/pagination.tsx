@@ -1,5 +1,5 @@
 import { withDefaults } from '../../lib/withDefaults'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '../../primitives/icons'
 import { Button } from '../../primitives/button'
 import { Select } from '../../primitives/select'
@@ -37,6 +37,9 @@ const DEFAULT_SIZES = [10, 25, 50]
  * on one line, the numbered rail steps aside (what `compact` does on
  * purpose), since the readout and Prev/Next still carry the meaning.
  *
+ * A Previous or Next that has focus when its press reaches the end stays focusable, marked
+ * `aria-disabled`, until focus leaves: `disabled` would drop focus to the page.
+ *
  * `busy` dims rather than unmounts. Replacing the footer with a spinner while
  * a page loads makes the control you just clicked vanish from under the
  * pointer, and the layout jump costs more than the stale numbers do.
@@ -61,6 +64,7 @@ export function Pagination({
 }: PaginationProps) {
   const t = withDefaults(DEFAULT_LABELS, labels)
   const sizeId = useId()
+  const [held, setHeld] = useState<'previous' | 'next'>()
 
   const from = offset ?? (page - 1) * size + 1
   const onThisPage = elements ?? Math.min(size, Math.max(0, totalElements - from + 1))
@@ -69,6 +73,15 @@ export function Pagination({
   const slots = compact ? [] : pageWindow(page, totalPages, { boundaryCount, siblingCount })
   const atStart = page <= 1
   const atEnd = page >= totalPages
+
+  const end = (side: 'previous' | 'next', off: boolean, to: number) => ({
+    disabled: off && held !== side,
+    'aria-disabled': (off && held === side) || undefined,
+    onFocus: () => setHeld(side),
+    onBlur: () => setHeld(undefined),
+    onClick: off ? undefined : () => onPageChange(to),
+    className: 'aria-disabled:pointer-events-none aria-disabled:opacity-40',
+  })
 
   return (
     <nav
@@ -112,8 +125,7 @@ export function Pagination({
           <Button
             size="sm"
             icon={<ChevronLeftIcon width={13} height={13} />}
-            disabled={atStart}
-            onClick={() => onPageChange(page - 1)}
+            {...end('previous', atStart, page - 1)}
           >
             {t.previous}
           </Button>
@@ -153,8 +165,7 @@ export function Pagination({
           <Button
             size="sm"
             trailingIcon={<ChevronRightIcon width={13} height={13} />}
-            disabled={atEnd}
-            onClick={() => onPageChange(page + 1)}
+            {...end('next', atEnd, page + 1)}
           >
             {t.next}
           </Button>

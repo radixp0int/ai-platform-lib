@@ -127,6 +127,15 @@ With `expandToggle="button"` the chevron is named by `labels.expandRow`, and an 
 rail only if `rowTone` gives it one. Use it for rows full of links, where a click on the row
 should open nothing.
 
+# DataTable selection, focus and announcements
+
+`onSelectionChange` adds the selection column and the bulk bar. The count is said to a screen
+reader from the first row picked. **Clear** moves focus to select all before the bar goes; with
+`maxSelections={1}` it goes to the picked radio, and with no row on screen to the table.
+
+`BulkBar` is exported for a table you draw yourself. Keep it mounted and pass `open`, because a
+live region that arrives with its words is not announced, and move focus in `onClear`.
+
 # DataTable height
 
 The rows area is never shorter than `minBodyHeight` (`22rem`, about seven rows), so loading,

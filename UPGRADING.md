@@ -1623,6 +1623,21 @@ Nothing was removed or renamed. These can break a test or a copy:
   `components/refresh-button` and `primitives/toast` (`DataGrid`), and
   `data-grid`'s `grid-header.tsx`, `applied-chips.tsx`, `useChipFold.ts` and
   `useUpdatedAgo.ts`. `omnibox` and `filter-panel` changed with them.
+  `data-table` and `data-grid` also take `data-table/selection-focus.ts`.
+- **`Pagination`'s Previous or Next that has focus at the first or last page is
+  `aria-disabled`, not `disabled`,** until focus leaves it. After pressing to an
+  end, a jest-dom test should check
+  `toHaveAttribute('aria-disabled', 'true')`; `toBeDisabled()` still holds for
+  a button that was not pressed, and in Playwright for both.
+- **A table with selection always holds the bulk bar's live region,** empty and
+  out of sight until a row is picked. A test that counts `[aria-live]` elements
+  finds one more. Clear now moves focus to select all, or to a row's control.
+- **If you draw `BulkBar` yourself,** keep it mounted and pass `open`, or the
+  first selection is not announced.
+- **In the Tenants recipe,** columns drop by the grid's width, not the screen's:
+  Created needs about 1440px with the side menu open, so a test that sorts by it
+  should set that width. Focus moves to the wizard's title and back to Add a
+  tenant.
 
 ## Keeping this page current
 

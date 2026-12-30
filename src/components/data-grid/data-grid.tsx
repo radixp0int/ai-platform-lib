@@ -20,6 +20,7 @@ import {
   selectionLabel,
   StateMessage,
 } from '../data-table'
+import { focusSelection } from '../data-table/selection-focus'
 import { FilterPanel } from '../filter-panel'
 import { Omnibox, type OmniboxChip, type OmniboxGroup } from '../omnibox'
 import { RefreshControl } from '../refresh-button/refresh-control'
@@ -117,6 +118,7 @@ export function DataGrid<T>({
   const anchorRef = useRef<HTMLDivElement>(null)
   const insidePointer = useRef<Event | null>(null)
   const filtersRef = useRef<HTMLButtonElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState('')
   const [open, setOpen] = useState(defaultOpen)
@@ -588,8 +590,9 @@ export function DataGrid<T>({
         </div>
       )}
 
-      {selectable && selected.length > 0 && (
+      {selectable && (
         <BulkBar
+          open={selected.length > 0}
           countLabel={selectionLabel(
             t,
             selected,
@@ -599,7 +602,10 @@ export function DataGrid<T>({
             table.maxSelections,
           )}
           clearLabel={t.clearSelection}
-          onClear={() => table.onSelectionChange?.([])}
+          onClear={() => {
+            focusSelection(frameRef.current)
+            table.onSelectionChange?.([])
+          }}
         >
           {canExport && hasHeader && (
             <ExportMenu
@@ -620,6 +626,7 @@ export function DataGrid<T>({
       )}
 
       <div
+        ref={frameRef}
         className={[
           'grid min-w-0 overflow-hidden rounded-surface border border-line bg-panel-solid',
           sideBySide ? 'grid-cols-[auto_minmax(0,1fr)]' : '',
