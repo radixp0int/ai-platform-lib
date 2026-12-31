@@ -235,6 +235,7 @@ builds on and theirs in turn, with `brand/` for the tokens.
 | `Histogram`                           | `ai-platform-lib`           | `components/histogram`                   | chart-kit, hooks/useChartTooltip and lib/numbers                      |
 | `RangePicker`                         | `ai-platform-lib`           | `components/range-picker`                | button, date-field, popover, segmented-control                        |
 | `GridCard`                            | `ai-platform-lib`           | `components/grid-card`                   | nothing else                                                          |
+| `RefreshButton`                       | `ai-platform-lib`           | `components/refresh-button`              | button, icons, toast                                                  |
 | `PageSection`                         | `ai-platform-lib`           | `components/page-section`                | icon-tile                                                             |
 | `Footer`                              | `ai-platform-lib`           | `components/footer`                      | glass-dots, icons, link, modal, orb, hooks/useMediaQuery              |
 | `PlatformBanner`                      | `ai-platform-lib`           | `components/platform-banner`             | alert (tone), button, glass-dots, icon-button, icons, link            |

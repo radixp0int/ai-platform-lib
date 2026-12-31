@@ -149,6 +149,7 @@ export function FilterPanel({
   expandedDate,
   onExpandedDateChange,
   footer,
+  applied,
   layout = 'card',
   className = '',
   labels: overrides,
@@ -257,6 +258,9 @@ export function FilterPanel({
               : 'flex flex-col gap-4'
         }
       >
+        {applied != null && applied !== false && (
+          <div className="col-span-full border-b border-line pb-3">{applied}</div>
+        )}
         {fields.map((field) => {
           if (field.type === 'dateRange') {
             if (field !== dateFields[0]) return null

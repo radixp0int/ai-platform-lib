@@ -2,9 +2,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { Button } from '../../primitives/button'
 import { SegmentedControl } from '../../primitives/segmented-control'
-import { PAGE_VIEWPORTS, PORTRAIT, TABLET } from '../../recipes/story-viewports'
+import { Toaster } from '../../primitives/toast'
+import {
+  NARROW_TABLET,
+  NARROW_VIEWPORTS,
+  PAGE_VIEWPORTS,
+  PORTRAIT,
+  TABLET,
+} from '../../recipes/story-viewports'
 import { DataGrid } from './data-grid'
-import { AddTenant, TenantsGrid } from './data-grid.example'
+import { useDemoQuery } from './demo-query.fixtures'
+import { AddTenant, TenantsGrid, type TenantsGridProps } from './data-grid.example'
 import { ROWS } from './data-grid.fixtures'
 
 const DOCS = `
@@ -20,7 +28,8 @@ export and pagination. Every story is live.
 | Filters | **FilterPanel** | Draws \`fields\`. In a wide grid, floats or docks when pinned. In a narrow grid, expands above the rows inside the table frame. |
 | Pages | **Pagination** | The \`pagination\` prop: pages, rows per page, and the range on show. Dims while loading, hidden with no rows. \`minBodyHeight="page"\` keeps the pager still on a short last page. |
 | Selection | **BulkBar** | The count ("2 of 3 selected", "Crestview Builders selected") and the host's \`bulkActions\`. |
-| Export | **Button**, **Popover**, **Menu**, **RadioGroup** | A plain "Export CSV" button for one format; a menu for two, which asks for selected or all rows when some are selected. |
+| Export | **Button**, **Popover**, **Menu**, **RadioGroup** | A plain "Export CSV" button for one format; a menu for two, which asks for selected or all rows when some are selected. With a header, picked rows export from the bulk bar instead. |
+| Header | **RefreshButton** | Optional: the count (or a title), the sort and the age of the rows, with Refresh and Export. \`query\` takes a TanStack Query result. |
 | No match | **StateMessage**, **FilterChip** | With filters on and nothing left: the filters as chips to remove, and Clear all. |
 
 The grid holds no data. Rows, filters, terms, sort, page and selection are the
@@ -161,3 +170,86 @@ export const States: Story = render(<StatesHost />)
  * slash on its own, which is ignored while someone is typing in a field. `false` turns it off.
  */
 export const SearchShortcut: Story = render(<TenantsGrid searchShortcut="/" />)
+
+function QueryHost({
+  fails,
+  ...rest
+}: { fails?: (attempt: number) => boolean } & TenantsGridProps) {
+  const query = useDemoQuery({ fails })
+  return (
+    <>
+      <TenantsGrid {...rest} query={query} />
+      <Toaster />
+    </>
+  )
+}
+
+const BULK = (
+  <Button variant="inverse" size="sm">
+    Change status
+  </Button>
+)
+
+/**
+ * The grid run from a TanStack Query result: `query={tenants}` gives the loading
+ * lines, the Refresh button, the "updated" time and the first-load error. The
+ * header leads with the count, since the page heading already names the table.
+ * Refresh is on its right with Export, and picked rows export from the bulk bar.
+ *
+ * ```tsx
+ * const tenants = useQuery({ queryKey, queryFn, placeholderData: keepPreviousData })
+ *
+ * <DataGrid
+ *   query={tenants}
+ *   rows={tenants.data?.rows ?? []}
+ *   totalCount={tenants.data?.total}
+ *   summary={`${tenants.data?.total ?? 0} tenants`}
+ *   detail="Sorted by name, A to Z"
+ *   // …columns, filters, selection and pagination as usual
+ * />
+ * ```
+ *
+ * The story stands in for `useQuery` with a timer, so the library needs no
+ * query library of its own.
+ */
+export const WithQuery: Story = render(<QueryHost defaultOpen={false} bulkActions={BULK} />)
+
+/**
+ * Every other refresh fails: a red cross on the button and an error toast, and
+ * the rows and their age stay as they were. `onRefreshError` replaces the toast,
+ * and `onRefreshSuccess` hears of the ones that land.
+ */
+export const RefreshFails: Story = render(
+  <QueryHost defaultOpen={false} fails={(attempt) => attempt % 2 === 1} />,
+)
+
+/**
+ * `title` is for a grid no page heading names: on its own, or one of several on
+ * a page. It takes the first row, and the count joins the rest under it.
+ */
+export const WithTitle: Story = render(<QueryHost title="All tenants" defaultOpen={false} />)
+
+const MANY: Pick<TenantsGridProps, 'initialStatuses' | 'initialTerms'> = {
+  initialStatuses: ['active', 'pending'],
+  initialTerms: [
+    { id: 't1', field: 'name', value: 'a' },
+    { id: 't2', field: 'contact', value: 'an' },
+    { id: 't3', field: 'email', value: 'example' },
+    { id: 't4', field: null, value: 'e' },
+  ],
+}
+
+/**
+ * Chips that would not fit on one line, beside room to type, fold into the
+ * count on Filters, and the panel lists them. Remove a few and they come back.
+ */
+export const FoldedFilters: Story = render(
+  <QueryHost {...MANY} defaultOpen={false} defaultPinned={false} />,
+)
+
+/** On a narrow tablet, the smallest screen supported, the chips are always the count. */
+export const NarrowTablet: Story = {
+  ...render(<QueryHost initialStatuses={['active']} defaultOpen={false} defaultPinned={false} />),
+  parameters: { viewport: NARROW_VIEWPORTS },
+  globals: NARROW_TABLET,
+}

@@ -1605,7 +1605,42 @@ Nothing was removed or renamed. These can break a test or a copy:
 
 ## Since v1.41.0
 
-Nothing to change yet.
+Nothing was removed or renamed. These can break a test or a copy:
+
+- **`DataGrid` folds its chips** into the count on Filters when they would not
+  fit on one line, or in a grid under 840px. A test that looks for a chip at a
+  narrow width should open the filters first.
+- **In the Tenants recipe,** the card is named "Tenants" and has no "All
+  tenants" heading, the line reads "15 tenants" then "Sorted by name, A to Z",
+  and picked rows export through "Export 2 rows", which opens the format menu.
+- **`GridCard`'s `title` may be absent,** for code that reads `GridCardProps`.
+- **The grid's Export is `aria-disabled`, not `disabled`,** while there is
+  nothing to export or a fetch runs, so it keeps focus. A test should check the
+  attribute, not `toBeDisabled()` from jest-dom.
+- **With `maxSelections={1}`,** a row picked on another page reads "1 selected",
+  no longer its id.
+- **Copying single components?** Take the new files they import:
+  `components/refresh-button` and `primitives/toast` (`DataGrid`), and
+  `data-grid`'s `grid-header.tsx`, `applied-chips.tsx`, `useChipFold.ts` and
+  `useUpdatedAgo.ts`. `omnibox` and `filter-panel` changed with them.
+  `data-table` and `data-grid` also take `data-table/selection-focus.ts`.
+- **`Pagination`'s Previous or Next that has focus at the first or last page is
+  `aria-disabled`, not `disabled`,** until focus leaves it. After pressing to an
+  end, a jest-dom test should check
+  `toHaveAttribute('aria-disabled', 'true')`; `toBeDisabled()` still holds for
+  a button that was not pressed, and in Playwright for both.
+- **A table with selection always holds the bulk bar's live region,** empty and
+  out of sight until a row is picked. A test that counts `[aria-live]` elements
+  finds one more. Clear now moves focus to select all, or to a row's control.
+- **Select all is unchecked, not mixed, when nothing on the page is picked,**
+  even with rows picked on other pages. A test that expects `mixed` there should
+  expect unchecked and read the count from the bulk bar.
+- **If you draw `BulkBar` yourself,** keep it mounted and pass `open`, or the
+  first selection is not announced.
+- **In the Tenants recipe,** columns drop by the grid's width, not the screen's:
+  Created needs about 1440px with the side menu open, so a test that sorts by it
+  should set that width. Focus moves to the wizard's title and back to Add a
+  tenant.
 
 ## Keeping this page current
 

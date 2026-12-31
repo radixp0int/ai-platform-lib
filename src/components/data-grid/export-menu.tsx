@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Button } from '../../primitives/button'
+import { Button, type ButtonSize, type ButtonVariant } from '../../primitives/button'
 import { ChevronDownIcon, DownloadIcon } from '../../primitives/icons'
 import { Menu, MenuItem } from '../../primitives/menu'
 import { Popover } from '../../primitives/popover'
@@ -19,8 +19,11 @@ function normalizeFormats(formats: ExportFormat[], labels: DataGridLabels): Form
   )
 }
 
+// Not `disabled`, which drops focus when a fetch starts under it.
+const BUTTON = 'shrink-0 aria-disabled:cursor-default aria-disabled:opacity-40'
+
 /**
- * Export, right of the search box.
+ * Export, in the header or right of the search box.
  *
  * A menu only when there is something to choose. One format and no selection
  * is a plain button that names the format, so nobody wonders what they will
@@ -35,6 +38,10 @@ export function ExportMenu({
   disabled,
   onExport,
   labels,
+  fixedScope,
+  label,
+  variant = 'secondary',
+  size = 'lg',
 }: {
   formats: ExportFormat[]
   selectedCount: number
@@ -42,6 +49,12 @@ export function ExportMenu({
   disabled: boolean
   onExport: (format: string, scope: ExportScope) => void
   labels: DataGridLabels
+  /** The button says which rows it covers, so the menu does not ask. */
+  fixedScope?: ExportScope
+  /** The button's words, in place of "Export" or "Export CSV". */
+  label?: string
+  variant?: ButtonVariant
+  size?: ButtonSize
 }) {
   const scopeId = useId()
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
@@ -50,20 +63,21 @@ export function ExportMenu({
   const list = normalizeFormats(formats, labels)
   if (list.length === 0) return null
 
-  const hasSelection = selectedCount > 0
-  const effectiveScope: ExportScope = hasSelection ? scope : 'all'
+  const hasSelection = !fixedScope && selectedCount > 0
+  const effectiveScope: ExportScope = fixedScope ?? (hasSelection ? scope : 'all')
   const icon = <DownloadIcon width={15} height={15} />
 
   if (list.length === 1 && !hasSelection) {
     return (
       <Button
-        size="lg"
+        variant={variant}
+        size={size}
         icon={icon}
-        disabled={disabled}
-        onClick={() => onExport(list[0].id, 'all')}
-        className="shrink-0"
+        aria-disabled={disabled || undefined}
+        onClick={disabled ? undefined : () => onExport(list[0].id, effectiveScope)}
+        className={BUTTON}
       >
-        {labels.exportAs(list[0].label)}
+        {label ?? labels.exportAs(list[0].label)}
       </Button>
     )
   }
@@ -72,19 +86,21 @@ export function ExportMenu({
     <>
       <Button
         ref={setAnchor}
-        size="lg"
+        variant={variant}
+        size={size}
         icon={icon}
         trailingIcon={<ChevronDownIcon width={13} height={13} />}
         aria-haspopup="menu"
         aria-expanded={open}
-        disabled={disabled}
+        aria-disabled={disabled || undefined}
         onClick={() => {
+          if (disabled) return
           setScope('selected')
           setOpen((v) => !v)
         }}
-        className="shrink-0"
+        className={BUTTON}
       >
-        {labels.export}
+        {label ?? labels.export}
       </Button>
       <Popover
         anchor={anchor}
@@ -139,7 +155,7 @@ export function ExportMenu({
               }
               onSelect={() => {
                 setOpen(false)
-                onExport(f.id, effectiveScope)
+                if (!disabled) onExport(f.id, effectiveScope)
               }}
             />
           ))}

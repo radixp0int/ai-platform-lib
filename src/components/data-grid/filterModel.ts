@@ -45,7 +45,7 @@ const matches = (tokens: string[], text: string) => tokens.every((t) => lower(te
 // ---------------------------------------------------------------------------
 // Chips
 
-type ChipSpec = {
+export type ChipSpec = {
   id: string
   /** The dimmed qualifier before the value, colon included. Empty for none. */
   prefix: string

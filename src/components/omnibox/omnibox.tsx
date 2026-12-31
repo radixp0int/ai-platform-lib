@@ -6,7 +6,7 @@ import type { OmniboxProps, OmniboxSuggestion } from './types'
 import { SectionLabel } from '../../primitives/section-label'
 import { useOutsidePress } from '../../hooks/useOutsidePress'
 
-const DEFAULT_HINTS = (
+const hintsFor = (removes: boolean) => (
   <>
     <span>
       <kbd className="font-bold text-ink">↑↓</kbd> move
@@ -14,9 +14,11 @@ const DEFAULT_HINTS = (
     <span>
       <kbd className="font-bold text-ink">↵</kbd> apply
     </span>
-    <span>
-      <kbd className="font-bold text-ink">⌫</kbd> remove last chip
-    </span>
+    {removes && (
+      <span>
+        <kbd className="font-bold text-ink">⌫</kbd> remove last chip
+      </span>
+    )}
   </>
 )
 
@@ -70,13 +72,15 @@ export function Omnibox({
   autoFocus,
   menuPlacement = 'overlay',
   chips = [],
+  chipsHidden = false,
   groups = [],
   onRemoveLast,
   suffix,
   quick,
   shortcut,
   onMenuChange,
-  hints = DEFAULT_HINTS,
+  // Chips shown elsewhere are not ones to delete from here.
+  hints = hintsFor(!chipsHidden),
   tone = 'default',
   className = '',
 }: OmniboxProps) {
@@ -216,12 +220,13 @@ export function Omnibox({
 
       <div
         data-tone={tone}
+        data-omnibox-field=""
         // A press on the border's padding, the icon or a chip goes to the input, and opens
         // the menu as a press in the input does.
         onMouseDown={(e) => {
           if (focusBoxInput(e)) setOpen(true)
         }}
-        className={`flex min-w-0 cursor-text flex-wrap items-center gap-x-2 gap-y-1.5 border transition ${look.field}`}
+        className={`relative flex min-w-0 cursor-text flex-wrap items-center gap-x-2 gap-y-1.5 border transition ${look.field}`}
       >
         <SearchIcon width={look.icon} height={look.icon} className={`shrink-0 ${look.glyph}`} />
 
@@ -229,7 +234,9 @@ export function Omnibox({
           <span
             key={chip.id}
             title={chip.title}
-            className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-control bg-chip py-0.5 pr-1 pl-2 text-ui-xs font-bold text-chip-fg"
+            data-omnibox-chip=""
+            // Hidden chips take no room but keep their size, for a host measuring them.
+            className={`inline-flex max-w-full min-w-0 items-center gap-1 rounded-control bg-chip py-0.5 pr-1 pl-2 text-ui-xs font-bold text-chip-fg ${chipsHidden ? 'invisible absolute top-0 left-0 w-max' : ''}`}
           >
             {chip.prefix && <span className="shrink-0 font-semibold">{chip.prefix}</span>}
             <span className="min-w-0 truncate">{chip.label}</span>
@@ -281,7 +288,11 @@ export function Omnibox({
           className={`min-w-24 basis-24 grow bg-transparent py-0.5 outline-none ${look.input}`}
         />
 
-        {suffix && <span className="ml-auto flex shrink-0 items-center">{suffix}</span>}
+        {suffix && (
+          <span data-omnibox-suffix="" className="ml-auto flex shrink-0 items-center">
+            {suffix}
+          </span>
+        )}
       </div>
 
       {showQuick && (

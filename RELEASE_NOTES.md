@@ -88,6 +88,38 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
+## Since v1.41.0 — Table refresh and header
+
+**Components / DataGrid**, **Components / RefreshButton**, **Components / Grid
+card** and **Recipes / Tenants**. Nothing was removed or renamed.
+
+- **Run a grid from TanStack Query:** `query={tenants}` gives the loading lines,
+  the first-load error, a Refresh button and "updated 2 min ago". `onRefresh`
+  and `updatedAt` do the same without a query library.
+- **A header on the grid:** the count, or a `title` for a grid on its own, then
+  the sort and the age, with Refresh and Export on the right. Picked rows export
+  from the bulk bar as "Export 2 rows".
+- **A refresh says how it went:** a tick, or a red cross and an error toast,
+  with the rows kept. `onRefreshSuccess` and `onRefreshError` hear of each.
+- **`RefreshButton`** is the same button for a `DataTable` or any list.
+- **Filters fold to a count** on the Filters button when the chips would not fit,
+  and always in a grid under 840px. The panel lists them.
+- **`GridCard`'s `title` is optional**, with `label` to name the region. The
+  Tenants recipe drops "All tenants" and lets the count lead.
+- **A search result is not announced again** after a refresh that changed
+  nothing.
+- **Fixed in the table:** exporting picked rows includes those a filter hides;
+  select-all takes nothing in the error state; a popover follows its anchor when
+  the page scrolls; the radios of a single-pick table work with the arrow keys;
+  no "41–40 of 15" past the last page.
+- **Focus stays put:** clearing picked rows returns it to select all, and a
+  pager button that reaches the end keeps it. The first pick is announced.
+- **Select all speaks for the page:** it is unchecked when nothing on the page is
+  picked, even with picks on other pages.
+- **Tenants columns drop by the grid's width**, so names are read in full beside
+  the side menu; Created shows from about 1440px. The wizard takes focus and
+  gives it back.
+
 ## v1.41.0 — Accessibility fixes · 2026-12-29
 
 [PR #151](https://github.com/radixp0int/ai-platform-lib/pull/151). Nothing was

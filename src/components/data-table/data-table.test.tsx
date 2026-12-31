@@ -655,3 +655,118 @@ describe('DataTable minBodyHeight="page"', () => {
     expect(screen.getByRole('table').style.marginBottom).toBe('')
   })
 })
+
+describe('DataTable selection in odd states', () => {
+  const props: DataTableProps<ActionRow> = {
+    caption: 'Rows',
+    columns: [{ id: 'name', header: <b>Name</b>, sortKey: 'name', cell: (r) => r.name }],
+    rows: [
+      { id: 'org 1', name: 'Bayshore Foods' },
+      { id: 'org 2', name: 'Crestview Builders' },
+    ],
+    rowId: (r) => r.id,
+    selectedIds: [],
+    onSelectionChange: () => {},
+  }
+
+  it('offers no rows to select-all in the error state', async () => {
+    const onSelectionChange = vi.fn()
+    render(<DataTable {...props} error onSelectionChange={onSelectionChange} />)
+    const all = screen.queryByRole('checkbox', { name: /Select all/ })
+    if (all) await userEvent.click(all)
+    expect(onSelectionChange).not.toHaveBeenCalledWith(['org 1', 'org 2'])
+  })
+
+  it('puts one group of radios behind a limit of one', () => {
+    render(<DataTable {...props} maxSelections={1} />)
+    const [first, second] = screen.getAllByRole<HTMLInputElement>('radio')
+    expect(first.name).not.toBe('')
+    expect(second.name).toBe(first.name)
+  })
+
+  it('says "1 selected", not the id, for a pick on another page', () => {
+    render(<DataTable {...props} maxSelections={1} selectedIds={['org 9']} />)
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
+  })
+
+  it('gives a sortable element header no "[object Object]" tooltip', () => {
+    render(<DataTable {...props} onSortChange={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Name' })).not.toHaveAttribute('title')
+  })
+})
+
+describe('DataTable selection, focus and announcement', () => {
+  function Picking(props: Partial<DataTableProps<Row>>) {
+    const [selected, setSelected] = useState<string[]>([])
+    return (
+      <DataTable
+        caption="Runs"
+        columns={COLUMNS}
+        rows={ROWS}
+        rowId={(r) => r.id}
+        rowLabel={(r) => r.name}
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        {...props}
+      />
+    )
+  }
+  const region = (container: HTMLElement) => container.querySelector('[aria-live]')
+  const pick = (name: string) => screen.getByRole('checkbox', { name: `Select ${name}` })
+  const clear = () => screen.getByRole('button', { name: 'Clear' })
+
+  it('has its live region before the first pick, so that pick is announced', async () => {
+    const { container } = render(<Picking />)
+    const before = region(container)
+    expect(before).toBeInTheDocument()
+    expect(before).toBeEmptyDOMElement()
+    await userEvent.click(pick('Failed run'))
+    expect(region(container)).toBe(before)
+    expect(before).toHaveTextContent('1 selected')
+    await userEvent.click(clear())
+    expect(before).toBeEmptyDOMElement()
+  })
+
+  it('has no live region without selection', () => {
+    const { container } = table()
+    expect(region(container)).not.toBeInTheDocument()
+  })
+
+  it('select all speaks for the rows on this page only', async () => {
+    const { rerender } = render(<Picking />)
+    const all = () => screen.getByRole('checkbox', { name: 'Select all rows on this page' })
+    await userEvent.click(pick('Failed run'))
+    expect(all()).toBePartiallyChecked()
+
+    // The next page, with the first page's pick still held.
+    rerender(<Picking rows={[{ id: 'd', name: 'Later run' }]} />)
+    expect(all()).not.toBePartiallyChecked()
+    expect(all()).not.toBeChecked()
+    await userEvent.click(all())
+    expect(all()).toBeChecked()
+    expect(screen.getByText('2 selected')).toBeInTheDocument()
+  })
+
+  it('Clear gives focus to select all', async () => {
+    render(<Picking />)
+    await userEvent.click(pick('Waiting run'))
+    await userEvent.click(clear())
+    expect(screen.getByRole('checkbox', { name: 'Select all rows on this page' })).toHaveFocus()
+  })
+
+  it('Clear gives focus to the picked radio where one row is picked at a time', async () => {
+    render(<Picking maxSelections={1} />)
+    const radio = screen.getByRole('radio', { name: 'Select Waiting run' })
+    await userEvent.click(radio)
+    await userEvent.click(clear())
+    expect(radio).toHaveFocus()
+  })
+
+  it('Clear gives focus to the table when no row is left to pick', async () => {
+    const { rerender } = render(<Picking />)
+    await userEvent.click(pick('Failed run'))
+    rerender(<Picking rows={[]} />)
+    await userEvent.click(clear())
+    expect(screen.getByRole('table', { name: 'Runs' })).toHaveFocus()
+  })
+})

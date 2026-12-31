@@ -32,6 +32,7 @@ import {
   toggleAll as toggleAllOnPage,
   toggleSelection,
 } from './selection'
+import { focusSelection } from './selection-focus'
 import { LoadingLine, SkeletonRows, StateRow } from './states'
 import {
   DEFAULT_TABLE_LABELS,
@@ -46,10 +47,13 @@ import { observeSize } from '../../lib/observeSize'
 
 /** A radio in the selection column, for `maxSelections={1}`. */
 function RowRadio({
+  name,
   checked,
   label,
   onPick,
 }: {
+  /** One group per table, so the arrow keys move between its radios. */
+  name: string
   checked: boolean
   label: string
   onPick: () => void
@@ -58,6 +62,8 @@ function RowRadio({
     <span className="relative inline-grid size-6 shrink-0 place-items-center">
       <input
         type="radio"
+        data-select-row=""
+        name={name}
         aria-label={label}
         checked={checked}
         onChange={onPick}
@@ -213,9 +219,11 @@ export function DataTableView<T>({
   const single = maxSelections === 1
   const selected = clampSelection(selectedIds ?? [], maxSelections)
 
-  const pageIds = rows.map(rowId)
+  // The error state shows no rows, so select-all has none to take.
+  const pageIds = error ? [] : rows.map(rowId)
   const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.includes(id))
-  const someSelected = selected.length > 0 && !allSelected
+  // Mixed speaks for this page alone; the bulk bar counts what is picked elsewhere.
+  const someSelected = !allSelected && pageIds.some((id) => selected.includes(id))
   const showSelectAll = canSelectAll(pageIds.length, maxSelections)
 
   // `rowActions` is a function that draws a row's controls, or a list the table draws itself.
@@ -379,6 +387,7 @@ export function DataTableView<T>({
                 <th scope="col" style={{ width: '44px' }} className="px-4 py-0">
                   {showSelectAll ? (
                     <Checkbox
+                      data-select-all=""
                       aria-label={t.selectAll}
                       checked={allSelected}
                       indeterminate={someSelected}
@@ -418,7 +427,7 @@ export function DataTableView<T>({
                       <button
                         type="button"
                         onClick={() => onSortChange?.(toggleSort(c.sortKey!, sort))}
-                        title={t.sortBy(String(c.header))}
+                        title={typeof c.header === 'string' ? t.sortBy(c.header) : undefined}
                         className={[
                           'group inline-flex max-w-full items-center gap-1 transition hover:text-ink-strong',
                           dir ? 'text-ink-strong' : '',
@@ -480,7 +489,8 @@ export function DataTableView<T>({
                 const id = rowId(row)
                 const isOpen = expandedIds.includes(id)
                 const isSelected = selected.includes(id)
-                const panelId = `${baseId}-panel-${id}`
+                // `aria-controls` is a list split on spaces, so an id can hold none.
+                const panelId = `${baseId}-panel-${id.replace(/\s+/g, '-')}`
                 const [first, ...rest] = columns
                 const tone = rowTone?.(row)
                 // The state edge, or for an open row with no tone, the brand rail. With a
@@ -543,12 +553,14 @@ export function DataTableView<T>({
                         <td className="px-4">
                           {single ? (
                             <RowRadio
+                              name={baseId}
                               label={t.selectRow(nameOf(row))}
                               checked={isSelected}
                               onPick={() => toggleRow(id)}
                             />
                           ) : (
                             <Checkbox
+                              data-select-row=""
                               aria-label={t.selectRow(nameOf(row))}
                               checked={isSelected}
                               onChange={() => toggleRow(id)}
@@ -682,13 +694,15 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   const t = withDefaults(DEFAULT_TABLE_LABELS, labels)
   const selected = clampSelection(props.selectedIds ?? [], props.maxSelections)
+  const frameRef = useRef<HTMLDivElement>(null)
 
   return (
     <div className={['flex min-w-0 flex-col gap-3', className].filter(Boolean).join(' ')}>
       {toolbar}
 
-      {props.onSelectionChange && selected.length > 0 && (
+      {props.onSelectionChange && (
         <BulkBar
+          open={selected.length > 0}
           countLabel={selectionLabel(
             t,
             selected,
@@ -698,13 +712,19 @@ export function DataTable<T>({
             props.maxSelections,
           )}
           clearLabel={t.clearSelection}
-          onClear={() => props.onSelectionChange?.([])}
+          onClear={() => {
+            focusSelection(frameRef.current)
+            props.onSelectionChange?.([])
+          }}
         >
           {bulkActions}
         </BulkBar>
       )}
 
-      <div className="flex min-w-0 flex-col overflow-hidden rounded-surface border border-line bg-panel-solid">
+      <div
+        ref={frameRef}
+        className="flex min-w-0 flex-col overflow-hidden rounded-surface border border-line bg-panel-solid"
+      >
         <DataTableView {...props} labels={t} />
       </div>
     </div>

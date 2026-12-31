@@ -3,9 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Column } from '../data-table'
+import { toast } from '../../primitives/toast'
 import { DataGrid } from './data-grid'
 import { termMatches } from './filterModel'
-import type { DataGridProps, FilterTerm } from './types'
+import type { DataGridProps, DataGridQuery, FilterTerm } from './types'
 
 type Row = { id: string; name: string; contact: string }
 
@@ -265,9 +266,12 @@ describe('DataGrid loading', () => {
 
   it('keeps export off while it loads, and turns it back on after', () => {
     const { rerender } = render(<Host exportFormats={['csv']} onExport={vi.fn()} loading />)
-    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
     rerender(<Host exportFormats={['csv']} onExport={vi.fn()} />)
-    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Export CSV' })).not.toHaveAttribute('aria-disabled')
   })
 })
 
@@ -351,5 +355,152 @@ describe('DataGrid and a screen reader', () => {
     expect(said()).toBeEmptyDOMElement()
     rerender(<DataGrid {...props} rows={ROWS} terms={[term]} totalCount={1284} />)
     await vi.waitFor(() => expect(said()).toHaveTextContent('1,284 results'))
+  })
+})
+
+describe('DataGrid selection, focus and announcement', () => {
+  const pick = (name: string) => screen.getByRole('checkbox', { name: `Select ${name}` })
+
+  it('announces the first pick from a region that was already there', async () => {
+    const { container } = render(<Host />)
+    const regions = () => [...container.querySelectorAll('[aria-live]')]
+    const before = regions()
+    await userEvent.click(pick('Bayshore Foods'))
+    const said = before.find((region) => region.textContent === '1 selected')
+    expect(said).toBeDefined()
+    expect(said).toBeInTheDocument()
+  })
+
+  it('Clear gives focus to select all', async () => {
+    render(<Host />)
+    await userEvent.click(pick('Bayshore Foods'))
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.getByRole('checkbox', { name: 'Select all rows on this page' })).toHaveFocus()
+  })
+})
+
+describe('DataGrid header', () => {
+  const query = (over: Partial<DataGridQuery> = {}): DataGridQuery => ({
+    isFetching: false,
+    refetch: vi.fn(() => Promise.resolve({ isError: false })),
+    ...over,
+  })
+
+  it('is not drawn unless asked for, and export stays by the search box', () => {
+    render(<Host exportFormats={['csv']} onExport={() => {}} />)
+    expect(screen.queryByText('3 results')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Export CSV' })).toHaveLength(1)
+  })
+
+  it('a query gives the count, the age and Refresh', async () => {
+    const q = query({ dataUpdatedAt: Date.now() - 2 * 60_000 })
+    render(<Host query={q} detail="Sorted by name" />)
+    expect(screen.getByText('3 results')).toBeInTheDocument()
+    expect(screen.getByText('updated 2 min ago', { exact: false })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    expect(q.refetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('a title takes the first row, as a heading', () => {
+    render(<Host title="All tenants" summary="3 tenants" />)
+    expect(screen.getByRole('heading', { name: 'All tenants' })).toBeInTheDocument()
+    expect(screen.getByText('3 tenants')).toBeInTheDocument()
+  })
+
+  it('a query that is fetching keeps the rows and says so', () => {
+    render(<Host query={query({ isFetching: true })} />)
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByText('refreshing…', { exact: false })).toBeInTheDocument()
+    expect(screen.getByText('Bayshore Foods')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Refresh' })).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('only a first load that failed replaces the rows, and Try again refetches', async () => {
+    const q = query({ isLoadingError: true })
+    const { rerender } = render(<Host query={q} rows={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(q.refetch).toHaveBeenCalled()
+    rerender(<Host query={query({ isLoadingError: false })} />)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('Try again moves focus to Refresh, which outlasts the error state', async () => {
+    render(<Host query={query({ isLoadingError: true })} rows={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(screen.getByRole('button', { name: 'Refresh' })).toHaveFocus()
+  })
+
+  it('a failed Try again leaves the error state to say it, with no toast', async () => {
+    const toasted = vi.spyOn(toast, 'error')
+    const refetch = vi.fn(() => Promise.resolve({ isError: true }))
+    render(<Host query={query({ isLoadingError: true, refetch })} rows={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(toasted).not.toHaveBeenCalled()
+    toasted.mockRestore()
+  })
+
+  it('with rows picked, the header exports all and the bulk bar exports them', async () => {
+    const user = userEvent.setup()
+    const onExport = vi.fn()
+    render(<Host summary="3 tenants" exportFormats={['csv']} onExport={onExport} />)
+    await user.click(screen.getByRole('checkbox', { name: 'Select Bayshore Foods' }))
+    await user.click(screen.getByRole('button', { name: 'Export all' }))
+    expect(onExport).toHaveBeenLastCalledWith('csv', 'all')
+    await user.click(screen.getByRole('button', { name: 'Export 1 row' }))
+    expect(onExport).toHaveBeenLastCalledWith('csv', 'selected')
+  })
+
+  it('does not announce the count again after a refresh that changed nothing', async () => {
+    const props = {
+      searchLabel: 'Search tenants',
+      caption: 'Tenants',
+      columns: COLUMNS,
+      rowId: (r: Row) => r.id,
+      onTermsChange: () => {},
+      rows: ROWS,
+    }
+    const terms = [{ id: 't', field: null, value: 'a' }]
+    const { rerender } = render(<DataGrid {...props} />)
+    const said = () => screen.getByRole('status')
+    rerender(<DataGrid {...props} terms={terms} />)
+    await vi.waitFor(() => expect(said()).toHaveTextContent('3 results'))
+    rerender(<DataGrid {...props} terms={terms} loading />)
+    rerender(<DataGrid {...props} terms={terms} />)
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    // Still the words from before: the region never emptied to say them again.
+    expect(said()).toHaveTextContent('3 results')
+  })
+})
+
+describe('DataGrid header in odd states', () => {
+  it('takes an invalid updatedAt for no time at all', () => {
+    render(<Host summary="3 tenants" updatedAt={new Date(Number.NaN)} />)
+    expect(screen.getByText('3 tenants')).toBeInTheDocument()
+    expect(screen.queryByText(/updated/)).not.toBeInTheDocument()
+  })
+
+  it('takes title={false} for no title', () => {
+    render(<Host title={false} summary="3 tenants" />)
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+  })
+
+  it('shows loading, not an empty list, when offline before the first answer', () => {
+    const query = {
+      isFetching: false,
+      isPending: true,
+      fetchStatus: 'paused',
+      refetch: () => Promise.resolve(),
+    }
+    render(<Host query={query} rows={[]} />)
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.queryByText('Nothing here yet')).not.toBeInTheDocument()
+    expect(screen.queryByText('0 results')).not.toBeInTheDocument()
+  })
+
+  it('keeps the count of a list that came back empty while it fetches again', () => {
+    render(<Host rows={[]} updatedAt={Date.now()} loading />)
+    expect(screen.getByText('0 results')).toBeInTheDocument()
   })
 })

@@ -7,7 +7,7 @@
 // bulk bar, pagination, and a list of row actions it draws as two buttons and a
 // ⋯ menu), Pill and Avatar. The page holds every piece of state and filters the
 // fixture in memory, as a real page would ask an API.
-import { useContext, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { DataGrid, downloadRows, termMatches, type FilterTerm } from '../../components/data-grid'
 import type { ExportColumn } from '../../components/data-grid'
 import { sortRows, type Column, type RowAction } from '../../components/data-table'
@@ -70,6 +70,12 @@ const EXPORT_COLUMNS: ExportColumn<Org>[] = [
 ]
 
 const NO_DATES: DateRange = { from: null, to: null }
+
+// Columns drop by the grid's own width, so the side menu counts, and names are read in full.
+const BELOW_CONTACT = '@max-[52rem]/tenants:hidden'
+const BELOW_CREATED = '@max-[62rem]/tenants:hidden'
+// With Primary contact gone there is room to spare, and "182 of 200 · nearly full" wants it.
+const WIDER_SEATS = '@min-[40rem]/tenants:@max-[52rem]/tenants:w-44!'
 function columnsFor(currentId: string): Column<Org>[] {
   return [
     {
@@ -100,7 +106,7 @@ function columnsFor(currentId: string): Column<Org>[] {
     {
       id: 'status',
       header: 'Status',
-      width: '112px',
+      width: '104px',
       // Status is "the tenant you are in": one row says so, the rest are blank.
       cell: (o) =>
         o.id === currentId ? (
@@ -118,7 +124,8 @@ function columnsFor(currentId: string): Column<Org>[] {
       id: 'contact',
       header: 'Primary contact',
       width: '19%',
-      hideBelow: 'lg',
+      headerClassName: BELOW_CONTACT,
+      cellClassName: BELOW_CONTACT,
       cell: (o) => (
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-semibold text-ink-strong">{o.contact}</span>
@@ -130,6 +137,7 @@ function columnsFor(currentId: string): Column<Org>[] {
       id: 'seats',
       header: 'Seats',
       width: '21%',
+      headerClassName: WIDER_SEATS,
       cell: (o) => (
         <Meter value={o.seatsUsed} max={o.seats} warnAt={NEARLY_FULL} note="nearly full" />
       ),
@@ -140,7 +148,8 @@ function columnsFor(currentId: string): Column<Org>[] {
       sortKey: 'created',
       sortType: 'date',
       width: '120px',
-      hideBelow: 'xl',
+      headerClassName: BELOW_CREATED,
+      cellClassName: BELOW_CREATED,
       cell: (o) => <span className="whitespace-nowrap text-ink-soft">{longDate(o.created)}</span>,
     },
   ]
@@ -183,6 +192,17 @@ export function TenantsPage({
     if (platform) platform.go(on ? '/tenants/new' : '/tenants')
     else setLocalAdding(on)
   }
+  // Opening or closing the wizard takes the pressed button off the page, so focus goes to the
+  // wizard's title, and back to Add a tenant. Focus that is somewhere else is left there.
+  const addRef = useRef<HTMLButtonElement>(null)
+  const titleRef = useRef<HTMLSpanElement>(null)
+  const wasAdding = useRef(adding)
+  useEffect(() => {
+    if (wasAdding.current === adding) return
+    wasAdding.current = adding
+    if (document.activeElement && document.activeElement !== document.body) return
+    ;(adding ? titleRef : addRef).current?.focus()
+  }, [adding])
   const [currentId, setCurrentId] = useState(CURRENT_ORG_ID)
   const [terms, setTerms] = useState<FilterTerm[]>(
     initialQuery ? [{ id: 'search:initial', field: null, value: initialQuery }] : [],
@@ -195,6 +215,7 @@ export function TenantsPage({
   const [page, setPage] = useState(1)
   const [size, setSize] = useState(8)
   const [selected, setSelected] = useState<string[]>([])
+  const [updatedAt, setUpdatedAt] = useState(() => Date.now())
 
   const columns = useMemo(() => columnsFor(currentId), [currentId])
   const filtered = useMemo(
@@ -320,13 +341,20 @@ export function TenantsPage({
 
   const { field: sortField = 'name', direction = 'asc' } = sort[0] ?? {}
   const sortWords = SORT_WORDS[sortField]?.[direction === 'asc' ? 0 : 1] ?? 'name, A to Z'
-  const line = !orgs.length
-    ? 'Nothing here yet'
-    : `${
-        sorted.length === orgs.length
-          ? plural(orgs.length, 'tenant')
-          : `${sorted.length} of ${plural(orgs.length, 'tenant')} match`
-      } · sorted by ${sortWords}`
+  const summary = !orgs.length
+    ? 'No tenants'
+    : sorted.length === orgs.length
+      ? plural(orgs.length, 'tenant')
+      : `${sorted.length} of ${plural(orgs.length, 'tenant')}`
+  // The recipe holds its own rows, so a refresh only takes a moment and marks the time. With a
+  // server, pass `query={tenants}` from TanStack Query instead of these two.
+  const refresh = () =>
+    new Promise<void>((resolve) =>
+      setTimeout(() => {
+        setUpdatedAt(Date.now())
+        resolve()
+      }, 700),
+    )
 
   const exportRows = (format: string, rows: Org[]) => {
     downloadRows('tenants', format, rows, EXPORT_COLUMNS)
@@ -413,6 +441,7 @@ export function TenantsPage({
             Import from CSV
           </Button>
           <Button
+            ref={addRef}
             variant="inverse-solid"
             icon={<PlusIcon width={15} height={15} />}
             onClick={addTenant}
@@ -422,8 +451,13 @@ export function TenantsPage({
         </>
       }
     >
-      <GridCard id="tenants-all" title="All tenants" line={line}>
+      <GridCard id="tenants-all" label="Tenants">
         <DataGrid
+          className="@container/tenants"
+          summary={summary}
+          detail={orgs.length ? `Sorted by ${sortWords}` : undefined}
+          updatedAt={updatedAt}
+          onRefresh={refresh}
           searchLabel="Search and filter tenants"
           caption="Tenants"
           columns={columns}
@@ -461,18 +495,6 @@ export function TenantsPage({
                 variant="inverse"
                 size="sm"
                 onClick={() =>
-                  exportRows(
-                    'csv',
-                    sorted.filter((o) => selected.includes(o.id)),
-                  )
-                }
-              >
-                Export
-              </Button>
-              <Button
-                variant="inverse"
-                size="sm"
-                onClick={() =>
                   say(
                     selected.includes(currentId)
                       ? 'You can’t delete the tenant you are in. Clear it from the selection first.'
@@ -504,13 +526,18 @@ export function TenantsPage({
             noMatchBody: 'Remove a filter, or clear them all.',
             emptyTitle: 'No tenants yet',
             emptyBody: 'Each organisation you add shows up here, with its plan, contact and seats.',
+            refresh: 'Refresh tenants',
+            refreshFailed: 'Couldn’t refresh tenants',
           }}
           exportFormats={['csv', 'json']}
           totalCount={sorted.length}
           onExport={(format, scope) =>
             exportRows(
               format,
-              scope === 'selected' ? sorted.filter((o) => selected.includes(o.id)) : sorted,
+              scope === 'selected'
+                ? // Picked rows stay picked when a filter hides them.
+                  sortRows(orgs, sort, columns).filter((o) => selected.includes(o.id))
+                : sorted,
             )
           }
           pagination={{
@@ -537,6 +564,7 @@ export function TenantsPage({
           existing={orgs}
           onCreate={addCreated}
           onCancel={() => setAdding(false)}
+          titleRef={titleRef}
           homeHref={platform ? `${platform.base}/home` : undefined}
           tenantsHref={platform ? '/tenants' : undefined}
         />

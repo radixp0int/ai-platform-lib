@@ -141,6 +141,8 @@ export type FilterPanelProps = {
    * filtering, a count of what matches. Left to the host.
    */
   footer?: ReactNode
+  /** Drawn above the fields: the filters in force, when they are not shown elsewhere. */
+  applied?: ReactNode
   /**
    * `card` (the default) is a bordered box that sizes to its fields. `fill`
    * has no frame of its own and fills its parent's height: a header band, a

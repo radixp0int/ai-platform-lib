@@ -189,7 +189,9 @@ test.describe('DataGrid, narrow layouts', () => {
     await panel.getByRole('button', { name: 'Done' }).tap()
     await expect(panel).toBeHidden()
     await expect(trigger).toBeFocused()
-    await expect(page.getByTitle('status: Pending', { exact: true })).toBeVisible()
+    // Narrow, so the chip has folded into the count.
+    await expect(page.getByTitle('status: Pending', { exact: true })).toBeHidden()
+    await expect(trigger).toHaveAccessibleName(/^Filters 1 ?applied$/)
     await expect(bodyRows(page)).toHaveCount(3)
 
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -414,5 +416,70 @@ test.describe('DataGrid, the search shortcut', () => {
     }).toPass()
     await page.keyboard.type('a/b')
     await expect(search(page)).toHaveValue('a/b')
+  })
+})
+
+test.describe('DataGrid, chips folded into the count', () => {
+  const filters = (page: Page) => page.getByRole('button', { name: /^Filters/ })
+  const focused = (page: Page) => page.evaluate(() => document.activeElement?.tagName)
+
+  test('settles when something after the search box wraps as they fold', async ({
+    story,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 900, height: 900 })
+    await story.open(id('everything'))
+    const box = page.getByRole('combobox', { name: 'Search and filter tenants' })
+    for (const text of ['alder', 'group']) {
+      await box.fill(text)
+      await box.press('Enter')
+    }
+    // Stands in for a wide `toolbarEnd`, then counts how often the chips change.
+    const changes = await page.evaluate(async () => {
+      const field = document.querySelector<HTMLElement>('[data-omnibox-field]')!
+      const end = document.createElement('div')
+      end.style.cssText = 'width:332px;height:44px;flex-shrink:0'
+      field.parentElement!.parentElement!.append(end)
+      const frames = (n: number) =>
+        new Promise<void>((done) => {
+          const next = () => (n-- ? requestAnimationFrame(next) : done())
+          next()
+        })
+      await frames(20)
+      let count = 0
+      const watch = new MutationObserver((list) => (count += list.length))
+      watch.observe(field, { subtree: true, attributeFilter: ['class'] })
+      await frames(30)
+      watch.disconnect()
+      return count
+    })
+    expect(changes).toBe(0)
+  })
+
+  test('keeps focus when removing them in the panel brings them back', async ({ story, page }) => {
+    await page.setViewportSize({ width: 1000, height: 900 })
+    await story.open(id('folded-filters'))
+    await expect(filters(page)).toHaveAccessibleName(/applied/)
+    await filters(page).click()
+    const applied = page.locator('[data-applied-filters]')
+    while (await applied.count()) {
+      await applied
+        .getByRole('button', { name: /^Remove/ })
+        .first()
+        .press('Enter')
+      expect(await focused(page)).not.toBe('BODY')
+    }
+    await expect(filters(page)).not.toHaveAccessibleName(/applied/)
+  })
+
+  test('Escape from inside the floating panel returns to Filters', async ({ story, page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await story.open(id('folded-filters'))
+    await filters(page).click()
+    const panel = page.getByRole('region', { name: 'Filters' })
+    await panel.getByRole('checkbox').first().focus()
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(filters(page)).toBeFocused()
   })
 })

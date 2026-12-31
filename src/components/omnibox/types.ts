@@ -57,6 +57,11 @@ export type OmniboxProps = {
   menuPlacement?: 'overlay' | 'inline'
   /** Scopes in force, drawn inside the box before the text. */
   chips?: OmniboxChip[]
+  /**
+   * The chips are shown somewhere else for now, as a `DataGrid` does when they
+   * would not fit: they stay in the box, out of sight and out of the tab order.
+   */
+  chipsHidden?: boolean
   /** The menu's results, already matched against `value`. */
   groups?: OmniboxGroup[]
   /**

@@ -173,7 +173,7 @@ export type DataTableProps<T> = {
    * while the first page loads. Either way the table is `aria-busy`.
    *
    * With TanStack Query: `rows={data?.rows ?? []}`, `loading={isFetching}` and
-   * `placeholderData: keepPreviousData`. With React 19: `loading={isPending}` from `useTransition`.
+   * `placeholderData: keepPreviousData`, or give `DataGrid` the result as `query`. With React 19: `loading={isPending}` from `useTransition`.
    */
   loading?: boolean
   /** How many skeleton rows to draw when there are no rows yet. Match your page size. */

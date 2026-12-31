@@ -3,6 +3,7 @@
 //
 // Built from the library's parts: PageBand, Wizard (which puts its steps in the
 // band), Field, TextInput, Select, ChoiceCard, Checkbox and ReviewSections.
+import type { Ref } from 'react'
 import { PageBand } from '../../components/page-header'
 import {
   ReviewSection,
@@ -57,6 +58,8 @@ export type AddTenantPageProps = {
   /** Where the breadcrumbs lead. Without them the trail is plain words. */
   homeHref?: string
   tenantsHref?: string
+  /** The title, so the page can give it focus when it opens the wizard. */
+  titleRef?: Ref<HTMLSpanElement>
 }
 
 export function AddTenantPage({
@@ -65,6 +68,7 @@ export function AddTenantPage({
   onCancel,
   homeHref,
   tenantsHref,
+  titleRef,
 }: AddTenantPageProps) {
   const check = (step: TenantStep) => (draft: TenantDraft) => {
     const errors = checkTenantStep(step, draft, existing)
@@ -254,7 +258,11 @@ export function AddTenantPage({
 
   return (
     <PageBand
-      title="Add a tenant"
+      title={
+        <span ref={titleRef} tabIndex={-1}>
+          Add a tenant
+        </span>
+      }
       description="Set up an organisation, its plan and the person who runs it."
       breadcrumbs={[
         { label: 'Overview', href: homeHref },
