@@ -88,7 +88,12 @@ own `onSelect` and leaves the chosen value alone. See **Primitives / Select**.
 Changes to the component library as seen from Storybook. Newest first. Each
 entry names the modules it touches so the sidebar entry is easy to find.
 
-## Since v1.41.0 — Table refresh and header
+## v1.42.0 — Table refresh and header · 2026-12-30
+
+[PR #153](https://github.com/radixp0int/ai-platform-lib/pull/153) and
+[PR #154](https://github.com/radixp0int/ai-platform-lib/pull/154) (tests only).
+**A test or a copy can break** on the folded filters, the Tenants recipe and the
+pager; the steps are under **v1.41.0 to v1.42.0** in [UPGRADING.md](UPGRADING.md).
 
 **Components / DataGrid**, **Components / RefreshButton**, **Components / Grid
 card** and **Recipes / Tenants**. Nothing was removed or renamed.
