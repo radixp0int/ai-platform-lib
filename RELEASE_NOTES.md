@@ -112,6 +112,13 @@ card** and **Recipes / Tenants**. Nothing was removed or renamed.
   select-all takes nothing in the error state; a popover follows its anchor when
   the page scrolls; the radios of a single-pick table work with the arrow keys;
   no "41–40 of 15" past the last page.
+- **Focus stays put:** clearing picked rows returns it to select all, and a
+  pager button that reaches the end keeps it. The first pick is announced.
+- **Select all speaks for the page:** it is unchecked when nothing on the page is
+  picked, even with picks on other pages.
+- **Tenants columns drop by the grid's width**, so names are read in full beside
+  the side menu; Created shows from about 1440px. The wizard takes focus and
+  gives it back.
 
 ## v1.41.0 — Accessibility fixes · 2026-12-29
 
