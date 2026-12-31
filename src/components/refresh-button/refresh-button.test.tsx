@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from '../../primitives/toast'
@@ -70,6 +70,36 @@ describe('RefreshButton', () => {
     await userEvent.click(button())
     expect(onRefresh).toHaveBeenCalled()
     expect(button()).toHaveAttribute('data-phase', 'idle')
+  })
+})
+
+describe('RefreshButton outcomes', () => {
+  it('takes an onRefresh that throws for a failure', async () => {
+    const onRefreshError = vi.fn()
+    const down = new Error('down')
+    render(
+      <RefreshButton
+        onRefresh={() => {
+          throw down
+        }}
+        onRefreshError={onRefreshError}
+      />,
+    )
+    await userEvent.click(button())
+    expect(onRefreshError).toHaveBeenCalledWith(down)
+    expect(button()).toHaveAttribute('data-phase', 'failed')
+  })
+
+  it('puts the arrow back a while after the outcome', async () => {
+    vi.useFakeTimers()
+    render(<RefreshButton onRefresh={() => Promise.resolve()} />)
+    await act(async () => {
+      fireEvent.click(button())
+    })
+    expect(button()).toHaveAttribute('data-phase', 'done')
+    act(() => vi.advanceTimersByTime(10_000))
+    expect(button()).toHaveAttribute('data-phase', 'idle')
+    vi.useRealTimers()
   })
 })
 
